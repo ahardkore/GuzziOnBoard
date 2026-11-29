@@ -12,6 +12,8 @@ import json
 import math
 from dataclasses import dataclass, field
 
+from . import csvsafe
+
 # --------------------------------------------------------------------------
 # Gearing and road speed
 # --------------------------------------------------------------------------
@@ -204,7 +206,7 @@ def samples_to_csv(events: list[dict], *, include_raw: bool = False) -> str:
     for at in sorted(rows):
         row = dict(rows[at])
         row["time"] = round(at - first, 2)
-        writer.writerow(row)
+        writer.writerow({key: csvsafe.cell(value) for key, value in row.items()})
     return buffer.getvalue()
 
 

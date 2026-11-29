@@ -446,6 +446,12 @@ class Catalog:
         return len(self.find(model, year, make)) > 1
 
     def summary(self) -> dict:
+        # Open-ended entries ("2019-present") are reported up to the current
+        # model year, the same rule :meth:`years` uses. A pinned literal here
+        # silently understated coverage from every January onward.
+        from datetime import date
+
+        current_year = date.today().year
         return {
             "protocol_updates": self.field_updates,
             "ecu_count": len(self.ecus),
@@ -453,7 +459,7 @@ class Catalog:
             "model_count": len({(v.make.casefold(), v.model.casefold()) for v in self.vehicles}),
             "year_range": [
                 min(v.year_from for v in self.vehicles),
-                max((v.year_to or 2026) for v in self.vehicles),
+                max((v.year_to or current_year) for v in self.vehicles),
             ],
             "ecus": [e.as_dict(include_parameters=False) for e in self.ecus.values()],
         }

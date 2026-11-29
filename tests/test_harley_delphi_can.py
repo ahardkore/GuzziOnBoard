@@ -125,7 +125,10 @@ def test_virtual_can_isotp_live_multiframe_candidate_identity():
     import threading
     import uuid
 
-    import can
+    # The virtual CAN bus is only available where python-can is installed; the
+    # rest of this module is pure protocol logic and must keep running without
+    # an optional dependency (see the ``can`` extra in pyproject.toml).
+    can = pytest.importorskip("can", reason="needs python-can for the virtual bus")
 
     from guzzionboard.protocol.isotp import segment
     from guzzionboard.transports.can import CanTransport

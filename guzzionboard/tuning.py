@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlparse
 
+from . import resources
 from .checksums import ChecksumProvider, ChecksumUnavailable
 from .firmware import FirmwareImage
 from .maps import XdfError, XdfFile
@@ -329,11 +330,12 @@ def build_tune(
     directory.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(source.path or "basemap").stem)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(built_at))
-    output = directory / f"{stem}-tune-{stamp}-{tuned_hash[:8]}.bin"
-    suffix = 1
-    while output.exists():
-        output = directory / f"{stem}-tune-{stamp}-{tuned_hash[:8]}-{suffix}.bin"
-        suffix += 1
+    # ``unique_path`` sanitises the name and claims a free one under a lock-free
+    # but collision-checked scheme; a hand-rolled exists()-then-write loop
+    # loses the race between two builds started from two windows.
+    output = resources.unique_path(
+        directory, f"{stem}-tune-{stamp}-{tuned_hash[:8]}.bin"
+    )
     manifest["output_path"] = str(output)
     tuned.meta["tuning_build"] = manifest
     tuned.save(output)

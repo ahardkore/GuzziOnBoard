@@ -56,3 +56,15 @@ packaging/resources/*.exe
 *.bin
 *.zip
 *.jsonl
+
+# Vendored installer binaries. `*.zip` did not cover these: the tree carries
+# vendor/ECUwb_webinstaller.exe, an 8 MiB Windows installer that no code, page
+# or document references. It is somebody else's redistributable, it is not
+# served by any page, and an unignored file of this size is a deploy risk.
+# (Anything above 25 MiB fails the upload outright; 8 MiB merely wastes the
+# upload and puts a third-party binary on our CDN.)
+vendor/**/*.exe
+vendor/**/*.msi
+vendor/**/*.dll
+*.exe
+*.msi

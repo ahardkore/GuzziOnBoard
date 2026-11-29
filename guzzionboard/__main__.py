@@ -49,6 +49,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="do not write session logs to ~/.guzzionboard/sessions",
     )
     parser.add_argument(
+        "--token",
+        default=None,
+        help=(
+            "session token for /api/ requests; required automatically (and "
+            "generated) when --host is not a loopback address, so a workshop "
+            "LAN never exposes an anonymous API"
+        ),
+    )
+    parser.add_argument(
         "--desktop", action="store_true",
         help="open the workstation in a native desktop window instead of a browser "
              "(see guzzionboard-desktop for window options)",
@@ -81,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
 
     from .server import serve
 
-    serve(host=args.host, port=args.port, record=not args.no_record)
+    serve(host=args.host, port=args.port, record=not args.no_record,
+          token=args.token)
     return 0
 
 

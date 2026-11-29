@@ -330,3 +330,23 @@ def test_manufacturer_dtc_dictionary_loads_into_profiles():
     assert mfr["YAMAHA:12"].startswith("Sensor CKP") and "P0335" in mfr["YAMAHA:12"]
     profile = cat.ecu("7sm")   # has dtc_read capability -> descriptions merged
     assert profile.dtc_descriptions.get("HONDA:1-1") == mfr["HONDA:1-1"]
+
+
+def test_the_summary_reports_open_ended_coverage_up_to_this_year():
+    """A pinned literal here went stale every January.
+
+    ``summary()['year_range']`` is shown in the UI and printed in the start-up
+    banner as "the catalog covers 1995-2026". Open-ended entries ("2020-") were
+    reported up to a hard-coded 2026, so the banner and the API understated the
+    catalog from the first day of the next model year.
+    """
+    from datetime import date
+
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    summary = catalog.summary()
+    expected = max((v.year_to or date.today().year) for v in catalog.vehicles)
+    assert summary["year_range"][1] == expected
+    assert summary["year_range"][1] >= date.today().year
+    assert summary["year_range"][0] == min(v.year_from for v in catalog.vehicles)

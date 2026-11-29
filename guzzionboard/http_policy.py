@@ -135,15 +135,31 @@ def _binds_loopback(host: str) -> bool:
     return RequestGuard.host_name(host) in LOOPBACK_HOST_NAMES
 
 
+def mint_token() -> str:
+    """A fresh per-launch session token."""
+    return secrets.token_urlsafe(32)
+
+
 def guard_for_bind(host: str, *, token: str | None = None) -> RequestGuard:
     """A guard that matches the address the operator asked us to bind.
 
-    Loopback binds get the strict host list. An explicit non-loopback bind is
-    a decision the operator already made (a workshop laptop on the LAN), so
-    the host check is relaxed there - but a request from *another web origin*
-    is still refused, because that is the check that keeps a random page in a
-    browser from pulsing relays on a connected motorcycle.
+    Loopback binds get the strict host list and no token: the operator already
+    owns that machine's loopback interface, and requiring a token there would
+    only be friction.
+
+    A non-loopback bind is a different situation. The host check is relaxed
+    (the operator chose that address, and browsers may reach it by name), but
+    *everything else on that network can reach it too* - and the API can
+    energise actuators, clear faults and read or write ECU memory. So the bind
+    is never anonymous: a token is minted (or supplied by the operator) and
+    every ``/api/`` call must carry it. The page learns it once from the URL
+    the start-up banner prints, which is what makes this usable from a phone
+    or a second laptop on the same bench.
+
+    An explicit non-loopback bind also still refuses *another web origin*,
+    because that is the check that keeps a random page in a browser from
+    pulsing relays on a connected motorcycle.
     """
     if _binds_loopback(host):
         return RequestGuard(token=token)
-    return RequestGuard(token=token, hosts=None)
+    return RequestGuard(token=token or mint_token(), hosts=None)

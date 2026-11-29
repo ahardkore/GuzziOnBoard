@@ -1026,3 +1026,37 @@ def test_apply_and_revoke_publish_atomically(tmp_path, monkeypatch):
     assert any(path.endswith("revoked-keys.json") for path in calls)
     # No temporary files are left behind by the helper.
     assert not list(directory.glob(".*.json.*"))
+
+
+# -- transport safety -------------------------------------------------------
+#
+# The envelope's signature protects the payload wherever it comes from, but a
+# redirect is still a chance for a relay to move the fetch onto cleartext -
+# urllib follows https -> http without a word. There is no reason to accept
+# that downgrade, so the fetcher refuses it and says why.
+
+
+def test_a_redirect_to_cleartext_is_refused():
+    import urllib.error
+    import urllib.request
+
+    from guzzionboard.protocol_updates import _RefuseDowngradeRedirectHandler
+
+    handler = _RefuseDowngradeRedirectHandler()
+    request = urllib.request.Request("https://updates.example/current.json")
+    with pytest.raises(urllib.error.URLError, match="non-HTTPS"):
+        handler.redirect_request(request, None, 302, "Found", {}, "http://mirror.example/x.json")
+
+
+def test_an_https_redirect_is_still_followed():
+    import urllib.request
+
+    from guzzionboard.protocol_updates import _RefuseDowngradeRedirectHandler
+
+    handler = _RefuseDowngradeRedirectHandler()
+    request = urllib.request.Request("https://updates.example/current.json")
+    followed = handler.redirect_request(
+        request, None, 302, "Found", {}, "https://cdn.example/current.json"
+    )
+    assert followed is not None
+    assert followed.full_url == "https://cdn.example/current.json"

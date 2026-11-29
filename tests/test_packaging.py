@@ -32,6 +32,39 @@ def test_console_script_is_registered():
     assert 'guzzionboard = "guzzionboard.__main__:main"' in src
 
 
+# ------------------------------------------------------------ the wheel's UI
+#
+# The page lives in `web/` at the repository root, which is outside the
+# package, so a wheel cannot carry it without help. `setup.py` copies it into
+# `guzzionboard/web/` at build time. Without that, `pip install guzzionboard`
+# installs an API that answers 404 on `/` - the worst way to be broken, because
+# every route a test touches still works.
+
+
+def test_the_ui_is_packaged_so_a_wheel_can_carry_it():
+    from guzzionboard.resources import web_root
+
+    src = open("pyproject.toml", encoding="utf-8").read()
+    assert '"guzzionboard.web"' in src, "the UI package is not declared"
+    assert (Path("guzzionboard/web/__init__.py")).is_file()
+
+    setup_py = Path("setup.py").read_text(encoding="utf-8")
+    assert "build_py" in setup_py and '"web"' in setup_py
+    # The copy target is the second place `web_root()` looks.
+    assert "guzzionboard" in setup_py and "web_root" in (
+        Path("guzzionboard/resources.py").read_text(encoding="utf-8")
+    )
+
+    root = web_root()
+    assert (root / "index.html").is_file(), root
+    assert (root / "app.js").is_file(), root
+
+
+def test_the_ui_directory_is_not_empty_in_a_checkout():
+    scripts = list(Path("web").glob("*.js"))
+    assert len(scripts) > 20, "the UI looks truncated in this checkout"
+
+
 # --------------------------------------------------------- the desktop build
 #
 # These are the parts of "it is an installed desktop application" that a test

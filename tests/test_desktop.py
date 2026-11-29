@@ -352,14 +352,40 @@ def test_token_is_required_for_api_paths_only():
 
 
 def test_an_explicit_lan_bind_relaxes_the_host_check_but_not_the_origin():
+    """A LAN bind is reachable by name, still refuses foreign origins - and is
+    no longer anonymous.
+
+    Relaxing the host check is what makes the page usable from a phone on the
+    same bench. On its own it also published an unauthenticated API that can
+    pulse actuators and read ECU memory to every device on that network, which
+    is why the bind now mints a token: the host check gets out of the way, the
+    token does the work.
+    """
     wide = guard_for_bind("0.0.0.0")
+    # Reachable by name now...
     assert wide.check(command="GET", path="/api/status", host="workshop-laptop:8000",
-                      origin=None) is None
+                      origin=None) is not None          # ...but not without the token.
     assert wide.check(command="GET", path="/api/status", host="workshop-laptop:8000",
-                      origin="https://evil.example") is not None
+                      origin=None, header_token=wide.token) is None
+    # A foreign origin is refused even with a token: the page on another
+    # origin must not be able to borrow a leaked token and drive the bike.
+    assert wide.check(command="GET", path="/api/status", host="workshop-laptop:8000",
+                      origin="https://evil.example", header_token=wide.token) is not None
+    # The token is minted per launch, not a constant anyone can bake in.
+    assert wide.token and len(wide.token) >= 32
+    assert wide.token != guard_for_bind("0.0.0.0").token
+
     loopback = guard_for_bind("127.0.0.1")
+    assert loopback.token is None                 # loopback stays frictionless
     assert loopback.check(command="GET", path="/api/status", host="workshop-laptop:8000",
                           origin=None) is not None
+
+
+def test_an_operator_supplied_token_is_used_as_given():
+    guard = guard_for_bind("192.168.1.20", token="workshop-secret")
+    assert guard.token == "workshop-secret"
+    assert guard.check(command="GET", path="/api/status", host="bench:8000",
+                       origin=None, query_token="workshop-secret") is None
 
 
 @pytest.mark.parametrize("origin", [

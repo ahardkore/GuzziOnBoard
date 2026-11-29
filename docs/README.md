@@ -11,6 +11,7 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 | [User workflows](USER_WORKFLOWS.md) | What a session actually looks like |
 | [HTTP API](API.md) | Every route, its handler and the error contract |
 | [Desktop application](DESKTOP.md) | The installed app: window, exports, self-test, logs |
+| [Troubleshooting](TROUBLESHOOTING.md) | Symptom first: the page is blank, a 403, a missing session |
 
 ## 2. Safety and evidence
 
@@ -32,6 +33,8 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 | [KMSK16 on K-Line](KMSK16_KLINE.md) · [Brand tools](BRAND_TOOLS.md) | Brand-specific decoders |
 | [Intrepid hardware](INTREPID_HARDWARE.md) · [J2534 and projects](J2534_AND_PROJECTS.md) | Adapter support and its licensing |
 | [7SM workflow](7SM_WORKFLOW.md) · [Harley tuning](HARLEY_TUNING.md) | The two most-developed families |
+| [Catalog schema](CATALOG_SCHEMA.md) | The JSON a contributor edits to add a motorcycle |
+| [Session files](SESSION_FILES.md) | The recording format, and what a torn file does |
 
 ## 4. Maps, tools and research
 
@@ -42,6 +45,7 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 | [Protocol updates](PROTOCOL_UPDATES.md) · [Hosted read sharing](HOSTED_READ_SHARING.md) · [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) | The signed-update and opt-in sharing paths |
 | [Offline toolkit](OFFLINE_TOOLKIT.md) · [Format tools](FORMAT_TOOLS.md) · [Bench calculators](BENCH_CALCULATORS.md) | Tools that never touch a motorcycle |
 | [Help module](HELP_MODULE.md) | The in-app help content and how it is tested |
+| [Front end](FRONTEND.md) | The page without a build step: markers, headers, token, caching |
 | [Workshop reference tools](WORKSHOP_REFERENCE_TOOLS.md) | The external tools each utility was checked against |
 | [External motorcycle research](EXTERNAL_MOTORCYCLE_RESEARCH.md) | The source review behind the cross-brand coverage |
 | [Tool expansion research](TOOL_EXPANSION_RESEARCH.md) | Candidate tools, brand by brand |

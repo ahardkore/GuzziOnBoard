@@ -13,12 +13,27 @@ with `code: demo_local_only`, never a fake success.
 ## Conventions
 
 * Base URL: `http://127.0.0.1:8000` (console) or the desktop shell's port.
-  The console server binds loopback only; a wider bind is an explicit
-  `--host`, and it is warned about because any client on the network can
-  then call the API directly.
+  The console server binds loopback only. A wider bind is an explicit
+  `--host`, and it is never anonymous: the bind mints a per-launch session
+  token (or takes `--token`/`GOB_TOKEN`), prints the URL to open, and answers
+  `403` to any `/api/` request that does not carry it. The page learns the
+  token from that URL, keeps it for the tab and strips it from the address
+  bar, so a phone or a second laptop on the same bench works without anyone
+  typing a secret.
 * `GET` routes take query parameters; `POST` routes take one JSON object.
   `Content-Length` is required, must be numeric, must not exceed 16 MiB, and
   a body containing `NaN`/`Infinity` is refused.
+* `HEAD` is answered for static files only. On any `/api/` path it is
+  `405` with an `Allow` header, because `HEAD` is sent by link prefetchers,
+  monitoring probes and security scanners, and must never perform a poll or
+  write to the session log.
+* Every answer carries `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and a
+  `Content-Security-Policy` with `frame-ancestors 'none'`: this window can
+  pulse actuators, so it must not be embeddable in another page at all.
+* Static assets are served with `Cache-Control: no-cache` and a weak `ETag`,
+  so a reload costs one `304` per file instead of refetching the UI, and with
+  gzip when the client offers it.
 * Every answer is a JSON object. Failures carry `error` and `code`:
   `bad_request` (400), `safety`/`token`/`refused` (403), `not_connected`/
   `programming` (409), `no_driver`/`no_key_provider` (501), `transport`/
@@ -45,9 +60,9 @@ with `code: demo_local_only`, never a fake success.
 | `GET /api/dtcs` | `get_dtcs` | answers `context_note`, `clear` |
 | `GET /api/actuators` | `get_actuators` | answers `actuators`, `active`, `decision` |
 | `GET /api/routines` | `get_routines` | answers `routines`, `decision` |
-| `GET /api/sessions` | `get_sessions` | answers `sessions` |
-| `GET /api/sessions/events` | `get_session_events` | answers `name`, `total`, `events`, `error` |
-| `GET /api/sessions/replay` | `get_session_replay` | Scrubbable snapshots, with derived values and findings redone.; answers `error` |
+| `GET /api/sessions` | `get_sessions` | answers `sessions`, each with `partial` and `corrupt_lines` |
+| `GET /api/sessions/events` | `get_session_events` | answers `name`, `total`, `events`, `partial`, `corrupt_lines`, `note`, `error` |
+| `GET /api/sessions/replay` | `get_session_replay` | Scrubbable snapshots, with derived values and findings redone; answers `definition` (`recorded`, `used`, `matched`, `warning`), `partial`, `corrupt_lines` |
 | `GET /api/procedures` | `get_procedures` | answers `procedures`, `run`, `note` |
 | `GET /api/report` | `get_report` | answers `report`, `temp_unit`, `text` |
 | `GET /api/maps` | `get_maps` | answers `directory`, `bundled_directory`, `xdfs`, `groups`, `vehicle`, `base_map`, `build`, `make`, … |

@@ -34,6 +34,27 @@ minor bump may include a breaking change; it is always called out here.
 - **XDF equations are no longer evaluated with `eval`.** They are parsed and
   walked against a fixed arithmetic table, so a hole in the allowlist regex is
   no longer code execution.
+- **A non-loopback bind is no longer an anonymous API.** It minted nothing, so
+  `--host 0.0.0.0` published routes that pulse actuators and read ECU memory to
+  every device on the network, protected only by an `Origin` check that no
+  non-browser client sends. `guard_for_bind()` now mints a per-launch token (or
+  takes `--token`), prints `…?token=…` in the banner, and answers `403` without
+  it. The page learns it from that URL, keeps it for the tab and scrubs it from
+  the address bar (`TOKEN_BRIDGE_SCRIPT`); `sendBeacon` URLs get it too.
+- **The workstation cannot be framed.** Every response now carries
+  `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`,
+  `Referrer-Policy: no-referrer` and `nosniff`. The Origin check stops
+  cross-origin *calls*; it cannot stop clickjacking, because a framed page makes
+  same-origin calls - and this API can energise actuators and clear faults.
+- **`HEAD /api/*` is `405`, not a request.** `do_HEAD` forwarded to `do_GET`, so
+  `HEAD /api/live` performed a polling sweep and wrote frames into the session
+  log; `HEAD` is sent by prefetchers, monitoring probes and antivirus scanners.
+- **CSV exports cannot become spreadsheet formulas.** A cell starting with `=`,
+  `+`, `-`, `@`, TAB or CR is prefixed with an apostrophe in
+  `guzzionboard/csvsafe.py` and in `web/app.js` (numbers keep their sign).
+  Channel names and fault text can come from third-party tables.
+- **A protocol-update fetch refuses an HTTPS→HTTP redirect.** `urllib` follows
+  it silently, moving the fetch onto cleartext; there is no reason to accept it.
 
 ### Changed
 
@@ -57,6 +78,36 @@ minor bump may include a breaking change; it is always called out here.
   fails when a server route is added without a demo answer.
 - The demo snapshot is cached normally instead of refetched on every visit.
 - `desktop.log` rotates at 2 MiB.
+- **`pip install` now ships the UI.** `web/` lives at the repository root (it is
+  also the static site), which a wheel cannot reach; `setup.py` copies it into
+  `guzzionboard/web/` at build time and `resources.web_root()` already looked
+  there. The wheel used to answer `404` on `/` with every API route working, and
+  `--selftest` reported "4 of 25 checks failed". CI now builds the wheel,
+  installs it into a clean environment and runs the self-test.
+- **A torn session file is listed and readable.** `SessionLog.read_tolerant()`
+  skips unparseable lines and reports the count; `/api/sessions`, `/events` and
+  `/replay` carry `partial` and `corrupt_lines`, and the UI says so. One bad
+  byte used to hide the whole recording behind a 404/500. The strict reader is
+  kept for comparison and confirmation, which must not guess.
+- **Replay decodes with the definition the recording names.** A Griso recording
+  replayed while a V85 TT was selected re-derived channels from the wrong
+  family; the answer now carries `definition: {recorded, used, matched,
+  warning}`.
+- **Static assets are revalidated instead of refetched**, with `ETag`,
+  `Last-Modified` and gzip above 1 KiB: a reload is one `304` per file and the
+  first load is ~4x smaller (`app.js` 390 KiB → 100 KiB).
+- **`Api` state is guarded by one `RLock`.** `ThreadingHTTPServer` runs every
+  request on its own thread and the page overlaps requests by design; the
+  analyzer, the programming service and the active procedure run were
+  read-modify-written without it.
+- **`FirmwareImage.save()` publishes atomically and re-hashes the result.** A
+  plain `write_bytes` leaves a truncated dump beside a sidecar asserting a hash
+  the file does not have; a dump that does not verify now refuses to get one.
+- **`catalog.summary()` reports open-ended coverage up to the current year**
+  instead of a pinned `2026`, and `tuning.build_tune()` uses
+  `resources.unique_path()` instead of an `exists()`-then-write race.
+- The start-up banner flushes, so the URL (and a LAN token) is visible under
+  systemd/nohup instead of buffered until exit.
 
 ### Added
 
@@ -68,7 +119,18 @@ minor bump may include a breaking change; it is always called out here.
   map cells and editors carry spoken labels, and motion respects
   `prefers-reduced-motion`.
 - CI: Python 3.11/3.12/3.13, `ruff`, coverage, the desktop Playwright gate and a
-  demo-parity job.
+  demo-parity job. Now also: `node --check` over every `web/*.js`, a wheel job
+  that installs the built wheel and runs `--selftest`, and a coverage ratchet
+  (`coverage report --fail-under=86`).
+- `docs/FRONTEND.md`, `docs/SESSION_FILES.md`, `docs/CATALOG_SCHEMA.md` and
+  `docs/TROUBLESHOOTING.md`.
+- `tests/test_http_hardening.py` (HEAD, headers, conditional requests, LAN
+  token), `tests/test_session_resilience.py`, `tests/test_session_api.py`,
+  `tests/test_ack_parity.py` (the acknowledgement text the page types back must
+  be the server's), `tests/test_web_sources.py` (the page's script list),
+  `tests/test_checksum_provider_contract.py`, `tests/test_recommendations.py`,
+  `tests/test_optional_deps.py` and `tests/test_golden_transcript.py` (a pinned
+  fast-init/start-communication/identify exchange, byte for byte).
 
 ### Fixed
 

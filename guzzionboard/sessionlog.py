@@ -143,6 +143,38 @@ class SessionLog:
         return removed
 
     # -- reading ----------------------------------------------------------
+    @staticmethod
+    def read_tolerant(path: str | Path) -> tuple[list[dict], int]:
+        """Read a recording, skipping lines that are not valid JSON.
+
+        A session file is appended to and flushed line by line, so the one
+        thing that *will* eventually happen on a real machine is a torn last
+        line: the laptop loses power, the process is killed, or the disk
+        fills. Strict parsing then loses the whole session - the list hides
+        it and the events/replay routes answer 500 - even though every line
+        before the tear is perfectly good evidence.
+
+        Returns ``(events, corrupt_lines)``. A corrupt line is reported, not
+        repaired: this reader never rewrites a recording.
+        """
+        events: list[dict] = []
+        corrupt = 0
+        with Path(path).open(encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    corrupt += 1
+                    continue
+                if isinstance(event, dict):
+                    events.append(event)
+                else:
+                    corrupt += 1
+        return events, corrupt
+
     @property
     def recent(self) -> list[dict]:
         with self._lock:
@@ -165,6 +197,13 @@ class SessionLog:
 
     @staticmethod
     def read(path: str | Path) -> Iterator[dict]:
+        """Yield every event, raising on a corrupt line.
+
+        Kept for callers that need to know a file is intact (the comparison
+        and confirmation paths). Anything the *user* is browsing should use
+        :meth:`read_tolerant`, which reports a torn tail instead of hiding a
+        whole session behind a 500.
+        """
         with Path(path).open(encoding="utf-8") as handle:
             for line in handle:
                 line = line.strip()
@@ -182,23 +221,34 @@ class SessionLog:
             counts: dict = {}
             samples = 0
             try:
-                for event in SessionLog.read(path):
-                    if event["kind"] == "session_start":
-                        meta = event.get("meta", {})
-                    elif event["kind"] == "session_end":
-                        counts = event.get("counts", {})
-                    elif event["kind"] == "sample":
-                        samples += 1
-            except (OSError, json.JSONDecodeError):
+                events, corrupt = SessionLog.read_tolerant(path)
+            except OSError:
+                continue
+            for event in events:
+                if event.get("kind") == "session_start":
+                    meta = event.get("meta", {})
+                elif event.get("kind") == "session_end":
+                    counts = event.get("counts", {})
+                elif event.get("kind") == "sample":
+                    samples += 1
+            try:
+                size = path.stat().st_size
+                modified = path.stat().st_mtime
+            except OSError:
+                # Pruned by another session between the glob and the stat.
                 continue
             found.append(
                 {
                     "path": str(path),
                     "name": path.name,
-                    "size": path.stat().st_size,
-                    "modified": path.stat().st_mtime,
+                    "size": size,
+                    "modified": modified,
                     "meta": meta,
                     "counts": counts or {"sample": samples},
+                    # A torn tail is reported so the UI can say so, rather
+                    # than dropping the recording from the list.
+                    "partial": corrupt > 0,
+                    "corrupt_lines": corrupt,
                 }
             )
         return found

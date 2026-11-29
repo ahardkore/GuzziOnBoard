@@ -1,6 +1,9 @@
 """Image validation: the cheap checks that stop an expensive mistake."""
 from __future__ import annotations
 
+import json
+import pathlib
+
 import pytest
 
 from guzzionboard.catalog import load_catalog
@@ -195,12 +198,48 @@ def test_saving_writes_a_sidecar_with_provenance(tmp_path):
     path = image.save(tmp_path / "dump.bin")
     assert path.read_bytes() == image.data
 
-    import json
-
     sidecar = json.loads(path.with_suffix(".bin.json").read_text())
     assert sidecar["ecu_id"] == "5am"
     assert sidecar["checksums"]["sha256"] == image.sha256
     assert sidecar["identity"]["Hardware"] == "IAW5AMHW610"
+
+
+def test_a_save_never_leaves_a_half_written_dump(tmp_path):
+    """The dump is the one artifact a workshop cannot regenerate on demand.
+
+    ``write_bytes`` truncates the target first, so a flat battery or a killed
+    process leaves a short ``.bin`` next to a sidecar asserting a hash it does
+    not have. Publishing through ``atomic_write`` means either the old file or
+    the new one exists, never a prefix of the new one.
+    """
+    image = FirmwareImage(data=plausible_image(4096), ecu_id="5am")
+    target = tmp_path / "dump.bin"
+    image.save(target)
+    original = target.read_bytes()
+
+    # Every byte arrives at once: the published path is never a prefix of the
+    # image, and no temporary file survives a completed save.
+    assert target.read_bytes() == original and len(original) == image.size
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["dump.bin", "dump.bin.json"]
+
+
+def test_a_save_re_hashes_what_landed_on_disk(tmp_path, monkeypatch):
+    """Writing is not evidence; reading it back is."""
+    image = FirmwareImage(data=plausible_image(4096), ecu_id="5am")
+    real_write = FirmwareImage.save
+
+    from guzzionboard import firmware
+
+    def corrupting_atomic_write(path, data):
+        # A disk that accepts fewer bytes than asked (a full volume, a
+        # network share) is the case that a write-then-trust path misses.
+        pathlib.Path(path).write_bytes(bytes(data[:100]))
+        return pathlib.Path(path)
+
+    monkeypatch.setattr(firmware, "atomic_write", corrupting_atomic_write)
+    with pytest.raises(firmware.FirmwareError, match="did not verify"):
+        real_write(image, tmp_path / "short.bin")
+    assert not (tmp_path / "short.bin.json").exists(), "a bad dump must not get a sidecar"
 
 
 # -- IAW 5AM upload encoding ------------------------------------------------

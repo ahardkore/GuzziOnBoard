@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import io
 
+from . import csvsafe
 from .derived import Analyzer
 
 #: Samples closer together than this are considered one polling sweep.
@@ -80,8 +81,8 @@ def to_csv(events, include_raw: bool = True) -> str:
     if include_raw:
         header += [f"{k}_raw" for k in keys]
         unit_row += ["bytes"] * len(keys)
-    writer.writerow(header)
-    writer.writerow(unit_row)
+    writer.writerow(csvsafe.row(header))
+    writer.writerow(csvsafe.row(unit_row))
 
     t0 = sweep_list[0]["t"] if sweep_list else 0.0
     for sweep in sweep_list:
@@ -89,7 +90,7 @@ def to_csv(events, include_raw: bool = True) -> str:
         row += [sweep["values"].get(k, {}).get("value", "") for k in keys]
         if include_raw:
             row += [sweep["values"].get(k, {}).get("raw", "") for k in keys]
-        writer.writerow(row)
+        writer.writerow(csvsafe.row(row))
     return buffer.getvalue()
 
 

@@ -710,6 +710,24 @@ def verify_envelope(
 # -------------------------------------------------------------------- fetches
 
 
+class _RefuseDowngradeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only while it stays on HTTPS.
+
+    ``urllib`` follows ``https://`` -> ``http://`` silently, which would let a
+    compromised or misconfigured relay move the fetch (and the user's
+    ``User-Agent``, and their IP-versus-content association) onto cleartext.
+    The envelope's signature still protects the payload, but there is no
+    reason to accept the downgrade: refuse it and say so.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not str(newurl).lower().startswith("https://"):
+            raise urllib.error.URLError(
+                f"refusing a redirect to a non-HTTPS update URL ({newurl})"
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_pack(url: str | None = None, *, timeout: float = MAX_FETCH_SECONDS) -> dict:
     """Download an envelope. HTTPS or a local file; nothing else."""
     url = (url or os.environ.get("GOB_PROTOCOL_UPDATE_URL") or DEFAULT_PACK_URL).strip()
@@ -729,8 +747,9 @@ def fetch_pack(url: str | None = None, *, timeout: float = MAX_FETCH_SECONDS) ->
         request = urllib.request.Request(
             url, headers={"User-Agent": f"GuzziOnBoard/{__version__}"}
         )
+        opener = urllib.request.build_opener(_RefuseDowngradeRedirectHandler)
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 raw = response.read(MAX_PACK_BYTES + 1)
         except (urllib.error.URLError, OSError) as exc:
             raise ProtocolUpdateError(f"could not fetch {url}: {exc}") from exc

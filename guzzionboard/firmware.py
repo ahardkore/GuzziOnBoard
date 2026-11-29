@@ -18,10 +18,13 @@ Checks implemented:
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from .storage import atomic_write
 
 
 class FirmwareError(Exception):
@@ -313,17 +316,33 @@ class FirmwareImage:
         return cls(data=path.read_bytes(), source="file", path=str(path), **kw)
 
     def save(self, path: str | Path) -> Path:
+        """Publish the image and its sidecar, atomically, and prove the result.
+
+        An ECU read is the most valuable artifact this application produces:
+        it is twenty minutes on the wire and it cannot be repeated on demand.
+        A plain ``write_bytes`` interrupted by a flat laptop battery, a full
+        disk or a killed process leaves a truncated ``.bin`` next to a sidecar
+        that asserts a hash the file does not have, and neither failure is
+        detected later. So both files go through the same atomic publication
+        the rest of the application uses, and the bytes on disk are hashed
+        again before this returns.
+        """
         path = Path(path).expanduser()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(self.data)
         # Set this before serialising so a moved/opened sidecar identifies the
         # artifact it actually describes, rather than the source path.
         self.path = str(path)
+        atomic_write(path, self.data)
+        written = path.read_bytes()
+        if hashlib.sha256(written).hexdigest() != self.sha256:
+            raise FirmwareError(
+                f"{path.name} did not verify after writing; treat it as unusable "
+                "and read the ECU again"
+            )
         sidecar = path.with_suffix(path.suffix + ".json")
-        import json
-
-        sidecar.write_text(
-            json.dumps(self.describe(), indent=2, default=str), encoding="utf-8"
+        atomic_write(
+            sidecar,
+            (json.dumps(self.describe(), indent=2, default=str) + "\n").encode("utf-8"),
         )
         return path
 

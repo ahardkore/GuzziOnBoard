@@ -35,6 +35,25 @@ jobs:
           pip install -e . --no-deps
           python3 scripts/build_demo_data.py --check
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Every browser file parses
+        # The page loads classic scripts with no build step, so a syntax error
+        # in any file is a blank page at runtime and nothing catches it in
+        # Python. This is the whole "build" for `web/`.
+        run: |
+          fail=0
+          for file in web/*.js; do
+            node --check "$file" || fail=1
+          done
+          exit $fail
+
+      - name: The page's script list matches the files on disk
+        run: pytest -q tests/test_web_sources.py
+
   tests:
     runs-on: ubuntu-latest
     strategy:
@@ -86,6 +105,16 @@ jobs:
           --cov=guzzionboard --cov-report=term-missing:skip-covered
           --cov-report=xml
 
+      - name: Coverage ratchet
+        # The suite measures ~86.3%. A change that drops it is a coverage
+        # regression even if every test still passes, so the number is checked
+        # - on one interpreter only, because the other legs run the same tests
+        # and only add measurement noise (different bytecode paths, different
+        # branch counts). Raise this number when the suite gets better; never
+        # lower it to make a red build green.
+        if: matrix.python == '3.11'
+        run: coverage report --fail-under=86
+
       - name: Run Playwright browser tests (static/demo host)
         run: npx playwright test --reporter=list
 
@@ -133,3 +162,60 @@ jobs:
 
       - name: Run the demo through a whole simulated session
         run: node tests/demo_browser_check.mjs
+
+  # The wheel is what `pip install guzzionboard` actually gets, and it is not
+  # the same artifact as the checkout: `web/` lives at the repository root and
+  # has to be copied in at build time. Before this job existed, the wheel
+  # shipped the API and no page, so `/` answered 404 while every route worked -
+  # a failure the source-tree tests cannot see.
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build the wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --outdir dist
+
+      - name: The UI is inside the wheel
+        run: |
+          python - <<'PY'
+          import glob, zipfile
+          wheel = sorted(glob.glob("dist/*.whl"))[-1]
+          names = zipfile.ZipFile(wheel).namelist()
+          for required in ("guzzionboard/web/index.html", "guzzionboard/web/app.js"):
+              assert required in names, f"{required} missing from {wheel}"
+          print(f"{wheel}: {len(names)} entries, UI present")
+          PY
+
+      - name: Install into a clean environment and run the self-test
+        run: |
+          python -m venv /tmp/wheelcheck
+          /tmp/wheelcheck/bin/pip install --upgrade pip
+          /tmp/wheelcheck/bin/pip install dist/*.whl
+          /tmp/wheelcheck/bin/guzzionboard --selftest
+
+      - name: The installed copy serves the page, not a 404
+        run: |
+          /tmp/wheelcheck/bin/python - <<'PY'
+          import threading, urllib.request
+          from guzzionboard.server import make_handler
+          from guzzionboard.workstation import Workstation
+
+          handler = make_handler(Workstation(record=False), guard=None)
+          from http.server import ThreadingHTTPServer
+          server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+          threading.Thread(target=server.serve_forever, daemon=True).start()
+          port = server.server_address[1]
+          with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=20) as response:
+              body = response.read()
+          assert b"GuzziOnBoard" in body or b"<body" in body, "index.html did not arrive"
+          print(f"/ answered {len(body)} bytes from the installed wheel")
+          PY

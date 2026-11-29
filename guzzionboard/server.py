@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import gzip
 import hashlib
 import json
 import math
@@ -20,6 +21,7 @@ import secrets
 import threading
 import time
 import traceback
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -194,11 +196,114 @@ DESKTOP_BRIDGE_TAG = b'<script src="/desktop-bridge.js"></script>'
 DESKTOP_BODY_TAG = b'<body data-backend="live" data-desktop="1">'
 
 
-def mark_live_backend(body: bytes) -> bytes:
-    """Tag the served workstation page as backed by this process."""
-    if LIVE_BACKEND_MARKER in body:
+#: The two scripts that implement the hosted demo. Together they are ~380 KiB
+#: of browser code that stands down immediately when the real backend is in
+#: front of the page (``demo-api.js`` sees the marker below and returns), so a
+#: local install should never download them at all.
+_DEMO_SCRIPT_TAGS = re.compile(
+    rb"[ \t]*<script src=\"demo-(?:api|lab)\.js\"></script>[ \t]*\r?\n?"
+)
+
+
+#: The page is one application, and it may frame nothing and be framed by
+#: nothing. ``script-src 'self'`` is deliberately not paired with
+#: ``'unsafe-inline'``... except that the app itself is written with inline
+#: handlers in places, so the policy keeps inline styles and scripts working
+#: while removing remote code and framing. Tightening ``script-src`` further
+#: is a separate, testable change (see docs/FRONTEND.md).
+SECURITY_HEADERS = {
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": (
+        "frame-ancestors 'none'; "
+        "object-src 'none'; "
+        "base-uri 'none'; "
+        "form-action 'self'"
+    ),
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+}
+
+#: Static assets are revalidated on every load (cheap: one 304) rather than
+#: refetched, because the UI is ~1.5 MiB of JavaScript and CSS.
+STATIC_CACHE_CONTROL = "no-cache"
+
+#: Below this size compression costs more than it saves on a loopback socket.
+GZIP_MIN_BYTES = 1024
+
+
+#: A page served from a non-loopback bind has to prove it was given this
+#: launch's token (see :func:`guzzionboard.http_policy.guard_for_bind`). The
+#: token arrives once in the URL the start-up banner prints; this script moves
+#: it into the tab, scrubs it from the address bar, and attaches it to every
+#: ``/api/`` call - including the ``sendBeacon`` on unload, which cannot carry
+#: a header. Inlined rather than served as a file so a page load cannot race
+#: the patch.
+TOKEN_BRIDGE_SCRIPT = b"""<script>
+/* This workstation is bound to a non-loopback address, so its API requires
+   the per-launch token printed in the start-up banner. It is read from the URL
+   once, kept for this tab only, and removed from the address bar so it does
+   not reach history, a bookmark or a screenshot. See docs/FRONTEND.md. */
+(function () {
+  'use strict';
+  var KEY = 'gobBenchToken';
+  var params = new URLSearchParams(window.location.search);
+  var fromUrl = params.get('token');
+  if (fromUrl) {
+    try { window.sessionStorage.setItem(KEY, fromUrl); } catch (e) { /* private mode */ }
+    params.delete('token');
+    var rest = params.toString();
+    window.history.replaceState(
+      null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash
+    );
+  }
+  var token = null;
+  try { token = window.sessionStorage.getItem(KEY); } catch (e) { token = fromUrl; }
+  if (!token) return;
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    if (typeof input !== 'string' || input.indexOf('/api/') !== 0) {
+      return realFetch(input, init);
+    }
+    init = init || {};
+    var headers = new Headers(init.headers || {});
+    headers.set('X-GuzziOnBoard-Token', token);
+    init.headers = headers;
+    return realFetch(input, init);
+  };
+  var realBeacon = navigator.sendBeacon && navigator.sendBeacon.bind(navigator);
+  if (realBeacon) {
+    navigator.sendBeacon = function (url, data) {
+      if (typeof url === 'string' && url.indexOf('/api/') === 0) {
+        url += (url.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(token);
+      }
+      return realBeacon(url, data);
+    };
+  }
+})();
+</script>"""
+
+
+def add_token_bridge(body: bytes) -> bytes:
+    """Install the bench-token bridge ahead of the application scripts."""
+    if b"gobBenchToken" in body:
         return body
-    return body.replace(b"<body>", LIVE_BACKEND_MARKER, 1)
+    if LIVE_BACKEND_MARKER in body:
+        return body.replace(LIVE_BACKEND_MARKER,
+                            LIVE_BACKEND_MARKER + b"\n" + TOKEN_BRIDGE_SCRIPT, 1)
+    return body.replace(b"<body>", b"<body>" + TOKEN_BRIDGE_SCRIPT, 1)
+
+
+def mark_live_backend(body: bytes) -> bytes:
+    """Tag the served workstation page as backed by this process.
+
+    Also drops the two hosted-demo scripts: with a real backend behind the
+    page they do nothing but cost every page load ~380 KiB of transfer and
+    parse time. The marker stays the single source of truth - the scripts are
+    simply not needed where the marker is set.
+    """
+    if LIVE_BACKEND_MARKER not in body:
+        body = body.replace(b"<body>", LIVE_BACKEND_MARKER, 1)
+    return _DEMO_SCRIPT_TAGS.sub(b"", body)
 
 
 def mark_desktop(body: bytes) -> bytes:
@@ -285,6 +390,13 @@ class Api:
     def __init__(self, workstation: Workstation, *, desktop=None):
         self.ws = workstation
         self.desktop = desktop
+        #: Guards the per-request state below. ``ThreadingHTTPServer`` runs
+        #: every request on its own thread, and the page overlaps requests by
+        #: design (ribbon buttons, keyboard shortcuts, a status poll every five
+        #: seconds), so "one tab, one request at a time" is not an assumption
+        #: this object may make. A re-entrant lock keeps handlers that call one
+        #: another (``get_live`` -> ``_analysis``) simple.
+        self._state_lock = threading.RLock()
         self._prog: ProgrammingService | None = None
         #: Derived channels and plausibility checks keep a short rolling
         #: window, so the analyzer outlives a single request but is thrown
@@ -514,17 +626,21 @@ class Api:
 
     def _analysis(self) -> Analyzer:
         service = self.ws.require_service()
-        if self._analyzer is None or self._analyzer_for is not service:
-            self._analyzer = Analyzer(service.profile)
-            self._analyzer_for = service
-        return self._analyzer
+        with self._state_lock:
+            if self._analyzer is None or self._analyzer_for is not service:
+                self._analyzer = Analyzer(service.profile)
+                self._analyzer_for = service
+            return self._analyzer
 
     def get_live(self, query: dict) -> tuple[int, dict]:
         keys = (query.get("keys") or [""])[0]
         selected = [k for k in keys.split(",") if k] or None
         service = self.ws.require_service()
+        # The read itself serialises on the diagnostics session; the analyzer
+        # is this object's own state and needs this object's lock.
         samples = service.read_parameters(selected)
-        analysis = self._analysis().update(samples)
+        with self._state_lock:
+            analysis = self._analysis().update(samples)
         return 200, {
             "at": samples[0].at if samples else 0,
             "samples": [s.as_dict() for s in samples],
@@ -736,8 +852,21 @@ class Api:
         if path is None:
             return 404, {"error": "no such session"}
         limit = int((query.get("limit") or ["500"])[0])
-        events = list(SessionLog.read(path))
-        return 200, {"name": name, "total": len(events), "events": events[-limit:]}
+        events, corrupt = SessionLog.read_tolerant(path)
+        payload = {
+            "name": name,
+            "total": len(events),
+            "events": events[-limit:],
+            "partial": corrupt > 0,
+            "corrupt_lines": corrupt,
+        }
+        if corrupt:
+            payload["note"] = (
+                f"{corrupt} line(s) of this recording are unreadable (a torn "
+                "write, usually from an interrupted session). Everything "
+                "shown is intact; the file has not been modified."
+            )
+        return 200, payload
 
     def _session_path(self, name: str):
         """Resolve a session name inside the session directory, or None.
@@ -759,16 +888,47 @@ class Api:
         path = self._session_path(name)
         if path is None:
             return 404, {"error": "no such session"}
-        events = list(SessionLog.read(path))
-        profile = self.ws.selection.profile
+        events, corrupt = SessionLog.read_tolerant(path)
+        # Decode with the definition the session was recorded against, not
+        # whatever happens to be selected now: replaying a Griso recording
+        # while a V85 TT is selected must not silently re-derive channels
+        # from the wrong family.
+        recorded = ""
+        for event in events:
+            if event.get("kind") == "session_start":
+                recorded = str((event.get("meta") or {}).get("ecu") or "")
+                break
+        profile = None
+        definition = {"recorded": recorded, "used": "", "matched": False}
+        if recorded:
+            try:
+                profile = self.ws.catalog.ecu(recorded)
+                definition["used"] = profile.id
+                definition["matched"] = True
+            except CatalogError:
+                profile = None
+        if profile is None:
+            current = self.ws.selection.profile
+            profile = current
+            definition["used"] = current.id if current else ""
         payload = replay.frames(events, profile)
         payload["name"] = name
+        payload["definition"] = definition
+        if recorded and not definition["matched"]:
+            payload["definition"]["warning"] = (
+                f"this recording names ECU {recorded!r}, which this catalog "
+                "does not have; derived values use the current selection if "
+                "there is one"
+            )
+        payload["partial"] = corrupt > 0
+        payload["corrupt_lines"] = corrupt
         return 200, payload
 
     # -- guided procedures ------------------------------------------------
 
     def get_procedures(self, query: dict) -> tuple[int, dict]:
-        run = self._run.as_dict() if self._run else None
+        with self._state_lock:
+            run = self._run.as_dict() if self._run else None
         return 200, {
             "procedures": procedures.available(self.ws.selection.profile),
             "run": run,
@@ -788,17 +948,23 @@ class Api:
         missing = procedure.missing_for(service.profile)
         if missing:
             return 400, {"error": "this ECU family is missing: " + ", ".join(missing)}
-        self._run = procedures.ProcedureRun(procedure, service)
+        with self._state_lock:
+            self._run = procedures.ProcedureRun(procedure, service)
+            state = self._run.as_dict()
         service.log.action("procedure_start", {"key": key, "name": procedure.name})
-        return 200, {"run": self._run.as_dict()}
+        return 200, {"run": state}
 
     def post_procedure_advance(self, body: dict) -> tuple[int, dict]:
-        if self._run is None:
-            return 400, {"error": "no procedure is running"}
-        try:
-            state = self._run.advance(body.get("value"))
-        except procedures.ProcedureError as exc:
-            return 400, {"error": str(exc)}
+        # Stepping a guided procedure is a read-modify-write on one object:
+        # two overlapping advances (a double click, a keyboard repeat) must
+        # not both consume the same step.
+        with self._state_lock:
+            if self._run is None:
+                return 400, {"error": "no procedure is running"}
+            try:
+                state = self._run.advance(body.get("value"))
+            except procedures.ProcedureError as exc:
+                return 400, {"error": str(exc)}
         if state["status"] in ("done", "blocked"):
             self.ws.require_service().log.action(
                 "procedure_end",
@@ -808,9 +974,10 @@ class Api:
         return 200, {"run": state}
 
     def post_procedure_abort(self, body: dict) -> tuple[int, dict]:
-        if self._run is None:
-            return 400, {"error": "no procedure is running"}
-        state = self._run.abort()
+        with self._state_lock:
+            if self._run is None:
+                return 400, {"error": "no procedure is running"}
+            state = self._run.abort()
         return 200, {"run": state}
 
     def get_report(self, query: dict) -> tuple[int, dict]:
@@ -824,9 +991,11 @@ class Api:
 
     # -- memory and programming ------------------------------------------
     def _programming(self) -> ProgrammingService:
-        if self._prog is None or self._prog.diag is not self.ws.require_service():
-            self._prog = ProgrammingService(self.ws.require_service())
-        return self._prog
+        service = self.ws.require_service()
+        with self._state_lock:
+            if self._prog is None or self._prog.diag is not service:
+                self._prog = ProgrammingService(service)
+            return self._prog
 
     def get_memory(self, query: dict) -> tuple[int, dict]:
         prog = self._programming()
@@ -2847,13 +3016,22 @@ def make_handler(workstation: Workstation, *, guard: RequestGuard | None = None,
             self._json(status, {"error": message, "code": "guard"})
             return True
 
-        def _send(self, status: int, body: bytes, content_type: str) -> None:
+        def _send(self, status: int, body: bytes, content_type: str, *,
+                  cache_control: str = "no-store",
+                  extra: dict[str, str] | None = None) -> None:
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            # Local tool: no third-party origins, no framing surprises.
-            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", cache_control)
+            # The Origin check stops cross-origin *calls*; it cannot stop
+            # clickjacking, because a framed page makes same-origin calls.
+            # The API can pulse actuators and clear faults, so this window
+            # must not be embeddable anywhere - including in another page on
+            # this same workstation.
+            for name, value in SECURITY_HEADERS.items():
+                self.send_header(name, value)
+            for name, value in (extra or {}).items():
+                self.send_header(name, value)
             self.end_headers()
             if self.command == "HEAD":
                 return
@@ -2925,6 +3103,26 @@ def make_handler(workstation: Workstation, *, guard: RequestGuard | None = None,
             self._serve_static(parsed.path)
 
         def do_HEAD(self):
+            """Metadata only, and never a side effect.
+
+            ``HEAD`` used to be ``do_GET()``. That is wrong for this API: a
+            ``HEAD /api/live`` performed a full polling sweep and wrote the
+            frames and samples into the session log, and ``HEAD`` is sent by
+            things nobody controls - link prefetchers, monitoring probes,
+            antivirus link scanners, browser extensions. Static files keep
+            the GET behaviour (headers are what HEAD is for); API routes
+            answer 405 with the methods that do exist.
+            """
+            parsed = urlparse(self.path)
+            if parsed.path.startswith("/api/"):
+                allowed = [
+                    method
+                    for method, table in (("GET", ROUTES_GET), ("POST", ROUTES_POST))
+                    if parsed.path in table
+                ] or ["GET", "POST"]
+                self._send(405, b"", "application/json",
+                           extra={"Allow": ", ".join(allowed)})
+                return
             self.do_GET()
 
         def do_POST(self):
@@ -2986,12 +3184,73 @@ def make_handler(workstation: Workstation, *, guard: RequestGuard | None = None,
             content_type = CONTENT_TYPES.get(
                 suffix, mimetypes.guess_type(target.name)[0] or "application/octet-stream"
             )
-            body = target.read_bytes()
+            try:
+                body = target.read_bytes()
+                modified = target.stat().st_mtime
+            except OSError:
+                self._send(404, b"not found", "text/plain")
+                return
             if target.name == "index.html":
                 body = mark_live_backend(body)
                 if desktop is not None:
                     body = mark_desktop(body)
-            self._send(200, body, content_type)
+                elif guard is not None and guard.token:
+                    # Bound wider than loopback: the page must carry the token.
+                    body = add_token_bridge(body)
+            self._send_asset(body, content_type, modified)
+
+        def _send_asset(self, body: bytes, content_type: str, modified: float) -> None:
+            """A static asset, revalidated and compressed.
+
+            The UI is ~1.5 MiB of JavaScript and CSS, and every reload used to
+            refetch all of it uncompressed (``Cache-Control: no-store``). A
+            weak validator plus ``no-cache`` means a reload costs one 304 per
+            file, and gzip cuts the first load by roughly 4x on this content.
+            """
+            digest = hashlib.sha256(body).hexdigest()[:32]
+            etag = f'"{digest}"'
+            gzip_etag = f'"{digest}-gz"'
+            accepts_gzip = "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+            compressible = (
+                content_type.startswith("text/")
+                or "javascript" in content_type
+                or content_type in ("application/json", "image/svg+xml")
+            )
+            encoded = accepts_gzip and compressible and len(body) >= GZIP_MIN_BYTES
+            if encoded:
+                body = gzip.compress(body, 6)
+            extra = {
+                "ETag": gzip_etag if encoded else etag,
+                "Last-Modified": self.date_time_string(modified),
+                "Vary": "Accept-Encoding",
+            }
+            if encoded:
+                extra["Content-Encoding"] = "gzip"
+            if self._is_not_modified(etag, gzip_etag, modified):
+                self._send(304, b"", content_type,
+                           cache_control=STATIC_CACHE_CONTROL, extra=extra)
+                return
+            self._send(200, body, content_type,
+                       cache_control=STATIC_CACHE_CONTROL, extra=extra)
+
+        def _is_not_modified(self, etag: str, gzip_etag: str, modified: float) -> bool:
+            candidates = {
+                value.strip().removeprefix("W/")
+                for value in (self.headers.get("If-None-Match") or "").split(",")
+                if value.strip()
+            }
+            if candidates:
+                return bool(candidates & {etag, gzip_etag})
+            since = self.headers.get("If-Modified-Since")
+            if not since:
+                return False
+            try:
+                parsed = parsedate_to_datetime(since)
+            except (TypeError, ValueError):
+                return False
+            if parsed is None:
+                return False
+            return int(modified) <= int(parsed.timestamp())
 
         def _serve_desktop_bridge(self) -> None:
             """The page's host bridge, generated per launch.
@@ -3023,7 +3282,7 @@ def make_handler(workstation: Workstation, *, guard: RequestGuard | None = None,
 
 
 def serve(host: str = "127.0.0.1", port: int = 8000, *, record: bool = True,
-          guard: RequestGuard | None = None) -> None:
+          guard: RequestGuard | None = None, token: str | None = None) -> None:
     workstation = Workstation(record=record)
     summary = workstation.catalog.summary()
     print(f"GuzziOnBoard {workstation.status()['version']}")
@@ -3032,21 +3291,37 @@ def serve(host: str = "127.0.0.1", port: int = 8000, *, record: bool = True,
         f"{summary['vehicle_count']} model variants, "
         f"{summary['year_range'][0]}-{summary['year_range'][1]}"
     )
-    print(f"  listening on http://{host}:{port}")
-    print("  simulator mode is the default; no serial port is opened until you ask.")
     # The console server is still the thing an operator points a browser at,
     # so it gets the same policy the desktop shell uses: a page on another
-    # origin cannot reach the motorcycle through it.
-    guard = guard_for_bind(host) if guard is None else guard
+    # origin cannot reach the motorcycle through it, and a non-loopback bind
+    # always mints a token rather than publishing an anonymous API.
+    guard = guard_for_bind(host, token=token) if guard is None else guard
+    # Flushed: the banner carries the URL (and, on a LAN bind, the token). A
+    # stdout that is a pipe - systemd, nohup, a wrapper script - otherwise
+    # holds it in a buffer until the process exits, which is exactly when the
+    # operator no longer needs it.
+    def announce(*lines: str) -> None:
+        for line in lines:
+            print(line, flush=True)
+
     if _binds_loopback(host):
-        print("  answering loopback names only (127.0.0.1 / localhost); other Host headers are refused.")
+        announce(f"  listening on http://{host}:{port}",
+                 "  answering loopback names only (127.0.0.1 / localhost); "
+                 "other Host headers are refused.")
     else:
-        print(
-            f"  note: bound to {host} - other machines can reach this page, and "
-            "any non-browser client on the network can call the API directly "
-            "(the Origin check only stops browser pages). Only bind a "
-            "non-loopback address on a trusted network."
+        shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+        announce(
+            f"  listening on http://{host}:{port}",
+            f"  open http://{shown}:{port}/?token={guard.token} in a browser on this "
+            "network.",
+            "  this API can pulse actuators and read or write ECU memory, so every "
+            "request now needs that token; without it the answer is 403. The page "
+            "keeps it for the tab and strips it from the address bar.",
+            "  note: the token is on the command line/URL, not a substitute for a "
+            "trusted network. Only bind a non-loopback address where you control "
+            "who is connected.",
         )
+    announce("  simulator mode is the default; no serial port is opened until you ask.")
     handler = make_handler(workstation, guard=guard)
     server = ThreadingHTTPServer((host, port), handler)
     from .auto_protocol_updates import AutoProtocolUpdates

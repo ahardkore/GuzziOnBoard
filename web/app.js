@@ -2066,7 +2066,8 @@ async function loadSessions() {
       <button class="session-row" data-name="${esc(s.name)}">
         <div><strong>${esc(s.meta.model || s.meta.ecu_family || 'session')}</strong>
           <small>${esc(s.meta.ecu_family || '')} · ${esc(s.meta.transport || '')} · ${esc(s.meta.mode || '')}</small></div>
-        <div class="muted small">${(s.size / 1024).toFixed(1)} kB · ${new Date(s.modified * 1000).toLocaleString()}</div>
+        <div class="muted small">${(s.size / 1024).toFixed(1)} kB · ${new Date(s.modified * 1000).toLocaleString()}${
+          s.partial ? ` · <span class="no">${esc(String(s.corrupt_lines || 1))} unreadable line(s)</span>` : ''}</div>
       </button>
       <div class="toolbar">
         <button class="btn small" data-csv="${esc(s.name)}">Export CSV</button>
@@ -2084,6 +2085,9 @@ async function loadSessionEvents(name) {
   const data = await api(`/api/sessions/events?name=${encodeURIComponent(name)}&limit=400`);
   $('#sessionEvents').innerHTML =
     `<div class="muted small">${data.total} events, showing the last ${data.events.length}</div>`
+    // A torn recording is served, not hidden: say so above the events, because
+    // a log that silently stops is indistinguishable from one that ended.
+    + (data.partial ? `<div class="log-line"><span class="no">${esc(data.note || 'this recording has unreadable lines')}</span></div>` : '')
     + data.events.map((e) => {
       const time = new Date(e.t * 1000).toLocaleTimeString();
       let body = '';
@@ -2111,7 +2115,15 @@ async function exportSessionCsv(name) {
 /* Everything polled since the page was opened, as CSV. Same shape as the
  * server-side export, so the two files can sit in the same spreadsheet. */
 function csvEscapeCell(val) {
-  const s = val === null || val === undefined ? '' : String(val);
+  let s = val === null || val === undefined ? '' : String(val);
+  // A spreadsheet runs a cell that begins with =, +, - or @, and some of those
+  // formulas reach the network or the filesystem (DDE, HYPERLINK, WEBSERVICE).
+  // Channel names, fault text and values can all come from a third-party XDF or
+  // a decoder table, so quote the cell rather than trusting it. A leading sign
+  // that belongs to a number is left alone so temperature and trim columns keep
+  // importing as numbers. Mirrors guzzionboard/csvsafe.py.
+  const numeric = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(s);
+  if (!numeric && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
@@ -2145,6 +2157,11 @@ async function loadReplay(name) {
   try {
     state.replay = await api(`/api/sessions/replay?name=${encodeURIComponent(name)}`);
   } catch (err) { return toast(err.message, 'bad'); }
+  if (state.replay.definition?.warning) toast(state.replay.definition.warning, 'warn');
+  else if (state.replay.definition && state.replay.definition.matched === false && state.replay.definition.recorded) {
+    toast(`Replaying a recording made with ${state.replay.definition.recorded}.`, 'info');
+  }
+  if (state.replay.partial) toast('This recording has unreadable lines; the replay starts from what survived.', 'warn');
   const frames = state.replay.frames;
   if (!frames.length) {
     $('#replayClock').textContent = 'this session recorded no samples';

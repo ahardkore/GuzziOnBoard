@@ -1224,6 +1224,8 @@
       description: (kidText(header, 'description') || '').trim(),
       author: (kidText(header, 'author') || '').trim(),
       version: (kidText(header, 'fileversion') || '').trim(),
+      /* <XDFFORMAT version> - the format, not the author's fileversion. */
+      format_version: (root.attrs.version || '').trim(),
       path: path || '',
       region_size: null,
       base_offset: 0,
@@ -1488,6 +1490,11 @@
    * Eight tables in CBR1000RR_2012_US.xdf share 0x3268, so a duplicated id
    * gains its own address as a suffix and stays addressable. Same rule as
    * guzzionboard/maps.py._assign_item_ids(). */
+  /* Mirrors maps.py: the format version decides the address-shift dialect. */
+  var KNOWN_FORMAT_VERSIONS = {
+    '1.50': 'text', '1.60': 'attribute', '1.70': 'attribute', '1.80': 'attribute',
+  };
+
   function itemAddressOf(item) {
     if (item && item.embedded) return item.embedded.address;
     if (item && item.entries && item.entries.length) return item.entries[0].address;
@@ -4152,6 +4159,29 @@
         level: 'warn', check: 'calibration-checksum', item: '',
         detail: 'definition declares no calibration checksum; this does not establish that the image needs none',
       });
+      if (!xdf.format_version) {
+        findings.push({
+          level: 'warn', check: 'format-version',
+          detail: 'definition declares no <XDFFORMAT version>; the address-shift '
+            + 'dialect was read from the file rather than assumed',
+        });
+      } else if (!KNOWN_FORMAT_VERSIONS[xdf.format_version]) {
+        findings.push({
+          level: 'warn', check: 'format-version',
+          detail: 'definition declares XDF format ' + xdf.format_version
+            + '; this app has evidence for '
+            + Object.keys(KNOWN_FORMAT_VERSIONS).sort().join(', ')
+            + ' and ignores fields a newer format adds',
+        });
+      } else {
+        findings.push({
+          level: 'ok', check: 'format-version',
+          detail: 'XDF format ' + xdf.format_version + ' uses '
+            + (KNOWN_FORMAT_VERSIONS[xdf.format_version] === 'attribute'
+              ? 'the attribute form (<BASEOFFSET offset subtract/>)'
+              : 'the older text form (<baseoffset>)'),
+        });
+      }
       (xdf.unsupported || []).forEach(function (dropped) {
         var title = dropped.title || '';
         var reason = String(dropped.reason || '');

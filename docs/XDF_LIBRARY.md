@@ -173,6 +173,14 @@ different ways, and the bundled library contains both:
 | v5 attributes | `<BASEOFFSET offset="0x400000" subtract="1" />` | `address - offset` when `subtract` is set, `address + offset` otherwise |
 | older text | `<baseoffset>-32768</baseoffset>` | `address + value`; the value is signed |
 
+Which form a file uses is decided by the format it declares, not by its author:
+every one of the 44 `version="1.50"` definitions uses the text form and every
+one of the 84 `1.60`/`1.70`/`1.80` definitions uses the attributes, with no
+exception in either direction. `validate_definition()` reports the pairing it
+found (`format-version`), and warns when a file declares a format this app has
+no evidence for — a newer TunerPro may add fields, and saying so is better than
+parsing it as if nothing had changed.
+
 The text form carries no `subtract` attribute, and its sign is what says which
 way it goes. Three files depend on it and each one is self-consistent only when
 the value is *added*:

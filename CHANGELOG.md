@@ -111,12 +111,13 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
-- `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against three
+- `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
   independent consumers (RomRaider's TunerPro XDF import layer,
   jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled
   definitions, with every gap marked fixed, latent, ignored-on-purpose or
-  unknown - including a `mmedtypeflags` bit `0x02` scare that the three
-  sources settled in our favour.
+  unknown - including a `mmedtypeflags` bit `0x02` scare that the four sources
+  settled in our favour, and a survey of the repos worth mining next (and the
+  ones that are not).
 - The unsupported-equation reason now names what an equation asks for that a
   cell cannot supply (`Spark Trim Engine Temperatur B5D7` in
   `15M_GuzziDiag_V2.32.xdf` declares a variable `y`, and calls `if(...)`), so a
@@ -147,6 +148,13 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **The declared XDF format was never read.** The library spans formats `1.50`
+  (44 files), `1.60` (70), `1.70` (13) and `1.80` (1), and the attribute was
+  ignored. Measuring it shows the format decides the address-shift dialect:
+  every `1.50` file writes `<baseoffset>` as text and every later one writes
+  `<BASEOFFSET offset subtract/>`, with no exceptions. The definition audit now
+  reports the pairing it read, and warns - without refusing - when a file
+  declares a format this app has no evidence for.
 - **An item's element width did not inherit `<DEFAULTS datasizeinbits>`.** The
   parser defaulted a missing `mmedelementsizebits` to 8 bits; TunerPro
   inherits the file's declared width, and so do all three independent readers

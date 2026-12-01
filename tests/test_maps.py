@@ -25,14 +25,14 @@ import pytest
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import (
     BUNDLED_XDF_DIR,
+    KNOWN_FORMAT_VERSIONS,
     XDF_DIR,
     XdfError,
     XdfFile,
     available_xdfs,
     eval_math,
     load_bundled_xdfs,
-    load_xdfs,
-)
+    load_xdfs)
 
 DEVICE_SIZE = 0x50000          # the 5AM full image including bootloader
 REGION_SIZE = 0x4C000          # what a flash read returns
@@ -760,6 +760,66 @@ UNREADABLE_ITEMS_XDF = """<?xml version="1.0"?>
    <MATH equation="if(X&lt;-0.5;(y-257)/514;X)"><VAR id="X"/><VAR id="y"/></MATH></XDFAXIS>
  </XDFTABLE>
 </XDFFORMAT>"""
+
+
+# -- the declared XDF format ------------------------------------------------
+
+
+def test_a_definition_records_the_format_it_was_written_to():
+    """The format, not the author's <fileversion>, decides how the address
+    shift is written - and the two numbers are easy to confuse."""
+    old = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf")
+    assert old.format_version == "1.50"
+    assert old.version == "1.30"
+    finding = next(finding for finding in old.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "ok"
+    assert "older text form" in finding["detail"]
+
+    new = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    assert (new.format_version, new.version) == ("1.60", "2.32")
+    finding = next(finding for finding in new.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "ok"
+    assert "attribute form" in finding["detail"]
+
+
+def test_a_format_version_outside_the_evidenced_set_is_reported():
+    """A definition from a newer TunerPro is not refused: it is parsed with the
+    rules we can justify, and the audit says which rules those were."""
+    unknown = XdfFile.from_string(build_xdf().replace('version="1.60"', 'version="1.90"'))
+    assert unknown.format_version == "1.90"
+    finding = next(finding for finding in unknown.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "warn"
+    assert "declares XDF format 1.90" in finding["detail"]
+    assert "ignores fields a newer format adds" in finding["detail"]
+
+    missing = XdfFile.from_string(build_xdf().replace(' version="1.60"', ''))
+    assert missing.format_version == ""
+    finding = next(finding for finding in missing.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "warn"
+    assert "declares no <XDFFORMAT version>" in finding["detail"]
+
+
+def test_the_format_version_and_the_address_shift_dialect_agree_everywhere():
+    """Measured over the library: 1.50 declares the shift as text, 1.60/1.70/
+    1.80 as attributes, with no file in between. The claim the audit makes is
+    checked here against the XML itself."""
+    versions = set()
+    for path in sorted(BUNDLED_XDF_DIR.rglob("*.xdf")):
+        root = ET.parse(path).getroot()
+        header = root.find("XDFHEADER")
+        text_form = header.find("baseoffset") is not None
+        attribute_form = header.find("BASEOFFSET") is not None
+        assert text_form != attribute_form, path.name
+        version = root.get("version")
+        versions.add(version)
+        assert KNOWN_FORMAT_VERSIONS[version] == (
+            "text" if text_form else "attribute"), path.name
+        assert XdfFile.from_file(path).format_version == version
+    assert versions == set(KNOWN_FORMAT_VERSIONS)
 
 
 # -- TunerPro semantics the definitions rely on ----------------------------

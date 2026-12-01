@@ -501,6 +501,15 @@ def _int(text: str | None, default: int = 0) -> int:
         raise XdfError(f"invalid XDF integer {text!r}") from exc
 
 
+#: The ``<XDFFORMAT version>`` values this parser has evidence for, and the
+#: address-shift dialect each one writes. Measured over the 128 bundled
+#: definitions: every ``1.50`` file declares the shift in the older text form
+#: (``<baseoffset>-32768</baseoffset>``, 44 files) and every ``1.60``/``1.70``/
+#: ``1.80`` file uses the attribute form (``<BASEOFFSET offset subtract/>``,
+#: 84 files), with no exceptions in either direction.
+KNOWN_FORMAT_VERSIONS = {"1.50": "text", "1.60": "attribute",
+                         "1.70": "attribute", "1.80": "attribute"}
+
 #: The variables a cell can supply to an item equation. `THAT(...)` reads a
 #: neighbouring cell and is handled separately.
 CELL_VARIABLES = {"X"}
@@ -1170,6 +1179,10 @@ class XdfFile:
     #: <DEFAULTS datasizeinbits>: the element width an item inherits when its
     #: own <EMBEDDEDDATA> omits mmedelementsizebits.
     default_size_bits: int = 8
+    #: ``<XDFFORMAT version>``: the format the file was written to, which is
+    #: not the author's own ``<fileversion>``. It decides the address-shift
+    #: dialect (see KNOWN_FORMAT_VERSIONS).
+    format_version: str = ""
     categories: dict[int, str] = field(default_factory=dict)
     tables: list[XdfTable] = field(default_factory=list)
     constants: list[XdfConstant] = field(default_factory=list)
@@ -1249,6 +1262,7 @@ class XdfFile:
         xdf.description = (header.findtext("description") or "").strip()
         xdf.author = (header.findtext("author") or "").strip()
         xdf.version = (header.findtext("fileversion") or "").strip()
+        xdf.format_version = (root.get("version") or "").strip()
         for region in header.findall("REGION"):
             if region.get("size"):
                 xdf.region_size = _int(region.get("size"))
@@ -2628,6 +2642,23 @@ class XdfFile:
 
         if not self.title:
             add("warn", "metadata", "definition has no title")
+        dialect = KNOWN_FORMAT_VERSIONS.get(self.format_version)
+        if not self.format_version:
+            add("warn", "format-version",
+                "definition declares no <XDFFORMAT version>; the address-shift "
+                "dialect was read from the file rather than assumed")
+        elif dialect is None:
+            add("warn", "format-version",
+                f"definition declares XDF format {self.format_version}; this "
+                "app has evidence for "
+                f"{', '.join(sorted(KNOWN_FORMAT_VERSIONS))} and ignores fields "
+                "a newer format adds")
+        else:
+            shift = ("the attribute form (<BASEOFFSET offset subtract/>)"
+                     if dialect == "attribute"
+                     else "the older text form (<baseoffset>)")
+            add("ok", "format-version",
+                f"XDF format {self.format_version} uses {shift}")
         for dropped in self.unsupported:
             title = dropped.get("title", "")
             reason = dropped.get("reason", "")

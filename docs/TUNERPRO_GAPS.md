@@ -14,10 +14,30 @@ rather than guessed.
 | [RomRaider](https://github.com/RomRaider/RomRaider) `src/main/java/com/romraider/xml/ConversionLayer/XDFConversionLayer.java` | Imports TunerPro XDF files into RomRaider's own definition model — a mature, maintained consumer | `9ee89f863c653105c673c694216128b8a426c352` |
 | [jtownson/xdfbinext](https://github.com/jtownson/xdfbinext) `XdfParser.scala`, `XdfSchema.scala`, `XDFBinAdapter.scala` | Scala reader used to diff BMW B58 bins against XDFs | `a8147bc5810b166999735ff540d40c9adb9cd9af` |
 | [TracqiTechnology/MxT](https://github.com/TracqiTechnology/MxT) `src/main/kotlin/data/parser/xdf/XdfParser.kt` | Kotlin reader with an explicit bit-decoder for the type flags | `2d08e25e2c562769d11010afdb4ac5613e567a01` |
+| [ctabuyo/romHEX14-community](https://github.com/ctabuyo/romHEX14-community) `src/io/XdfIo.cpp` | C++/Qt reader *and* writer, with the type-flag bits written out in a comment | `389fa1a1a40c071dfe06de996b655ff4d6bef2cb` |
 | `guzzionboard/xdfs/**` | 128 definitions written by TunerPro, plus `catalog.json` | this repository |
 
 Two sources disagreed on one point and the third settled it (see
 *mmedtypeflags* below); a single oracle would have produced a wrong fix.
+
+## Repos surveyed, and what each is worth
+
+The formats are read through other people's readers, so the choice of reader
+*is* the method. This is the whole list, with the verdict on each — including
+the ones that turned out not to be worth mining, so the next round does not
+re-derive them.
+
+| Repo / artefact | What it contains | Verdict |
+| --- | --- | --- |
+| [RomRaider](https://github.com/RomRaider/RomRaider) | `xml/ConversionLayer/XDFConversionLayer.java` (TunerPro XDF import), own definition format (`definitions/ecu_defs.dtd`), `maps/RomChecksum.java` + `maps/checksum/{ChecksumFactory,CalculateSTD,CalculateALT2}.java`, `maps/{Table,DataCell,Scale}.java` | **Mined** for the format surface (rounds 4-5). The checksum model is the next candidate: it declares checksum *type*, storage address, range and byte order — the same shape as `XDFCHECKSUM/REGION`, so it is the reference to read before any new checksum provider is added. `Table`/`DataCell` would settle whether `min`/`max` should bound edits (§8). |
+| [jtownson/xdfbinext](https://github.com/jtownson/xdfbinext) | `XdfParser`/`XdfSchema`/`XDFBinAdapter` (round 4), plus `XdfTableRelocator`, `XDFMapApply` (copy a table between bins), `Interpolated1D/2D`, `InverseLookup2D`, `ReportExtractor` | **Mined** for parsing. `Interpolated2D` is the live idea: `analyze-log` snaps a log sample to a cell, and interpolating a 2D map at the logged RPM/TPS would be a real improvement — a future round, with the interpolation rule stated rather than assumed. `XDFMapApply` does not fit the staged-edit workflow (it copies raw bytes between images without source locks). |
+| [ctabuyo/romHEX14-community](https://github.com/ctabuyo/romHEX14-community) | `src/io/XdfIo.cpp`, a fourth XDF reader *and* writer | **Mined** this round: it states the type-flag bits outright and agrees with us on `0x02` and `0x10000` (§3, §4). Its writer shows which attributes it emits (`datasizeinbits`, `outputtype`, `regionflags`, `mmedtypeflags`), which independently confirms those fields are load-bearing. |
+| [TracqiTechnology/MxT](https://github.com/TracqiTechnology/MxT) | `data/parser/xdf/XdfParser.kt` with an explicit bit decoder | **Mined**. Its `0x08` float bit is contradicted by two other readers and appears in no bundled file; recorded, not adopted. |
+| [bri3d/a2l2xdf](https://github.com/bri3d/a2l2xdf) | Writes TunerPro XDFs from A2L files | **Not applicable today**: it matters only if GuzziOnBoard ever *emits* definitions. Re-read it then. |
+| [rusefi](https://github.com/rusefi/rusefi), [Speeduino](https://github.com/noisymime/speeduino), TunerStudio `.ini` | A different definition family (TunerStudio), not XDF | **Out of scope** unless log formats become the subject; our log path is CSV. |
+| `xdf-modules/libxdf`, `mck1117/libxdf` | **Not** TunerPro XDF — these are the biosignal *Extensible Data Format* | **Dead end**, recorded so the name is not searched again. |
+| GuzziDiag | Closed-source Windows tool that wrote most of these definitions; no repository | Unavailable; its output is the artefact set we already measure. |
+| [roccofz1/HondaECU](https://github.com/roccofz1/HondaECU) | Adapted for one family in `honda_tuning.py`; carries more Keihin families | **Only** worth another look when another Honda family gets a pinned example image — the providers are SHA-pinned by design. |
 
 ## Gaps found, and what happened to each
 
@@ -68,7 +88,20 @@ reason naming both addresses — and the definition audit reports the 74
 conflicts as `axis-legend` warnings. Where the addresses are identical
 nothing is reported.
 
-### 3. `mmedtypeflags` bit `0x02` — no defect, but this is why it is recorded
+### 3. The declared `<XDFFORMAT version>` was never read — fixed
+
+The library spans four formats (`1.50` ×44, `1.60` ×70, `1.70` ×13, `1.80` ×1)
+and the parser ignored the attribute entirely. Measuring it against the
+address-shift declaration turned up a clean boundary: **every** `1.50` file
+writes the shift in the older text form (`<baseoffset>-32768</baseoffset>`) and
+**every** `1.60`/`1.70`/`1.80` file writes the attribute form
+(`<BASEOFFSET offset subtract/>`) — 44 and 84, no exceptions. Round 1's "two
+dialects" is therefore a format-generation boundary, not an accident, and the
+audit now reports which pairing it read. A definition declaring a format outside
+`1.50`-`1.80` (or none at all) is still parsed, with a warning that fields a
+newer format adds are being ignored.
+
+### 4. `mmedtypeflags` bit `0x02` — no defect, but this is why it is recorded
 
 6,700 items declare `0x02` and 2,802 declare `0x03`, so the byte order of
 roughly nine thousand items rests on the meaning of that bit. Reading
@@ -80,18 +113,21 @@ targetTable.setAttribute("endian", lsbFirstLocal ? "big" : "little");   // net: 
 ```
 
 The variable is a double negative: bit set ⇒ `lsbFirst=false` ⇒ `endian="little"`.
-The other two oracles say the same directly — MxT decodes
-`lsbFirst = (typeFlags and 0x02) != 0` (`XdfParser.kt:338`), and xdfbinext
-names the constant `lsbFlag = 0x02` and wraps the buffer in
-`ByteOrder.LITTLE_ENDIAN` when it is set (`XdfSchema.scala:14`,
-`XDFBinAdapter.scala:294-295`). All three therefore agree with
-GuzziOnBoard's reading. **No change**; the false alarm is recorded because the
+The other oracles say it directly: MxT decodes
+`lsbFirst = (typeFlags and 0x02) != 0` (`XdfParser.kt:338`), xdfbinext names
+the constant `lsbFlag = 0x02` and wraps the buffer in `ByteOrder.LITTLE_ENDIAN`
+when it is set (`XdfSchema.scala:14`, `XDFBinAdapter.scala:294-295`), and
+romHEX14 states the whole bitfield in a comment — *"0x01 signed, 0x02 LSB first
+(little-endian), 0x10000 IEEE float"* — and then uses it that way
+(`XdfIo.cpp:151-160, 296-299`). Four readers, one reading, no change. **No change**; the false alarm is recorded because the
 next reader will hit the same ambiguous line.
 
-### 4. The float bit — latent, refused loudly
+### 5. The float bit — latent, refused loudly
 
 - xdfbinext: `floatingPointFlag = 0x10000`, `floatingPointLsbFlag = 0x10003`.
-- MxT: `isFloat = (typeFlags and 0x08) != 0` — a different bit.
+- romHEX14: `kTypeFloat = 0x10000`.
+- MxT: `isFloat = (typeFlags and 0x08) != 0` — the outlier, and no bundled file
+  uses either bit.
 
 GuzziOnBoard accepts `0x10000` and **rejects** any flag bit outside
 `0x10007`, so an item flagged with MxT's `0x08` is dropped with
@@ -100,7 +136,7 @@ declares either bit (0 items with `0x10000`, 0 with `0x08`). Left as is: two
 oracles disagreeing is not a mandate to guess, and the failure mode is
 explicit.
 
-### 5. `<XDFTABLE flags>` — unknown, deliberately uninterpreted
+### 6. `<XDFTABLE flags>` — unknown, deliberately uninterpreted
 
 The attribute is present on 3,040 tables as `0x0`, on 1,349 as `0x30`, on 7
 as `0x10`, and absent from 52. RomRaider uses it as a *fallback* for
@@ -110,7 +146,7 @@ library — but what the bits themselves mean is not established by any source
 here. GuzziOnBoard ignores the attribute; 279 tables have non-zero flags and
 no `mmedtypeflags`, and none of them changes value under either reading.
 
-### 6. Display metadata: `outputtype`, `unittype`, `sigdigits`, `datatype` — ignored on purpose
+### 7. Display metadata: `outputtype`, `unittype`, `sigdigits`, `datatype` — ignored on purpose
 
 - `outputtype` (`1`/`2`/`4`, also in `DEFAULTS`) selects TunerPro's editor
   display (decimal/hex); `sigdigits` sets significant digits; `unittype` is a
@@ -124,7 +160,7 @@ None of these changes a stored value, so GuzziOnBoard ignores them and keeps
 `decimalpl` for round-tripping numbers. The consequence is cosmetic: an
 `outputtype="4"` item shows decimal here where TunerPro shows hex.
 
-### 7. `min`/`max` — declared bounds, not enforced
+### 8. `min`/`max` — declared bounds, not enforced
 
 4,496 `min` and 4,396 `max` elements exist; xdfbinext carries them into its
 model, RomRaider ignores them, and GuzziOnBoard ignores them. TunerPro uses
@@ -133,7 +169,7 @@ definition's declared range is a hint from a third party, several are wrong,
 and silently clamping a value the operator typed would be its own hazard. If
 this changes, it should be a warning on the staged change, not a rewrite.
 
-### 8. `REGION` and `startaddress` — latent
+### 9. `REGION` and `startaddress` — latent
 
 Every `<REGION>` in the library declares `startaddress="0x0"` with
 `type="0xFFFFFFFF"`, so the field is never exercised. GuzziOnBoard reads
@@ -141,7 +177,7 @@ Every `<REGION>` in the library declares `startaddress="0x0"` with
 start would be placed at the wrong file offsets. Recorded, not fixed: there is
 no example to validate a fix against.
 
-### 9. What we do that these oracles do not
+### 10. What we do that these oracles do not
 
 For completeness, the inverse gap: RomRaider's XDF importer has no notion of
 `<XDFCHECKSUM>` regions (round 2), `<XDFPATCH>` sets, the region-bounds audit
@@ -159,3 +195,5 @@ GuzziOnBoard's own contributions, not format features we are missing.
 - Whether TunerPro prefers the axis' own breakpoints or the linked legend on
   a dual-source axis (§2). We chose the axis and now say so in the payload;
   this is the one place where a deliberate divergence from an oracle exists.
+- What a `1.90`-or-newer definition adds. The audit says the fields are
+  ignored; nothing here can say which fields those are.

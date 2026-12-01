@@ -104,7 +104,7 @@ No, and installing it would only move the first of three blockers. Measured:
 
 | Blocker | What was tried | Result |
 | --- | --- | --- |
-| Runtime | `npx -y rea-agents@latest`; then a newer Node from `actions/node-versions` releases, and from PyPI | REA needs Node `^22.23.4`, this sandbox runs 22.22.3. Release assets are served from `release-assets.githubusercontent.com`, which is not reachable from here (the download dies on connect), and PyPI's only bundled runtime, `nodejs-bin`, is Node **18.4.0** |
+| Runtime | `npx -y rea-agents@latest`; Node from `actions/node-versions` releases; Node wheels from PyPI; then the package installed by hand and run under the newest wheel | REA needs Node `^22.23.4 || ^24.22.1 || >=26.12.1`; the sandbox runs 22.22.3. Release assets come from `release-assets.githubusercontent.com`, unreachable here (the download dies on connect). PyPI's newest usable runtimes are **24.19.0** (`nodejs-wheel-binaries`) and **26.7.0rc0**; with 24.19.0 the package installs, and then `rea --version` and `rea --help` both print the refusal and exit. The gap is three minor versions |
 | Engine | `which java ghidra ida jadx binwalk unblob gdb lldb` | Nothing. Ghidra and a JDK would arrive by the same release-asset path that is blocked |
 | Target | search the tree for a PE, and for a reachable vendor download page | No binary, and neither vendor's site is reachable. This is the blocker no installation touches |
 
@@ -115,6 +115,21 @@ repository is a Python and vanilla-JavaScript application whose whole review
 story is that you can read everything in it; a fifth of a gigabyte of
 third-party analysis tooling would swamp that, and it would still need a Node
 this sandbox cannot install.
+
+### Is there any other target in this repository?
+
+Target classes REA could take, and where each stands here:
+
+| Target class | In this repo? | Verdict |
+| --- | --- | --- |
+| Third-party native binary (GuzziDiag, TunerPro) | No, and the vendors' pages are unreachable | The target §0 needs, unavailable here |
+| Our own shipped artifact | Yes, conceptually: `packaging/guzzionboard.spec` builds a PyInstaller desktop app (`packaging/build.py`, `packaging/installer/guzzionboard.iss`), which is exactly REA's PyInstaller lane - its CArchive is the application layer | **The one legitimate use.** It needs no third-party consent, only the artifact: which means the machine or CI job that builds it, not this sandbox |
+| Packaged JavaScript / Electron / ASAR | No. `web/` is source, and REA's own routing advice is to skip REA for a source tree you can read | Not a target |
+| Android, managed (.NET), WASM, browser | No | Not a target |
+| Firmware or a container | No. The three megabytes of `.bin` in this repo are flat ECU dumps; REA's firmware lane is for volumes and containers, and `docs/DYNOAI_AND_UPLOADS.md` already refuses to infer anything from those files | Not a target |
+
+So the only thing here REA is actually the right instrument for is the desktop
+build, and that has to happen where PyInstaller runs.
 
 What does work is the split REA is designed around: the analysis runs on the
 operator's machine, where the binary and an engine exist, and it can emit a

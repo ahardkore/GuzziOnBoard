@@ -139,7 +139,11 @@ minor bump may include a breaking change; it is always called out here.
   reachable vendor page) rather than implying a result, and records that a
   vendored install is not the fix either: newer Node runtimes and Ghidra arrive
   through release assets this sandbox cannot reach, and the package alone is
-  202 MB unpacked.
+  202 MB unpacked. The closest attempt got to Node 24.19.0 against a 24.22.1
+  floor: the package installs, then `rea --version` and `rea --help` both print
+  the refusal. The one target here REA is the right instrument for is the
+  PyInstaller desktop build in `packaging/`, which has to run where that build
+  runs.
 - `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
   independent consumers (RomRaider's TunerPro XDF import layer,
   jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled

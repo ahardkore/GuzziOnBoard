@@ -29,7 +29,7 @@ re-derive them.
 
 | Repo / artefact | What it contains | Verdict |
 | --- | --- | --- |
-| [RomRaider](https://github.com/RomRaider/RomRaider) | `xml/ConversionLayer/XDFConversionLayer.java` (TunerPro XDF import), own definition format (`definitions/ecu_defs.dtd`), `maps/RomChecksum.java` + `maps/checksum/{ChecksumFactory,CalculateSTD,CalculateALT2}.java`, `maps/{Table,DataCell,Scale}.java` | **Mined** for the format surface (rounds 4-5). The checksum model is the next candidate: it declares checksum *type*, storage address, range and byte order — the same shape as `XDFCHECKSUM/REGION`, so it is the reference to read before any new checksum provider is added. `Table`/`DataCell` would settle whether `min`/`max` should bound edits (§8). |
+| [RomRaider](https://github.com/RomRaider/RomRaider) | `xml/ConversionLayer/XDFConversionLayer.java` (TunerPro XDF import), own definition format (`definitions/ecu_defs.dtd`), `maps/RomChecksum.java` + `maps/checksum/{ChecksumFactory,CalculateSTD,CalculateALT2}.java`, `maps/{Table,DataCell,Scale}.java` | **Mined** for the format surface (rounds 4-5). The checksum model is the next candidate: it declares checksum *type*, storage address, range and byte order — the same shape as `XDFCHECKSUM/REGION`, so it is the reference to read before any new checksum provider is added. Read this round for §8: `DataCell` clamps to the *storage type* (`Byte.MIN_VALUE`…`2^maskbits - 1`, `Float.MAX_VALUE`), not to the definition's `min`/`max`, and `Table` only measures the observed `minBin`/`maxBin` over its cells - so it is not evidence for bounds either way. |
 | [jtownson/xdfbinext](https://github.com/jtownson/xdfbinext) | `XdfParser`/`XdfSchema`/`XDFBinAdapter` (round 4), plus `XdfTableRelocator`, `XDFMapApply` (copy a table between bins), `Interpolated1D/2D`, `InverseLookup2D`, `ReportExtractor` | **Mined** for parsing. `Interpolated2D` is the live idea: `analyze-log` snaps a log sample to a cell, and interpolating a 2D map at the logged RPM/TPS would be a real improvement — a future round, with the interpolation rule stated rather than assumed. `XDFMapApply` does not fit the staged-edit workflow (it copies raw bytes between images without source locks). |
 | [ctabuyo/romHEX14-community](https://github.com/ctabuyo/romHEX14-community) | `src/io/XdfIo.cpp`, a fourth XDF reader *and* writer | **Mined** this round: it states the type-flag bits outright and agrees with us on `0x02` and `0x10000` (§3, §4). Its writer shows which attributes it emits (`datasizeinbits`, `outputtype`, `regionflags`, `mmedtypeflags`), which independently confirms those fields are load-bearing. |
 | [TracqiTechnology/MxT](https://github.com/TracqiTechnology/MxT) | `data/parser/xdf/XdfParser.kt` with an explicit bit decoder | **Mined**. Its `0x08` float bit is contradicted by two other readers and appears in no bundled file; recorded, not adopted. |
@@ -168,6 +168,17 @@ them to bound its editor widget. We do not clamp staged values to them: a
 definition's declared range is a hint from a third party, several are wrong,
 and silently clamping a value the operator typed would be its own hazard. If
 this changes, it should be a warning on the staged change, not a rewrite.
+
+RomRaider turned out not to be the tie-breaker this looked like.
+`DataCell.minAllowedBin` and `maxAllowedBin` are storage limits -
+`Byte.MIN_VALUE` to `Math.pow(2, lengthOfMask(bitMask)) - 1`, and
+`Float.MAX_VALUE` for float cells - computed from the element's own storage,
+not from the definition's declared range; `Table` only accumulates the
+observed `minBin`/`maxBin`/`minCompare`/`maxCompare` across the cells it read.
+So the most developed XDF editor in this list does not treat `min`/`max` as
+edit limits either, and §8 stays a question about TunerPro's own editor rather
+than something an oracle can settle. That is a non-answer, and it is recorded
+as one.
 
 ### 9. `REGION` and `startaddress` — latent
 

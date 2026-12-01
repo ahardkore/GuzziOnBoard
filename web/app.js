@@ -1491,20 +1491,12 @@ function mappedLiveValue(mapping, samples) {
   return { sample, value: Number(sample.value) * scale + offset };
 }
 
+/* Axis position comes from web/axis-weights.js, which answers with a status
+ * instead of null so the three ways an axis can be unusable stay distinct:
+ * non-numeric labels, a value past the end, and non-monotonic breakpoints. */
 function axisInterpolationWeights(values, target) {
-  const numeric = values.map(Number);
-  if (numeric.some((value) => !Number.isFinite(value))
-      || target < Math.min(...numeric) || target > Math.max(...numeric)) return null;
-  const exact = numeric.findIndex((value) => Math.abs(value - target) < 1e-12);
-  if (exact >= 0) return [{ index: exact, weight: 1 }];
-  for (let index = 0; index < numeric.length - 1; index += 1) {
-    const first = numeric[index]; const second = numeric[index + 1];
-    if ((target >= first && target <= second) || (target >= second && target <= first)) {
-      const ratio = (target - first) / (second - first);
-      return [{ index, weight: 1 - ratio }, { index: index + 1, weight: ratio }];
-    }
-  }
-  return null;
+  const position = AxisWeights.of(values, target);
+  return { status: position.status, parts: position.parts, detail: position.detail };
 }
 
 function updateMapLiveTrace(samples = state.lastSamples || []) {
@@ -1515,6 +1507,7 @@ function updateMapLiveTrace(samples = state.lastSamples || []) {
   });
   if (!maps.render) return;
   const traces = []; let mappedTables = 0; let waiting = 0; let outside = 0;
+  let notNumeric = 0; let unordered = 0; let firstDetail = '';
   maps.render.tables.forEach((table) => {
     const mapping = mapTraceMapping(table);
     if (!mapping?.x?.channel || !mapping?.y?.channel) return;
@@ -1522,9 +1515,19 @@ function updateMapLiveTrace(samples = state.lastSamples || []) {
     const xLive = mappedLiveValue(mapping.x, samples);
     const yLive = mappedLiveValue(mapping.y, samples);
     if (!xLive || !yLive) { waiting += 1; return; }
-    const xWeights = axisInterpolationWeights(table.axes.x.values, xLive.value);
-    const yWeights = axisInterpolationWeights(table.axes.y.values, yLive.value);
-    if (!xWeights || !yWeights) { outside += 1; return; }
+    const xPosition = axisInterpolationWeights(table.axes.x.values, xLive.value);
+    const yPosition = axisInterpolationWeights(table.axes.y.values, yLive.value);
+    const statuses = [xPosition.status, yPosition.status];
+    if (statuses.includes('non-numeric')) {
+      notNumeric += 1;
+      firstDetail = firstDetail || [xPosition.detail, yPosition.detail]
+        .find((detail) => detail) || '';
+      return;
+    }
+    if (statuses.includes('unordered')) { unordered += 1; return; }
+    if (statuses.includes('outside')) { outside += 1; return; }
+    const xWeights = xPosition.parts;
+    const yWeights = yPosition.parts;
     const weightedCells = yWeights.flatMap((yPart) => xWeights.map((xPart) => ({
       row: yPart.index, col: xPart.index, weight: yPart.weight * xPart.weight,
     }))).filter((part) => part.weight > 1e-9);
@@ -1557,8 +1560,21 @@ function updateMapLiveTrace(samples = state.lastSamples || []) {
     status.textContent = 'No explicit live-trace mappings. Open a table’s “Live trace mapping” controls and map both axes to validated channels.';
   } else if (waiting) {
     status.textContent = `${waiting} mapped table(s) waiting for both selected live channels to be polled.`;
-  } else if (outside) {
-    status.textContent = `${outside} mapped table(s) received values outside their defined axes; no edge cell was falsely highlighted.`;
+  } else {
+    // Every cause is named. Answering "outside the axes" when the definition's
+    // labels are not numbers sends the reader to fix the wrong thing.
+    const causes = [];
+    if (outside) {
+      causes.push(`${outside} mapped table(s) received values outside their defined axes; no edge cell was falsely highlighted.`);
+    }
+    if (notNumeric) {
+      causes.push(`${notNumeric} mapped table(s) have axis labels that are not numbers`
+        + `${firstDetail ? ` (${firstDetail})` : ''}, so there is no interpolation position to show.`);
+    }
+    if (unordered) {
+      causes.push(`${unordered} mapped table(s) have axis labels that are not monotonic, so no breakpoints bracket the value.`);
+    }
+    status.textContent = causes.join(' ') || 'Mapped tables produced no live position this poll.';
   }
 }
 

@@ -148,6 +148,17 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **The live trace reported three different failures as one.** When a mapped
+  table produced no position, the status said the value was "outside their
+  defined axes" - even when the axis labels were not numbers (a static `LABEL`
+  axis, an empty label) or were not monotonic, cases where the value was never
+  the problem and re-checking it fixes nothing. `web/axis-weights.js` answers
+  with a status (`exact`, `between`, `outside`, `non-numeric`, `unordered`)
+  and the status line names each cause with its count, quoting the offending
+  label for the non-numeric case. Labels are parsed as plain decimals only, so
+  `""` and `"0x10"` cannot become breakpoints nobody wrote, and a non-monotonic
+  axis refuses to interpolate instead of picking one of several pairs that
+  bracket the value. Exactly-on and weighted cells render as before.
 - **The declared XDF format was never read.** The library spans formats `1.50`
   (44 files), `1.60` (70), `1.70` (13) and `1.80` (1), and the attribute was
   ignored. Measuring it shows the format decides the address-shift dialect:

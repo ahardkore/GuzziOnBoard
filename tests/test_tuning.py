@@ -490,3 +490,40 @@ class TestCustomBuildModesAndUnlockedEdits:
         assert out_img.data[0x38] == 0x04
         assert out_img.data[0x40:0x42] == b"\x90\x90"
 
+
+def test_the_plan_says_when_a_definition_labels_a_checksum_it_cannot_compute(
+        xdf, source):
+    """'No checksum declared' was true of the regions and wrong about the file.
+
+    The fixture declares none, so the sentence stays as it was. What changed is
+    that the plan now carries the declarations, so a reader can tell "the file
+    says nothing" from "the file says where, and we still cannot compute it".
+    """
+    from guzzionboard.tuning import checksum_caveat
+
+    plan = preview_tune(
+        source, xdf,
+        [{"kind": "table", "id": "fuel-main", "row": 0, "col": 1,
+          "expected_raw": 20, "value": 2.54}],
+        source_is_base_map=True,
+    )
+    assert plan["checksum_declarations"] == []
+    assert any(warning.startswith("No XDF calibration checksum was declared")
+               for warning in plan["warnings"])
+
+    labelled = [{
+        "kind": "constant", "title": "8F F 9A Complete BIN checksum",
+        "address": 0x8FF9A, "size_bits": 16, "description": "",
+        "is_complement": False, "complement_of": None,
+    }, {
+        "kind": "constant", "title": "8F F 9A Complete BIN checksum complement",
+        "address": 0x8FF9C, "size_bits": 16, "description": "",
+        "is_complement": True, "complement_of": "8F F 9A Complete BIN checksum",
+    }]
+    caveat = checksum_caveat(labelled)
+    assert "0x8FF9A" in caveat
+    assert "16-bit" in caveat
+    assert "unverified" in caveat
+    # The complement is not a second record to recompute.
+    assert "0x8FF9C" not in caveat
+    assert "No XDF calibration checksum was declared" not in caveat

@@ -112,6 +112,36 @@ def _xdf_sha256(xdf: XdfFile) -> str:
         return hashlib.sha256(body).hexdigest()
 
 
+def checksum_caveat(declarations: list[dict]) -> str:
+    """What the plan says about a definition that labels a checksum.
+
+    "No checksum was declared" was true in the TunerPro sense - there is no
+    ``<XDFCHECKSUM>`` region - and misleading in the reader's sense: the 7SM
+    definitions name their checksum records at ``0x8FF9A``, ``0x8FF9E`` and
+    ``0x8FFE2``, so the value exists and is simply not computed here. The
+    sentence has to say which it is.
+    """
+    records = [d for d in declarations
+               if not d.get("is_complement") and d.get("address") is not None]
+    if not records:
+        return (
+            "No XDF calibration checksum was declared; validate the built image "
+            "and review the named diff before programming."
+        )
+    named = ", ".join(
+        f"{d['title']} at 0x{d['address']:X}"
+        + (f" ({d['size_bits']}-bit)" if d.get("size_bits") else "")
+        for d in records[:3]
+    )
+    if len(records) > 3:
+        named += f" and {len(records) - 3} more"
+    return (
+        f"This definition labels a calibration checksum ({named}) but declares no "
+        "region and no algorithm for it, so the built image's checksum value was "
+        "not recomputed and is unverified. Check it before programming."
+    )
+
+
 def prepare_tune(
     source: FirmwareImage,
     xdf: XdfFile,
@@ -186,6 +216,9 @@ def prepare_tune(
             tuned_data, checksum = checksum_provider.apply(tuned_data, context)
         except ChecksumUnavailable as exc:
             raise TuningError(str(exc)) from exc
+    # Declared checksum records, from the definition's own titles. Derived from
+    # the XDF the plan already hashes, so it does not enter plan_sha256.
+    declarations = xdf.checksum_declarations()
     tuned_hash = hashlib.sha256(tuned_data).hexdigest()
     if source_hash == tuned_hash:
         raise TuningError("the requested build does not change the source image")
@@ -219,6 +252,7 @@ def prepare_tune(
         "address_base": effective_base,
         "changes": applied,
         "checksum_provider": checksum,
+        "checksum_declarations": declarations,
         "recommendation_package": package,
         "output_sha256": tuned_hash,
         "plan_sha256": plan_hash,
@@ -228,8 +262,7 @@ def prepare_tune(
                 "The selected checksum provider verified its own deterministic output; "
                 "that is not a core endorsement or proof on physical ECU hardware."
                 if checksum else
-                "No XDF calibration checksum was declared; validate the built image "
-                "and review the named diff before programming."
+                checksum_caveat(declarations)
             ),
         ] + ([
             "The recommendation package is user-supplied and unendorsed; its "

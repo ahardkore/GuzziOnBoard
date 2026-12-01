@@ -197,9 +197,15 @@ add to 0x1FE, so they do not disturb the sum), 0x80000 image
   scope on every ECU, for everyone, without the key.
 - **MG1 signature block**: the CRCs are documented; the signature is not.
 - **Marelli IAW 7SM, MIU G3, 15M/15P calibration checksums**: no public
-  parameter set was found in this pass. The repository has 24 Moto Guzzi and 18
-  Aprilia definitions that *declare* checksum titles; that tells us a checksum
-  exists and what it is called, not how to compute it.
+  parameter set was found in this pass, and none of the four oracles implements
+  one. Measured later (2026-12-01): of the 24 Moto Guzzi and 18 Aprilia
+  definitions, **five name a checksum at all**, and only the 7SM definitions
+  give usable geometry - three 16-bit records at `0x8FF9A`, `0x8FF9E` and
+  `0x8FFE2`, each with its ones-complement at +2, and the rule stated in the
+  definition text ("addition of both must add up to FFFFh"). A Moto Guzzi and
+  an Aprilia definition place the first record at the same address. The covered
+  range and the sum definition are still unknown, so no algorithm is claimed.
+  See [reverse engineering targets](REVERSE_ENGINEERING_TARGETS.md).
 
 ## 3. How to derive a checksum you have no documentation for
 
@@ -297,7 +303,8 @@ contradicts itself, and no derived number where it does. The detail lives in
 | CFMoto MSE6/MSE8 | Record structure and CRC parameters (above) | Which live-data identifiers the ECU answers; the checksum work is the solid half |
 | KTM/Husqvarna KMSK16 | Frame format, service set, data-id table (4.1) | Programming sequence, and whether security access is required for `0x22` on every model year |
 | Royal Enfield 650 | OBD-II PID reading list (already in the OBD explorer) | The Hunter 350 keyed checksum: no public derivation, treat as blocked |
-| IAW 7SM / MIU G3 | XDF titles that declare checksums; region sizes in the catalog | The algorithm, and any confirmed region geometry for 7SM/MIU |
+| IAW 7SM | Record addresses `0x8FF9A`/`0x8FF9C`, `0x8FF9E`/`0x8FFA0`, `0x8FFE2`/`0x8FFE4`, each 16-bit, complement rule stated in the definition | The covered range, the sum definition, and one stock image to test both against |
+| MIU G3 | Nothing: no definition names a checksum, and the library declares no `<XDFCHECKSUM>` region for it | Geometry, algorithm, and two images per family |
 | Energica | Frames referenced in third-party DBCs | Licence and confirmation |
 
 ## 5. What we would build from this, and in what order

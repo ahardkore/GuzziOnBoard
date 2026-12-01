@@ -238,6 +238,31 @@ A zip whose filename isn't in `catalog.json` still gets imported (into
 community aren't silently dropped; update `catalog.json` for it in the same
 PR.
 
+## What a definition declares about its own checksum
+
+An `<XDFCHECKSUM>` names a checksum; only a `<REGION>` inside it says *where*
+that checksum lives. The parser now carries both, and the definition audit
+reports the location when the file states one.
+
+- One bundled definition carries a full `REGION`:
+  `honda/CBR1000RR_2012_US.xdf`. It declares `pluginmoduleid`
+  `49524f4e-504f-4e59-524b-000000000000` (whose first ten bytes are the ASCII
+  text `IRONPONYRK` — a TunerPro plug-in module id, not an address),
+  `datastart 0x0`, `dataend 0x3FFFF`, `storeaddress 0x3FFF8`,
+  `storesizebits 0x8`, `calculationmethod 0x0`.
+- The other eight adapted Honda definitions (`*_gob.xdf`) declare the title
+  `Honda MEL checksum` (or their family equivalent) and **no** region. Their
+  store offset comes from the adapted HondaECU code, not from the definition.
+- `storesizebits 0x8` is recorded as written. Reading it as eight bits
+  contradicts the code that writes one byte, and reading it as eight hex
+  digits is a guess; the field is carried, not interpreted.
+
+The audit states the location and adds that *a matching name does not prove a
+provider writes there*. For `CBR1000RR_2012_US.xdf` the definition's
+`storeaddress`/`dataend` and the adapted provider's `CHECKSUM_OFFSET`/
+`IMAGE_SIZE` agree, and a test pins that agreement so the two cannot drift
+apart silently.
+
 ## Data-layout correction and research preview
 
 Explicit item `mmedtypeflags` now control signedness, little/big endian and

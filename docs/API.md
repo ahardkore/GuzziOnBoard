@@ -112,7 +112,7 @@ Each is gated by the safety layer described in
 | `POST /api/memory/check-write` | `post_memory_check_write` | answers `error` |
 | `POST /api/maps/render` | `post_maps_render` | answers `image`, `source`, `error`, `path`, `sha256`, `is_base_map`, `base_map` |
 | `POST /api/maps/diff` | `post_maps_diff` | answers `image`, `error` |
-| `POST /api/maps/validate-definition` | `post_maps_validate_definition` | answers `declared`, `compatible_providers`, `plugin_errors`, `selection_required`, `error` |
+| `POST /api/maps/validate-definition` | `post_maps_validate_definition` | answers `declared`, `declared_regions`, `compatible_providers`, `plugin_errors`, `selection_required`, `error` |
 | `POST /api/maps/analyze-log` | `post_maps_analyze_log` | Overlay an offline log and propose bounded, non-writing fuel edits.; answers `error` |
 | `POST /api/maps/preview` | `post_maps_preview` | Quantize and diff staged edits without writing a file.; answers `diff`, `writes_file`, `error` |
 | `POST /api/maps/research-preview` | `post_maps_research_preview` | Preview user-supplied XDF edits without creating an image or certifying fitment.; answers `research_only`, `writes_file`, `source`, `xdf`, `address_base`, `changes`, `diff`, `candidate_sha256`, … |

@@ -659,6 +659,115 @@ def test_items_outside_the_image_are_reported_not_swallowed(
         ["Ignition advance", "Speedo correction"]
 
 
+# -- item identity ---------------------------------------------------------
+
+
+#: The CBR1000RR 2012 US definition gives eight different tables the same
+#: declared ``uniqueid``; the addresses below are the ones the file declares.
+SHARED_ID = "0x3268"
+SHARED_ID_TABLES = (
+    ("Cyl1", "TPS vs RPM / Injector Balance", 0x3A6A2),
+    ("Cyl2", "TPS vs RPM / Injector Balance", 0x3AE0E),
+    ("Cyl3", "TPS vs RPM / Injector Balance", 0x3B57A),
+    ("Cyl4", "TPS vs RPM / Injector Balance", 0x3BCE6),
+    ("Cyl1", "TPS vs RPM / MAP vs RPM", 0x3C452),
+    ("Cyl2", "TPS vs RPM / MAP vs RPM", 0x3CBBE),
+    ("Cyl3", "TPS vs RPM / MAP vs RPM", 0x3D32A),
+    ("Cyl4", "TPS vs RPM / MAP vs RPM", 0x3DA96),
+)
+
+
+@pytest.fixture(scope="module")
+def honda_cbr() -> XdfFile:
+    return XdfFile.from_file(
+        BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf"
+    )
+
+
+def test_a_shared_declared_id_still_addresses_every_table(honda_cbr: XdfFile):
+    """Eight tables declare ``0x3268``; each has to stay identifiable."""
+    shared = [t for t in honda_cbr.tables if t.uniqueid == SHARED_ID]
+    assert [(t.title, t.category, t.embedded.address) for t in shared] == \
+        list(SHARED_ID_TABLES)
+
+    ids = [t.item_id for t in honda_cbr.tables]
+    assert len(set(ids)) == len(ids), "table ids must be unique within a file"
+    for title, _category, address in SHARED_ID_TABLES:
+        assert f"{SHARED_ID}@0x{address:X}" in ids
+
+    rendered = honda_cbr.render(bytes(0x40000))
+    assert len({table["id"] for table in rendered["tables"]}) == len(rendered["tables"])
+
+
+def test_a_disambiguated_id_edits_the_table_it_names(honda_cbr: XdfFile):
+    """The suffix is the address, so the edit must land on those bytes."""
+    image = bytes(0x40000)
+    _output, manifest = honda_cbr.apply_changes(
+        image,
+        [{"kind": "table", "id": "0x3268@0x3AE0E", "row": 0, "col": 0,
+          "value": 7, "expected_raw": 0}],
+    )
+    assert manifest[0]["title"] == "Cyl2"
+    assert manifest[0]["image_offset"] == "0x3AE0E"
+    assert manifest[0]["after_raw"] == 7
+
+
+def test_a_shared_id_names_its_candidates_instead_of_failing_obscurely(
+        honda_cbr: XdfFile):
+    with pytest.raises(XdfError) as caught:
+        honda_cbr.apply_changes(
+            bytes(0x40000),
+            [{"kind": "table", "id": SHARED_ID, "row": 0, "col": 0,
+              "value": 1, "expected_raw": 0}],
+        )
+    message = str(caught.value)
+    assert "declared id of 8 tables" in message
+    assert "0x3268@0x3AE0E" in message
+
+
+def test_a_declared_checksum_region_is_carried_as_the_file_wrote_it():
+    """CBR1000RR 2012 US is the only bundled definition that places its checksum."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert xdf.checksum_regions == [{
+        "title": "Honda Checksum",
+        "plugin_id": "49524f4e-504f-4e59-524b-000000000000",
+        "data_start": 0,
+        "data_end": 0x3FFFF,
+        "store_address": 0x3FFF8,
+        "store_size_bits": 8,
+        "calculation_method": 0,
+    }]
+    detail = next(
+        finding["detail"] for finding in xdf.validate_definition()["findings"]
+        if finding["check"] == "calibration-checksum"
+    )
+    assert "at 0x3FFF8 over 0x0..0x3FFFF" in detail
+    # A name that matches is not evidence about where a provider writes.
+    assert "does not prove a provider writes there" in detail
+
+
+def test_a_checksum_title_without_a_region_is_not_dressed_up_as_a_location():
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_MEL_gob.xdf")
+    assert xdf.checksums == ["Honda MEL checksum"]
+    assert xdf.checksum_regions == []
+    detail = next(
+        finding["detail"] for finding in xdf.validate_definition()["findings"]
+        if finding["check"] == "calibration-checksum"
+    )
+    assert "Honda MEL checksum" in detail
+    assert "locates" not in detail
+
+
+def test_a_shared_declared_id_is_a_warning_not_a_fatal(honda_cbr: XdfFile):
+    findings = [f for f in honda_cbr.validate_definition()["findings"]
+                if f["check"] == "unique-id"]
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding["level"] == "warn"
+    assert SHARED_ID in finding["detail"]
+    assert "0x3268@0x3AE0E" in finding["detail"]
+
+
 def test_render_accepts_firmware_images(xdf: XdfFile, device_image: bytearray):
     image = FirmwareImage(data=bytes(device_image), region="flash")
     render = xdf.render(image)

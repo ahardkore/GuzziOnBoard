@@ -501,6 +501,41 @@ def _int(text: str | None, default: int = 0) -> int:
         raise XdfError(f"invalid XDF integer {text!r}") from exc
 
 
+def _checksum_region(node: ET.Element, title: str) -> dict:
+    """One declared <REGION> of an <XDFCHECKSUM>, as the file wrote it.
+
+    TunerPro points these at a plugin module (``pluginmoduleid``) and states
+    the covered range, the store address and a calculation method. The values
+    are carried as declared: nothing here interprets the algorithm or claims
+    a provider implements it. `CBR1000RR_2012_US.xdf` is the one bundled
+    definition that carries a full region.
+    """
+    def value(tag: str) -> int | None:
+        text = (node.findtext(tag) or "").strip()
+        return _int(text) if text else None
+
+    return {
+        "title": title,
+        "plugin_id": (node.findtext("pluginmoduleid") or "").strip(),
+        "data_start": value("datastart"),
+        "data_end": value("dataend"),
+        "store_address": value("storeaddress"),
+        "store_size_bits": value("storesizebits"),
+        "calculation_method": value("calculationmethod"),
+    }
+
+
+def _item_address(item) -> int | None:
+    """The image address an XDF item names, whichever kind it is."""
+    embedded = getattr(item, "embedded", None)
+    if embedded is not None:
+        return embedded.address
+    entries = getattr(item, "entries", None)
+    if entries:
+        return entries[0].address
+    return None
+
+
 def _normalise_id(value: str | None) -> str:
     """An object reference as a compare-able key: ``0x7FDD`` == ``0x07fdd``."""
     text = (value or "").strip().lower()
@@ -805,6 +840,7 @@ class XdfConstant:
     math: str = "X"
     decimalpl: int | None = None
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     def raw(self, image: bytes, offset: int, *, little_endian: bool) -> int | float:
         if self.embedded is None:
@@ -819,9 +855,9 @@ class XdfConstant:
 
     @property
     def item_id(self) -> str:
-        return self.uniqueid or (
+        return (self.uniqueid or (
             f"address:0x{self.embedded.address:X}" if self.embedded else self.title
-        )
+        )) + self.id_suffix
 
     def as_dict(self, image: bytes, offset: int,
                 *, little_endian: bool) -> dict:
@@ -854,11 +890,12 @@ class XdfFlag:
     embedded: Embedded | None = None
     mask: int = 1
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     @property
     def item_id(self) -> str:
         if self.uniqueid:
-            return self.uniqueid
+            return self.uniqueid + self.id_suffix
         if self.embedded is not None:
             return f"flag:0x{self.embedded.address:X}:0x{self.mask:X}"
         return self.title
@@ -913,11 +950,12 @@ class XdfPatch:
     category: str = ""
     entries: tuple[XdfPatchEntry, ...] = ()
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     @property
     def item_id(self) -> str:
         if self.uniqueid:
-            return self.uniqueid
+            return self.uniqueid + self.id_suffix
         if self.entries:
             return f"patch:0x{self.entries[0].address:X}"
         return self.title
@@ -994,6 +1032,7 @@ class XdfTable:
     math: str = "X"
     decimalpl: int | None = None
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
     that_refs: list[tuple[str, bool]] = field(default_factory=list, repr=False, compare=False)
 
     def values(self, image: bytes, offset: int,
@@ -1014,9 +1053,9 @@ class XdfTable:
 
     @property
     def item_id(self) -> str:
-        return self.uniqueid or (
+        return (self.uniqueid or (
             f"address:0x{self.embedded.address:X}" if self.embedded else self.title
-        )
+        )) + self.id_suffix
 
     def as_dict(self, image: bytes, offsets: dict,
                 *, little_endian: bool, cell_eq_fn=None) -> dict:
@@ -1089,6 +1128,9 @@ class XdfFile:
     flags: list[XdfFlag] = field(default_factory=list)
     patches: list[XdfPatch] = field(default_factory=list)
     checksums: list[str] = field(default_factory=list)
+    #: <XDFCHECKSUM>/<REGION> declarations, as written: where the file says
+    #: a calibration checksum lives. Titles alone say nothing about that.
+    checksum_regions: list[dict] = field(default_factory=list)
     unsupported: list[dict] = field(default_factory=list)
 
     # -- parsing ----------------------------------------------------------
@@ -1228,7 +1270,10 @@ class XdfFile:
             # An unnamed declaration is still a declaration, not evidence
             # that the image needs no calibration checksum handling.
             xdf.checksums.append(title or f"(unnamed checksum #{index})")
+            for region in node.findall("REGION"):
+                xdf.checksum_regions.append(_checksum_region(region, title))
 
+        xdf._assign_item_ids()
         xdf.resolve_links()
 
         if not xdf.tables and not xdf.constants and not xdf.flags and not xdf.patches:
@@ -1236,6 +1281,44 @@ class XdfFile:
                 f"no readable tables or constants (root tag {root.tag!r})"
             )
         return xdf
+
+    def _assign_item_ids(self) -> None:
+        """Make every item id unique inside its own kind.
+
+        A TunerPro ``uniqueid`` is only as unique as the file's author made
+        it. `CBR1000RR_2012_US.xdf` gives eight different tables - four
+        injector-balance and four MAP-vs-RPM cylinders - the id ``0x3268``,
+        so rendering produced eight identical ids and neither route to a
+        change could address them: by id the file answered "no table with id
+        or title", and by title "names 4 tables; use the item's id", where the
+        id was the ambiguous one.
+
+        A duplicated declared id gains the item's own address as a suffix
+        (``0x3268@0x3A6A2``), which is the fact that actually distinguishes
+        them. A unique id is left exactly as the file wrote it, and the
+        address- and title-derived fallbacks are already distinct.
+        """
+        for items in (self.tables, self.constants, self.flags, self.patches):
+            declared = [item.item_id for item in items]
+            counts: dict[str, int] = {}
+            for ident in declared:
+                counts[ident] = counts.get(ident, 0) + 1
+            for index, item in enumerate(items):
+                if counts[declared[index]] < 2:
+                    continue
+                address = _item_address(item)
+                item.id_suffix = (
+                    f"@{index}" if address is None else f"@0x{address:X}"
+                )
+            # Two items can share the declared id *and* the address (two flags
+            # on one word, duplicated author entries); number those instead of
+            # silently colliding again.
+            seen: dict[str, int] = {}
+            for item in items:
+                ident = item.item_id
+                seen[ident] = seen.get(ident, 0) + 1
+                if seen[ident] > 1:
+                    item.id_suffix += f"#{seen[ident]}"
 
     def resolve_links(self) -> None:
         """Point every ``<embedinfo linkobjid>`` axis and ``THAT(...)`` ref at its target."""
@@ -1830,9 +1913,19 @@ class XdfFile:
         items = collections[kind]
         if not items:
             raise XdfError(f"this XDF has no {kind}s")
-        direct = [item for item in items if item.item_id == ref or item.uniqueid == ref]
+        direct = [item for item in items if item.item_id == ref]
         if len(direct) == 1:
             return direct[0]
+        shared = [item for item in items if item.uniqueid == ref]
+        if len(shared) == 1:
+            return shared[0]
+        if len(shared) > 1:
+            # The producer knows which items the ambiguous id names, so it
+            # supplies the candidates instead of leaving the caller to guess.
+            raise XdfError(
+                f"{ref!r} is the declared id of {len(shared)} {kind}s; "
+                "use one of " + ", ".join(item.item_id for item in shared)
+            )
         titled = [item for item in items if item.title == ref]
         if len(titled) == 1:
             return titled[0]
@@ -2465,11 +2558,24 @@ class XdfFile:
         if not self.title:
             add("warn", "metadata", "definition has no title")
         if self.checksums:
-            add(
-                "warn", "calibration-checksum",
+            detail = (
                 "definition declares checksum(s) that require an explicitly "
-                f"selected compatible provider: {', '.join(self.checksums)}",
+                f"selected compatible provider: {', '.join(self.checksums)}"
             )
+            located = [region for region in self.checksum_regions
+                       if region["store_address"] is not None]
+            if located:
+                detail += ". The definition locates " + "; ".join(
+                    f"{region['title'] or region['plugin_id'] or 'a checksum'} "
+                    f"at 0x{region['store_address']:X} over "
+                    f"0x{region['data_start'] or 0:X}"
+                    f"..0x{(region['data_end'] or 0):X}"
+                    for region in located
+                )
+                detail += (
+                    ". A matching name does not prove a provider writes there"
+                )
+            add("warn", "calibration-checksum", detail)
         else:
             add(
                 "warn", "calibration-checksum",
@@ -2481,7 +2587,9 @@ class XdfFile:
         else:
             add("ok", "fitment", f"cataloged for {fitted['family']}")
 
-        ids: dict[tuple[str, str], list[str]] = {}
+        # A shared declared id is an authoring defect, not an editing blocker:
+        # _assign_item_ids() appends the address, so each item stays addressable.
+        ids: dict[tuple[str, str], list] = {}
         for kind, items in (
             ("table", self.tables),
             ("constant", self.constants),
@@ -2489,13 +2597,15 @@ class XdfFile:
             ("patch", self.patches),
         ):
             for item in items:
-                ids.setdefault((kind, item.item_id), []).append(item.title)
-        for (kind, ident), titles in ids.items():
-            if len(titles) > 1:
+                ids.setdefault((kind, item.uniqueid or item.item_id), []).append(item)
+        for (kind, ident), shared in ids.items():
+            if len(shared) > 1:
                 add(
-                    "fatal", "unique-id",
-                    f"{kind} id {ident!r} is shared by {len(titles)} items",
-                    " / ".join(titles),
+                    "warn", "unique-id",
+                    f"{kind} id {ident!r} is declared by {len(shared)} items; "
+                    "they are addressed as "
+                    + ", ".join(item.item_id for item in shared),
+                    " / ".join(item.title for item in shared),
                 )
 
         ranges = []

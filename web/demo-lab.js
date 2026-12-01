@@ -1177,7 +1177,7 @@
     } else {
       state = 'mismatch'; applied = false;
     }
-    var itemId = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
+    var itemId = itemIdOf(patch, 'patch');
     return {
       id: itemId,
       title: patch.title,
@@ -1416,6 +1416,8 @@
       xdf.checksums.push(title || '(unnamed checksum #' + (index + 1) + ')');
     });
 
+    assignItemIds(xdf);
+
     // Resolve links after all items are parsed so unsupported order matches maps.py!
     resolveAxisLinks(xdf);
 
@@ -1423,6 +1425,61 @@
       throw new Error('no readable tables or constants in ' + (path || 'this XDF'));
     }
     return xdf;
+  }
+
+  /* Item ids: a declared id is only as unique as the file's author made it.
+   * Eight tables in CBR1000RR_2012_US.xdf share 0x3268, so a duplicated id
+   * gains its own address as a suffix and stays addressable. Same rule as
+   * guzzionboard/maps.py._assign_item_ids(). */
+  function itemAddressOf(item) {
+    if (item && item.embedded) return item.embedded.address;
+    if (item && item.entries && item.entries.length) return item.entries[0].address;
+    return null;
+  }
+
+  function fallbackItemId(item, kind) {
+    if (kind === 'flag') {
+      return item.embedded
+        ? 'flag:0x' + item.embedded.address.toString(16).toUpperCase()
+          + ':0x' + item.mask.toString(16).toUpperCase()
+        : item.title;
+    }
+    if (kind === 'patch') {
+      return item.entries && item.entries.length
+        ? 'patch:0x' + item.entries[0].address.toString(16).toUpperCase()
+        : item.title;
+    }
+    return item.embedded
+      ? 'address:0x' + item.embedded.address.toString(16).toUpperCase()
+      : item.title;
+  }
+
+  function itemIdOf(item, kind) {
+    return (item.uniqueid || fallbackItemId(item, kind)) + (item.id_suffix || '');
+  }
+
+  function assignItemIds(xdf) {
+    [['table', xdf.tables], ['constant', xdf.constants],
+     ['flag', xdf.flags], ['patch', xdf.patches]].forEach(function (pair) {
+      var kind = pair[0];
+      var items = pair[1] || [];
+      var declared = items.map(function (item) { return itemIdOf(item, kind); });
+      var counts = {};
+      declared.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      items.forEach(function (item, index) {
+        if (counts[declared[index]] < 2) return;
+        var address = itemAddressOf(item);
+        item.id_suffix = address === null
+          ? '@' + index
+          : '@0x' + address.toString(16).toUpperCase();
+      });
+      var seen = {};
+      items.forEach(function (item) {
+        var id = itemIdOf(item, kind);
+        seen[id] = (seen[id] || 0) + 1;
+        if (seen[id] > 1) item.id_suffix = (item.id_suffix || '') + '#' + seen[id];
+      });
+    });
   }
 
   function fileOffset(xdf, address) {
@@ -1506,8 +1563,7 @@
         var yLabels = axisLabels(xdf, table.y, bytes,
           axisOffset(table.y, offset), addressBase, xdf.little_endian);
         tables.push({
-          id: table.uniqueid || ('address:0x'
-            + table.embedded.address.toString(16).toUpperCase()),
+          id: itemIdOf(table, 'table'),
           title: table.title,
           description: table.description,
           category: table.category,
@@ -1548,8 +1604,7 @@
         var raw = readEmbedded(constant.embedded, bytes, offset, xdf.little_endian)[0];
         var value = compileMath(constant.math)(raw);
         constants.push({
-          id: constant.uniqueid || ('address:0x'
-            + constant.embedded.address.toString(16).toUpperCase()),
+          id: itemIdOf(constant, 'constant'),
           title: constant.title,
           description: constant.description,
           category: constant.category,
@@ -1577,8 +1632,7 @@
       try {
         var rawWord = readEmbedded(flag.embedded, bytes, offset, xdf.little_endian)[0];
         flags.push({
-          id: flag.uniqueid || ('flag:0x'
-            + flag.embedded.address.toString(16).toUpperCase() + ':0x' + flag.mask.toString(16).toUpperCase()),
+          id: itemIdOf(flag, 'flag'),
           title: flag.title,
           description: flag.description,
           category: flag.category,
@@ -1803,8 +1857,8 @@
       var d = 0;
       if (k === 'table' && r) {
         var m = xdf.tables.filter(function (cand) {
-          var cid = cand.uniqueid || ('address:0x' + cand.embedded.address.toString(16).toUpperCase());
-          return cid === r || cand.uniqueid === r || cand.title === r;
+          var cid = itemIdOf(cand, 'table');
+          return cid === r || cand.title === r;
         });
         if (m.length === 1) d = tableDepth(xdf, m[0]);
       }
@@ -1819,14 +1873,12 @@
 
       if (kind === 'flag') {
         var fMatches = (xdf.flags || []).filter(function (cand) {
-          var cid = cand.uniqueid || ('flag:0x'
-            + cand.embedded.address.toString(16).toUpperCase() + ':0x' + cand.mask.toString(16).toUpperCase());
-          return cid === ref || cand.uniqueid === ref || cand.title === ref;
+          var cid = itemIdOf(cand, 'flag');
+          return cid === ref || cand.title === ref;
         });
         if (fMatches.length !== 1) throw new Error('no unique flag ' + JSON.stringify(ref));
         var flag = fMatches[0];
-        var fid = flag.uniqueid || ('flag:0x'
-          + flag.embedded.address.toString(16).toUpperCase() + ':0x' + flag.mask.toString(16).toUpperCase());
+        var fid = itemIdOf(flag, 'flag');
         var fKey = 'flag:' + fid;
         if (touched[fKey]) throw new Error(flag.title + ': flag is changed more than once');
         touched[fKey] = true;
@@ -1871,12 +1923,12 @@
 
       if (kind === 'patch') {
         var pMatches = (xdf.patches || []).filter(function (cand) {
-          var cid = cand.uniqueid || ('patch:0x' + cand.entries[0].address.toString(16).toUpperCase());
-          return cid === ref || cand.uniqueid === ref || cand.title === ref;
+          var cid = itemIdOf(cand, 'patch');
+          return cid === ref || cand.title === ref;
         });
         if (pMatches.length !== 1) throw new Error('no unique patch ' + JSON.stringify(ref));
         var patch = pMatches[0];
-        var pid = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
+        var pid = itemIdOf(patch, 'patch');
         var pKey = 'patch:' + pid;
         if (touched[pKey]) throw new Error(patch.title + ': patch is changed more than once');
         touched[pKey] = true;
@@ -1932,9 +1984,8 @@
         : lookupKind === 'constant' ? xdf.constants : [];
       if (!items.length) throw new Error('unknown change kind ' + JSON.stringify(kind));
       var matches = items.filter(function (candidate) {
-        var candidateId = candidate.uniqueid || ('address:0x'
-          + candidate.embedded.address.toString(16).toUpperCase());
-        return candidateId === ref || candidate.uniqueid === ref || candidate.title === ref;
+        var candidateId = itemIdOf(candidate, lookupKind);
+        return candidateId === ref || candidate.title === ref;
       });
       if (matches.length !== 1) throw new Error('no unique ' + lookupKind + ' ' + JSON.stringify(ref));
       var owner = matches[0], item = owner, row = 0, col = 0;
@@ -1958,8 +2009,7 @@
       }
       var index = kind === 'table' ? row * item.embedded.cols + col
         : kind === 'axis' ? row : 0;
-      var id = owner.uniqueid || ('address:0x'
-        + owner.embedded.address.toString(16).toUpperCase());
+      var id = itemIdOf(owner, lookupKind);
       var title = kind === 'axis' ? owner.title + ' (' + axisName + ' axis)' : item.title;
       var key = kind + ':' + id + ':' + axisName + ':' + index;
       if (touched[key]) throw new Error(title + ': cell is changed more than once');
@@ -4027,23 +4077,23 @@
       if (!entry.family) findings.push({ level: 'fatal', check: 'fitment', detail: 'no ECU family' });
       else findings.push({ level: 'ok', check: 'fitment', detail: 'cataloged for ' + entry.family });
       var ids = {};
-      xdf.tables.concat(xdf.constants).forEach(function (item) {
-        var id = item.uniqueid || ('address:0x' + item.embedded.address.toString(16));
-        ids[id] = (ids[id] || 0) + 1;
-      });
-      (xdf.flags || []).forEach(function (flag) {
-        var id = flag.uniqueid || ('flag:0x' + flag.embedded.address.toString(16).toUpperCase()
-          + ':0x' + flag.mask.toString(16).toUpperCase());
-        ids[id] = (ids[id] || 0) + 1;
-      });
-      (xdf.patches || []).forEach(function (patch) {
-        var id = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
-        ids[id] = (ids[id] || 0) + 1;
+      [['table', xdf.tables], ['constant', xdf.constants], ['flag', xdf.flags || []],
+       ['patch', xdf.patches || []]].forEach(function (pair) {
+        pair[1].forEach(function (item) {
+          var declared = item.uniqueid || itemIdOf(item, pair[0]);
+          (ids[declared] = ids[declared] || []).push({ kind: pair[0], item: item });
+        });
       });
       Object.keys(ids).forEach(function (id) {
-        if (ids[id] > 1) findings.push({
-          level: 'fatal', check: 'unique-id', item: id,
-          detail: 'id is shared by ' + ids[id] + ' items',
+        var shared = ids[id];
+        if (shared.length < 2) return;
+        findings.push({
+          level: 'warn', check: 'unique-id',
+          item: shared.map(function (row) { return row.item.title; }).join(' / '),
+          detail: shared[0].kind + " id '" + id + "' is declared by " + shared.length
+            + ' items; they are addressed as ' + shared.map(function (row) {
+              return itemIdOf(row.item, row.kind);
+            }).join(', '),
         });
       });
       var render = null;

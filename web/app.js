@@ -5690,6 +5690,11 @@ $('#mapsValidateDefinitionBtn').onclick = async () => {
         ${(report.findings || []).map((finding) => `<tr><td><b>${esc(levelLabel[finding.level] || finding.level)}</b></td>
           <td>${esc(finding.check)}</td><td>${esc(finding.item || 'definition')}</td><td>${esc(finding.detail)}</td></tr>`).join('')}
       </tbody></table></div>
+      ${report.checksum?.declared_regions?.length ? `<p class="small"><b>Where the definition locates them:</b>
+        ${report.checksum.declared_regions.map((region) => `${esc(region.title || region.plugin_id || 'unnamed')}
+          at <code>0x${Number(region.store_address ?? 0).toString(16).toUpperCase()}</code> over
+          <code>0x${Number(region.data_start ?? 0).toString(16).toUpperCase()}..0x${Number(region.data_end ?? 0).toString(16).toUpperCase()}</code>`).join(' · ')}
+        <br>A matching name does not prove a selected provider writes there.</p>` : ''}
       ${report.checksum?.declared?.length ? `<p class="small"><b>Declared calibration checksums:</b>
         ${esc(report.checksum.declared.join(' · '))}<br><b>Compatible local providers:</b>
         ${report.checksum.compatible_providers.length

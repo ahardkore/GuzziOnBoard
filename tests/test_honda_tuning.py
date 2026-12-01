@@ -34,6 +34,16 @@ def test_vendored_honda_definition_is_exact_and_supports_all_items():
     assert xdf.unsupported == []
 
 
+def test_the_definition_and_the_provider_agree_on_where_the_checksum_lives():
+    """The REGION in the third-party XDF and the adapted HondaECU code are
+    independent claims; a build is only sound while they still agree."""
+    xdf = XdfFile.from_file(XDF)
+    (region,) = xdf.checksum_regions
+    assert region["store_address"] == honda.CHECKSUM_OFFSET
+    assert region["data_start"] == 0
+    assert region["data_end"] == honda.IMAGE_SIZE - 1
+
+
 def test_checksum_scope_and_byte_changes(monkeypatch):
     data = bytearray(honda.IMAGE_SIZE)
     data[123] = 0x42

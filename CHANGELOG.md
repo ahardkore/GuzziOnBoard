@@ -111,6 +111,9 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- `XdfFile.checksum_regions`: the declared contents of an `<XDFCHECKSUM>`
+  region (plugin module id, covered range, store address, store size bits,
+  calculation method), carried as written. See `docs/XDF_LIBRARY.md`.
 - `docs/API.md`, generated from the live route table and kept in sync by a test.
 - `CONTRIBUTING.md`, `SECURITY.md`, this changelog, and a documentation index.
 - `tests/test_trust_boundary.py`: the manifest validator, relay authentication
@@ -134,6 +137,21 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **Eight tables in the CBR1000RR 2012 US definition could not be edited.**
+  `honda/CBR1000RR_2012_US.xdf` gives eight different Cyl tables the declared
+  id `0x3268`, so rendering handed out that id eight times: an edit by id
+  answered `no table with id or title '0x3268'` and an edit by title answered
+  `'Cyl2' names 4 tables; use the item's id` — which was the ambiguous one.
+  A duplicated declared id now carries the item's own address
+  (`0x3268@0x3AE0E`), the ambiguous id names its candidates instead of
+  failing obscurely, and the audit reports the shared id as a warning. The
+  browser parser disambiguates identically.
+- **The definition audit said a checksum was declared, not where.** Only
+  `honda/CBR1000RR_2012_US.xdf` carries an `<XDFCHECKSUM><REGION>`; its
+  `storeaddress`/`dataend` and the adapted HondaECU provider's offset and image
+  size are now cross-checked by a test, and the audit reports the declared
+  location while stating that a matching name does not prove a provider writes
+  there. `POST /api/maps/validate-definition` gains `declared_regions`.
 - **The GuzziDiag 16M, P7 and P8 definitions read the wrong addresses.** Those
   three files declare their address shift in the older text form
   (`<baseoffset>-32768</baseoffset>`), which only the v5 attribute form was

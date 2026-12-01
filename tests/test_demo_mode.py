@@ -336,10 +336,13 @@ def test_demo_backend_drives_a_whole_session():
 
 #: Three definitions chosen to span the shapes the parser has to get right:
 #: a big 5AM table set, a 15M/15P one, and a non-Guzzi family.
+#: ... plus a Honda definition whose eight Cyl tables share one declared
+#: ``uniqueid``, which both parsers have to disambiguate identically.
 PARITY_XDFS = (
     "moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
     "moto_guzzi/15M_GuzziDiag_V2.32.xdf",
     "aprilia/5AM_Aprilia_GP850_V1.00.xdf",
+    "honda/CBR1000RR_2012_US.xdf",
 )
 
 

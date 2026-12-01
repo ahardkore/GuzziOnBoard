@@ -138,7 +138,14 @@ axis as `axes.y.legend` (`id`, `title`, `count`, `applied`, `reason`).
 Rules it follows, because these are third-party files:
 
 - An axis that **does** have its own address keeps its own values. Those are
-  the bytes the map reads and edits; the link is not consulted.
+  the bytes the map reads and edits, and the link is not applied — but the
+  ignored legend is reported rather than dropped: `legend.applied` is `0` and
+  `legend.reason` names the axis' address, plus the legend's address when the
+  two differ. 180 bundled axes are in this position: 106 link a legend whose
+  data is the axis' own bytes, and 74 (`15M_*`, `16M_*`, `15RC_*`,
+  `MBC1_Nuda_900`, `16M_Duc748_916S`) link one that sits elsewhere, which the
+  audit reports as an `axis-legend` warning. See `docs/TUNERPRO_GAPS.md` for why
+  this differs from RomRaider's importer.
 - A legend **longer** than the axis labels the entries the axis has (the
   common case: a 20-value TPS legend on a 10-row table).
 - A legend **shorter** than the axis labels only the entries it defines; the

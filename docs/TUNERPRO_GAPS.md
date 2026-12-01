@@ -1,0 +1,161 @@
+# Where GuzziOnBoard stands against TunerPro's XDF format
+
+TunerPro RT itself is closed-source Windows software, so the format was read
+the way the rest of this repository reads things: from **shipped artefacts**
+(the 128 definitions in `guzzionboard/xdfs/`, which TunerPro wrote) and from
+**independent implementations** that consume the same files. Anything below
+that cannot be settled by those two kinds of evidence is marked as unknown
+rather than guessed.
+
+## Oracles used
+
+| Source | What it is | Revision |
+| --- | --- | --- |
+| [RomRaider](https://github.com/RomRaider/RomRaider) `src/main/java/com/romraider/xml/ConversionLayer/XDFConversionLayer.java` | Imports TunerPro XDF files into RomRaider's own definition model — a mature, maintained consumer | `9ee89f863c653105c673c694216128b8a426c352` |
+| [jtownson/xdfbinext](https://github.com/jtownson/xdfbinext) `XdfParser.scala`, `XdfSchema.scala`, `XDFBinAdapter.scala` | Scala reader used to diff BMW B58 bins against XDFs | `a8147bc5810b166999735ff540d40c9adb9cd9af` |
+| [TracqiTechnology/MxT](https://github.com/TracqiTechnology/MxT) `src/main/kotlin/data/parser/xdf/XdfParser.kt` | Kotlin reader with an explicit bit-decoder for the type flags | `2d08e25e2c562769d11010afdb4ac5613e567a01` |
+| `guzzionboard/xdfs/**` | 128 definitions written by TunerPro, plus `catalog.json` | this repository |
+
+Two sources disagreed on one point and the third settled it (see
+*mmedtypeflags* below); a single oracle would have produced a wrong fix.
+
+## Gaps found, and what happened to each
+
+### 1. `<DEFAULTS datasizeinbits>` was ignored — fixed
+
+All three oracles read the file-level element width and use it when an item's
+own `<EMBEDDEDDATA>` omits `mmedelementsizebits`:
+
+- RomRaider: `sizeBits = bitCount;` with `bitCount` from `DEFAULTS/@datasizeinbits`
+  (`XDFConversionLayer.java` lines 271, 499-506).
+- xdfbinext: `dataSizeInBits = decode(defaults \@ "datasizeinbits")`
+  (`XdfParser.scala:233`).
+- MxT: `defaultSizeBits = child.getAttributeValue("datasizeinbits")?.toIntOrNull() ?: 8`
+  (`XdfParser.kt:279`).
+
+GuzziOnBoard defaulted a missing attribute to **8 bits**. Every bundled
+definition writes `mmedelementsizebits` explicitly (5,231 × 8, 10,736 × 16,
+56 × 32, none missing), so nothing in the library was misread — but a
+user-supplied definition that relied on the default would have had every
+addressable item read at half (or a quarter) of its width, and a *write*
+through it would have left the other bytes untouched. `XdfFile.default_size_bits`
+now carries the declared width into `Embedded.parse`, `Axis.parse`, constants,
+flags and the browser port.
+
+### 2. An axis with both its own data and a linked legend reported neither — fixed
+
+176 axes carry `<embedinfo type="3" linkobjid>` **and** their own
+`EMBEDDEDDATA` address; 4 more (`P8_GuzziDiag_32k_V1.30`) use `type="1"`. Of
+those 180:
+
+- **106** link a legend whose own data sits at *the same address* as the
+  axis — the two declarations are the same bytes, and the question is moot.
+- **74** link a legend whose data sits elsewhere — the two declarations
+  disagree, e.g. `15M_GuzziDiag_V2.32`'s `Accel enrichment map B3C7` axis
+  keeps TPS breakpoints at `0xAF87` while linking legend `0x25E5`
+  ("Throttle map points fuel AFA7"), whose data is at `0xAFA7`.
+
+**Observation:** RomRaider gives the *legend* priority (`XDFConversionLayer`
+copies the linked table's data over the axis and then skips the axis'
+`EMBEDDEDDATA`); GuzziOnBoard gives the *axis* priority. **Inference (ours,
+stated as such):** the axis' own bytes are what the map stores, edits and
+writes, so they are the truer label for a table you are about to change; the
+bundled titles support it, since the linked legends here are named for a
+*different* map ("Throttle map points **fuel** AFA7" linked from an ignition
+map). **Change:** the axis still wins, but the ignored legend is no longer
+dropped from the payload — `axes.<x|y>.legend` now carries `applied: 0` and a
+reason naming both addresses — and the definition audit reports the 74
+conflicts as `axis-legend` warnings. Where the addresses are identical
+nothing is reported.
+
+### 3. `mmedtypeflags` bit `0x02` — no defect, but this is why it is recorded
+
+6,700 items declare `0x02` and 2,802 declare `0x03`, so the byte order of
+roughly nine thousand items rests on the meaning of that bit. Reading
+RomRaider's converter at face value looks like "bit set ⇒ **big**-endian":
+
+```java
+if ((flags & 0x02) > 0) { lsbFirstLocal = false; } else { lsbFirstLocal = true; }
+targetTable.setAttribute("endian", lsbFirstLocal ? "big" : "little");   // net: bit ⇒ little
+```
+
+The variable is a double negative: bit set ⇒ `lsbFirst=false` ⇒ `endian="little"`.
+The other two oracles say the same directly — MxT decodes
+`lsbFirst = (typeFlags and 0x02) != 0` (`XdfParser.kt:338`), and xdfbinext
+names the constant `lsbFlag = 0x02` and wraps the buffer in
+`ByteOrder.LITTLE_ENDIAN` when it is set (`XdfSchema.scala:14`,
+`XDFBinAdapter.scala:294-295`). All three therefore agree with
+GuzziOnBoard's reading. **No change**; the false alarm is recorded because the
+next reader will hit the same ambiguous line.
+
+### 4. The float bit — latent, refused loudly
+
+- xdfbinext: `floatingPointFlag = 0x10000`, `floatingPointLsbFlag = 0x10003`.
+- MxT: `isFloat = (typeFlags and 0x08) != 0` — a different bit.
+
+GuzziOnBoard accepts `0x10000` and **rejects** any flag bit outside
+`0x10007`, so an item flagged with MxT's `0x08` is dropped with
+"unsupported embedded data flags 0x8" rather than misread. No bundled item
+declares either bit (0 items with `0x10000`, 0 with `0x08`). Left as is: two
+oracles disagreeing is not a mandate to guess, and the failure mode is
+explicit.
+
+### 5. `<XDFTABLE flags>` — unknown, deliberately uninterpreted
+
+The attribute is present on 3,040 tables as `0x0`, on 1,349 as `0x30`, on 7
+as `0x10`, and absent from 52. RomRaider uses it as a *fallback* for
+`mmedtypeflags` when an axis omits them. Bits 4 and 5 do not overlap the
+type-flag bits 0-2, so that fallback would be a no-op for every value in this
+library — but what the bits themselves mean is not established by any source
+here. GuzziOnBoard ignores the attribute; 279 tables have non-zero flags and
+no `mmedtypeflags`, and none of them changes value under either reading.
+
+### 6. Display metadata: `outputtype`, `unittype`, `sigdigits`, `datatype` — ignored on purpose
+
+- `outputtype` (`1`/`2`/`4`, also in `DEFAULTS`) selects TunerPro's editor
+  display (decimal/hex); `sigdigits` sets significant digits; `unittype` is a
+  unit enum; `datatype` is an editor-widget enum, **not** a bit width (732
+  items disagree with `mmedelementsizebits`: the values are `1, 13, 54, 66,
+  73` against 8/16/32-bit elements).
+- xdfbinext and MxT read them into their models and use them for display;
+  RomRaider derives a format string from `decimalpl`.
+
+None of these changes a stored value, so GuzziOnBoard ignores them and keeps
+`decimalpl` for round-tripping numbers. The consequence is cosmetic: an
+`outputtype="4"` item shows decimal here where TunerPro shows hex.
+
+### 7. `min`/`max` — declared bounds, not enforced
+
+4,496 `min` and 4,396 `max` elements exist; xdfbinext carries them into its
+model, RomRaider ignores them, and GuzziOnBoard ignores them. TunerPro uses
+them to bound its editor widget. We do not clamp staged values to them: a
+definition's declared range is a hint from a third party, several are wrong,
+and silently clamping a value the operator typed would be its own hazard. If
+this changes, it should be a warning on the staged change, not a rewrite.
+
+### 8. `REGION` and `startaddress` — latent
+
+Every `<REGION>` in the library declares `startaddress="0x0"` with
+`type="0xFFFFFFFF"`, so the field is never exercised. GuzziOnBoard reads
+`size` and ignores `startaddress`; a user definition that used a non-zero
+start would be placed at the wrong file offsets. Recorded, not fixed: there is
+no example to validate a fix against.
+
+### 9. What we do that these oracles do not
+
+For completeness, the inverse gap: RomRaider's XDF importer has no notion of
+`<XDFCHECKSUM>` regions (round 2), `<XDFPATCH>` sets, the region-bounds audit
+or duplicate-id disambiguation (rounds 1-2), and neither it nor xdfbinext
+writes calibration data back with source locks and quantization. Those are
+GuzziOnBoard's own contributions, not format features we are missing.
+
+## Unknowns, stated
+
+- What TunerPro itself does with an item that declares no `mmedaddress`
+  (round 3 refuses to invent `0x0`).
+- What `<XDFTABLE flags="0x30">` means.
+- Which float bit TunerPro writes (0x08 per MxT, 0x10000 per the other two; no
+  example in the library).
+- Whether TunerPro prefers the axis' own breakpoints or the linked legend on
+  a dual-source axis (§2). We chose the axis and now say so in the payload;
+  this is the one place where a deliberate divergence from an oracle exists.

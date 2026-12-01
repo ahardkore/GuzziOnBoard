@@ -602,8 +602,11 @@ class Embedded:
 
     @classmethod
     def parse(cls, node: ET.Element, *, signed_default: bool = False,
-              float_default: bool = False) -> "Embedded":
-        size_bits = _int(node.get("mmedelementsizebits"), 8)
+              float_default: bool = False, size_default: int = 8) -> "Embedded":
+        # TunerPro falls back to the file's <DEFAULTS datasizeinbits> when an
+        # item omits mmedelementsizebits; reading such an item as 8 bits would
+        # misread its value and, on a write, leave half of it untouched.
+        size_bits = _int(node.get("mmedelementsizebits"), size_default)
         flag_text = node.get("mmedtypeflags")
         type_flags = _int(flag_text) if flag_text is not None else None
         if type_flags is not None and type_flags & ~0x10007:
@@ -794,7 +797,7 @@ class Axis:
 
     @classmethod
     def parse(cls, node: ET.Element, *, signed_default: bool,
-              float_default: bool = False) -> "Axis":
+              float_default: bool = False, size_default: int = 8) -> "Axis":
         units = (node.findtext("units") or "").strip()
         count = max(1, _int(node.findtext("indexcount"), 1))
         if count > MAX_XDF_AXIS:
@@ -807,8 +810,10 @@ class Axis:
         embedded = None
         data_node = node.find("EMBEDDEDDATA")
         if data_node is not None and data_node.get("mmedaddress") is not None:
-            embedded = Embedded.parse(data_node, signed_default=signed_default,
-                                      float_default=float_default)
+            embedded = Embedded.parse(
+                data_node, signed_default=signed_default,
+                float_default=float_default, size_default=size_default,
+            )
             embedded.rows, embedded.cols = 1, count
             embedded.validate_layout()
 
@@ -1162,6 +1167,9 @@ class XdfFile:
     little_endian: bool = False
     signed_default: bool = False
     float_default: bool = False
+    #: <DEFAULTS datasizeinbits>: the element width an item inherits when its
+    #: own <EMBEDDEDDATA> omits mmedelementsizebits.
+    default_size_bits: int = 8
     categories: dict[int, str] = field(default_factory=dict)
     tables: list[XdfTable] = field(default_factory=list)
     constants: list[XdfConstant] = field(default_factory=list)
@@ -1247,6 +1255,7 @@ class XdfFile:
         xdf._read_base_offset(header)
         defaults = header.find("DEFAULTS")
         if defaults is not None:
+            xdf.default_size_bits = _int(defaults.get("datasizeinbits"), 8)
             xdf.little_endian = bool(_int(defaults.get("lsbfirst")))
             xdf.signed_default = bool(_int(defaults.get("signed")))
             xdf.float_default = bool(_int(defaults.get("float")))
@@ -1518,7 +1527,8 @@ class XdfFile:
         axes: dict[str, Axis] = {}
         for axis_node in node.findall("XDFAXIS"):
             axis = Axis.parse(axis_node, signed_default=xdf.signed_default,
-                              float_default=xdf.float_default)
+                              float_default=xdf.float_default,
+                              size_default=xdf.default_size_bits)
             axes[axis.ident] = axis
 
         z_node = next(
@@ -1574,8 +1584,11 @@ class XdfFile:
             description=(node.findtext("description") or "").strip(),
             category=category,
             units=(node.findtext("units") or "").strip(),
-            embedded=Embedded.parse(data_node, signed_default=xdf.signed_default,
-                                    float_default=xdf.float_default),
+            embedded=Embedded.parse(
+                data_node, signed_default=xdf.signed_default,
+                float_default=xdf.float_default,
+                size_default=xdf.default_size_bits,
+            ),
             math=cls._check_math(node, title),
             decimalpl=_int(node.findtext("decimalpl")) or None
             if node.findtext("decimalpl") else None,
@@ -1590,7 +1603,8 @@ class XdfFile:
         if data_node is None or data_node.get("mmedaddress") is None:
             raise XdfError(f"{title}: {_missing_embedded(node)}")
         embedded = Embedded.parse(
-            data_node, signed_default=False, float_default=False
+            data_node, signed_default=False, float_default=False,
+            size_default=xdf.default_size_bits,
         )
         if embedded.is_float:
             raise XdfError(f"{title}: flag items cannot use floating-point data")
@@ -1808,9 +1822,25 @@ class XdfFile:
         the legend provenance, or ``None`` for an axis that links to nothing.
         """
         labels = axis.header(image, offset, little_endian=self.little_endian)
-        if not axis.link_id or axis.embedded is not None:
+        if not axis.link_id:
             return labels, None
         legend, info = self._legend_labels(axis, image, address_base=address_base)
+        if axis.embedded is not None:
+            # The axis carries its own breakpoints *and* names a legend: two
+            # declarations of the same thing. The axis data is what the map
+            # stores and edits, so it wins - but the reader is told that the
+            # definition disagrees, and where, instead of the legend quietly
+            # disappearing from the payload.
+            own = (f"the axis keeps its own breakpoints at "
+                   f"0x{axis.embedded.address:X}, so this legend is not applied")
+            target = axis.target
+            other = target.embedded.address if (target is not None
+                                                and target.embedded is not None) else None
+            if other is not None and other != axis.embedded.address:
+                own += f"; the legend's data sits at 0x{other:X}"
+            info["applied"] = 0
+            info["reason"] = f"{own}; {info['reason']}" if info["reason"] else own
+            return labels, info
         for index, value in enumerate(legend[:len(labels)]):
             labels[index] = value
         info["applied"] = min(len(legend), len(labels))
@@ -2635,6 +2665,24 @@ class XdfFile:
                 "warn", "calibration-checksum",
                 "definition declares no calibration checksum; this does not establish that the image needs none",
             )
+        for table in self.tables:
+            for axis_name, axis in (("x", table.x), ("y", table.y)):
+                if not axis.link_id or axis.embedded is None:
+                    continue
+                target = axis.target
+                if target is None or target.embedded is None:
+                    continue
+                if target.embedded.address == axis.embedded.address:
+                    continue
+                add(
+                    "warn", "axis-legend",
+                    f"the {axis_name} axis declares its own breakpoints at "
+                    f"0x{axis.embedded.address:X} and also links legend "
+                    f"{target.uniqueid or axis.link_id} ({target.title}), whose "
+                    f"data sits at 0x{target.embedded.address:X}; the app labels "
+                    "the axis from its own data",
+                    table.title,
+                )
         fitted = fitment(self.path)
         if not fitted.get("family"):
             add("fatal", "fitment", "filename/catalog provides no ECU family")

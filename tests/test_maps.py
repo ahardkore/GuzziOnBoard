@@ -453,7 +453,11 @@ def test_an_axis_with_its_own_data_keeps_its_own_labels():
     table = next(t for t in render["tables"]
                  if t["title"] == "Ignition engine temperature correction")
     assert table["y"] == ["7", "8", "9", "10"]
-    assert table["axes"]["y"]["legend"] is None
+    # The legend is still named in the payload, with applied == 0: the reader
+    # can see that the definition also offers one, and that it was not used.
+    legend = table["axes"]["y"]["legend"]
+    assert legend["applied"] == 0
+    assert "keeps its own breakpoints at 0x8800" in legend["reason"]
 
 
 def test_diff_names_rows_with_the_linked_legend():
@@ -756,6 +760,94 @@ UNREADABLE_ITEMS_XDF = """<?xml version="1.0"?>
    <MATH equation="if(X&lt;-0.5;(y-257)/514;X)"><VAR id="X"/><VAR id="y"/></MATH></XDFAXIS>
  </XDFTABLE>
 </XDFFORMAT>"""
+
+
+# -- TunerPro semantics the definitions rely on ----------------------------
+
+
+#: `<DEFAULTS datasizeinbits>` is the element width an item inherits when its
+#: own <EMBEDDEDDATA> omits mmedelementsizebits (RomRaider's XDF conversion
+#: layer, jtownson/xdfbinext and TracqiTechnology/MxT all read it that way).
+SIZE_DEFAULT_XDF = """<?xml version="1.0"?>
+<XDFFORMAT version="1.80">
+ <XDFHEADER><flags>0x1</flags><baseoffset>0</baseoffset>
+  <DEFAULTS datasizeinbits="16" lsbfirst="0" signed="0" float="0"/></XDFHEADER>
+ <XDFCONSTANT uniqueid="0x1"><title>Inherits the file width</title>
+  <EMBEDDEDDATA mmedaddress="0x100" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x2"><title>Says otherwise</title>
+  <EMBEDDEDDATA mmedaddress="0x102" mmedelementsizebits="8"
+   mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+</XDFFORMAT>"""
+
+
+def test_an_element_width_defaults_to_the_files_declared_size():
+    xdf = XdfFile.from_string(SIZE_DEFAULT_XDF)
+    assert xdf.default_size_bits == 16
+    assert [(constant.title, constant.embedded.size_bits)
+            for constant in xdf.constants] == [
+        ("Inherits the file width", 16), ("Says otherwise", 8)]
+    image = bytearray(0x104)
+    image[0x100:0x102] = (258).to_bytes(2, "big")
+    image[0x102] = 7
+    rendered = {constant["title"]: constant for constant in xdf.render(image)["constants"]}
+    # A 16-bit element read as 8 bits would have answered 1 (0x01) here.
+    assert rendered["Inherits the file width"]["value"] == 258
+    assert rendered["Inherits the file width"]["size_bits"] == 16
+    assert rendered["Says otherwise"]["value"] == 7
+
+
+def _legend_table(rendered: dict, title: str) -> dict:
+    return next(table for table in rendered["tables"] if table["title"] == title)
+
+
+def test_an_axis_with_its_own_breakpoints_reports_the_legend_it_ignores():
+    """15M_GuzziDiag_V2.32 links a legend from axes that also carry their own
+    breakpoints. The axis data is what the map stores, so it wins - but the
+    definition's other answer is no longer silently dropped."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    rendered = xdf.render(bytes((i * 7 + 13) % 256 for i in range(0x40000)))
+    table = _legend_table(rendered, "Ignition map B4C7")
+    legend = table["axes"]["x"]["legend"]
+    assert legend["applied"] == 0
+    assert legend["id"] == "0xB5E"
+    assert legend["title"] == "Throttle map points ignition AF87"
+    assert "keeps its own breakpoints at 0xAF87" in legend["reason"]
+    assert "the legend's data sits at" not in legend["reason"]
+    # The values are the axis' own, and still editable.
+    assert table["axes"]["x"]["address"] == "0xAF87"
+    assert table["axes"]["x"]["editable"] is True
+
+
+def test_two_different_sources_for_one_axis_are_reported():
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    rendered = xdf.render(bytes((i * 7 + 13) % 256 for i in range(0x40000)))
+    legend = _legend_table(rendered, "Accel enrichment map B3C7")["axes"]["x"]["legend"]
+    assert legend["applied"] == 0
+    assert "the legend's data sits at 0xAFA7" in legend["reason"]
+
+    findings = [finding for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"]
+    assert len(findings) == 7
+    assert all(finding["level"] == "warn" for finding in findings)
+    detail = findings[0]["detail"]
+    assert "declares its own breakpoints at 0x" in detail
+    assert "the app labels the axis from its own data" in detail
+
+
+def test_a_legend_stored_at_the_axis_own_address_is_not_a_conflict():
+    """106 bundled axes link a legend whose data is the axis' own bytes: there
+    is nothing to report, and a file with no dual-source axis at all reports
+    nothing either."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    reported = {finding["item"] for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"}
+    assert "Ignition map B4C7" not in reported   # legend data is 0xAF87, the axis' own
+    assert "Accel enrichment map B3C7" in reported
+    clean = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert not [finding for finding in clean.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"]
 
 
 def test_an_unreadable_item_says_which_declaration_is_missing():

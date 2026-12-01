@@ -111,6 +111,12 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against three
+  independent consumers (RomRaider's TunerPro XDF import layer,
+  jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled
+  definitions, with every gap marked fixed, latent, ignored-on-purpose or
+  unknown - including a `mmedtypeflags` bit `0x02` scare that the three
+  sources settled in our favour.
 - The unsupported-equation reason now names what an equation asks for that a
   cell cannot supply (`Spark Trim Engine Temperatur B5D7` in
   `15M_GuzziDiag_V2.32.xdf` declares a variable `y`, and calls `if(...)`), so a
@@ -141,6 +147,21 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **An item's element width did not inherit `<DEFAULTS datasizeinbits>`.** The
+  parser defaulted a missing `mmedelementsizebits` to 8 bits; TunerPro
+  inherits the file's declared width, and so do all three independent readers
+  checked (`docs/TUNERPRO_GAPS.md`). No bundled definition omits the
+  attribute, so nothing in the library was misread - but a user definition
+  that relied on the default would have had every item read at a fraction of
+  its width, and a write would have left the remaining bytes untouched.
+- **An axis with both its own breakpoints and a linked legend reported
+  neither.** 180 bundled axes link a legend *and* declare their own address.
+  The axis data still wins - it is what the map stores and writes - but the
+  ignored legend used to vanish from the payload; `axes.x.legend` /
+  `axes.y.legend` now carry `applied: 0` and a reason naming both addresses,
+  and the definition audit reports the 74 axes whose two sources are genuinely
+  different addresses as an `axis-legend` warning. Where the legend's data is
+  the axis' own bytes (106 axes) nothing is reported.
 - **An unreadable XDF item did not say what was missing, and the audit did not
   mention it at all.** Twenty-two bundled items carry an `<EMBEDDEDDATA>`
   element with no `mmedaddress`; the parser reported all of them as "no

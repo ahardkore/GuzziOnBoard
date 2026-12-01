@@ -626,8 +626,11 @@
     return gFormat(value);
   }
 
-  function parseEmbedded(node, signedDefault, floatDefault) {
-    var sizeBits = intOf(node.attrs.mmedelementsizebits, 8);
+  function parseEmbedded(node, signedDefault, floatDefault, sizeDefault) {
+    /* TunerPro inherits <DEFAULTS datasizeinbits> when an item omits
+     * mmedelementsizebits (maps.py: Embedded.parse size_default). */
+    var sizeBits = intOf(node.attrs.mmedelementsizebits,
+      sizeDefault === undefined ? 8 : sizeDefault);
     var hasFlags = node.attrs.mmedtypeflags !== undefined;
     var flags = hasFlags ? intOf(node.attrs.mmedtypeflags, 0) : null;
     if (flags !== null && (!Number.isSafeInteger(flags) || flags < 0 || (flags & ~0x10007) !== 0)) {
@@ -779,7 +782,7 @@
     });
   }
 
-  function parseAxis(node, signedDefault, floatDefault) {
+  function parseAxis(node, signedDefault, floatDefault, sizeDefault) {
     var count = Math.max(1, intOf(kidText(node, 'indexcount'), 1));
     if (!Number.isSafeInteger(count) || count > 65536) throw new Error('axis exceeds supported XDF limit');
     var labels = [];
@@ -793,7 +796,7 @@
     var embedded = null;
     var dataNode = kid(node, 'EMBEDDEDDATA');
     if (dataNode && dataNode.attrs.mmedaddress !== undefined) {
-      embedded = parseEmbedded(dataNode, signedDefault, floatDefault);
+      embedded = parseEmbedded(dataNode, signedDefault, floatDefault, sizeDefault);
       embedded.rows = 1;
       embedded.cols = count;
       validateEmbeddedLayout(embedded);
@@ -1068,8 +1071,24 @@
 
   function axisLabels(xdf, axis, bytes, offset, addressBase, littleEndian) {
     var labels = axisHeader(axis, bytes, offset, littleEndian);
-    if (!axis.link_id || axis.embedded) return { labels: labels, legend: null };
+    if (!axis.link_id) return { labels: labels, legend: null };
     var resolved = legendLabels(xdf, axis, bytes, addressBase, littleEndian);
+    if (axis.embedded) {
+      /* The axis has its own breakpoints and also names a legend. The axis
+       * data wins; say so instead of dropping the legend from the payload. */
+      var own = 'the axis keeps its own breakpoints at 0x'
+        + axis.embedded.address.toString(16).toUpperCase()
+        + ', so this legend is not applied';
+      var target = axis.target;
+      var other = target && target.embedded ? target.embedded.address : null;
+      if (other !== null && other !== axis.embedded.address) {
+        own += "; the legend's data sits at 0x" + other.toString(16).toUpperCase();
+      }
+      resolved.info.applied = 0;
+      resolved.info.reason = resolved.info.reason
+        ? own + '; ' + resolved.info.reason : own;
+      return { labels: labels, legend: resolved.info };
+    }
     resolved.labels.slice(0, labels.length).forEach(function (value, index) {
       labels[index] = value;
     });
@@ -1241,6 +1260,7 @@
     }
     var defaults = kid(header, 'DEFAULTS');
     if (defaults) {
+      xdf.default_size_bits = intOf(defaults.attrs.datasizeinbits, 8);
       xdf.little_endian = !!intOf(defaults.attrs.lsbfirst, 0);
       xdf.signed_default = !!intOf(defaults.attrs.signed, 0);
       xdf.float_default = !!intOf(defaults.attrs.float, 0);
@@ -1261,7 +1281,8 @@
       try {
         var axes = {};
         kids(node, 'XDFAXIS').forEach(function (axisNode) {
-          axes[axisNode.attrs.id || '?'] = parseAxis(axisNode, xdf.signed_default, xdf.float_default);
+          axes[axisNode.attrs.id || '?'] = parseAxis(
+            axisNode, xdf.signed_default, xdf.float_default, xdf.default_size_bits);
         });
         var zNode = kids(node, 'XDFAXIS').filter(function (n) {
           return n.attrs.id === 'z';
@@ -1327,7 +1348,8 @@
           description: (kidText(node, 'description') || '').trim(),
           category: categoryOf(node),
           units: (kidText(node, 'units') || '').trim(),
-          embedded: parseEmbedded(dataNode, xdf.signed_default, xdf.float_default),
+          embedded: parseEmbedded(dataNode, xdf.signed_default,
+            xdf.float_default, xdf.default_size_bits),
           math: checkMath(node, title, false),
           decimalpl: decimals ? (intOf(decimals, 0) || null) : null,
           uniqueid: node.attrs.uniqueid || '',
@@ -1344,7 +1366,7 @@
         if (!dataNode || dataNode.attrs.mmedaddress === undefined) {
           throw new Error(title + ': ' + missingEmbedded(node));
         }
-        var emb = parseEmbedded(dataNode, false, false);
+        var emb = parseEmbedded(dataNode, false, false, xdf.default_size_bits);
         if (emb.is_float) throw new Error(title + ': flag items cannot use floating-point data');
         emb.signed = false;
         emb.rows = 1;
@@ -4141,6 +4163,23 @@
           detail: 'this ' + (dropped.kind || 'item') + ' is missing from the map '
             + 'list and cannot be edited: ' + reason + '. The rest of the '
             + 'definition is unaffected',
+        });
+      });
+      xdf.tables.forEach(function (table) {
+        [['x', table.x], ['y', table.y]].forEach(function (pair) {
+          var axis = pair[1];
+          if (!axis || !axis.link_id || !axis.embedded) return;
+          var target = axis.target;
+          if (!target || !target.embedded) return;
+          if (target.embedded.address === axis.embedded.address) return;
+          findings.push({
+            level: 'warn', check: 'axis-legend', item: table.title,
+            detail: 'the ' + pair[0] + ' axis declares its own breakpoints at 0x'
+              + axis.embedded.address.toString(16).toUpperCase() + ' and also links legend '
+              + (target.uniqueid || axis.link_id) + ' (' + target.title + '), whose data sits at 0x'
+              + target.embedded.address.toString(16).toUpperCase()
+              + '; the app labels the axis from its own data',
+          });
         });
       });
       if (!entry.family) findings.push({ level: 'fatal', check: 'fitment', detail: 'no ECU family' });

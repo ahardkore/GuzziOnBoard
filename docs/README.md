@@ -40,7 +40,7 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 
 | Guide | Read it for |
 | --- | --- |
-| [XDF library](XDF_LIBRARY.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions and the plugin contract |
+| [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, and the plugin contract |
 | [Recommendation packages](RECOMMENDATION_PACKAGES.md) | The evidence format a map change must carry |
 | [Protocol updates](PROTOCOL_UPDATES.md) · [Hosted read sharing](HOSTED_READ_SHARING.md) · [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) | The signed-update and opt-in sharing paths |
 | [Offline toolkit](OFFLINE_TOOLKIT.md) · [Format tools](FORMAT_TOOLS.md) · [Bench calculators](BENCH_CALCULATORS.md) | Tools that never touch a motorcycle |

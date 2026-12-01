@@ -451,6 +451,15 @@
     return isNaN(value) ? (fallback || 0) : value;
   }
 
+  /* An address pointed outside the image. Kept distinguishable from a
+   * definition or equation defect so the renderer does not answer an equation
+   * fault with address-base advice (maps.py: XdfRangeError). */
+  function rangeError(message) {
+    var error = new Error(message);
+    error.range = true;
+    return error;
+  }
+
   var MATH_ALLOWED = /^[0-9A-Fa-fXx+\-*/().<> ]+$/;
   var THAT_CALL_RE = /\bTHAT\s*\(\s*([^;()]+)\s*;\s*ROW\s*\(\s*\)\s*;\s*COL\s*\(\s*\)\s*;\s*(TRUE|FALSE|0|1)\s*\)/gi;
 
@@ -717,7 +726,7 @@
     if (embedded.little_endian !== null) littleEndian = embedded.little_endian;
     return embeddedPositions(embedded, offset).map(function (slot) {
       if (slot.pos < 0 || slot.pos + slot.size > bytes.length) {
-        throw new Error('data at 0x' + embedded.address.toString(16).toUpperCase()
+        throw rangeError('data at 0x' + embedded.address.toString(16).toUpperCase()
           + ' falls outside the image');
       }
       if (embedded.is_float) {
@@ -747,7 +756,7 @@
   function writeEmbedded(embedded, bytes, offset, littleEndian, raws) {
     if (embedded.little_endian !== null) littleEndian = embedded.little_endian;
     embeddedPositions(embedded, offset).forEach(function (slot, index) {
-      if (slot.pos < 0 || slot.pos + slot.size > bytes.length) throw new Error('embedded data falls outside the image');
+      if (slot.pos < 0 || slot.pos + slot.size > bytes.length) throw rangeError('embedded data falls outside the image');
       if (embedded.is_float) {
         var fval = Number(raws[index]);
         if (!isFinite(fval)) throw new Error('float value cannot be encoded');
@@ -1142,7 +1151,7 @@
     patch.entries.forEach(function (entry) {
       var pos = fileOffset(xdf, entry.address) - addressBase;
       if (pos < 0 || pos + entry.size > bytes.length) {
-        throw new Error('patch entry ' + pyRepr(entry.name) + ' at 0x'
+        throw rangeError('patch entry ' + pyRepr(entry.name) + ' at 0x'
           + entry.address.toString(16).toUpperCase() + ' falls outside the image');
       }
       var chunk = bytes.slice(pos, pos + entry.size);
@@ -1214,10 +1223,21 @@
     kids(header, 'REGION').forEach(function (region) {
       if (region.attrs.size) xdf.region_size = intOf(region.attrs.size, 0);
     });
-    var base = kid(header, 'BASEOFFSET');
+    /* Two forms: the v5 attributes, and the older text form most GuzziDiag
+     * definitions use (`<baseoffset>-32768</baseoffset>`), whose value is
+     * added to every address. Same rule as guzzionboard/maps.py. */
+    var base = null;
+    (header.children || []).forEach(function (child) {
+      if (String(child.tag).toLowerCase() !== 'baseoffset') return;
+      if (!base || child.attrs.offset !== undefined) base = child;
+    });
     if (base) {
-      xdf.base_offset = intOf(base.attrs.offset, 0);
-      xdf.base_subtract = !!intOf(base.attrs.subtract, 0);
+      if (base.attrs.offset !== undefined) {
+        xdf.base_offset = intOf(base.attrs.offset, 0);
+        xdf.base_subtract = !!intOf(base.attrs.subtract, 0);
+      } else {
+        xdf.base_offset = intOf(base.text, 0);
+      }
     }
     var defaults = kid(header, 'DEFAULTS');
     if (defaults) {
@@ -1458,8 +1478,10 @@
     if (addressBase === null || addressBase === undefined) {
       addressBase = suggestAddressBase(xdf, bytes.length);
     }
-    var hint = function () {
-      return 'outside this ' + bytes.length + '-byte image (base 0x'
+    var describeError = function (exc) {
+      var message = exc && exc.message ? exc.message : String(exc);
+      if (!exc || !exc.range) return message;
+      return message + ' outside this ' + bytes.length + '-byte image (base 0x'
         + addressBase.toString(16).toUpperCase() + '). If this is a region '
         + 'read of a full-device XDF, pass address_base=0x4000.';
     };
@@ -1514,7 +1536,7 @@
       } catch (exc) {
         errors.push({
           title: table.title, kind: 'table',
-          reason: table.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: table.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1544,7 +1566,7 @@
       } catch (exc) {
         errors.push({
           title: constant.title, kind: 'constant',
-          reason: constant.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: constant.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1571,7 +1593,7 @@
       } catch (exc) {
         errors.push({
           title: flag.title, kind: 'flag',
-          reason: flag.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: flag.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1583,7 +1605,7 @@
       } catch (exc) {
         errors.push({
           title: patch.title, kind: 'patch',
-          reason: patch.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: patch.title + ': ' + describeError(exc),
         });
       }
     });

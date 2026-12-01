@@ -60,6 +60,14 @@ class XdfError(Exception):
     """An XDF or image could not be interpreted."""
 
 
+class XdfRangeError(XdfError):
+    """An address or entry points outside the image being read or written.
+
+    Kept separate from definition and equation defects so that address-base
+    guidance is offered only where an address is what actually went wrong.
+    """
+
+
 # Generous limits for user-supplied definitions. Checked before constructing
 # axis labels, layout positions, or an XML tree, not just before rendering.
 MAX_XDF_BYTES = 8 * 1024 * 1024
@@ -620,7 +628,7 @@ class Embedded:
         for pos, size in self.positions(offset):
             chunk = image[pos : pos + size]
             if pos < 0 or len(chunk) != size:
-                raise XdfError(
+                raise XdfRangeError(
                     f"data at 0x{self.address:X} falls outside the image"
                 )
             if self.is_float:
@@ -652,7 +660,7 @@ class Embedded:
             )
         pos, size = positions[index]
         if pos < 0 or pos + size > len(image):
-            raise XdfError(
+            raise XdfRangeError(
                 f"data at 0x{self.address:X} falls outside the image"
             )
         before = bytes(image[pos : pos + size])
@@ -862,7 +870,7 @@ class XdfFlag:
         pos, size = self.embedded.positions(offset)[0]
         chunk = image[pos : pos + size]
         if pos < 0 or len(chunk) != size:
-            raise XdfError(f"data at 0x{self.embedded.address:X} falls outside the image")
+            raise XdfRangeError(f"data at 0x{self.embedded.address:X} falls outside the image")
         return int.from_bytes(chunk, "little" if eff_le else "big", signed=False)
 
     def is_set(self, image: bytes, offset: int, *, little_endian: bool) -> bool:
@@ -929,7 +937,7 @@ class XdfPatch:
             pos = file_offset_fn(entry.address) - address_base
             chunk = image[pos : pos + entry.size]
             if pos < 0 or len(chunk) != entry.size:
-                raise XdfError(
+                raise XdfRangeError(
                     f"patch entry {entry.name!r} at 0x{entry.address:X} falls outside the image"
                 )
             if chunk != entry.patch_bytes:
@@ -1084,6 +1092,42 @@ class XdfFile:
     unsupported: list[dict] = field(default_factory=list)
 
     # -- parsing ----------------------------------------------------------
+    def _read_base_offset(self, header: ET.Element) -> None:
+        """Read the definition's address offset, in either form XDF uses.
+
+        TunerPro writes two, and a bundled library has to read both:
+
+        * ``<BASEOFFSET offset="0x400" subtract="1" />`` - the v5 attribute
+          form, where ``subtract`` picks the direction of the shift;
+        * ``<baseoffset>-32768</baseoffset>`` - the older text form, used by
+          most of the GuzziDiag definitions. Its value is *added* to every
+          XDF address, which is the only reading that puts those files' own
+          table addresses inside the ``<REGION size=...>`` the same file
+          declares: the 16M 32 KiB and P8 32 KiB definitions declare
+          -0x8000 for tables at 0xF0xx, and the P7 16 KiB definition
+          declares -0xC000.
+
+        Ignoring the text form leaves those addresses outside the region, so
+        the definition audits as unusable and rendering depends on
+        :meth:`suggest_address_base` happening to guess the same shift.
+        """
+        node = None
+        for child in header:
+            if child.tag.lower() != "baseoffset":
+                continue
+            node = child
+            if child.get("offset") is not None:
+                break
+        if node is None:
+            return
+        if node.get("offset") is not None:
+            self.base_offset = _int(node.get("offset"))
+            self.base_subtract = bool(_int(node.get("subtract")))
+            return
+        text = (node.text or "").strip()
+        if text:
+            self.base_offset = _int(text)
+
     @classmethod
     def from_file(cls, path: str | Path) -> "XdfFile":
         path = Path(path)
@@ -1118,10 +1162,7 @@ class XdfFile:
         for region in header.findall("REGION"):
             if region.get("size"):
                 xdf.region_size = _int(region.get("size"))
-        base = header.find("BASEOFFSET")
-        if base is not None:
-            xdf.base_offset = _int(base.get("offset"))
-            xdf.base_subtract = bool(_int(base.get("subtract")))
+        xdf._read_base_offset(header)
         defaults = header.find("DEFAULTS")
         if defaults is not None:
             xdf.little_endian = bool(_int(defaults.get("lsbfirst")))
@@ -1663,11 +1704,19 @@ class XdfFile:
         if address_base is None:
             address_base = self.suggest_address_base(len(data))
 
-        def hint() -> str:
+        def describe_error(exc: XdfError) -> str:
+            """The failure, plus address guidance only when an address failed.
+
+            A definition or equation defect says nothing about where the image
+            should have been, so appending the base hint there sends the reader
+            after the wrong cause.
+            """
+            if not isinstance(exc, XdfRangeError):
+                return str(exc)
             return (
-                f"outside this {len(data)}-byte image (base 0x{address_base:X}). "
-                "If this is a region read of a full-device XDF, pass "
-                "address_base=0x4000."
+                f"{exc} outside this {len(data)}-byte image "
+                f"(base 0x{address_base:X}). If this is a region read of a "
+                "full-device XDF, pass address_base=0x4000."
             )
 
         def axis_offset(axis: Axis, data_offset: int) -> int:
@@ -1704,7 +1753,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": table.title, "kind": "table",
-                    "reason": f"{table.title}: {exc} {hint()}",
+                    "reason": f"{table.title}: {describe_error(exc)}",
                 })
                 continue
             tables.append(entry)
@@ -1719,7 +1768,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": const.title, "kind": "constant",
-                    "reason": f"{const.title}: {exc} {hint()}",
+                    "reason": f"{const.title}: {describe_error(exc)}",
                 })
 
         flags: list[dict] = []
@@ -1732,7 +1781,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": flag.title, "kind": "flag",
-                    "reason": f"{flag.title}: {exc} {hint()}",
+                    "reason": f"{flag.title}: {describe_error(exc)}",
                 })
 
         patches: list[dict] = []
@@ -1747,7 +1796,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": patch.title, "kind": "patch",
-                    "reason": f"{patch.title}: {exc} {hint()}",
+                    "reason": f"{patch.title}: {describe_error(exc)}",
                 })
 
         return {

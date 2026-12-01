@@ -16,6 +16,7 @@ published for the IAW families use the same generator. What is exercised:
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -519,6 +520,110 @@ def test_baseoffset_add_mode():
 def test_baseoffset_subtract_mode():
     xdf = XdfFile.from_string(build_xdf(base_offset='offset="0x400000" subtract="1"'))
     assert xdf.file_offset(0x408000) == 0x8000
+
+
+#: Bundled definitions that declare their offset in the older text form, with
+#: the shift each one states and the region size it declares. The GuzziDiag
+#: 16M/P7/P8 dumps are region reads of a larger device address space: the 16M
+#: 32 KiB file puts its Fuel Map at XDF address 0xF161 and declares
+#: ``<baseoffset>-32768</baseoffset>`` for a ``size="0x8000"`` region, so the
+#: bytes it names start at image offset 0x7161.
+LEGACY_OFFSET_XDFS = (
+    ("moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf", -0x8000),
+    ("moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf", -0xC000),
+    ("moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf", -0x8000),
+)
+
+
+def test_legacy_baseoffset_text_form_is_applied():
+    """``<baseoffset>-32768</baseoffset>`` is an offset, not decoration."""
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    assert (xdf.base_offset, xdf.base_subtract) == (-0x8000, False)
+    # 0xF161 is the Fuel Map address the definition itself gives.
+    assert xdf.file_offset(0xF161) == 0x7161
+
+
+@pytest.mark.parametrize(("relative", "shift"), LEGACY_OFFSET_XDFS)
+def test_legacy_baseoffset_keeps_the_bundled_addresses_inside_their_region(
+        relative: str, shift: int):
+    """Every item must land inside the ``<REGION size>`` the file declares."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / relative)
+    assert xdf.base_offset == shift
+    assert xdf.region_size is not None
+
+    faults = [
+        finding for finding in xdf.validate_definition()["findings"]
+        if finding["level"] == "fatal"
+        and finding["check"] in ("region-bounds", "address")
+    ]
+    assert faults == []
+
+    # A region-sized image needs no shift on top of the declared offset.
+    assert xdf.render(bytes(xdf.region_size))["address_base"] == 0
+
+
+def test_a_legacy_offset_definition_reads_the_bytes_it_declares():
+    """The 16M definition's Fuel Map starts where the file says it does."""
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    image = bytearray(xdf.region_size)
+    image[0x7161] = 0xAB          # 0xF161 - the file's own baseoffset
+
+    render = xdf.render(bytes(image), address_base=0)
+    fuel_map = next(t for t in render["tables"] if t["title"] == "Fuel Map")
+    assert fuel_map["raw_values"][0][0] == 0xAB
+
+
+#: The older text form as the vendored files actually write it.
+LEGACY_OFFSET_RE = re.compile(
+    rb"<baseoffset>\s*(-?(?:0[xX])?[0-9A-Fa-f]+)\s*</baseoffset>"
+)
+
+
+def test_every_declared_legacy_offset_reaches_the_parser():
+    """Drift guard over the whole vendored library.
+
+    A definition whose offset the parser drops looks fine and reads the wrong
+    bytes, so compare what each file declares with what the parser kept,
+    without asking the parser what the declaration was.
+    """
+    checked = 0
+    for xdf in load_bundled_xdfs():
+        declared = LEGACY_OFFSET_RE.findall(Path(xdf.path).read_bytes())
+        if not declared:
+            continue
+        assert xdf.base_offset == int(declared[0], 0), xdf.path
+        checked += 1
+    assert checked >= 40, "the vendored library lost its text-form declarations"
+
+
+def test_an_equation_failure_does_not_blame_the_address_base():
+    """Address advice belongs to address faults, not to a definition's math.
+
+    The 16M definition scales its Rev Limit as ``15000000 / X``; on a zero
+    image that equation has no value, and the reason must say so instead of
+    suggesting a different address base.
+    """
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    render = xdf.render(bytes(xdf.region_size))
+    reason = next(e["reason"] for e in render["errors"] if e["title"] == "Rev Limit")
+    assert "15000000 / X" in reason and "division by zero" in reason
+    assert "address_base" not in reason
+
+
+def test_an_out_of_image_read_still_reports_the_address_base():
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    reason = xdf.render(bytes(0x100))["errors"][0]["reason"]
+    assert "falls outside the image" in reason
+    assert "outside this 256-byte image" in reason
+    assert "address_base=0x4000" in reason
 
 
 def test_region_dump_gets_base_0x4000(xdf: XdfFile, device_image: bytearray):

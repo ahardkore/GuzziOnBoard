@@ -41,15 +41,20 @@ tables** and the real, named tables are already there.
 
 ## What is bundled today
 
-**All 95 cataloged definitions** are vendored — 3880 tables and 2148
-constants in total, every one parse-checked by `guzzionboard.maps.XdfFile`:
+**All 128 cataloged definitions** are vendored — 4430 tables, 2156
+constants and 518 flags in total, every one parse-checked by
+`guzzionboard.maps.XdfFile`. 94 come from the GuzziDiag archive; the 13 Buell
+(XBTune) and 21 Honda PGM-FI definitions are marked `research_only` in
+`catalog.json`:
 
 | Brand | Files | | Brand | Files |
 |---|---|---|---|---|
 | Ducati | 29 | | Morini | 4 |
 | Moto Guzzi | 24 | | GasGas | 3 |
-| Aprilia | 18 | | Gilera | 2 |
-| Piaggio | 10 | | BMW / Honda / Husqvarna / Malaguti / Scomadi | 1 each |
+| Honda (research) | 21 | | Gilera | 2 |
+| Aprilia | 18 | | BMW / Husqvarna / Malaguti / Scomadi | 1 each |
+| Buell (research) | 13 | | | |
+| Piaggio | 10 | | | |
 
 Run `python3 scripts/import_xdfs.py --status` at any time to re-confirm the
 count; if the catalog ever gains an entry that is not vendored yet, it
@@ -147,6 +152,60 @@ Rules it follows, because these are third-party files:
 In the workstation editor the column/row headers keep a tooltip naming the
 legend they came from, and a legend that could not label the whole axis puts
 a line above the table saying so.
+
+## Address offsets: two forms, both applied
+
+An XDF address is a *device* address. Where a dump starts somewhere else — the
+16M, P7 and P8 dumps are region reads of a device whose code space is larger
+than the chip — the file declares the shift in its header, and the reader has
+to apply it before indexing bytes. TunerPro writes that declaration in two
+different ways, and the bundled library contains both:
+
+| Form | Example | Reading |
+|---|---|---|
+| v5 attributes | `<BASEOFFSET offset="0x400000" subtract="1" />` | `address - offset` when `subtract` is set, `address + offset` otherwise |
+| older text | `<baseoffset>-32768</baseoffset>` | `address + value`; the value is signed |
+
+The text form carries no `subtract` attribute, and its sign is what says which
+way it goes. Three files depend on it and each one is self-consistent only when
+the value is *added*:
+
+| File | Declared | Region it declares | Highest address used | Where that lands |
+|---|---|---|---|---|
+| `16M_GuzziDiag_32k_V1.23.xdf` | `-32768` | `0x8000` | `0xF8FF` | `0x78FF` |
+| `P8_GuzziDiag_32k_V1.30.xdf` | `-32768` | `0x8000` | `0xF8D8` | `0x78D8` |
+| `P7_GuzziDiag_16k_V1.26.xdf` | `-49152` | `0x4000` | `0xFD6B` | `0x3D6B` |
+
+The other 41 files that use the text form declare `0`, so the declaration makes
+no difference to them; the Ducati `16M_Duc748_916S_64k_V1.1.xdf` declares `3`
+and its description calls itself an "offset" mapping, so the value is applied
+as written.
+
+Dropping the declaration is not a load error: the addresses simply fall outside
+the region the same file declares, `validate_definition()` reports a fatal
+`region-bounds` finding for every table, and rendering falls back to guessing a
+base from the image size. That guess can land on the right shift by accident —
+which is worse than failing, because the values then look correct while the
+reported base is wrong and a differently sized dump silently reads other bytes.
+
+`maps.XdfFile.file_offset()` is the only place the shift is applied, and
+`render()`, `diff()`, `apply_changes()` and the patch inspector all go through
+it. `web/demo-lab.js` carries the browser port of the same reader and is kept
+identical; `tests/test_demo_mode.py` compares both against the three files above.
+
+Two things this does **not** resolve, both recorded rather than guessed:
+
+- What the `3` in the Ducati 16M file is meant to correct — the direction is
+  applied as the format's other text-form files require, but no second source
+  confirms the intent.
+- Twelve other vendored definitions declare a region smaller than the addresses
+  they use, in two shapes: a handful of single entries with an address far past
+  the region (`0x7951B6` in `MIUG3_Aprilia_SX125_464EA105_V1.00.xdf`,
+  `0xC7B606` in `MBC1_BMW_C600_V1.01.xdf`, `0x49D0DD` in four Ducati 5AM files,
+  `0x481360` in two Morini 5AM files), and the three 59M Ducati files, whose
+  `size="0x40000"` region is smaller than the 0x50000 device image their
+  addresses assume. Those are upstream authoring defects. The validator still
+  reports them, and they are not rewritten here.
 
 ## Filling in the rest of the catalog
 

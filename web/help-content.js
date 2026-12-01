@@ -726,7 +726,7 @@
     {
       id: 'xdf-library-finder', name: 'XDF library table finder', category: 'reference',
       view: 'tools', selector: '#xdfFinderPanel',
-      summary: 'Searches all 121 bundled calibration definitions at once by table name, units, category, address or definition label, and narrows by brand.',
+      summary: 'Searches every bundled calibration definition at once by table name, units, category, address or definition label, and narrows by brand.',
       steps: [
         'Type a term — injection, idle, rev limit — and press Enter or Search.',
         'Restrict the brand to see one manufacturer\u2019s definitions only.',

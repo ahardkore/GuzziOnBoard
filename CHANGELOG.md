@@ -134,6 +134,21 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **The GuzziDiag 16M, P7 and P8 definitions read the wrong addresses.** Those
+  three files declare their address shift in the older text form
+  (`<baseoffset>-32768</baseoffset>`), which only the v5 attribute form was
+  read, so every table address sat outside the `size="0x8000"` / `0x4000`
+  region the same file declares: the definition audit reported a fatal
+  `region-bounds` finding per table, and rendering worked only when the
+  image-size heuristic happened to guess the same shift. Both forms are now
+  read, in `maps.py` and in the browser's `demo-lab.js` port, and
+  `docs/XDF_LIBRARY.md` records which files depend on it.
+- **A failed equation no longer blamed the address base.** Every render error
+  ended with "outside this N-byte image … pass `address_base=0x4000`", including
+  definition faults such as the 16M `15000000 / X` rev-limit scaling, which has
+  no value at a zero cell. Only an out-of-image read now carries the address
+  advice; an equation or layout fault reports its own reason.
+
 - **Four of the seven offered offline CAN decoders failed on use.** The capture
   panel listed Kawasaki KDS3, KTM 690, Triumph and Zero SR battery decoders, but
   the server's decoder allowlist only named Ducati, Harley and Yamaha, so picking

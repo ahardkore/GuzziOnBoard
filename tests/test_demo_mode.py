@@ -343,35 +343,61 @@ PARITY_XDFS = (
 )
 
 
+#: Definitions that declare their offset in the older text form. The browser
+#: port has to apply the same shift, so these are compared with an image that
+#: has no zero bytes (their axis legends divide by their own raw values).
+PARITY_LEGACY_OFFSET_XDFS = (
+    "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf",
+    "moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf",
+    "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf",
+)
+
+
+def _browser_render(tmp_path, relative: str, image: bytes) -> dict:
+    """Render one bundled definition with web/demo-lab.js, return its payload."""
+    from guzzionboard import maps
+
+    xdf_path = maps.BUNDLED_XDF_DIR / relative
+    assert xdf_path.exists(), relative
+    image_path = tmp_path / (xdf_path.stem + ".bin")
+    image_path.write_bytes(image)
+    out = tmp_path / (xdf_path.stem + ".json")
+    result = subprocess.run(
+        ["node", str(Path(__file__).parent / "demo_xdf_parity.mjs"),
+         str(xdf_path), str(image_path), str(out)],
+        capture_output=True, text=True, cwd=ROOT, timeout=300,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    expected = maps.XdfFile.from_file(xdf_path).render(image)
+    rendered = json.loads(out.read_text(encoding="utf-8"))
+    assert rendered == json.loads(json.dumps(expected)), (
+        f"{relative}: the browser render differs from maps.py"
+    )
+    return expected
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_browser_xdf_parser_agrees_with_the_python_one(tmp_path):
     """demo-lab.js carries a port of maps.py; a port that disagrees with the
     original would show the reader tables that are subtly wrong."""
-    from guzzionboard import maps
-
     image = bytes((i * 7 + 13) % 256 for i in range(311296))
-    image_path = tmp_path / "image.bin"
-    image_path.write_bytes(image)
 
     checked = 0
     for relative in PARITY_XDFS:
-        xdf_path = maps.BUNDLED_XDF_DIR / relative
-        if not xdf_path.exists():                      # pragma: no cover
-            continue
-        out = tmp_path / (xdf_path.stem + ".json")
-        result = subprocess.run(
-            ["node", str(Path(__file__).parent / "demo_xdf_parity.mjs"),
-             str(xdf_path), str(image_path), str(out)],
-            capture_output=True, text=True, cwd=ROOT, timeout=300,
-        )
-        assert result.returncode == 0, result.stdout + result.stderr
-        expected = maps.XdfFile.from_file(xdf_path).render(image)
-        rendered = json.loads(out.read_text(encoding="utf-8"))
-        assert rendered == json.loads(json.dumps(expected)), (
-            f"{relative}: the browser render differs from maps.py"
-        )
+        _browser_render(tmp_path, relative, image)
         checked += 1
     assert checked, "no bundled definition was available to compare"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_the_browser_xdf_parser_applies_a_legacy_base_offset(tmp_path):
+    """The port reads both offset forms, so a shifted definition stays honest."""
+    image = bytes([0x11]) * 311296
+
+    for relative in PARITY_LEGACY_OFFSET_XDFS:
+        render = _browser_render(tmp_path, relative, image)
+        assert render["address_base"] == 0, relative
+        assert not [e for e in render["errors"] if "base" in e["reason"]], relative
 
 
 def test_the_xdf_library_index_is_generated_not_hand_written():

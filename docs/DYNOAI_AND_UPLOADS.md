@@ -81,7 +81,7 @@ separately attributed. Reference text remains local to the browser session.
 
 | Uploaded file | Review and supported use |
 | --- | --- |
-| `Suzuki-GSXR1300-32910-10LX0.zip` | Contains one TunerPro XDF. The existing parser extracted 122 tables and flagged 10 unsupported patch definitions. No checksum declaration was present. User-supplied XDFs can be used via the existing local research workflow; patch support and checksum safety are not implied. Rights in the branded definition are not established merely by a repository license. |
+| `Suzuki-GSXR1300-32910-10LX0.zip` | Contains one TunerPro XDF. The existing parser reads 122 tables, 0 constants and 10 patch definitions, all of which it can inspect and apply to a *copy* of an image offline; building a file is not an ECU write, and no patch is endorsed for a real bike. No checksum declaration was present. User-supplied XDFs can be used via the existing local research workflow; patch support and checksum safety are not implied. Rights in the branded definition are not established merely by a repository license. |
 | `Hayabusa gen 3 stock.bin` | The uploaded 2 MiB file rendered all 122 supported tables in that XDF at base zero with no table-range errors in a local inspection. Address ranges fitting is **not proof** of the matching ECU/software, physical correctness, or checksum state. No ECU flashing was tested. |
 | `Boost map ON Legacy.bin` | A 1 MiB binary; it is not a fit for the 2 MiB Suzuki XDF's addresses. Its filename alone does not establish the ECU, software revision, intended changes, checksum or write protocol. |
 | `STOCK ECU OPEN.bin` | A 1 MiB binary; likewise not address-compatible with that Suzuki XDF. Do not infer a fitment or checksum from the filename. |
@@ -89,7 +89,24 @@ separately attributed. Reference text remains local to the browser session.
 | `MTX-TPPlugins_Pack_u1J2.zip` | MTX Electronics' TunerPro checksum-plugin pack contains 11 Windows DLLs for named Bosch and Siemens automotive ECU families. Its readme calls it a free edition; the included license text is a warranty disclaimer rather than a clear redistribution grant. Some plugins require an original BIN at a fixed `C:\\` path. The DLLs were not run or copied into this branch, and GuzziOnBoard's isolated Python checksum providers do not load TunerPro DLLs. Do not use them as evidence of a Harley/Suzuki checksum or execute unknown native code in the workstation. |
 
 The two 1 MiB images differ by 1,843 bytes across 37 contiguous ranges; this
-comparison does not identify what those changes do or prove fitment. The zip
-inventories were read without executing their contents. The existing
-local XDF preview and research-copy workflows do not establish ECU write
-protocol, matching identity, checksum, or safe flash/recovery.
+comparison does not identify what those changes do or prove fitment.
+
+Both 1 MiB files also end with the ASCII trailer `DJ18SE11q\r` at `0xFFFF0`
+followed by `0xFF` fill, and both carry the ASCII run `SUEFIM` at `0x84`
+(a `0x60` byte precedes it).
+A shared trailer and a shared header run mean the two files came from the same
+tool and the same base calibration. They do **not** say whose ECU it is, which
+revision it is, or that the trailer is a revision identifier. Neither file is
+opened by any GuzziOnBoard path; the offsets and strings are recorded here so
+the next reader does not have to rediscover them.
+
+The 2 MiB `Hayabusa gen 3 stock.bin` carries its own identity text:
+`ECM-010L0-0` at `0x18C62C`, and `32990-10L1*`, `32920-10L1` and
+`32990-10L1*00000` at `0x18C514`-`0x18C554`. Read plainly, that is a
+`32990`/`32920-10L1`-family Suzuki image, not the `32910-10LX0` the bundled XDF
+is titled after. So "all 122 tables render at base zero" is a statement about
+address ranges, not fitment: it does not make this image the calibration that
+definition was authored against, and it says nothing about a checksum or a write
+protocol. The zip inventories were read without executing their contents. The
+existing local XDF preview and research-copy workflows do not establish ECU
+write protocol, matching identity, checksum, or safe flash/recovery.

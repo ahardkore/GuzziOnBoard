@@ -126,11 +126,17 @@ minor bump may include a breaking change; it is always called out here.
 - [Reverse engineering targets](docs/REVERSE_ENGINEERING_TARGETS.md): what is
   left to reverse engineer, measured against the 128 bundled definitions, with
   the honest verdicts - the format surface and the four oracles are exhausted,
-  the write protocol is closed, and the one high-value target (the Marelli
-  7SM/5AM/MIU G3 checksum) needs a single stock read that the repository will
-  never contain. It also corrects a claim in
-  [checksum and decoder evidence](docs/CHECKSUM_AND_DECODER_EVIDENCE.md) that
-  42 Guzzi/Aprilia definitions declared checksum titles; five do.
+  and the one high-value target (the Marelli 7SM/5AM/MIU G3 checksum) needs a
+  single stock read that the repository will never contain. It also corrects a
+  claim in [checksum and decoder evidence](docs/CHECKSUM_AND_DECODER_EVIDENCE.md)
+  that 42 Guzzi/Aprilia definitions declared checksum titles; five do. The same
+  document now reviews [REA](https://github.com/morluto/rea)'s six skills, which
+  moves three closed binaries - TunerPro, GuzziDiag Writer, GuzziDiag - from
+  "closed" to "analysable by its owner", and puts one question ahead of the
+  checksum work: whether Writer recomputes the checksum itself, since that
+  decides whether our gap is validation or flashability. Nothing in REA was run
+  here; the document says exactly why (Node too old, no engine, no binary, no
+  reachable vendor page) rather than implying a result.
 - `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
   independent consumers (RomRaider's TunerPro XDF import layer,
   jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled

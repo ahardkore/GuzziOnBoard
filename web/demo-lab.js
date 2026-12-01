@@ -1482,6 +1482,21 @@
     });
   }
 
+  /* A shared declared id is a defect in the file; name the ids that do
+   * resolve instead of answering "no unique table". */
+  function ambiguousRefMessage(items, kind, ref) {
+    var declared = items.filter(function (item) { return item.uniqueid === ref; });
+    var titled = items.filter(function (item) { return item.title === ref; });
+    var candidates = (declared.length ? declared : titled).map(function (item) {
+      return itemIdOf(item, kind);
+    });
+    if (!candidates.length) {
+      return 'no ' + kind + ' with id or title ' + JSON.stringify(ref);
+    }
+    return JSON.stringify(ref) + ' names ' + candidates.length + ' ' + kind + 's; use one of '
+      + candidates.join(', ');
+  }
+
   function fileOffset(xdf, address) {
     return xdf.base_subtract ? address - xdf.base_offset : address + xdf.base_offset;
   }
@@ -1876,7 +1891,9 @@
           var cid = itemIdOf(cand, 'flag');
           return cid === ref || cand.title === ref;
         });
-        if (fMatches.length !== 1) throw new Error('no unique flag ' + JSON.stringify(ref));
+        if (fMatches.length !== 1) {
+          throw new Error(ambiguousRefMessage(xdf.flags || [], 'flag', ref));
+        }
         var flag = fMatches[0];
         var fid = itemIdOf(flag, 'flag');
         var fKey = 'flag:' + fid;
@@ -1926,7 +1943,9 @@
           var cid = itemIdOf(cand, 'patch');
           return cid === ref || cand.title === ref;
         });
-        if (pMatches.length !== 1) throw new Error('no unique patch ' + JSON.stringify(ref));
+        if (pMatches.length !== 1) {
+          throw new Error(ambiguousRefMessage(xdf.patches || [], 'patch', ref));
+        }
         var patch = pMatches[0];
         var pid = itemIdOf(patch, 'patch');
         var pKey = 'patch:' + pid;
@@ -1987,7 +2006,9 @@
         var candidateId = itemIdOf(candidate, lookupKind);
         return candidateId === ref || candidate.title === ref;
       });
-      if (matches.length !== 1) throw new Error('no unique ' + lookupKind + ' ' + JSON.stringify(ref));
+      if (matches.length !== 1) {
+        throw new Error(ambiguousRefMessage(items, lookupKind, ref));
+      }
       var owner = matches[0], item = owner, row = 0, col = 0;
       var axisName = '';
       if (kind === 'axis') {

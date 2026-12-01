@@ -143,9 +143,10 @@ minor bump may include a breaking change; it is always called out here.
   answered `no table with id or title '0x3268'` and an edit by title answered
   `'Cyl2' names 4 tables; use the item's id` — which was the ambiguous one.
   A duplicated declared id now carries the item's own address
-  (`0x3268@0x3AE0E`), the ambiguous id names its candidates instead of
-  failing obscurely, and the audit reports the shared id as a warning. The
-  browser parser disambiguates identically.
+  (`0x3268@0x3AE0E`), and an ambiguous id - or an ambiguous title - names the
+  ids that do resolve instead of failing obscurely. The audit reports the
+  shared id as a warning. The browser parser disambiguates and answers
+  identically.
 - **The definition audit said a checksum was declared, not where.** Only
   `honda/CBR1000RR_2012_US.xdf` carries an `<XDFCHECKSUM><REGION>`; its
   `storeaddress`/`dataend` and the adapted HondaECU provider's offset and image

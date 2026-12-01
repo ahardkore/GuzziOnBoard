@@ -1290,8 +1290,8 @@ class XdfFile:
         injector-balance and four MAP-vs-RPM cylinders - the id ``0x3268``,
         so rendering produced eight identical ids and neither route to a
         change could address them: by id the file answered "no table with id
-        or title", and by title "names 4 tables; use the item's id", where the
-        id was the ambiguous one.
+        or title", and by title "names 4 tables" with no id given to use, since
+        the only id the file wrote was the ambiguous one.
 
         A duplicated declared id gains the item's own address as a suffix
         (``0x3268@0x3A6A2``), which is the fact that actually distinguishes
@@ -1931,7 +1931,8 @@ class XdfFile:
             return titled[0]
         if len(titled) > 1:
             raise XdfError(
-                f"{ref!r} names {len(titled)} {kind}s; use the item's id"
+                f"{ref!r} names {len(titled)} {kind}s; use one of "
+                + ", ".join(item.item_id for item in titled)
             )
         raise XdfError(f"no {kind} with id or title {ref!r}")
 

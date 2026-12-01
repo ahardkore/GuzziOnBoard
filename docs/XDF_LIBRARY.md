@@ -263,6 +263,31 @@ provider writes there*. For `CBR1000RR_2012_US.xdf` the definition's
 `IMAGE_SIZE` agree, and a test pins that agreement so the two cannot drift
 apart silently.
 
+## Item identity: declared ids are not guaranteed unique
+
+An XDF `uniqueid` is a label the author chose. `honda/CBR1000RR_2012_US.xdf`
+gives eight different Cyl tables the id `0x3268` (four injector-balance and
+four MAP-vs-RPM blocks), which until now made all eight uneditable: rendering
+emitted that id eight times, and a change naming it was answered with `no
+table with id or title '0x3268'`, while naming the title was answered with
+`'Cyl2' names 4 tables` — with the same ambiguous id offered as the way out.
+
+A duplicated id now carries the item's own address (`0x3268@0x3AE0E`), which
+is the fact that distinguishes those tables; a unique id is passed through
+untouched, so nothing else in the library changed shape. The bare ambiguous
+id still resolves to nothing, but the error names every addressable id, and
+the definition audit reports the shared id as a **warning** (it is an
+authoring defect, not an editing blocker).
+
+Two related observations, recorded rather than acted on:
+
+- Five Piaggio `MIUG3` definitions give one table (`Max RPM`) the id `0x0`.
+  That collides with nothing inside its own file, so it is left alone; an id
+  of zero is a placeholder, not an address.
+- `<embedinfo linkobjid>` names its legend by the *declared* id. If a future
+  definition gave the legend's id to two tables, link resolution would pick
+  one of them; none of the 128 bundled definitions does this.
+
 ## Data-layout correction and research preview
 
 Explicit item `mmedtypeflags` now control signedness, little/big endian and

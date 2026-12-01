@@ -5275,6 +5275,14 @@ $('#mapBuildBtn').onclick = async () => {
        ${preview.checksum_provider.byte_changes.map((change) => `<tr><td><code>${esc(change.offset)}</code></td>
          <td>${esc(change.length)}</td><td><code>${esc(change.before_hex)}</code></td><td><code>${esc(change.after_hex)}</code></td></tr>`).join('')}
        </tbody></table></div></details>` : ''}
+     ${(!preview.checksum_provider && (preview.checksum_declarations || []).length)
+       ? `<div class="gate-card warn">
+     <h4>This definition labels a checksum this app cannot compute</h4>
+     <p class="small">${preview.checksum_declarations.filter((item) => !item.is_complement)
+       .map((item) => `${esc(item.title)} at <code>0x${Number(item.address).toString(16).toUpperCase()}</code>${item.size_bits ? ` (${Number(item.size_bits)}-bit)` : ''}`)
+       .join(' · ')}</p>
+     <p class="small">The definition names where the value lives but not how it is calculated, and no checksum family here covers this one. The built file's checksum value is unchanged from the source and unverified: check it with a tool that knows this ECU before programming.</p>
+   </div>` : ''}
      <div class="guide-callout danger">Incorrect fuel, ignition, lambda, idle, or limiter values can damage the engine or make the motorcycle unsafe. Recommendation evidence is traceable, not endorsed.</div>`,
     'Accept plan and build file',
     { tone: 'danger' },

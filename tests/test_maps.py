@@ -1612,3 +1612,51 @@ def test_library_payload_is_repository_relative_and_counted():
     for row in payload["xdfs"]:
         assert not Path(row["path"]).is_absolute(), row["path"]
         assert row["path"].startswith("guzzionboard/xdfs/")
+
+
+def test_a_definition_that_labels_a_checksum_states_where_it_lives():
+    """Titles are not regions, but they are not nothing either.
+
+    The 7SM definitions title ordinary constants "checksum" and point at the
+    records that way. Before this, the audit answered "declares no checksum"
+    for a file that names three of them at stated addresses.
+    """
+    from guzzionboard.maps import load_bundled_xdfs
+
+    by_name = {Path(item.path).name: item for item in load_bundled_xdfs()}
+    declarations = by_name["7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf"].checksum_declarations()
+    records = [item for item in declarations if not item["is_complement"]]
+    assert [(item["address"], item["size_bits"]) for item in records] == [
+        (0x8FF9A, 16), (0x8FF9E, 16), (0x8FFE2, 16),
+    ]
+    # Each record has a declared ones-complement two bytes later, and the pair
+    # is found by address, not by how the author spelled the title.
+    complements = {item["address"]: item["complement_of"] for item in declarations
+                   if item["is_complement"]}
+    assert complements == {
+        0x8FF9C: "8F F 9A Complete BIN checksum",
+        0x8FFA0: "8F F 9E Hardware Checksum",
+        0x8FFE4: "8F F E2 Checksum (unkown device)",
+    }
+
+
+def test_a_definition_with_no_checksum_title_says_so():
+    from guzzionboard.maps import load_bundled_xdfs
+
+    by_name = {Path(item.path).name: item for item in load_bundled_xdfs()}
+    assert by_name["15M_GuzziDiag_V2.32.xdf"].checksum_declarations() == []
+
+
+def test_the_audit_names_the_labelled_checksum_instead_of_reporting_silence():
+    from guzzionboard.maps import load_bundled_xdfs
+
+    by_name = {Path(item.path).name: item for item in load_bundled_xdfs()}
+    report = by_name["7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf"].validate_definition()
+    text = " ".join(entry["detail"] for entry in report["findings"]
+                    if entry["check"] == "calibration-checksum")
+    assert "declares no calibration checksum region" in text
+    for address in ("0x8FF9A", "0x8FF9E", "0x8FFE2"):
+        assert address in text
+    assert "no algorithm for them is known" in text
+    # The old blanket sentence - no checksum at all, full stop - is gone.
+    assert "declares no calibration checksum; this" not in text

@@ -111,6 +111,26 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **A definition that labels a checksum now says where it lives, and the build
+  says it cannot compute it.** `XdfFile.checksum_declarations()` reads items an
+  author titled "checksum", carries their address, width and description, and
+  pairs a "... complement" item with the record one element width before it.
+  The 7SM definitions point at their calibration checksums this way -
+  `0x8FF9A`/`0x8FF9C`, `0x8FF9E`/`0x8FFA0`, `0x8FFE2`/`0x8FFE4`, each 16-bit,
+  each with the definition's own "addition of both must add up to FFFFh" rule -
+  while declaring no `<XDFCHECKSUM>` region, which the app had no message for.
+  The tuning plan now names those records and says the built image's value was
+  not recomputed and is unverified, where it used to say "No XDF calibration
+  checksum was declared"; the build preview shows the same warning before a
+  plan is accepted. The definition audit reports the addresses too.
+- [Reverse engineering targets](docs/REVERSE_ENGINEERING_TARGETS.md): what is
+  left to reverse engineer, measured against the 128 bundled definitions, with
+  the honest verdicts - the format surface and the four oracles are exhausted,
+  the write protocol is closed, and the one high-value target (the Marelli
+  7SM/5AM/MIU G3 checksum) needs a single stock read that the repository will
+  never contain. It also corrects a claim in
+  [checksum and decoder evidence](docs/CHECKSUM_AND_DECODER_EVIDENCE.md) that
+  42 Guzzi/Aprilia definitions declared checksum titles; five do.
 - `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
   independent consumers (RomRaider's TunerPro XDF import layer,
   jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled

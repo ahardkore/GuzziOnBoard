@@ -1194,6 +1194,63 @@ class XdfFile:
     checksum_regions: list[dict] = field(default_factory=list)
     unsupported: list[dict] = field(default_factory=list)
 
+    #: A title that claims to be a checksum, in the spellings the bundled
+    #: library uses ("checksum", "Check Sum", "Checksum complement").
+    _CHECKSUM_TITLE = re.compile(r"check\s*sum", re.I)
+
+    def checksum_declarations(self) -> list[dict]:
+        """Items this definition *labels* a checksum, with the address it gave.
+
+        An ``<XDFCHECKSUM>`` states a covered range, a store address and a
+        plugin. These items do not: they are ordinary map items an author
+        titled "checksum", which is how the 7SM definitions point at the
+        calibration checksum records - ``0x8FF9A``, ``0x8FF9E`` and
+        ``0x8FFE2``, each with its ones-complement two bytes later. Address,
+        width and the author's own description are carried as declared; no
+        algorithm is implied, and a complement pair proves only that the
+        author believed the two values sum to a constant.
+
+        The pairing is mechanical: a "complement" title pairs with the nearest
+        earlier declaration that is not itself a complement and that sits
+        exactly one element width before it.
+        """
+        declarations: list[dict] = []
+        for kind, items in (("table", self.tables), ("constant", self.constants),
+                            ("flag", self.flags)):
+            for item in items:
+                title = getattr(item, "title", "") or ""
+                if not self._CHECKSUM_TITLE.search(title):
+                    continue
+                embedded = getattr(item, "embedded", None)
+                if embedded is None and kind == "table":
+                    address = _item_address(item)
+                    size_bits = None
+                else:
+                    address = getattr(embedded, "address", None)
+                    size_bits = getattr(embedded, "size_bits", None)
+                declarations.append({
+                    "kind": kind,
+                    "title": title,
+                    "address": address,
+                    "size_bits": size_bits,
+                    "description": (getattr(item, "description", "") or "").strip(),
+                    "is_complement": "complement" in title.lower(),
+                    "complement_of": None,
+                })
+        for index, declaration in enumerate(declarations):
+            if not declaration["is_complement"]:
+                continue
+            if declaration["address"] is None or not declaration["size_bits"]:
+                continue
+            width = declaration["size_bits"] // 8
+            for earlier in reversed(declarations[:index]):
+                if earlier["is_complement"] or earlier["address"] is None:
+                    continue
+                if declaration["address"] == earlier["address"] + width:
+                    declaration["complement_of"] = earlier["title"]
+                    break
+        return declarations
+
     # -- parsing ----------------------------------------------------------
     def _read_base_offset(self, header: ET.Element) -> None:
         """Read the definition's address offset, in either form XDF uses.
@@ -2692,10 +2749,35 @@ class XdfFile:
                 )
             add("warn", "calibration-checksum", detail)
         else:
-            add(
-                "warn", "calibration-checksum",
-                "definition declares no calibration checksum; this does not establish that the image needs none",
+            # No <XDFCHECKSUM> is not the same as nothing to say. A definition
+            # can title ordinary items "checksum" and point at the records that
+            # way - the 7SM files do exactly that - so name what the file
+            # labels rather than reporting silence as absence.
+            detail = (
+                "definition declares no calibration checksum region; this does "
+                "not establish that the image needs none"
             )
+            declarations = self.checksum_declarations()
+            records = [d for d in declarations
+                       if not d["is_complement"] and d["address"] is not None]
+            if records:
+                named = ", ".join(
+                    f"{d['title']} at 0x{d['address']:X}"
+                    + (f" ({d['size_bits']}-bit)" if d["size_bits"] else "")
+                    for d in records[:3]
+                )
+                if len(records) > 3:
+                    named += f" and {len(records) - 3} more"
+                pairs = sum(1 for d in declarations
+                            if d["is_complement"] and d["complement_of"])
+                detail += (
+                    f". It labels {named}"
+                    + (f", {pairs} of them with a stated ones-complement partner"
+                       if pairs else "")
+                    + ", but no algorithm for them is known here, so nothing in "
+                    "this app can recompute those values"
+                )
+            add("warn", "calibration-checksum", detail)
         for table in self.tables:
             for axis_name, axis in (("x", table.x), ("y", table.y)):
                 if not axis.link_id or axis.embedded is None:

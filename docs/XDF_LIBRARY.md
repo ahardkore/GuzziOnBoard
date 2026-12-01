@@ -41,15 +41,20 @@ tables** and the real, named tables are already there.
 
 ## What is bundled today
 
-**All 95 cataloged definitions** are vendored — 3880 tables and 2148
-constants in total, every one parse-checked by `guzzionboard.maps.XdfFile`:
+**All 128 cataloged definitions** are vendored — 4430 tables, 2156
+constants and 518 flags in total, every one parse-checked by
+`guzzionboard.maps.XdfFile`. 94 come from the GuzziDiag archive; the 13 Buell
+(XBTune) and 21 Honda PGM-FI definitions are marked `research_only` in
+`catalog.json`:
 
 | Brand | Files | | Brand | Files |
 |---|---|---|---|---|
 | Ducati | 29 | | Morini | 4 |
 | Moto Guzzi | 24 | | GasGas | 3 |
-| Aprilia | 18 | | Gilera | 2 |
-| Piaggio | 10 | | BMW / Honda / Husqvarna / Malaguti / Scomadi | 1 each |
+| Honda (research) | 21 | | Gilera | 2 |
+| Aprilia | 18 | | BMW / Husqvarna / Malaguti / Scomadi | 1 each |
+| Buell (research) | 13 | | | |
+| Piaggio | 10 | | | |
 
 Run `python3 scripts/import_xdfs.py --status` at any time to re-confirm the
 count; if the catalog ever gains an entry that is not vendored yet, it
@@ -133,7 +138,14 @@ axis as `axes.y.legend` (`id`, `title`, `count`, `applied`, `reason`).
 Rules it follows, because these are third-party files:
 
 - An axis that **does** have its own address keeps its own values. Those are
-  the bytes the map reads and edits; the link is not consulted.
+  the bytes the map reads and edits, and the link is not applied — but the
+  ignored legend is reported rather than dropped: `legend.applied` is `0` and
+  `legend.reason` names the axis' address, plus the legend's address when the
+  two differ. 180 bundled axes are in this position: 106 link a legend whose
+  data is the axis' own bytes, and 74 (`15M_*`, `16M_*`, `15RC_*`,
+  `MBC1_Nuda_900`, `16M_Duc748_916S`) link one that sits elsewhere, which the
+  audit reports as an `axis-legend` warning. See `docs/TUNERPRO_GAPS.md` for why
+  this differs from RomRaider's importer.
 - A legend **longer** than the axis labels the entries the axis has (the
   common case: a 20-value TPS legend on a 10-row table).
 - A legend **shorter** than the axis labels only the entries it defines; the
@@ -147,6 +159,68 @@ Rules it follows, because these are third-party files:
 In the workstation editor the column/row headers keep a tooltip naming the
 legend they came from, and a legend that could not label the whole axis puts
 a line above the table saying so.
+
+## Address offsets: two forms, both applied
+
+An XDF address is a *device* address. Where a dump starts somewhere else — the
+16M, P7 and P8 dumps are region reads of a device whose code space is larger
+than the chip — the file declares the shift in its header, and the reader has
+to apply it before indexing bytes. TunerPro writes that declaration in two
+different ways, and the bundled library contains both:
+
+| Form | Example | Reading |
+|---|---|---|
+| v5 attributes | `<BASEOFFSET offset="0x400000" subtract="1" />` | `address - offset` when `subtract` is set, `address + offset` otherwise |
+| older text | `<baseoffset>-32768</baseoffset>` | `address + value`; the value is signed |
+
+Which form a file uses is decided by the format it declares, not by its author:
+every one of the 44 `version="1.50"` definitions uses the text form and every
+one of the 84 `1.60`/`1.70`/`1.80` definitions uses the attributes, with no
+exception in either direction. `validate_definition()` reports the pairing it
+found (`format-version`), and warns when a file declares a format this app has
+no evidence for — a newer TunerPro may add fields, and saying so is better than
+parsing it as if nothing had changed.
+
+The text form carries no `subtract` attribute, and its sign is what says which
+way it goes. Three files depend on it and each one is self-consistent only when
+the value is *added*:
+
+| File | Declared | Region it declares | Highest address used | Where that lands |
+|---|---|---|---|---|
+| `16M_GuzziDiag_32k_V1.23.xdf` | `-32768` | `0x8000` | `0xF8FF` | `0x78FF` |
+| `P8_GuzziDiag_32k_V1.30.xdf` | `-32768` | `0x8000` | `0xF8D8` | `0x78D8` |
+| `P7_GuzziDiag_16k_V1.26.xdf` | `-49152` | `0x4000` | `0xFD6B` | `0x3D6B` |
+
+The other 41 files that use the text form declare `0`, so the declaration makes
+no difference to them; the Ducati `16M_Duc748_916S_64k_V1.1.xdf` declares `3`
+and its description calls itself an "offset" mapping, so the value is applied
+as written.
+
+Dropping the declaration is not a load error: the addresses simply fall outside
+the region the same file declares, `validate_definition()` reports a fatal
+`region-bounds` finding for every table, and rendering falls back to guessing a
+base from the image size. That guess can land on the right shift by accident —
+which is worse than failing, because the values then look correct while the
+reported base is wrong and a differently sized dump silently reads other bytes.
+
+`maps.XdfFile.file_offset()` is the only place the shift is applied, and
+`render()`, `diff()`, `apply_changes()` and the patch inspector all go through
+it. `web/demo-lab.js` carries the browser port of the same reader and is kept
+identical; `tests/test_demo_mode.py` compares both against the three files above.
+
+Two things this does **not** resolve, both recorded rather than guessed:
+
+- What the `3` in the Ducati 16M file is meant to correct — the direction is
+  applied as the format's other text-form files require, but no second source
+  confirms the intent.
+- Twelve other vendored definitions declare a region smaller than the addresses
+  they use, in two shapes: a handful of single entries with an address far past
+  the region (`0x7951B6` in `MIUG3_Aprilia_SX125_464EA105_V1.00.xdf`,
+  `0xC7B606` in `MBC1_BMW_C600_V1.01.xdf`, `0x49D0DD` in four Ducati 5AM files,
+  `0x481360` in two Morini 5AM files), and the three 59M Ducati files, whose
+  `size="0x40000"` region is smaller than the 0x50000 device image their
+  addresses assume. Those are upstream authoring defects. The validator still
+  reports them, and they are not rewritten here.
 
 ## Filling in the rest of the catalog
 
@@ -178,6 +252,105 @@ A zip whose filename isn't in `catalog.json` still gets imported (into
 `guzzionboard/xdfs/unsorted/`) with a warning, so one-off/new files from the
 community aren't silently dropped; update `catalog.json` for it in the same
 PR.
+
+## What a definition declares about its own checksum
+
+An `<XDFCHECKSUM>` names a checksum; only a `<REGION>` inside it says *where*
+that checksum lives. The parser now carries both, and the definition audit
+reports the location when the file states one.
+
+- One bundled definition carries a full `REGION`:
+  `honda/CBR1000RR_2012_US.xdf`. It declares `pluginmoduleid`
+  `49524f4e-504f-4e59-524b-000000000000` (whose first ten bytes are the ASCII
+  text `IRONPONYRK` — a TunerPro plug-in module id, not an address),
+  `datastart 0x0`, `dataend 0x3FFFF`, `storeaddress 0x3FFF8`,
+  `storesizebits 0x8`, `calculationmethod 0x0`.
+- The other eight adapted Honda definitions (`*_gob.xdf`) declare the title
+  `Honda MEL checksum` (or their family equivalent) and **no** region. Their
+  store offset comes from the adapted HondaECU code, not from the definition.
+- `storesizebits 0x8` is recorded as written. Reading it as eight bits
+  contradicts the code that writes one byte, and reading it as eight hex
+  digits is a guess; the field is carried, not interpreted.
+
+The audit states the location and adds that *a matching name does not prove a
+provider writes there*. For `CBR1000RR_2012_US.xdf` the definition's
+`storeaddress`/`dataend` and the adapted provider's `CHECKSUM_OFFSET`/
+`IMAGE_SIZE` agree, and a test pins that agreement so the two cannot drift
+apart silently.
+
+## Items a definition declares without an address
+
+Twenty-two items in the bundled library carry an `<EMBEDDEDDATA>` element with
+**no** `mmedaddress` attribute: thirteen `TPS lookup table in Volt` tables (and
+their `0000` variants) across the 15M/15RC/16M/P7/P8 definition families, four
+other tables (`Header` and `Header Len` in `38770-MKE-DataSettings`,
+`New Table 1` in `5AM_EEPROM_V1.01`, `4F D 72 Engine Temp Table` in
+`5AM_GuzziDiag_Two_Lambda_V1.40`), two constants (`New Scalar` in
+`7SM_RSV4_13A9XXxx_V0.15`, `49 B A0 Scalar` in
+`5AM_GuzziDiag_One_Lambda_V1.41`) and three flags (two `4C 3 06
+Injector_select_Flag`, one `48 1 A1 Read error ECU device 22 Flag`).
+
+They are authoring stubs: TunerPro stores an item's location in
+`mmedaddress`, and these never got one. The app does **not** read a missing
+address as `0x0` — that would put a table on top of the calibration header —
+so the item is dropped from the map list, and the audit now says so:
+
+> this table is missing from the map list and cannot be edited: z
+> `<EMBEDDEDDATA>` declares no address (the mmedaddress attribute is missing).
+> The rest of the definition is unaffected
+
+The parser now distinguishes an absent element from an element without an
+address, because the repairs differ; it also distinguishes an absent z axis.
+Nothing else in those files is affected, and one bad item never hides the
+readable ones.
+
+The twenty-third unreadable item is unrelated and is left alone on purpose:
+`Spark Trim Engine Temperatur B5D7` in `15M_GuzziDiag_V2.32.xdf` carries a
+**spreadsheet formula** in its `MATH` field —
+`if(X<-0.5;(y-257)/514;if(x<1;x;(x)/514))` with `<VAR>` entries `X`, `y` and
+`x`. Three observations and no interpretation: the arguments are separated by
+semicolons (a European-locale spreadsheet convention), it declares a variable
+`y` that a cell cannot supply, and `x`/`X` are the same name to a
+case-insensitive reader. What the author meant is unknown, so the table stays
+unsupported and the reason now names both problems instead of stopping at
+"unsupported equation".
+
+Two other census results, recorded so nobody re-derives them:
+
+- **Table geometry is self-consistent in all 128 files**: every `z`
+  `mmedrowcount`/`mmedcolcount` matches the `y`/`x` `indexcount`s (4,431
+  tables), so no file needs a "trust the axis or trust the data" decision.
+- **`<datatype>` disagrees with `mmedelementsizebits` in 732 items** and is
+  *not* a bit width: the values are small enums (`1`, `13`, `54`, `66`, `73`)
+  while the size bits are 8/16/32. The parser keeps using
+  `mmedelementsizebits`/`mmedtypeflags` for storage and ignores `datatype`,
+  which is the field TunerPro uses to pick an editor widget. Treating
+  `datatype="13"` as a 13-bit element would break those items.
+
+## Item identity: declared ids are not guaranteed unique
+
+An XDF `uniqueid` is a label the author chose. `honda/CBR1000RR_2012_US.xdf`
+gives eight different Cyl tables the id `0x3268` (four injector-balance and
+four MAP-vs-RPM blocks), which until now made all eight uneditable: rendering
+emitted that id eight times, and a change naming it was answered with `no
+table with id or title '0x3268'`, while naming the title was answered with
+`'Cyl2' names 4 tables` — with the same ambiguous id offered as the way out.
+
+A duplicated id now carries the item's own address (`0x3268@0x3AE0E`), which
+is the fact that distinguishes those tables; a unique id is passed through
+untouched, so nothing else in the library changed shape. The bare ambiguous
+id still resolves to nothing, but the error names every addressable id, and
+the definition audit reports the shared id as a **warning** (it is an
+authoring defect, not an editing blocker).
+
+Two related observations, recorded rather than acted on:
+
+- Five Piaggio `MIUG3` definitions give one table (`Max RPM`) the id `0x0`.
+  That collides with nothing inside its own file, so it is left alone; an id
+  of zero is a placeholder, not an address.
+- `<embedinfo linkobjid>` names its legend by the *declared* id. If a future
+  definition gave the legend's id to two tables, link resolution would pick
+  one of them; none of the 128 bundled definitions does this.
 
 ## Data-layout correction and research preview
 

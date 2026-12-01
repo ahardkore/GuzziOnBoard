@@ -111,6 +111,20 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
+  independent consumers (RomRaider's TunerPro XDF import layer,
+  jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled
+  definitions, with every gap marked fixed, latent, ignored-on-purpose or
+  unknown - including a `mmedtypeflags` bit `0x02` scare that the four sources
+  settled in our favour, and a survey of the repos worth mining next (and the
+  ones that are not).
+- The unsupported-equation reason now names what an equation asks for that a
+  cell cannot supply (`Spark Trim Engine Temperatur B5D7` in
+  `15M_GuzziDiag_V2.32.xdf` declares a variable `y`, and calls `if(...)`), so a
+  reader can tell an authoring error from a parser gap.
+- `XdfFile.checksum_regions`: the declared contents of an `<XDFCHECKSUM>`
+  region (plugin module id, covered range, store address, store size bits,
+  calculation method), carried as written. See `docs/XDF_LIBRARY.md`.
 - `docs/API.md`, generated from the live route table and kept in sync by a test.
 - `CONTRIBUTING.md`, `SECURITY.md`, this changelog, and a documentation index.
 - `tests/test_trust_boundary.py`: the manifest validator, relay authentication
@@ -133,6 +147,78 @@ minor bump may include a breaking change; it is always called out here.
   fast-init/start-communication/identify exchange, byte for byte).
 
 ### Fixed
+
+- **The live trace reported three different failures as one.** When a mapped
+  table produced no position, the status said the value was "outside their
+  defined axes" - even when the axis labels were not numbers (a static `LABEL`
+  axis, an empty label) or were not monotonic, cases where the value was never
+  the problem and re-checking it fixes nothing. `web/axis-weights.js` answers
+  with a status (`exact`, `between`, `outside`, `non-numeric`, `unordered`)
+  and the status line names each cause with its count, quoting the offending
+  label for the non-numeric case. Labels are parsed as plain decimals only, so
+  `""` and `"0x10"` cannot become breakpoints nobody wrote, and a non-monotonic
+  axis refuses to interpolate instead of picking one of several pairs that
+  bracket the value. Exactly-on and weighted cells render as before.
+- **The declared XDF format was never read.** The library spans formats `1.50`
+  (44 files), `1.60` (70), `1.70` (13) and `1.80` (1), and the attribute was
+  ignored. Measuring it shows the format decides the address-shift dialect:
+  every `1.50` file writes `<baseoffset>` as text and every later one writes
+  `<BASEOFFSET offset subtract/>`, with no exceptions. The definition audit now
+  reports the pairing it read, and warns - without refusing - when a file
+  declares a format this app has no evidence for.
+- **An item's element width did not inherit `<DEFAULTS datasizeinbits>`.** The
+  parser defaulted a missing `mmedelementsizebits` to 8 bits; TunerPro
+  inherits the file's declared width, and so do all three independent readers
+  checked (`docs/TUNERPRO_GAPS.md`). No bundled definition omits the
+  attribute, so nothing in the library was misread - but a user definition
+  that relied on the default would have had every item read at a fraction of
+  its width, and a write would have left the remaining bytes untouched.
+- **An axis with both its own breakpoints and a linked legend reported
+  neither.** 180 bundled axes link a legend *and* declare their own address.
+  The axis data still wins - it is what the map stores and writes - but the
+  ignored legend used to vanish from the payload; `axes.x.legend` /
+  `axes.y.legend` now carry `applied: 0` and a reason naming both addresses,
+  and the definition audit reports the 74 axes whose two sources are genuinely
+  different addresses as an `axis-legend` warning. Where the legend's data is
+  the axis' own bytes (106 axes) nothing is reported.
+- **An unreadable XDF item did not say what was missing, and the audit did not
+  mention it at all.** Twenty-two bundled items carry an `<EMBEDDEDDATA>`
+  element with no `mmedaddress`; the parser reported all of them as "no
+  embedded data", which sends a maintainer looking for a missing element that
+  is right there. It now names the absent `mmedaddress` (or the absent element,
+  or the absent z axis), and `validate-definition` reports every dropped item as
+  a warning - previously a definition missing two tables validated as
+  "structurally usable" with no indication that anything was dropped.
+- **Eight tables in the CBR1000RR 2012 US definition could not be edited.**
+  `honda/CBR1000RR_2012_US.xdf` gives eight different Cyl tables the declared
+  id `0x3268`, so rendering handed out that id eight times: an edit by id
+  answered `no table with id or title '0x3268'` and an edit by title answered
+  `'Cyl2' names 4 tables; use the item's id` — which was the ambiguous one.
+  A duplicated declared id now carries the item's own address
+  (`0x3268@0x3AE0E`), and an ambiguous id - or an ambiguous title - names the
+  ids that do resolve instead of failing obscurely. The audit reports the
+  shared id as a warning. The browser parser disambiguates and answers
+  identically.
+- **The definition audit said a checksum was declared, not where.** Only
+  `honda/CBR1000RR_2012_US.xdf` carries an `<XDFCHECKSUM><REGION>`; its
+  `storeaddress`/`dataend` and the adapted HondaECU provider's offset and image
+  size are now cross-checked by a test, and the audit reports the declared
+  location while stating that a matching name does not prove a provider writes
+  there. `POST /api/maps/validate-definition` gains `declared_regions`.
+- **The GuzziDiag 16M, P7 and P8 definitions read the wrong addresses.** Those
+  three files declare their address shift in the older text form
+  (`<baseoffset>-32768</baseoffset>`), which only the v5 attribute form was
+  read, so every table address sat outside the `size="0x8000"` / `0x4000`
+  region the same file declares: the definition audit reported a fatal
+  `region-bounds` finding per table, and rendering worked only when the
+  image-size heuristic happened to guess the same shift. Both forms are now
+  read, in `maps.py` and in the browser's `demo-lab.js` port, and
+  `docs/XDF_LIBRARY.md` records which files depend on it.
+- **A failed equation no longer blamed the address base.** Every render error
+  ended with "outside this N-byte image … pass `address_base=0x4000`", including
+  definition faults such as the 16M `15000000 / X` rev-limit scaling, which has
+  no value at a zero cell. Only an out-of-image read now carries the address
+  advice; an equation or layout fault reports its own reason.
 
 - **Four of the seven offered offline CAN decoders failed on use.** The capture
   panel listed Kawasaki KDS3, KTM 690, Triumph and Zero SR battery decoders, but

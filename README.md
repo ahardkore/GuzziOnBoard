@@ -56,7 +56,7 @@ Honda source-scoped research reads, automatic candidate XDF review and offline c
   center's tool directory.
 - **Check a file before you trust it:** a checksum workbench finds and repairs a
   stored checksum in a copy of an image, a ROM entropy map shows where the
-  tables are, an XDF library finder searches all 121 bundled definitions by
+  tables are, an XDF library finder searches all 128 bundled definitions by
   table, unit or address, a wideband lab converts logged volts to AFR and
   lambda against the controller's own curve, and a J1939/ISO-TP frame lab
   decodes captures and composes KWP2000 requests. All five work offline.

@@ -16,6 +16,8 @@ published for the IAW families use the same generator. What is exercised:
 """
 from __future__ import annotations
 
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -23,14 +25,14 @@ import pytest
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import (
     BUNDLED_XDF_DIR,
+    KNOWN_FORMAT_VERSIONS,
     XDF_DIR,
     XdfError,
     XdfFile,
     available_xdfs,
     eval_math,
     load_bundled_xdfs,
-    load_xdfs,
-)
+    load_xdfs)
 
 DEVICE_SIZE = 0x50000          # the 5AM full image including bootloader
 REGION_SIZE = 0x4C000          # what a flash read returns
@@ -451,7 +453,11 @@ def test_an_axis_with_its_own_data_keeps_its_own_labels():
     table = next(t for t in render["tables"]
                  if t["title"] == "Ignition engine temperature correction")
     assert table["y"] == ["7", "8", "9", "10"]
-    assert table["axes"]["y"]["legend"] is None
+    # The legend is still named in the payload, with applied == 0: the reader
+    # can see that the definition also offers one, and that it was not used.
+    legend = table["axes"]["y"]["legend"]
+    assert legend["applied"] == 0
+    assert "keeps its own breakpoints at 0x8800" in legend["reason"]
 
 
 def test_diff_names_rows_with_the_linked_legend():
@@ -521,6 +527,110 @@ def test_baseoffset_subtract_mode():
     assert xdf.file_offset(0x408000) == 0x8000
 
 
+#: Bundled definitions that declare their offset in the older text form, with
+#: the shift each one states and the region size it declares. The GuzziDiag
+#: 16M/P7/P8 dumps are region reads of a larger device address space: the 16M
+#: 32 KiB file puts its Fuel Map at XDF address 0xF161 and declares
+#: ``<baseoffset>-32768</baseoffset>`` for a ``size="0x8000"`` region, so the
+#: bytes it names start at image offset 0x7161.
+LEGACY_OFFSET_XDFS = (
+    ("moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf", -0x8000),
+    ("moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf", -0xC000),
+    ("moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf", -0x8000),
+)
+
+
+def test_legacy_baseoffset_text_form_is_applied():
+    """``<baseoffset>-32768</baseoffset>`` is an offset, not decoration."""
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    assert (xdf.base_offset, xdf.base_subtract) == (-0x8000, False)
+    # 0xF161 is the Fuel Map address the definition itself gives.
+    assert xdf.file_offset(0xF161) == 0x7161
+
+
+@pytest.mark.parametrize(("relative", "shift"), LEGACY_OFFSET_XDFS)
+def test_legacy_baseoffset_keeps_the_bundled_addresses_inside_their_region(
+        relative: str, shift: int):
+    """Every item must land inside the ``<REGION size>`` the file declares."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / relative)
+    assert xdf.base_offset == shift
+    assert xdf.region_size is not None
+
+    faults = [
+        finding for finding in xdf.validate_definition()["findings"]
+        if finding["level"] == "fatal"
+        and finding["check"] in ("region-bounds", "address")
+    ]
+    assert faults == []
+
+    # A region-sized image needs no shift on top of the declared offset.
+    assert xdf.render(bytes(xdf.region_size))["address_base"] == 0
+
+
+def test_a_legacy_offset_definition_reads_the_bytes_it_declares():
+    """The 16M definition's Fuel Map starts where the file says it does."""
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    image = bytearray(xdf.region_size)
+    image[0x7161] = 0xAB          # 0xF161 - the file's own baseoffset
+
+    render = xdf.render(bytes(image), address_base=0)
+    fuel_map = next(t for t in render["tables"] if t["title"] == "Fuel Map")
+    assert fuel_map["raw_values"][0][0] == 0xAB
+
+
+#: The older text form as the vendored files actually write it.
+LEGACY_OFFSET_RE = re.compile(
+    rb"<baseoffset>\s*(-?(?:0[xX])?[0-9A-Fa-f]+)\s*</baseoffset>"
+)
+
+
+def test_every_declared_legacy_offset_reaches_the_parser():
+    """Drift guard over the whole vendored library.
+
+    A definition whose offset the parser drops looks fine and reads the wrong
+    bytes, so compare what each file declares with what the parser kept,
+    without asking the parser what the declaration was.
+    """
+    checked = 0
+    for xdf in load_bundled_xdfs():
+        declared = LEGACY_OFFSET_RE.findall(Path(xdf.path).read_bytes())
+        if not declared:
+            continue
+        assert xdf.base_offset == int(declared[0], 0), xdf.path
+        checked += 1
+    assert checked >= 40, "the vendored library lost its text-form declarations"
+
+
+def test_an_equation_failure_does_not_blame_the_address_base():
+    """Address advice belongs to address faults, not to a definition's math.
+
+    The 16M definition scales its Rev Limit as ``15000000 / X``; on a zero
+    image that equation has no value, and the reason must say so instead of
+    suggesting a different address base.
+    """
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    render = xdf.render(bytes(xdf.region_size))
+    reason = next(e["reason"] for e in render["errors"] if e["title"] == "Rev Limit")
+    assert "15000000 / X" in reason and "division by zero" in reason
+    assert "address_base" not in reason
+
+
+def test_an_out_of_image_read_still_reports_the_address_base():
+    xdf = XdfFile.from_file(
+        BUNDLED_XDF_DIR / "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf"
+    )
+    reason = xdf.render(bytes(0x100))["errors"][0]["reason"]
+    assert "falls outside the image" in reason
+    assert "outside this 256-byte image" in reason
+    assert "address_base=0x4000" in reason
+
+
 def test_region_dump_gets_base_0x4000(xdf: XdfFile, device_image: bytearray):
     full = xdf.render(bytes(device_image))
     region = bytes(device_image)[0x4000:]
@@ -552,6 +662,371 @@ def test_items_outside_the_image_are_reported_not_swallowed(
     # the low-flash tables still rendered; only the escaped one is missing
     assert sorted(t["title"] for t in render["tables"]) == \
         ["Ignition advance", "Speedo correction"]
+
+
+# -- item identity ---------------------------------------------------------
+
+
+#: The CBR1000RR 2012 US definition gives eight different tables the same
+#: declared ``uniqueid``; the addresses below are the ones the file declares.
+SHARED_ID = "0x3268"
+SHARED_ID_TABLES = (
+    ("Cyl1", "TPS vs RPM / Injector Balance", 0x3A6A2),
+    ("Cyl2", "TPS vs RPM / Injector Balance", 0x3AE0E),
+    ("Cyl3", "TPS vs RPM / Injector Balance", 0x3B57A),
+    ("Cyl4", "TPS vs RPM / Injector Balance", 0x3BCE6),
+    ("Cyl1", "TPS vs RPM / MAP vs RPM", 0x3C452),
+    ("Cyl2", "TPS vs RPM / MAP vs RPM", 0x3CBBE),
+    ("Cyl3", "TPS vs RPM / MAP vs RPM", 0x3D32A),
+    ("Cyl4", "TPS vs RPM / MAP vs RPM", 0x3DA96),
+)
+
+
+@pytest.fixture(scope="module")
+def honda_cbr() -> XdfFile:
+    return XdfFile.from_file(
+        BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf"
+    )
+
+
+def test_a_shared_declared_id_still_addresses_every_table(honda_cbr: XdfFile):
+    """Eight tables declare ``0x3268``; each has to stay identifiable."""
+    shared = [t for t in honda_cbr.tables if t.uniqueid == SHARED_ID]
+    assert [(t.title, t.category, t.embedded.address) for t in shared] == \
+        list(SHARED_ID_TABLES)
+
+    ids = [t.item_id for t in honda_cbr.tables]
+    assert len(set(ids)) == len(ids), "table ids must be unique within a file"
+    for title, _category, address in SHARED_ID_TABLES:
+        assert f"{SHARED_ID}@0x{address:X}" in ids
+
+    rendered = honda_cbr.render(bytes(0x40000))
+    assert len({table["id"] for table in rendered["tables"]}) == len(rendered["tables"])
+
+
+def test_a_disambiguated_id_edits_the_table_it_names(honda_cbr: XdfFile):
+    """The suffix is the address, so the edit must land on those bytes."""
+    image = bytes(0x40000)
+    _output, manifest = honda_cbr.apply_changes(
+        image,
+        [{"kind": "table", "id": "0x3268@0x3AE0E", "row": 0, "col": 0,
+          "value": 7, "expected_raw": 0}],
+    )
+    assert manifest[0]["title"] == "Cyl2"
+    assert manifest[0]["image_offset"] == "0x3AE0E"
+    assert manifest[0]["after_raw"] == 7
+
+
+def test_a_shared_id_names_its_candidates_instead_of_failing_obscurely(
+        honda_cbr: XdfFile):
+    with pytest.raises(XdfError) as caught:
+        honda_cbr.apply_changes(
+            bytes(0x40000),
+            [{"kind": "table", "id": SHARED_ID, "row": 0, "col": 0,
+              "value": 1, "expected_raw": 0}],
+        )
+    message = str(caught.value)
+    assert "declared id of 8 tables" in message
+    assert "0x3268@0x3AE0E" in message
+
+
+# -- items the parser cannot read ------------------------------------------
+
+#: Two ways to be unaddressable, plus the two other reasons an item is dropped.
+#: A file whose every item is unreadable is rejected outright, so one readable
+#: constant keeps this interesting.
+UNREADABLE_ITEMS_XDF = """<?xml version="1.0"?>
+<XDFFORMAT version="1.80">
+ <XDFHEADER><flags>0x1</flags><baseoffset>0</baseoffset>
+  <DEFAULTS lsbfirst="0" signed="0" float="0"/></XDFHEADER>
+ <XDFCONSTANT uniqueid="0x0F"><title>Readable</title>
+  <EMBEDDEDDATA mmedaddress="0x100" mmedelementsizebits="8"
+   mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x10"><title>No element</title><datatype>0</datatype>
+  <MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x11"><title>No address</title>
+  <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFTABLE uniqueid="0x12"><title>No z axis</title>
+  <XDFAXIS id="x"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="y"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+ </XDFTABLE>
+ <XDFTABLE uniqueid="0x13"><title>Spreadsheet equation</title>
+  <XDFAXIS id="x"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="y"><indexcount>1</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0x200" mmedelementsizebits="16"
+    mmedrowcount="1" mmedcolcount="2" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+   <MATH equation="if(X&lt;-0.5;(y-257)/514;X)"><VAR id="X"/><VAR id="y"/></MATH></XDFAXIS>
+ </XDFTABLE>
+</XDFFORMAT>"""
+
+
+# -- the declared XDF format ------------------------------------------------
+
+
+def test_a_definition_records_the_format_it_was_written_to():
+    """The format, not the author's <fileversion>, decides how the address
+    shift is written - and the two numbers are easy to confuse."""
+    old = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf")
+    assert old.format_version == "1.50"
+    assert old.version == "1.30"
+    finding = next(finding for finding in old.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "ok"
+    assert "older text form" in finding["detail"]
+
+    new = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    assert (new.format_version, new.version) == ("1.60", "2.32")
+    finding = next(finding for finding in new.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "ok"
+    assert "attribute form" in finding["detail"]
+
+
+def test_a_format_version_outside_the_evidenced_set_is_reported():
+    """A definition from a newer TunerPro is not refused: it is parsed with the
+    rules we can justify, and the audit says which rules those were."""
+    unknown = XdfFile.from_string(build_xdf().replace('version="1.60"', 'version="1.90"'))
+    assert unknown.format_version == "1.90"
+    finding = next(finding for finding in unknown.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "warn"
+    assert "declares XDF format 1.90" in finding["detail"]
+    assert "ignores fields a newer format adds" in finding["detail"]
+
+    missing = XdfFile.from_string(build_xdf().replace(' version="1.60"', ''))
+    assert missing.format_version == ""
+    finding = next(finding for finding in missing.validate_definition()["findings"]
+                   if finding["check"] == "format-version")
+    assert finding["level"] == "warn"
+    assert "declares no <XDFFORMAT version>" in finding["detail"]
+
+
+def test_the_format_version_and_the_address_shift_dialect_agree_everywhere():
+    """Measured over the library: 1.50 declares the shift as text, 1.60/1.70/
+    1.80 as attributes, with no file in between. The claim the audit makes is
+    checked here against the XML itself."""
+    versions = set()
+    for path in sorted(BUNDLED_XDF_DIR.rglob("*.xdf")):
+        root = ET.parse(path).getroot()
+        header = root.find("XDFHEADER")
+        text_form = header.find("baseoffset") is not None
+        attribute_form = header.find("BASEOFFSET") is not None
+        assert text_form != attribute_form, path.name
+        version = root.get("version")
+        versions.add(version)
+        assert KNOWN_FORMAT_VERSIONS[version] == (
+            "text" if text_form else "attribute"), path.name
+        assert XdfFile.from_file(path).format_version == version
+    assert versions == set(KNOWN_FORMAT_VERSIONS)
+
+
+# -- TunerPro semantics the definitions rely on ----------------------------
+
+
+#: `<DEFAULTS datasizeinbits>` is the element width an item inherits when its
+#: own <EMBEDDEDDATA> omits mmedelementsizebits (RomRaider's XDF conversion
+#: layer, jtownson/xdfbinext and TracqiTechnology/MxT all read it that way).
+SIZE_DEFAULT_XDF = """<?xml version="1.0"?>
+<XDFFORMAT version="1.80">
+ <XDFHEADER><flags>0x1</flags><baseoffset>0</baseoffset>
+  <DEFAULTS datasizeinbits="16" lsbfirst="0" signed="0" float="0"/></XDFHEADER>
+ <XDFCONSTANT uniqueid="0x1"><title>Inherits the file width</title>
+  <EMBEDDEDDATA mmedaddress="0x100" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x2"><title>Says otherwise</title>
+  <EMBEDDEDDATA mmedaddress="0x102" mmedelementsizebits="8"
+   mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+</XDFFORMAT>"""
+
+
+def test_an_element_width_defaults_to_the_files_declared_size():
+    xdf = XdfFile.from_string(SIZE_DEFAULT_XDF)
+    assert xdf.default_size_bits == 16
+    assert [(constant.title, constant.embedded.size_bits)
+            for constant in xdf.constants] == [
+        ("Inherits the file width", 16), ("Says otherwise", 8)]
+    image = bytearray(0x104)
+    image[0x100:0x102] = (258).to_bytes(2, "big")
+    image[0x102] = 7
+    rendered = {constant["title"]: constant for constant in xdf.render(image)["constants"]}
+    # A 16-bit element read as 8 bits would have answered 1 (0x01) here.
+    assert rendered["Inherits the file width"]["value"] == 258
+    assert rendered["Inherits the file width"]["size_bits"] == 16
+    assert rendered["Says otherwise"]["value"] == 7
+
+
+def _legend_table(rendered: dict, title: str) -> dict:
+    return next(table for table in rendered["tables"] if table["title"] == title)
+
+
+def test_an_axis_with_its_own_breakpoints_reports_the_legend_it_ignores():
+    """15M_GuzziDiag_V2.32 links a legend from axes that also carry their own
+    breakpoints. The axis data is what the map stores, so it wins - but the
+    definition's other answer is no longer silently dropped."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    rendered = xdf.render(bytes((i * 7 + 13) % 256 for i in range(0x40000)))
+    table = _legend_table(rendered, "Ignition map B4C7")
+    legend = table["axes"]["x"]["legend"]
+    assert legend["applied"] == 0
+    assert legend["id"] == "0xB5E"
+    assert legend["title"] == "Throttle map points ignition AF87"
+    assert "keeps its own breakpoints at 0xAF87" in legend["reason"]
+    assert "the legend's data sits at" not in legend["reason"]
+    # The values are the axis' own, and still editable.
+    assert table["axes"]["x"]["address"] == "0xAF87"
+    assert table["axes"]["x"]["editable"] is True
+
+
+def test_two_different_sources_for_one_axis_are_reported():
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    rendered = xdf.render(bytes((i * 7 + 13) % 256 for i in range(0x40000)))
+    legend = _legend_table(rendered, "Accel enrichment map B3C7")["axes"]["x"]["legend"]
+    assert legend["applied"] == 0
+    assert "the legend's data sits at 0xAFA7" in legend["reason"]
+
+    findings = [finding for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"]
+    assert len(findings) == 7
+    assert all(finding["level"] == "warn" for finding in findings)
+    detail = findings[0]["detail"]
+    assert "declares its own breakpoints at 0x" in detail
+    assert "the app labels the axis from its own data" in detail
+
+
+def test_a_legend_stored_at_the_axis_own_address_is_not_a_conflict():
+    """106 bundled axes link a legend whose data is the axis' own bytes: there
+    is nothing to report, and a file with no dual-source axis at all reports
+    nothing either."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "moto_guzzi/15M_GuzziDiag_V2.32.xdf")
+    reported = {finding["item"] for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"}
+    assert "Ignition map B4C7" not in reported   # legend data is 0xAF87, the axis' own
+    assert "Accel enrichment map B3C7" in reported
+    clean = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert not [finding for finding in clean.validate_definition()["findings"]
+                if finding["check"] == "axis-legend"]
+
+
+def test_an_unreadable_item_says_which_declaration_is_missing():
+    """"no embedded data" did not distinguish an absent element from one that
+    simply declares no address - two different repairs."""
+    xdf = XdfFile.from_string(UNREADABLE_ITEMS_XDF)
+    reasons = {(item["kind"], item["title"]): item["reason"]
+               for item in xdf.unsupported}
+    assert reasons[("constant", "No element")] == (
+        "No element: declares no <EMBEDDEDDATA>"
+    )
+    assert reasons[("constant", "No address")] == (
+        "No address: <EMBEDDEDDATA> declares no address "
+        "(the mmedaddress attribute is missing)"
+    )
+    assert reasons[("table", "No z axis")] == "No z axis: declares no z axis"
+    assert reasons[("table", "Spreadsheet equation")] == (
+        "Spreadsheet equation: unsupported equation "
+        "'if(X<-0.5;(y-257)/514;X)' (it calls if(...); it uses 'y', "
+        "which a cell does not provide)"
+    )
+    # One unreadable item does not sink the readable ones.
+    assert [constant.title for constant in xdf.constants] == ["Readable"]
+
+
+def test_the_definition_audit_reports_items_the_parser_dropped():
+    xdf = XdfFile.from_string(UNREADABLE_ITEMS_XDF)
+    findings = [finding for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "unsupported-item"]
+    assert [(finding["level"], finding["item"]) for finding in findings] == [
+        ("warn", "No z axis"),
+        ("warn", "Spreadsheet equation"),
+        ("warn", "No element"),
+        ("warn", "No address"),
+    ]
+    for finding in findings:
+        assert "missing from the map list" in finding["detail"]
+        assert "The rest of the definition is unaffected" in finding["detail"]
+    clean = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert clean.unsupported == []
+    assert not [finding for finding in clean.validate_definition()["findings"]
+                if finding["check"] == "unsupported-item"]
+
+
+def test_every_bundled_dropped_item_is_explained_by_its_own_declaration():
+    """The library's 23 unreadable items are the files' own gaps: each is an
+    ``<EMBEDDEDDATA>`` with no ``mmedaddress``, except one spreadsheet-style
+    equation. Reading the XML is the oracle, not the parser's opinion."""
+    unaddressed: list[tuple[str, str]] = []
+    other: list[str] = []
+    tags = {"table": "XDFTABLE", "constant": "XDFCONSTANT", "flag": "XDFFLAG"}
+    for path in sorted(BUNDLED_XDF_DIR.rglob("*.xdf")):
+        xdf = XdfFile.from_file(path)
+        if not xdf.unsupported:
+            continue
+        root = ET.parse(path).getroot()
+        for item in xdf.unsupported:
+            node = next(
+                candidate for candidate in root.findall(tags[item["kind"]])
+                if (candidate.findtext("title") or "").strip() == item["title"]
+            )
+            if item["kind"] != "table" or "mmedaddress" in item["reason"]:
+                element = node.find("EMBEDDEDDATA")
+                if item["kind"] == "table":
+                    element = next(
+                        axis for axis in node.findall("XDFAXIS")
+                        if axis.get("id") == "z"
+                    ).find("EMBEDDEDDATA")
+                assert element is not None, item["title"]
+                assert element.get("mmedaddress") is None, item["title"]
+                assert "declares no address" in item["reason"], item["title"]
+                unaddressed.append((path.name, item["title"]))
+            else:
+                other.append(item["title"])
+    assert len(unaddressed) == 22
+    assert other == ["Spark Trim Engine Temperatur B5D7"]
+
+
+def test_a_declared_checksum_region_is_carried_as_the_file_wrote_it():
+    """CBR1000RR 2012 US is the only bundled definition that places its checksum."""
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert xdf.checksum_regions == [{
+        "title": "Honda Checksum",
+        "plugin_id": "49524f4e-504f-4e59-524b-000000000000",
+        "data_start": 0,
+        "data_end": 0x3FFFF,
+        "store_address": 0x3FFF8,
+        "store_size_bits": 8,
+        "calculation_method": 0,
+    }]
+    detail = next(
+        finding["detail"] for finding in xdf.validate_definition()["findings"]
+        if finding["check"] == "calibration-checksum"
+    )
+    assert "at 0x3FFF8 over 0x0..0x3FFFF" in detail
+    # A name that matches is not evidence about where a provider writes.
+    assert "does not prove a provider writes there" in detail
+
+
+def test_a_checksum_title_without_a_region_is_not_dressed_up_as_a_location():
+    xdf = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_MEL_gob.xdf")
+    assert xdf.checksums == ["Honda MEL checksum"]
+    assert xdf.checksum_regions == []
+    detail = next(
+        finding["detail"] for finding in xdf.validate_definition()["findings"]
+        if finding["check"] == "calibration-checksum"
+    )
+    assert "Honda MEL checksum" in detail
+    assert "locates" not in detail
+
+
+def test_a_shared_declared_id_is_a_warning_not_a_fatal(honda_cbr: XdfFile):
+    findings = [f for f in honda_cbr.validate_definition()["findings"]
+                if f["check"] == "unique-id"]
+    assert len(findings) == 1
+    finding = findings[0]
+    assert finding["level"] == "warn"
+    assert SHARED_ID in finding["detail"]
+    assert "0x3268@0x3AE0E" in finding["detail"]
 
 
 def test_render_accepts_firmware_images(xdf: XdfFile, device_image: bytearray):

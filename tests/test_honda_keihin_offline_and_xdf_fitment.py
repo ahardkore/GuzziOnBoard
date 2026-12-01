@@ -23,6 +23,16 @@ XDF_ROOT = Path("guzzionboard/xdfs")
 
 
 @pytest.mark.parametrize("family", list(hko.SPECS))
+def test_adapted_definitions_name_the_checksum_without_placing_it(family):
+    """These `*_gob.xdf` files declare a checksum title and no REGION, so the
+    store offset comes from the adapted code, not from the definition."""
+    spec = hko.SPECS[family]
+    xdf = XdfFile.from_file(HONDA_XDFS / spec.xdf_name)
+    assert xdf.checksums == [spec.checksum_name]
+    assert xdf.checksum_regions == []
+
+
+@pytest.mark.parametrize("family", list(hko.SPECS))
 def test_honda_keihin_offline_family_end_to_end_preview_and_build(tmp_path, monkeypatch, family):
     spec = hko.SPECS[family]
     xdf = XdfFile.from_file(HONDA_XDFS / spec.xdf_name)

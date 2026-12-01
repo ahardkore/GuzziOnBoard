@@ -43,7 +43,10 @@ validated channel keys, including scale and offset; channel names and units are
 never guessed. Mappings persist in browser preferences and portable projects.
 Only an in-axis nearest rendered cell is highlighted read-only; diagnostics
 show the transformed values and bilinear weights for up to four surrounding
-cells.
+cells. When an axis cannot be positioned at all, the diagnostic names the
+cause - a value past the axis ends, labels that are not numbers, or labels
+that are not monotonic - instead of reporting all three as an out-of-range
+value.
 The builder then quantizes and diffs the complete plan without creating a file.
 The operator accepts that exact hashed preview, not merely the values they meant
 to enter.

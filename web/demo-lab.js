@@ -451,6 +451,15 @@
     return isNaN(value) ? (fallback || 0) : value;
   }
 
+  /* An address pointed outside the image. Kept distinguishable from a
+   * definition or equation defect so the renderer does not answer an equation
+   * fault with address-base advice (maps.py: XdfRangeError). */
+  function rangeError(message) {
+    var error = new Error(message);
+    error.range = true;
+    return error;
+  }
+
   var MATH_ALLOWED = /^[0-9A-Fa-fXx+\-*/().<> ]+$/;
   var THAT_CALL_RE = /\bTHAT\s*\(\s*([^;()]+)\s*;\s*ROW\s*\(\s*\)\s*;\s*COL\s*\(\s*\)\s*;\s*(TRUE|FALSE|0|1)\s*\)/gi;
 
@@ -617,8 +626,11 @@
     return gFormat(value);
   }
 
-  function parseEmbedded(node, signedDefault, floatDefault) {
-    var sizeBits = intOf(node.attrs.mmedelementsizebits, 8);
+  function parseEmbedded(node, signedDefault, floatDefault, sizeDefault) {
+    /* TunerPro inherits <DEFAULTS datasizeinbits> when an item omits
+     * mmedelementsizebits (maps.py: Embedded.parse size_default). */
+    var sizeBits = intOf(node.attrs.mmedelementsizebits,
+      sizeDefault === undefined ? 8 : sizeDefault);
     var hasFlags = node.attrs.mmedtypeflags !== undefined;
     var flags = hasFlags ? intOf(node.attrs.mmedtypeflags, 0) : null;
     if (flags !== null && (!Number.isSafeInteger(flags) || flags < 0 || (flags & ~0x10007) !== 0)) {
@@ -717,7 +729,7 @@
     if (embedded.little_endian !== null) littleEndian = embedded.little_endian;
     return embeddedPositions(embedded, offset).map(function (slot) {
       if (slot.pos < 0 || slot.pos + slot.size > bytes.length) {
-        throw new Error('data at 0x' + embedded.address.toString(16).toUpperCase()
+        throw rangeError('data at 0x' + embedded.address.toString(16).toUpperCase()
           + ' falls outside the image');
       }
       if (embedded.is_float) {
@@ -747,7 +759,7 @@
   function writeEmbedded(embedded, bytes, offset, littleEndian, raws) {
     if (embedded.little_endian !== null) littleEndian = embedded.little_endian;
     embeddedPositions(embedded, offset).forEach(function (slot, index) {
-      if (slot.pos < 0 || slot.pos + slot.size > bytes.length) throw new Error('embedded data falls outside the image');
+      if (slot.pos < 0 || slot.pos + slot.size > bytes.length) throw rangeError('embedded data falls outside the image');
       if (embedded.is_float) {
         var fval = Number(raws[index]);
         if (!isFinite(fval)) throw new Error('float value cannot be encoded');
@@ -770,7 +782,7 @@
     });
   }
 
-  function parseAxis(node, signedDefault, floatDefault) {
+  function parseAxis(node, signedDefault, floatDefault, sizeDefault) {
     var count = Math.max(1, intOf(kidText(node, 'indexcount'), 1));
     if (!Number.isSafeInteger(count) || count > 65536) throw new Error('axis exceeds supported XDF limit');
     var labels = [];
@@ -784,7 +796,7 @@
     var embedded = null;
     var dataNode = kid(node, 'EMBEDDEDDATA');
     if (dataNode && dataNode.attrs.mmedaddress !== undefined) {
-      embedded = parseEmbedded(dataNode, signedDefault, floatDefault);
+      embedded = parseEmbedded(dataNode, signedDefault, floatDefault, sizeDefault);
       embedded.rows = 1;
       embedded.cols = count;
       validateEmbeddedLayout(embedded);
@@ -854,18 +866,18 @@
     if (allowThat && /\bTHAT\s*\(/i.test(equation)) {
       probeEq = equation.replace(THAT_CALL_RE, '(0)');
       if (/\b(?:THAT|ROW|COL)\b/i.test(probeEq)) {
-        throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+        throw new Error(what + ': ' + equationReason(node, equation));
       }
       try {
         extractThatRefs(equation);
       } catch (_) {
-        throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+        throw new Error(what + ': ' + equationReason(node, equation));
       }
     }
     try {
       compileMath(probeEq);    // throws on anything outside the whitelist
     } catch (exc) {
-      throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+      throw new Error(what + ': ' + equationReason(node, equation));
     }
     return equation;
   }
@@ -1059,8 +1071,24 @@
 
   function axisLabels(xdf, axis, bytes, offset, addressBase, littleEndian) {
     var labels = axisHeader(axis, bytes, offset, littleEndian);
-    if (!axis.link_id || axis.embedded) return { labels: labels, legend: null };
+    if (!axis.link_id) return { labels: labels, legend: null };
     var resolved = legendLabels(xdf, axis, bytes, addressBase, littleEndian);
+    if (axis.embedded) {
+      /* The axis has its own breakpoints and also names a legend. The axis
+       * data wins; say so instead of dropping the legend from the payload. */
+      var own = 'the axis keeps its own breakpoints at 0x'
+        + axis.embedded.address.toString(16).toUpperCase()
+        + ', so this legend is not applied';
+      var target = axis.target;
+      var other = target && target.embedded ? target.embedded.address : null;
+      if (other !== null && other !== axis.embedded.address) {
+        own += "; the legend's data sits at 0x" + other.toString(16).toUpperCase();
+      }
+      resolved.info.applied = 0;
+      resolved.info.reason = resolved.info.reason
+        ? own + '; ' + resolved.info.reason : own;
+      return { labels: labels, legend: resolved.info };
+    }
     resolved.labels.slice(0, labels.length).forEach(function (value, index) {
       labels[index] = value;
     });
@@ -1142,7 +1170,7 @@
     patch.entries.forEach(function (entry) {
       var pos = fileOffset(xdf, entry.address) - addressBase;
       if (pos < 0 || pos + entry.size > bytes.length) {
-        throw new Error('patch entry ' + pyRepr(entry.name) + ' at 0x'
+        throw rangeError('patch entry ' + pyRepr(entry.name) + ' at 0x'
           + entry.address.toString(16).toUpperCase() + ' falls outside the image');
       }
       var chunk = bytes.slice(pos, pos + entry.size);
@@ -1168,7 +1196,7 @@
     } else {
       state = 'mismatch'; applied = false;
     }
-    var itemId = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
+    var itemId = itemIdOf(patch, 'patch');
     return {
       id: itemId,
       title: patch.title,
@@ -1196,6 +1224,8 @@
       description: (kidText(header, 'description') || '').trim(),
       author: (kidText(header, 'author') || '').trim(),
       version: (kidText(header, 'fileversion') || '').trim(),
+      /* <XDFFORMAT version> - the format, not the author's fileversion. */
+      format_version: (root.attrs.version || '').trim(),
       path: path || '',
       region_size: null,
       base_offset: 0,
@@ -1214,13 +1244,25 @@
     kids(header, 'REGION').forEach(function (region) {
       if (region.attrs.size) xdf.region_size = intOf(region.attrs.size, 0);
     });
-    var base = kid(header, 'BASEOFFSET');
+    /* Two forms: the v5 attributes, and the older text form most GuzziDiag
+     * definitions use (`<baseoffset>-32768</baseoffset>`), whose value is
+     * added to every address. Same rule as guzzionboard/maps.py. */
+    var base = null;
+    (header.children || []).forEach(function (child) {
+      if (String(child.tag).toLowerCase() !== 'baseoffset') return;
+      if (!base || child.attrs.offset !== undefined) base = child;
+    });
     if (base) {
-      xdf.base_offset = intOf(base.attrs.offset, 0);
-      xdf.base_subtract = !!intOf(base.attrs.subtract, 0);
+      if (base.attrs.offset !== undefined) {
+        xdf.base_offset = intOf(base.attrs.offset, 0);
+        xdf.base_subtract = !!intOf(base.attrs.subtract, 0);
+      } else {
+        xdf.base_offset = intOf(base.text, 0);
+      }
     }
     var defaults = kid(header, 'DEFAULTS');
     if (defaults) {
+      xdf.default_size_bits = intOf(defaults.attrs.datasizeinbits, 8);
       xdf.little_endian = !!intOf(defaults.attrs.lsbfirst, 0);
       xdf.signed_default = !!intOf(defaults.attrs.signed, 0);
       xdf.float_default = !!intOf(defaults.attrs.float, 0);
@@ -1241,13 +1283,16 @@
       try {
         var axes = {};
         kids(node, 'XDFAXIS').forEach(function (axisNode) {
-          axes[axisNode.attrs.id || '?'] = parseAxis(axisNode, xdf.signed_default, xdf.float_default);
+          axes[axisNode.attrs.id || '?'] = parseAxis(
+            axisNode, xdf.signed_default, xdf.float_default, xdf.default_size_bits);
         });
-        var z = axes.z;
-        if (!z || !z.embedded) throw new Error(title + ': no z-axis data');
         var zNode = kids(node, 'XDFAXIS').filter(function (n) {
           return n.attrs.id === 'z';
         })[0];
+        var z = axes.z;
+        if (!z || !z.embedded) {
+          throw new Error(title + ': ' + missingEmbedded(zNode, 'z'));
+        }
         // TunerPro repeats the row count in both places; trust the axis.
         z.embedded.rows = 1;
         z.embedded.cols = intOf((kid(zNode, 'EMBEDDEDDATA') || { attrs: {} })
@@ -1297,7 +1342,7 @@
       try {
         var dataNode = kid(node, 'EMBEDDEDDATA');
         if (!dataNode || dataNode.attrs.mmedaddress === undefined) {
-          throw new Error(title + ': no embedded data');
+          throw new Error(title + ': ' + missingEmbedded(node));
         }
         var decimals = kidText(node, 'decimalpl');
         xdf.constants.push({
@@ -1305,7 +1350,8 @@
           description: (kidText(node, 'description') || '').trim(),
           category: categoryOf(node),
           units: (kidText(node, 'units') || '').trim(),
-          embedded: parseEmbedded(dataNode, xdf.signed_default, xdf.float_default),
+          embedded: parseEmbedded(dataNode, xdf.signed_default,
+            xdf.float_default, xdf.default_size_bits),
           math: checkMath(node, title, false),
           decimalpl: decimals ? (intOf(decimals, 0) || null) : null,
           uniqueid: node.attrs.uniqueid || '',
@@ -1320,9 +1366,9 @@
       try {
         var dataNode = kid(node, 'EMBEDDEDDATA');
         if (!dataNode || dataNode.attrs.mmedaddress === undefined) {
-          throw new Error(title + ': no embedded data');
+          throw new Error(title + ': ' + missingEmbedded(node));
         }
-        var emb = parseEmbedded(dataNode, false, false);
+        var emb = parseEmbedded(dataNode, false, false, xdf.default_size_bits);
         if (emb.is_float) throw new Error(title + ': flag items cannot use floating-point data');
         emb.signed = false;
         emb.rows = 1;
@@ -1396,6 +1442,8 @@
       xdf.checksums.push(title || '(unnamed checksum #' + (index + 1) + ')');
     });
 
+    assignItemIds(xdf);
+
     // Resolve links after all items are parsed so unsupported order matches maps.py!
     resolveAxisLinks(xdf);
 
@@ -1403,6 +1451,114 @@
       throw new Error('no readable tables or constants in ' + (path || 'this XDF'));
     }
     return xdf;
+  }
+
+  /* Mirrors maps.py: an item can be unaddressable because the element is
+   * absent or because it declares no address. Those need different repairs. */
+  function missingEmbedded(parent, where) {
+    var label = where ? where + ' ' : '';
+    if (!parent) return 'declares no ' + label + 'axis';
+    if (!kid(parent, 'EMBEDDEDDATA')) {
+      return 'declares no <EMBEDDEDDATA>' + (where ? ' on the ' + where : '');
+    }
+    return label + '<EMBEDDEDDATA> declares no address '
+      + '(the mmedaddress attribute is missing)';
+  }
+
+  /* Mirrors maps.py: name what an equation asks for that a cell cannot supply. */
+  function equationReason(node, equation) {
+    var declared = [];
+    kids(node, 'MATH').forEach(function (m) {
+      kids(m, 'VAR').forEach(function (v) {
+        if (v.attrs.id) declared.push(v.attrs.id);
+      });
+    });
+    var others = declared.filter(function (name, index) {
+      return name.toUpperCase() !== 'X' && declared.indexOf(name) === index;
+    }).sort();
+    var notes = [];
+    if (/\bif\s*\(/i.test(equation)) notes.push('it calls if(...)');
+    if (others.length) {
+      notes.push('it uses ' + others.map(pyRepr).join(', ')
+        + ', which a cell does not provide');
+    }
+    var message = 'unsupported equation ' + pyRepr(equation);
+    return notes.length ? message + ' (' + notes.join('; ') + ')' : message;
+  }
+
+  /* Item ids: a declared id is only as unique as the file's author made it.
+   * Eight tables in CBR1000RR_2012_US.xdf share 0x3268, so a duplicated id
+   * gains its own address as a suffix and stays addressable. Same rule as
+   * guzzionboard/maps.py._assign_item_ids(). */
+  /* Mirrors maps.py: the format version decides the address-shift dialect. */
+  var KNOWN_FORMAT_VERSIONS = {
+    '1.50': 'text', '1.60': 'attribute', '1.70': 'attribute', '1.80': 'attribute',
+  };
+
+  function itemAddressOf(item) {
+    if (item && item.embedded) return item.embedded.address;
+    if (item && item.entries && item.entries.length) return item.entries[0].address;
+    return null;
+  }
+
+  function fallbackItemId(item, kind) {
+    if (kind === 'flag') {
+      return item.embedded
+        ? 'flag:0x' + item.embedded.address.toString(16).toUpperCase()
+          + ':0x' + item.mask.toString(16).toUpperCase()
+        : item.title;
+    }
+    if (kind === 'patch') {
+      return item.entries && item.entries.length
+        ? 'patch:0x' + item.entries[0].address.toString(16).toUpperCase()
+        : item.title;
+    }
+    return item.embedded
+      ? 'address:0x' + item.embedded.address.toString(16).toUpperCase()
+      : item.title;
+  }
+
+  function itemIdOf(item, kind) {
+    return (item.uniqueid || fallbackItemId(item, kind)) + (item.id_suffix || '');
+  }
+
+  function assignItemIds(xdf) {
+    [['table', xdf.tables], ['constant', xdf.constants],
+     ['flag', xdf.flags], ['patch', xdf.patches]].forEach(function (pair) {
+      var kind = pair[0];
+      var items = pair[1] || [];
+      var declared = items.map(function (item) { return itemIdOf(item, kind); });
+      var counts = {};
+      declared.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      items.forEach(function (item, index) {
+        if (counts[declared[index]] < 2) return;
+        var address = itemAddressOf(item);
+        item.id_suffix = address === null
+          ? '@' + index
+          : '@0x' + address.toString(16).toUpperCase();
+      });
+      var seen = {};
+      items.forEach(function (item) {
+        var id = itemIdOf(item, kind);
+        seen[id] = (seen[id] || 0) + 1;
+        if (seen[id] > 1) item.id_suffix = (item.id_suffix || '') + '#' + seen[id];
+      });
+    });
+  }
+
+  /* A shared declared id is a defect in the file; name the ids that do
+   * resolve instead of answering "no unique table". */
+  function ambiguousRefMessage(items, kind, ref) {
+    var declared = items.filter(function (item) { return item.uniqueid === ref; });
+    var titled = items.filter(function (item) { return item.title === ref; });
+    var candidates = (declared.length ? declared : titled).map(function (item) {
+      return itemIdOf(item, kind);
+    });
+    if (!candidates.length) {
+      return 'no ' + kind + ' with id or title ' + JSON.stringify(ref);
+    }
+    return JSON.stringify(ref) + ' names ' + candidates.length + ' ' + kind + 's; use one of '
+      + candidates.join(', ');
   }
 
   function fileOffset(xdf, address) {
@@ -1458,8 +1614,10 @@
     if (addressBase === null || addressBase === undefined) {
       addressBase = suggestAddressBase(xdf, bytes.length);
     }
-    var hint = function () {
-      return 'outside this ' + bytes.length + '-byte image (base 0x'
+    var describeError = function (exc) {
+      var message = exc && exc.message ? exc.message : String(exc);
+      if (!exc || !exc.range) return message;
+      return message + ' outside this ' + bytes.length + '-byte image (base 0x'
         + addressBase.toString(16).toUpperCase() + '). If this is a region '
         + 'read of a full-device XDF, pass address_base=0x4000.';
     };
@@ -1484,8 +1642,7 @@
         var yLabels = axisLabels(xdf, table.y, bytes,
           axisOffset(table.y, offset), addressBase, xdf.little_endian);
         tables.push({
-          id: table.uniqueid || ('address:0x'
-            + table.embedded.address.toString(16).toUpperCase()),
+          id: itemIdOf(table, 'table'),
           title: table.title,
           description: table.description,
           category: table.category,
@@ -1514,7 +1671,7 @@
       } catch (exc) {
         errors.push({
           title: table.title, kind: 'table',
-          reason: table.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: table.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1526,8 +1683,7 @@
         var raw = readEmbedded(constant.embedded, bytes, offset, xdf.little_endian)[0];
         var value = compileMath(constant.math)(raw);
         constants.push({
-          id: constant.uniqueid || ('address:0x'
-            + constant.embedded.address.toString(16).toUpperCase()),
+          id: itemIdOf(constant, 'constant'),
           title: constant.title,
           description: constant.description,
           category: constant.category,
@@ -1544,7 +1700,7 @@
       } catch (exc) {
         errors.push({
           title: constant.title, kind: 'constant',
-          reason: constant.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: constant.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1555,8 +1711,7 @@
       try {
         var rawWord = readEmbedded(flag.embedded, bytes, offset, xdf.little_endian)[0];
         flags.push({
-          id: flag.uniqueid || ('flag:0x'
-            + flag.embedded.address.toString(16).toUpperCase() + ':0x' + flag.mask.toString(16).toUpperCase()),
+          id: itemIdOf(flag, 'flag'),
           title: flag.title,
           description: flag.description,
           category: flag.category,
@@ -1571,7 +1726,7 @@
       } catch (exc) {
         errors.push({
           title: flag.title, kind: 'flag',
-          reason: flag.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: flag.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1583,7 +1738,7 @@
       } catch (exc) {
         errors.push({
           title: patch.title, kind: 'patch',
-          reason: patch.title + ': ' + (exc.message || exc) + ' ' + hint(),
+          reason: patch.title + ': ' + describeError(exc),
         });
       }
     });
@@ -1781,8 +1936,8 @@
       var d = 0;
       if (k === 'table' && r) {
         var m = xdf.tables.filter(function (cand) {
-          var cid = cand.uniqueid || ('address:0x' + cand.embedded.address.toString(16).toUpperCase());
-          return cid === r || cand.uniqueid === r || cand.title === r;
+          var cid = itemIdOf(cand, 'table');
+          return cid === r || cand.title === r;
         });
         if (m.length === 1) d = tableDepth(xdf, m[0]);
       }
@@ -1797,14 +1952,14 @@
 
       if (kind === 'flag') {
         var fMatches = (xdf.flags || []).filter(function (cand) {
-          var cid = cand.uniqueid || ('flag:0x'
-            + cand.embedded.address.toString(16).toUpperCase() + ':0x' + cand.mask.toString(16).toUpperCase());
-          return cid === ref || cand.uniqueid === ref || cand.title === ref;
+          var cid = itemIdOf(cand, 'flag');
+          return cid === ref || cand.title === ref;
         });
-        if (fMatches.length !== 1) throw new Error('no unique flag ' + JSON.stringify(ref));
+        if (fMatches.length !== 1) {
+          throw new Error(ambiguousRefMessage(xdf.flags || [], 'flag', ref));
+        }
         var flag = fMatches[0];
-        var fid = flag.uniqueid || ('flag:0x'
-          + flag.embedded.address.toString(16).toUpperCase() + ':0x' + flag.mask.toString(16).toUpperCase());
+        var fid = itemIdOf(flag, 'flag');
         var fKey = 'flag:' + fid;
         if (touched[fKey]) throw new Error(flag.title + ': flag is changed more than once');
         touched[fKey] = true;
@@ -1849,12 +2004,14 @@
 
       if (kind === 'patch') {
         var pMatches = (xdf.patches || []).filter(function (cand) {
-          var cid = cand.uniqueid || ('patch:0x' + cand.entries[0].address.toString(16).toUpperCase());
-          return cid === ref || cand.uniqueid === ref || cand.title === ref;
+          var cid = itemIdOf(cand, 'patch');
+          return cid === ref || cand.title === ref;
         });
-        if (pMatches.length !== 1) throw new Error('no unique patch ' + JSON.stringify(ref));
+        if (pMatches.length !== 1) {
+          throw new Error(ambiguousRefMessage(xdf.patches || [], 'patch', ref));
+        }
         var patch = pMatches[0];
-        var pid = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
+        var pid = itemIdOf(patch, 'patch');
         var pKey = 'patch:' + pid;
         if (touched[pKey]) throw new Error(patch.title + ': patch is changed more than once');
         touched[pKey] = true;
@@ -1910,11 +2067,12 @@
         : lookupKind === 'constant' ? xdf.constants : [];
       if (!items.length) throw new Error('unknown change kind ' + JSON.stringify(kind));
       var matches = items.filter(function (candidate) {
-        var candidateId = candidate.uniqueid || ('address:0x'
-          + candidate.embedded.address.toString(16).toUpperCase());
-        return candidateId === ref || candidate.uniqueid === ref || candidate.title === ref;
+        var candidateId = itemIdOf(candidate, lookupKind);
+        return candidateId === ref || candidate.title === ref;
       });
-      if (matches.length !== 1) throw new Error('no unique ' + lookupKind + ' ' + JSON.stringify(ref));
+      if (matches.length !== 1) {
+        throw new Error(ambiguousRefMessage(items, lookupKind, ref));
+      }
       var owner = matches[0], item = owner, row = 0, col = 0;
       var axisName = '';
       if (kind === 'axis') {
@@ -1936,8 +2094,7 @@
       }
       var index = kind === 'table' ? row * item.embedded.cols + col
         : kind === 'axis' ? row : 0;
-      var id = owner.uniqueid || ('address:0x'
-        + owner.embedded.address.toString(16).toUpperCase());
+      var id = itemIdOf(owner, lookupKind);
       var title = kind === 'axis' ? owner.title + ' (' + axisName + ' axis)' : item.title;
       var key = kind + ':' + id + ':' + axisName + ':' + index;
       if (touched[key]) throw new Error(title + ': cell is changed more than once');
@@ -4002,26 +4159,79 @@
         level: 'warn', check: 'calibration-checksum', item: '',
         detail: 'definition declares no calibration checksum; this does not establish that the image needs none',
       });
+      if (!xdf.format_version) {
+        findings.push({
+          level: 'warn', check: 'format-version',
+          detail: 'definition declares no <XDFFORMAT version>; the address-shift '
+            + 'dialect was read from the file rather than assumed',
+        });
+      } else if (!KNOWN_FORMAT_VERSIONS[xdf.format_version]) {
+        findings.push({
+          level: 'warn', check: 'format-version',
+          detail: 'definition declares XDF format ' + xdf.format_version
+            + '; this app has evidence for '
+            + Object.keys(KNOWN_FORMAT_VERSIONS).sort().join(', ')
+            + ' and ignores fields a newer format adds',
+        });
+      } else {
+        findings.push({
+          level: 'ok', check: 'format-version',
+          detail: 'XDF format ' + xdf.format_version + ' uses '
+            + (KNOWN_FORMAT_VERSIONS[xdf.format_version] === 'attribute'
+              ? 'the attribute form (<BASEOFFSET offset subtract/>)'
+              : 'the older text form (<baseoffset>)'),
+        });
+      }
+      (xdf.unsupported || []).forEach(function (dropped) {
+        var title = dropped.title || '';
+        var reason = String(dropped.reason || '');
+        if (title && reason.indexOf(title + ': ') === 0) {
+          reason = reason.slice(title.length + 2);
+        }
+        findings.push({
+          level: 'warn', check: 'unsupported-item', item: title,
+          detail: 'this ' + (dropped.kind || 'item') + ' is missing from the map '
+            + 'list and cannot be edited: ' + reason + '. The rest of the '
+            + 'definition is unaffected',
+        });
+      });
+      xdf.tables.forEach(function (table) {
+        [['x', table.x], ['y', table.y]].forEach(function (pair) {
+          var axis = pair[1];
+          if (!axis || !axis.link_id || !axis.embedded) return;
+          var target = axis.target;
+          if (!target || !target.embedded) return;
+          if (target.embedded.address === axis.embedded.address) return;
+          findings.push({
+            level: 'warn', check: 'axis-legend', item: table.title,
+            detail: 'the ' + pair[0] + ' axis declares its own breakpoints at 0x'
+              + axis.embedded.address.toString(16).toUpperCase() + ' and also links legend '
+              + (target.uniqueid || axis.link_id) + ' (' + target.title + '), whose data sits at 0x'
+              + target.embedded.address.toString(16).toUpperCase()
+              + '; the app labels the axis from its own data',
+          });
+        });
+      });
       if (!entry.family) findings.push({ level: 'fatal', check: 'fitment', detail: 'no ECU family' });
       else findings.push({ level: 'ok', check: 'fitment', detail: 'cataloged for ' + entry.family });
       var ids = {};
-      xdf.tables.concat(xdf.constants).forEach(function (item) {
-        var id = item.uniqueid || ('address:0x' + item.embedded.address.toString(16));
-        ids[id] = (ids[id] || 0) + 1;
-      });
-      (xdf.flags || []).forEach(function (flag) {
-        var id = flag.uniqueid || ('flag:0x' + flag.embedded.address.toString(16).toUpperCase()
-          + ':0x' + flag.mask.toString(16).toUpperCase());
-        ids[id] = (ids[id] || 0) + 1;
-      });
-      (xdf.patches || []).forEach(function (patch) {
-        var id = patch.uniqueid || ('patch:0x' + patch.entries[0].address.toString(16).toUpperCase());
-        ids[id] = (ids[id] || 0) + 1;
+      [['table', xdf.tables], ['constant', xdf.constants], ['flag', xdf.flags || []],
+       ['patch', xdf.patches || []]].forEach(function (pair) {
+        pair[1].forEach(function (item) {
+          var declared = item.uniqueid || itemIdOf(item, pair[0]);
+          (ids[declared] = ids[declared] || []).push({ kind: pair[0], item: item });
+        });
       });
       Object.keys(ids).forEach(function (id) {
-        if (ids[id] > 1) findings.push({
-          level: 'fatal', check: 'unique-id', item: id,
-          detail: 'id is shared by ' + ids[id] + ' items',
+        var shared = ids[id];
+        if (shared.length < 2) return;
+        findings.push({
+          level: 'warn', check: 'unique-id',
+          item: shared.map(function (row) { return row.item.title; }).join(' / '),
+          detail: shared[0].kind + " id '" + id + "' is declared by " + shared.length
+            + ' items; they are addressed as ' + shared.map(function (row) {
+              return itemIdOf(row.item, row.kind);
+            }).join(', '),
         });
       });
       var render = null;

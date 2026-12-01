@@ -4,7 +4,7 @@
  * units, address, definition label) without loading an image. The index comes
  * from /api/maps/library — the live parse in the desktop build, the generated
  * web/xdf-library.json in the hosted demo — so both builds search the same
- * 121 definitions and the same 4,280 tables.
+ * every bundled definition and the same table rows.
  */
 'use strict';
 

@@ -1450,6 +1450,7 @@ class Api:
             providers, provider_errors = load_checksum_providers()
             report["checksum"] = {
                 "declared": list(xdf.checksums),
+                "declared_regions": [dict(region) for region in xdf.checksum_regions],
                 "compatible_providers": [
                     provider.as_dict() for provider in providers
                     if provider.supports(xdf.checksums)

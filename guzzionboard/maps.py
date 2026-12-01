@@ -60,6 +60,14 @@ class XdfError(Exception):
     """An XDF or image could not be interpreted."""
 
 
+class XdfRangeError(XdfError):
+    """An address or entry points outside the image being read or written.
+
+    Kept separate from definition and equation defects so that address-base
+    guidance is offered only where an address is what actually went wrong.
+    """
+
+
 # Generous limits for user-supplied definitions. Checked before constructing
 # axis labels, layout positions, or an XML tree, not just before rendering.
 MAX_XDF_BYTES = 8 * 1024 * 1024
@@ -493,6 +501,90 @@ def _int(text: str | None, default: int = 0) -> int:
         raise XdfError(f"invalid XDF integer {text!r}") from exc
 
 
+#: The ``<XDFFORMAT version>`` values this parser has evidence for, and the
+#: address-shift dialect each one writes. Measured over the 128 bundled
+#: definitions: every ``1.50`` file declares the shift in the older text form
+#: (``<baseoffset>-32768</baseoffset>``, 44 files) and every ``1.60``/``1.70``/
+#: ``1.80`` file uses the attribute form (``<BASEOFFSET offset subtract/>``,
+#: 84 files), with no exceptions in either direction.
+KNOWN_FORMAT_VERSIONS = {"1.50": "text", "1.60": "attribute",
+                         "1.70": "attribute", "1.80": "attribute"}
+
+#: The variables a cell can supply to an item equation. `THAT(...)` reads a
+#: neighbouring cell and is handled separately.
+CELL_VARIABLES = {"X"}
+
+
+def _missing_embedded(node: ET.Element, where: str = "") -> str:
+    """Why an item cannot be addressed, in the file's owns terms.
+
+    TunerPro items carry their address inside ``<EMBEDDEDDATA>``. An item can
+    fail to be addressable in two different ways, and they need different
+    repairs: the element is absent, or it is present and declares no
+    ``mmedaddress``. "no embedded data" for both sent a maintainer looking for
+    the wrong thing.
+    """
+    label = f"{where} " if where else ""
+    if node is None:
+        return f"declares no {label}axis"
+    element = node.find("EMBEDDEDDATA") if node.tag != "EMBEDDEDDATA" else node
+    if element is None:
+        return f"declares no <EMBEDDEDDATA>{(' on the ' + where) if where else ''}"
+    return (f"{label}<EMBEDDEDDATA> declares no address "
+            "(the mmedaddress attribute is missing)")
+
+
+def _equation_reason(node: ET.Element, equation: str) -> str:
+    """Name what an equation asks for that a cell cannot supply."""
+    declared = [var.get("id") or "" for m in node.findall("MATH")
+                for var in m.findall("VAR")]
+    others = sorted({name for name in declared if name and name.upper() not in CELL_VARIABLES})
+    notes = []
+    if re.search(r"\bif\s*\(", equation, re.IGNORECASE):
+        notes.append("it calls if(...)")
+    if others:
+        notes.append("it uses " + ", ".join(repr(name) for name in others)
+                     + ", which a cell does not provide")
+    if not notes:
+        return f"unsupported equation {equation!r}"
+    return f"unsupported equation {equation!r} ({'; '.join(notes)})"
+
+
+def _checksum_region(node: ET.Element, title: str) -> dict:
+    """One declared <REGION> of an <XDFCHECKSUM>, as the file wrote it.
+
+    TunerPro points these at a plugin module (``pluginmoduleid``) and states
+    the covered range, the store address and a calculation method. The values
+    are carried as declared: nothing here interprets the algorithm or claims
+    a provider implements it. `CBR1000RR_2012_US.xdf` is the one bundled
+    definition that carries a full region.
+    """
+    def value(tag: str) -> int | None:
+        text = (node.findtext(tag) or "").strip()
+        return _int(text) if text else None
+
+    return {
+        "title": title,
+        "plugin_id": (node.findtext("pluginmoduleid") or "").strip(),
+        "data_start": value("datastart"),
+        "data_end": value("dataend"),
+        "store_address": value("storeaddress"),
+        "store_size_bits": value("storesizebits"),
+        "calculation_method": value("calculationmethod"),
+    }
+
+
+def _item_address(item) -> int | None:
+    """The image address an XDF item names, whichever kind it is."""
+    embedded = getattr(item, "embedded", None)
+    if embedded is not None:
+        return embedded.address
+    entries = getattr(item, "entries", None)
+    if entries:
+        return entries[0].address
+    return None
+
+
 def _normalise_id(value: str | None) -> str:
     """An object reference as a compare-able key: ``0x7FDD`` == ``0x07fdd``."""
     text = (value or "").strip().lower()
@@ -519,8 +611,11 @@ class Embedded:
 
     @classmethod
     def parse(cls, node: ET.Element, *, signed_default: bool = False,
-              float_default: bool = False) -> "Embedded":
-        size_bits = _int(node.get("mmedelementsizebits"), 8)
+              float_default: bool = False, size_default: int = 8) -> "Embedded":
+        # TunerPro falls back to the file's <DEFAULTS datasizeinbits> when an
+        # item omits mmedelementsizebits; reading such an item as 8 bits would
+        # misread its value and, on a write, leave half of it untouched.
+        size_bits = _int(node.get("mmedelementsizebits"), size_default)
         flag_text = node.get("mmedtypeflags")
         type_flags = _int(flag_text) if flag_text is not None else None
         if type_flags is not None and type_flags & ~0x10007:
@@ -620,7 +715,7 @@ class Embedded:
         for pos, size in self.positions(offset):
             chunk = image[pos : pos + size]
             if pos < 0 or len(chunk) != size:
-                raise XdfError(
+                raise XdfRangeError(
                     f"data at 0x{self.address:X} falls outside the image"
                 )
             if self.is_float:
@@ -652,7 +747,7 @@ class Embedded:
             )
         pos, size = positions[index]
         if pos < 0 or pos + size > len(image):
-            raise XdfError(
+            raise XdfRangeError(
                 f"data at 0x{self.address:X} falls outside the image"
             )
         before = bytes(image[pos : pos + size])
@@ -711,7 +806,7 @@ class Axis:
 
     @classmethod
     def parse(cls, node: ET.Element, *, signed_default: bool,
-              float_default: bool = False) -> "Axis":
+              float_default: bool = False, size_default: int = 8) -> "Axis":
         units = (node.findtext("units") or "").strip()
         count = max(1, _int(node.findtext("indexcount"), 1))
         if count > MAX_XDF_AXIS:
@@ -724,8 +819,10 @@ class Axis:
         embedded = None
         data_node = node.find("EMBEDDEDDATA")
         if data_node is not None and data_node.get("mmedaddress") is not None:
-            embedded = Embedded.parse(data_node, signed_default=signed_default,
-                                      float_default=float_default)
+            embedded = Embedded.parse(
+                data_node, signed_default=signed_default,
+                float_default=float_default, size_default=size_default,
+            )
             embedded.rows, embedded.cols = 1, count
             embedded.validate_layout()
 
@@ -797,6 +894,7 @@ class XdfConstant:
     math: str = "X"
     decimalpl: int | None = None
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     def raw(self, image: bytes, offset: int, *, little_endian: bool) -> int | float:
         if self.embedded is None:
@@ -811,9 +909,9 @@ class XdfConstant:
 
     @property
     def item_id(self) -> str:
-        return self.uniqueid or (
+        return (self.uniqueid or (
             f"address:0x{self.embedded.address:X}" if self.embedded else self.title
-        )
+        )) + self.id_suffix
 
     def as_dict(self, image: bytes, offset: int,
                 *, little_endian: bool) -> dict:
@@ -846,11 +944,12 @@ class XdfFlag:
     embedded: Embedded | None = None
     mask: int = 1
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     @property
     def item_id(self) -> str:
         if self.uniqueid:
-            return self.uniqueid
+            return self.uniqueid + self.id_suffix
         if self.embedded is not None:
             return f"flag:0x{self.embedded.address:X}:0x{self.mask:X}"
         return self.title
@@ -862,7 +961,7 @@ class XdfFlag:
         pos, size = self.embedded.positions(offset)[0]
         chunk = image[pos : pos + size]
         if pos < 0 or len(chunk) != size:
-            raise XdfError(f"data at 0x{self.embedded.address:X} falls outside the image")
+            raise XdfRangeError(f"data at 0x{self.embedded.address:X} falls outside the image")
         return int.from_bytes(chunk, "little" if eff_le else "big", signed=False)
 
     def is_set(self, image: bytes, offset: int, *, little_endian: bool) -> bool:
@@ -905,11 +1004,12 @@ class XdfPatch:
     category: str = ""
     entries: tuple[XdfPatchEntry, ...] = ()
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
 
     @property
     def item_id(self) -> str:
         if self.uniqueid:
-            return self.uniqueid
+            return self.uniqueid + self.id_suffix
         if self.entries:
             return f"patch:0x{self.entries[0].address:X}"
         return self.title
@@ -929,7 +1029,7 @@ class XdfPatch:
             pos = file_offset_fn(entry.address) - address_base
             chunk = image[pos : pos + entry.size]
             if pos < 0 or len(chunk) != entry.size:
-                raise XdfError(
+                raise XdfRangeError(
                     f"patch entry {entry.name!r} at 0x{entry.address:X} falls outside the image"
                 )
             if chunk != entry.patch_bytes:
@@ -986,6 +1086,7 @@ class XdfTable:
     math: str = "X"
     decimalpl: int | None = None
     uniqueid: str = ""
+    id_suffix: str = ""          # see XdfFile._assign_item_ids
     that_refs: list[tuple[str, bool]] = field(default_factory=list, repr=False, compare=False)
 
     def values(self, image: bytes, offset: int,
@@ -1006,9 +1107,9 @@ class XdfTable:
 
     @property
     def item_id(self) -> str:
-        return self.uniqueid or (
+        return (self.uniqueid or (
             f"address:0x{self.embedded.address:X}" if self.embedded else self.title
-        )
+        )) + self.id_suffix
 
     def as_dict(self, image: bytes, offsets: dict,
                 *, little_endian: bool, cell_eq_fn=None) -> dict:
@@ -1075,15 +1176,61 @@ class XdfFile:
     little_endian: bool = False
     signed_default: bool = False
     float_default: bool = False
+    #: <DEFAULTS datasizeinbits>: the element width an item inherits when its
+    #: own <EMBEDDEDDATA> omits mmedelementsizebits.
+    default_size_bits: int = 8
+    #: ``<XDFFORMAT version>``: the format the file was written to, which is
+    #: not the author's own ``<fileversion>``. It decides the address-shift
+    #: dialect (see KNOWN_FORMAT_VERSIONS).
+    format_version: str = ""
     categories: dict[int, str] = field(default_factory=dict)
     tables: list[XdfTable] = field(default_factory=list)
     constants: list[XdfConstant] = field(default_factory=list)
     flags: list[XdfFlag] = field(default_factory=list)
     patches: list[XdfPatch] = field(default_factory=list)
     checksums: list[str] = field(default_factory=list)
+    #: <XDFCHECKSUM>/<REGION> declarations, as written: where the file says
+    #: a calibration checksum lives. Titles alone say nothing about that.
+    checksum_regions: list[dict] = field(default_factory=list)
     unsupported: list[dict] = field(default_factory=list)
 
     # -- parsing ----------------------------------------------------------
+    def _read_base_offset(self, header: ET.Element) -> None:
+        """Read the definition's address offset, in either form XDF uses.
+
+        TunerPro writes two, and a bundled library has to read both:
+
+        * ``<BASEOFFSET offset="0x400" subtract="1" />`` - the v5 attribute
+          form, where ``subtract`` picks the direction of the shift;
+        * ``<baseoffset>-32768</baseoffset>`` - the older text form, used by
+          most of the GuzziDiag definitions. Its value is *added* to every
+          XDF address, which is the only reading that puts those files' own
+          table addresses inside the ``<REGION size=...>`` the same file
+          declares: the 16M 32 KiB and P8 32 KiB definitions declare
+          -0x8000 for tables at 0xF0xx, and the P7 16 KiB definition
+          declares -0xC000.
+
+        Ignoring the text form leaves those addresses outside the region, so
+        the definition audits as unusable and rendering depends on
+        :meth:`suggest_address_base` happening to guess the same shift.
+        """
+        node = None
+        for child in header:
+            if child.tag.lower() != "baseoffset":
+                continue
+            node = child
+            if child.get("offset") is not None:
+                break
+        if node is None:
+            return
+        if node.get("offset") is not None:
+            self.base_offset = _int(node.get("offset"))
+            self.base_subtract = bool(_int(node.get("subtract")))
+            return
+        text = (node.text or "").strip()
+        if text:
+            self.base_offset = _int(text)
+
     @classmethod
     def from_file(cls, path: str | Path) -> "XdfFile":
         path = Path(path)
@@ -1115,15 +1262,14 @@ class XdfFile:
         xdf.description = (header.findtext("description") or "").strip()
         xdf.author = (header.findtext("author") or "").strip()
         xdf.version = (header.findtext("fileversion") or "").strip()
+        xdf.format_version = (root.get("version") or "").strip()
         for region in header.findall("REGION"):
             if region.get("size"):
                 xdf.region_size = _int(region.get("size"))
-        base = header.find("BASEOFFSET")
-        if base is not None:
-            xdf.base_offset = _int(base.get("offset"))
-            xdf.base_subtract = bool(_int(base.get("subtract")))
+        xdf._read_base_offset(header)
         defaults = header.find("DEFAULTS")
         if defaults is not None:
+            xdf.default_size_bits = _int(defaults.get("datasizeinbits"), 8)
             xdf.little_endian = bool(_int(defaults.get("lsbfirst")))
             xdf.signed_default = bool(_int(defaults.get("signed")))
             xdf.float_default = bool(_int(defaults.get("float")))
@@ -1187,7 +1333,10 @@ class XdfFile:
             # An unnamed declaration is still a declaration, not evidence
             # that the image needs no calibration checksum handling.
             xdf.checksums.append(title or f"(unnamed checksum #{index})")
+            for region in node.findall("REGION"):
+                xdf.checksum_regions.append(_checksum_region(region, title))
 
+        xdf._assign_item_ids()
         xdf.resolve_links()
 
         if not xdf.tables and not xdf.constants and not xdf.flags and not xdf.patches:
@@ -1195,6 +1344,44 @@ class XdfFile:
                 f"no readable tables or constants (root tag {root.tag!r})"
             )
         return xdf
+
+    def _assign_item_ids(self) -> None:
+        """Make every item id unique inside its own kind.
+
+        A TunerPro ``uniqueid`` is only as unique as the file's author made
+        it. `CBR1000RR_2012_US.xdf` gives eight different tables - four
+        injector-balance and four MAP-vs-RPM cylinders - the id ``0x3268``,
+        so rendering produced eight identical ids and neither route to a
+        change could address them: by id the file answered "no table with id
+        or title", and by title "names 4 tables" with no id given to use, since
+        the only id the file wrote was the ambiguous one.
+
+        A duplicated declared id gains the item's own address as a suffix
+        (``0x3268@0x3A6A2``), which is the fact that actually distinguishes
+        them. A unique id is left exactly as the file wrote it, and the
+        address- and title-derived fallbacks are already distinct.
+        """
+        for items in (self.tables, self.constants, self.flags, self.patches):
+            declared = [item.item_id for item in items]
+            counts: dict[str, int] = {}
+            for ident in declared:
+                counts[ident] = counts.get(ident, 0) + 1
+            for index, item in enumerate(items):
+                if counts[declared[index]] < 2:
+                    continue
+                address = _item_address(item)
+                item.id_suffix = (
+                    f"@{index}" if address is None else f"@0x{address:X}"
+                )
+            # Two items can share the declared id *and* the address (two flags
+            # on one word, duplicated author entries); number those instead of
+            # silently colliding again.
+            seen: dict[str, int] = {}
+            for item in items:
+                ident = item.item_id
+                seen[ident] = seen.get(ident, 0) + 1
+                if seen[ident] > 1:
+                    item.id_suffix += f"#{seen[ident]}"
 
     def resolve_links(self) -> None:
         """Point every ``<embedinfo linkobjid>`` axis and ``THAT(...)`` ref at its target."""
@@ -1344,7 +1531,7 @@ class XdfFile:
         try:
             _prepare_scalar_math(probe)
         except XdfError as exc:
-            raise XdfError(f"{what}: unsupported equation {equation!r}") from exc
+            raise XdfError(f"{what}: {_equation_reason(node, equation)}") from exc
         return equation
 
     @classmethod
@@ -1354,15 +1541,16 @@ class XdfFile:
         axes: dict[str, Axis] = {}
         for axis_node in node.findall("XDFAXIS"):
             axis = Axis.parse(axis_node, signed_default=xdf.signed_default,
-                              float_default=xdf.float_default)
+                              float_default=xdf.float_default,
+                              size_default=xdf.default_size_bits)
             axes[axis.ident] = axis
 
-        z = axes.get("z")
-        if z is None or z.embedded is None:
-            raise XdfError(f"{title}: no z-axis data")
         z_node = next(
             (n for n in node.findall("XDFAXIS") if n.get("id") == "z"), None
         )
+        z = axes.get("z")
+        if z is None or z.embedded is None:
+            raise XdfError(f"{title}: {_missing_embedded(z_node, 'z')}")
         y_axis = axes.get("y")
         x_axis = axes.get("x")
         if y_axis is not None and z.embedded.rows != y_axis.count:
@@ -1404,14 +1592,17 @@ class XdfFile:
         title = (node.findtext("title") or "").strip() or "(untitled constant)"
         data_node = node.find("EMBEDDEDDATA")
         if data_node is None or data_node.get("mmedaddress") is None:
-            raise XdfError(f"{title}: no embedded data")
+            raise XdfError(f"{title}: {_missing_embedded(node)}")
         return XdfConstant(
             title=title,
             description=(node.findtext("description") or "").strip(),
             category=category,
             units=(node.findtext("units") or "").strip(),
-            embedded=Embedded.parse(data_node, signed_default=xdf.signed_default,
-                                    float_default=xdf.float_default),
+            embedded=Embedded.parse(
+                data_node, signed_default=xdf.signed_default,
+                float_default=xdf.float_default,
+                size_default=xdf.default_size_bits,
+            ),
             math=cls._check_math(node, title),
             decimalpl=_int(node.findtext("decimalpl")) or None
             if node.findtext("decimalpl") else None,
@@ -1424,9 +1615,10 @@ class XdfFile:
         title = (node.findtext("title") or "").strip() or "(untitled flag)"
         data_node = node.find("EMBEDDEDDATA")
         if data_node is None or data_node.get("mmedaddress") is None:
-            raise XdfError(f"{title}: no embedded data")
+            raise XdfError(f"{title}: {_missing_embedded(node)}")
         embedded = Embedded.parse(
-            data_node, signed_default=False, float_default=False
+            data_node, signed_default=False, float_default=False,
+            size_default=xdf.default_size_bits,
         )
         if embedded.is_float:
             raise XdfError(f"{title}: flag items cannot use floating-point data")
@@ -1644,9 +1836,25 @@ class XdfFile:
         the legend provenance, or ``None`` for an axis that links to nothing.
         """
         labels = axis.header(image, offset, little_endian=self.little_endian)
-        if not axis.link_id or axis.embedded is not None:
+        if not axis.link_id:
             return labels, None
         legend, info = self._legend_labels(axis, image, address_base=address_base)
+        if axis.embedded is not None:
+            # The axis carries its own breakpoints *and* names a legend: two
+            # declarations of the same thing. The axis data is what the map
+            # stores and edits, so it wins - but the reader is told that the
+            # definition disagrees, and where, instead of the legend quietly
+            # disappearing from the payload.
+            own = (f"the axis keeps its own breakpoints at "
+                   f"0x{axis.embedded.address:X}, so this legend is not applied")
+            target = axis.target
+            other = target.embedded.address if (target is not None
+                                                and target.embedded is not None) else None
+            if other is not None and other != axis.embedded.address:
+                own += f"; the legend's data sits at 0x{other:X}"
+            info["applied"] = 0
+            info["reason"] = f"{own}; {info['reason']}" if info["reason"] else own
+            return labels, info
         for index, value in enumerate(legend[:len(labels)]):
             labels[index] = value
         info["applied"] = min(len(legend), len(labels))
@@ -1663,11 +1871,19 @@ class XdfFile:
         if address_base is None:
             address_base = self.suggest_address_base(len(data))
 
-        def hint() -> str:
+        def describe_error(exc: XdfError) -> str:
+            """The failure, plus address guidance only when an address failed.
+
+            A definition or equation defect says nothing about where the image
+            should have been, so appending the base hint there sends the reader
+            after the wrong cause.
+            """
+            if not isinstance(exc, XdfRangeError):
+                return str(exc)
             return (
-                f"outside this {len(data)}-byte image (base 0x{address_base:X}). "
-                "If this is a region read of a full-device XDF, pass "
-                "address_base=0x4000."
+                f"{exc} outside this {len(data)}-byte image "
+                f"(base 0x{address_base:X}). If this is a region read of a "
+                "full-device XDF, pass address_base=0x4000."
             )
 
         def axis_offset(axis: Axis, data_offset: int) -> int:
@@ -1704,7 +1920,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": table.title, "kind": "table",
-                    "reason": f"{table.title}: {exc} {hint()}",
+                    "reason": f"{table.title}: {describe_error(exc)}",
                 })
                 continue
             tables.append(entry)
@@ -1719,7 +1935,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": const.title, "kind": "constant",
-                    "reason": f"{const.title}: {exc} {hint()}",
+                    "reason": f"{const.title}: {describe_error(exc)}",
                 })
 
         flags: list[dict] = []
@@ -1732,7 +1948,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": flag.title, "kind": "flag",
-                    "reason": f"{flag.title}: {exc} {hint()}",
+                    "reason": f"{flag.title}: {describe_error(exc)}",
                 })
 
         patches: list[dict] = []
@@ -1747,7 +1963,7 @@ class XdfFile:
             except XdfError as exc:
                 errors.append({
                     "title": patch.title, "kind": "patch",
-                    "reason": f"{patch.title}: {exc} {hint()}",
+                    "reason": f"{patch.title}: {describe_error(exc)}",
                 })
 
         return {
@@ -1781,15 +1997,26 @@ class XdfFile:
         items = collections[kind]
         if not items:
             raise XdfError(f"this XDF has no {kind}s")
-        direct = [item for item in items if item.item_id == ref or item.uniqueid == ref]
+        direct = [item for item in items if item.item_id == ref]
         if len(direct) == 1:
             return direct[0]
+        shared = [item for item in items if item.uniqueid == ref]
+        if len(shared) == 1:
+            return shared[0]
+        if len(shared) > 1:
+            # The producer knows which items the ambiguous id names, so it
+            # supplies the candidates instead of leaving the caller to guess.
+            raise XdfError(
+                f"{ref!r} is the declared id of {len(shared)} {kind}s; "
+                "use one of " + ", ".join(item.item_id for item in shared)
+            )
         titled = [item for item in items if item.title == ref]
         if len(titled) == 1:
             return titled[0]
         if len(titled) > 1:
             raise XdfError(
-                f"{ref!r} names {len(titled)} {kind}s; use the item's id"
+                f"{ref!r} names {len(titled)} {kind}s; use one of "
+                + ", ".join(item.item_id for item in titled)
             )
         raise XdfError(f"no {kind} with id or title {ref!r}")
 
@@ -2415,24 +2642,87 @@ class XdfFile:
 
         if not self.title:
             add("warn", "metadata", "definition has no title")
-        if self.checksums:
+        dialect = KNOWN_FORMAT_VERSIONS.get(self.format_version)
+        if not self.format_version:
+            add("warn", "format-version",
+                "definition declares no <XDFFORMAT version>; the address-shift "
+                "dialect was read from the file rather than assumed")
+        elif dialect is None:
+            add("warn", "format-version",
+                f"definition declares XDF format {self.format_version}; this "
+                "app has evidence for "
+                f"{', '.join(sorted(KNOWN_FORMAT_VERSIONS))} and ignores fields "
+                "a newer format adds")
+        else:
+            shift = ("the attribute form (<BASEOFFSET offset subtract/>)"
+                     if dialect == "attribute"
+                     else "the older text form (<baseoffset>)")
+            add("ok", "format-version",
+                f"XDF format {self.format_version} uses {shift}")
+        for dropped in self.unsupported:
+            title = dropped.get("title", "")
+            reason = dropped.get("reason", "")
+            prefix = f"{title}: "
+            if title and reason.startswith(prefix):
+                reason = reason[len(prefix):]
             add(
-                "warn", "calibration-checksum",
-                "definition declares checksum(s) that require an explicitly "
-                f"selected compatible provider: {', '.join(self.checksums)}",
+                "warn", "unsupported-item",
+                f"this {dropped.get('kind', 'item')} is missing from the map "
+                f"list and cannot be edited: {reason}. The rest of the "
+                "definition is unaffected",
+                title,
             )
+        if self.checksums:
+            detail = (
+                "definition declares checksum(s) that require an explicitly "
+                f"selected compatible provider: {', '.join(self.checksums)}"
+            )
+            located = [region for region in self.checksum_regions
+                       if region["store_address"] is not None]
+            if located:
+                detail += ". The definition locates " + "; ".join(
+                    f"{region['title'] or region['plugin_id'] or 'a checksum'} "
+                    f"at 0x{region['store_address']:X} over "
+                    f"0x{region['data_start'] or 0:X}"
+                    f"..0x{(region['data_end'] or 0):X}"
+                    for region in located
+                )
+                detail += (
+                    ". A matching name does not prove a provider writes there"
+                )
+            add("warn", "calibration-checksum", detail)
         else:
             add(
                 "warn", "calibration-checksum",
                 "definition declares no calibration checksum; this does not establish that the image needs none",
             )
+        for table in self.tables:
+            for axis_name, axis in (("x", table.x), ("y", table.y)):
+                if not axis.link_id or axis.embedded is None:
+                    continue
+                target = axis.target
+                if target is None or target.embedded is None:
+                    continue
+                if target.embedded.address == axis.embedded.address:
+                    continue
+                add(
+                    "warn", "axis-legend",
+                    f"the {axis_name} axis declares its own breakpoints at "
+                    f"0x{axis.embedded.address:X} and also links legend "
+                    f"{target.uniqueid or axis.link_id} ({target.title}), whose "
+                    f"data sits at 0x{target.embedded.address:X}; the app labels "
+                    "the axis from its own data",
+                    table.title,
+                )
         fitted = fitment(self.path)
         if not fitted.get("family"):
             add("fatal", "fitment", "filename/catalog provides no ECU family")
         else:
             add("ok", "fitment", f"cataloged for {fitted['family']}")
 
-        ids: dict[tuple[str, str], list[str]] = {}
+        # A shared declared id is an authoring defect, not an editing blocker:
+        # _assign_item_ids() appends the address, so each item stays addressable.
+        ids: dict[tuple[str, str], list] = {}
         for kind, items in (
             ("table", self.tables),
             ("constant", self.constants),
@@ -2440,13 +2730,15 @@ class XdfFile:
             ("patch", self.patches),
         ):
             for item in items:
-                ids.setdefault((kind, item.item_id), []).append(item.title)
-        for (kind, ident), titles in ids.items():
-            if len(titles) > 1:
+                ids.setdefault((kind, item.uniqueid or item.item_id), []).append(item)
+        for (kind, ident), shared in ids.items():
+            if len(shared) > 1:
                 add(
-                    "fatal", "unique-id",
-                    f"{kind} id {ident!r} is shared by {len(titles)} items",
-                    " / ".join(titles),
+                    "warn", "unique-id",
+                    f"{kind} id {ident!r} is declared by {len(shared)} items; "
+                    "they are addressed as "
+                    + ", ".join(item.item_id for item in shared),
+                    " / ".join(item.title for item in shared),
                 )
 
         ranges = []

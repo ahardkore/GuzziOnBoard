@@ -98,6 +98,32 @@ The part of REA we can use without any of that is its discipline: name the
 evidence, name the coverage, and leave the unobserved labelled unobserved -
 which is what the rest of this document already tries to do.
 
+### Could it be installed here, or vendored into this repository?
+
+No, and installing it would only move the first of three blockers. Measured:
+
+| Blocker | What was tried | Result |
+| --- | --- | --- |
+| Runtime | `npx -y rea-agents@latest`; then a newer Node from `actions/node-versions` releases, and from PyPI | REA needs Node `^22.23.4`, this sandbox runs 22.22.3. Release assets are served from `release-assets.githubusercontent.com`, which is not reachable from here (the download dies on connect), and PyPI's only bundled runtime, `nodejs-bin`, is Node **18.4.0** |
+| Engine | `which java ghidra ida jadx binwalk unblob gdb lldb` | Nothing. Ghidra and a JDK would arrive by the same release-asset path that is blocked |
+| Target | search the tree for a PE, and for a reachable vendor download page | No binary, and neither vendor's site is reachable. This is the blocker no installation touches |
+
+Vendoring the package would also be a poor trade on its own numbers:
+`rea-agents@7.0.0` is **49.4 MB packed, 202 MB unpacked, 11,130 files**, before
+its runtime dependencies (OpenPGP, GraphQL, Babel types, a `ws` server). This
+repository is a Python and vanilla-JavaScript application whose whole review
+story is that you can read everything in it; a fifth of a gigabyte of
+third-party analysis tooling would swamp that, and it would still need a Node
+this sandbox cannot install.
+
+What does work is the split REA is designed around: the analysis runs on the
+operator's machine, where the binary and an engine exist, and it can emit a
+portable Evidence bundle (`--evidence-bundle`). This repository can read and
+record that bundle as a source - the same way it records every other pinned
+source - without running or shipping the tool. If that path is taken, the
+bundle's argument and the fact it proves belong in this document together, not
+only in the commit that imported it.
+
 ## What each asset can still produce
 
 | Asset | Where | Can still yield | Verdict |

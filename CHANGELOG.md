@@ -136,7 +136,10 @@ minor bump may include a breaking change; it is always called out here.
   checksum work: whether Writer recomputes the checksum itself, since that
   decides whether our gap is validation or flashability. Nothing in REA was run
   here; the document says exactly why (Node too old, no engine, no binary, no
-  reachable vendor page) rather than implying a result.
+  reachable vendor page) rather than implying a result, and records that a
+  vendored install is not the fix either: newer Node runtimes and Ghidra arrive
+  through release assets this sandbox cannot reach, and the package alone is
+  202 MB unpacked.
 - `docs/TUNERPRO_GAPS.md`: the XDF format surface checked against four
   independent consumers (RomRaider's TunerPro XDF import layer,
   jtownson/xdfbinext, TracqiTechnology/MxT) and against the 128 bundled

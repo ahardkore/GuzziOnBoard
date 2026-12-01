@@ -863,18 +863,18 @@
     if (allowThat && /\bTHAT\s*\(/i.test(equation)) {
       probeEq = equation.replace(THAT_CALL_RE, '(0)');
       if (/\b(?:THAT|ROW|COL)\b/i.test(probeEq)) {
-        throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+        throw new Error(what + ': ' + equationReason(node, equation));
       }
       try {
         extractThatRefs(equation);
       } catch (_) {
-        throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+        throw new Error(what + ': ' + equationReason(node, equation));
       }
     }
     try {
       compileMath(probeEq);    // throws on anything outside the whitelist
     } catch (exc) {
-      throw new Error(what + ': unsupported equation ' + pyRepr(equation));
+      throw new Error(what + ': ' + equationReason(node, equation));
     }
     return equation;
   }
@@ -1263,11 +1263,13 @@
         kids(node, 'XDFAXIS').forEach(function (axisNode) {
           axes[axisNode.attrs.id || '?'] = parseAxis(axisNode, xdf.signed_default, xdf.float_default);
         });
-        var z = axes.z;
-        if (!z || !z.embedded) throw new Error(title + ': no z-axis data');
         var zNode = kids(node, 'XDFAXIS').filter(function (n) {
           return n.attrs.id === 'z';
         })[0];
+        var z = axes.z;
+        if (!z || !z.embedded) {
+          throw new Error(title + ': ' + missingEmbedded(zNode, 'z'));
+        }
         // TunerPro repeats the row count in both places; trust the axis.
         z.embedded.rows = 1;
         z.embedded.cols = intOf((kid(zNode, 'EMBEDDEDDATA') || { attrs: {} })
@@ -1317,7 +1319,7 @@
       try {
         var dataNode = kid(node, 'EMBEDDEDDATA');
         if (!dataNode || dataNode.attrs.mmedaddress === undefined) {
-          throw new Error(title + ': no embedded data');
+          throw new Error(title + ': ' + missingEmbedded(node));
         }
         var decimals = kidText(node, 'decimalpl');
         xdf.constants.push({
@@ -1340,7 +1342,7 @@
       try {
         var dataNode = kid(node, 'EMBEDDEDDATA');
         if (!dataNode || dataNode.attrs.mmedaddress === undefined) {
-          throw new Error(title + ': no embedded data');
+          throw new Error(title + ': ' + missingEmbedded(node));
         }
         var emb = parseEmbedded(dataNode, false, false);
         if (emb.is_float) throw new Error(title + ': flag items cannot use floating-point data');
@@ -1425,6 +1427,39 @@
       throw new Error('no readable tables or constants in ' + (path || 'this XDF'));
     }
     return xdf;
+  }
+
+  /* Mirrors maps.py: an item can be unaddressable because the element is
+   * absent or because it declares no address. Those need different repairs. */
+  function missingEmbedded(parent, where) {
+    var label = where ? where + ' ' : '';
+    if (!parent) return 'declares no ' + label + 'axis';
+    if (!kid(parent, 'EMBEDDEDDATA')) {
+      return 'declares no <EMBEDDEDDATA>' + (where ? ' on the ' + where : '');
+    }
+    return label + '<EMBEDDEDDATA> declares no address '
+      + '(the mmedaddress attribute is missing)';
+  }
+
+  /* Mirrors maps.py: name what an equation asks for that a cell cannot supply. */
+  function equationReason(node, equation) {
+    var declared = [];
+    kids(node, 'MATH').forEach(function (m) {
+      kids(m, 'VAR').forEach(function (v) {
+        if (v.attrs.id) declared.push(v.attrs.id);
+      });
+    });
+    var others = declared.filter(function (name, index) {
+      return name.toUpperCase() !== 'X' && declared.indexOf(name) === index;
+    }).sort();
+    var notes = [];
+    if (/\bif\s*\(/i.test(equation)) notes.push('it calls if(...)');
+    if (others.length) {
+      notes.push('it uses ' + others.map(pyRepr).join(', ')
+        + ', which a cell does not provide');
+    }
+    var message = 'unsupported equation ' + pyRepr(equation);
+    return notes.length ? message + ' (' + notes.join('; ') + ')' : message;
   }
 
   /* Item ids: a declared id is only as unique as the file's author made it.
@@ -4094,6 +4129,19 @@
       else findings.push({
         level: 'warn', check: 'calibration-checksum', item: '',
         detail: 'definition declares no calibration checksum; this does not establish that the image needs none',
+      });
+      (xdf.unsupported || []).forEach(function (dropped) {
+        var title = dropped.title || '';
+        var reason = String(dropped.reason || '');
+        if (title && reason.indexOf(title + ': ') === 0) {
+          reason = reason.slice(title.length + 2);
+        }
+        findings.push({
+          level: 'warn', check: 'unsupported-item', item: title,
+          detail: 'this ' + (dropped.kind || 'item') + ' is missing from the map '
+            + 'list and cannot be edited: ' + reason + '. The rest of the '
+            + 'definition is unaffected',
+        });
       });
       if (!entry.family) findings.push({ level: 'fatal', check: 'fitment', detail: 'no ECU family' });
       else findings.push({ level: 'ok', check: 'fitment', detail: 'cataloged for ' + entry.family });

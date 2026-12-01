@@ -501,6 +501,46 @@ def _int(text: str | None, default: int = 0) -> int:
         raise XdfError(f"invalid XDF integer {text!r}") from exc
 
 
+#: The variables a cell can supply to an item equation. `THAT(...)` reads a
+#: neighbouring cell and is handled separately.
+CELL_VARIABLES = {"X"}
+
+
+def _missing_embedded(node: ET.Element, where: str = "") -> str:
+    """Why an item cannot be addressed, in the file's owns terms.
+
+    TunerPro items carry their address inside ``<EMBEDDEDDATA>``. An item can
+    fail to be addressable in two different ways, and they need different
+    repairs: the element is absent, or it is present and declares no
+    ``mmedaddress``. "no embedded data" for both sent a maintainer looking for
+    the wrong thing.
+    """
+    label = f"{where} " if where else ""
+    if node is None:
+        return f"declares no {label}axis"
+    element = node.find("EMBEDDEDDATA") if node.tag != "EMBEDDEDDATA" else node
+    if element is None:
+        return f"declares no <EMBEDDEDDATA>{(' on the ' + where) if where else ''}"
+    return (f"{label}<EMBEDDEDDATA> declares no address "
+            "(the mmedaddress attribute is missing)")
+
+
+def _equation_reason(node: ET.Element, equation: str) -> str:
+    """Name what an equation asks for that a cell cannot supply."""
+    declared = [var.get("id") or "" for m in node.findall("MATH")
+                for var in m.findall("VAR")]
+    others = sorted({name for name in declared if name and name.upper() not in CELL_VARIABLES})
+    notes = []
+    if re.search(r"\bif\s*\(", equation, re.IGNORECASE):
+        notes.append("it calls if(...)")
+    if others:
+        notes.append("it uses " + ", ".join(repr(name) for name in others)
+                     + ", which a cell does not provide")
+    if not notes:
+        return f"unsupported equation {equation!r}"
+    return f"unsupported equation {equation!r} ({'; '.join(notes)})"
+
+
 def _checksum_region(node: ET.Element, title: str) -> dict:
     """One declared <REGION> of an <XDFCHECKSUM>, as the file wrote it.
 
@@ -1468,7 +1508,7 @@ class XdfFile:
         try:
             _prepare_scalar_math(probe)
         except XdfError as exc:
-            raise XdfError(f"{what}: unsupported equation {equation!r}") from exc
+            raise XdfError(f"{what}: {_equation_reason(node, equation)}") from exc
         return equation
 
     @classmethod
@@ -1481,12 +1521,12 @@ class XdfFile:
                               float_default=xdf.float_default)
             axes[axis.ident] = axis
 
-        z = axes.get("z")
-        if z is None or z.embedded is None:
-            raise XdfError(f"{title}: no z-axis data")
         z_node = next(
             (n for n in node.findall("XDFAXIS") if n.get("id") == "z"), None
         )
+        z = axes.get("z")
+        if z is None or z.embedded is None:
+            raise XdfError(f"{title}: {_missing_embedded(z_node, 'z')}")
         y_axis = axes.get("y")
         x_axis = axes.get("x")
         if y_axis is not None and z.embedded.rows != y_axis.count:
@@ -1528,7 +1568,7 @@ class XdfFile:
         title = (node.findtext("title") or "").strip() or "(untitled constant)"
         data_node = node.find("EMBEDDEDDATA")
         if data_node is None or data_node.get("mmedaddress") is None:
-            raise XdfError(f"{title}: no embedded data")
+            raise XdfError(f"{title}: {_missing_embedded(node)}")
         return XdfConstant(
             title=title,
             description=(node.findtext("description") or "").strip(),
@@ -1548,7 +1588,7 @@ class XdfFile:
         title = (node.findtext("title") or "").strip() or "(untitled flag)"
         data_node = node.find("EMBEDDEDDATA")
         if data_node is None or data_node.get("mmedaddress") is None:
-            raise XdfError(f"{title}: no embedded data")
+            raise XdfError(f"{title}: {_missing_embedded(node)}")
         embedded = Embedded.parse(
             data_node, signed_default=False, float_default=False
         )
@@ -2558,6 +2598,19 @@ class XdfFile:
 
         if not self.title:
             add("warn", "metadata", "definition has no title")
+        for dropped in self.unsupported:
+            title = dropped.get("title", "")
+            reason = dropped.get("reason", "")
+            prefix = f"{title}: "
+            if title and reason.startswith(prefix):
+                reason = reason[len(prefix):]
+            add(
+                "warn", "unsupported-item",
+                f"this {dropped.get('kind', 'item')} is missing from the map "
+                f"list and cannot be edited: {reason}. The rest of the "
+                "definition is unaffected",
+                title,
+            )
         if self.checksums:
             detail = (
                 "definition declares checksum(s) that require an explicitly "

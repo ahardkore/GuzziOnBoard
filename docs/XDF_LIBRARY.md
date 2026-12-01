@@ -263,6 +263,55 @@ provider writes there*. For `CBR1000RR_2012_US.xdf` the definition's
 `IMAGE_SIZE` agree, and a test pins that agreement so the two cannot drift
 apart silently.
 
+## Items a definition declares without an address
+
+Twenty-two items in the bundled library carry an `<EMBEDDEDDATA>` element with
+**no** `mmedaddress` attribute: thirteen `TPS lookup table in Volt` tables (and
+their `0000` variants) across the 15M/15RC/16M/P7/P8 definition families, four
+other tables (`Header` and `Header Len` in `38770-MKE-DataSettings`,
+`New Table 1` in `5AM_EEPROM_V1.01`, `4F D 72 Engine Temp Table` in
+`5AM_GuzziDiag_Two_Lambda_V1.40`), two constants (`New Scalar` in
+`7SM_RSV4_13A9XXxx_V0.15`, `49 B A0 Scalar` in
+`5AM_GuzziDiag_One_Lambda_V1.41`) and three flags (two `4C 3 06
+Injector_select_Flag`, one `48 1 A1 Read error ECU device 22 Flag`).
+
+They are authoring stubs: TunerPro stores an item's location in
+`mmedaddress`, and these never got one. The app does **not** read a missing
+address as `0x0` — that would put a table on top of the calibration header —
+so the item is dropped from the map list, and the audit now says so:
+
+> this table is missing from the map list and cannot be edited: z
+> `<EMBEDDEDDATA>` declares no address (the mmedaddress attribute is missing).
+> The rest of the definition is unaffected
+
+The parser now distinguishes an absent element from an element without an
+address, because the repairs differ; it also distinguishes an absent z axis.
+Nothing else in those files is affected, and one bad item never hides the
+readable ones.
+
+The twenty-third unreadable item is unrelated and is left alone on purpose:
+`Spark Trim Engine Temperatur B5D7` in `15M_GuzziDiag_V2.32.xdf` carries a
+**spreadsheet formula** in its `MATH` field —
+`if(X<-0.5;(y-257)/514;if(x<1;x;(x)/514))` with `<VAR>` entries `X`, `y` and
+`x`. Three observations and no interpretation: the arguments are separated by
+semicolons (a European-locale spreadsheet convention), it declares a variable
+`y` that a cell cannot supply, and `x`/`X` are the same name to a
+case-insensitive reader. What the author meant is unknown, so the table stays
+unsupported and the reason now names both problems instead of stopping at
+"unsupported equation".
+
+Two other census results, recorded so nobody re-derives them:
+
+- **Table geometry is self-consistent in all 128 files**: every `z`
+  `mmedrowcount`/`mmedcolcount` matches the `y`/`x` `indexcount`s (4,431
+  tables), so no file needs a "trust the axis or trust the data" decision.
+- **`<datatype>` disagrees with `mmedelementsizebits` in 732 items** and is
+  *not* a bit width: the values are small enums (`1`, `13`, `54`, `66`, `73`)
+  while the size bits are 8/16/32. The parser keeps using
+  `mmedelementsizebits`/`mmedtypeflags` for storage and ignores `datatype`,
+  which is the field TunerPro uses to pick an editor widget. Treating
+  `datatype="13"` as a 13-bit element would break those items.
+
 ## Item identity: declared ids are not guaranteed unique
 
 An XDF `uniqueid` is a label the author chose. `honda/CBR1000RR_2012_US.xdf`

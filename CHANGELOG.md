@@ -111,6 +111,10 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- The unsupported-equation reason now names what an equation asks for that a
+  cell cannot supply (`Spark Trim Engine Temperatur B5D7` in
+  `15M_GuzziDiag_V2.32.xdf` declares a variable `y`, and calls `if(...)`), so a
+  reader can tell an authoring error from a parser gap.
 - `XdfFile.checksum_regions`: the declared contents of an `<XDFCHECKSUM>`
   region (plugin module id, covered range, store address, store size bits,
   calculation method), carried as written. See `docs/XDF_LIBRARY.md`.
@@ -137,6 +141,14 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Fixed
 
+- **An unreadable XDF item did not say what was missing, and the audit did not
+  mention it at all.** Twenty-two bundled items carry an `<EMBEDDEDDATA>`
+  element with no `mmedaddress`; the parser reported all of them as "no
+  embedded data", which sends a maintainer looking for a missing element that
+  is right there. It now names the absent `mmedaddress` (or the absent element,
+  or the absent z axis), and `validate-definition` reports every dropped item as
+  a warning - previously a definition missing two tables validated as
+  "structurally usable" with no indication that anything was dropped.
 - **Eight tables in the CBR1000RR 2012 US definition could not be edited.**
   `honda/CBR1000RR_2012_US.xdf` gives eight different Cyl tables the declared
   id `0x3268`, so rendering handed out that id eight times: an edit by id

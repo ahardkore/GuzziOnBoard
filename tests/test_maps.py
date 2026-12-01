@@ -17,6 +17,7 @@ published for the IAW families use the same generator. What is exercised:
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -723,6 +724,114 @@ def test_a_shared_id_names_its_candidates_instead_of_failing_obscurely(
     message = str(caught.value)
     assert "declared id of 8 tables" in message
     assert "0x3268@0x3AE0E" in message
+
+
+# -- items the parser cannot read ------------------------------------------
+
+#: Two ways to be unaddressable, plus the two other reasons an item is dropped.
+#: A file whose every item is unreadable is rejected outright, so one readable
+#: constant keeps this interesting.
+UNREADABLE_ITEMS_XDF = """<?xml version="1.0"?>
+<XDFFORMAT version="1.80">
+ <XDFHEADER><flags>0x1</flags><baseoffset>0</baseoffset>
+  <DEFAULTS lsbfirst="0" signed="0" float="0"/></XDFHEADER>
+ <XDFCONSTANT uniqueid="0x0F"><title>Readable</title>
+  <EMBEDDEDDATA mmedaddress="0x100" mmedelementsizebits="8"
+   mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x10"><title>No element</title><datatype>0</datatype>
+  <MATH equation="X"/></XDFCONSTANT>
+ <XDFCONSTANT uniqueid="0x11"><title>No address</title>
+  <EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+  <datatype>0</datatype><MATH equation="X"/></XDFCONSTANT>
+ <XDFTABLE uniqueid="0x12"><title>No z axis</title>
+  <XDFAXIS id="x"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="y"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+ </XDFTABLE>
+ <XDFTABLE uniqueid="0x13"><title>Spreadsheet equation</title>
+  <XDFAXIS id="x"><indexcount>2</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="y"><indexcount>1</indexcount><MATH equation="X"/></XDFAXIS>
+  <XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0x200" mmedelementsizebits="16"
+    mmedrowcount="1" mmedcolcount="2" mmedmajorstridebits="0" mmedminorstridebits="0"/>
+   <MATH equation="if(X&lt;-0.5;(y-257)/514;X)"><VAR id="X"/><VAR id="y"/></MATH></XDFAXIS>
+ </XDFTABLE>
+</XDFFORMAT>"""
+
+
+def test_an_unreadable_item_says_which_declaration_is_missing():
+    """"no embedded data" did not distinguish an absent element from one that
+    simply declares no address - two different repairs."""
+    xdf = XdfFile.from_string(UNREADABLE_ITEMS_XDF)
+    reasons = {(item["kind"], item["title"]): item["reason"]
+               for item in xdf.unsupported}
+    assert reasons[("constant", "No element")] == (
+        "No element: declares no <EMBEDDEDDATA>"
+    )
+    assert reasons[("constant", "No address")] == (
+        "No address: <EMBEDDEDDATA> declares no address "
+        "(the mmedaddress attribute is missing)"
+    )
+    assert reasons[("table", "No z axis")] == "No z axis: declares no z axis"
+    assert reasons[("table", "Spreadsheet equation")] == (
+        "Spreadsheet equation: unsupported equation "
+        "'if(X<-0.5;(y-257)/514;X)' (it calls if(...); it uses 'y', "
+        "which a cell does not provide)"
+    )
+    # One unreadable item does not sink the readable ones.
+    assert [constant.title for constant in xdf.constants] == ["Readable"]
+
+
+def test_the_definition_audit_reports_items_the_parser_dropped():
+    xdf = XdfFile.from_string(UNREADABLE_ITEMS_XDF)
+    findings = [finding for finding in xdf.validate_definition()["findings"]
+                if finding["check"] == "unsupported-item"]
+    assert [(finding["level"], finding["item"]) for finding in findings] == [
+        ("warn", "No z axis"),
+        ("warn", "Spreadsheet equation"),
+        ("warn", "No element"),
+        ("warn", "No address"),
+    ]
+    for finding in findings:
+        assert "missing from the map list" in finding["detail"]
+        assert "The rest of the definition is unaffected" in finding["detail"]
+    clean = XdfFile.from_file(BUNDLED_XDF_DIR / "honda/CBR1000RR_2012_US.xdf")
+    assert clean.unsupported == []
+    assert not [finding for finding in clean.validate_definition()["findings"]
+                if finding["check"] == "unsupported-item"]
+
+
+def test_every_bundled_dropped_item_is_explained_by_its_own_declaration():
+    """The library's 23 unreadable items are the files' own gaps: each is an
+    ``<EMBEDDEDDATA>`` with no ``mmedaddress``, except one spreadsheet-style
+    equation. Reading the XML is the oracle, not the parser's opinion."""
+    unaddressed: list[tuple[str, str]] = []
+    other: list[str] = []
+    tags = {"table": "XDFTABLE", "constant": "XDFCONSTANT", "flag": "XDFFLAG"}
+    for path in sorted(BUNDLED_XDF_DIR.rglob("*.xdf")):
+        xdf = XdfFile.from_file(path)
+        if not xdf.unsupported:
+            continue
+        root = ET.parse(path).getroot()
+        for item in xdf.unsupported:
+            node = next(
+                candidate for candidate in root.findall(tags[item["kind"]])
+                if (candidate.findtext("title") or "").strip() == item["title"]
+            )
+            if item["kind"] != "table" or "mmedaddress" in item["reason"]:
+                element = node.find("EMBEDDEDDATA")
+                if item["kind"] == "table":
+                    element = next(
+                        axis for axis in node.findall("XDFAXIS")
+                        if axis.get("id") == "z"
+                    ).find("EMBEDDEDDATA")
+                assert element is not None, item["title"]
+                assert element.get("mmedaddress") is None, item["title"]
+                assert "declares no address" in item["reason"], item["title"]
+                unaddressed.append((path.name, item["title"]))
+            else:
+                other.append(item["title"])
+    assert len(unaddressed) == 22
+    assert other == ["Spark Trim Engine Temperatur B5D7"]
 
 
 def test_a_declared_checksum_region_is_carried_as_the_file_wrote_it():

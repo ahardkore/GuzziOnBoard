@@ -26,6 +26,14 @@ Three of the four rules are transcribed to the byte and implemented here. The
 range and the `-0xFFFF` are not, so it is recorded and deliberately **not**
 implemented.
 
+The working papers are in the tree at [`docs/re/guzzidiag/`](re/guzzidiag/README.md):
+one `rea inspect-with-objdump` record for each analysed executable, the
+canonicalized evidence bundle they fold into, the recovered codecs as standalone
+documented Python (`iaw_codecs.py`), and 16 checks pinning every sum window, the
+shared upload transform and the complement rule. Every address quoted below can
+be re-read from those records, and `tests/test_guzzidiag_codecs.py` runs the
+codec checks in CI rather than leaving them to be invoked by hand.
+
 ---
 
 ## 1. Acquisition and provenance

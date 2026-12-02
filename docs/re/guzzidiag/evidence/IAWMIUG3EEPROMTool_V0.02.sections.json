@@ -1,0 +1,62 @@
+{
+  "evidence_id": "ev_7f6a365a8a7b99f028fe044b728cda09956602f1577cb22d02d59ec41d1fa932",
+  "subject": {
+    "name": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "digest": {
+      "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c"
+    },
+    "local_path": "/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe",
+    "format": "unknown",
+    "architecture": null
+  },
+  "provider": { "id": "gnu.objdump", "name": "GNU objdump", "version": null },
+  "analysis_profile": null,
+  "predicate_type": "rea.reverse-engineering.command-observation",
+  "operation": "inspect_with_objdump",
+  "parameters": {
+    "path": "/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe",
+    "operation": "section_headers",
+    "follow_debug_links": false,
+    "provider_executable": "objdump",
+    "command_arguments": [
+      "-h",
+      "/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe"
+    ]
+  },
+  "raw_result": {
+    "stdout": "\n/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe:     file format pei-i386\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .code         00003a5a  00401000  00401000  00000400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  1 .text         00019370  00405000  00405000  00004000  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  2 .rdata        00000580  0041f000  0041f000  0001d400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n  3 .data         00003e00  00420000  00420000  0001da00  2**2\n                  CONTENTS, ALLOC, LOAD, DATA\n  4 .rsrc         00001008  00425000  00425000  00021800  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n",
+    "stderr": "",
+    "exit_code": 0,
+    "signal": null,
+    "output_truncated": false,
+    "completion_status": "complete",
+    "artifact_sha256_after": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "artifact_changed": false
+  },
+  "normalized_result": {
+    "stdout": "\n/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe:     file format pei-i386\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .code         00003a5a  00401000  00401000  00000400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  1 .text         00019370  00405000  00405000  00004000  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  2 .rdata        00000580  0041f000  0041f000  0001d400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n  3 .data         00003e00  00420000  00420000  0001da00  2**2\n                  CONTENTS, ALLOC, LOAD, DATA\n  4 .rsrc         00001008  00425000  00425000  00021800  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n",
+    "stderr": "",
+    "exit_code": 0,
+    "signal": null,
+    "output_truncated": false,
+    "completion_status": "complete",
+    "artifact_sha256_after": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "artifact_changed": false
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "The executable version and supported formats are reported as unknown because no reliable version probe was performed.",
+    "A non-zero process exit is preserved as an observed command result.",
+    "When both are available, pre-run and post-run digests detect artifact changes across the provider call but cannot prove the exact bytes consumed during the call."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/guzzidiag/bin/IAWMIUG3EEPROMTool_V0.02.exe"
+    }
+  ],
+  "evidence_links": []
+}

@@ -49,6 +49,18 @@ minor bump may include a breaking change; it is always called out here.
   `19` DTC) with local identifiers `0x30`-`0xA1`. Both catalog entries keep
   `physical_supported: false`, but now for a stated reason: no memory service
   and no scalings, rather than an unknown transport.
+- **The reverse-engineering working papers are in the tree, and their checks
+  now run in CI.** [docs/re/guzzidiag/](docs/re/guzzidiag/README.md) keeps what the
+  analysis above was derived from: one `rea inspect-with-objdump` record for
+  each of the 21 analysed executables, the canonicalized evidence bundle, the
+  recovered codecs as standalone documented Python (`iaw_codecs.py`), and 16
+  checks pinning every window, the upload transform and the complement rule. Two
+  recovered things live *only* there: the shared 8-step upload transform, which
+  nothing in the app uses yet, and the 15x candidate rule, which is deliberately
+  not implemented above. `docs/re/` sits outside pytest's `testpaths`, so
+  `tests/test_guzzidiag_codecs.py` collects those 16 checks into the suite
+  without moving or duplicating them - and asserts the count, because a gate
+  that can narrow silently is not a gate.
 
 ### Security
 

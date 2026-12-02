@@ -235,16 +235,24 @@ test('explicit live-channel mapping replaces guessing and time-aware log analysi
   expect(interpolationWeight).toBeCloseTo(1, 5);
 
   await page.locator('.map-log-tools > summary').click();
+  const logTable = await page.evaluate(() => maps.render.tables.find((candidate) =>
+    candidate.x.length >= 2 && candidate.y.length >= 1
+    && candidate.x.every((v) => String(v).trim() !== '' && Number.isFinite(Number(v)))
+    && candidate.y.every((v) => String(v).trim() !== '' && Number.isFinite(Number(v)))
+    && new Set(candidate.x.map(Number)).size === candidate.x.length
+    && new Set(candidate.y.map(Number)).size === candidate.y.length));
+  expect(logTable).toBeTruthy();
+  const logAxes = { x: logTable.x.map(Number), y: logTable.y.map(Number) };
   const csvRows = ['Time,RPM,Load,Measured AFR,Target AFR'];
   for (let index = 0; index < 10; index += 1) {
-    csvRows.push(`${(index * 0.25).toFixed(2)},${axes.x[0]},${axes.y[0]},15,14`);
+    csvRows.push(`${(index * 0.25).toFixed(2)},${logAxes.x[0]},${logAxes.y[0]},15,14`);
   }
   await page.locator('#mapLogFile').setInputFiles({
     name: 'steady-time-aware.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(csvRows.join('\n')),
   });
-  await page.locator('#mapLogTable').selectOption(table.id);
+  await page.locator('#mapLogTable').selectOption(logTable.id);
   await expect(page.locator('#mapLogTime')).toHaveValue('Time');
   await page.locator('#mapLogMinSamples').fill('3');
   await page.locator('#mapLogAnalyzeBtn').click();
@@ -253,6 +261,109 @@ test('explicit live-channel mapping replaces guessing and time-aware log analysi
   await expect(page.locator('#mapLogOut')).toContainText('minimum dwell 1000 ms');
   await expect(page.locator('#mapLogOut')).toContainText('unique state points');
   await expect(page.locator('#mapLogOut')).toContainText('transient');
+  await expect(page.locator('#mapLogOut')).toContainText('in selected visits');
+  await expect(page.locator('#mapLogOut')).toContainText('Selected visit samples / span');
+
+  const secondX = logAxes.x.find((value) => value !== logAxes.x[0]);
+  expect(secondX).toBeDefined();
+  const splitCsv = ['Time,RPM,Load,Measured AFR,Target AFR'];
+  for (let index = 0; index <= 101; index += 1) {
+    const x = index < 2 || index >= 100 ? logAxes.x[0] : secondX;
+    splitCsv.push(`${(index * 0.1).toFixed(1)},${x},${logAxes.y[0]},15,14`);
+  }
+  await page.locator('#mapLogFile').setInputFiles({
+    name: 'split-visits.csv', mimeType: 'text/csv', buffer: Buffer.from(splitCsv.join('\n')),
+  });
+  await page.locator('#mapLogSettle').fill('0');
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect(page.locator('#mapLogOut')).toContainText('2 visits, 2 other samples excluded', { timeout: 15_000 });
+  const splitCell = await page.evaluate(() => maps.logAnalysis.cells.find((cell) => cell.col === 0 && cell.row === 0));
+  expect(splitCell.eligible).toBe(false);
+  expect(splitCell.time_span_s).toBe(0.1);
+
+  await page.locator('#mapLogTime').selectOption('');
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect(page.locator('#mapLogOut')).toContainText('Samples (no dwell evaluated)', { timeout: 15_000 });
+  await expect(page.locator('#mapLogOut')).toContainText('No timestamp channel was selected');
+  await expect(page.locator('#mapLogTime')).toHaveValue('');
+  await expect(page.locator('#mapLogDuration')).toBeDisabled();
+  await expect(page.locator('#mapLogOut')).not.toContainText('in selected visits');
+  await expect(page.locator('#mapLogStageBtn')).toBeEnabled();
+  const hashErrors = await page.evaluate(async () => {
+    const body = {
+      path: maps.render.source.path, xdf: document.querySelector('#xdfSelect').value,
+      table: document.querySelector('#mapLogTable').value, rows: maps.logRows,
+      x_channel: 'RPM', y_channel: 'Load', measured_afr_channel: 'Measured AFR',
+      target_afr_channel: 'Target AFR',
+      expected_source_sha256: maps.render.source.sha256, expected_xdf_sha256: maps.render.xdf.sha256,
+    };
+    const errors = [];
+    for (const field of ['expected_source_sha256', 'expected_xdf_sha256']) {
+      try { await api('/api/maps/analyze-log', { method: 'POST', body: { ...body, [field]: '0'.repeat(64) } }); }
+      catch (error) { errors.push(error.message); }
+    }
+    return errors;
+  });
+  expect(hashErrors).toEqual([expect.stringContaining('source image changed'), expect.stringContaining('XDF changed')]);
+  await page.locator('#mapLogCap').fill('5');
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+  await expect(page.locator('#mapLogOut')).toContainText('analyze the log again');
+  await expect(page.locator('.map-value.log-overlay')).toHaveCount(0);
+
+  // A delayed old request must never restore proposals after an input change.
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (String(args[0]).includes('/api/maps/analyze-log')) {
+        await new Promise((resolve) => { window.releaseLogResponse = resolve; });
+        window.logResponseReleased = true;
+      }
+      return response;
+    };
+    window.restoreLogFetch = () => { window.fetch = original; };
+  });
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect.poll(() => page.evaluate(() => typeof window.releaseLogResponse)).toBe('function');
+  await page.locator('#mapLogCap').fill('4');
+  await page.evaluate(() => { window.releaseLogResponse(); window.restoreLogFetch(); });
+  await expect.poll(() => page.evaluate(() => window.logResponseReleased)).toBe(true);
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+  await expect(page.locator('#mapLogOut')).toContainText('analyze the log again');
+
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect(page.locator('#mapLogStageBtn')).toBeEnabled({ timeout: 15_000 });
+  await page.locator('#mapLogStageBtn').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  // Simulate an external UI update while the confirmation is pending.
+  await page.evaluate(() => {
+    const input = document.querySelector('#mapLogCap'); input.value = '3';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#modalConfirm').click();
+  await expect(page.locator('#modal')).toBeHidden();
+  expect(await page.evaluate(() => maps.changes.size)).toBe(0);
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect(page.locator('#mapLogStageBtn')).toBeEnabled({ timeout: 15_000 });
+  await page.evaluate(() => mutateMapChanges(() => {
+    const button = document.querySelector('.map-value[data-map-kind="table"]');
+    const cell = mapCellDescriptor(button); setMapValue(cell, Number(cell.before) + 1);
+  }));
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+  await expect(page.locator('#mapLogAnalyzeBtn')).toBeDisabled();
+  await page.locator('#mapClearChangesBtn').click();
+  await expect(page.locator('#mapLogAnalyzeBtn')).toBeEnabled();
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+  await page.locator('#mapLogAnalyzeBtn').click();
+  await expect(page.locator('#mapLogStageBtn')).toBeEnabled({ timeout: 15_000 });
+  await page.locator('#mapLogStageBtn').click();
+  await page.locator('#modalConfirm').click();
+  await expect.poll(() => page.evaluate(() => maps.changes.size)).toBeGreaterThan(0);
+  await expect(page.locator('#mapLogStageBtn')).toBeDisabled();
+  await expect(page.locator('#mapLogAnalyzeBtn')).toBeDisabled();
+  await page.locator('#mapClearChangesBtn').click();
 
   await page.locator(`[data-trace-table="${table.id}"] summary`).click();
   await page.locator(`[data-trace-table="${table.id}"] [data-trace-clear]`).click();

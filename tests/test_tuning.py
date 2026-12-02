@@ -255,6 +255,43 @@ class TestTuningApi:
         assert payload["diff"]["tables"][0]["title"] == "Main fuel"
         assert payload["manifest"]["plan_sha256"] == preview["plan_sha256"]
 
+    def test_render_hash_locks_bind_preview_and_build(self, api, source, xdf, tmp_path, monkeypatch):
+        from guzzionboard import server
+
+        body = {
+            "path": source.path, "accept_non_base_source": True,
+            "xdf": "5AM_fixture.xdf", "expected_source_sha256": source.sha256,
+            "expected_xdf_sha256": xdf.file_sha256,
+            "changes": [{"kind": "table", "id": "fuel-main", "row": 0,
+                         "col": 1, "expected_raw": 20, "value": 2.5}],
+            "recommendation": EVIDENCE, "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        }
+        status, preview = api.post_maps_preview(body)
+        assert status == 200, preview
+        body["expected_plan_sha256"] = preview["plan_sha256"]
+        original = Path(source.path).read_bytes()
+        changed = bytearray(original)
+        changed[0x80] ^= 1  # outside the edited cell; its expected_raw still matches
+        Path(source.path).write_bytes(changed)
+        for endpoint in (api.post_maps_preview, api.post_maps_build):
+            status, result = endpoint(body)
+            assert status == 400 and "source image changed" in result["error"]
+        assert not list((tmp_path / "api-output").glob("*.bin"))
+        Path(source.path).write_bytes(original)
+        xdf_path = Path(xdf.path)
+        xdf_path.write_text(XDF_TEXT + "\n")  # semantically equivalent, different bytes
+        changed_xdf = XdfFile.from_file(xdf_path)
+        monkeypatch.setattr(server, "available_xdfs", lambda directory=None: [changed_xdf])
+        for endpoint in (api.post_maps_preview, api.post_maps_build):
+            status, result = endpoint(body)
+            assert status == 400 and "XDF changed" in result["error"]
+        assert not list((tmp_path / "api-output").glob("*.bin"))
+        # Optional locks preserve the pre-existing API for independent callers.
+        unlocked = {k: v for k, v in body.items()
+                    if k not in ("expected_source_sha256", "expected_xdf_sha256", "expected_plan_sha256")}
+        status, result = api.post_maps_preview(unlocked)
+        assert status == 200, result
+
     def test_build_endpoint_refuses_a_mismatched_xdf(self, api, source, monkeypatch):
         # The source sidecar says 5AM. Once a bench ECU is selected the server
         # enforces that fitment even though a mismatched XDF remains renderable.

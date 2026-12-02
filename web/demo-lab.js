@@ -3809,20 +3809,55 @@
     });
   });
 
+  function logNumber(value) {
+    if (typeof value === 'number' || typeof value === 'boolean') return Number(value);
+    if (typeof value !== 'string') return NaN;
+    var text = value.trim();
+    // Match ordinary Python float strings, not JavaScript's hexadecimal or empty coercions.
+    if (!/^[+-]?(?:(?:\d(?:_?\d)*)(?:\.(?:\d(?:_?\d)*)?)?|\.(?:\d(?:_?\d)*))(?:[eE][+-]?\d(?:_?\d)*)?$/.test(text)) return NaN;
+    return Number(text.replace(/_/g, ''));
+  }
+
+  // Match Python's round(value, 4) using the exact IEEE-754 binary value.
+  // Scaling first in floating point can turn an almost-half into an exact tie.
+  function roundLog(value, digits) {
+    if (!Number.isFinite(value)) return value;
+    var view = new DataView(new ArrayBuffer(8));
+    view.setFloat64(0, Math.abs(value), false);
+    var bits = view.getBigUint64(0, false), exponent = Number((bits >> 52n) & 2047n);
+    var mantissa = bits & ((1n << 52n) - 1n);
+    var fraction = exponent ? (1n << 52n) | mantissa : mantissa;
+    var binaryExponent = exponent ? exponent - 1075 : -1074;
+    var scale = 10n ** BigInt(digits), numerator = fraction * scale, rounded;
+    if (binaryExponent >= 0) rounded = numerator << BigInt(binaryExponent);
+    else {
+      var denominator = 1n << BigInt(-binaryExponent);
+      rounded = numerator / denominator;
+      var twiceRemainder = (numerator % denominator) * 2n;
+      if (twiceRemainder > denominator || (twiceRemainder === denominator && (rounded & 1n))) rounded += 1n;
+    }
+    var result = Number(rounded) / Number(scale);
+    return value < 0 || Object.is(value, -0) ? -result : result;
+  }
+
   function bilinearTargetTable(targetTbl) {
     if (!targetTbl || !Array.isArray(targetTbl.x) || !Array.isArray(targetTbl.y) || !Array.isArray(targetTbl.values)) {
       throw bad('target_afr_table must be a rendered 2D XDF table');
     }
-    var txs = targetTbl.x.map(Number), tys = targetTbl.y.map(Number);
+    var txs = targetTbl.x.map(logNumber), tys = targetTbl.y.map(logNumber);
     if (!txs.length || !tys.length || txs.some(function (v) { return !Number.isFinite(v); })
-        || tys.some(function (v) { return !Number.isFinite(v); })) {
+        || tys.some(function (v) { return !Number.isFinite(v); })
+        || new Set(txs).size !== txs.length || new Set(tys).size !== tys.length
+        || targetTbl.values.length !== tys.length || targetTbl.values.some(function (row) {
+          return !Array.isArray(row) || row.length !== txs.length;
+        })) {
       throw bad('target_afr_table axes must be numeric');
     }
     var xOrder = txs.map(function (v, idx) { return { v: v, idx: idx }; }).sort(function (a, b) { return a.v - b.v; });
     var yOrder = tys.map(function (v, idx) { return { v: v, idx: idx }; }).sort(function (a, b) { return a.v - b.v; });
     var grid = yOrder.map(function (yo) {
       var row = targetTbl.values[yo.idx] || [];
-      return xOrder.map(function (xo) { return Number(row[xo.idx]); });
+      return xOrder.map(function (xo) { return logNumber(row[xo.idx]); });
     });
     if (grid.some(function (r) { return r.some(function (v) { return !Number.isFinite(v); }); })) {
       throw bad('target_afr_table values must be numeric');
@@ -3849,12 +3884,18 @@
     };
   }
 
+  function checkMapRenderHashes(body, image, xdf) {
+    if (body.expected_source_sha256 && body.expected_source_sha256 !== sha256(image.bytes)) throw bad('source image changed since rendering; render again');
+    if (body.expected_xdf_sha256 && body.expected_xdf_sha256 !== xdf.sha256) throw bad('XDF changed since rendering; render again');
+  }
+
   D.register('POST', '/api/maps/analyze-log', function (body) {
     if (!body.xdf || !body.table) throw bad("'xdf' and 'table' are required");
     ['x_channel', 'y_channel', 'measured_afr_channel'].forEach(function (name) {
       if (!body[name]) throw bad(name + ' is required');
     });
-    var hasTargetCh = !!(body.target_afr_channel && String(body.target_afr_channel).trim());
+    var targetChannel = String(body.target_afr_channel || '').trim();
+    var hasTargetCh = !!targetChannel;
     var hasTargetConst = body.target_afr_constant !== undefined && body.target_afr_constant !== null && body.target_afr_constant !== '';
     var hasTargetTbl = body.target_afr_table !== undefined && body.target_afr_table !== null && body.target_afr_table !== '';
     var targetSourceCount = (hasTargetCh ? 1 : 0) + (hasTargetConst ? 1 : 0) + (hasTargetTbl ? 1 : 0);
@@ -3863,30 +3904,31 @@
     }
     var targetConstVal = null;
     if (hasTargetConst) {
-      targetConstVal = Number(body.target_afr_constant);
-      if (!Number.isFinite(targetConstVal) || targetConstVal < 9 || targetConstVal > 22) {
+      targetConstVal = logNumber(body.target_afr_constant);
+      if (typeof body.target_afr_constant === 'boolean' || !Number.isFinite(targetConstVal) || targetConstVal < 9 || targetConstVal > 22) {
         throw bad('target_afr_constant must be between 9.0 and 22.0 AFR');
       }
     }
-    if (hasTargetCh && body.measured_afr_channel === body.target_afr_channel) {
+    if (hasTargetCh && body.measured_afr_channel === targetChannel) {
       throw bad('measured and target AFR must use different columns');
     }
     var rows = body.rows;
     if (!Array.isArray(rows) || !rows.length) throw bad('at least one log row is required');
     if (rows.length > 200000) throw bad('log analysis is limited to 200000 rows');
-    var minSamples = body.min_samples === undefined ? 3 : Number(body.min_samples);
-    var limit = body.max_correction_percent === undefined ? 10 : Number(body.max_correction_percent);
-    var deviationLimit = body.max_afr_stddev === undefined ? 0.5 : Number(body.max_afr_stddev);
-    var timeChannel = String(body.time_channel || '');
-    var timestampUnit = String(body.timestamp_unit || 'seconds').toLowerCase();
-    var delayMs = body.wideband_delay_ms === undefined ? 0 : Number(body.wideband_delay_ms);
-    var settleMs = body.settle_time_ms === undefined ? 500 : Number(body.settle_time_ms);
-    var gapMs = body.max_time_gap_ms === undefined ? 250 : Number(body.max_time_gap_ms);
+    var minSamples = body.min_samples === undefined ? 3 : logNumber(body.min_samples);
+    if (body.min_samples !== undefined && typeof body.min_samples !== 'number' && typeof body.min_samples !== 'boolean') throw bad('min_samples must be an integer from 1 to 1000');
+    var limit = body.max_correction_percent === undefined ? 10 : logNumber(body.max_correction_percent);
+    var deviationLimit = body.max_afr_stddev === undefined ? 0.5 : logNumber(body.max_afr_stddev);
+    var timeChannel = String(body.time_channel || '').trim();
+    var timestampUnit = String(body.timestamp_unit || 'seconds').trim().toLowerCase();
+    var delayMs = body.wideband_delay_ms === undefined ? 0 : logNumber(body.wideband_delay_ms);
+    var settleMs = body.settle_time_ms === undefined ? 500 : logNumber(body.settle_time_ms);
+    var gapMs = body.max_time_gap_ms === undefined ? 250 : logNumber(body.max_time_gap_ms);
     var durationMs = body.min_cell_duration_ms === undefined
-      ? 1000 : Number(body.min_cell_duration_ms);
+      ? 1000 : logNumber(body.min_cell_duration_ms);
     function optionalPositive(name) {
       if (body[name] === undefined || body[name] === null || body[name] === '') return null;
-      var value = Number(body[name]);
+      var value = logNumber(body[name]);
       if (!Number.isFinite(value) || value <= 0) throw bad(name + ' must be greater than zero when provided');
       return value;
     }
@@ -3900,6 +3942,7 @@
       if (!Number.isFinite(setting[1]) || (setting[2] ? setting[1] < 0 : setting[1] <= 0)
           || setting[1] > 5000) throw bad(setting[0] + ' is outside its allowed range');
     });
+    if (gapMs < 1) throw bad('max_time_gap_ms must be from 1 to 5000');
     if (!Number.isFinite(durationMs) || durationMs < 0 || durationMs > 60000) {
       throw bad('min_cell_duration_ms must be from 0 to 60000');
     }
@@ -3920,15 +3963,18 @@
       var status = baseMapStatus(body.region || 'flash');
       var path = body.use_base_map ? status.path : body.path;
       if (!path) throw bad("an image 'path' is required, or set use_base_map=true");
-      var render = renderXdf(xdf, imageAt(path), addressBaseOf(body));
+      var image = imageAt(path);
+      checkMapRenderHashes(body, image, xdf);
+      var render = renderXdf(xdf, image, addressBaseOf(body));
       var matches = render.tables.filter(function (table) {
         return table.id === String(body.table) || table.title === String(body.table);
       });
       if (matches.length !== 1) throw bad('no unique rendered table matches ' + JSON.stringify(body.table));
-      var table = matches[0], xs = table.x.map(Number), ys = table.y.map(Number);
-      if (xs.some(function (v) { return !Number.isFinite(v); })
-          || ys.some(function (v) { return !Number.isFinite(v); })) {
-        throw bad('table axes must be numeric');
+      var table = matches[0], xs = table.x.map(logNumber), ys = table.y.map(logNumber);
+      if (!xs.length || !ys.length || xs.some(function (v) { return !Number.isFinite(v); })
+          || ys.some(function (v) { return !Number.isFinite(v); })
+          || new Set(xs).size !== xs.length || new Set(ys).size !== ys.length) {
+        throw bad('table axes must be numeric, nonempty and contain no duplicates');
       }
       var targetTblObj = null, targetLookup = null;
       if (hasTargetTbl) {
@@ -3947,7 +3993,7 @@
       }
       var buckets = {}, skipped = {
         invalid: 0, invalid_timestamp: 0, alignment_gap: 0, transient: 0,
-        outside_axes: 0, afr_out_of_range: 0,
+        outside_axes: 0, afr_out_of_range: 0, duplicate_observation: 0,
       };
       function nearest(values, value) {
         if (value < Math.min.apply(null, values) || value > Math.max.apply(null, values)) return null;
@@ -3957,147 +4003,218 @@
         });
         return best;
       }
-      function logNumber(value) {
-        if (value === null || value === undefined || String(value).trim() === '') return NaN;
-        return Number(value);
-      }
-      function resolveTargetAt(xVal, yVal, rowSource) {
-        if (hasTargetConst) return targetConstVal;
-        if (hasTargetTbl) return targetLookup(xVal, yVal);
-        return logNumber(rowSource[body.target_afr_channel]);
-      }
       var factor = timestampUnit === 'milliseconds' ? 0.001 : 1;
       var delayS = delayMs / 1000, settleS = settleMs / 1000, gapS = gapMs / 1000;
-      var timeline = [], originalTimes = [], stateOnlyRows = 0, duplicateTimestamps = 0;
-      if (timeChannel) {
-        rows.forEach(function (source) {
-          var time = logNumber(source[timeChannel]) * factor;
-          var x = logNumber(source[body.x_channel]), y = logNumber(source[body.y_channel]);
-          var target = hasTargetCh ? logNumber(source[body.target_afr_channel]) : 0;
-          if ([time, x, y, target].every(Number.isFinite)) {
-            timeline.push([time, x, y, target]); originalTimes.push(time);
-            if (!Number.isFinite(logNumber(source[body.measured_afr_channel]))) stateOnlyRows += 1;
-          }
-        });
-        timeline.sort(function (a, b) { return a[0] - b[0]; });
-        var unique = [];
-        timeline.forEach(function (point) {
-          if (unique.length && point[0] === unique[unique.length - 1][0]) unique[unique.length - 1] = point;
-          else unique.push(point);
-        });
-        duplicateTimestamps = timeline.length - unique.length;
-        timeline = unique;
-        if (timeline.length < 2) throw bad('time-aware analysis requires at least two valid, distinct timestamps');
-      }
-      var timelineReordered = timeChannel && (duplicateTimestamps > 0
-        || originalTimes.some(function (time, index) { return timeline[index] && timeline[index][0] !== time; }));
-      function interpolatedAt(when) {
-        if (!timeline.length || when < timeline[0][0] || when > timeline[timeline.length - 1][0]) return null;
-        var hi = 0;
-        while (hi < timeline.length && timeline[hi][0] < when) hi += 1;
-        if (hi < timeline.length && timeline[hi][0] === when) {
-          var exact = timeline[hi];
-          var neighbourGap = hi + 1 < timeline.length ? timeline[hi + 1][0] - exact[0]
-            : hi > 0 ? exact[0] - timeline[hi - 1][0] : Infinity;
-          if (neighbourGap > gapS) return null;
-          return [exact[1], exact[2], exact[3]];
-        }
-        if (!hi || hi >= timeline.length) return null;
-        var left = timeline[hi - 1], right = timeline[hi], span = right[0] - left[0];
-        if (span <= 0 || span > gapS) return null;
-        var ratio = (when - left[0]) / span;
-        return [left[1] + (right[1] - left[1]) * ratio,
-          left[2] + (right[2] - left[2]) * ratio,
-          left[3] + (right[3] - left[3]) * ratio];
-      }
-      function locationAt(when) {
-        var stateAt = interpolatedAt(when);
-        if (!stateAt) return null;
-        var col = nearest(xs, stateAt[0]), row = nearest(ys, stateAt[1]);
-        return col === null || row === null ? [-1, -1] : [row, col];
-      }
-      function rateAt(when, index) {
-        if (!timeline.length) return 0;
-        var hi = 0;
-        while (hi < timeline.length && timeline[hi][0] < when) hi += 1;
-        var left = hi > 0 ? timeline[hi - 1] : timeline[hi];
-        var right = hi < timeline.length ? timeline[hi] : timeline[hi - 1];
-        if (!left || !right || right[0] === left[0] || right[0] - left[0] > gapS) return null;
-        return Math.abs(right[index] - left[index]) / (right[0] - left[0]);
-      }
+      var timelineRows = [], parsed = [], originalTimes = [], invalidStateTimes = [];
+      var stateOnlyRows = 0, duplicateTimestamps = 0, unknownStateTime = false;
       rows.forEach(function (source) {
+        if (!source || typeof source !== 'object' || Array.isArray(source)) {
+          unknownStateTime = true; skipped.invalid += 1; return;
+        }
+        var time = timeChannel ? logNumber(source[timeChannel]) * factor : null;
+        if (timeChannel && !Number.isFinite(time)) {
+          unknownStateTime = true; skipped.invalid_timestamp += 1; return;
+        }
+        var x = logNumber(source[body.x_channel]), y = logNumber(source[body.y_channel]);
+        var target = hasTargetCh ? logNumber(source[targetChannel]) : (hasTargetConst ? targetConstVal : 0);
         var measured = logNumber(source[body.measured_afr_channel]);
-        if (!Number.isFinite(measured)) { skipped.invalid += 1; return; }
-        var x, y, target, sampleTime = null;
-        if (timeChannel) {
-          sampleTime = logNumber(source[timeChannel]) * factor;
-          if (!Number.isFinite(sampleTime)) { skipped.invalid_timestamp += 1; return; }
-          var operatingTime = sampleTime - delayS;
-          var stateAt = interpolatedAt(operatingTime);
-          if (!stateAt) { skipped.alignment_gap += 1; return; }
-          x = stateAt[0]; y = stateAt[1];
-          target = hasTargetCh ? stateAt[2] : resolveTargetAt(x, y, source);
-          if (hasTargetTbl && !Number.isFinite(target)) { skipped.outside_axes += 1; return; }
-          var colAt = nearest(xs, x), rowAt = nearest(ys, y);
-          if (colAt === null || rowAt === null) { skipped.outside_axes += 1; return; }
-          if (settleS > 0 && (String(locationAt(operatingTime - settleS)) !== String([rowAt, colAt])
-              || String(locationAt(operatingTime + settleS)) !== String([rowAt, colAt]))) {
-            skipped.transient += 1; return;
-          }
-          var xRate = rateAt(operatingTime, 1), yRate = rateAt(operatingTime, 2);
-          if ((xRateLimit !== null && (xRate === null || xRate > xRateLimit))
-              || (yRateLimit !== null && (yRate === null || yRate > yRateLimit))) {
-            skipped.transient += 1; return;
-          }
-        } else {
-          x = logNumber(source[body.x_channel]); y = logNumber(source[body.y_channel]);
-          if (![x, y].every(Number.isFinite)) { skipped.invalid += 1; return; }
-          target = resolveTargetAt(x, y, source);
-          if (hasTargetTbl && !Number.isFinite(target)) { skipped.outside_axes += 1; return; }
+        if (![x, y, target].every(Number.isFinite)) {
+          if (timeChannel) invalidStateTimes.push(time);
+          skipped.invalid += 1; return;
         }
-        if (![x, y, measured, target].every(Number.isFinite)) { skipped.invalid += 1; return; }
-        if (measured < 6 || measured > 30 || target < 6 || target > 30) {
-          skipped.afr_out_of_range += 1; return;
+        var state = [time, x, y, target];
+        if (timeChannel) { timelineRows.push(state); originalTimes.push(time); }
+        if (!Number.isFinite(measured)) {
+          skipped.invalid += 1;
+          if (timeChannel) stateOnlyRows += 1;
+          return;
         }
-        var col = nearest(xs, x), row = nearest(ys, y);
-        if (col === null || row === null) { skipped.outside_axes += 1; return; }
-        var key = row + ':' + col;
-        (buckets[key] = buckets[key] || []).push([measured, target, sampleTime]);
+        parsed.push({ time: time, x: x, y: y, target: target, measured: measured });
       });
+      var byTime = new Map();
+      timelineRows.forEach(function (point) {
+        var prior = byTime.get(point[0]);
+        if (prior && (prior[1] !== point[1] || prior[2] !== point[2] || prior[3] !== point[3])) {
+          invalidStateTimes.push(point[0]);
+        }
+        byTime.set(point[0], point);
+      });
+      var timeline = Array.from(byTime.values()).sort(function (a, b) { return a[0] - b[0]; });
+      var times = timeline.map(function (point) { return point[0]; });
+      duplicateTimestamps = timelineRows.length - timeline.length;
+      if (timeChannel && timeline.length < 2) throw bad('time-aware analysis needs at least two valid, distinct timestamps');
+      var timelineReordered = !!timeChannel && (duplicateTimestamps > 0
+        || originalTimes.some(function (time, index) { return index > 0 && originalTimes[index - 1] > time; }));
+      function lowerBound(array, value) {
+        var lo = 0, hi = array.length;
+        while (lo < hi) { var mid = (lo + hi) >>> 1; if (array[mid] < value) lo = mid + 1; else hi = mid; }
+        return lo;
+      }
+      function upperBound(array, value) {
+        var lo = 0, hi = array.length;
+        while (lo < hi) { var mid = (lo + hi) >>> 1; if (array[mid] <= value) lo = mid + 1; else hi = mid; }
+        return lo;
+      }
+      function interpolatedAt(when) {
+        var pos = lowerBound(times, when), before, after, delta, exact;
+        if (pos < times.length && Math.abs(times[pos] - when) <= 1e-12) {
+          exact = timeline[pos];
+          // Use both one-sided slopes at a breakpoint: a central difference
+          // can hide a rapid reversal by cancelling opposing movements.
+          var neighbours = [];
+          if (pos > 0) neighbours.push([timeline[pos - 1], exact]);
+          if (pos + 1 < timeline.length) neighbours.push([exact, timeline[pos + 1]]);
+          var xRate = 0, yRate = 0;
+          for (var n = 0; n < neighbours.length; n += 1) {
+            before = neighbours[n][0]; after = neighbours[n][1];
+            delta = after[0] - before[0];
+            if (delta <= 0 || delta > gapS) return null;
+            xRate = Math.max(xRate, Math.abs((after[1] - before[1]) / delta));
+            yRate = Math.max(yRate, Math.abs((after[2] - before[2]) / delta));
+          }
+          return [exact[1], exact[2], exact[3], xRate, yRate];
+        }
+        if (pos === 0 || pos === timeline.length) return null;
+        before = timeline[pos - 1]; after = timeline[pos]; delta = after[0] - before[0];
+        if (delta <= 0 || delta > gapS) return null;
+        var ratio = (when - before[0]) / delta;
+        return [before[1] + (after[1] - before[1]) * ratio,
+          before[2] + (after[2] - before[2]) * ratio, before[3] + (after[3] - before[3]) * ratio,
+          (after[1] - before[1]) / delta, (after[2] - before[2]) / delta];
+      }
+      var locations = timeline.map(function (point) { return [nearest(ys, point[2]), nearest(xs, point[1])]; });
+      var changes = [0], gaps = [0];
+      for (var i = 1; i < times.length; i += 1) {
+        changes.push(changes[i - 1] + (String(locations[i]) !== String(locations[i - 1]) ? 1 : 0));
+        gaps.push(gaps[i - 1] + (times[i] - times[i - 1] > gapS ? 1 : 0));
+      }
+      invalidStateTimes.sort(function (a, b) { return a - b; });
+      function settledWindow(start, end, row, col) {
+        if (unknownStateTime || !times.length || start < times[0] || end > times[times.length - 1]) return false;
+        var before = interpolatedAt(start), after = interpolatedAt(end);
+        if (!before || !after || nearest(ys, before[1]) !== row || nearest(xs, before[0]) !== col
+            || nearest(ys, after[1]) !== row || nearest(xs, after[0]) !== col) return false;
+        var first = lowerBound(times, start), afterLast = upperBound(times, end);
+        if (first < afterLast && (locations[first][0] !== row || locations[first][1] !== col
+            || changes[afterLast - 1] !== changes[first])) return false;
+        var left = Math.max(0, upperBound(times, start) - 1);
+        var right = Math.min(times.length - 1, lowerBound(times, end));
+        if (gaps[right] !== gaps[left]) return false;
+        var badIndex = lowerBound(invalidStateTimes, times[left]);
+        return badIndex === invalidStateTimes.length || invalidStateTimes[badIndex] > times[right];
+      }
+      function exactRateSegmentsHaveBarrier(when) {
+        var pos = lowerBound(times, when);
+        if (pos === times.length || Math.abs(times[pos] - when) > 1e-12) return false;
+        var left = Math.max(0, pos - 1), right = Math.min(times.length - 1, pos + 1);
+        var badIndex = lowerBound(invalidStateTimes, times[left]);
+        return badIndex < invalidStateTimes.length && invalidStateTimes[badIndex] <= times[right];
+      }
+      var observationCounts = new Map(), rejectedTimes = [];
+      if (timeChannel) parsed.forEach(function (sample) {
+        observationCounts.set(sample.time, (observationCounts.get(sample.time) || 0) + 1);
+      });
+      parsed.forEach(function (sample) {
+        var measured = sample.measured, x = sample.x, y = sample.y, target = sample.target;
+        var operatingTime = timeChannel ? sample.time - delayS : null, state = null;
+        function reject(reason) { if (timeChannel) rejectedTimes.push(operatingTime); skipped[reason] += 1; }
+        if (timeChannel) {
+          if (observationCounts.get(sample.time) > 1) { reject('duplicate_observation'); return; }
+          state = interpolatedAt(operatingTime);
+          if (!state || ((xRateLimit !== null || yRateLimit !== null)
+              && exactRateSegmentsHaveBarrier(operatingTime))) { reject('alignment_gap'); return; }
+          x = state[0]; y = state[1]; target = state[2];
+        }
+        if (hasTargetConst) target = targetConstVal;
+        else if (hasTargetTbl) {
+          target = targetLookup(x, y);
+          if (!Number.isFinite(target)) { reject('outside_axes'); return; }
+        }
+        if (measured < 6 || measured > 30 || target < 6 || target > 30) { reject('afr_out_of_range'); return; }
+        var col = nearest(xs, x), row = nearest(ys, y);
+        if (col === null || row === null) { reject('outside_axes'); return; }
+        if (timeChannel && ((xRateLimit !== null && Math.abs(state[3]) > xRateLimit)
+            || (yRateLimit !== null && Math.abs(state[4]) > yRateLimit)
+            || !settledWindow(operatingTime - settleS, operatingTime + settleS, row, col))) {
+          reject('transient'); return;
+        }
+        var key = row + ':' + col;
+        (buckets[key] = buckets[key] || []).push([measured, target, operatingTime]);
+      });
+      rejectedTimes.sort(function (a, b) { return a - b; });
       var cells = [], proposals = [];
-      Object.keys(buckets).sort().forEach(function (key) {
-        var parts = key.split(':').map(Number), row = parts[0], col = parts[1], samples = buckets[key];
-        var measured = samples.reduce(function (sum, value) { return sum + value[0]; }, 0) / samples.length;
-        var target = samples.reduce(function (sum, value) { return sum + value[1]; }, 0) / samples.length;
+      Object.keys(buckets).sort(function (a, b) {
+        var aa = a.split(':').map(Number), bb = b.split(':').map(Number);
+        return aa[0] - bb[0] || aa[1] - bb[1];
+      }).forEach(function (key) {
+        var parts = key.split(':').map(Number), row = parts[0], col = parts[1];
+        var allSamples = buckets[key], samples = allSamples, segments = [allSamples];
+        if (timeChannel) {
+          var ordered = allSamples.slice().sort(function (a, b) { return a[2] - b[2]; });
+          segments = [[ordered[0]]];
+          ordered.slice(1).forEach(function (sample) {
+            var segment = segments[segments.length - 1], start = segment[segment.length - 1][2], end = sample[2];
+            var rejectedIndex = lowerBound(rejectedTimes, start);
+            if ((rejectedIndex < rejectedTimes.length && rejectedTimes[rejectedIndex] <= end)
+                || !settledWindow(start, end, row, col)) { segment = []; segments.push(segment); }
+            segment.push(sample);
+          });
+          samples = segments.reduce(function (best, segment) {
+            var span = segment[segment.length - 1][2] - segment[0][2];
+            var bestSpan = best[best.length - 1][2] - best[0][2];
+            return span > bestSpan || (span === bestSpan && segment.length > best.length)
+              || (span === bestSpan && segment.length === best.length && segment[0][2] < best[0][2]) ? segment : best;
+          });
+        }
+        // Compensated sums reduce order-dependent drift at display and eligibility boundaries.
+        function accurateSum(values) {
+          var sum = 0, correction = 0;
+          values.forEach(function (value) {
+            var next = sum + value;
+            correction += Math.abs(sum) >= Math.abs(value) ? (sum - next) + value : (value - next) + sum;
+            sum = next;
+          });
+          return sum + correction;
+        }
+        var measured = accurateSum(samples.map(function (value) { return value[0]; })) / samples.length;
+        var target = accurateSum(samples.map(function (value) { return value[1]; })) / samples.length;
         function stddev(sampleIndex, mean) {
-          return Math.sqrt(samples.reduce(function (sum, value) {
-            return sum + Math.pow(value[sampleIndex] - mean, 2);
-          }, 0) / samples.length);
+          return Math.sqrt(accurateSum(samples.map(function (value) {
+            return Math.pow(value[sampleIndex] - mean, 2);
+          })) / samples.length);
         }
         var measuredStddev = stddev(0, measured), targetStddev = stddev(1, target);
         var unbounded = (measured / target - 1) * 100;
         var correction = Math.max(-limit, Math.min(limit, unbounded));
         var enough = samples.length >= minSamples;
-        var stable = measuredStddev <= deviationLimit && targetStddev <= deviationLimit;
+        // Match the workstation's conservative guard band at a numeric boundary.
+        var stabilityMargin = 1e-9;
+        var stable = measuredStddev < deviationLimit - stabilityMargin && targetStddev < deviationLimit - stabilityMargin;
         var sampleTimes = samples.map(function (sample) { return sample[2]; })
           .filter(function (time) { return time !== null; });
-        var timeSpan = sampleTimes.length > 1
-          ? Math.max.apply(null, sampleTimes) - Math.min.apply(null, sampleTimes) : 0;
+        var timeSpan = timeChannel && sampleTimes.length > 1
+          ? sampleTimes[sampleTimes.length - 1] - sampleTimes[0] : 0;
         var durationMet = !timeChannel || timeSpan + 1e-12 >= durationMs / 1000;
         var eligible = enough && stable && durationMet;
         var reasons = [];
         if (!enough) reasons.push('needs at least ' + minSamples + ' samples');
-        if (!durationMet) reasons.push('needs at least ' + Math.round(durationMs) + ' ms of aligned dwell');
-        if (measuredStddev > deviationLimit) reasons.push('measured AFR is too variable');
-        if (targetStddev > deviationLimit) reasons.push('target AFR is too variable');
+        if (!durationMet) reasons.push('needs at least ' + roundLog(durationMs / 1000 * 1000, 0) + ' ms of aligned dwell');
+        if (measuredStddev >= deviationLimit - stabilityMargin) reasons.push(
+          measuredStddev > deviationLimit + stabilityMargin ? 'measured AFR is too variable'
+            : 'measured AFR stability is within 1e-9 of the limit');
+        if (targetStddev >= deviationLimit - stabilityMargin) reasons.push(
+          targetStddev > deviationLimit + stabilityMargin ? 'target AFR is too variable'
+            : 'target AFR stability is within 1e-9 of the limit');
         var cell = {
           row: row, col: col, x: table.x[col], y: table.y[row], samples: samples.length,
-          time_span_s: timeChannel ? round(timeSpan, 4) : null,
+          total_accepted_samples: allSamples.length, visit_count: segments.length,
+          excluded_other_visit_samples: allSamples.length - samples.length,
+          time_span_s: timeChannel ? roundLog(timeSpan, 4) : null,
           duration_eligible: durationMet,
-          measured_afr: round(measured, 4), target_afr: round(target, 4),
-          measured_afr_stddev: round(measuredStddev, 4),
-          target_afr_stddev: round(targetStddev, 4),
-          error_percent: round(unbounded, 4), correction_percent: round(correction, 4),
+          measured_afr: roundLog(measured, 4), target_afr: roundLog(target, 4),
+          measured_afr_stddev: roundLog(measuredStddev, 4),
+          target_afr_stddev: roundLog(targetStddev, 4),
+          error_percent: roundLog(unbounded, 4), correction_percent: roundLog(correction, 4),
           clamped: correction !== unbounded, eligible: eligible,
           eligibility: eligible ? 'eligible' : reasons.join('; '),
         };
@@ -4114,8 +4231,10 @@
         target_afr_mode: hasTargetConst ? 'constant' : (hasTargetTbl ? 'table' : 'channel'),
         target_afr_constant: hasTargetConst ? targetConstVal : null,
         target_afr_table: hasTargetTbl ? { id: targetTblObj.id || '', title: targetTblObj.title || '' } : null,
+        analysis_contract: 'single-visit-v1',
         rows_received: rows.length,
         rows_used: Object.keys(buckets).reduce(function (sum, key) { return sum + buckets[key].length; }, 0),
+        rows_used_in_selected_visits: cells.reduce(function (sum, cell) { return sum + cell.samples; }, 0),
         skipped: skipped, min_samples: minSamples, max_correction_percent: limit,
         max_afr_stddev: deviationLimit,
         time_alignment: {
@@ -4135,9 +4254,9 @@
         warnings: [
           'No image was changed. These are review-only mathematical proposals.',
           'Confirm that the selected table controls fuel quantity in the logged operating state.',
-          'Cells whose measured or target AFR population standard deviation exceeds the configured limit are not eligible.',
+          'Cells within 1e-9 of, or above, the AFR standard deviation limit are not eligible.',
           timeChannel
-            ? 'Timestamp alignment compensates the configured wideband delay, rejects unsettled/rate-limited samples, and requires the configured per-cell dwell duration; inspect the diagnostics and skipped counts.'
+            ? 'Timestamp alignment compensates the configured wideband delay, rejects unsettled/rate-limited samples under linear interpolation; duration and AFR statistics use the longest single same-cell visit under linear interpolation; rows outside it are excluded. This cannot prove behavior between samples.'
             : 'No timestamp channel was selected, so sensor delay and transient alignment were not evaluated.',
           'Closed-loop correction, bad sensors, exhaust leaks, and incorrect delay settings can invalidate AFR corrections.',
           'A proposal still requires configuration-specific evidence, exact preview review, and liability acknowledgement before a separate build.',
@@ -4328,6 +4447,7 @@
         + ', but the bench ECU is ' + benchLabel + '; mismatched definitions cannot build a map');
     }
     return loadXdf(entry).then(function (xdf) {
+      checkMapRenderHashes(body, source, xdf);
       if (xdf.checksums.length) {
         throw bad('this XDF declares calibration checksums whose algorithms are not implemented');
       }
@@ -4402,6 +4522,7 @@
       }
     }
     return loadXdf(entry).then(function (xdf) {
+      checkMapRenderHashes(body, source, xdf);
       if (xdf.checksums.length) {
         throw bad('this XDF declares calibration checksums whose algorithms are not implemented');
       }
@@ -7101,7 +7222,7 @@
   /* Exposed for the Node test harness (tests/demo_browser_check.mjs) so the
    * ports above can be compared against the Python originals. */
   D.lab = {
-    md5: md5, sha256: sha256, checksums: checksums,
+    md5: md5, sha256: sha256, checksums: checksums, roundLog: roundLog,
     entropyEstimate: entropyEstimate, looksLikeVectorTable: looksLikeVectorTable,
     hardwareStrings: hardwareStrings, parseXml: parseXml, parseXdf: parseXdf,
     renderXdf: renderXdf, diffXdf: diffXdf, applyXdfChanges: applyXdfChanges, suggestAddressBase: suggestAddressBase,

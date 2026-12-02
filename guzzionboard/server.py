@@ -1462,6 +1462,14 @@ class Api:
             return 400, {"error": str(exc)}
         return 200, report
 
+    @staticmethod
+    def _check_map_render_hashes(body: dict, image: FirmwareImage, xdf: XdfFile) -> None:
+        """Optionally bind an operation to the image and XDF the caller rendered."""
+        if body.get("expected_source_sha256") and body["expected_source_sha256"] != image.sha256:
+            raise TuningError("source image changed since rendering; render again")
+        if body.get("expected_xdf_sha256") and body["expected_xdf_sha256"] != xdf.file_sha256:
+            raise TuningError("XDF changed since rendering; render again")
+
     def post_maps_analyze_log(self, body: dict) -> tuple[int, dict]:
         """Overlay an offline log and propose bounded, non-writing fuel edits."""
         ref = body.get("xdf")
@@ -1471,6 +1479,7 @@ class Api:
         try:
             image, _, _ = self._map_source(body)
             xdf = self._load_xdf(ref)
+            self._check_map_render_hashes(body, image, xdf)
             render = xdf.render(image, address_base=self._address_base(body))
             tables = [table for table in render["tables"] if
                       table.get("id") == table_ref or table.get("title") == table_ref]
@@ -1972,6 +1981,7 @@ class Api:
         try:
             source, is_base, _ = self._map_source(body)
             xdf = self._load_xdf(ref)
+            self._check_map_render_hashes(body, source, xdf)
             self._check_build_fitment(xdf, source)
             address_base = self._address_base(body)
             package = self._recommendation_package(body, xdf, source)
@@ -1995,6 +2005,7 @@ class Api:
         try:
             source, is_base, _ = self._map_source(body)
             xdf = self._load_xdf(ref)
+            self._check_map_render_hashes(body, source, xdf)
             self._check_build_fitment(xdf, source)
             package = self._recommendation_package(body, xdf, source)
             result = build_tune(

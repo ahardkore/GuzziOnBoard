@@ -164,6 +164,22 @@ Each is gated by the safety layer described in
 | `POST /api/preferences` | `post_preferences` | — |
 | `POST /api/preferences/save-file` | `post_preferences_save_file` | — |
 
+Log analysis returns `analysis_contract: "single-visit-v1"`: with timestamps,
+`rows_used` counts binned observations, while `rows_used_in_selected_visits`
+counts the observations used in per-cell statistics. Cell `samples` and
+`time_span_s` refer to the longest single selected visit, and
+`total_accepted_samples`, `visit_count`, and `excluded_other_visit_samples`
+explain excluded visits. This changes the earlier all-observation/first-to-last
+interpretation. See [user workflows](USER_WORKFLOWS.md) for the interpolation
+assumptions and limitations. The response remains review-only.
+
+For `POST /api/maps/analyze-log`, `/api/maps/preview` and `/api/maps/build`,
+optional `expected_source_sha256` and `expected_xdf_sha256` reject mismatches
+against the source and definition read for the operation. Omitting them preserves
+existing API behavior. They are not continuous locks. The workstation UI sends
+both rendered hashes at analysis, preview and build; the existing preview plan
+hash also binds a build to the reviewed plan.
+
 ## Not part of the API
 
 `/`, `/index.html`, `/app.js` and the other static assets are served from

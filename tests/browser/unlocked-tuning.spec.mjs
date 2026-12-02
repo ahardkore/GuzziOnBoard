@@ -59,11 +59,48 @@ test('unlocked XDF flag switches build in custom dyno mode without external URL 
   await page.locator('#mapEvidenceUrl').fill('');
   await page.locator('#mapEvidenceRationale').fill('Local chassis dyno steady-state sweep on Griso 1200 8V fixture.');
   await page.locator('#mapAckCheck').check();
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.buildRequests = [];
+    window.fetch = async (...args) => {
+      const target = String(args[0]);
+      if (target.includes('/api/maps/preview') || target.includes('/api/maps/build'))
+        window.buildRequests.push({target, body: JSON.parse(args[1].body)});
+      const response = await original(...args);
+      if (target.includes('/api/maps/preview') && window.delayFirstPreview) {
+        window.delayFirstPreview = false;
+        await new Promise((resolve) => { window.releasePreview = resolve; });
+      }
+      return response;
+    };
+    window.delayFirstPreview = true;
+  });
   await page.locator('#mapBuildBtn').click();
-
+  await expect.poll(() => page.evaluate(() => typeof window.releasePreview)).toBe('function');
+  await page.locator('#mapEvidenceTitle').fill('Evidence changed during preview');
+  await page.evaluate(() => window.releasePreview());
+  await expect(page.locator('#mapBuildOut')).toContainText('changed during preview');
+  await expect(page.locator('#modal')).toBeHidden();
+  await page.locator('#mapEvidenceTitle').fill('Dyno run #7 lambda switch validation');
+  await page.locator('#mapBuildBtn').click();
   await expect(page.locator('#modal')).toBeVisible();
+  await page.evaluate(() => { document.querySelector('#mapAckCheck').checked = false; });
+  await page.locator('#modalConfirm').click();
+  await expect(page.locator('#mapBuildOut')).toContainText('changed during review');
+  expect(await page.evaluate(() => window.buildRequests.filter((r) => r.target.includes('/api/maps/build')).length)).toBe(0);
+  await page.locator('#mapAckCheck').check();
+  await page.locator('#mapBuildBtn').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  const renderedHashes = await page.evaluate(() => ({source: maps.render.source.sha256, xdf: maps.render.xdf.sha256}));
   await page.locator('#modalConfirm').click();
   await expect(page.locator('#mapBuildOut')).toContainText('Modified map built', { timeout: 20_000 });
+  const requests = await page.evaluate(() => window.buildRequests);
+  expect(requests.map((r) => r.target)).toEqual(['/api/maps/preview', '/api/maps/preview', '/api/maps/preview', '/api/maps/build']);
+  for (const request of requests) {
+    expect(request.body.expected_source_sha256).toBe(renderedHashes.source);
+    expect(request.body.expected_xdf_sha256).toBe(renderedHashes.xdf);
+  }
+  expect(requests[3].body.expected_plan_sha256).toBeTruthy();
 
   // Stage built tune directly into Harley Delphi write review input
   const builtPath = await page.locator('#imagePath').inputValue();
@@ -72,18 +109,21 @@ test('unlocked XDF flag switches build in custom dyno mode without external URL 
   await expect(page.locator('#hdMemEdited')).toHaveValue(builtPath);
 });
 
-test('JetDrive dyno capture pivots into Map AFR Overlay and analyzes with constant & 2D-table target AFR', async ({ page }) => {
+test('JetDrive dyno capture pivots into Map AFR Overlay and analyzes with constant target AFR', async ({ page }) => {
   await connectAndLoad5amBaseMap(page);
 
   // Pick a fuel-like table with numeric X and Y axes so our synthetic JetDrive samples hit an exact cell
   const coords = await page.evaluate(() => {
     const tbl = maps.render.tables.find((t) =>
-      t.rows >= 2 && t.cols >= 2
-      && t.x.every((v) => Number.isFinite(Number(v)))
-      && t.y.every((v) => Number.isFinite(Number(v))));
-    return { id: tbl.id, x0: Number(tbl.x[0]), y0: Number(tbl.y[0]) };
+      t.rows >= 1 && t.cols >= 2
+      && t.x.every((v) => String(v).trim() !== '' && Number.isFinite(Number(v)))
+      && t.y.every((v) => String(v).trim() !== '' && Number.isFinite(Number(v)))
+      && new Set(t.x.map(Number)).size === t.x.length
+      && new Set(t.y.map(Number)).size === t.y.length);
+    return tbl ? { id: tbl.id, x0: Number(tbl.x[0]), y0: Number(tbl.y[0]) } : null;
   });
 
+  expect(coords).not.toBeNull();
   await page.locator('[data-view="tools"]').click();
   await page.evaluate(({ x0, y0 }) => {
     const samples = [];
@@ -143,4 +183,35 @@ test('implemented hardware writer unlock/lock gate and external verified backup 
   await page.locator('#externalBackupAckCheck').check();
   await page.locator('#externalBackupAttestBtn').click();
   await expect(page.locator('#externalBackupOut')).toContainText('External backup attested');
+});
+
+test('a delayed completed build preserves edits made while it was running', async ({ page }) => {
+  await connectAndLoad5amBaseMap(page);
+  await page.locator('#xdfTreeList .xdf-tree-item[data-xdf-kind="flags"]').click();
+  const flag = page.locator('#mapsOut [data-flag-id]').first();
+  await flag.click();
+  await page.locator('#mapEvidenceMode').selectOption('dyno');
+  await page.locator('#mapEvidenceTitle').fill('Synthetic dyno fixture');
+  await page.locator('#mapEvidenceRationale').fill('Synthetic browser test evidence only.');
+  await page.locator('#mapAckCheck').check();
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      if (String(args[0]).includes('/api/maps/build'))
+        await new Promise((resolve) => { window.releaseBuild = resolve; });
+      return response;
+    };
+  });
+  const originalPath = await page.locator('#imagePath').inputValue();
+  await page.locator('#mapBuildBtn').click();
+  await expect(page.locator('#modal')).toBeVisible();
+  await page.locator('#modalConfirm').click();
+  await expect.poll(() => page.evaluate(() => typeof window.releaseBuild)).toBe('function');
+  await flag.click(); // undo the staged switch while the simulated build response is delayed
+  expect(await page.evaluate(() => maps.changes.size)).toBe(0);
+  await page.evaluate(() => window.releaseBuild());
+  await expect(page.locator('#mapBuildOut')).toContainText('File built; current work preserved', {timeout: 20_000});
+  expect(await page.evaluate(() => maps.changes.size)).toBe(0);
+  await expect(page.locator('#imagePath')).toHaveValue(originalPath);
 });

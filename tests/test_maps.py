@@ -32,7 +32,8 @@ from guzzionboard.maps import (
     available_xdfs,
     eval_math,
     load_bundled_xdfs,
-    load_xdfs)
+    load_xdfs,
+)
 
 DEVICE_SIZE = 0x50000          # the 5AM full image including bootloader
 REGION_SIZE = 0x4C000          # what a flash read returns

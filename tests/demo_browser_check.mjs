@@ -556,7 +556,9 @@ check('an axis linked to a legend carries the legend\'s labels, not indexes',
 
 const overlayTable = rendered.payload.tables.find((candidate) =>
   candidate.x.every((value) => Number.isFinite(Number(value)))
-  && candidate.y.every((value) => Number.isFinite(Number(value))));
+  && candidate.y.every((value) => Number.isFinite(Number(value)))
+  && new Set(candidate.x.map(Number)).size === candidate.x.length
+  && new Set(candidate.y.map(Number)).size === candidate.y.length);
 if (overlayTable) {
   const stableRows = [0, 1, 2, 3].map(() => ({
     x: Number(overlayTable.x[0]), y: Number(overlayTable.y[0]),
@@ -619,6 +621,185 @@ if (overlayTable) {
     constTarget.status === 200 && constTarget.payload.target_afr_mode === 'constant'
       && constTarget.payload.proposals.length === 1
       && Math.abs(constTarget.payload.cells[0].correction_percent - 10) < 0.05);
+}
+
+if (process.env.GUZZI_LOG_PARITY === '1') {
+  const { spawnSync } = await import('node:child_process');
+  let roundingSeed = 73421;
+  const valuesToRound = [1.23445, 1.23455, 14.63765, 14.72175, -14.63765, 0, 2.675, -0.00005];
+  for (let i = 0; i < 2000; i += 1) {
+    roundingSeed = (roundingSeed * 1664525 + 1013904223) >>> 0;
+    valuesToRound.push(((roundingSeed % 1200001) - 600000) / 20000);
+  }
+  const roundPython = spawnSync(process.env.PYTHON || 'python3', ['-c',
+    'import json,sys; print(json.dumps([round(v,4) for v in json.load(sys.stdin)]))'], {
+    input: JSON.stringify(valuesToRound), encoding: 'utf8', maxBuffer: 1024 * 1024,
+  });
+  if (roundPython.status !== 0) throw new Error(`Python rounding runner failed: ${roundPython.stderr}`);
+  const roundExpected = JSON.parse(roundPython.stdout);
+  check('Python/demo four-decimal rounding matches 2008 signed and half-step inputs',
+    valuesToRound.every((value, i) => context.window.GUZZI_DEMO.lab.roundLog(value, 4) === roundExpected[i]));
+  const parityTable = rendered.payload.tables.find((candidate) =>
+    candidate.x.length >= 2 && candidate.y.length >= 1
+    && candidate.x.every((v) => Number.isFinite(Number(v)))
+    && candidate.y.every((v) => Number.isFinite(Number(v)))
+    && new Set(candidate.x.map(Number)).size === candidate.x.length
+    && new Set(candidate.y.map(Number)).size === candidate.y.length
+    && candidate.values.every((row) => row.every((v) => Number.isFinite(Number(v)))));
+  if (!parityTable) throw new Error('No suitable numeric table for log parity');
+  const xa = Number(parityTable.x[0]), xb = Number(parityTable.x[1]), yy = Number(parityTable.y[0]);
+  const makeRows = () => Array.from({ length: 31 }, (_, i) => ({
+    t: i / 10, x: xa, y: yy, afr: 15, target: 14.7,
+  }));
+  const excursion = makeRows(); excursion[8].x = xb;
+  const split = makeRows(); for (let i = 12; i < 20; i += 1) split[i].x = xb;
+  const gap = makeRows().filter((_, i) => ![12, 13, 14].includes(i));
+  const invalid = makeRows(); invalid[12].x = null;
+  const duplicate = makeRows(); duplicate.push({ ...duplicate[15] });
+  const missingTime = makeRows(); missingTime.push({ t: null, x: xa, y: yy, afr: null, target: 14.7 });
+  const stateOnly = makeRows().map((r, i) => ({ ...r, afr: i % 5 === 0 ? 15 : null }));
+  const rejected = makeRows(); rejected[15].afr = 31;
+  const varianceBoundary = makeRows().map((r, i) => ({ ...r, afr: i % 2 ? 14.2 : 15.2 }));
+  const nonDecimal = makeRows(); nonDecimal[12].x = '0x10';
+  const duplicateConflict = makeRows(); duplicateConflict.push({ ...duplicateConflict[15], x: xb, afr: null });
+  const axisExcursion = makeRows(); axisExcursion[12].x = Math.max(xa, xb, ...parityTable.x.map(Number)) + 1;
+  const invalidTarget = makeRows(); invalidTarget[13].target = null;
+  const rowsMs = makeRows().map((r) => ({ ...r, t: Math.round(r.t * 1000) })).reverse();
+  const epoch = makeRows().map((r) => ({ ...r, t: r.t + 1700000000 })); epoch[11].x = xb;
+  const cases = [
+    { name: 'stable', rows: makeRows() },
+    { name: 'interior', rows: excursion },
+    { name: 'split', rows: split, settle_time_ms: 0 },
+    { name: 'gap', rows: gap, settle_time_ms: 0 },
+    { name: 'invalid', rows: invalid, settle_time_ms: 0 },
+    { name: 'duplicate', rows: duplicate, settle_time_ms: 0 },
+    { name: 'unknown-time', rows: missingTime, settle_time_ms: 0 },
+    { name: 'state-only', rows: stateOnly, settle_time_ms: 0 },
+    { name: 'rejected-afr', rows: rejected, settle_time_ms: 0 },
+    { name: 'variance-boundary', rows: varianceBoundary, settle_time_ms: 0, max_afr_stddev: 0.5 },
+    { name: 'nondecimal-state', rows: nonDecimal, settle_time_ms: 0 },
+    { name: 'conflicting-state-only-duplicate', rows: duplicateConflict, settle_time_ms: 0 },
+    { name: 'outside-axis', rows: axisExcursion, settle_time_ms: 0 },
+    { name: 'invalid-target', rows: invalidTarget, target_afr_channel: 'target', settle_time_ms: 0 },
+    { name: 'no-time', rows: split, time_channel: '' },
+    { name: 'milliseconds-delay-reordered', rows: rowsMs, timestamp_unit: 'milliseconds', wideband_delay_ms: 200 },
+    { name: 'epoch', rows: epoch, wideband_delay_ms: 160, settle_time_ms: 0 },
+    { name: 'rate-limit', rows: excursion, max_x_rate_per_s: 0.01, settle_time_ms: 0 },
+    { name: 'rate-reversal-exact', rows: [
+      { t: 0, x: xa, y: yy, afr: null },
+      { t: 1, x: xa + (xb - xa) * 0.4, y: yy, afr: 15 },
+      { t: 2, x: xa, y: yy, afr: null },
+    ], settle_time_ms: 0, max_time_gap_ms: 1000, min_cell_duration_ms: 0, min_samples: 1,
+    max_x_rate_per_s: Math.abs(xb - xa) * 0.2 },
+    { name: 'rate-reversal-nonzero-dwell', rows: Array.from({ length: 31 }, (_, i) => ({
+      t: i / 10, x: xa + (i % 2 ? (xb - xa) * 0.4 : 0), y: yy, afr: 15,
+    })), settle_time_ms: 200, min_cell_duration_ms: 1000,
+    max_x_rate_per_s: Math.abs(xb - xa) },
+    { name: 'rate-invalid-neighbour', rows: [
+      { t: 0, x: xa, y: yy, afr: null }, { t: 0.05, x: null, y: yy, afr: null },
+      { t: 0.1, x: xa, y: yy, afr: 15 }, { t: 0.2, x: xa, y: yy, afr: null },
+    ], settle_time_ms: 0, min_cell_duration_ms: 0, min_samples: 1, max_x_rate_per_s: 5 },
+    { name: 'no-rate-invalid-neighbour', rows: [
+      { t: 0, x: xa, y: yy, afr: null }, { t: 0.05, x: null, y: yy, afr: null },
+      { t: 0.1, x: xa, y: yy, afr: 15 }, { t: 0.2, x: xa, y: yy, afr: null },
+    ], settle_time_ms: 0, min_cell_duration_ms: 0, min_samples: 1 },
+    { name: 'channel-target', rows: split, target_afr_channel: 'target', settle_time_ms: 0 },
+    { name: 'table-target', rows: split, target_afr_table: { x: [xa, xb], y: [yy], values: [[14, 15]] }, settle_time_ms: 0 },
+    { name: 'narrow-target-axis', rows: makeRows().map(r => ({...r, x: (xa + xb) / 2 + 5e-11})), target_afr_table: { x: [(xa + xb) / 2, (xa + xb) / 2 + 1e-10], y: [yy], values: [[14, 15]] }, settle_time_ms: 0 },
+  ];
+  for (let seed = 0; seed < 30; seed += 1) {
+    let value = seed + 1;
+    const generated = makeRows().map((r) => {
+      value = (value * 1664525 + 1013904223) >>> 0;
+      return { ...r, x: value % 4 === 0 ? xb : xa, afr: value % 17 === 0 ? null : 15 };
+    });
+    cases.push({ name: `generated-${seed}`, rows: generated, settle_time_ms: seed % 2 ? 0 : 500 });
+  }
+  for (let seed = 0; seed < 200; seed += 1) {
+    let state = seed * 11939 + 12;
+    const rand = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
+    let stateX = xa;
+    const rows = Array.from({ length: 80 }, (_, i) => {
+      if (i % 10 === 0) stateX = [xa, xb, xa + (xb - xa) * 0.49, xa + (xb - xa) * 0.51][Math.floor(rand() * 4)];
+      return { t: (seed % 4 === 0 ? 1700000000 : 0) + i / 10, x: stateX, y: yy,
+        afr: rand() < 0.08 ? null : Math.round((14.7 + (rand() - 0.5) * 1.1) * 10000) / 10000,
+        target: 14.7 };
+    });
+    if (seed % 11 === 0) rows[25].x = null;
+    if (seed % 17 === 0) rows.push({ ...rows[45] });
+    if (seed % 13 === 0) rows.reverse();
+    cases.push({ name: `varied-${seed}`, rows, settle_time_ms: seed % 2 ? 0 : 200,
+      wideband_delay_ms: seed % 3 ? 0 : 100, min_cell_duration_ms: seed % 2 ? 0 : 500 });
+  }
+  for (let seed = 0; seed < 100; seed += 1) {
+    let state = seed + 437;
+    const rows = Array.from({ length: 19 }, (_, i) => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return { t: i / 10, x: xa, y: yy, afr: 14.4 + ((state >>> 12) % 6000) / 10000, target: 14.7 };
+    });
+    function compensated(values) {
+      let sum = 0, correction = 0;
+      values.forEach(value => { const next = sum + value; correction += Math.abs(sum) >= Math.abs(value)
+        ? (sum - next) + value : (value - next) + sum; sum = next; });
+      return sum + correction;
+    }
+    const mean = compensated(rows.map(row => row.afr)) / rows.length;
+    const sd = Math.sqrt(compensated(rows.map(row => (row.afr - mean) ** 2)) / rows.length);
+    cases.push({ name: `threshold-${seed}`, rows, settle_time_ms: 0, min_cell_duration_ms: 0, max_afr_stddev: sd });
+    if (seed < 50) for (const delta of [-2e-9, -5e-10, 5e-10, 2e-9]) {
+      cases.push({ name: `threshold-offset-${seed}-${delta}`, rows, settle_time_ms: 0, min_cell_duration_ms: 0, max_afr_stddev: sd + delta });
+    }
+  }
+  for (const count of [10, 20, 100, 250, 1000, 5000]) {
+    const rows = Array.from({ length: count }, (_, i) => ({
+      t: i / 100, x: xa, y: yy, afr: i % 2 ? 14.2 : 15.2, target: 14.7,
+    }));
+    cases.push({ name: `variance-limit-${count}`, rows, settle_time_ms: 0, min_cell_duration_ms: 0 });
+  }
+  if (process.env.GUZZI_LOG_STRESS === '1') {
+    cases.push({ name: '200000-stable', settle_time_ms: 0, rows: Array.from({ length: 200000 }, (_, i) => ({
+      t: i / 100, x: xa, y: yy, afr: 15, target: 14.7,
+    })) });
+  }
+  const bodyFor = (c) => {
+    const { name, ...rest } = c;
+    return { path: imagePath, xdf: fitted.filename, table: parityTable.id,
+      x_channel: 'x', y_channel: 'y', measured_afr_channel: 'afr',
+      ...(c.target_afr_channel || c.target_afr_table ? {} : { target_afr_constant: 14.7 }),
+      time_channel: 't', min_samples: 3, max_time_gap_ms: 250,
+      ...rest };
+  };
+  const bodies = cases.map(bodyFor);
+  const python = spawnSync(process.env.PYTHON || 'python3', ['tests/demo_log_parity.py'], {
+    cwd: ROOT, input: JSON.stringify({ table: parityTable, bodies }), encoding: 'utf8', maxBuffer: 20 * 1024 * 1024,
+  });
+  if (python.status !== 0) throw new Error(`Python parity runner failed: ${python.stderr}`);
+  const expected = JSON.parse(python.stdout);
+  const fields = ['analysis_contract', 'rows_received', 'rows_used', 'rows_used_in_selected_visits', 'skipped', 'cells', 'proposals'];
+  function resultShape(payload) {
+    const result = Object.fromEntries(fields.map((field) => [field, payload[field]]));
+    if (result.proposals) result.proposals = result.proposals.map((p) => ({
+      ...p, proposed_value: Math.round(p.proposed_value * 1e9) / 1e9,
+    }));
+    return result;
+  }
+  for (let i = 0; i < cases.length; i += 1) {
+    const actual = await post('/api/maps/analyze-log', bodies[i]);
+    const left = JSON.stringify(resultShape(actual.payload)), right = JSON.stringify(resultShape(expected[i]));
+    if (cases[i].name === 'rate-reversal-exact') check('rate reversal is refused in demo',
+      actual.payload.skipped.transient === 1 && actual.payload.proposals.length === 0);
+    if (cases[i].name === 'rate-reversal-nonzero-dwell') check('reversals do not gain dwell in demo',
+      actual.payload.rows_used === 0 && actual.payload.proposals.length === 0);
+    if (cases[i].name === 'rate-invalid-neighbour') check('invalid rate segment is refused in demo',
+      actual.payload.skipped.alignment_gap === 1 && actual.payload.proposals.length === 0);
+    if (cases[i].name === 'no-rate-invalid-neighbour') check('exact zero-window state without rate remains usable in demo',
+      actual.payload.rows_used === 1 && actual.payload.proposals.length === 1);
+    // Compare parsed values rather than object key insertion order.
+    const { isDeepStrictEqual } = await import('node:util');
+    check(`Python/demo log parity: ${cases[i].name}`,
+      actual.status === 200 && isDeepStrictEqual(resultShape(actual.payload), resultShape(expected[i])),
+      `demo=${left.slice(0, 350)} python=${right.slice(0, 350)}`);
+  }
 }
 
 /* The advanced builder changes a copy of the protected base map only when an

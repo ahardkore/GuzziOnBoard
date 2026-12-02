@@ -2375,7 +2375,7 @@
         <div id="mapBuildChanges"><p class="muted small">No staged changes. Render a map and select table values or constants.</p></div>
         <details class="map-log-tools">
           <summary><b>Offline log overlay &amp; bounded fuel-correction review</b></summary>
-          <p class="muted small">Import a CSV containing time, load/RPM, and separately measured and target AFR. When a time column is selected, ECU state is interpolated at the measured-wideband time minus the explicitly configured delay; gaps, unsettled cells, excessive axis rates, and insufficient aligned cell dwell are rejected. Analysis never changes the image and caps proposed fuel changes. Confirm the selected table really controls fuel quantity under the logged conditions, and match the log axes and cylinder to the table. These inputs require AFR, not lambda; no lambda conversion is performed.</p>
+          <p class="muted small">Import a CSV containing time, load/RPM, and separately measured and target AFR. When a time column is selected, ECU state is interpolated at the measured-wideband time minus the explicitly configured delay; gaps, unsettled cells, excessive axis rates, and insufficient duration in the longest single visit are rejected. The visit is estimated by linear interpolation; behavior between samples and sensor health remain unknown. Other visits are excluded from its statistics. Analysis never changes the image and caps proposed fuel changes. Confirm the selected table really controls fuel quantity under the logged conditions, and match the log axes and cylinder to the table. These inputs require AFR, not lambda; no lambda conversion is performed.</p>
           <div class="toolbar">
             <label class="inline">Log CSV <input type="file" id="mapLogFile" accept="text/csv,.csv"></label>
             <span class="muted small" id="mapLogSummary">No log loaded.</span>
@@ -2393,7 +2393,7 @@
             <label>Timestamp unit<select id="mapLogTimeUnit"><option value="seconds">seconds</option><option value="milliseconds">milliseconds</option></select></label>
             <label>Wideband delay (ms)<input type="number" id="mapLogDelay" min="0" max="5000" step="1" value="0"></label>
             <label>Same-cell settling (ms)<input type="number" id="mapLogSettle" min="0" max="5000" step="1" value="500"></label>
-            <label>Minimum aligned dwell/cell (ms)<input type="number" id="mapLogDuration" min="0" max="60000" step="1" value="1000"></label>
+            <label>Minimum selected visit duration/cell (ms)<input type="number" id="mapLogDuration" min="0" max="60000" step="1" value="1000"></label>
             <label>Maximum timeline gap (ms)<input type="number" id="mapLogGap" min="1" max="5000" step="1" value="250"></label>
             <label>Maximum X-axis rate/unit/s (optional)<input type="number" id="mapLogXRate" min="0.000001" step="any" placeholder="disabled"></label>
             <label>Maximum Y-axis rate/unit/s (optional)<input type="number" id="mapLogYRate" min="0.000001" step="any" placeholder="disabled"></label>
@@ -2402,6 +2402,7 @@
             <label>Max AFR std. deviation<input type="number" id="mapLogStddev" min="0.05" max="3" step="0.05" value="0.5"></label>
           </div>
           <div class="toolbar">
+            <span class="muted small">Clear staged edits before analyzing the rendered source.</span>
             <button class="btn" id="mapLogAnalyzeBtn" disabled>Analyze log</button>
             <button class="btn danger" id="mapLogStageBtn" disabled>Stage eligible proposals…</button>
           </div>

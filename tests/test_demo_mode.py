@@ -17,6 +17,7 @@ These tests guard the three ways that arrangement can rot:
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -332,6 +333,18 @@ def test_demo_backend_drives_a_whole_session():
         capture_output=True, text=True, cwd=ROOT, timeout=300,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_demo_log_analyzer_matches_workstation_on_synthetic_cases():
+    """Exercise both implementations via the actual hosted-demo API handler."""
+    result = subprocess.run(
+        ["node", str(Path(__file__).parent / "demo_browser_check.mjs")],
+        env={**os.environ, "GUZZI_LOG_PARITY": "1", "PYTHON": sys.executable},
+        capture_output=True, text=True, cwd=ROOT, timeout=300,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Python/demo log parity: generated-29" in result.stdout
 
 
 #: Three definitions chosen to span the shapes the parser has to get right:

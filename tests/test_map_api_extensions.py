@@ -126,3 +126,29 @@ def test_recommendation_package_is_reloaded_and_exactly_locks_the_plan(tmp_path,
     }]
     with pytest.raises(TuningError, match="exactly"):
         api._recommendation_package(body, xdf, source)
+
+
+def test_log_analysis_optional_render_hash_locks(tmp_path, monkeypatch):
+    xdf_path = tmp_path / 'fixture.xdf'
+    xdf_path.write_text(build_xdf(), encoding='utf-8')
+    xdf = XdfFile.from_file(xdf_path)
+    path = tmp_path / 'source.bin'
+    path.write_bytes(bytes(DEVICE_SIZE))
+    api = Api(Workstation(session_dir=tmp_path / 'sessions'))
+    monkeypatch.setattr(api, '_load_xdf', lambda ref: xdf)
+    body = {
+        'path': str(path), 'xdf': str(xdf_path), 'table': xdf.tables[0].item_id,
+        'x_channel': 'rpm', 'y_channel': 'tps', 'measured_afr_channel': 'measured',
+        'target_afr_channel': 'target', 'rows': [{'rpm': 0, 'tps': 0, 'measured': 15, 'target': 14}],
+        'expected_source_sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+        'expected_xdf_sha256': xdf.file_sha256,
+    }
+    status, report = api.post_maps_analyze_log(body)
+    assert status == 200, report
+    path.write_bytes(b'\x01' + bytes(DEVICE_SIZE - 1))
+    status, report = api.post_maps_analyze_log(body)
+    assert status == 400 and 'source image changed' in report['error']
+    body['expected_source_sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+    body['expected_xdf_sha256'] = '0' * 64
+    status, report = api.post_maps_analyze_log(body)
+    assert status == 400 and 'XDF changed' in report['error']

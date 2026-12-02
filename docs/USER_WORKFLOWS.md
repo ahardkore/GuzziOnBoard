@@ -66,14 +66,50 @@ deliberately stages them. Selecting an explicit time column enables seconds- or
 milliseconds-based alignment: measured AFR at `t` is paired with interpolated
 load/RPM/target at `t − wideband delay`. Rows with valid timestamp/state but no
 wideband sample remain interpolation anchors. Maximum timeline gap, same-cell
-settling and optional axis-rate limits reject unaligned or transient samples;
-a minimum aligned dwell per cell prevents a burst of tightly packed samples
-from satisfying the sample-count gate. Timeline construction and every skip
-reason are reported. Omitting time leaves row-synchronous analysis and is
-labelled accordingly. Delay and filter values must come from the actual logger,
-sensor and installation; the app supplies no asserted calibration defaults.
-Closed-loop state, leaks, sensor health and table semantics remain operator
+settling and optional axis-rate limits reject unaligned or transient samples.
+For timestamped data, each cell uses only the longest single accepted same-cell
+visit: sample count, mean, variance and minimum duration all refer to that
+visit, not the span between separate visits. On ties the most observations,
+then the earliest visit, are selected. Other visits are excluded and counted.
+A rejected timed observation, invalid/ambiguous state, cell exit or excessive
+gap breaks a visit; duplicate measured timestamps are rejected. An unplaceable
+timestamp prevents asserting a timed visit anywhere in that log. This is
+conservative and can reject usable logs. The selected duration is between its
+first and last accepted observations under linear state interpolation; it
+cannot prove what happened between telemetry samples. The selected visit may
+still be ineligible and a shorter visit is not substituted. To avoid a last-bit
+threshold discrepancy authorizing a proposal, standard deviation at or within
+1e-9 below the configured limit is ineligible; this conservative margin does
+not prove numerical equivalence for all inputs.
+
+The `single-visit-v1` log-analysis contract retains `rows_used` for all binned
+observations and provides `rows_used_in_selected_visits`; a cell's `samples`
+and `time_span_s` describe the selected visit, with `total_accepted_samples`,
+`visit_count` and `excluded_other_visit_samples` for context. This differs from
+the earlier first-to-last/all-visit interpretation. Omitting time leaves the
+older row-synchronous analysis; dwell, delay and transient alignment are not
+evaluated. Delay and filter values must come from the actual logger, sensor and
+installation; the app supplies no asserted calibration defaults. Axis-rate
+limits are evaluated at aligned measurements, not continuously. At an exact
+state timestamp the larger absolute one-sided rate is used, so an abrupt
+reversal cannot cancel in a central average; between timestamps the segment's
+linear rate is used. With rate filtering enabled, an invalid state row in an
+adjacent segment makes the exact-timestamp rate unsupported and rejects that
+observation. Closed-loop
+state, fuel cuts, leaks, sensor health and table semantics remain operator
 review items; log arithmetic is not evidence by itself.
+
+The overlay analyzes the rendered source, not pending map edits. Clear staged
+changes before analysis. Editing analysis settings or map changes clears the
+report and overlay; analyze again before staging. The UI sends the source image
+and XDF hashes from the render to the analysis, preview, and build endpoints.
+Those requests reject a different source or definition, and the build also
+requires the exact preview plan hash. These checks are not continuous file
+locks: they bind the bytes read at each operation, not external files at all
+other times. Changed map inputs during rendering discard that render response;
+changed inputs or edits during preview/review require a new preview. Preserve
+the files and review the exact preview and diff. These checks do not establish
+fitment or tuning safety.
 
 User/community recommendation packages are loaded only from the local registry.
 They require maintainer/source provenance, exact XDF SHA-256, ECU/motorcycle

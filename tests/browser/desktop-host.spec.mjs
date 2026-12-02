@@ -2420,3 +2420,43 @@ test('desktop help center indexes the live ECU catalog and the bundled XDF libra
   await expect(page.locator('#helpSpotlightModal')).toBeHidden();
   expect(page.failures).toEqual([]);
 });
+
+test('desktop offline log analysis rejects an exact-timestamp axis reversal', async ({ page }) => {
+  const root = resolve('.desktop-test-data', 'log-rate-fixture');
+  mkdirSync(root, {recursive: true});
+  const image = join(root, 'synthetic.bin');
+  const definition = join(root, 'synthetic.xdf');
+  const bytes = Buffer.from([100, 100]);
+  writeFileSync(image, bytes);
+  writeFileSync(definition, `<?xml version="1.0"?>
+<XDFFORMAT version="1.60"><XDFHEADER><deftitle>Synthetic rate test</deftitle><REGION size="0x2"/></XDFHEADER>
+<XDFTABLE uniqueid="synthetic-fuel"><title>Synthetic fuel</title>
+<XDFAXIS id="x"><indexcount>2</indexcount><LABEL index="0" value="0"/><LABEL index="1" value="100"/></XDFAXIS>
+<XDFAXIS id="y"><indexcount>1</indexcount><LABEL index="0" value="0"/></XDFAXIS>
+<XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0" mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="2"/>
+<MATH equation="X"><VAR id="X"/></MATH></XDFAXIS></XDFTABLE></XDFFORMAT>`);
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-backend', 'live');
+  const reports = await page.evaluate(async ({image, definition}) => {
+    const body = {
+      path: image, xdf: definition, table: 'synthetic-fuel',
+      rows: [{t:0,x:0,y:0,afr:null}, {t:1,x:40,y:0,afr:15}, {t:2,x:0,y:0,afr:null}],
+      x_channel:'x', y_channel:'y', measured_afr_channel:'afr', target_afr_constant:14,
+      time_channel:'t', settle_time_ms:0, min_cell_duration_ms:0, max_time_gap_ms:1000, min_samples:1,
+    };
+    const result = [];
+    for (const limit of [25, 40]) {
+      const response = await fetch('/api/maps/analyze-log', {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...body, max_x_rate_per_s:limit})});
+      result.push({status:response.status, data:await response.json()});
+    }
+    return result;
+  }, {image, definition});
+  expect(reports[0].status).toBe(200);
+  expect(reports[0].data.skipped.transient).toBe(1);
+  expect(reports[0].data.proposals).toHaveLength(0);
+  expect(reports[1].status).toBe(200);
+  expect(reports[1].data.proposals).toHaveLength(1);
+  expect(readFileSync(image)).toEqual(bytes);
+  expect(page.failures).toEqual([]);
+});

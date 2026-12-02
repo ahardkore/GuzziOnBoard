@@ -997,6 +997,7 @@ async function selectForOfflineMaps() {
     state.selection = selection;
     renderNotices(selection.notices);
     await refreshStatus();
+    invalidateLogAnalysis();
     maps.render = null;
     maps.changes.clear();
     maps.selection.clear(); maps.selectionAnchor = null;
@@ -2885,6 +2886,7 @@ function open5amResearchMap(path, extraBlocks) {
     notice.innerHTML = '<div class="gate-card warn">5AM research read saved, but existing staged edits were preserved. Finish or clear them before opening the new image.</div>';
     return;
   }
+  invalidateLogAnalysis();
   maps.render = null; maps.selection.clear(); maps.selectionAnchor = null;
   maps.undo = []; maps.redo = []; maps.preview = null;
   invalidateResearchPreview();
@@ -2928,8 +2930,9 @@ async function openHondaResearchMap(path, part) {
     renderXdfFitNote();
     $('#mapsImagePath').value = path;
     $('#mapsAddressBase').value = '';
+    const request = beginMapRender();
     const render = await api('/api/maps/render', { method: 'POST', body: { path, xdf, address_base: null } });
-    if (maps.changes.size) throw new Error('Existing staged edits were preserved; open the saved read after clearing them.');
+    if (!mapRenderRequestCurrent(request)) throw new Error('Map inputs changed while opening the read; render again.');
     renderMapsResult(render);
     toast('Honda research map opened from the saved read; verify definition and fitment.', 'warn');
   } catch (err) {
@@ -3372,6 +3375,8 @@ const maps = {
   traceMappings: new Map(),
 };
 
+let mapRenderRequestId = 0;
+
 const fmtValue = (v) => {
   if (typeof v === 'boolean') return v ? 'ON' : 'OFF';
   const num = Number(v);
@@ -3608,10 +3613,11 @@ async function openBuellResearchMap(read, isCurrent, snapshotTarget, onSaved) {
       researchPreviewVersion !== previousVersion || $('#mapsImagePath').value !== previousPath)
     throw new Error('The read or map selection changed; existing work was preserved.');
   if (!maps.byFile[read.map_xdf]) throw new Error('The source research definition is unavailable.');
+  const request = beginMapRender();
   const render = await api('/api/maps/render', {method:'POST', body:{
     path:read.original_path, xdf:read.map_xdf, address_base:0,
   }});
-  if (!isCurrent() || maps.changes.size || maps.render !== previousRender ||
+  if (!mapRenderRequestCurrent(request) || !isCurrent() || maps.changes.size || maps.render !== previousRender ||
       researchPreviewVersion !== previousVersion || $('#mapsImagePath').value !== previousPath)
     throw new Error('The read or map selection changed; existing work was preserved.');
   if (render.source?.path !== read.original_path || render.source?.sha256 !== read.sha256)
@@ -3638,6 +3644,7 @@ async function openUserResearchMap(kind, path, sha256, isCurrent, snapshotTarget
       researchPreviewVersion !== previousVersion || $('#mapsImagePath').value !== previousPath)
     throw new Error('The read or map selection changed; existing work was preserved.');
   maps[kind + 'Handoff'] = {path, sha256, isCurrent, snapshotTarget, onSaved};
+  invalidateLogAnalysis();
   maps.render = null; maps.selection.clear(); maps.selectionAnchor = null;
   maps.undo = []; maps.redo = []; maps.preview = null;
   invalidateResearchPreview();
@@ -3904,6 +3911,7 @@ function invalidateResearchPreview() {
 function restoreMapChanges(snapshot) {
   invalidateResearchPreview();
   maps.changes = new Map(snapshot.map(([key, value]) => [key, { ...value }]));
+  invalidateLogAnalysis();
   maps.preview = null;
   syncMapEditorButtons();
   renderMapBuildState();
@@ -3919,6 +3927,7 @@ function mutateMapChanges(mutator) {
     maps.redo = [];
     maps.preview = null;
     invalidateResearchPreview();
+    invalidateLogAnalysis();
   }
   syncMapEditorButtons();
   renderMapBuildState();
@@ -4736,18 +4745,22 @@ function renderMapLogControls() {
   };
   $('#mapLogTime').onchange = setTimeControlState;
   setTimeControlState();
-  $('#mapLogAnalyzeBtn').disabled = !maps.render || !maps.logRows.length;
+  $('#mapLogAnalyzeBtn').disabled = !maps.render || !maps.logRows.length || maps.changes.size > 0;
   $('#mapLogStageBtn').disabled = !(maps.logAnalysis?.proposals || []).length;
 }
 
 function drawMapLogOverlay(report) {
   $$('.map-value.log-overlay').forEach((cell) => {
     cell.classList.remove('log-overlay'); cell.style.removeProperty('--log-error');
+    if (cell.dataset.logOriginalTitle !== undefined) {
+      cell.title = cell.dataset.logOriginalTitle; delete cell.dataset.logOriginalTitle;
+    }
   });
   (report?.cells || []).forEach((overlay) => {
     const cell = $$('.map-value').find((candidate) => candidate.dataset.mapId === report.table.id
       && Number(candidate.dataset.mapRow) === overlay.row && Number(candidate.dataset.mapCol) === overlay.col);
     if (!cell) return;
+    cell.dataset.logOriginalTitle = cell.title;
     cell.classList.add('log-overlay');
     cell.style.setProperty('--log-error', `${Math.max(-15, Math.min(15, overlay.correction_percent))}`);
     cell.title += ` · log: ${overlay.samples} samples, AFR ${overlay.measured_afr}/${overlay.target_afr}, proposal ${overlay.correction_percent}%`;
@@ -4770,10 +4783,14 @@ function tuningTipsHtml(render) {
 }
 
 function renderMapsResult(render) {
+  mapRenderRequestId += 1;
+  invalidateLogAnalysis();
   invalidateResearchPreview();
   const meta = render.xdf || {};
   maps.render = render;
+  maps.logRenderXdf = $('#xdfSelect').value;
   if (render.source?.path) $('#mapsImagePath').value = render.source.path;
+  maps.logRenderInputs = JSON.stringify([$('#mapsImagePath').value.trim(), $('#mapsAddressBase').value.trim(), maps.logRenderXdf]);
   maps.changes.clear();
   maps.selection.clear();
   maps.selectionAnchor = null;
@@ -4936,13 +4953,18 @@ $('#mapsRefreshBtn').onclick = loadXdfs;
 $('#mapsBaseBtn').onclick = async () => {
   const xdf = $('#xdfSelect').value;
   if (!xdf) return toast('Choose the definition for this ECU first.', 'bad');
-  $('#mapsOut').innerHTML = '<p class="muted">Loading the protected base map…</p>';
+  const request = beginMapRender();
+  const addressBase = $('#mapsAddressBase').value.trim() || null;
+  $('#mapsOut').innerHTML = `<p class="muted" data-map-render-request="${request.id}">Loading the protected base map…</p>`;
   try {
-    renderMapsResult(await api('/api/maps/render', {
-      method: 'POST', body: { use_base_map: true, region: 'flash', xdf, address_base: $('#mapsAddressBase').value.trim() || null },
-    }));
+    const result = await api('/api/maps/render', {
+      method: 'POST', body: { use_base_map: true, region: 'flash', xdf, address_base: addressBase },
+    });
+    if (!mapRenderRequestCurrent(request)) return discardMapRender(request);
+    renderMapsResult(result);
     toast('Protected base map loaded. Select values, then edit or transform them.', 'ok');
   } catch (err) {
+    if (!mapRenderRequestCurrent(request)) return discardMapRender(request);
     $('#mapsOut').innerHTML = `<div class="gate-card bad"><h4>Could not load base map</h4><p>${esc(err.message)}</p></div>`;
   }
 };
@@ -5194,6 +5216,21 @@ $('#mapBuildBtn').onclick = async () => {
   const source = maps.render?.source;
   const changes = [...maps.changes.values()];
   if (!source || !changes.length) return toast('Load a map and stage at least one change.', 'bad');
+  if (!source.sha256 || !maps.render.xdf?.sha256 || !mapLogRenderInputsMatch())
+    return toast('Render the selected source and definition again before building.', 'bad');
+  const rendered = maps.render;
+  const version = mapLogVersion;
+  const changesSignature = JSON.stringify(mapChangesSnapshot());
+  const buildInputs = () => JSON.stringify(['mapAckCheck', 'mapNonBaseAccept', 'mapEvidenceMode',
+    'mapEvidenceTitle', 'mapEvidenceUrl', 'mapEvidenceRationale', 'mapEvidenceQuote',
+    'mapChecksumProvider', 'mapPackageSelect'].map((id) => {
+    const element = $(`#${id}`);
+    return element?.type === 'checkbox' ? element.checked : element?.value;
+  }));
+  const inputSignature = buildInputs();
+  const buildStillCurrent = () => version === mapLogVersion && rendered === maps.render &&
+    mapLogRenderInputsMatch() && changesSignature === JSON.stringify(mapChangesSnapshot()) &&
+    inputSignature === buildInputs();
   if (!$('#mapAckCheck').checked) {
     return toast('Review and accept the liability acknowledgement before building.', 'bad');
   }
@@ -5224,6 +5261,8 @@ $('#mapBuildBtn').onclick = async () => {
     xdf: $('#xdfSelect').value,
     path: source.path,
     use_base_map: !!source.is_base_map,
+    expected_source_sha256: source.sha256,
+    expected_xdf_sha256: maps.render.xdf.sha256,
     region: 'flash',
     address_base: maps.render.address_base,
     checksum_provider: $('#mapChecksumProvider').value || null,
@@ -5245,6 +5284,10 @@ $('#mapBuildBtn').onclick = async () => {
     preview = await api('/api/maps/preview', { method: 'POST', body });
   } catch (err) {
     $('#mapBuildOut').innerHTML = `<div class="gate-card bad"><h4>Preview refused</h4><p class="small">${esc(err.message)}</p></div>`;
+    return;
+  }
+  if (!buildStillCurrent()) {
+    $('#mapBuildOut').innerHTML = '<div class="gate-card warn">Map inputs changed during preview; preview again.</div>';
     return;
   }
   maps.preview = preview;
@@ -5291,10 +5334,18 @@ $('#mapBuildBtn').onclick = async () => {
     $('#mapBuildOut').innerHTML = '<div class="gate-card warn"><h4>Plan previewed; no file built</h4><p class="small">Change the staged values or build again when the plan is ready.</p></div>';
     return;
   }
+  if (!buildStillCurrent()) {
+    $('#mapBuildOut').innerHTML = '<div class="gate-card warn">Map inputs changed during review; preview again.</div>';
+    return;
+  }
   body.expected_plan_sha256 = preview.plan_sha256;
   $('#mapBuildOut').innerHTML = '<p class="muted">Building the reviewed map file…</p>';
   try {
     const result = await api('/api/maps/build', { method: 'POST', body });
+    if (!buildStillCurrent()) {
+      $('#mapBuildOut').innerHTML = `<div class="gate-card warn"><h4>File built; current work preserved</h4><p class="small">Inputs changed while the build was running. The earlier reviewed file was saved at <code>${esc(result.path)}</code>; it was not staged in the current editor.</p></div>`;
+      return;
+    }
     $('#imagePath').value = result.path;
     $('#mapsDiffPath').value = result.path;
     const quantized = (result.changes || []).filter((c) => c.quantized).length;
@@ -5496,6 +5547,46 @@ $('#mapPackageStageBtn').onclick = async () => {
 const MAP_LOG_SETTINGS = ['mapLogTable', 'mapLogX', 'mapLogY', 'mapLogMeasured', 'mapLogTarget',
   'mapLogTime', 'mapLogTimeUnit', 'mapLogDelay', 'mapLogSettle', 'mapLogDuration',
   'mapLogGap', 'mapLogXRate', 'mapLogYRate', 'mapLogMinSamples', 'mapLogCap', 'mapLogStddev'];
+let mapLogVersion = 0;
+let mapLogFileVersion = 0;
+function invalidateLogAnalysis(message = true) {
+  const wasActive = !!maps.logAnalysis || $('#mapLogOut').textContent.includes('Binning in-range');
+  mapLogVersion += 1;
+  maps.logAnalysis = null;
+  drawMapLogOverlay(null);
+  $('#mapLogStageBtn').disabled = true;
+  if (message && wasActive) $('#mapLogOut').textContent = 'Analysis inputs changed; analyze the log again.';
+  if ($('#mapLogAnalyzeBtn')) $('#mapLogAnalyzeBtn').disabled = !maps.render || !maps.logRows.length || maps.changes.size > 0;
+}
+
+[...MAP_LOG_SETTINGS, 'mapLogTargetMode', 'mapLogTargetConst', 'mapLogTargetTable',
+  'xdfSelect', 'mapsImagePath', 'mapsAddressBase', 'imagePath'].forEach((id) => {
+  const element = $(`#${id}`);
+  element?.addEventListener('input', () => invalidateLogAnalysis());
+  element?.addEventListener('change', () => invalidateLogAnalysis());
+});
+function currentMapRenderInputs() {
+  return JSON.stringify([$('#xdfSelect').value, $('#mapsImagePath').value.trim(),
+    $('#imagePath').value.trim(), $('#mapsAddressBase').value.trim()]);
+}
+function beginMapRender() {
+  invalidateLogAnalysis();
+  return { id: ++mapRenderRequestId, version: mapLogVersion, render: maps.render,
+    inputs: currentMapRenderInputs(), changes: JSON.stringify(mapChangesSnapshot()) };
+}
+function mapRenderRequestCurrent(request) {
+  return request.id === mapRenderRequestId && request.version === mapLogVersion &&
+    request.render === maps.render && request.inputs === currentMapRenderInputs() &&
+    request.changes === JSON.stringify(mapChangesSnapshot());
+}
+function discardMapRender(request) {
+  const pending = $(`#mapsOut [data-map-render-request="${request.id}"]`);
+  if (pending) pending.textContent = 'Map inputs changed during rendering; render again.';
+}
+function mapLogRenderInputsMatch() {
+  return maps.logRenderInputs === JSON.stringify([$('#mapsImagePath').value.trim(),
+    $('#mapsAddressBase').value.trim(), $('#xdfSelect').value]);
+}
 function mapLogSettings() {
   const base = Object.fromEntries(MAP_LOG_SETTINGS.map((id) => [id, $(`#${id}`).value]));
   if ($('#mapLogTargetMode')) base.mapLogTargetMode = $('#mapLogTargetMode').value;
@@ -5542,6 +5633,8 @@ window.guzziLoadJetDriveOverlay = ({ headers, rows, sampleCount = 0 } = {}) => {
     toast('JetDrive capture needs at least one complete multi-channel frame to populate the AFR overlay.', 'bad');
     return;
   }
+  mapLogFileVersion += 1;
+  invalidateLogAnalysis(false);
   maps.logHeaders = headers;
   maps.logRows = rows;
   maps.logMeta = null;
@@ -5568,11 +5661,17 @@ window.guzziLoadJetDriveOverlay = ({ headers, rows, sampleCount = 0 } = {}) => {
 $('#mapLogFile').onchange = async () => {
   const file = $('#mapLogFile').files?.[0];
   if (!file) return;
+  const fileVersion = ++mapLogFileVersion;
+  invalidateLogAnalysis(false);
+  maps.logRows = []; maps.logHeaders = []; maps.logMeta = null;
+  $('#mapLogOut').innerHTML = '';
+  renderMapLogControls();
   try {
     const bytes = await file.arrayBuffer();
     const parsed = parseMapLogCsv(new TextDecoder('utf-8').decode(bytes));
     const digest = globalThis.crypto?.subtle
       ? await crypto.subtle.digest('SHA-256', bytes) : null;
+    if (fileVersion !== mapLogFileVersion) return;
     maps.logMeta = digest ? { name: file.name, sha256: [...new Uint8Array(digest)]
       .map((byte) => byte.toString(16).padStart(2, '0')).join('') } : null;
     maps.logHeaders = parsed.headers;
@@ -5584,6 +5683,7 @@ $('#mapLogFile').onchange = async () => {
     restoreProjectLogSettings();
     toast('Offline log loaded. Map each required column before analysis.', 'ok');
   } catch (err) {
+    if (fileVersion !== mapLogFileVersion) return;
     maps.logRows = []; maps.logHeaders = []; maps.logAnalysis = null; maps.logMeta = null;
     $('#mapLogSummary').textContent = 'No usable log loaded.';
     renderMapLogControls();
@@ -5593,6 +5693,15 @@ $('#mapLogFile').onchange = async () => {
 
 $('#mapLogAnalyzeBtn').onclick = async () => {
   if (!maps.render?.source || !maps.logRows.length) return toast('Render a source map and load a CSV first.', 'bad');
+  if (maps.changes.size) return toast('Clear staged map changes before analyzing the source map.', 'bad');
+  if (!maps.render.source.sha256 || !maps.render.xdf?.sha256) return toast('Render a source and definition with hashes before analysis.', 'bad');
+  if (!mapLogRenderInputsMatch()) return toast('Render the selected source and definition again before analysis.', 'bad');
+  invalidateLogAnalysis(false);
+  $('#mapLogOut').innerHTML = '';
+  const version = mapLogVersion;
+  const rendered = maps.render;
+  const settings = JSON.stringify(mapLogSettings());
+  const timeColumn = $('#mapLogTime').value;
   const measured = $('#mapLogMeasured').value;
   const targetMode = $('#mapLogTargetMode')?.value || 'channel';
   const target = $('#mapLogTarget').value;
@@ -5624,6 +5733,8 @@ $('#mapLogAnalyzeBtn').onclick = async () => {
       method: 'POST',
       body: {
         path: maps.render.source.path,
+        expected_source_sha256: maps.render.source.sha256,
+        expected_xdf_sha256: maps.render.xdf.sha256,
         xdf: $('#xdfSelect').value,
         address_base: maps.render.address_base || null,
         table: $('#mapLogTable').value,
@@ -5635,7 +5746,7 @@ $('#mapLogAnalyzeBtn').onclick = async () => {
         min_samples: Number($('#mapLogMinSamples').value),
         max_correction_percent: Number($('#mapLogCap').value),
         max_afr_stddev: Number($('#mapLogStddev').value),
-        time_channel: $('#mapLogTime').value,
+        time_channel: timeColumn,
         timestamp_unit: $('#mapLogTimeUnit').value,
         wideband_delay_ms: Number($('#mapLogDelay').value),
         settle_time_ms: Number($('#mapLogSettle').value),
@@ -5645,42 +5756,55 @@ $('#mapLogAnalyzeBtn').onclick = async () => {
         max_y_rate_per_s: $('#mapLogYRate').value === '' ? null : Number($('#mapLogYRate').value),
       },
     });
+    if (version !== mapLogVersion || rendered !== maps.render || maps.changes.size ||
+        settings !== JSON.stringify(mapLogSettings()) || !mapLogRenderInputsMatch()) return;
     maps.logAnalysis = report;
     drawMapLogOverlay(report);
     renderMapLogControls();
+    $('#mapLogTime').value = timeColumn;
+    $('#mapLogTime').onchange();
     const skipped = Object.values(report.skipped || {}).reduce((sum, value) => sum + value, 0);
     $('#mapLogOut').innerHTML = `<div class="gate-card warn"><h4>Review-only overlay · no image changed</h4>
-      <p class="small">${report.rows_used} of ${report.rows_received} rows binned · ${skipped} skipped ·
+      <p class="small">${report.rows_used} of ${report.rows_received} rows binned · ${report.time_alignment?.enabled ? `${report.rows_used_in_selected_visits ?? report.rows_used} in selected visits · ` : ''}${skipped} skipped ·
         ${report.cells.length} populated cells · <b>${report.proposals.length} eligible bounded proposals</b>.</p>
       <p class="small"><b>Alignment:</b> ${esc(report.time_alignment?.method || 'not reported')}
         ${report.time_alignment?.enabled ? ` · delay ${esc(report.time_alignment.wideband_delay_ms)} ms · settle ${esc(report.time_alignment.settle_time_ms)} ms · minimum dwell ${esc(report.time_alignment.min_cell_duration_ms)} ms · max gap ${esc(report.time_alignment.max_time_gap_ms)} ms` : ''}</p>
-      ${report.time_alignment?.enabled ? `<p class="small"><b>Timeline:</b> ${esc(report.time_alignment.timeline_points)} unique state points · ${esc(report.time_alignment.duplicate_timestamps)} duplicate timestamp(s) resolved · ${esc(report.time_alignment.state_only_rows)} state-only row(s) retained</p>` : ''}
+      ${report.time_alignment?.enabled ? `<p class="small"><b>Timeline:</b> ${esc(report.time_alignment.timeline_points)} unique state points · ${esc(report.time_alignment.duplicate_timestamps)} duplicate timestamp(s) found · ${esc(report.time_alignment.state_only_rows)} state-only row(s) retained</p>` : ''}
       <p class="small"><b>Skipped:</b> ${Object.entries(report.skipped || {}).map(([reason, count]) => `${esc(reason)} ${count}`).join(' · ') || 'none'}</p>
       <p class="small"><code>${esc(report.formula)}</code></p></div>
-      <div class="preview-scroll"><table class="data"><thead><tr><th>Cell</th><th>Samples</th><th>Measured / target AFR</th><th>Fuel proposal</th><th>Status</th></tr></thead><tbody>
-        ${report.cells.map((cell) => `<tr><td>${esc(cell.y)} × ${esc(cell.x)}</td><td>${cell.samples}${cell.time_span_s === null || cell.time_span_s === undefined ? '' : ` · ${esc(cell.time_span_s)} s`}</td>
+      <div class="preview-scroll"><table class="data"><thead><tr><th>Cell</th><th>${report.time_alignment?.enabled ? 'Selected visit samples / span' : 'Samples (no dwell evaluated)'}</th><th>Measured / target AFR</th><th>Fuel proposal</th><th>Status</th></tr></thead><tbody>
+        ${report.cells.map((cell) => `<tr><td>${esc(cell.y)} × ${esc(cell.x)}</td><td>${cell.samples}${cell.time_span_s === null || cell.time_span_s === undefined ? '' : ` · ${esc(cell.time_span_s)} s`}${cell.visit_count > 1 ? ` · ${esc(cell.visit_count)} visits, ${esc(cell.excluded_other_visit_samples)} other samples excluded` : ''}</td>
           <td>${esc(cell.measured_afr)} ± ${esc(cell.measured_afr_stddev)} / ${esc(cell.target_afr)} ± ${esc(cell.target_afr_stddev)}</td>
           <td>${cell.correction_percent > 0 ? '+' : ''}${esc(cell.correction_percent)}%</td>
           <td>${cell.eligible ? (cell.clamped ? 'eligible · capped' : 'eligible') : esc(cell.eligibility)}</td></tr>`).join('')}
       </tbody></table></div>
       ${(report.warnings || []).map((warning) => `<p class="muted small">• ${esc(warning)}</p>`).join('')}`;
   } catch (err) {
+    if (version !== mapLogVersion) return;
     maps.logAnalysis = null; renderMapLogControls();
+    $('#mapLogTime').value = timeColumn;
+    $('#mapLogTime').onchange();
     $('#mapLogOut').innerHTML = `<div class="gate-card bad"><h4>Log analysis refused</h4><p>${esc(err.message)}</p></div>`;
   }
 };
 
 $('#mapLogStageBtn').onclick = async () => {
   const report = maps.logAnalysis;
-  if (!report?.proposals?.length) return;
+  if (!report?.proposals?.length || maps.changes.size || !mapLogRenderInputsMatch()) return;
+  const version = mapLogVersion;
+  const rendered = maps.render;
+  const settings = JSON.stringify(mapLogSettings());
   const ready = await confirmDialog(
     'Stage bounded log proposals',
     `<p class="guide-intro">Stage ${report.proposals.length} mathematical fuel proposals in the normal review pipeline?</p>
-     <ul><li>The selected table must actually control fuel quantity.</li><li>Measured and target AFR must represent steady, synchronized conditions.</li><li>Eligible cells have AFR standard deviation at or below ${esc(report.max_afr_stddev)}${report.time_alignment?.enabled ? ` and at least ${esc(report.time_alignment.min_cell_duration_ms)} ms aligned dwell` : ''}.</li><li>The correction cap is ${esc(report.max_correction_percent)}%; every stored value will still be quantized and previewed.</li></ul>
+     <ul><li>The selected table must actually control fuel quantity.</li><li>Measured and target AFR must represent steady, synchronized conditions.</li><li>Eligible cells have AFR standard deviation more than 1e-9 below ${esc(report.max_afr_stddev)}${report.time_alignment?.enabled ? ` and at least ${esc(report.time_alignment.min_cell_duration_ms)} ms in the selected single visit` : ''}.</li><li>The correction cap is ${esc(report.max_correction_percent)}%; every stored value will still be quantized and previewed.</li></ul>
      <div class="guide-callout danger">This does not turn log math into a verified tuning recommendation. Attach inspectable, configuration-specific evidence and review every cell.</div>`,
     'Stage proposals', { tone: 'danger' },
   );
   if (!ready) return;
+  if (version !== mapLogVersion || report !== maps.logAnalysis || rendered !== maps.render ||
+      maps.changes.size || settings !== JSON.stringify(mapLogSettings()) || !mapLogRenderInputsMatch())
+    return toast('Analysis inputs changed; analyze the log again.', 'bad');
   const table = mapItem('table', report.table.id);
   if (!table) return toast('The analyzed table is no longer rendered.', 'bad');
   mutateMapChanges(() => report.proposals.forEach((proposal) => {
@@ -5734,6 +5858,8 @@ $('#mapsRenderBtn').onclick = async () => {
   const path = $('#mapsImagePath').value.trim() || $('#imagePath').value.trim();
   const xdf = $('#xdfSelect').value;
   if (!xdf) return toast('No XDF definitions found — drop .xdf files into ~/.guzzionboard/xdfs/.', 'bad');
+  const request = beginMapRender();
+  const addressBase = $('#mapsAddressBase').value.trim() || null;
   const entry = maps.byFile[xdf];
   if (entry && xdfFits(entry) === false) {
     const go = await confirmDialog(
@@ -5757,10 +5883,14 @@ $('#mapsRenderBtn').onclick = async () => {
   if (!path.startsWith('/') && !path.startsWith('~') && !/^[a-z]:[\\/]/i.test(path) && !path.startsWith('\\\\')) {
     return toast('Give an absolute image path, such as C:\\Users\\you\\image.bin or /home/you/image.bin.', 'bad');
   }
-  $('#mapsOut').innerHTML = '<p class="muted">Rendering…</p>';
+  if (!mapRenderRequestCurrent(request)) return toast('Map inputs changed; render again.', 'bad');
+  $('#mapsOut').innerHTML = `<p class="muted" data-map-render-request="${request.id}">Rendering…</p>`;
   try {
-    renderMapsResult(await api('/api/maps/render', { method: 'POST', body: { path, xdf, address_base: $('#mapsAddressBase').value.trim() || null } }));
+    const result = await api('/api/maps/render', { method: 'POST', body: { path, xdf, address_base: addressBase } });
+    if (!mapRenderRequestCurrent(request)) return discardMapRender(request);
+    renderMapsResult(result);
   } catch (err) {
+    if (!mapRenderRequestCurrent(request)) return discardMapRender(request);
     $('#mapsOut').innerHTML = `<div class="gate-card bad"><h4>Could not render</h4><p class="small">${esc(err.message)}</p></div>`;
   }
 };

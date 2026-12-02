@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import math
 import statistics
-from bisect import bisect_left
-from collections import defaultdict
+from bisect import bisect_left, bisect_right
+from collections import Counter, defaultdict
 from typing import Any
 
 
@@ -61,7 +61,9 @@ def _interp_1d(axis: list[float], sample: float) -> tuple[int, int, float] | Non
         return pairs[-1][1], pairs[-1][1], 0.0
     v0, i0 = pairs[pos - 1]
     v1, i1 = pairs[pos]
-    if math.isclose(v0, v1, abs_tol=1e-12):
+    # Duplicate axes are rejected above; distinct breakpoints must remain
+    # distinct even when they are close on a large or fine-grained scale.
+    if v0 == v1:
         return i0, i0, 0.0
     return i0, i1, (sample - v0) / (v1 - v0)
 
@@ -212,20 +214,25 @@ def analyze_fuel_log(
         "transient": 0,
         "outside_axes": 0,
         "afr_out_of_range": 0,
+        "duplicate_observation": 0,
     }
     parsed: list[dict[str, float | None]] = []
     timeline_rows: list[dict[str, float | None]] = []
     time_scale = 0.001 if timestamp_unit == "milliseconds" else 1.0
     original_times: list[float] = []
     state_only_rows = 0
+    invalid_state_times: list[float] = []
+    unknown_state_time = False
     for source in rows:
         if not isinstance(source, dict):
+            unknown_state_time = True
             skipped["invalid"] += 1
             continue
         if time_channel:
             try:
                 at = _number(source.get(time_channel), time_channel) * time_scale
             except LogAnalysisError:
+                unknown_state_time = True
                 skipped["invalid_timestamp"] += 1
                 continue
             try:
@@ -243,6 +250,7 @@ def analyze_fuel_log(
                     "time": at,
                 }
             except LogAnalysisError:
+                invalid_state_times.append(at)
                 skipped["invalid"] += 1
                 continue
             # State rows remain useful interpolation anchors even when that
@@ -287,9 +295,16 @@ def analyze_fuel_log(
     times: list[float] = []
     if time_channel:
         # Loggers can emit more than one state sample at the same clock tick.
-        # Keep every AFR observation, but use the final state at that instant
-        # so interpolation is deterministic.
-        by_time = {sample["time"]: sample for sample in timeline_rows}
+        # Conflicting state points form a barrier; duplicate measured
+        # observations are rejected below rather than inflating sample counts.
+        by_time = {}
+        for sample in timeline_rows:
+            at = sample["time"]
+            if at in by_time and any(
+                sample[key] != by_time[at][key] for key in ("x", "y", "target")
+            ):
+                invalid_state_times.append(at)
+            by_time[at] = sample
         times = sorted(by_time)
         timeline = [by_time[at] for at in times]
         duplicate_timestamps = len(timeline_rows) - len(timeline)
@@ -306,29 +321,30 @@ def analyze_fuel_log(
         """Linearly align state channels and expose local axis rates."""
         position = bisect_left(times, at)
         if position < len(times) and math.isclose(
-            times[position], at, abs_tol=1e-12
+            times[position], at, rel_tol=0.0, abs_tol=1e-12
         ):
             exact = timeline[position]
-            if position == 0:
-                before, after = timeline[0], timeline[1]
-            elif position == len(timeline) - 1:
-                before, after = timeline[-2], timeline[-1]
-            else:
-                before, after = timeline[position - 1], timeline[position + 1]
-                if (times[position] - times[position - 1] > gap_s
-                        or times[position + 1] - times[position] > gap_s):
+            # A central difference can cancel equal and opposite movements at
+            # a reversal. Conservatively use the larger magnitude of the
+            # adjacent segment slopes for each axis at an exact timestamp.
+            neighbours = []
+            if position:
+                neighbours.append((timeline[position - 1], exact))
+            if position + 1 < len(timeline):
+                neighbours.append((exact, timeline[position + 1]))
+            rates = {"x": [], "y": []}
+            for before, after in neighbours:
+                delta = after["time"] - before["time"]
+                if delta <= 0 or delta > gap_s:
                     return None
-            delta = after["time"] - before["time"]
-            if delta <= 0 or (
-                position in (0, len(timeline) - 1) and delta > gap_s
-            ):
-                return None
+                for axis in rates:
+                    rates[axis].append(abs((after[axis] - before[axis]) / delta))
             return {
                 "x": exact["x"],
                 "y": exact["y"],
                 "target": exact["target"],
-                "x_rate": (after["x"] - before["x"]) / delta,
-                "y_rate": (after["y"] - before["y"]) / delta,
+                "x_rate": max(rates["x"]),
+                "y_rate": max(rates["y"]),
             }
         if position == 0 or position == len(times):
             return None
@@ -345,6 +361,59 @@ def analyze_fuel_log(
             "y_rate": (after["y"] - before["y"]) / delta,
         }
 
+    # Prefix summaries let each window query run in logarithmic time even for
+    # a long/high-rate log. A segment is accepted only under linear
+    # interpolation between valid timestamps, not as proof of actual motion.
+    locations = [(_nearest(y_values, point["y"]), _nearest(x_values, point["x"]))
+                 for point in timeline]
+    changes = [0]
+    gaps = [0]
+    for index in range(1, len(timeline)):
+        changes.append(changes[-1] + (locations[index] != locations[index - 1]))
+        gaps.append(gaps[-1] + (times[index] - times[index - 1] > gap_s))
+    invalid_state_times.sort()
+
+    def settled_window(start: float, end: float, row: int, col: int) -> bool:
+        # A record with no usable timestamp cannot be placed outside the
+        # window, so no window in that log can be asserted settled.
+        if unknown_state_time or not times or start < times[0] or end > times[-1]:
+            return False
+        before, after = timeline_value(start), timeline_value(end)
+        if before is None or after is None:
+            return False
+        wanted = (row, col)
+        for value in (before, after):
+            if (_nearest(y_values, value["y"]), _nearest(x_values, value["x"])) != wanted:
+                return False
+        first, after_last = bisect_left(times, start), bisect_right(times, end)
+        if first < after_last:
+            last = after_last - 1
+            if locations[first] != wanted or changes[last] != changes[first]:
+                return False
+        # Check every bracketing segment intersecting the window, including
+        # partial boundary segments. Bad state inside a bracketing segment
+        # makes interpolation unsupported even if it lies just outside it.
+        left = max(0, bisect_right(times, start) - 1)
+        right = min(len(times) - 1, bisect_left(times, end))
+        if gaps[right] != gaps[left]:
+            return False
+        bad_index = bisect_left(invalid_state_times, times[left])
+        return bad_index == len(invalid_state_times) or invalid_state_times[bad_index] > times[right]
+
+    def exact_rate_segments_have_barrier(at: float) -> bool:
+        """Do not estimate one-sided rates across known invalid state rows."""
+        position = bisect_left(times, at)
+        if position == len(times) or not math.isclose(
+            times[position], at, rel_tol=0.0, abs_tol=1e-12
+        ):
+            return False  # settled_window checks fractional alignment brackets
+        left = max(0, position - 1)
+        right = min(len(times) - 1, position + 1)
+        bad_index = bisect_left(invalid_state_times, times[left])
+        return bad_index < len(invalid_state_times) and invalid_state_times[bad_index] <= times[right]
+
+    observation_counts = Counter(sample["time"] for sample in parsed) if time_channel else {}
+    rejected_times: list[float] = []
     for sample in parsed:
         measured = sample["measured"]
         aligned_time = sample["time"]
@@ -352,8 +421,16 @@ def analyze_fuel_log(
         x_rate = y_rate = 0.0
         if time_channel:
             aligned_time = sample["time"] - delay_s
+            if observation_counts[sample["time"]] > 1:
+                rejected_times.append(aligned_time)
+                skipped["duplicate_observation"] += 1
+                continue
             aligned = timeline_value(aligned_time)
-            if aligned is None:
+            if aligned is None or (
+                (x_rate_limit is not None or y_rate_limit is not None)
+                and exact_rate_segments_have_barrier(aligned_time)
+            ):
+                rejected_times.append(aligned_time)
                 skipped["alignment_gap"] += 1
                 continue
             state = aligned
@@ -364,42 +441,63 @@ def analyze_fuel_log(
         elif target_mode == "table":
             looked_up = lookup_table_target(x_sample, y_sample)
             if looked_up is None:
+                if time_channel:
+                    rejected_times.append(aligned_time)
                 skipped["outside_axes"] += 1
                 continue
             target = looked_up
         if not (6 <= measured <= 30 and 6 <= target <= 30):
+            if time_channel:
+                rejected_times.append(aligned_time)
             skipped["afr_out_of_range"] += 1
             continue
         col = _nearest(x_values, x_sample)
         row = _nearest(y_values, y_sample)
         if col is None or row is None:
+            if time_channel:
+                rejected_times.append(aligned_time)
             skipped["outside_axes"] += 1
             continue
         transient = (
             (x_rate_limit is not None and abs(x_rate) > x_rate_limit)
             or (y_rate_limit is not None and abs(y_rate) > y_rate_limit)
         )
-        if time_channel and settle_s:
-            settled_before = timeline_value(aligned_time - settle_s)
-            settled_after = timeline_value(aligned_time + settle_s)
-            transient = transient or (
-                settled_before is None
-                or settled_after is None
-                or _nearest(x_values, settled_before["x"]) != col
-                or _nearest(y_values, settled_before["y"]) != row
-                or _nearest(x_values, settled_after["x"]) != col
-                or _nearest(y_values, settled_after["y"]) != row
+        if time_channel:
+            transient = transient or not settled_window(
+                aligned_time - settle_s, aligned_time + settle_s, row, col
             )
         if transient:
+            if time_channel:
+                rejected_times.append(aligned_time)
             skipped["transient"] += 1
             continue
         buckets[(row, col)].append(
             (measured, target, x_sample, y_sample, aligned_time)
         )
 
+    rejected_times.sort()
     cells = []
     proposals = []
-    for (row, col), samples in sorted(buckets.items()):
+    for (row, col), all_samples in sorted(buckets.items()):
+        samples = all_samples
+        segments = [samples]
+        if time_channel:
+            ordered = sorted(all_samples, key=lambda sample: sample[4])
+            segments = [[ordered[0]]]
+            for sample in ordered[1:]:
+                previous = segments[-1][-1]
+                start, end = previous[4], sample[4]
+                rejected_index = bisect_left(rejected_times, start)
+                has_rejection = (rejected_index < len(rejected_times)
+                                 and rejected_times[rejected_index] <= end)
+                if has_rejection or not settled_window(start, end, row, col):
+                    segments.append([])
+                segments[-1].append(sample)
+            # Choose longest single visit, then most samples, then earliest.
+            # Never combine disconnected visits to compute eligibility or AFR.
+            samples = max(segments, key=lambda segment: (
+                segment[-1][4] - segment[0][4], len(segment), -segment[0][4]
+            ))
         measured_values = [sample[0] for sample in samples]
         target_values = [sample[1] for sample in samples]
         measured = statistics.fmean(measured_values)
@@ -409,8 +507,11 @@ def analyze_fuel_log(
         unbounded = (measured / target - 1.0) * 100.0
         correction = max(-limit, min(limit, unbounded))
         enough = len(samples) >= min_samples
-        stable = (measured_stddev <= deviation_limit
-                  and target_stddev <= deviation_limit)
+        # A narrow conservative guard band prevents last-bit platform
+        # differences from authorizing a proposal right at the threshold.
+        stability_margin = 1e-9
+        stable = (measured_stddev < deviation_limit - stability_margin
+                  and target_stddev < deviation_limit - stability_margin)
         sample_times = [sample[4] for sample in samples if sample[4] is not None]
         time_span_s = (
             max(sample_times) - min(sample_times)
@@ -425,16 +526,25 @@ def analyze_fuel_log(
             reasons.append(
                 f"needs at least {round(duration_s * 1000)} ms of aligned dwell"
             )
-        if measured_stddev > deviation_limit:
-            reasons.append("measured AFR is too variable")
-        if target_stddev > deviation_limit:
-            reasons.append("target AFR is too variable")
+        if measured_stddev >= deviation_limit - stability_margin:
+            reasons.append(
+                "measured AFR is too variable" if measured_stddev > deviation_limit + stability_margin
+                else "measured AFR stability is within 1e-9 of the limit"
+            )
+        if target_stddev >= deviation_limit - stability_margin:
+            reasons.append(
+                "target AFR is too variable" if target_stddev > deviation_limit + stability_margin
+                else "target AFR stability is within 1e-9 of the limit"
+            )
         cell = {
             "row": row,
             "col": col,
             "x": table["x"][col],
             "y": table["y"][row],
             "samples": len(samples),
+            "total_accepted_samples": len(all_samples),
+            "visit_count": len(segments),
+            "excluded_other_visit_samples": len(all_samples) - len(samples),
             "time_span_s": round(time_span_s, 4) if time_channel else None,
             "duration_eligible": duration_met,
             "measured_afr": round(measured, 4),
@@ -469,8 +579,10 @@ def analyze_fuel_log(
             "x_units": table.get("x_units", ""),
             "y_units": table.get("y_units", ""),
         },
+        "analysis_contract": "single-visit-v1",
         "rows_received": len(rows),
         "rows_used": sum(len(samples) for samples in buckets.values()),
+        "rows_used_in_selected_visits": sum(cell["samples"] for cell in cells),
         "skipped": skipped,
         "target_afr_mode": target_mode,
         "target_afr_constant": const_target_value,
@@ -508,11 +620,13 @@ def analyze_fuel_log(
         "warnings": [
             "No image was changed. These are review-only mathematical proposals.",
             "Confirm that the selected table controls fuel quantity in the logged operating state.",
-            "Cells whose measured or target AFR population standard deviation exceeds the configured limit are not eligible.",
+            "Cells within 1e-9 of, or above, the AFR standard deviation limit are not eligible.",
             (
                 "Timestamp alignment compensates the configured wideband delay, "
-                "rejects unsettled/rate-limited samples, and requires the configured "
-                "per-cell dwell duration; inspect the diagnostics and skipped counts."
+                "rejects unsettled/rate-limited samples under linear interpolation; "
+                "duration and AFR statistics use the longest single same-cell visit "
+                "under linear interpolation; rows outside it are excluded. "
+                "This cannot prove behavior between samples."
                 if time_channel else
                 "No timestamp channel was selected, so sensor delay and transient "
                 "alignment were not evaluated."

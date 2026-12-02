@@ -5,17 +5,25 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2019-2026",
-  "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. No public Moto Guzzi 11MP CAN capture, ODX/PDX definition, CAN identifier pair, DID table or routine IDs were found. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported. Physical CAN sessions are blocked before sending a request.",
+  "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-02: GuzziCanDiag V0.02 handles 11MP with the same stack as MIU G4 - ELM protocol 6 (ISO 9141-2, not ISO-TP) on 0x7A0/0x7A8, KWP2000 application, stored-data snapshot written to _11MP_StoredData.bin. Physical sessions remain blocked: the tool exposes no memory service, so no read or write geometry exists to claim.",
   "can": {
-    "interface": "socketcan",
-    "channel": "can0",
-    "note": "No bitrate, CAN identifiers, addressing mode, or padding is claimed without a family-specific capture."
+    "interface": "elm327-serial",
+    "channel": "serial",
+    "bitrate": null,
+    "request_id": "0x7A0",
+    "response_id": "0x7A8",
+    "protocol_selection": "ATSP 6",
+    "dialect": {
+      "STN": "STP 33",
+      "Vgate": "ATP2 33"
+    },
+    "note": "Shared with MIU G4 in GuzziCanDiag V0.02; the model selector switches on the strings MIUG4 (@0x4559ba) and 11MP (@0x45643e) and the transport block is the same."
   },
   "session": {
-    "protocol": "unknown-can-application",
-    "note": "ISO-TP physical transport alone does not establish UDS/KWP services or identifiers.",
+    "protocol": "kwp2000-over-elm-protocol-6",
+    "note": "KWP2000 services recovered statically, shared with MIU G4. Local identifier numbers 0x30-0xA1 are recovered; their meanings and scalings are not.",
     "physical_supported": false,
-    "physical_blocked_reason": "ISO-TP transport, CAN identifiers, addressing, and diagnostic application payloads remain unvalidated."
+    "physical_blocked_reason": "Transport and application are named, but no memory geometry and no identifier scalings are published, so no read, write, live value or actuator can be claimed."
   },
   "identification": {
     "available": false,
@@ -31,8 +39,8 @@
   "sources": [
     "Moto Guzzi Euro 5 service-station manuals: IAW 11MP application and diagnostic-tool procedures",
     "Diagcode Piaggio Group 11MP coverage: operation existence only; no wire definitions",
-    "GuzziDiag/GuzziCANDiag public download site: no 11MP diagnostic definition or capture published",
-    "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list for 11MP HW002, Euro5 CAN; commercial claims only, no wire bytes)"
+    "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list for 11MP HW002, Euro5 CAN; commercial claims only, no wire bytes)",
+    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
   ],
   "parameters": [],
   "actuators": [],

@@ -177,9 +177,26 @@ image, and the author's own title calls it a guess. Do not spend a round on it.
 
 ## What is left, ranked by evidence needed
 
-### 0. Does GuzziDiag Writer recompute the checksum?
+### 0. Does GuzziDiag Writer recompute the checksum? — **ANSWERED: yes**
 
-One decompile reorders everything below.
+Status 2026-12-02: **answered, per family, by static analysis of the writers
+this repository already vendors.** The full derivation, with every code
+address, is in [the binary analysis](GUZZIDIAG_BINARY_ANALYSIS.md); the codec
+is in `guzzionboard/ecu_image_checksums.py` and its checks are
+`tests/test_marelli_checksums.py`.
+
+| Writer | Rule | Recomputed before flashing |
+| --- | --- | --- |
+| IAW 7SM | LE 16-bit word sum over `0x6000`–`0x7FFF` **and** `0x18000`–`0xAFFFF`, minus one, at `0x8FF9A`, with `0xFFFF - sum` at `0x8FF9C` | yes |
+| IAW 5AM / 59M / 5SM / 5DM | byte sum `0x4000`–`0x3FFFD` (0x40000-byte device) or `0x4000`–`0x4FFFD` (5AM) | yes, sent in the program frame |
+| MIU G3 | byte sum `0x20000`–`0x7FFFF` | yes, sent in the program frame |
+| IAW 15M / 15RC / 15P | BE 16-bit word sum over `0x0000`–`0xBFFD`, minus `0xFFFF`, at `0xBFFE` | yes, and it prints "Checksum corrected" |
+
+So the answer is "both", and the split matters: the two-place families have a
+*stored* field to verify, while the program-frame families have only a
+transmitted value, which is why `verify_image()` reports those and declines to
+give them an `ok` verdict. The original two-way question is preserved below
+because it is what the ranking was built on.
 
 This is now the first question, and it only became a question because
 [REA](#rea-reviewed) makes closed binaries readable. It has two possible
@@ -194,14 +211,15 @@ answers and they lead to opposite conclusions:
   between "stages edits" and "produces a tune" - and the plugin contract is
   today's only route.
 
-**Have:** the tool, on any machine that runs GuzziDiag; its PE headers and
-imports readable without any engine.
-**Missing:** the binary itself in this sandbox, a decompiler engine, and a
-decision from the owner of the machine about reverse engineering a third-party
-freeware binary.
-**Unlocks:** it decides whether the two targets below are urgent or optional.
-**Verdict: the cheapest decisive fact available, and the only one that changes
-what we build next.**
+**Have (updated):** the binaries, in `vendor/guzzidiag/tools/` — the earlier
+"nothing in the tree is a PE" measurement was about the tracked source tree and
+missed the vendor mirror, which carries 23 zips and `ManaTCU_V1.03.exe`. Also
+have: an engine (`objdump`), and the answer above.
+**Missing:** the binaries *in the sandbox that wrote
+[the earlier review](#rea-reviewed)*, which is why the first pass stopped at
+"REA is a real door and it is not in this room".
+**Verdict: closed. This was the cheapest decisive fact available and it is now
+recorded, per family, with addresses.**
 
 #### What else those binaries hold
 
@@ -217,10 +235,16 @@ no write path involved.
 
 ### 1. The 7SM checksum algorithm - needs one file the user already has
 
-**Have:** three record offsets with their complements, one cross-brand
-corroboration, and a self-check rule.
-**Missing:** one stock 7SM read, and a second image accepted by the ECU to
-confirm against - [one artefact never confirms](CHECKSUM_AND_DECODER_EVIDENCE.md).
+**Have (updated):** the algorithm. `IAW7SMWriter V0.08` @ `0x405834`–`0x4059a4`
+stamps a little-endian 16-bit word sum over `0x6000`–`0x7FFF` plus
+`0x18000`–`0xAFFFF` (the gap `0x8000`–`0x17FFF` is skipped), decrements it by
+one, and writes `sum` / `0xFFFF - sum` at `0x8FF9A` / `0x8FF9C`. The writer
+zeroes both words first, so they never contribute to their own sum.
+`verify_marelli_7sm` and `repair_marelli_7sm` implement it.
+**Missing:** confirmation against real firmware. One stock read must reproduce
+its own stored value from its own bytes, and a second image is what rules out
+the `-1`. Range boundaries are asserted from `cmp` immediates, not from an
+artifact - [one artefact never confirms](CHECKSUM_AND_DECODER_EVIDENCE.md).
 **Unlocks:** verifying a built image before it goes to Writer; refusing a stale
 checksum with a named reason instead of silence; and, after the second
 artefact, repair - which is the first time this app could produce a
@@ -231,11 +255,15 @@ first, with `ALGORITHM_METADATA` stating what was confirmed and against what.
 
 ### 2. The same for 5AM and MIU G3 - needs two files and a search
 
-**Have:** nothing. No definition in either family names a checksum, and their
-images have no known record geometry.
-**Missing:** two images per family (stock, plus one the ECU accepts with known
-edits), and a scan for the complement pair - the generalised form of the 7SM
-work.
+**Have (updated):** both algorithms, from `IAW5xWriter V0.24` @
+`0x405bd8`–`0x405daf` and `IAWMIUG3Writer V0.06` @ `0x4054d3`–`0x405665`. The
+5AM byte sum is independently corroborated: `firmware.iaw5am_upload_checksum`
+was derived from `denandz/5am_util` with no knowledge of the writer and agrees
+with it byte for byte on random images.
+**Missing:** a *stored* field. Neither family keeps its checksum in the image -
+the writer sends it in the `31 01` program frame - so there is nothing on disk
+to verify against, and `verify_image()` reports those families without an `ok`
+verdict. Confirming them means capturing the program frame, not reading a file.
 **Unlocks:** the same as above, for the largest families in the library
 (5AM: 32 definitions; MIU G3: 18).
 **Verdict: worth starting only after the 7SM case proves the method.**

@@ -9,6 +9,59 @@ minor bump may include a breaking change; it is always called out here.
 
 ## [Unreleased]
 
+### Added
+
+- **The GuzziDiag writers' checksum algorithms, recovered per family.** The
+  closed suite has been shipping in `vendor/guzzidiag/tools/` all along - 23
+  archives, each a single PE32 executable - so the question
+  [the target list](docs/REVERSE_ENGINEERING_TARGETS.md) put first ("does
+  Writer recompute the checksum?") turned out to be answerable here, without
+  the owner's machine. It does, and differently in each writer:
+  `IAW7SMWriter V0.08` stamps a little-endian 16-bit word sum over
+  `0x6000`-`0x7FFF` plus `0x18000`-`0xAFFFF`, decremented by one, at `0x8FF9A`
+  with `0xFFFF - sum` at `0x8FF9C`; `IAW5xWriter V0.24` sums bytes
+  `0x4000`-`0x3FFFD` or `0x4000`-`0x4FFFD` and sends the value in the program
+  frame; `IAWMIUG3Writer V0.06` sums `0x20000`-`0x7FFFF` the same way; and
+  `IAW15xWriter V0.27` uses a big-endian word sum at `0xBFFE`, printing
+  "Checksum corrected" when it repairs one - that last one is recorded but
+  deliberately not implemented, because its range did not survive a second
+  reading, and a verifier that can reject a good image is worse than none.
+  `ecu_image_checksums.py` gains
+  `verify_marelli_7sm` + `repair_marelli_7sm` (the only two-place family) and
+  report-only `verify_marelli_5x` / `verify_marelli_miug3`, which compute the
+  transmitted value and deliberately return no `ok` verdict because no file
+  field holds it. `tests/test_marelli_checksums.py` pins every window,
+  including the skipped `0x8000`-`0x17FFF` gap and the fact that the checksum
+  words never contribute to their own sum.
+- [GuzziDiag binary analysis](docs/GUZZIDIAG_BINARY_ANALYSIS.md): the derived
+  algorithms with a code address for each claim, the recovered K-line service
+  bytes per writer (`1A`/`20`/`81`/`83`/`27`/`31 C4`/`31 C5`/`36`/`37`), the
+  shared 8-step upload transform and its 8-byte magic, and the CAN-era stack.
+  It also records what is *not* confirmed - the range boundaries are read from
+  `cmp` immediates and loop bounds, so a stock read can still falsify them.
+- **MIU G4 and 11MP now name their transport.** `GuzziCanDiag V0.02` is the
+  only published tool that talks to these two families, and it is an ELM/STN
+  command generator: `ATZ`, `ATE 0`, `ATSP 6`, `ATSH 7A0`, `ATCRA 7A8`, with
+  `STP 33` on STN adapters and `ATP2 33` on Vgate. ELM protocol 6 is ISO
+  9141-2, **not** ISO 15765-4 - which is why every previous attempt to infer
+  ISO-TP addressing failed. The application is KWP2000 (`22`/`2E` by local
+  identifier, `31` routine control, `30`/`2F` input-output control, `14`/`18`/
+  `19` DTC) with local identifiers `0x30`-`0xA1`. Both catalog entries keep
+  `physical_supported: false`, but now for a stated reason: no memory service
+  and no scalings, rather than an unknown transport.
+- **The reverse-engineering working papers are in the tree, and their checks
+  now run in CI.** [docs/re/guzzidiag/](docs/re/guzzidiag/README.md) keeps what the
+  analysis above was derived from: one `rea inspect-with-objdump` record for
+  each of the 21 analysed executables, the canonicalized evidence bundle, the
+  recovered codecs as standalone documented Python (`iaw_codecs.py`), and 16
+  checks pinning every window, the upload transform and the complement rule. Two
+  recovered things live *only* there: the shared 8-step upload transform, which
+  nothing in the app uses yet, and the 15x candidate rule, which is deliberately
+  not implemented above. `docs/re/` sits outside pytest's `testpaths`, so
+  `tests/test_guzzidiag_codecs.py` collects those 16 checks into the suite
+  without moving or duplicating them - and asserts the count, because a gate
+  that can narrow silently is not a gate.
+
 ### Security
 
 - **The console server binds loopback by default.** `serve()` used `0.0.0.0`,

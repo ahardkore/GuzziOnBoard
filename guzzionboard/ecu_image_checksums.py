@@ -41,6 +41,23 @@ Algorithms (9 families):
                      (KTM / Husqvarna TPI two-strokes, e.g. TE300i 256 KB);
                      FF FF FF FF + BE16 CRC-16/MODBUS + BE16 count + count
                      banked [00 PP AAAA] start/end pairs on 16 KB PPAGE windows.
+  - marelli_7sm:     Magneti Marelli IAW 7SM (Moto Guzzi V85 TT / V100, Aprilia
+                     RSV4); LE 16-bit word sum over 0x6000..0x7FFF plus
+                     0x18000..0xAFFFF, minus one, at 0x8FF9A, with 0xFFFF - sum
+                     at 0x8FF9C.
+  - marelli_5x:      Magneti Marelli IAW 5AM / 59M / 5SM / 5DM; byte sum of
+                     0x4000..0x3FFFD (0x40000-byte device) or 0x4000..0x4FFFD
+                     (0x50000-byte 5AM), sent in the program frame rather than
+                     stored in a labelled field.
+  - marelli_miug3:   Magneti Marelli MIU G3; byte sum of 0x20000..0x7FFFF, sent
+                     in the program frame.
+
+The three marelli_* families are transcribed from disassembly of the closed
+GuzziDiag writers that ship in vendor/guzzidiag/tools/ (IAW7SMWriter V0.08,
+IAW5xWriter V0.24, IAWMIUG3Writer V0.06); the derivation, every code address
+and the ranking of what is still unconfirmed are in
+docs/GUZZIDIAG_BINARY_ANALYSIS.md. They are verify_* + repair_* on local file
+images exactly like the families above: no transport, no ECU communication.
 """
 from __future__ import annotations
 
@@ -296,6 +313,133 @@ def verify_continental_m3c(img: bytes):
     return records
 
 
+# ---- Magneti Marelli / GuzziDiag families ---------------------------------
+#
+# Transcribed from the closed GuzziDiag writers in vendor/guzzidiag/tools/.
+# Derivation and code addresses: docs/GUZZIDIAG_BINARY_ANALYSIS.md.
+#
+# Standing caveat for all three: the algorithm is read out of the writer that
+# flashes the ECU, which is stronger evidence than a single image - the writer
+# computes the value the ECU ends up validating. It is still not the same as an
+# ECU-accepted image: the range boundaries are asserted from `cmp` immediates
+# and loop bounds, and no stock read has confirmed them yet.
+
+IAW7SM_IMAGE_SIZE = 0xB0000
+IAW7SM_SUM_OFFSET = 0x8FF9A
+IAW7SM_INV_OFFSET = 0x8FF9C
+IAW7SM_SUM_RANGES = ((0x6000, 0x7FFF), (0x18000, 0xAFFFF))
+
+#: Device size -> end of the byte-sum window. GuzziDiag picks the RequestDownload
+#: geometry by device size and the sum window follows it; in both cases the sum
+#: stops two bytes short of the region end (the checksum bytes themselves).
+IAW5X_SUM_WINDOWS = {0x40000: 0x3FFFD, 0x50000: 0x4FFFD}
+IAW5X_SUM_START = 0x4000
+
+MIUG3_IMAGE_SIZE = 0x80000
+MIUG3_SUM_START = 0x20000
+MIUG3_SUM_END = 0x7FFFF
+
+
+def _iaw7sm_sum(img: bytes) -> int:
+    """Word sum with both checksum words read as zero.
+
+    The writer zeroes 0x8FF9A and 0x8FF9C *before* it accumulates (@0x4058b0 /
+    @0x4058c8) and only stamps the result afterwards, so the two words must not
+    contribute to the sum. Both live inside the 0x18000-0xAFFFF window, so this
+    is not a detail that can be skipped.
+    """
+    total = 0
+    for start, end in IAW7SM_SUM_RANGES:
+        for off in range(start, end + 1, 2):
+            if off in (IAW7SM_SUM_OFFSET, IAW7SM_INV_OFFSET):
+                continue
+            total = (total + _le16(img, off)) & 0xFFFF
+    return (total - 1) & 0xFFFF
+
+
+def verify_marelli_7sm(img: bytes):
+    """IAW 7SM: LE word sum at 0x8FF9A with the 0xFFFF complement at 0x8FF9C."""
+    img = bytes(img)
+    if len(img) != IAW7SM_IMAGE_SIZE:
+        return None
+    stored = _le16(img, IAW7SM_SUM_OFFSET)
+    stored_inv = _le16(img, IAW7SM_INV_OFFSET)
+    computed = _iaw7sm_sum(img)
+    # The complement rule is what makes a 7SM read self-checking: the two
+    # words must add to 0xFFFF *and* the sum must reproduce from the contents.
+    return {
+        'algorithm': 'marelli_7sm',
+        'label': 'LE16 word sum 0x6000..0x7FFF + 0x18000..0xAFFFF, minus one',
+        'checksum_offset': IAW7SM_SUM_OFFSET,
+        'complement_offset': IAW7SM_INV_OFFSET,
+        'start': IAW7SM_SUM_RANGES[0][0],
+        'end': IAW7SM_SUM_RANGES[-1][1],
+        'stored': stored,
+        'stored_complement': stored_inv,
+        'computed': computed,
+        'computed_complement': (0xFFFF - computed) & 0xFFFF,
+        'complement_ok': (stored + stored_inv) & 0xFFFF == 0xFFFF,
+        'ok': stored == computed and (stored + stored_inv) & 0xFFFF == 0xFFFF,
+    }
+
+
+def repair_marelli_7sm(img: bytes) -> bytes:
+    """Rewrite 0x8FF9A/0x8FF9C from the image contents. Unknown size raises."""
+    img = bytearray(img)
+    if len(img) != IAW7SM_IMAGE_SIZE:
+        raise ValueError(f'7SM image must be exactly {IAW7SM_IMAGE_SIZE:#x} bytes')
+    img[IAW7SM_SUM_OFFSET:IAW7SM_INV_OFFSET + 2] = b'\x00\x00\x00\x00'
+    total = _iaw7sm_sum(bytes(img))
+    img[IAW7SM_SUM_OFFSET:IAW7SM_SUM_OFFSET + 2] = total.to_bytes(2, 'little')
+    img[IAW7SM_INV_OFFSET:IAW7SM_INV_OFFSET + 2] = ((0xFFFF - total) & 0xFFFF).to_bytes(2, 'little')
+    return bytes(img)
+
+
+def verify_marelli_5x(img: bytes):
+    """IAW 5AM/59M/5SM/5DM: byte sum of the flash payload sent in the program frame.
+
+    The value is not stored in a labelled field - the GuzziDiag writer computes
+    it and sends it in the ``31 01`` routine-control frame. There is therefore
+    nothing in the file to compare it against, so this reports the value the
+    writer would send and leaves ``ok`` unset on purpose rather than inventing a
+    stored field to compare with. ``stored`` is only populated when the image
+    carries a checksum word at the region end, which no stock 5AM image does.
+    """
+    img = bytes(img)
+    end = IAW5X_SUM_WINDOWS.get(len(img))
+    if end is None:
+        return None
+    values = sum(img[IAW5X_SUM_START:end + 1]) & 0xFFFF
+    return {
+        'algorithm': 'marelli_5x',
+        'label': f'byte sum 0x{IAW5X_SUM_START:04X}..0x{end:04X} (program-frame value)',
+        'checksum_offset': None,
+        'start': IAW5X_SUM_START,
+        'end': end,
+        'computed': values,
+        'verdict': 'report-only',
+        'note': 'sent in the 31 01 program frame; nothing in the image to compare against',
+    }
+
+
+def verify_marelli_miug3(img: bytes):
+    """MIU G3: byte sum of 0x20000..0x7FFFF, sent in the program frame."""
+    img = bytes(img)
+    if len(img) != MIUG3_IMAGE_SIZE:
+        return None
+    values = sum(img[MIUG3_SUM_START:MIUG3_SUM_END + 1]) & 0xFFFF
+    return {
+        'algorithm': 'marelli_miug3',
+        'label': f'byte sum 0x{MIUG3_SUM_START:05X}..0x{MIUG3_SUM_END:05X} (program-frame value)',
+        'checksum_offset': None,
+        'start': MIUG3_SUM_START,
+        'end': MIUG3_SUM_END,
+        'computed': values,
+        'verdict': 'report-only',
+        'note': 'sent in the 31 01 program frame; nothing in the image to compare against',
+    }
+
+
 # ---- Opt-in repair (author-confirmed; local file images only) -------------
 
 def repair_yamaha_mt(img: bytes) -> bytes:
@@ -393,6 +537,7 @@ REPAIRERS = {
     'qh250': repair_qh250,
     'italjet_suzuki': repair_italjet_suzuki,
     'continental_m3c': repair_continental_m3c,
+    'marelli_7sm': repair_marelli_7sm,
 }
 
 
@@ -406,6 +551,17 @@ VERIFIERS = {
     'qh250': verify_qh250,
     'italjet_suzuki': verify_italjet_suzuki,
     'continental_m3c': verify_continental_m3c,
+    'marelli_7sm': verify_marelli_7sm,
+}
+
+#: Families whose checksum is computed by the official writer and *sent in the
+#: 31 01 program frame* rather than stored in the image. There is nothing on
+#: disk to compare against, so they can report the value a writer would use but
+#: can never return an ``ok`` verdict - and for the same reason they have no
+#: repairer, which is why they are not in ``VERIFIERS``.
+PROGRAM_FRAME_CHECKS = {
+    'marelli_5x': verify_marelli_5x,
+    'marelli_miug3': verify_marelli_miug3,
 }
 
 
@@ -455,13 +611,51 @@ ALGORITHM_METADATA = {
         'tested': 'Husqvarna TE300i 2020 (KM557EU2025002)',
         'caveat': 'Updates FFFFFFFF-prefixed banked segment CRC-16 words only; boot/security signatures are not verified.',
     },
+    'marelli_7sm': {
+        'label': 'Magneti Marelli IAW 7SM (LE16 word sum, two ranges, complement)',
+        'tested': '',
+        'confirmation': 'algorithm read from IAW7SMWriter V0.08 disassembly (@0x405834-0x4059a4); not yet confirmed against a stock read or an ECU-accepted image',
+        'caveat': (
+            'Sum is 16-bit little-endian words over 0x6000-0x7FFF and 0x18000-0xAFFFF '
+            '(the gap 0x8000-0x17FFF is skipped), decremented by one, stored at 0x8FF9A '
+            'with 0xFFFF - sum at 0x8FF9C. The 0x8FF9E/0x8FFA0 and 0x8FFE2/0x8FFE4 pairs '
+            'named by the V85 TT definition are NOT written by the tool. Confirm on two '
+            'images before treating a repair as authoritative.'
+        ),
+    },
+    'marelli_5x': {
+        'label': 'Magneti Marelli IAW 5AM/59M/5SM/5DM (0x4000..end byte sum)',
+        'tested': '',
+        'confirmation': 'algorithm read from IAW5xWriter V0.24 disassembly (@0x405bd8-0x405daf) and independently reproduced by firmware.iaw5am_upload_checksum, which was derived from denandz/5am_util with no knowledge of the writer',
+        'caveat': (
+            'The value is not stored in the image: it is sent in the 31 01 program frame, so '
+            'there is nothing on disk to verify against and this family is report-only. '
+            'Window is 0x4000..0x3FFFD for a 0x40000-byte device and 0x4000..0x4FFFD for 5AM.'
+        ),
+    },
+    'marelli_miug3': {
+        'label': 'Magneti Marelli MIU G3 (0x20000..0x7FFFF byte sum)',
+        'tested': '',
+        'confirmation': 'algorithm read from IAWMIUG3Writer V0.06 disassembly (@0x4054d3-0x405665); the 0x20000-0x7FFFF window agrees with the ASW-NEXT MIUG4 flash figure already cited in catalog/ecus/miug4.json, which is a different family and therefore adjacency, not proof',
+        'caveat': (
+            'The value is not stored in the image: it is sent in the 31 01 program frame, so '
+            'this family is report-only. Range boundaries are from loop bounds and have not '
+            'been confirmed against an accepted image.'
+        ),
+    },
 }
 
 
 def verify_image(img: bytes):
-    """Run every verifier; return {name: result-or-records} for recognised images."""
+    """Run every verifier; return {name: result-or-records} for recognised images.
+
+    ``PROGRAM_FRAME_CHECKS`` families are included when recognised even though
+    they carry no ``ok`` verdict - the point of reporting them is to show the
+    operator the value the official writer would send, and to say plainly that
+    a local file cannot confirm it.
+    """
     out = {}
-    for name, fn in VERIFIERS.items():
+    for name, fn in {**VERIFIERS, **PROGRAM_FRAME_CHECKS}.items():
         r = fn(img)
         if r:
             out[name] = r

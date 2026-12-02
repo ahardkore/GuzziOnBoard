@@ -1,0 +1,59 @@
+{
+  "evidence_id": "ev_268560d4fe6ce91b41c2b624be8f283730600aadc1d0713521f93bbcebe4a201",
+  "subject": {
+    "name": "GuzziDiag_V0.61.exe",
+    "digest": {
+      "sha256": "383b19a49be006189e650711fe296b5edd0169d0e5205d470e378f04bafa0b31"
+    },
+    "local_path": "/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe",
+    "format": "unknown",
+    "architecture": null
+  },
+  "provider": { "id": "gnu.objdump", "name": "GNU objdump", "version": null },
+  "analysis_profile": null,
+  "predicate_type": "rea.reverse-engineering.command-observation",
+  "operation": "inspect_with_objdump",
+  "parameters": {
+    "path": "/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe",
+    "operation": "section_headers",
+    "follow_debug_links": false,
+    "provider_executable": "objdump",
+    "command_arguments": ["-h", "/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe"]
+  },
+  "raw_result": {
+    "stdout": "\n/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe:     file format pei-i386\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .code         0003ac7b  00401000  00401000  00000400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  1 .text         00021e6b  0043c000  0043c000  0003b200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  2 .rdata        00000a38  0045e000  0045e000  0005d200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n  3 .data         00015400  0045f000  0045f000  0005de00  2**2\n                  CONTENTS, ALLOC, LOAD, DATA\n  4 .rsrc         00001008  00476000  00476000  00073200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n",
+    "stderr": "",
+    "exit_code": 0,
+    "signal": null,
+    "output_truncated": false,
+    "completion_status": "complete",
+    "artifact_sha256_after": "383b19a49be006189e650711fe296b5edd0169d0e5205d470e378f04bafa0b31",
+    "artifact_changed": false
+  },
+  "normalized_result": {
+    "stdout": "\n/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe:     file format pei-i386\n\nSections:\nIdx Name          Size      VMA       LMA       File off  Algn\n  0 .code         0003ac7b  00401000  00401000  00000400  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  1 .text         00021e6b  0043c000  0043c000  0003b200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, CODE\n  2 .rdata        00000a38  0045e000  0045e000  0005d200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n  3 .data         00015400  0045f000  0045f000  0005de00  2**2\n                  CONTENTS, ALLOC, LOAD, DATA\n  4 .rsrc         00001008  00476000  00476000  00073200  2**2\n                  CONTENTS, ALLOC, LOAD, READONLY, DATA\n",
+    "stderr": "",
+    "exit_code": 0,
+    "signal": null,
+    "output_truncated": false,
+    "completion_status": "complete",
+    "artifact_sha256_after": "383b19a49be006189e650711fe296b5edd0169d0e5205d470e378f04bafa0b31",
+    "artifact_changed": false
+  },
+  "confidence": "observed",
+  "authority": "shipped-artifact",
+  "environment": null,
+  "limitations": [
+    "The executable version and supported formats are reported as unknown because no reliable version probe was performed.",
+    "A non-zero process exit is preserved as an observed command result.",
+    "When both are available, pre-run and post-run digests detect artifact changes across the provider call but cannot prove the exact bytes consumed during the call."
+  ],
+  "relationship_coverage": null,
+  "locations": [
+    {
+      "kind": "artifact-path",
+      "path": "/tmp/guzzidiag/bin/GuzziDiag_V0.61.exe"
+    }
+  ],
+  "evidence_links": []
+}

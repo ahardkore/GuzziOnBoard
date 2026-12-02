@@ -5,17 +5,25 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2017-2021",
-  "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. No public Moto Guzzi capture or definition file was found for the diagnostic CAN identifiers, ISO-TP addressing or UDS/KWP payloads. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence. Physical CAN sessions are therefore blocked before sending a request.",
+  "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-02: the transport and application layer are now named from static analysis of GuzziCanDiag V0.02, which is the only published tool that talks to this family. It is an ELM327/STN command generator that selects ELM protocol 6 - ISO 9141-2, NOT ISO 15765-4 - and addresses 0x7A0/0x7A8 with ATSH/ATCRA after ATZ, ATE 0, ATSP 6 and STP 33 (STN) or ATP2 33 (Vgate) dialect selection. The application is KWP2000 (22 read-by-local-identifier, 2E write, 31 routine control, 30/2F input-output control, 14 clear, 18/19 read DTC) with local identifiers 0x30-0xA1. This explains why ISO-TP addressing inference failed: the transport was never ISO-TP. Physical sessions remain blocked because no memory geometry (0x23/0x34/0x36/0x37 do not appear in GuzziCanDiag's service set) and no identifier scaling are published.",
   "can": {
-    "interface": "socketcan",
-    "channel": "can0",
-    "note": "No bitrate, CAN identifiers, addressing mode, or padding is claimed without a family-specific capture."
+    "interface": "elm327-serial",
+    "channel": "serial",
+    "bitrate": null,
+    "request_id": "0x7A0",
+    "response_id": "0x7A8",
+    "protocol_selection": "ATSP 6",
+    "dialect": {
+      "STN": "STP 33",
+      "Vgate": "ATP2 33"
+    },
+    "note": "Recovered from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. ELM protocol 6 is ISO 9141-2 on those 11-bit IDs, so this is not ISO-TP and not UDS. Adapter-side baud is set by the tool (115200 requested @0x478b09); the CAN bitrate is not stated by the tool and is not claimed here."
   },
   "session": {
-    "protocol": "unknown-can-application",
-    "note": "ISO-TP physical transport alone does not establish UDS/KWP services or identifiers.",
+    "protocol": "kwp2000-over-elm-protocol-6",
+    "note": "KWP2000 services recovered statically: 22/2E by local identifier, 31 routine control, 30/2F input-output control, 14 clear DTC, 18/19 read DTC, 10 03 extended session, 3E 00 tester present. Local identifier numbers 0x30-0xA1 are recovered; their meanings and scalings are not.",
     "physical_supported": false,
-    "physical_blocked_reason": "ISO-TP transport, CAN identifiers, addressing, and diagnostic application payloads remain unvalidated."
+    "physical_blocked_reason": "Transport and application are named, but no memory geometry (no 0x23/0x34/0x36/0x37 in the tool's service set) and no identifier scalings are published, so no read, write, live value or actuator can be claimed."
   },
   "identification": {
     "available": false,
@@ -33,7 +41,8 @@
     "ASW-NEXT MIUG4 technical user manual: CAN connection and supported operations (no wire identifiers/payloads)",
     "Diagcode Piaggio Group coverage: MIU G4 Euro 5 CAN operation existence only",
     "https://www.immo-tools.lt/site/files/failai/ASW-NEXT/MIUG4_UM.pdf (written internals: EEPROM M95640, flash 0x20000-0x7FFFF, DTC/TPS/adaptive services)",
-    "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list, Euro5 CAN; commercial claims only)"
+    "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list, Euro5 CAN; commercial claims only)",
+    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
   ],
   "parameters": [],
   "actuators": [],

@@ -7096,10 +7096,13 @@
     var note = document.createElement('div');
     note.className = 'notice warn';
     note.setAttribute('style', [
-      'margin:0 0 16px', 'padding:12px 14px', 'border-radius:8px',
+      'margin:0 0 16px', 'padding:8px 12px', 'border-radius:8px',
       'background:#2a2118', 'border:1px solid #6b4f24', 'color:#f0d9a8',
     ].join(';'));
     note.innerHTML = html;
+    /* Same fold as the view-level notes: headline stays, detail is one
+     * labelled click away. */
+    if (D.ui && typeof D.ui.foldNote === 'function') D.ui.foldNote(note);
     return note;
   }
 

@@ -129,6 +129,19 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **The workstation chrome is decluttered.** The hosted-demo disclosure is
+  now one honest line that is always visible ("nothing here connects to real
+  hardware") with the full detail behind a labelled, remembered toggle; the
+  per-view simulation notes keep their bold headline and fold the long tail
+  the same way. Views that need a session (Overview, Live data, Fault codes,
+  Service actions, Guided tests) show a single "No ECU session open" strip
+  with an Open Garage button instead of a screen of inert panels, and it
+  disappears the moment a session opens. The Tools quick-jump shows two tidy
+  rows with an explicit "Show all N tools" toggle instead of a clipped inner
+  scrollbar, the Garage selection guidance folds to one line plus a details
+  element, the context bar stays sticky while long views scroll, a back-to-top
+  control appears after real scrolling, and narrow layouts get two rows of
+  chrome instead of four. No disclosure was removed — only folded.
 - Session recording is thread-safe, and sessions are pruned (200 files / 90
   days) so a long-lived install cannot fill the disk.
 - `JobRunner` publishes job state under its lock, so a progress write from the

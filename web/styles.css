@@ -2020,13 +2020,38 @@ b.warn { color: var(--warn); }
 .tools-quick-jump {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 4px 6px;
   margin-top: 8px;
   padding-top: 7px;
   border-top: 1px dashed var(--line);
-  max-height: 82px;
-  overflow-y: auto;
 }
+.tools-jump-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.tools-jump-chips.collapsed {
+  /* Exactly two chip rows (row = .69rem x 1.3 + 6px chrome, plus one 4px
+     gap); the explicit toggle beside the chips reveals the rest. */
+  max-height: calc(1.8rem + 16px);
+  overflow: hidden;
+}
+.tools-jump-toggle {
+  appearance: none;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--accent);
+  font: 650 .7rem/1.3 var(--sans);
+  padding: 3px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+}
+.tools-jump-toggle:hover { border-color: var(--accent); }
 .tool-jump-chip {
   appearance: none;
   background: var(--bg);
@@ -3079,4 +3104,144 @@ html[data-theme="light"] .help-spotlight-card { background: var(--panel); }
   textarea:focus-visible {
     outline: 2px solid Highlight;
   }
+}
+
+/* ==========================================================================
+   18. UX POLISH — declutter, context and wayfinding
+   ========================================================================== */
+
+/* The context bar stays with you while a long bench view scrolls, so the
+   current workspace, mode and ECU are never more than a glance away. */
+@media screen and (min-width: 961px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .28);
+  }
+}
+/* Jump targets land below the sticky bar instead of underneath it. */
+.view .panel,
+.view .tools-brand-heading,
+.view details,
+#mapsOut { scroll-margin-top: 64px; }
+
+/* One quiet strip replaces a screen of inert panels when no session is open. */
+.connect-gate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+.connect-gate-icon { color: var(--accent); font-size: 1rem; line-height: 1; }
+.connect-gate-text { flex: 1 1 260px; min-width: 0; font-size: .8rem; color: var(--muted); }
+.connect-gate-text strong { color: var(--text); font-weight: 650; }
+html[data-theme="light"] .connect-gate { background: #f2f7f4; border-color: #c4d8cd; border-left-color: #0f7348; }
+html[data-theme="light"] .connect-gate-icon { color: #0f7348; }
+
+/* Hosted-demo disclosure: one honest line always visible, the full detail a
+   click away. The boundary statement never disappears — only its length. */
+.demo-banner { display: block; }
+.demo-banner-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.demo-banner-tag { font-weight: 750; white-space: nowrap; }
+.demo-banner-lead { flex: 1 1 240px; min-width: 0; }
+.demo-banner-toggle {
+  appearance: none;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: inherit;
+  font: 650 .69rem/1.2 var(--sans);
+  padding: 2px 8px;
+  cursor: pointer;
+  opacity: .85;
+  white-space: nowrap;
+}
+.demo-banner-toggle:hover { opacity: 1; }
+.demo-banner-body { margin-top: 6px; padding-top: 6px; border-top: 1px dashed currentColor; }
+.demo-banner-body a { color: inherit; font-weight: 600; }
+
+/* Per-view simulation notes keep their bold headline; the long tail folds. */
+.demo-note-toggle {
+  appearance: none;
+  background: none;
+  border: none;
+  color: inherit;
+  font: 650 .7rem/1.3 var(--sans);
+  padding: 0 2px;
+  margin-left: 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  opacity: .85;
+  white-space: nowrap;
+}
+.demo-note-toggle:hover { opacity: 1; }
+
+/* Back to top: appears only after real scrolling, out of the way of the
+   status bar and toasts. */
+.back-to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 42px;
+  z-index: 150;
+  appearance: none;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: 650 .74rem/1.2 var(--sans);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  opacity: .92;
+}
+.back-to-top:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+html[data-theme="light"] .back-to-top { box-shadow: 0 4px 14px rgba(20, 40, 60, .18); }
+
+/* Garage: the long selection guidance folds away; the one-line path stays. */
+.garage-selection-help { margin: -4px 0 10px; }
+.garage-selection-help summary { font-size: .74rem; }
+
+/* The sidebar repeats the menubar brand; keep it, but make it one quiet line
+   so navigation starts higher. */
+@media screen and (min-width: 961px) {
+  .sidebar > .brand { padding: 2px 4px; gap: 7px; }
+  .sidebar > .brand .brand-mark { width: 22px; height: 22px; font-size: .6rem; }
+  .sidebar > .brand .brand-copy strong { font-size: .76rem; }
+  .sidebar > .brand .brand-copy small { font-size: .62rem; }
+}
+
+/* Narrow layouts: two rows of chrome instead of four, and the work itself
+   starts sooner. Dropdown panels still open normally (no clipping). */
+@media screen and (max-width: 960px) {
+  .sidebar > .brand { display: none; }
+  .menubar-app-name { display: none; }
+  .menubar-link { display: none; }
+  #menubarPresetSummary { display: none; }
+  .menubar-btn { padding: 4px 7px; }
+  .menu-caret { display: none; }
+  .command-ribbon { gap: 5px 8px; padding: 4px 8px; }
+  .ribbon-perspectives {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: thin;
+    padding-bottom: 2px;
+  }
+  .persp-tab { flex: none; }
+  .ribbon-controls { gap: 5px; }
+  .unit-pick > span { display: none; }
+  .back-to-top { bottom: 16px; right: 12px; }
 }

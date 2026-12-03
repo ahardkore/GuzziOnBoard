@@ -465,7 +465,11 @@
     <div class="grid-2">
       <article class="panel">
         <h2>1 · Motorcycle</h2>
-        <p class="muted">Pick the brand first, then the year, then one of the models catalogued for that year; the workstation resolves the ECU and the protocol it speaks. Some models have overlapping ECU fitments within a model year. Verify the label and evidence for the exact motorcycle; a research entry does not enable diagnostics.</p>
+        <p class="muted">Pick a brand, year and model — the workstation resolves the ECU and the protocol it speaks.</p>
+        <details class="advanced garage-selection-help">
+          <summary>How selection &amp; evidence work</summary>
+          <p class="muted small">Models are catalogued per year, and some have overlapping ECU fitments within a model year. Verify the label and evidence for the exact motorcycle; a research entry does not enable diagnostics.</p>
+        </details>
         <label class="field">
           <span>Brand</span>
           <select id="makeSelect"></select>
@@ -2662,6 +2666,8 @@
     <span id="statusBarPresets">Save: Default Exports &middot; Load: ECU Images</span>
   </div>
 </footer>
+
+<button type="button" id="backToTopBtn" class="back-to-top no-print hidden" title="Scroll back to the top of this view" aria-label="Scroll back to top">&uarr; Top</button>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

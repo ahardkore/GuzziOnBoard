@@ -1,7 +1,23 @@
 name: CI — tests
 
+# A bare `push:` ran this whole matrix a second time for every branch push.
+# Both copies attach to the same commit, so the duplicate is not extra
+# confidence - it is a slower second copy of the same answer. Worse, it leaves
+# the pull request reporting UNSTABLE while the push copy is still running, even
+# with every pull-request check green, which makes "are the checks green?"
+# ambiguous at exactly the moment someone is deciding to merge. Of the 49
+# side-branch push runs among the most recent 100, 28 had a pull-request run on
+# the identical SHA; those cost 9.6 hours of runner time and reported nothing
+# the pull-request run had not already reported.
+#
+# Pushes to main still run, so merged code is verified on its way in. Tag pushes
+# still run, which is what v0.4.2 did on 2026-11-06. Work on a branch before its
+# pull request exists gets CI from a draft pull request, which this triggers for.
+# desktop-build.yml already scopes its push trigger the same way.
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
 
 jobs:

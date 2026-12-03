@@ -11,8 +11,21 @@ name: Worker build (Cloudflare relay)
 # without uploading it, and the branch rule is pinned by
 # tests/test_deploy_worker_script.py.
 
+# Scoped the same way as ci.yml, for the same reason: a bare `push:` ran this a
+# second time for every branch push, and both copies attach to the same commit.
+# Of the 49 side-branch push runs among the most recent 100, 28 had a
+# pull-request run on the identical SHA. This workflow is cheap - 0.4 h across
+# those 28 - but the duplicate still contributes to a pull request sitting in
+# UNSTABLE while checks that add nothing finish.
+#
+# Scoping the trigger does not reduce what is tested here. Both branch rules are
+# exercised by hardcoded WORKERS_CI_BRANCH values below (main, and
+# ci/feature-branch), not by the ref that triggered the run, so every run checks
+# both. Tag pushes still run, as v0.4.2 did.
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:

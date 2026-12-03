@@ -220,9 +220,7 @@ if (typeof document !== 'undefined') {
     if (brand === 'ducati' || brand === 'indian') return BRAND_REFERENCES[brand];
     return BRAND_FRAME_PROFILES[brand]?.table || [];
   };
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
+  const escapeHtml = globalThis.gobEscapeHtml;
 
   Object.keys(BRAND_FRAME_PROFILES).concat(['ducati', 'indian']).forEach((brand) => {
     const prefix = brand;

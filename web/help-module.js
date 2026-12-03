@@ -39,9 +39,7 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   function esc(value) {
-    return String(value == null ? '' : value)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return globalThis.gobEscapeHtml(value);
   }
   function escRe(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function stripTags(html) {

@@ -555,7 +555,8 @@ class ProcedureRun:
                 "decision": decision.as_dict()}
 
     def _do_verdict(self, step: Step, value) -> dict:
-        assert step.evaluate is not None
+        if step.evaluate is None:
+            raise RuntimeError(f"verdict step {step.key!r} has no evaluator")
         self.verdict = step.evaluate(self.context)
         return {"step": step.key, "kind": "verdict", "title": step.title,
                 "detail": self.verdict["detail"], "verdict": self.verdict}

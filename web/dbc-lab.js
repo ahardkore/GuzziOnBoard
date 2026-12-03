@@ -271,9 +271,7 @@ if (typeof document !== 'undefined') {
   const el = (id) => document.getElementById(id);
   const setText = (id, text) => { const node = el(id); if (node) node.textContent = text; };
   const setHtml = (id, html) => { const node = el(id); if (node) node.innerHTML = html; };
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
+  const escapeHtml = globalThis.gobEscapeHtml;
   const state = { dbc: null, decoded: null };
 
   const loadBtn = el('dbcLoad');

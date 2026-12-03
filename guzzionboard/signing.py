@@ -69,7 +69,8 @@ def _y_of_base() -> int:
 
 def _x_of_base() -> int:
     x = _recover_x(_y_of_base())
-    assert x is not None
+    if x is None:
+        raise RuntimeError("Ed25519 base point x-coordinate recovery failed")
     return x
 
 

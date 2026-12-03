@@ -2274,7 +2274,8 @@ class XdfFile:
                 for entry in patch.entries:
                     pos = self.file_offset(entry.address) - address_base
                     target_bytes = entry.patch_bytes if wanted_apply else entry.base_bytes
-                    assert target_bytes is not None
+                    if target_bytes is None:
+                        raise XdfError(f"{patch.title}: patch entry is missing target bytes")
                     before_b = bytes(source[pos : pos + entry.size])
                     erange = set(range(pos, pos + entry.size))
                     if (touched_bytes & erange) or any(b in touched_flag_bits for b in erange):

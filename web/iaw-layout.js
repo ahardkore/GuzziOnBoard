@@ -128,9 +128,7 @@ if (typeof document !== 'undefined') {
   const el = (id) => document.getElementById(id);
   const setText = (id, text) => { const node = el(id); if (node) node.textContent = text; };
   const setHtml = (id, html) => { const node = el(id); if (node) node.innerHTML = html; };
-  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
+  const escapeHtml = globalThis.gobEscapeHtml;
   const hex = (value) => (value === null || value === undefined ? '' : `0x${Number(value).toString(16).toUpperCase()}`);
   const size = (bytes) => (bytes >= 1024 ? `${(bytes / 1024).toFixed(bytes >= 10240 ? 0 : 1)} KiB` : `${bytes} B`);
 

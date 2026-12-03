@@ -193,14 +193,21 @@ export default {
       if (request.method === 'POST' && pathname === '/v1/confirmations') {
         config(env);
         if (!sameSecret(request.headers.get('Authorization') || '', `Bearer ${env.GOB_VALIDATION_TOKEN}`)) return reply(401, { error: 'unauthorized' });
-        const report = JSON.parse(await boundedBody(request));
-        const result = await update(env.DB, env, await validateReport(report));
+        let validated;
+        try {
+          const report = JSON.parse(await boundedBody(request));
+          validated = await validateReport(report);
+        } catch (error) {
+          if (error instanceof Invalid) throw error;
+          if (error instanceof SyntaxError || error instanceof TypeError) throw new Invalid('invalid read confirmation');
+          throw error;
+        }
+        const result = await update(env.DB, env, validated);
         return reply(result.duplicate ? 200 : 201, result);
       }
       return reply(404, { error: 'not found' });
     } catch (error) {
       if (error instanceof Invalid) return reply(error.message === 'request too large' ? 413 : 400, { error: 'invalid read confirmation' });
-      if (error instanceof SyntaxError || error instanceof TypeError) return reply(400, { error: 'invalid read confirmation' });
       return reply(503, { error: 'relay unavailable' });
     }
   }

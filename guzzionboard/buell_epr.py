@@ -210,7 +210,8 @@ def parse_binary(data: bytes, *, ecm_id: str | None = None, name: str = '') -> I
                     'enter the ECM ID explicitly.'
                 )
             ecm_id, identification = every[0], 'size-only'
-    assert ecm_id is not None
+    if ecm_id is None:
+        raise BuellImportError("could not determine Buell ECM ID")
     page_zero = _page_zero_size(ecm_id)
     has_page_zero = bool(page_zero) and size == _full_total(ecm_id)
     if has_page_zero:

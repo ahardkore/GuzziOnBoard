@@ -354,7 +354,8 @@ class Workstation:
 
     def _build_transport(self) -> Transport:
         profile = self._session_profile or self.selection.profile
-        assert profile is not None
+        if profile is None:
+            raise RuntimeError("cannot build transport without a selected ECU profile")
         kind = self.selection.transport_kind
 
         if kind in self._SIM_TRANSPORTS and profile.session.get("simulator_supported") is False:

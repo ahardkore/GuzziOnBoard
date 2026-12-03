@@ -196,6 +196,46 @@ or duplicate-id disambiguation (rounds 1-2), and neither it nor xdfbinext
 writes calibration data back with source locks and quantization. Those are
 GuzziOnBoard's own contributions, not format features we are missing.
 
+### 11. Plug-in DLL inspection and `.adx` reading — new, and deliberately partial
+
+`guzzionboard/tunerpro.py` reads two things TunerPro owns, as data, without
+loading or executing either:
+
+- **The checksum plug-in ABI.** `inspect_pe_exports` parses a PE32 export
+  directory and reports the names. All eleven DLLs in the vendored
+  `MTX-TPPlugins_Pack_u1J2.zip` present the same four exports —
+  `MMCSCalculateChecksum`, `MMCSGetChecksumInfo`, `MMCSGetChecksumPluginInfo`
+  and `MMCSGetLastErrorMessage` — under the internal name `TPChecksumPlugin.dll`.
+  That was cross-checked against `objdump -p` (four export-address-table
+  entries) and `strings` (the same four names), and
+  `tests/test_tunerpro_plugins.py` pins it against the pack when the pack is
+  present and against a synthetic PE when it is not. Only PE32 is parsed: a
+  PE32+ image is refused by name, because reading the PE32 data-directory offset
+  out of a 64-bit image yields a plausible-looking wrong answer rather than an
+  error.
+- **`.adx` acquisition definitions.** `parse_adx_summary` returns the format
+  version, the `ADXHEADER` fields and the `ADXCSENDCOMMAND` list. `.adx` is
+  *acquisition*, not calibration; it is not `.xdf` and nothing here treats it as
+  one.
+
+What this does **not** do is close the checksum gap. The RomRaider row above
+still names the model to read first — checksum type, storage address, range and
+byte order — and `calculate_sum10` implements only the accumulate step: a byte
+range summed and masked to a width. It takes no storage address and no byte
+order, because whether the stored field is excluded from its own sum is the
+detail that decides whether a computed value matches anything, and nothing
+in-tree confirms TunerPro's answer. `ecu_image_checksums` does confirm it for
+IAW 7SM, from the writer's own disassembly, and `tests/test_marelli_checksums.py`
+pins it; the equivalent reference for `SUM1.0` has not been read. An earlier
+revision of this function accepted `store_addr` and `little_endian`, validated
+both and then ignored both, which read as a complete checksum and behaved as a
+partial one.
+
+`has_tp_factory_abi` looks for `TPCreatePlugin` / `TPReleasePlugin`. No plug-in
+in the vendored pack exports that pair, so it is an assertion without an in-tree
+example; the test pins that fact rather than leaving it implied. Nothing imports
+this module yet — it is inspection groundwork, not a checksum provider.
+
 ## Unknowns, stated
 
 - What TunerPro itself does with an item that declares no `mmedaddress`
@@ -206,5 +246,9 @@ GuzziOnBoard's own contributions, not format features we are missing.
 - Whether TunerPro prefers the axis' own breakpoints or the linked legend on
   a dual-source axis (§2). We chose the axis and now say so in the payload;
   this is the one place where a deliberate divergence from an oracle exists.
+- What TunerPro's `SUM1.0` calculator does with its own stored field: whether
+  that field is excluded from the sum, and with what byte order.
+  `guzzionboard/tunerpro.py` implements only the accumulate step and says so
+  (§11).
 - What a `1.90`-or-newer definition adds. The audit says the fields are
   ignored; nothing here can say which fields those are.

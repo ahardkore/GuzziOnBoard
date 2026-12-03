@@ -107,6 +107,31 @@ In the hosted-demo path, open `http://127.0.0.1:8001/` and the demo answers the
 API from the tab. Anything it does not simulate must say so: a demo route that
 silently pretends is worse than a refusal (`501 demo_local_only`).
 
+## How the chrome stays out of the way
+
+The shell is dense by design, but a few rules keep it readable
+(`tests/browser/ux-polish.spec.mjs` pins them):
+
+* **Disclosures fold; they never disappear.** The hosted-demo banner states
+  the virtual boundary on one always-visible line; the full text sits behind
+  a labelled toggle whose state is remembered in `localStorage`
+  (`guzzionboard.demoBanner`). Per-view simulation notes keep their bold
+  headline and fold the long tail the same way (`GUZZI_DEMO.ui.foldNote`,
+  shared by `demo-api.js` and `demo-lab.js`). The full text stays in the DOM.
+* **Inert views say what is missing.** Overview, Live data, Fault codes,
+  Service actions and Guided tests carry a `.connect-gate` strip while no
+  session is open, with one button back to the Garage. `refreshStatus()`
+  hides every strip the moment a session opens.
+* **Long lists cap with an explicit toggle.** The Tools quick-jump renders
+  two rows of chips plus a "Show all N tools" button; short filtered lists
+  render in full. There is no clipped inner scrollbar.
+* **Context survives scrolling.** The `.topbar` is sticky on desktop, jump
+  targets carry `scroll-margin-top`, and a back-to-top control appears only
+  after real scrolling (workbench on desktop, page on narrow layouts).
+* **Narrow layouts spend less chrome.** Under 960px the menubar drops the
+  app name, carets, preset summary and external links; the perspective tabs
+  scroll on one row; the sidebar brand hides. Navigation itself never hides.
+
 ## Related
 
 * [HTTP API](API.md) — what the page talks to.

@@ -223,6 +223,65 @@ $('#garageEquipmentLink').addEventListener('click', (event) => {
   event.preventDefault();
   show('equipment');
 });
+
+/* ------------------------------------------- connection-aware empty states
+ *
+ * Several views are inert until a session is open. Instead of leaving five
+ * empty panels and a wall of explanation, each one gets a single quiet strip
+ * that says what is missing and offers the one click that fixes it. The strip
+ * disappears the moment a session opens, so it never nags during real work.
+ */
+const CONNECTION_GATE_HINTS = {
+  overview: 'Identification and the capability list come from a live ECU session.',
+  live: 'Live telemetry, gauges and the strip chart need an open ECU session.',
+  faults: 'Reading and clearing fault memory needs an open ECU session.',
+  service: 'Actuator tests and adaptations need an open session in service mode.',
+  procedures: 'Guided tests run against an open ECU session.',
+};
+
+function initConnectionGates() {
+  Object.entries(CONNECTION_GATE_HINTS).forEach(([view, hint]) => {
+    const section = document.getElementById(view);
+    if (!section || section.querySelector('.connect-gate')) return;
+    const gate = document.createElement('div');
+    gate.className = 'connect-gate no-print hidden';
+    gate.innerHTML = `
+      <span class="connect-gate-icon" aria-hidden="true">⏻</span>
+      <span class="connect-gate-text"><strong>No ECU session open.</strong> ${esc(hint)}</span>
+      <button type="button" class="btn small primary" data-gate-garage>Open Garage</button>`;
+    gate.querySelector('[data-gate-garage]').addEventListener('click', () => show('garage'));
+    section.insertBefore(gate, section.firstChild);
+  });
+}
+
+function updateConnectionGates() {
+  $$('.connect-gate').forEach((gate) => gate.classList.toggle('hidden', state.connected));
+}
+
+initConnectionGates();
+
+/* --------------------------------------------------------- back to top
+ * Long bench views (Tools, ECU memory, Help) scroll well past one screen.
+ * A small floating control appears only after real scrolling and returns to
+ * the top of whichever container is doing the scrolling — the workbench on
+ * desktop, the page itself on narrow layouts.
+ */
+(function initBackToTop() {
+  const btn = $('#backToTopBtn');
+  const mainEl = $('#workbenchMain');
+  if (!btn || !mainEl) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const scrolled = () => Math.max(mainEl.scrollTop, window.scrollY || 0);
+  const sync = () => btn.classList.toggle('hidden', scrolled() < 480);
+  mainEl.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('scroll', sync, { passive: true });
+  btn.addEventListener('click', () => {
+    const behavior = reduced ? 'auto' : 'smooth';
+    mainEl.scrollTo({ top: 0, behavior });
+    window.scrollTo({ top: 0, behavior });
+  });
+  sync();
+})();
 if (window.location.hash === '#equipment') show('equipment');
 window.addEventListener('hashchange', () => {
   if (window.location.hash === '#equipment') show('equipment');
@@ -1189,6 +1248,7 @@ async function refreshStatus() {
   }
   if (state.selection?.notices) renderNotices(state.selection.notices);
   updateConnectEnabled();
+  updateConnectionGates();
   renderOverview();
   if (typeof updateIdeChrome === 'function') updateIdeChrome();
 }
@@ -2309,6 +2369,7 @@ window.addEventListener('beforeunload', () => {
     if (!isHostedDemo()) setInterval(pollAutomaticProtocolUpdate, 30000);
   } catch (err) {
     toast(`Could not reach the local server: ${err.message}`, 'bad');
+    updateConnectionGates();
   }
 })();
 
@@ -7241,6 +7302,8 @@ let updateRibbonTelemetry = null;
   let activeToolBrand = 'all';
   let toolsFocusMode = false;
   let focusedToolId = '';
+  let toolsJumpExpanded = false;
+  const TOOLS_JUMP_COLLAPSED_LIMIT = 12;
 
   /* The Tools bench is grouped by manufacturer, with the universal helpers in
    * their own "General" group first. Keep this list and the <select> in
@@ -7321,11 +7384,25 @@ let updateRibbonTelemetry = null;
       return;
     }
     box.classList.remove('hidden');
-    box.innerHTML = matchingPanels.map((panel) => {
+    // A wall of forty chips is clutter, and a clipped inner scrollbar reads
+    // as broken. Show two tidy rows and offer one explicit way to see the
+    // rest; short lists (a filtered brand or category) always show in full.
+    const collapsible = matchingPanels.length > TOOLS_JUMP_COLLAPSED_LIMIT;
+    const collapsed = collapsible && !toolsJumpExpanded;
+    const chips = matchingPanels.map((panel) => {
       const title = panel.querySelector('h2, summary')?.textContent?.trim() || panel.id;
       const active = toolsFocusMode && panel.id === focusedToolId ? 'active' : '';
       return `<button type="button" class="tool-jump-chip ${active}" data-jump-tool="${esc(panel.id)}">${esc(title)}</button>`;
     }).join('');
+    box.innerHTML = `<div class="tools-jump-chips${collapsed ? ' collapsed' : ''}">${chips}</div>`
+      + (collapsible
+        ? `<button type="button" class="tools-jump-toggle" id="toolsJumpToggle" aria-expanded="${toolsJumpExpanded}">`
+          + `${toolsJumpExpanded ? 'Show less ▴' : `Show all ${matchingPanels.length} tools ▾`}</button>`
+        : '');
+    $('#toolsJumpToggle')?.addEventListener('click', () => {
+      toolsJumpExpanded = !toolsJumpExpanded;
+      setToolsFilter(activeToolCat, $('#toolsSearchInput')?.value || '');
+    });
     $$('#toolsQuickJump [data-jump-tool]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const id = chip.dataset.jumpTool;

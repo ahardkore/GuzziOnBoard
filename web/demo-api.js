@@ -1776,6 +1776,29 @@
       + '<a href="../index.html">About GuzziOnBoard</a>',
   };
 
+  /* A simulation note keeps its bold headline visible and folds the long
+   * explanation behind a small labelled toggle. The full text stays in the
+   * DOM, one labelled click away — only its length is tucked away. */
+  function foldNote(el) {
+    if (!el || typeof el.querySelector !== 'function') return;
+    var html = el.innerHTML;
+    var cut = html.indexOf('</b>');
+    if (cut === -1) return;
+    var lead = html.slice(0, cut + 4);
+    var tail = html.slice(cut + 4).replace(/^\s+/, '');
+    if (!tail) return;
+    el.innerHTML = lead + ' <span class="demo-note-tail hidden">' + tail + '</span>'
+      + '<button type="button" class="demo-note-toggle" aria-expanded="false">More &#9662;</button>';
+    var toggle = el.querySelector('.demo-note-toggle');
+    var tailEl = el.querySelector('.demo-note-tail');
+    toggle.addEventListener('click', function () {
+      var open = !tailEl.classList.toggle('hidden');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.innerHTML = open ? 'Less &#9652;' : 'More &#9662;';
+    });
+  }
+  UI.foldNote = foldNote;
+
   function decorate() {
     document.body.dataset.demo = 'true';
 
@@ -1842,10 +1865,32 @@
     var klinePaste = document.getElementById('klinelogPasteBtn');
     if (klinePaste) klinePaste.textContent = 'Analyze sample K-Line log';
 
+    /* The virtual boundary is stated on one line that is always visible;
+     * the full disclosure folds away so it does not push every view down a
+     * screen. Nothing is hidden silently — the toggle is labelled, and the
+     * choice is remembered for the next visit. */
     var bar = document.createElement('div');
     bar.id = 'demoBanner';
     bar.className = 'demo-banner';
-    bar.innerHTML = UI.banner;
+    var bannerOpen = false;
+    try { bannerOpen = localStorage.getItem('guzzionboard.demoBanner') === 'open'; } catch (e) { /* private mode */ }
+    bar.innerHTML = '<div class="demo-banner-row">'
+      + '<span class="demo-banner-tag">&#129514; Hosted demo</span>'
+      + '<span class="demo-banner-lead">Virtual motorcycle, ECU, adapter &amp; files — nothing here connects to real hardware.</span>'
+      + '<button type="button" class="demo-banner-toggle" aria-expanded="' + bannerOpen + '">'
+      + (bannerOpen ? 'Hide details &#9652;' : 'Details &#9662;') + '</button>'
+      + '</div>'
+      + '<div class="demo-banner-body' + (bannerOpen ? '' : ' hidden') + '">' + UI.banner + '</div>';
+    var bannerToggle = typeof bar.querySelector === 'function' ? bar.querySelector('.demo-banner-toggle') : null;
+    var bannerBody = typeof bar.querySelector === 'function' ? bar.querySelector('.demo-banner-body') : null;
+    if (bannerToggle && bannerBody) {
+      bannerToggle.addEventListener('click', function () {
+        var open = !bannerBody.classList.toggle('hidden');
+        bannerToggle.setAttribute('aria-expanded', String(open));
+        bannerToggle.innerHTML = open ? 'Hide details &#9652;' : 'Details &#9662;';
+        try { localStorage.setItem('guzzionboard.demoBanner', open ? 'open' : 'closed'); } catch (e) { /* private mode */ }
+      });
+    }
     var main = document.querySelector('main') || document.body;
     var topbar = main.querySelector ? main.querySelector('.topbar') : null;
     if (topbar && topbar.nextSibling) main.insertBefore(bar, topbar.nextSibling);
@@ -1857,6 +1902,7 @@
       var note = document.createElement('div');
       note.className = 'notice warn demo-local-notice';
       note.innerHTML = LOCAL_ONLY_VIEWS[view];
+      foldNote(note);
       el.insertBefore(note, el.firstChild);
     });
 

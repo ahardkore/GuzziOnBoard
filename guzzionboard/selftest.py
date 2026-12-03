@@ -95,7 +95,8 @@ def run(*, export_dir: str | None = None, host: str = "127.0.0.1",
             import serial
             import serial.tools.list_ports
 
-            assert serial.VERSION
+            if not serial.VERSION:
+                raise RuntimeError("pyserial VERSION is empty")
             # python-can loads backends dynamically; importing the top-level
             # package alone cannot prove the frozen virtual backend was collected.
             bus = can.Bus(interface="virtual", channel="gob-selftest")

@@ -59,16 +59,22 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Every browser file parses
+      - name: Every browser and worker JS file parses
         # The page loads classic scripts with no build step, so a syntax error
         # in any file is a blank page at runtime and nothing catches it in
-        # Python. This is the whole "build" for `web/`.
+        # Python. This is the whole "build" for `web/` and `cloudflare/`.
         run: |
           fail=0
-          for file in web/*.js; do
+          for file in web/*.js cloudflare/*.mjs; do
             node --check "$file" || fail=1
           done
           exit $fail
+
+      - name: Static type check (advisory)
+        continue-on-error: true
+        run: |
+          pip install mypy
+          mypy guzzionboard
 
       - name: The page's script list matches the files on disk
         run: pytest -q tests/test_web_sources.py

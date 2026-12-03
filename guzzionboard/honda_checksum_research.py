@@ -39,7 +39,8 @@ def proposals(original: bytes | bytearray, edited: bytes | bytearray) -> list[di
         updated = (edited[offset] - edited_sum) & 255
         corrected = bytearray(edited)
         corrected[offset] = updated
-        assert not sum(corrected) & 255
+        if sum(corrected) & 255:
+            raise ValueError(f"corrected checksum for {part} does not sum to zero mod 256")
         basis = ('source ID table; no example independently checked' if ecm in HONDA_TABLE_ONLY_IDS else
                  'family-inferred; named example conflicts' if ecm in HONDA_FAMILY_INFERRED_IDS else
                  'source-named example inference' if ecm in HONDA_EXAMPLE_INFERRED_IDS else 'source table and example')

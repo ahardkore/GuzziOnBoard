@@ -129,7 +129,8 @@ def _hook_dotnet_unhandled() -> None:
         # an unused import.
         import clr
 
-        assert clr
+        if clr is None:
+            return
         import System
 
         def on_unhandled(sender, args) -> None:

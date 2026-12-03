@@ -61,6 +61,24 @@ minor bump may include a breaking change; it is always called out here.
   `tests/test_guzzidiag_codecs.py` collects those 16 checks into the suite
   without moving or duplicating them - and asserts the count, because a gate
   that can narrow silently is not a gate.
+- **TunerPro plug-in and `.adx` inspection, read as data.**
+  `guzzionboard/tunerpro.py` parses a PE32 export directory without loading the
+  DLL, and reads a TunerPro `.adx` acquisition definition - which is not `.xdf`
+  and is not treated as one. All eleven DLLs in the vendored
+  `MTX-TPPlugins_Pack_u1J2.zip` present the same four `MMCS*` exports under the
+  internal name `TPChecksumPlugin.dll`, cross-checked against `objdump -p` and
+  `strings`; `tests/test_tunerpro_plugins.py` pins that against the pack when it
+  is present and against a synthetic PE when it is not, and covers the module
+  completely. PE32+ images are refused by name rather than misread at the PE32
+  data-directory offset, and a truncated file names the field that ran off the
+  end instead of raising `struct.error`. `calculate_sum10` implements **only**
+  the accumulate step of a SUM checksum - a masked byte-range sum - and takes no
+  storage address and no byte order, because whether the stored field is
+  excluded from its own sum was not confirmed for TunerPro's `SUM1.0`, and a sum
+  that silently includes its own stored field is wrong for every region that
+  contains it. See [TunerPro gaps](docs/TUNERPRO_GAPS.md) §11. Nothing imports
+  the module yet: it is inspection groundwork, not a checksum provider, and it
+  makes no image flashable.
 
 ### Security
 

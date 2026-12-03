@@ -56,3 +56,19 @@ refuse more than 4096 changed bytes, and record provider id/version/source,
 plugin SHA-256, isolation mode, input/output hashes, verification claim, and
 every changed byte range. This makes behavior reviewable; it does not prove the
 algorithm correct on a physical ECU.
+
+## TunerPro's own plug-in ABI is a different thing
+
+`guzzionboard/tunerpro.py` inspects *TunerPro's* checksum plug-ins: native Win32
+DLLs exporting the `MMCS*` ABI, chosen from an XDF header's Checksums tab with a
+calculator mode of Detect Only or Calculate Checksum. Those are not GuzziOnBoard
+providers and are never loaded, imported or executed here — the export table is
+read as data out of a PE32 file. The two systems are not interchangeable: a
+TunerPro plug-in has no `PROVIDER_ID`, no `SUPPORTED_CHECKSUMS` and no `VERIFIED`
+claim, and a GuzziOnBoard provider cannot be dropped into TunerPro's plug-in
+folder.
+
+See [TunerPro gaps](TUNERPRO_GAPS.md) §11 for what was read out of the vendored
+plug-in pack and what is still unconfirmed — notably that `SUM1.0`'s treatment of
+its own stored field is unknown, so `calculate_sum10` implements only the
+accumulate step and no verdict is available from it.

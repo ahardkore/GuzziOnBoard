@@ -18,6 +18,7 @@ import time
 from functools import reduce
 from operator import xor
 
+from . import buell_ecmspy
 from .transports.base import TransportError, TransportUnavailable
 
 TIMEOUT = 2.5
@@ -190,6 +191,13 @@ def run(port: object, mode: object, action: object, expected: object = None,
                     raise TransportError('Empty runtime response.')
                 result.update(kind='runtime', data_hex=data.hex().upper(), length=len(data),
                               bueia_candidates=_bueia_runtime(version, data))
+                try:
+                    result['ecmspy'] = buell_ecmspy.decode_payload(version, data)
+                except ValueError:
+                    result['ecmspy'] = {
+                        'ecm': None,
+                        'reason': 'No EcmSpy frame database for this ECM version.',
+                    }
             if action == 'read':
                 def read_range():
                     data = bytearray()

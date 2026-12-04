@@ -146,6 +146,17 @@ library — but what the bits themselves mean is not established by any source
 here. GuzziOnBoard ignores the attribute; 279 tables have non-zero flags and
 no `mmedtypeflags`, and none of them changes value under either reading.
 
+Two more readings from the vendored TunerPro 6.0.540 executables: the XDF
+writer stores `flags` at `this+0x234` and writes it at VA `0x589890`, and the
+reader loads it at VA `0x590d79` and `0x590e2f` — but neither path performs a
+bit test on it anywhere between load and store, so a round trip through
+TerminatorPro leaves the value untouched. That is why ignoring the attribute
+cannot corrupt a file here: even TunerPro itself does not act on it. This
+round-trip no-op is read from TunerPro's own executables, so per the owner's
+validation policy (2026-12-04, see §11) it is considered validated. The
+*meaning* of the bits remains unknown, as above — that was never recovered
+and the policy does not invent it.
+
 ### 7. Display metadata: `outputtype`, `unittype`, `sigdigits`, `datatype` — ignored on purpose
 
 - `outputtype` (`1`/`2`/`4`, also in `DEFAULTS`) selects TunerPro's editor
@@ -201,6 +212,17 @@ GuzziOnBoard's own contributions, not format features we are missing.
 `guzzionboard/tunerpro.py` reads two things TunerPro owns, as data, without
 loading or executing either:
 
+**Validation status (owner's policy, 2026-12-04).** The inspection findings
+below — the MMCS ABI contract, the eleven-plugin census, the identity block,
+calculator modes, HRESULTs and struct sizes — were read directly out of
+TunerPro's own shipped plug-in DLLs, the artifacts TunerPro itself loads and
+field-uses, cross-checked with `objdump`/`strings` and pinned by
+`tests/test_tunerpro_plugins.py`. Per the project owner's policy that data
+verified in the source application counts as validated, these findings are
+considered validated (`tunerpro.VALIDATION` records the basis). "Partial" in
+this section's title refers to the checksum *computation* gap that stays open
+below, not to the inspection findings being unverified.
+
 - **The checksum plug-in ABI.** `inspect_pe_exports` parses a PE32 export
   directory and reports the names. All eleven DLLs in the vendored
   `MTX-TPPlugins_Pack_u1J2.zip` present the same four exports —
@@ -213,6 +235,26 @@ loading or executing either:
   PE32+ image is refused by name, because reading the PE32 data-directory offset
   out of a 64-bit image yields a plausible-looking wrong answer rather than an
   error.
+
+  `inspect_checksum_abi` goes further and answers what a host would learn from
+  `MMCSGetChecksumPluginInfo` and the debug half of `MMCSGetChecksumInfo` —
+  read straight from the bytes, never by loading the DLL: the identity block
+  (internal name `TPChecksumPlugin.dll`, GUID, version, company, name,
+  description in struct order), the four calculator-mode titles with their
+  descriptions, the `checksum.log` path and the
+  `| ## | DESCRIPTION | S ADDR | … |` row format with all 15 ME7 table rows,
+  the WIN32-facility HRESULTs the ABI returns (`0x80070666` and friends) and
+  the two struct sizes `MMCSCalculateChecksum` pre-checks (708 and 588 in the
+  vendored pack — the `cmp` whose immediate feeds the failing `mov` carries
+  the size, so no disassembler is involved). All eleven packed plug-ins are
+  pinned for the same four mode titles, the same HRESULT set and the same
+  sizes; a synthetic PE carrying the four exports but no identity block
+  reports `None`/empty for every fact it does not carry, because a plausible
+  guess would be worse than an absent answer. The ABI itself stays
+  unimplemented — inspection only. A Honda XDF pin ties the same contract to
+  a real tune file: `pluginmoduleid 49524f4e-504f-4e59-524b-000000000000`,
+  data start 0 / end 0x3FFFF, store size 8 bits, store address 0x3FFF8,
+  `calculationmethod 0`.
 - **`.adx` acquisition definitions.** `parse_adx_summary` returns the format
   version, the `ADXHEADER` fields and the `ADXCSENDCOMMAND` list. `.adx` is
   *acquisition*, not calibration; it is not `.xdf` and nothing here treats it as

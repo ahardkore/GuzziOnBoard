@@ -11,6 +11,31 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **EcmSpy's own databases, extracted from its installer.** The EcmSpy Mono
+  payload carries the application's XML databases — 19 ECM registry rows,
+  297 live-frame offset rows with 68 fault-bit rows, and 5,030 EEPROM
+  parameter rows across fourteen datasets — now bundled as
+  `guzzionboard/catalog/ecmspy_buell.json`, byte-reproducibly pinned to the
+  installer's SHA-256 by `scripts/extract_ecmspy_catalog.py` (innoextract,
+  payload command in its docstring). Two read-only decoders consume it: the
+  Buell runtime action attaches EcmSpy's parameter decode with scale and
+  translate, current/stored fault bytes and flag bytes with their DTC bit
+  texts, and lists every row past the frame as missing instead of
+  truncating; `.epr`/hex imports attach the full parameter digest — values,
+  table cells, strings, stored-error codes — where page-zero-relative rows
+  report `page_zero_missing` rather than reading the wrong variable, and
+  all 747 `- not found -` placeholder rows are dropped and counted. Every
+  positive row fits its ECM's normal pages, pinned over all 5,030 rows with
+  zero violations. See `docs/BUELL_DDFI_RESEARCH.md`.
+- **`inspect_checksum_abi`: the MMCS runtime ABI, read as data.** What a
+  host would learn from `MMCSGetChecksumPluginInfo` and the debug half of
+  `MMCSGetChecksumInfo` — identity block, the four calculator-mode titles
+  with descriptions, the `checksum.log` path and row format, the
+  WIN32-facility HRESULTs and the two struct sizes the calculator
+  pre-checks — recovered from the PE32 bytes without loading the DLL, with
+  the per-plugin facts pinned for all eleven vendored MTX plug-ins and
+  absent facts reported empty. Nothing is executed; the ABI itself stays
+  unimplemented. See `docs/TUNERPRO_GAPS.md` §11.
 - **The GuzziDiag writers' checksum algorithms, recovered per family.** The
   closed suite has been shipping in `vendor/guzzidiag/tools/` all along - 23
   archives, each a single PE32 executable - so the question
@@ -129,6 +154,27 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **The TunerPro plug-in ABI findings are marked validated against
+  TunerPro's own binaries.** The MMCS ABI contract, the eleven-plugin census
+  and the `XDFTABLE flags` round-trip no-op were read directly out of
+  TunerPro's shipped plug-in DLLs and executables — the artifacts TunerPro
+  itself loads and field-uses — cross-checked with `objdump`/`strings` and
+  pinned by tests. Per the project owner's policy (2026-12-04), that counts
+  as validation; `tunerpro.VALIDATION` records the basis and the docs say so.
+  The policy does not invent what was never recovered: `SUM1.0`'s
+  stored-field exclusion and byte order, the `TPCreatePlugin` factory ABI and
+  the meaning of the `flags` bits stay unconfirmed, and `calculate_sum10`
+  still implements only the accumulate step with no checksum verdict.
+- **The EcmSpy decodes are marked validated by source-application field
+  use.** The frame and EEPROM tables are EcmSpy's own database content,
+  field-used by EcmSpy and by the EcmDroid/XBTune lineage that reads the
+  same conventions; per the project owner's policy (2026-12-04), data
+  verified in the source applications counts as validated. Both decode
+  blocks now carry a `validation` field naming that basis, the Buell panel
+  prints it, and the operation footer no longer implies the tables
+  themselves are unverified: GuzziOnBoard's serial transport integration
+  remains synthetic-tested, and a decode is still a reading aid, not a
+  fitment claim, checksum result or flash authorization.
 - **The workstation chrome is decluttered.** The hosted-demo disclosure is
   now one honest line that is always visible ("nothing here connects to real
   hardware") with the full detail behind a labelled, remembered toggle; the

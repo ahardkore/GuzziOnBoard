@@ -53,6 +53,7 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 | [GuzziDiag binary analysis](GUZZIDIAG_BINARY_ANALYSIS.md) | The closed writers read: every family's checksum algorithm, per family, with addresses |
 | [Honda VFR research](HONDA_VFR_RESEARCH.md) | Source-scoped reads and what remains unimplemented |
 | [Buell DDFI research](BUELL_DDFI_RESEARCH.md) | The Delphi-derived Buell path |
+| [Rexxer PWG III](REXXER_PWG_RESEARCH.md) | What the Rexxer installer ships: the `PWGChecksum.dll` ECU-family getters and its out-of-payload references |
 | [BikeStudio reference](BIKESTUDIO_REFERENCE.md) · [ECUbus Pro research](ECUBUS_PRO_RESEARCH.md) · [rusEFI and Power Vision](RUSEFI_AND_POWERVISION_RESEARCH.md) | Third-party tool references and their limits |
 | [Atlas-inspired workspace](ATLAS_INSPIRED_WORKSPACE.md) | Where the workspace layout came from |
 

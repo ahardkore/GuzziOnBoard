@@ -68,6 +68,16 @@ TunerPro plug-in has no `PROVIDER_ID`, no `SUPPORTED_CHECKSUMS` and no `VERIFIED
 claim, and a GuzziOnBoard provider cannot be dropped into TunerPro's plug-in
 folder.
 
+The ABI facts themselves can be recovered without loading anything:
+`guzzionboard/tunerpro.py::inspect_checksum_abi` reads the identity block
+(GUID, version, company, name, description — the order the
+`MMCSGetChecksumPluginInfo` struct receives them), the four calculator-mode
+titles and descriptions, the debug-log path and its row format, the
+WIN32-facility HRESULTs and the struct sizes the calculator pre-checks
+straight out of the PE32 bytes, and `tests/test_tunerpro_plugins.py` pins
+those per-plugin values for all eleven vendored plug-ins. A fact the file
+does not carry comes back empty, never as a plausible guess.
+
 See [TunerPro gaps](TUNERPRO_GAPS.md) §11 for what was read out of the vendored
 plug-in pack and what is still unconfirmed — notably that `SUM1.0`'s treatment of
 its own stored field is unknown, so `calculate_sum10` implements only the

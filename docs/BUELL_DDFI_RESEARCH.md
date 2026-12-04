@@ -22,7 +22,12 @@ battery voltage, engine temperature and air-temperature **candidates** are
 shown using the source ADX offsets/scaling; 16-bit values use EcmDroid's
 little-endian convention. This interpretation is synthetic-tested, not
 hardware-validated. Other versions and lengths remain raw, not misdecoded.
-Never use these values to make riding or safety decisions.
+For every version the extracted EcmSpy frame database covers, the runtime
+action additionally attaches an `ecmspy` block: parameter rows decoded with
+EcmSpy's own scale/translate, current/stored fault bytes and flag bytes with
+their bit texts (bit1 = LSB), and every row that would lie past the frame
+listed under `missing` instead of being truncated — see the database section
+below. Never use these values to make riding or safety decisions.
 
 EEPROM range GET reads an operator-selected range within pages 1–31, no more
 than 256 bytes per operation and no crossing a page boundary. For the **image**
@@ -179,6 +184,69 @@ The same archives also contained an EcmSpy `.msq` file: an XML file holding a
 handful of named constants with no image addresses, plus vendor setup binaries
 and documentation. A `.msq` is not a flat EEPROM read, so it cannot be imported
 as an image; nothing in the app executes or unpacks those vendor binaries.
+
+## EcmSpy's own databases, extracted from the installer
+
+The EcmSpy Mono installer (`EcmSpy_Mono_2.0-Setup.exe`, Inno Setup 5.5.6,
+SHA-256 `3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7`,
+pinned by the extractor) carries the application's own XML databases:
+
+* `files.xml` — 19 ECM registry rows: name, `dbfile` dataset alias (BUEJA
+  reads BUEKA's table, B2RIB's row points at BUEIB, B3R1D at BUE1D, …), the
+  DDFI family, and `size`/`xsize` byte counts (normal pages vs. full image
+  including page zero);
+* `rtdata.xml` — 297 live-frame offset rows, 68 fault-bit rows and 544
+  flattened bit names for DDFI, DDFI-2 and DDFI-3;
+* fourteen dataset XMLs — 5,030 `eeoffsets` parameter rows plus page
+  geometry and the datasets' own bit tables.
+
+They were extracted with innoextract (mplabsorg fork, `34f65747`) and
+bundled as `guzzionboard/catalog/ecmspy_buell.json`.
+`scripts/extract_ecmspy_catalog.py` regenerates that file byte-for-byte
+from the extracted payload and refuses any installer whose SHA-256 differs;
+the extraction command is in its docstring. The catalog's `source` block
+carries the same provenance: these rows are EcmSpy's own database content,
+extracted for research.
+
+Two read-only decoders consume it, both offline:
+
+* **Runtime** (`decode_payload`, attached as the `ecmspy` block): every
+  frame row for the ECM's family decoded with its scale/translate, fault
+  and flag bytes with their bit texts, and rows past the end of the
+  payload listed as `missing` with the offset they would have needed.
+  Header rows (frame offsets 0–6) are not payload parameters and are
+  skipped; versions outside the registry report that the frame database
+  does not cover them.
+* **Import** (`decode_eeprom`, attached as the `eeprom` block by
+  `describe()`): the dataset's parameter table decoded over the flat
+  image — single values, table/array cells as `values` plus `raw_hex`,
+  raw `raw_hex` alone when the declared element count does not divide the
+  size (32 rows, mostly B2RIB, where EcmSpy's own `elements` attribute is
+  inconsistent with `size`), stored-error flag bytes with their DTC texts
+  (param `Stored Error Byte N` ↔ frame row `Stored Errors Byte N`), and
+  strings. EcmSpy's `- not found -` placeholder rows — 747 of them — are
+  dropped and counted, never decoded.
+
+Offsets in `eeoffsets` are flat-image offsets: normal pages ascending,
+page zero last, the XPR layout. A negative offset counts from the end of
+the *full* image (the EcmDroid/XBTune convention): with page zero present
+it resolves as `len(image) + offset`; without page zero the row reports
+`unavailable: page_zero_missing` rather than reading whatever sits at the
+tail of the last normal page — BUEIB's `Stored Error Byte 0` at offset −1
+is exactly the last byte of the 1210-byte full image, and BUEIA has no
+negative rows at all. Positive offsets are direct indices, and every
+positive row in the catalog fits inside its ECM's normal `size`, pinned
+over all 5,030 rows by `tests/test_buell_ecmspy.py` with zero violations;
+anything else reports `out_of_bounds`. Type histograms across the
+catalog: Value 3,434 · Bits 441 · Table 525 · Axis 205 · Map 189 ·
+Array 232 · String 4.
+
+The import panel prints a bounded digest — the first 40 rows in image
+order, then an unavailable summary by reason — and the full list rides in
+the response's `eeprom.params`; the runtime view prints the frame decode
+the same way. A decode is a reading aid over third-party data: it is not
+a verified map, a fitment claim, a checksum result or flash
+authorization, and it changes no ECU.
 
 ## Sources, attribution and limitations
 

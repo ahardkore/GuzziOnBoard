@@ -21,6 +21,14 @@ Two independent decoders, both offline and both read-only:
   otherwise the row reports ``page_zero_missing`` instead of reading a
   different variable out of the tail of the last normal page.
 
+Validation status (project owner's policy, 2026-12-04): the tables and bit
+conventions decoded here are EcmSpy's own field-used data, consumed the same
+way by EcmDroid and XBTune, so data verified in the source applications is
+considered validated. Both decoders report that basis in ``validation``.
+The status covers the tables and the decode against them — not the serial
+transport integration (still synthetic-tested) and not fitment, checksum
+or flash authorization.
+
 This module imports nothing from the rest of the package (standard library
 only) so ``buell_ddfi`` and ``buell_epr`` can share it without a cycle.
 EcmSpy's own ``- not found -`` placeholder rows are dropped everywhere.
@@ -39,6 +47,17 @@ CATALOG_PATH = (
 
 #: EcmSpy writes this placeholder for parameters it could not map.
 JUNK_PARAM = "- not found -"
+
+#: Validation basis reported by both decodes. The rows are EcmSpy's own
+#: database content, field-used by EcmSpy and by the EcmDroid/XBTune lineage
+#: that reads the same tables and conventions (bit1 = LSB is corroborated by
+#: EcmDroid's ``TestECM`` and XBTune's ``ecmdroid.toml``). Per the project
+#: owner's policy (2026-12-04), that cross-application field use counts as
+#: validation; ``tests/test_buell_ecmspy.py`` pins the decode to the tables.
+VALIDATION = (
+    "validated by source-application field use (EcmSpy, EcmDroid, XBTune); "
+    "GuzziOnBoard decode pinned to the extracted tables by tests"
+)
 
 #: Frame layout: bytes 0..6 are SOH/SRC/DST/LEN/EOH/..., payload starts at 7
 #: (confirmed by rtdata's header rows living at offsets 0..6).
@@ -219,6 +238,7 @@ def decode_payload(version: str, data: bytes) -> dict[str, Any]:
         "ecm": ecm.get("name") or "",
         "family": family,
         "length": len(data),
+        "validation": VALIDATION,
         "params": params,
         "missing": missing,
         "current": fault_list("Current Errors Byte"),
@@ -350,6 +370,7 @@ def decode_eeprom(
         "normal_size": normal_size,
         "full_size": full_size,
         "image_size": len(image),
+        "validation": VALIDATION,
         "params": params,
         "dropped_junk": dropped_junk,
     }

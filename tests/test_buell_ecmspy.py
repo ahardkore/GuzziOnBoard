@@ -230,3 +230,20 @@ def test_family_and_registry_lookup():
     assert ecm_row("B2RIB")["dbfile"] == "BUEIB"
     with pytest.raises(ValueError, match="No EcmSpy ECM registry entry"):
         ecm_row("ZZZZZ")
+
+
+def test_decode_blocks_carry_the_source_app_validation_status():
+    # Owner's policy (2026-12-04): the tables are EcmSpy's own field-used
+    # data, consumed the same way by EcmDroid and XBTune, so the decodes
+    # are validated by that field use. Both blocks must name the basis —
+    # and an unknown version must not claim it (no decode, no validation).
+    frame = decode_payload("BUEIB310 12-11-03", bytes(106))
+    image = decode_eeprom("BUEIB", bytes(1206))
+    for block in (frame, image):
+        status = block["validation"]
+        assert "field use" in status
+        for app in ("EcmSpy", "EcmDroid", "XBTune"):
+            assert app in status
+        assert "pinned" in status and "tests" in status
+    with pytest.raises(ValueError, match="No EcmSpy ECM registry entry"):
+        decode_payload("ZZZZZ", bytes(106))

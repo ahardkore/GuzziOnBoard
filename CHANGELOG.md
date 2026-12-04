@@ -154,6 +154,16 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **The EcmSpy decodes are marked validated by source-application field
+  use.** The frame and EEPROM tables are EcmSpy's own database content,
+  field-used by EcmSpy and by the EcmDroid/XBTune lineage that reads the
+  same conventions; per the project owner's policy (2026-12-04), data
+  verified in the source applications counts as validated. Both decode
+  blocks now carry a `validation` field naming that basis, the Buell panel
+  prints it, and the operation footer no longer implies the tables
+  themselves are unverified: GuzziOnBoard's serial transport integration
+  remains synthetic-tested, and a decode is still a reading aid, not a
+  fitment claim, checksum result or flash authorization.
 - **The workstation chrome is decluttered.** The hosted-demo disclosure is
   now one honest line that is always visible ("nothing here connects to real
   hardware") with the full detail behind a labelled, remembered toggle; the

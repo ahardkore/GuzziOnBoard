@@ -248,6 +248,20 @@ the same way. A decode is a reading aid over third-party data: it is not
 a verified map, a fitment claim, a checksum result or flash
 authorization, and it changes no ECU.
 
+**Validation status (owner's policy, 2026-12-04).** The rows these decoders
+read are EcmSpy's own database content, field-used by EcmSpy itself and by
+the EcmDroid/XBTune lineage that consumes the same tables and conventions
+(bit1 = LSB is corroborated by EcmDroid's `TestECM` and XBTune's
+`ecmdroid.toml`). The project owner's policy is that data verified in the
+source applications counts as validated, so both decode blocks carry
+`validation: "validated by source-application field use (EcmSpy, EcmDroid,
+XBTune); GuzziOnBoard decode pinned to the extracted tables by tests"` and
+the panel prints it. That status covers the tables and the decode against
+them. It does not change the separate facts that GuzziOnBoard's own serial
+transport integration is synthetic-tested (`synthetic_tested: true`), and
+that a decode remains a reading aid — not a fitment claim, checksum result
+or flash authorization.
+
 ## Sources, attribution and limitations
 
 * [EcmDroid `2f17d29`](https://github.com/bkp123/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e)

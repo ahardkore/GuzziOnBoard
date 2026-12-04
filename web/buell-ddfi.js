@@ -101,7 +101,7 @@
         : action === 'runtime' ? `Runtime data (${result.length} bytes):\n${result.data_hex}\n` + renderRuntime(result.ecmspy) + (result.bueia_candidates ? `BUEIA ADX candidates: ${JSON.stringify(result.bueia_candidates)}\nSynthetic-tested only; do not use these values for riding or safety decisions.` : 'Raw payload; layout varies by ECM.')
         : action === 'image' ? `Source-described ${result.layout} EEPROM image: ${result.length} bytes; SHA-256 ${result.sha256}.\n${result.repeated_match ? 'Two complete reads matched.' : 'Read once; no repeat comparison.'} Responses do not echo addresses; not independently verified or authorization to write.`
         : `Page ${result.page}, offset ${result.offset}, ${result.length} bytes:\n${result.data_hex}\nPartial EEPROM research data, not a complete backup. ${result.repeated_match ? 'Two range reads matched; this does not prove reply-address association or ECU identity.' : 'Read once; no repeat comparison.'}`) +
-        '\nSynthetic-tested only; no write, clear, actuator or reset command sent.';
+        '\nSerial integration synthetic-tested; EcmSpy decode tables validated by source-app field use. No write, clear, actuator or reset command sent.';
       if (action === 'image') {
         if (!/^(?:[0-9A-F]{2})+$/.test(result.data_hex) || result.data_hex.length !== result.length * 2) throw new Error('Invalid EEPROM image response.');
         lastImage = result; saveImage.disabled = false;
@@ -211,6 +211,7 @@
     if (!ecm) return '';
     if (!ecm.ecm) return `EcmSpy frame database: ${ecm.reason}\n`;
     const lines = [`EcmSpy frame decode (${ecm.family}, ${ecm.length} bytes):`];
+    if (ecm.validation) lines.push(`Validation: ${ecm.validation}`);
     const bitsOf = (entry) => (entry.set_bits || [])
       .map((b) => `[${b.bit}] ${b.text}${b.dtc ? ` (${b.dtc})` : ''}`)
       .join('; ');
@@ -301,6 +302,7 @@
           `Pages present: ${result.pages.map((entry) => `${entry.page} (${entry.size} B)`).join(', ')}\n` +
           (result.eeprom
             ? `EcmSpy parameters (${result.eeprom.params.length} rows, ${result.eeprom.dropped_junk} placeholders dropped):\n`
+              + (result.eeprom.validation ? `Validation: ${result.eeprom.validation}\n` : '')
               + eepromLines(result.eeprom).map((line) => `  ${line}`).join('\n') + '\n'
             : '') +
           (result.missing_page_zero ? `Page zero (${result.page_zero_size} bytes) is absent; the write review needs it.\n` : '') +

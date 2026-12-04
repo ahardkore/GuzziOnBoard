@@ -26,7 +26,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import buell_ddfi, resources
+from . import buell_ddfi, buell_ecmspy, resources
 
 #: Hard ceiling for a user-supplied read; the largest Buell layout is < 4 KiB.
 MAX_READ_BYTES = 64 * 1024
@@ -293,6 +293,12 @@ def describe(read: ImportedRead, *, saved_path: str | None = None) -> dict:
         'pages': [{'page': page, 'size': size} for page, size in read.pages],
         'missing_page_zero': bool(page_zero and not read.page_zero_present),
         'page_zero_size': page_zero,
+        # EcmSpy's parameter table decoded over this image: values, cells,
+        # stored-error bits and strings; page-zero-relative rows report
+        # page_zero_missing when the image has no page zero.
+        'eeprom': buell_ecmspy.decode_eeprom(
+            read.ecm_id, read.data, page_zero=read.page_zero_present
+        ),
         'map_xdf': MAP_DEFINITIONS[read.ecm_id] + '_source_research.xdf',
         'saved_path': saved_path,
         'address_base': 0,

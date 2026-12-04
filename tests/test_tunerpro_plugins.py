@@ -122,6 +122,12 @@ def inspect_bytes(data: bytes, tmp_path, name="plugin.dll"):
     return tunerpro.inspect_pe_exports(target)
 
 
+def inspect_abi_bytes(data: bytes, tmp_path, name="plugin.dll"):
+    target = tmp_path / name
+    target.write_bytes(data)
+    return tunerpro.inspect_checksum_abi(target)
+
+
 # --- the export table is read as data ---------------------------------------
 
 
@@ -332,3 +338,108 @@ def test_parse_adx_summary_skips_a_header_field_with_no_text():
 def test_parse_adx_summary_rejects_a_different_root():
     with pytest.raises(ValueError, match="unexpected root tag"):
         tunerpro.parse_adx_summary("<XDFFORMAT version='1.0' />")
+
+
+# --- inspect_checksum_abi: the MMCS runtime ABI read as data -----------------
+
+ME7_GUID = "9B6FA911-DA49-1953-B6C0-1C7D3A9CF002"
+MODE_TITLES = (
+    "Only detect compatability",
+    "Calculate checksum",
+    "Calculate checksum with confirmation",
+    "Calculate checksum in debug mode",
+)
+# HRESULT_FROM_WIN32 values observed in every vendored plug-in's .text.
+ABI_ERROR_CODES = (0x8007000D, 0x80070057, 0x8007007A, 0x80070585, 0x80070666)
+# The two struct sizes MMCSCalculateChecksum pre-checks (708 = 0x2C4,
+# 588 = 0x24C); every plug-in in the pack validates both.
+ABI_STRUCT_SIZES = (588, 708)
+
+
+@needs_pack
+def test_checksum_abi_reads_the_me7_identity_block(tmp_path):
+    with zipfile.ZipFile(PLUGIN_PACK) as pack:
+        info = inspect_abi_bytes(pack.read("BOSCH_VAG_ME7.dll"), tmp_path)
+    assert info.internal_name == "TPChecksumPlugin.dll"
+    assert info.guid == ME7_GUID
+    assert info.version == "0.9.5"
+    assert info.company.startswith("MTX Electronics")
+    assert info.name == "VAG Bosch ME7"
+    assert info.description == "Calculates checksum for VAG Bosch ME7 Algorithm"
+    assert info.has_mmcs_abi is True
+    assert info.exports == MTX_EXPORTS
+
+
+@needs_pack
+def test_checksum_abi_reads_the_four_calculator_modes(tmp_path):
+    with zipfile.ZipFile(PLUGIN_PACK) as pack:
+        info = inspect_abi_bytes(pack.read("BOSCH_VAG_ME7.dll"), tmp_path)
+    assert info.mode_titles() == MODE_TITLES
+    # The host pairs each title with its description; the confirmation mode
+    # ships without one, and that absence is part of what the file says.
+    modes = dict(info.modes)
+    assert "compatible with the currently loaded BIN file" in modes[MODE_TITLES[0]]
+    assert modes[MODE_TITLES[2]] == ""
+    assert "debugging output" in modes[MODE_TITLES[3]]
+
+
+@needs_pack
+def test_checksum_abi_reads_the_debug_log_format(tmp_path):
+    with zipfile.ZipFile(PLUGIN_PACK) as pack:
+        info = inspect_abi_bytes(pack.read("BOSCH_VAG_ME7.dll"), tmp_path)
+    assert info.log_path.lower().endswith("checksum.log")
+    assert info.log_header.startswith("| ## |")
+    assert "DESCRIPTION" in info.log_header
+    assert any(row.startswith("| -- | Find CRC32 Seed Table Offset")
+               for row in info.log_rows)
+    assert any("%6X + %6X" in row for row in info.log_rows)
+    assert len(info.log_rows) == 15
+
+
+@needs_pack
+def test_checksum_abi_constants_are_uniform_across_the_pack(tmp_path):
+    guids = set()
+    with zipfile.ZipFile(PLUGIN_PACK) as pack:
+        dlls = sorted(n for n in pack.namelist() if n.lower().endswith(".dll"))
+        assert len(dlls) == 11
+        for entry in dlls:
+            info = inspect_abi_bytes(pack.read(entry), tmp_path, Path(entry).name)
+            assert info.internal_name == "TPChecksumPlugin.dll", entry
+            assert info.guid not in guids, entry
+            guids.add(info.guid)
+            assert info.error_codes == ABI_ERROR_CODES, entry
+            assert info.struct_sizes == ABI_STRUCT_SIZES, entry
+            assert info.mode_titles() == MODE_TITLES, entry
+            assert info.log_path.lower().endswith("checksum.log"), entry
+    assert len(guids) == 11
+
+
+def test_checksum_abi_on_a_synthetic_pe_invents_nothing(tmp_path):
+    """Absent facts come back empty; a plausible-looking guess would be worse.
+
+    The synthetic PE really does carry an internal name — the export
+    directory declares one — but no identity block, modes, log format or
+    ABI constants exist to find, and none may be invented.
+    """
+    info = inspect_abi_bytes(build_pe(list(MTX_EXPORTS)), tmp_path)
+    assert info.exports == MTX_EXPORTS
+    assert info.internal_name == "TPChecksumPlugin.dll"
+    assert info.guid is None
+    assert info.version is None
+    assert info.company is None
+    assert info.name is None
+    assert info.modes == ()
+    assert info.error_codes == ()
+    assert info.struct_sizes == ()
+    assert info.log_path is None
+    assert info.log_rows == ()
+
+
+def test_checksum_abi_refuses_a_non_pe_file(tmp_path):
+    with pytest.raises(ValueError, match="is not a PE executable"):
+        inspect_abi_bytes(b"not a PE at all", tmp_path)
+
+
+def test_checksum_abi_refuses_a_pe32_plus_image(tmp_path):
+    with pytest.raises(ValueError, match="PE32"):
+        inspect_abi_bytes(build_pe(list(MTX_EXPORTS), pe32_plus=True), tmp_path)

@@ -98,7 +98,7 @@
       }
       output.textContent = `ECM version: ${result.version}\n` + (action === 'identify'
         ? 'Check version and wiring, then reconfirm to read.'
-        : action === 'runtime' ? `Runtime data (${result.length} bytes):\n${result.data_hex}\n` + (result.bueia_candidates ? `BUEIA ADX candidates: ${JSON.stringify(result.bueia_candidates)}\nSynthetic-tested only; do not use these values for riding or safety decisions.` : 'Raw payload; layout varies by ECM.')
+        : action === 'runtime' ? `Runtime data (${result.length} bytes):\n${result.data_hex}\n` + renderRuntime(result.ecmspy) + (result.bueia_candidates ? `BUEIA ADX candidates: ${JSON.stringify(result.bueia_candidates)}\nSynthetic-tested only; do not use these values for riding or safety decisions.` : 'Raw payload; layout varies by ECM.')
         : action === 'image' ? `Source-described ${result.layout} EEPROM image: ${result.length} bytes; SHA-256 ${result.sha256}.\n${result.repeated_match ? 'Two complete reads matched.' : 'Read once; no repeat comparison.'} Responses do not echo addresses; not independently verified or authorization to write.`
         : `Page ${result.page}, offset ${result.offset}, ${result.length} bytes:\n${result.data_hex}\nPartial EEPROM research data, not a complete backup. ${result.repeated_match ? 'Two range reads matched; this does not prove reply-address association or ECU identity.' : 'Read once; no repeat comparison.'}`) +
         '\nSynthetic-tested only; no write, clear, actuator or reset command sent.';
@@ -202,6 +202,87 @@
   const importEcm = document.getElementById('buellImportEcm');
   const importRun = document.getElementById('buellImportRun');
   const importOut = document.getElementById('buellImportOut');
+
+  // EcmSpy frame decode for the runtime view: every row the payload
+  // contains, the rows past the frame listed as missing, and the fault /
+  // flag bytes with their bit texts. Bounded so a DDFI-3 frame cannot
+  // flood the panel.
+  function renderRuntime(ecm) {
+    if (!ecm) return '';
+    if (!ecm.ecm) return `EcmSpy frame database: ${ecm.reason}\n`;
+    const lines = [`EcmSpy frame decode (${ecm.family}, ${ecm.length} bytes):`];
+    const bitsOf = (entry) => (entry.set_bits || [])
+      .map((b) => `[${b.bit}] ${b.text}${b.dtc ? ` (${b.dtc})` : ''}`)
+      .join('; ');
+    const valueOf = (p) => {
+      if (p.set_bits) {
+        const bits = bitsOf(p);
+        return `${p.name} = 0x${Number(p.raw).toString(16).toUpperCase().padStart(2, '0')}${bits ? ` ${bits}` : ''} @${p.start}`;
+      }
+      const unit = p.units ? ` ${p.units}` : '';
+      return `${p.name} = ${p.value}${unit} @${p.start}`;
+    };
+    const shown = ecm.params.slice(0, 80);
+    for (const p of shown) lines.push(valueOf(p));
+    if (ecm.params.length > shown.length) {
+      lines.push(`…${ecm.params.length - shown.length} more parameter rows`);
+    }
+    if (ecm.missing && ecm.missing.length) {
+      lines.push(`Missing past this frame (${ecm.missing.length}): `
+        + ecm.missing.slice(0, 12).map((m) => `${m.name}@${m.offset}`).join(', ')
+        + (ecm.missing.length > 12 ? ', …' : ''));
+    }
+    for (const [label, list] of [['Current faults', ecm.current], ['Stored faults', ecm.stored], ['Flags', ecm.flags]]) {
+      if (!list || !list.length) continue;
+      lines.push(`${label}:`);
+      for (const entry of list) {
+        const bits = bitsOf(entry);
+        lines.push(`  ${entry.name} = 0x${Number(entry.raw).toString(16).toUpperCase().padStart(2, '0')}${bits ? ` ${bits}` : ''}`);
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  // EEPROM parameter digest for an import: rows sorted by image offset,
+  // capped so a 5,000-row table stays readable, with the unavailable
+  // rows summarised by reason instead of silently omitted.
+  function eepromLines(e) {
+    if (!e || !Array.isArray(e.params)) return [];
+    const available = e.params.filter((p) => p.start !== undefined)
+      .slice().sort((a, b) => a.start - b.start);
+    const unavailable = e.params.filter((p) => p.unavailable);
+    const format = (p) => {
+      if (p.text !== undefined) return `${p.name} = "${p.text}" @${p.start}`;
+      if (p.set_bits) {
+        const bits = p.set_bits
+          .map((b) => `[${b.bit}] ${b.text}${b.dtc ? ` (${b.dtc})` : ''}`)
+          .join('; ');
+        const raw = Number(p.raw).toString(16).toUpperCase().padStart(2, '0');
+        return `${p.name} = 0x${raw}${bits ? ` ${bits}` : ''} @${p.start}`;
+      }
+      if (p.values) {
+        const head = p.values.slice(0, 8).join(', ');
+        const more = p.values.length > 8 ? `, … (${p.values.length} cells)` : '';
+        return `${p.name} = [${head}${more}] @${p.start}`;
+      }
+      if (p.raw_hex) {
+        const hex = p.raw_hex.length > 40 ? `${p.raw_hex.slice(0, 40)}…` : p.raw_hex;
+        return `${p.name} = ${hex} @${p.start}`;
+      }
+      const unit = p.units ? ` ${p.units}` : '';
+      return `${p.name} = ${p.value}${unit} @${p.start}`;
+    };
+    const lines = available.slice(0, 40).map(format);
+    if (available.length > 40) lines.push(`…${available.length - 40} more parameter rows`);
+    if (unavailable.length) {
+      const byReason = {};
+      for (const p of unavailable) byReason[p.unavailable] = (byReason[p.unavailable] || 0) + 1;
+      lines.push(`Unavailable (${unavailable.length}): `
+        + Object.entries(byReason).map(([reason, count]) => `${reason} ×${count}`).join(', '));
+    }
+    return lines;
+  }
+
   if (importRun) {
     importRun.onclick = async () => {
       if (isHostedDemo()) { importOut.textContent = 'The hosted demo cannot read local files.'; return; }
@@ -218,6 +299,10 @@
           `Imported ${result.kind} as ${result.ecm_id}; ${result.size} bytes; SHA-256 ${result.sha256}.\n` +
           (result.header ? `Header: ${result.header}\n` : '') +
           `Pages present: ${result.pages.map((entry) => `${entry.page} (${entry.size} B)`).join(', ')}\n` +
+          (result.eeprom
+            ? `EcmSpy parameters (${result.eeprom.params.length} rows, ${result.eeprom.dropped_junk} placeholders dropped):\n`
+              + eepromLines(result.eeprom).map((line) => `  ${line}`).join('\n') + '\n'
+            : '') +
           (result.missing_page_zero ? `Page zero (${result.page_zero_size} bytes) is absent; the write review needs it.\n` : '') +
           `Research copy: ${result.saved_path}\nOpen that path in Maps with ${result.map_xdf} and address base ${result.address_base}. It is not flash-ready.\n` +
           result.warnings.map((warning) => `- ${warning}`).join('\n');

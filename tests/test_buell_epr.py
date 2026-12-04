@@ -161,6 +161,18 @@ def test_describe_reports_missing_page_zero_and_definition():
                for warning in buell_epr.describe(
                    buell_epr.parse_binary(fixture_image(), name='BUEIB-x.epr'))['warnings'])
 
+    # The import result carries EcmSpy's parameter table decoded over the
+    # image; page-zero-relative rows report the missing page instead of
+    # resolving against the tail of the last normal page.
+    eeprom = report['eeprom']
+    assert eeprom['ecm'] == 'BUEIB' and eeprom['family'] == 'DDFI-2'
+    assert eeprom['page_zero'] is False
+    assert eeprom['image_size'] == 1206 and eeprom['full_size'] == 1210
+    assert eeprom['dropped_junk'] == 0
+    params = {p['name']: p for p in eeprom['params']}
+    assert params['Stored Error Byte 0'].get('unavailable') == 'page_zero_missing'
+    assert params['AFV Rear']['start'] == 6
+
 
 def test_api_import_needs_no_confirmation_and_saves_copy(tmp_path, monkeypatch):
     monkeypatch.setenv(resources.HOME_ENV, str(tmp_path / 'home'))

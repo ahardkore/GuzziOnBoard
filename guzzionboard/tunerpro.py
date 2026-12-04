@@ -29,6 +29,7 @@ cannot read the file.
 """
 from __future__ import annotations
 
+import re
 import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -52,6 +53,271 @@ class TunerProPluginInfo:
     exports: tuple[str, ...]
     has_mmcs_abi: bool
     has_tp_factory_abi: bool
+
+
+@dataclass(frozen=True)
+class ChecksumAbiInfo:
+    """Everything ``MMCSGetChecksumPluginInfo`` would answer, read as data.
+
+    The identity block, calculator-mode strings, debug-log format and ABI
+    constants below are what the eleven vendored MTX plug-ins carry in their
+    ``.rdata``/``.text`` sections. Nothing here loads the DLL or calls the
+    ABI; the same facts a host would receive at runtime are recovered from
+    the file bytes instead. Fields are ``None``/empty when the file does not
+    carry them — a synthetic PE yields an empty identity, never invented
+    values.
+    """
+
+    path: str
+    exports: tuple[str, ...]
+    has_mmcs_abi: bool
+    internal_name: str | None
+    guid: str | None
+    version: str | None
+    company: str | None
+    name: str | None
+    description: str | None
+    modes: tuple[tuple[str, str], ...]          # (title, description)
+    error_codes: tuple[int, ...]                # WIN32-facility HRESULTs seen in .text
+    struct_sizes: tuple[int, ...]               # size dwords checked beside those HRESULTs
+    log_path: str | None
+    log_header: str | None
+    log_rows: tuple[str, ...]
+
+    def mode_titles(self) -> tuple[str, ...]:
+        return tuple(title for title, _ in self.modes)
+
+
+# Anchors pinned against the vendored MTX pack: the identity block runs
+# version, company, name, description; the mode block runs from the first
+# mode title to the first status message a host would show.
+_STATUS_ANCHOR = "File data not valid"
+_MODE_TITLE = re.compile(r"^[A-Z][^.\n]{2,60}$")   # titles do not end in a period
+_GUID = re.compile(
+    r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
+    r"[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+)
+_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
+_HRESULT_FACILITY = 0x80070000  # WIN32 facility; the ABI returns these
+_SIZE_MIN, _SIZE_MAX = 0x100, 0x1000
+
+
+def _ascii_strings(data: bytes, minimum: int = 4) -> list[tuple[int, str]]:
+    """(file offset, text) for every printable ASCII run of ``minimum``+ bytes."""
+    found: list[tuple[int, str]] = []
+    start = None
+    for index, byte in enumerate(data):
+        printable = 0x20 <= byte < 0x7F
+        if printable and start is None:
+            start = index
+        elif not printable and start is not None:
+            if index - start >= minimum:
+                found.append((start, data[start:index].decode("ascii")))
+            start = None
+    if start is not None and len(data) - start >= minimum:
+        found.append((start, data[start:].decode("ascii")))
+    return found
+
+
+def _pe_sections(data: bytes, p: Path) -> list[tuple[int, int, int, int]]:
+    """(virtual address, virtual size, raw offset, raw size) for each section."""
+    if data[:2] != b"MZ":
+        raise ValueError(f"{p} is not a PE executable")
+    pe = _read("<I", data, 0x3C, "DOS header's PE offset", p)[0]
+    if pe < 0 or data[pe : pe + 4] != b"PE\x00\x00":
+        raise ValueError(f"{p} has invalid PE signature")
+    opt_off = pe + 24
+    num_sec = _read("<H", data, pe + 6, "section count", p)[0]
+    opt_size = _read("<H", data, pe + 20, "optional-header size", p)[0]
+    magic = _read("<H", data, opt_off, "optional-header magic", p)[0]
+    if magic != PE32_MAGIC:
+        raise ValueError(
+            f"{p} is not a PE32 image (optional-header magic {magic:#06x}); "
+            "the checksum ABI constants are only read from 32-bit plug-ins"
+        )
+    sec_off = opt_off + opt_size
+    sections = []
+    for i in range(num_sec):
+        at = sec_off + i * SECTION_HEADER_SIZE
+        vsize, vaddr, rsize, raddr = _read(
+            "<IIII", data, at + 8, f"section {i} header", p
+        )
+        sections.append((vaddr, vsize, raddr, rsize))
+    return sections
+
+
+def _abi_constants(text: bytes) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    """HRESULTs used by the ABI, plus struct sizes checked beside them.
+
+    ``MMCSCalculateChecksum`` pre-checks the caller's struct-size dword and
+    fails with ``0x80070666`` when it does not match, so each size constant
+    (708/588 in the vendored pack) sits inside a ``cmp r/m32, imm32``
+    (opcode ``0x81`` with the /7 group) a few bytes before the failing
+    ``mov`` that loads that code. HRESULTs are ``HRESULT_FROM_WIN32``
+    values — facility word ``0x0007`` with a plausible WIN32 code — which
+    keeps random instruction bytes that merely look like ``0x8007xxxx``
+    out of the report. Both are read as little-endian dwords out of the
+    executable section: no disassembly, no emulation, just the immediates
+    the compiler emitted.
+    """
+    codes: set[int] = set()
+    sizes: set[int] = set()
+    size_check = b"\x66\x06\x07\x80"      # imm32 of mov eax/edi, 0x80070666
+    for index in range(0, max(0, len(text) - 3)):
+        value = struct.unpack_from("<I", text, index)[0]
+        if value & 0xFFFF0000 == _HRESULT_FACILITY and value & 0x80000000 \
+                and value & 0xFFFF <= 0x4000:
+            codes.add(value)
+    start = 0
+    while True:
+        at = text.find(size_check, start)
+        if at < 0:
+            break
+        start = at + 1
+        # Walk back to the nearest cmp r/m32, imm32 that feeds this mov.
+        for back in range(max(0, at - 16), at):
+            if text[back] != 0x81 or back + 6 > len(text):
+                continue
+            modrm = text[back + 1]
+            if modrm & 0x38 != 0x38:       # not the /7 (CMP) group
+                continue
+            imm_at = back + 2 + (1 if modrm & 0xC0 == 0 and modrm & 7 == 4 else 0)
+            if imm_at + 4 > len(text):
+                continue
+            candidate = struct.unpack_from("<I", text, imm_at)[0]
+            if _SIZE_MIN <= candidate <= _SIZE_MAX:
+                sizes.add(candidate)
+                break
+    return tuple(sorted(codes)), tuple(sorted(sizes))
+
+
+def inspect_checksum_abi(path: str | Path) -> ChecksumAbiInfo:
+    """Read a plug-in's checksum-ABI facts from a PE32 file, as data.
+
+    Recovers what a host would learn from ``MMCSGetChecksumPluginInfo`` and
+    ``MMCSGetChecksumInfo`` — internal name, GUID, version, identity block,
+    the four calculator-mode titles/descriptions, the debug-log path and
+    row templates, the WIN32-facility HRESULTs and the struct sizes they
+    guard — plus the export table. Refusals are the same as
+    ``inspect_pe_exports`` for anything that is not a readable PE32.
+    """
+    p = Path(path)
+    data = p.read_bytes()
+    base = inspect_pe_exports(p)
+    sections = _pe_sections(data, p)
+    strings = _ascii_strings(data)
+
+    internal_name = next(
+        (text for _, text in strings if text == "TPChecksumPlugin.dll"), None
+    )
+    guid = next((text for _, text in strings if _GUID.fullmatch(text)), None)
+
+    # Identity: version, company, name, description in file order after the
+    # GUID; every vendored plug-in writes the block that way.
+    identity: list[str | None] = [None, None, None, None]
+    if guid is not None:
+        order = [index for index, (_, text) in enumerate(strings)
+                 if text == guid]
+        if order:
+            after = strings[order[0] + 1:]
+            version_index = next(
+                (i for i, (_, text) in enumerate(after) if _VERSION.fullmatch(text)),
+                None,
+            )
+            if version_index is not None:
+                block = [text for _, text in after[version_index:version_index + 4]]
+                identity = (block + [None] * 4)[:4]
+    version, company, name, description = identity
+
+    # Modes: titles do not end in a period, their descriptions do; the block
+    # ends at the first status message a host would surface.
+    modes: list[tuple[str, str]] = []
+    if description is not None:
+        start = next(
+            (i for i, (_, text) in enumerate(strings) if text == description),
+            None,
+        )
+        if start is not None:
+            block = []
+            for _, text in strings[start + 1:]:
+                if text == _STATUS_ANCHOR:
+                    break
+                block.append(text)
+            pending_title: str | None = None
+            for text in block:
+                if _MODE_TITLE.fullmatch(text) and not text.endswith("."):
+                    if pending_title is not None:
+                        modes.append((pending_title, ""))
+                    pending_title = text
+                elif pending_title is not None:
+                    modes.append((pending_title, text))
+                    pending_title = None
+            if pending_title is not None:
+                modes.append((pending_title, ""))
+
+    # Debug log: the path and every row template between the ruled borders.
+    log_path = next(
+        (text for _, text in strings if text.lower().endswith("checksum.log")),
+        None,
+    )
+    log_header = next(
+        (text for _, text in strings if text.startswith("| ## |")), None
+    )
+    log_rows: tuple[str, ...] = ()
+    if log_header is not None:
+        start = next(
+            i for i, (_, text) in enumerate(strings) if text == log_header
+        )
+        rows = []
+        for _, text in strings[start + 1 :]:
+            if text.startswith("+---"):
+                continue        # ruled border between header and rows
+            if text.startswith("| "):
+                rows.append(text)
+                continue
+            if rows:
+                break           # first non-row string ends the table
+        log_rows = tuple(rows)
+
+    # ABI constants live in the executable section only: the section whose
+    # raw bytes open with a stack-frame prologue or already contain a
+    # WIN32-facility HRESULT. A synthetic PE has neither, so it yields
+    # empty constants instead of scanning its export table for patterns.
+    text_bytes = b""
+    for vaddr, vsize, raddr, rsize in sections:
+        if not rsize:
+            continue
+        candidate = data[raddr : raddr + rsize]
+        if b"\x55\x8B\xEC" in candidate[:0x200] or _has_hresult(candidate):
+            text_bytes = candidate
+            break
+    error_codes, struct_sizes = _abi_constants(text_bytes) if text_bytes else ((), ())
+
+    return ChecksumAbiInfo(
+        path=str(p),
+        exports=base.exports,
+        has_mmcs_abi=base.has_mmcs_abi,
+        internal_name=internal_name,
+        guid=guid,
+        version=version,
+        company=company,
+        name=name,
+        description=description,
+        modes=tuple(modes),
+        error_codes=error_codes,
+        struct_sizes=struct_sizes,
+        log_path=log_path,
+        log_header=log_header,
+        log_rows=log_rows,
+    )
+
+
+def _has_hresult(chunk: bytes) -> bool:
+    for index in range(0, max(0, len(chunk) - 3)):
+        value = struct.unpack_from("<I", chunk, index)[0]
+        if value & 0xFFFF0000 == _HRESULT_FACILITY and value & 0x80000000:
+            return True
+    return False
 
 
 def _read(fmt: str, data: bytes, offset: int, what: str, path: Path) -> tuple:

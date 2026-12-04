@@ -254,6 +254,18 @@ def test_every_vendored_plug_in_reads_as_the_same_four_mmcs_exports(tmp_path):
             assert info.has_tp_factory_abi is False, entry
 
 
+def test_the_validation_status_names_the_basis_and_its_scope():
+    # Owner's policy (2026-12-04): the ABI findings were read out of
+    # TunerPro's own shipped binaries, so they are validated by that
+    # cross-verification. The constant must name the basis AND keep the
+    # boundary — it must not claim SUM1.0's stored-field behaviour, which
+    # was never recovered.
+    status = tunerpro.VALIDATION
+    assert "TunerPro" in status and "shipped" in status
+    assert "objdump" in status and "pinned by tests" in status
+    assert "not SUM1.0" in status          # the unconfirmed part stays out
+
+
 # --- calculate_sum10 does one thing and says so -----------------------------
 
 

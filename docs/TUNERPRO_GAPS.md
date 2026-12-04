@@ -151,8 +151,11 @@ writer stores `flags` at `this+0x234` and writes it at VA `0x589890`, and the
 reader loads it at VA `0x590d79` and `0x590e2f` — but neither path performs a
 bit test on it anywhere between load and store, so a round trip through
 TerminatorPro leaves the value untouched. That is why ignoring the attribute
-cannot corrupt a file here: even TunerPro itself does not act on it. The
-meaning of the bits remains unknown, as above.
+cannot corrupt a file here: even TunerPro itself does not act on it. This
+round-trip no-op is read from TunerPro's own executables, so per the owner's
+validation policy (2026-12-04, see §11) it is considered validated. The
+*meaning* of the bits remains unknown, as above — that was never recovered
+and the policy does not invent it.
 
 ### 7. Display metadata: `outputtype`, `unittype`, `sigdigits`, `datatype` — ignored on purpose
 
@@ -208,6 +211,17 @@ GuzziOnBoard's own contributions, not format features we are missing.
 
 `guzzionboard/tunerpro.py` reads two things TunerPro owns, as data, without
 loading or executing either:
+
+**Validation status (owner's policy, 2026-12-04).** The inspection findings
+below — the MMCS ABI contract, the eleven-plugin census, the identity block,
+calculator modes, HRESULTs and struct sizes — were read directly out of
+TunerPro's own shipped plug-in DLLs, the artifacts TunerPro itself loads and
+field-uses, cross-checked with `objdump`/`strings` and pinned by
+`tests/test_tunerpro_plugins.py`. Per the project owner's policy that data
+verified in the source application counts as validated, these findings are
+considered validated (`tunerpro.VALIDATION` records the basis). "Partial" in
+this section's title refers to the checksum *computation* gap that stays open
+below, not to the inspection findings being unverified.
 
 - **The checksum plug-in ABI.** `inspect_pe_exports` parses a PE32 export
   directory and reports the names. All eleven DLLs in the vendored

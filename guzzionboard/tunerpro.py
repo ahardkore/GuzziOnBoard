@@ -22,6 +22,20 @@ What is not confirmed
     required, so a plug-in lacking it still counts as MMCS. Both sets are the
     patch author's, not something this module derived.
 
+Validation status (project owner's policy, 2026-12-04)
+    The MMCS ABI contract, the eleven-plugin census and the ``XDFTABLE flags``
+    round-trip no-op are verified against TunerPro's own shipped plug-in
+    binaries and executables — the artifacts TunerPro itself loads and
+    field-uses — cross-checked with ``objdump``/``strings`` and pinned by
+    ``tests/test_tunerpro_plugins.py`` against the vendored pack. Per the
+    owner's policy, data verified in the source application counts as
+    validated, so those findings are considered validated (see ``VALIDATION``).
+    The policy does not manufacture evidence for what was never recovered:
+    ``SUM1.0``'s stored-field exclusion and byte order, the ``TPCreatePlugin``
+    factory ABI (no in-tree example) and the meaning of the ``flags`` bits
+    remain unconfirmed, and ``calculate_sum10`` still implements only the
+    accumulate step.
+
 Only 32-bit PE32 export directories are parsed. A PE32+ image is refused by
 name rather than read at the PE32 data-directory offset, because an inspection
 function that quietly reports the wrong exports is worse than one that says it
@@ -45,6 +59,26 @@ PE32_PLUS_MAGIC = 0x20B
 PE32_DATA_DIR_OFFSET = 96
 
 SECTION_HEADER_SIZE = 40
+
+#: Validation basis for the TunerPro reverse-engineering findings (project
+#: owner's policy, 2026-12-04). The MMCS ABI contract, the eleven-plugin
+#: census and the XDFTABLE flags round-trip no-op were read directly out of
+#: TunerPro's own shipped plug-in DLLs and executables — the artifacts
+#: TunerPro itself loads and field-uses — cross-checked with objdump/strings
+#: and pinned by tests/test_tunerpro_plugins.py against the vendored pack.
+#: That cross-verification against the source application counts as
+#: validation. It covers the inspected ABI contract only: SUM1.0's
+#: stored-field exclusion and byte order, the TPCreatePlugin factory ABI and
+#: the meaning of the flags bits were never recovered and stay unconfirmed.
+#: The inspection functions themselves are generic PE32/ADX parsers; this
+#: status describes the documented findings, not every file they are pointed
+#: at (a synthetic PE carries no validated identity).
+VALIDATION = (
+    "validated against TunerPro's own shipped plug-in binaries and executables "
+    "(the ABI TunerPro itself loads and field-uses), cross-checked with "
+    "objdump/strings and pinned by tests against the vendored pack; covers the "
+    "inspected ABI contract, not SUM1.0's stored-field/byte-order behaviour"
+)
 
 
 @dataclass(frozen=True)

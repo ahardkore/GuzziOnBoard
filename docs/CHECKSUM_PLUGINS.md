@@ -78,6 +78,14 @@ straight out of the PE32 bytes, and `tests/test_tunerpro_plugins.py` pins
 those per-plugin values for all eleven vendored plug-ins. A fact the file
 does not carry comes back empty, never as a plausible guess.
 
+These ABI facts are read from TunerPro's own shipped plug-ins — the artifacts
+TunerPro itself loads and field-uses — so per the project owner's validation
+policy (2026-12-04) they are considered validated (`tunerpro.VALIDATION`).
+That status covers the inspected ABI contract, not a checksum *verdict*:
+`SUM1.0`'s stored-field treatment is still unconfirmed, so `calculate_sum10`
+yields no `ok`/`VERIFIED` claim and these plug-ins remain distinct from
+GuzziOnBoard's own checksum providers.
+
 See [TunerPro gaps](TUNERPRO_GAPS.md) §11 for what was read out of the vendored
 plug-in pack and what is still unconfirmed — notably that `SUM1.0`'s treatment of
 its own stored field is unknown, so `calculate_sum10` implements only the

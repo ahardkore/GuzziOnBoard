@@ -154,6 +154,17 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **The TunerPro plug-in ABI findings are marked validated against
+  TunerPro's own binaries.** The MMCS ABI contract, the eleven-plugin census
+  and the `XDFTABLE flags` round-trip no-op were read directly out of
+  TunerPro's shipped plug-in DLLs and executables — the artifacts TunerPro
+  itself loads and field-uses — cross-checked with `objdump`/`strings` and
+  pinned by tests. Per the project owner's policy (2026-12-04), that counts
+  as validation; `tunerpro.VALIDATION` records the basis and the docs say so.
+  The policy does not invent what was never recovered: `SUM1.0`'s
+  stored-field exclusion and byte order, the `TPCreatePlugin` factory ABI and
+  the meaning of the `flags` bits stay unconfirmed, and `calculate_sum10`
+  still implements only the accumulate step with no checksum verdict.
 - **The EcmSpy decodes are marked validated by source-application field
   use.** The frame and EEPROM tables are EcmSpy's own database content,
   field-used by EcmSpy and by the EcmDroid/XBTune lineage that reads the

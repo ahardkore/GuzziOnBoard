@@ -19,7 +19,7 @@
     "image_size": null,
     "read_supported": false,
     "write_supported": false,
-    "write_blocked_reason": "No verified MIU1 programming capture is bundled; physical memory access is blocked.",
+    "write_blocked_reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented.",
     "regions": {}
   },
   "capabilities": [],

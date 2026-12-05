@@ -335,7 +335,7 @@ def test_tools_bench_tags_every_panel_with_a_brand(index_html: str, content: str
     tools_section = index_html[index_html.index('id="tools"'):]
     tools_section = tools_section[:tools_section.index("</section>")]
     panels = re.findall(r"<article[^>]*data-tool-cat=\"[a-z-]+\"[^>]*>", tools_section)
-    assert len(panels) == 47, len(panels)
+    assert len(panels) == 48, len(panels)
     tagged = {}
     for panel in panels:
         pid = re.search(r'id="([^"]+)"', panel).group(1)
@@ -353,6 +353,7 @@ def test_tools_bench_tags_every_panel_with_a_brand(index_html: str, content: str
     assert tagged["gearingPanel"] == "general"
     assert tagged["ecuLookup"] == "general"
     assert tagged["marelliResearchPanel"] == "general"
+    assert tagged["tunerproInspectPanel"] == "general"
     # Batch 3: one decoder panel per brand, plus the two image-layout panels.
     assert tagged["kawasakiKds"] == "kawasaki"
     assert tagged["suzukiSds"] == "suzuki"

@@ -216,6 +216,10 @@ check('every hosted-demo API route has a browser implementation',
   Object.keys(context.window.GUZZI_DEMO.localOnly).length === 0,
   Object.keys(context.window.GUZZI_DEMO.localOnly).join(', '));
 
+const tunerproDemo = await post('/api/tools/tunerpro', {kind: 'adx', data_base64: 'PEFEWEZPUk1BVC8+'});
+check('the hosted demo explicitly refuses TunerPro inspection',
+  tunerproDemo.status === 501 && tunerproDemo.payload.code === 'demo_local_only');
+
 const catalog = await api('/api/catalog');
 check('catalog loads', catalog.status === 200 && catalog.payload.ecus.length > 0);
 check('catalog carries every family',

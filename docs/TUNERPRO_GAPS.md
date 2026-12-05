@@ -275,8 +275,9 @@ partial one.
 
 `has_tp_factory_abi` looks for `TPCreatePlugin` / `TPReleasePlugin`. No plug-in
 in the vendored pack exports that pair, so it is an assertion without an in-tree
-example; the test pins that fact rather than leaving it implied. Nothing imports
-this module yet — it is inspection groundwork, not a checksum provider.
+example; the test pins that fact rather than leaving it implied. The Tools → General
+TunerPro inspector and `/api/tools/tunerpro` expose the PE32 and ADX inspectors
+as data-only workflows; they are not checksum providers and do not load DLLs.
 
 ## Unknowns, stated
 

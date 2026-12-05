@@ -1695,6 +1695,7 @@
     '/api/tools/jetdrive': 'Dynojet Power Vision capture',
     '/api/tools/bikestudio': 'BikeStudio capture',
     '/api/tools/buell-ddfi': 'Buell DDFI tool',
+    '/api/tools/tunerpro': 'TunerPro file inspection',
     '/api/tools/rusefi-read': 'rusEFI read',
     '/api/tools/yamaha-mt03-listen': 'Yamaha MT-03 capture',
     '/api/tools/ecu-checksum': 'ECU image checksum inspection and repair',

@@ -11,14 +11,14 @@
   },
   "session": {
     "physical_supported": false,
-    "physical_blocked_reason": "Compatibility evidence confirms tooling exists, but no family-specific initialization transcript or primary wire definition was recovered."
+    "physical_blocked_reason": "Source-tool analysis recovered part of the model-selected 59M path, but a complete family-specific diagnostic session and physical applicability remain unestablished."
   },
   "identification": {},
   "memory": {
     "image_size": null,
     "read_supported": false,
     "write_supported": false,
-    "write_blocked_reason": "TuneECU compatibility establishes that a path exists, but no public memory-access sequence, geometry, or security definition was recovered; this build refuses the operation.",
+    "write_blocked_reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented.",
     "regions": {}
   },
   "capabilities": [],

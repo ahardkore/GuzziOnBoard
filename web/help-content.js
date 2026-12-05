@@ -446,6 +446,14 @@
       tags: ['cross-reference', 'shared', 'family', 'xdf', 'fitment'],
     },
     {
+      id: 'tunerpro-inspection', name: 'TunerPro · plug-in and ADX inspector', category: 'reference',
+      view: 'tools', selector: '#tunerproInspectPanel',
+      summary: 'Inspect a selected PE32 plug-in or ADX definition as data through the local GuzziOnBoard server.',
+      steps: ['Choose the file type and a file up to 2 MiB.', 'Inspect the returned export and ABI metadata or ADX header and commands.'],
+      caution: 'No DLL is executed. Metadata does not establish checksum validity or flash readiness; hosted demo cannot inspect files.',
+      tags: ['tunerpro', 'plugin', 'dll', 'adx', 'checksum', 'metadata'],
+    },
+    {
       id: 'marelli-research', name: 'Marelli · offline protocol research', category: 'calibration',
       view: 'tools', selector: '#marelliResearchPanel',
       summary: 'Browse the complete research evidence, compare verified host-binary key arithmetic, and inspect recovered Marelli memory payloads, 15x requests and decoded-buffer checksums locally.',

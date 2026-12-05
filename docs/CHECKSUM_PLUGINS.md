@@ -68,6 +68,11 @@ TunerPro plug-in has no `PROVIDER_ID`, no `SUPPORTED_CHECKSUMS` and no `VERIFIED
 claim, and a GuzziOnBoard provider cannot be dropped into TunerPro's plug-in
 folder.
 
+The Tools → General → TunerPro inspector accepts a user-selected PE32 DLL or
+UTF-8 ADX up to 2 MiB and sends it to the connected GuzziOnBoard server for
+read-only analysis; it is unavailable in the hosted demo. The returned
+SHA-256 identifies the input. The server never loads or executes the DLL.
+
 The ABI facts themselves can be recovered without loading anything:
 `guzzionboard/tunerpro.py::inspect_checksum_abi` reads the identity block
 (GUID, version, company, name, description — the order the

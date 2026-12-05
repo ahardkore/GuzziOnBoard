@@ -19,7 +19,7 @@
     "image_size": null,
     "read_supported": false,
     "write_supported": false,
-    "write_blocked_reason": "No verified MBC1 programming protocol capture is bundled; physical memory access is blocked.",
+    "write_blocked_reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented.",
     "regions": {}
   },
   "capabilities": [],

@@ -236,8 +236,13 @@ def inspect_checksum_abi(path: str | Path) -> ChecksumAbiInfo:
     ``inspect_pe_exports`` for anything that is not a readable PE32.
     """
     p = Path(path)
-    data = p.read_bytes()
-    base = inspect_pe_exports(p)
+    return inspect_checksum_abi_bytes(p.read_bytes(), name=str(p))
+
+
+def inspect_checksum_abi_bytes(data: bytes, *, name: str = "uploaded.dll") -> ChecksumAbiInfo:
+    """Inspect caller-supplied bytes as data; never load or execute the DLL."""
+    p = Path(name)
+    base = inspect_pe_exports_bytes(data, name=name)
     sections = _pe_sections(data, p)
     strings = _ascii_strings(data)
 
@@ -379,7 +384,12 @@ def inspect_pe_exports(path: str | Path) -> TunerProPluginInfo:
     it returns empty ``exports`` and both ABI flags false.
     """
     p = Path(path)
-    data = p.read_bytes()
+    return inspect_pe_exports_bytes(p.read_bytes(), name=str(p))
+
+
+def inspect_pe_exports_bytes(data: bytes, *, name: str = "uploaded.dll") -> TunerProPluginInfo:
+    """Parse an in-memory PE32 export table without accessing the filesystem."""
+    p = Path(name)
     if data[:2] != b"MZ":
         raise ValueError(f"{p} is not a PE executable")
     pe = _read("<I", data, 0x3C, "DOS header's PE offset", p)[0]
@@ -499,7 +509,7 @@ def calculate_sum10(image: bytes, start: int, end: int, size_bits: int = 16) -> 
     return sum(image[start : end + 1]) & ((1 << size_bits) - 1)
 
 
-def parse_adx_summary(xml_text: str) -> dict[str, Any]:
+def parse_adx_summary(xml_text: str | bytes) -> dict[str, Any]:
     """Parse a TunerPro .adx acquisition definition into header & commands."""
     root = ET.fromstring(xml_text)
     if root.tag != "ADXFORMAT":

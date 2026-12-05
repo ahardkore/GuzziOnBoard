@@ -88,7 +88,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+      "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {
@@ -97,7 +97,7 @@
      "can": {},
      "session": {
       "physical_supported": false,
-      "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+      "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
      },
      "actuators": [],
      "routines": [],
@@ -122,7 +122,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "No verified IAW 15P programming capture is bundled; physical memory access is blocked.",
+      "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {},
@@ -156,7 +156,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+      "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {
@@ -165,7 +165,7 @@
      "can": {},
      "session": {
       "physical_supported": false,
-      "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+      "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
      },
      "actuators": [],
      "routines": [],
@@ -258,7 +258,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "TuneECU compatibility establishes that a path exists, but no public memory-access sequence, geometry, or security definition was recovered; this build refuses the operation.",
+      "write_blocked_reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {
@@ -267,7 +267,7 @@
      "can": {},
      "session": {
       "physical_supported": false,
-      "physical_blocked_reason": "Compatibility evidence confirms tooling exists, but no family-specific initialization transcript or primary wire definition was recovered."
+      "physical_blocked_reason": "Source-tool analysis recovered part of the model-selected 59M path, but a complete family-specific diagnostic session and physical applicability remain unestablished."
      },
      "actuators": [],
      "routines": [],
@@ -733,7 +733,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+      "write_blocked_reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {
@@ -2188,7 +2188,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "No verified MBC1 programming protocol capture is bundled; physical memory access is blocked.",
+      "write_blocked_reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {},
@@ -2222,7 +2222,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "No verified MIU1 programming capture is bundled; physical memory access is blocked.",
+      "write_blocked_reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {},
@@ -2259,7 +2259,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "IAWMIUG3Reader/Writer proves a path exists, but no public source, raw transfer capture, region geometry or verified key algorithm was found.",
+      "write_blocked_reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented.",
       "regions": {}
      },
      "kline": {
@@ -18462,7 +18462,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+     "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {
@@ -18471,7 +18471,7 @@
     "can": {},
     "session": {
      "physical_supported": false,
-     "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+     "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
     },
     "actuators": [],
     "routines": [],
@@ -18497,7 +18497,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "No verified IAW 15P programming capture is bundled; physical memory access is blocked.",
+     "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {},
@@ -18532,7 +18532,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+     "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {
@@ -18541,7 +18541,7 @@
     "can": {},
     "session": {
      "physical_supported": false,
-     "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+     "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
     },
     "actuators": [],
     "routines": [],
@@ -18769,7 +18769,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "TuneECU compatibility establishes that a path exists, but no public memory-access sequence, geometry, or security definition was recovered; this build refuses the operation.",
+     "write_blocked_reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {
@@ -18778,7 +18778,7 @@
     "can": {},
     "session": {
      "physical_supported": false,
-     "physical_blocked_reason": "Compatibility evidence confirms tooling exists, but no family-specific initialization transcript or primary wire definition was recovered."
+     "physical_blocked_reason": "Source-tool analysis recovered part of the model-selected 59M path, but a complete family-specific diagnostic session and physical applicability remain unestablished."
     },
     "actuators": [],
     "routines": [],
@@ -19836,7 +19836,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+     "write_blocked_reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {
@@ -23089,7 +23089,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "No verified MBC1 programming protocol capture is bundled; physical memory access is blocked.",
+     "write_blocked_reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {},
@@ -23124,7 +23124,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "No verified MIU1 programming capture is bundled; physical memory access is blocked.",
+     "write_blocked_reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {},
@@ -23162,7 +23162,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "IAWMIUG3Reader/Writer proves a path exists, but no public source, raw transfer capture, region geometry or verified key algorithm was found.",
+     "write_blocked_reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented.",
      "regions": {}
     },
     "kline": {
@@ -32983,7 +32983,7 @@
    "dtc_overrides": {},
    "session": {
     "physical_supported": false,
-    "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+    "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
    },
    "identification": {}
   },
@@ -33023,7 +33023,7 @@
    "dtc_overrides": {},
    "session": {
     "physical_supported": false,
-    "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+    "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
    },
    "identification": {}
   },
@@ -33216,7 +33216,7 @@
    "dtc_overrides": {},
    "session": {
     "physical_supported": false,
-    "physical_blocked_reason": "Compatibility evidence confirms tooling exists, but no family-specific initialization transcript or primary wire definition was recovered."
+    "physical_blocked_reason": "Source-tool analysis recovered part of the model-selected 59M path, but a complete family-specific diagnostic session and physical applicability remain unestablished."
    },
    "identification": {}
   },

@@ -10,6 +10,7 @@
   const compare = document.getElementById('buellCompare');
   const confirm = document.getElementById('buellConfirm');
   const output = document.getElementById('buellOut');
+  const runtimeFull = document.getElementById('buellRuntimeFull');
   const identify = document.getElementById('buellIdentify');
   const runtime = document.getElementById('buellRuntime');
   const read = document.getElementById('buellRead');
@@ -66,6 +67,7 @@
       if (field !== confirm) confirm.checked = false;
       if (field === port || field === mode) version.value = '';
       output.textContent = 'Selection changed; reconfirm before continuing.';
+      if (runtimeFull) runtimeFull.textContent = 'No runtime decode.';
     };
     field.addEventListener('change', invalidate);
     if (field !== confirm) field.addEventListener('input', invalidate);
@@ -85,6 +87,7 @@
     lastImage = null; saveImage.disabled = true; original.readOnly = false;
     openMap.disabled = true; mapStatus.textContent = 'Read an image to prepare a candidate source definition.';
     output.textContent = 'Communicating with the selected local serial device…';
+    if (runtimeFull) runtimeFull.textContent = 'No runtime decode.';
     try {
       const body = {port: port.value, mode: mode.value, action, confirm: true};
       if (action !== 'identify') body.version = version.value;
@@ -92,6 +95,7 @@
       if (action === 'image') body.compare_repeat = compare.checked;
       const result = await api('/api/tools/buell-ddfi', {method: 'POST', body});
       if (token !== generation) return;
+      if (action === 'runtime' && runtimeFull && result.ecmspy) runtimeFull.textContent = JSON.stringify(result.ecmspy, null, 2);
       if (action === 'identify') {
         version.value = result.version;
         confirm.checked = false;
@@ -202,6 +206,15 @@
   const importEcm = document.getElementById('buellImportEcm');
   const importRun = document.getElementById('buellImportRun');
   const importOut = document.getElementById('buellImportOut');
+  const importFull = document.getElementById('buellImportFull');
+  let importGeneration = 0;
+  for (const field of [importPath, importEcm]) {
+    if (field) field.addEventListener('input', () => {
+      importGeneration++;
+      if (importFull) importFull.textContent = 'Selection changed; import again.';
+      if (importOut) importOut.textContent = 'Selection changed; import again.';
+    });
+  }
 
   // EcmSpy frame decode for the runtime view: every row the payload
   // contains, the rows past the frame listed as missing, and the fault /
@@ -290,12 +303,16 @@
       const path = importPath.value.trim();
       if (!path) { importOut.textContent = 'Enter the absolute path of an .epr or hex-dump file.'; return; }
       const ecm = importEcm.value.trim().toUpperCase();
+      const token = ++importGeneration;
       importRun.disabled = true;
+      if (importFull) importFull.textContent = 'No import.';
       importOut.textContent = 'Checking the file against the source page layouts…';
       try {
         const result = await api('/api/tools/buell-ddfi', {method: 'POST', body: {
           action: 'import', path, ...(ecm ? {ecm_id: ecm} : {}),
         }});
+        if (token !== importGeneration) return;
+        if (importFull && result.eeprom) importFull.textContent = JSON.stringify(result.eeprom, null, 2);
         importOut.textContent =
           `Imported ${result.kind} as ${result.ecm_id}; ${result.size} bytes; SHA-256 ${result.sha256}.\n` +
           (result.header ? `Header: ${result.header}\n` : '') +
@@ -308,7 +325,7 @@
           (result.missing_page_zero ? `Page zero (${result.page_zero_size} bytes) is absent; the write review needs it.\n` : '') +
           `Research copy: ${result.saved_path}\nOpen that path in Maps with ${result.map_xdf} and address base ${result.address_base}. It is not flash-ready.\n` +
           result.warnings.map((warning) => `- ${warning}`).join('\n');
-      } catch (error) { importOut.textContent = `Import failed: ${error.message}`; }
+      } catch (error) { if (token === importGeneration) importOut.textContent = `Import failed: ${error.message}`; }
       finally { importRun.disabled = false; }
     };
   }

@@ -1105,6 +1105,7 @@
       <div class="toolbar"><button class="btn" id="buellIdentify">Identify ECM</button><button class="btn" id="buellRuntime">Read runtime snapshot</button><button class="btn" id="buellRead">Read EEPROM range</button><button class="btn" id="buellImage">Read source-layout EEPROM image</button><button class="btn" id="buellSaveImage" disabled>Save EEPROM XPR</button></div>
       <p class="muted small">Full source-described EEPROM layouts are available for 19 identified DDFI ECM IDs. This integration is synthetic-tested, not hardware-tested; responses do not echo addresses. A saved image is not independently verified. The comparison checkbox can repeat an image read. A successful single image read automatically saves an original for editable Maps input and write review; writing still requires explicit review and confirmation.</p>
       <pre id="buellOut" class="small" aria-live="polite">Not connected.</pre>
+      <details><summary>Complete EcmSpy runtime decode (all rows)</summary><pre id="buellRuntimeFull" class="small" style="max-height:32rem;overflow:auto">No runtime decode.</pre></details>
       <details id="buellImportPanel">
         <summary>Import an EcmSpy .epr read or <code>Reihe:</code> hex dump (offline)</summary>
         <p class="small">Checks a read you already have against the bundled source page layouts and saves a research copy for Maps. An EcmSpy read normally omits page zero, so it can be inspected but not used for the experimental write review. No port is opened and no ECU command is sent.</p>
@@ -1112,6 +1113,7 @@
         <label class="field"><span>ECM ID (only when a binary read's name and byte count are ambiguous)</span><input id="buellImportEcm" maxlength="5" placeholder="BUEIB"></label>
         <div class="toolbar"><button class="btn" id="buellImportRun">Import research copy</button></div>
         <pre id="buellImportOut" class="small" aria-live="polite">No import.</pre>
+        <details><summary>Complete EcmSpy EEPROM decode (all rows and cells)</summary><pre id="buellImportFull" class="small" style="max-height:32rem;overflow:auto">No import.</pre></details>
       </details>
       <p class="muted small">Each read action reconnects and identifies the ECM. Range reads exclude page 0 and pages 32+; image reads use the source-described geometry including page 0 where present. A range is not a complete backup. Runtime layouts vary by ECM; a 100-byte BUEIA frame also shows source-described candidate values. Read actions never send SET, fault-clear, actuator or reset commands. <a href="https://github.com/bkp123/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e" target="_blank" rel="noopener noreferrer">EcmDroid source</a> · <a href="https://www.ecmspy.com/eeprom_info.shtml" target="_blank" rel="noopener noreferrer">EcmSpy protocol and wiring notes</a>.</p>
       <details class="danger-zone" id="buellWritePanel">
@@ -1978,6 +1980,23 @@
       <p class="muted small">Aprilia 7SM and MIU G3 profiles in this program are identification-only: the catalog has
       no verified region geometry for them, so this tool makes no claim about where their flash starts — you supply
       the base and it tells you what falls inside. Reading a definition is not programming authorization.</p>
+    </article>
+
+    <article class="panel" id="tunerproInspectPanel" data-tool-cat="reference" data-tool-brand="general">
+      <h2>TunerPro · plug-in and ADX inspector</h2>
+      <p class="muted small">Inspect a local PE32 DLL or ADX acquisition definition as data. The selected file is sent to the connected GuzziOnBoard server, which must be trusted; it is never loaded or executed. Maximum 2 MiB. The hosted demo cannot inspect files. ADX must be UTF-8 without DTD or entity declarations.</p>
+      <p class="tip warn">Static metadata and export names do not prove a plug-in is safe, that it works with an image, or that a checksum is valid. The SUM1.0 stored-field and byte-order behavior is still unknown. Nothing here modifies an image, accesses an ECU or authorizes flashing.</p>
+      <label class="inline">File type <select id="tunerproKind"><option value="plugin">PE32 checksum plug-in DLL</option><option value="adx">ADX acquisition definition</option></select></label>
+      <input type="file" id="tunerproFile" aria-label="TunerPro plug-in or ADX file">
+      <button class="btn" id="tunerproRun">Inspect selected file</button>
+      <button class="btn" id="tunerproClear">Clear</button>
+      <pre id="tunerproOut" class="small" aria-live="polite"></pre>
+      <details><summary>Rexxer PWG III · reported checksum-family names</summary>
+        <p class="small">Search the names reported from the Rexxer installer. The research prose says 84 getters while the table lists 108 distinct names; the discrepancy is unresolved. These are reference leads, not checksum support, fitment or flash authorization.</p>
+        <button class="btn" id="rexxerLoad">Load reference</button>
+        <label class="inline">Filter <input type="search" id="rexxerSearch" disabled placeholder="ECU family or vendor"></label>
+        <pre id="rexxerOut" class="small" style="max-height:24rem;overflow:auto" aria-live="polite"></pre>
+      </details>
     </article>
 
     <article class="panel" id="marelliResearchPanel" data-tool-cat="calibration" data-tool-brand="general">
@@ -3001,6 +3020,8 @@
 <script src="brand-tools.js"></script>
 <script src="kmsk16.js"></script>
 <script src="iaw-layout.js"></script>
+<script src="tunerpro-inspect.js"></script>
+<script src="rexxer-reference.js"></script>
 <script src="marelli-research.js"></script>
 <script src="marelli-evidence.js"></script>
 <script src="bench-calculators.js"></script>

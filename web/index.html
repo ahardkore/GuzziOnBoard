@@ -1980,6 +1980,27 @@
       the base and it tells you what falls inside. Reading a definition is not programming authorization.</p>
     </article>
 
+    <article class="panel" id="marelliResearchPanel" data-tool-cat="calibration" data-tool-brand="general">
+      <h2>Marelli · offline protocol research</h2>
+      <p class="tip warn">Binary-derived host behavior and synthetic emulation, not independent ECU confirmation. No ECU communication, image modification or programming is performed. Never use these results as flashing authorization; ECU safety gates and coverage remain unchanged.</p>
+      <details class="advanced"><summary>Research coverage and remaining gaps</summary>
+        <p class="small"><b>7SM:</b> two key variants, host transfer and logical windows traced; selector-to-firmware mapping, complete session and physical sectors remain open. <b>15x:</b> handshake, host loops and decoded-buffer checksum traced; family applicability and ECU confirmation remain open. <b>MIU G3:</b> writer and reader key paths differ; host session and logical windows traced, physical sectors unconfirmed. <b>59M:</b> 5x-selected host path and logical windows traced; full closure and independent confirmation remain open. <b>MIU1:</b> candidate paths, applicability open. <b>MBC1:</b> reader key path only; no writer established. <b>MIU G4 / 11MP:</b> memory geometry unrecovered. Logical windows are not physical sector maps.</p>
+      </details>
+      <h3>Seed/key arithmetic comparison</h3>
+      <p class="muted small">Compare synthetic or previously collected values against a selected host-binary transcription. The 7SM selector is not a model identifier; MIU G3 writer and reader algorithms are distinct. No accepted ECU pair was independently confirmed.</p>
+      <label class="inline">Source path <select id="marelliVariant"><option value="7sm-1">7SM writer selector 1 / reader</option><option value="7sm-2">7SM writer selector 2</option><option value="miug3-writer">MIU G3 writer</option><option value="5x">5x / 59M selected path / MIU reader</option><option value="mbc1-reader">MBC1 / MIU G3 reader and EEPROM</option></select></label>
+      <label class="inline">Four seed bytes, wire order <input id="marelliSeed" placeholder="12 34 56 78" autocomplete="off" spellcheck="false"></label>
+      <button class="btn" id="marelliKeyRun">Calculate offline</button>
+      <pre id="marelliKeyOut" class="small" aria-live="polite"></pre>
+      <h3>15x decoded-buffer checksum inspection</h3>
+      <p class="muted small">The writer first conditionally decodes its input. This tool does not decode: use only an already-decoded 65536-byte buffer. The FA 00 marker is an admission check, not proof of correct decoding or model fit. Results are synthetic-tested against host code, not stock-image validated.</p>
+      <input type="file" id="marelli15xImage" aria-label="15x decoded buffer">
+      <label class="check"><input type="checkbox" id="marelli15xDecoded"> I understand this must already be in the decoded-buffer representation.</label>
+      <button class="btn" id="marelli15xRun">Inspect locally</button>
+      <pre id="marelli15xOut" class="small" aria-live="polite"></pre>
+      <p class="muted small">Source: GuzziOnBoard Marelli research package, <code>reports/marelli-security/COVERAGE.md</code> and <code>15x-file-preparation.md</code>. No files are uploaded or exported by this panel.</p>
+    </article>
+
     <article class="panel" id="injectorPanel" data-tool-cat="calibration" data-tool-brand="general">
       <h2>Injector &amp; fuel-flow calculator</h2>
       <p class="tip">
@@ -2961,6 +2982,7 @@
 <script src="brand-tools.js"></script>
 <script src="kmsk16.js"></script>
 <script src="iaw-layout.js"></script>
+<script src="marelli-research.js"></script>
 <script src="bench-calculators.js"></script>
 <script src="speedo-math.js"></script>
 <script src="help-content.js"></script>

@@ -446,6 +446,18 @@
       tags: ['cross-reference', 'shared', 'family', 'xdf', 'fitment'],
     },
     {
+      id: 'marelli-research', name: 'Marelli · offline protocol research', category: 'calibration',
+      view: 'tools', selector: '#marelliResearchPanel',
+      summary: 'Compare recovered host-binary key arithmetic and inspect a decoded 15x checksum locally.',
+      steps: [
+        'Choose the exact source path and enter four wire-order seed bytes for an offline arithmetic comparison.',
+        'For 15x, choose an already-decoded 65536-byte buffer and confirm its representation before inspection.',
+        'Review the source limitations and remaining gaps; no file is exported and no ECU is contacted.',
+      ],
+      caution: 'Synthetic host-code tests are not independent ECU acceptance or flash authorization.',
+      tags: ['marelli', '7sm', '15x', '59m', 'miu', 'mbc1', 'checksum', 'research'],
+    },
+    {
       id: 'honda-vfr-checksum', name: 'Honda source-ID · calibration checksum', category: 'calibration', brand: 'honda',
       view: 'tools', selector: '#hondaVfrChecksum',
       summary: '44 source-scoped Honda ECM candidates: compares an original and an edited image of the stated length, validates the candidate ID and zero-byte sum, and proposes the checksum-byte correction.',
@@ -2292,7 +2304,7 @@
 <tr><td><b>IAW 5AM / 5AM2</b></td><td>2005–2016</td><td>Capture-verified: identify, live, DTCs, actuators, resets, 19-block flash read, SecurityAccess, gated write path.</td></tr>
 <tr><td><b>IAW 7SM</b></td><td>2017+</td><td>Fast-init K-Line session, identification, baud switch. No memory path.</td></tr>
 <tr><td><b>IAW 16M</b></td><td>1996–2001</td><td>Documented legacy register protocol: identify, live (raw counts where scaling is disputed), DTC read.</td></tr>
-<tr><td><b>IAW 15M / 15RC</b></td><td>1997–2012</td><td>Catalogued, zero capabilities: tooling exists, no public wire definition or capture.</td></tr>
+<tr><td><b>IAW 15M / 15RC</b></td><td>1997–2012</td><td>Catalogued, zero capabilities. Host-binary research has recovered substantial protocol behavior, but independent confirmation and applicability remain open.</td></tr>
 <tr><td><b>IAW 59M</b></td><td>2001–2009</td><td>Ducati applications, zero capabilities (GuzziDiag/TuneECU compatibility only).</td></tr>
 <tr><td><b>MIU G3 / MIU G4</b></td><td>2010s</td><td>MIU G3 has OEM identifier names but no framing/scaling — blocked. MIU G4 is CAN, no identifiers — blocked.</td></tr>
 <tr><td><b>11MP</b></td><td>2019–2026</td><td>Euro 5 CAN controller; no published identifier pair or DID table — blocked.</td></tr>
@@ -2300,8 +2312,10 @@
 </tbody></table>
 
 <h3>Why zero capabilities is the right answer</h3>
-<p>A dedicated reader/writer existing (GuzziDiag, IAWDiag, commercial tools) proves a path exists — it does not publish the session, geometry, security exchange or block sequence. Guessing a sibling family’s KWP identifiers is exactly how hobby tools corrupt ECUs. Where the definition is not public, this program refuses rather than asking an owner to characterise their own ECU.</p>
+<p>Research has recovered substantial host-side session, security and block behavior from dedicated tools; it does not by itself establish physical geometry, firmware applicability or ECU acceptance. Guessing a sibling family’s KWP identifiers is exactly how hobby tools corrupt ECUs. Where the definition is not public, this program refuses rather than asking an owner to characterise their own ECU.</p>
 
+<h3>Offline Marelli research</h3>
+<p>The Tools page includes a Marelli research panel for source-scoped key arithmetic and decoded 15x checksum inspection. These offline results do not enable control operations or authorize flashing.</p>
 <h3>The 5AM in detail</h3>
 <p>See <a href="#help/ecu-5am">IAW 5AM deep dive</a> for the capture-verified parameter set, 38 of 79 answerable identifiers, the session <code>0x81</code> behaviour and the write path.</p>`,
     },

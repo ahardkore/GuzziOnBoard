@@ -1,0 +1,60 @@
+{
+  "artifact": "IAW5xReader_V0.28.exe",
+  "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+  "entry_va": "0x4023a0",
+  "stop_va": "0x4024ad",
+  "stubs": {
+    "0x41dab0": "runtime prologue",
+    "0x40ea95": "UI progress no-op",
+    "0x401db2": "synthetic block response; NO transport",
+    "0x41c040": "byte copy",
+    "0x40cce9": "record delay; NO sleep/OS"
+  },
+  "results": [
+    {
+      "scenario": "success",
+      "synthetic_requests": 8192,
+      "successful_copies": 8192,
+      "first_offset": "0x0",
+      "last_offset": "0x3ffe0",
+      "delay_arguments": [
+        10
+      ],
+      "matches": true
+    },
+    {
+      "scenario": "two_failures_then_success",
+      "synthetic_requests": 8194,
+      "successful_copies": 8192,
+      "first_offset": "0x0",
+      "last_offset": "0x3ffe0",
+      "delay_arguments": [
+        10
+      ],
+      "matches": true
+    },
+    {
+      "scenario": "three_failures_abort",
+      "synthetic_requests": 5,
+      "successful_copies": 2,
+      "first_offset": "0x0",
+      "last_offset": "0x20",
+      "delay_arguments": [
+        10
+      ],
+      "matches": true
+    },
+    {
+      "scenario": "separated_failures_reset",
+      "synthetic_requests": 8196,
+      "successful_copies": 8192,
+      "first_offset": "0x0",
+      "last_offset": "0x3ffe0",
+      "delay_arguments": [
+        10
+      ],
+      "matches": true
+    }
+  ],
+  "synthetic_only": true
+}

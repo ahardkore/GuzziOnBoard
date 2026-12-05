@@ -1,0 +1,1728 @@
+{
+  "scope": "Only MANIFEST.json-listed vendor/guzzidiag files and ZIP members",
+  "manifest_sha256": "1adae956997cecc7a6d1546f784753a9d6f28bb4892c84c3873f5c4d80f9d6c2",
+  "manifest_file_count": 118,
+  "manifest_total_bytes": 4348064,
+  "file_extensions": {
+    ".exe": 1,
+    ".zip": 117
+  },
+  "zip_member_extensions": {
+    ".cat": 2,
+    ".cfg": 4,
+    ".dll": 10,
+    ".exe": 21,
+    ".h": 1,
+    ".inf": 2,
+    ".lib": 4,
+    ".oxo": 1,
+    ".rbt": 1,
+    ".sys": 4,
+    ".txt": 5,
+    ".xdf": 94
+  },
+  "candidate_extensions": [
+    ".bin",
+    ".csv",
+    ".hex",
+    ".log",
+    ".pcap",
+    ".pcapng",
+    ".rom",
+    ".s19",
+    ".srec",
+    ".trc"
+  ],
+  "extension_candidates": [],
+  "limitation": "No candidate by extension does not prove absence of embedded firmware, captures, or protocol facts. Names do not prove independent provenance. XDF definitions are not accepted ECU captures.",
+  "files": [
+    {
+      "path": "vendor/guzzidiag/tools/AdapterTest_V1.01.zip",
+      "bytes": 26393,
+      "sha256": "235499db84671ea951aeba2f0b25615ec26ad68543cc4820850dc69214cb5b31",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "AdapterTest_V1.01.exe",
+          "bytes": 46080,
+          "sha256": "3ee8776033da212d45b4adaaf8b04d283811550f12ccf73370cbce2cdb6b8206"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/CDM-v2.12.36.20-WHQL-Certified.zip",
+      "bytes": 1628167,
+      "sha256": "e8ebf401d06994183694d78e5855ed5ab026bdfa8c3d4e4ccde09ec238a0eaf1",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "amd64/ftbusui.dll",
+          "bytes": 170056,
+          "sha256": "793608c0def83f2d4070274d12e68444ec464e7129ce813ba3ec98bff4f14ffa"
+        },
+        {
+          "name": "amd64/ftcserco.dll",
+          "bytes": 76872,
+          "sha256": "97ade3f76a3a89121360b6c6a68d110b4c6f4bfd749695a552f87d117c0c851a"
+        },
+        {
+          "name": "amd64/ftd2xx.lib",
+          "bytes": 20260,
+          "sha256": "c52781ed45092ba728b49fc75473a74949ee1f4574d54367eca86ec1f9140fa7"
+        },
+        {
+          "name": "amd64/FTD2XX64.dll",
+          "bytes": 808568,
+          "sha256": "52260f7751fbc545573ca29e4c27bfe005a97a98e9a7e5c28b77735568d6c5d5"
+        },
+        {
+          "name": "amd64/ftdibus.sys",
+          "bytes": 152608,
+          "sha256": "fc2cdded48974852be35d7c8bde565514cfec5f224ab3b85642b36d68a03bb5c"
+        },
+        {
+          "name": "amd64/ftlang.dll",
+          "bytes": 276552,
+          "sha256": "4fb0e49c8b4fabeeaf6b84021504d5ff8fd207683272db74d178be72228e7232"
+        },
+        {
+          "name": "amd64/ftser2k.sys",
+          "bytes": 101520,
+          "sha256": "404dcb68b1fbf686388bbad3bcbcffcda2662d436f45716690b452e9ff909f8e"
+        },
+        {
+          "name": "amd64/ftserui2.dll",
+          "bytes": 67144,
+          "sha256": "407b7f5e2eedd1e1be754df66eb249dfe674f8fe0a67d1a0d5942f3ccc6b3beb"
+        },
+        {
+          "name": "ftd2xx.h",
+          "bytes": 144665,
+          "sha256": "f2e8b45f96b513db1a6159e571d5cbb45bdd7928a84438e2161f6efb00b2e862"
+        },
+        {
+          "name": "ftdibus.cat",
+          "bytes": 26691,
+          "sha256": "b5376ae984033e0a503b793e31121f3208453a505bf9ac150f466690504782ef"
+        },
+        {
+          "name": "ftdibus.inf",
+          "bytes": 33850,
+          "sha256": "9c8c5f39953965e7ac205826346898f974bd0916d487528c5d7925ba122b98a2"
+        },
+        {
+          "name": "ftdiport.cat",
+          "bytes": 25846,
+          "sha256": "134b692a4af2148d60c6e1874fa6e6af12507b3c5dc64a2a568e44ec1d64fe9f"
+        },
+        {
+          "name": "ftdiport.inf",
+          "bytes": 19728,
+          "sha256": "ef52d16fc306bbaab384c767e5b8c4c7babcf622099fda9cb8d9d72651760209"
+        },
+        {
+          "name": "i386/ftbusui.dll",
+          "bytes": 157768,
+          "sha256": "dc2e9d5e3749b21d34d168ba9ccea38f5f311d3f77d2e8e83fb5560f9f2b961a"
+        },
+        {
+          "name": "i386/ftcserco.dll",
+          "bytes": 80464,
+          "sha256": "f50eeb61f18d94bb9f51e5657a473e3c212c964b8d103a5d717df98614f48a42"
+        },
+        {
+          "name": "i386/ftd2xx.dll",
+          "bytes": 454264,
+          "sha256": "1bd207779a612b6a37d0efef7b623f6f72966becf059de4008e801841c12abec"
+        },
+        {
+          "name": "i386/ftd2xx.lib",
+          "bytes": 22190,
+          "sha256": "5fd0dbd903123ac316cd378cda5f447990a776f41e9dc4f02af85debd333c1c9"
+        },
+        {
+          "name": "i386/ftdibus.sys",
+          "bytes": 124192,
+          "sha256": "85822dd41d6908a0ac5aa3c235baecf82698703aa8dfc4475baaacef71ed6e2a"
+        },
+        {
+          "name": "i386/ftlang.dll",
+          "bytes": 257096,
+          "sha256": "c3fbe8b57bd1de5ced84126c094f1cbd0eba145b6ec4679ebba453dda6e785ca"
+        },
+        {
+          "name": "i386/ftser2k.sys",
+          "bytes": 87008,
+          "sha256": "adf1e11688612e0456838a838fee90597610bf1f035dcdaa7f9c1b046b612fc7"
+        },
+        {
+          "name": "i386/ftserui2.dll",
+          "bytes": 57976,
+          "sha256": "87b0fe655b5b81105d974131649be0821853b182ca8350b2f1a40c89947d0dfc"
+        },
+        {
+          "name": "Static/amd64/FTD2XX.lib",
+          "bytes": 704594,
+          "sha256": "8464b7ee7c34a895ed4153e09e668299e04a5aa7a8283539f5c023bb72865b07"
+        },
+        {
+          "name": "Static/i386/ftd2xx.lib",
+          "bytes": 575506,
+          "sha256": "bdfe2e3698aa942b0624bdfe5ffb12b6f76e709ba5177abd91c8f69592177089"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/GearSpeed_V1.55.zip",
+      "bytes": 73564,
+      "sha256": "f9ac1c7405137a2e1408a353c7db3b483ccd75a4a0415b6da90aaccff53b4aca",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "GearSpeed_V1.55.exe",
+          "bytes": 159232,
+          "sha256": "7924b48adb347013aaa7bb95cb2ce3be6c4b2f3790b41399cf58416cd5fdb60b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip",
+      "bytes": 293578,
+      "sha256": "cef9d25bda0b9fec9e0000fb134600af43e0f7f52b54f0a1522327187e33c68d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "GuzziCanDiag_V0.02.exe",
+          "bytes": 556544,
+          "sha256": "7b207cbcf7a436db7e0d40c63d1418c72d3ee6b49971a3cc47116cd60f2c1515"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/GuzziDiag_V0.61.zip",
+      "bytes": 211638,
+      "sha256": "9f1b945dafa33c42c3646a76003b350a0310b96b665ef595daf8f9e64d32789d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "GuzziDiag_V0.61.exe",
+          "bytes": 476160,
+          "sha256": "383b19a49be006189e650711fe296b5edd0169d0e5205d470e378f04bafa0b31"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW15xEEPROMTool_V0.04.zip",
+      "bytes": 65470,
+      "sha256": "3d294470ffbffd4fbf18ad1939ea1b4e36c19db7f34c3c321705decafce5e6a5",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW15xEEPROMTool_V0.04.exe",
+          "bytes": 128000,
+          "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW15xReader_V0.68.zip",
+      "bytes": 63822,
+      "sha256": "50f2c90a202d935d87cc3e292b11c5f4420158a7c3d908a330e0cff61b7e9520",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW15xReader_V0.68.exe",
+          "bytes": 124416,
+          "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW15xWriter_V0.27.zip",
+      "bytes": 85405,
+      "sha256": "502ee0588e271e20fa311bc83e48deb1cd2b885f7e04ceb875f8c654e2f3f028",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW15xWriter_V0.27.exe",
+          "bytes": 171520,
+          "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW5AMEEPROMTool_V0.04.zip",
+      "bytes": 72129,
+      "sha256": "be2237e3a2b600ce54c8d196d146cdee284736eed2aa875fb2e0e5431b4eecb8",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW5AMEEPROMTool_V0.04.exe",
+          "bytes": 140288,
+          "sha256": "44a0598a384a2e8036e0de3f3d2b8e0d5f86f871d6490b038d910a48e1b88eae"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW5xReader_V0.28.zip",
+      "bytes": 72961,
+      "sha256": "6ac8a6d1fdcd6b11877fdf7fd94089a767c7fec12306ff1e2de31843d6b2a11b",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW5xReader_V0.28.exe",
+          "bytes": 142336,
+          "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW5xWriter_V0.24.zip",
+      "bytes": 89751,
+      "sha256": "918772aebd17e93f81989197dba361e1707fa49a76d2b889eece5d178504ebea",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW5xWriter_V0.24.exe",
+          "bytes": 181760,
+          "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW7SMEEPROMTool_V0.01.zip",
+      "bytes": 72670,
+      "sha256": "e3df932065f0cba6fca07da323568e4682014cec1c5c5dd4917f61970427cf8e",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW7SMEEPROMTool_V0.01.exe",
+          "bytes": 141824,
+          "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW7SMReader_V0.03.zip",
+      "bytes": 67817,
+      "sha256": "0597d5119a32a783558143fae493fc9c6d45f68f4f5f40804e84d9eeb9f00a55",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW7SMReader_V0.03.exe",
+          "bytes": 134144,
+          "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAW7SMWriter_V0.08.zip",
+      "bytes": 92381,
+      "sha256": "17742028111fac539721e6b2fb7d31c402d0545eb62a981d83836f21346e2965",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAW7SMWriter_V0.08.exe",
+          "bytes": 187904,
+          "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWDiag_V0.52.zip",
+      "bytes": 233937,
+      "sha256": "a2fb2f1b0fec581e93cbeebef4319ec908ab3ecad3280fb36d802f573c281f6d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWDiag_V0.52.exe",
+          "bytes": 606720,
+          "sha256": "9929637bcb7958abe02794497fd80f950fe3ea9cc9f18b21ebca5b2e1d64bf40"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMBC1Reader_V0.01.zip",
+      "bytes": 73545,
+      "sha256": "8069e1e1ed3e537e955c95610c183e822f9865f8196089f1907097ce86736765",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMBC1Reader_V0.01.exe",
+          "bytes": 143360,
+          "sha256": "df7ca34e5012562a036eae636440318eff3d236bf4e7d37a632aa017f79545da"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMIUG3EEPROMTool_V0.02.zip",
+      "bytes": 72415,
+      "sha256": "d0ca1c7b96d1e27034e71fe6eadd96041b84249ac3678416daef1dce33b67256",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMIUG3EEPROMTool_V0.02.exe",
+          "bytes": 141824,
+          "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMIUG3Reader_V0.05.zip",
+      "bytes": 72271,
+      "sha256": "353e429a952eacfa8d7c60f162c06f32219f7feadb0643f9c32ce138f6237c22",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMIUG3Reader_V0.05.exe",
+          "bytes": 140288,
+          "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMIUG3Writer_V0.06.zip",
+      "bytes": 90310,
+      "sha256": "1d0418aa9f1ef4ee0866333980d237b8e5cfda4b9c21709761d66cd8a6249083",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMIUG3Writer_V0.06.exe",
+          "bytes": 183296,
+          "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMIUReader_V0.01.zip",
+      "bytes": 71444,
+      "sha256": "75b26240af298c390a92ff032031ab819676e5bd146c7182ccedf215459fe3e9",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMIUReader_V0.01.exe",
+          "bytes": 138752,
+          "sha256": "5f1dc70e03d92e7fad223ebe782578193fb61d60362ac819aac11f60b9577d7c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/IAWMIUWriter_V0.01.zip",
+      "bytes": 91492,
+      "sha256": "c428977732c244132747332d86e068c05b6231fdd0e8b9c9344eac3890bf7984",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "IAWMIUWriter_V0.01.exe",
+          "bytes": 185856,
+          "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/ManaTCU_V1.03.exe",
+      "bytes": 163328,
+      "sha256": "4a6be01aab739bdbacde3dfa19b69f73a97f664ddbcd7d93e7f7af578b6ae245",
+      "manifest_matches": true,
+      "members": []
+    },
+    {
+      "path": "vendor/guzzidiag/tools/RPMSensorEmu_V0.17.zip",
+      "bytes": 58934,
+      "sha256": "4fd0f00c4515bf938feb02d0b89468151ae75b872d0f6a79c72e36cee54e72f4",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "RPMSensorEmu/BatchExample.rbt",
+          "bytes": 257,
+          "sha256": "5253bc6a47d0c199641d7aecd53dc62ec048419f8548997d26e3daa007a20d10"
+        },
+        {
+          "name": "RPMSensorEmu/Ducati.cfg",
+          "bytes": 194,
+          "sha256": "348e19cd2fd653aec816b80d4416ef69f494d28b3ad2c1aae8e6804bcb25f106"
+        },
+        {
+          "name": "RPMSensorEmu/MotoGuzzi.cfg",
+          "bytes": 188,
+          "sha256": "7c49d7dbfb0c8f66333e28f80676fa2e76a3f7d568f48032e8488748573b803f"
+        },
+        {
+          "name": "RPMSensorEmu/MotoMorini.cfg",
+          "bytes": 189,
+          "sha256": "f376fddebe49176587fe753939a366dec390d7e8e3e04cb6a20a7ed90d69d0cb"
+        },
+        {
+          "name": "RPMSensorEmu/MVAgusta.cfg",
+          "bytes": 237,
+          "sha256": "b800ad270e9b80b0e41fa6550c2963b7f4845cb8212c5306f5082128bc7d0a7d"
+        },
+        {
+          "name": "RPMSensorEmu/RPMSensorEmu_Changelog.txt",
+          "bytes": 863,
+          "sha256": "019d47251f36145f010c9fbed0450ec00811aab292ad9bc77346a713a58c13de"
+        },
+        {
+          "name": "RPMSensorEmu/RPMSensorEmu_V0.17.exe",
+          "bytes": 102400,
+          "sha256": "ffb7885ad5811a9f5c420098014059b0c5a66dff2152d0d1bd17e0818935e3ca"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/tools/ZT2CSVToLogWorksDIF_V0.71.zip",
+      "bytes": 59825,
+      "sha256": "0e16a05fa0ea756ddb55262d621b1e3fe7f5d7a8f226988f21dbd90427dfde77",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "ZT2CSVToLogWorksDIF_0.71.oxo",
+          "bytes": 114176,
+          "sha256": "956336a730fc8ecf7494680815785d1826b759905e910b96d97429372a51b7b6"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_428_00_GuzziDiag_V2.28.zip",
+      "bytes": 3251,
+      "sha256": "e4fdcf29d972e83105281decfc8930753df7169b703cfd905046bbe26fcf8521",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_428_00_GuzziDiag_V2.28.xdf",
+          "bytes": 49352,
+          "sha256": "5f408a78e0cfd0b0bec7b60d6edcc75b07dbda83fab12dd52e993b5d5ecd1f3b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_61600.381.00_Cali_V2.52.zip",
+      "bytes": 7200,
+      "sha256": "ff7d372fd0c68e949725bc5cb315d325cbb598156a1c4356b22b182d262aaf18",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_61600.381.00_Cali_V2.52.xdf",
+          "bytes": 80590,
+          "sha256": "ba93207e4b633043d92dfc084a54511b1f9e6d4d56bf17ff5a21531d0c09e8c0"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_Ducati_750SS_V2.28.zip",
+      "bytes": 3194,
+      "sha256": "5d9c612666af0da19e5567df762c00867d2646036c363ec61c67b33ee525f598",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_Ducati_750SS_V2.28.xdf",
+          "bytes": 48913,
+          "sha256": "3558a069117c27fb3a620901e911d6f5e0dcb537c0d299a885a5f87cbccd56e6"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_Ducati_M900_V1.0.zip",
+      "bytes": 3734,
+      "sha256": "fbfe934887dcbf6035511023acf433902cb47553e297089a9d218d6d34c9d0f6",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_Ducati_M900_V1.0.xdf",
+          "bytes": 64172,
+          "sha256": "413b4cac8c62bc9dfef3a8416e42cee239c4f3a54273a932d6024dfef06c5dcc"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_EEPROM_V1.01.zip",
+      "bytes": 960,
+      "sha256": "38a31236d6deeb066481348556d7ceb8bb508922c467dcc23e874f8fad5240b8",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_EEPROM_V1.01.xdf",
+          "bytes": 2859,
+          "sha256": "6590f27fd01b6b3a764fb2d5700bd47f5e5f0f5788a6e8139e09d1736e0678c7"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15M_GuzziDiag_V2.32.zip",
+      "bytes": 5584,
+      "sha256": "9e46220d30504b7be8b20058c900408ebb4e92cc6652a3827f0d5ac94d6f793f",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15M_GuzziDiag_V2.32.xdf",
+          "bytes": 84667,
+          "sha256": "29e5c2e9502d5f973ad25b2a509b5f02f1097a85d230210156901a0a92917806"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_00_GasGas450_V1.02.zip",
+      "bytes": 2653,
+      "sha256": "f65a51e40c680a0302eca27f5ea28ef88dfc66399ac1c1a8532fb701fb0d2484",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_00_GasGas450_V1.02.xdf",
+          "bytes": 79141,
+          "sha256": "0cb0657b5796ef8a2301a5ca7846daaff8c0fa1209b338d9cbd74f623e8db64f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_00_GasGasFSR450_V1.02.zip",
+      "bytes": 2664,
+      "sha256": "2ebe382588444b795ce166f645d415a9ebf812a1e67c193cc3accb87196ecdac",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_00_GasGasFSR450_V1.02.xdf",
+          "bytes": 79141,
+          "sha256": "34b2572f263db467ab5bedbdc8b7817bcd70cad38ec43b9fe80b41d526322396"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_1P0P_V1.03.zip",
+      "bytes": 2374,
+      "sha256": "5b303f6de9a8ce3eb0b4c5746739f009a74f323293ad1a7a1a2a832bd8cb1ecd",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_1P0P_V1.03.xdf",
+          "bytes": 56725,
+          "sha256": "3852ef3111fea96590062a960a11d392422f072c08eb11b442bf06853e2b0801"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_1P0T_V1.02.zip",
+      "bytes": 2157,
+      "sha256": "d540c825b896b5ed00ebbf45861f469699d9e3c80d6469979fb542c791523985",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_1P0T_V1.02.xdf",
+          "bytes": 49945,
+          "sha256": "03974e8cdd62533bdbdc16209ba9242c1836988d5e752a7514834561a07ba912"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_1P0Z_V1.02.zip",
+      "bytes": 2365,
+      "sha256": "d12c0176ca6f641f70fc7bbcda1d4c62580a179eb232948431c2ecb431e4b54b",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_1P0Z_V1.02.xdf",
+          "bytes": 59154,
+          "sha256": "dd63d9379b0f4bccb48226e8dbc73a4f926983b68a00e93582a689e6d08c268d"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_1P10_V1.03.zip",
+      "bytes": 4373,
+      "sha256": "3b55e4ce43dcf6dd04d3d2b7f160d532253423e1a4bb14b6253fe16080f38e37",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_1P10_V1.03.xdf",
+          "bytes": 58416,
+          "sha256": "a33ca048e09b62a3ee5c038490e856a29478eb736f91eebc8930135abbc59497"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15P_GasGasFE400_V1.00.zip",
+      "bytes": 2654,
+      "sha256": "acd17b69b10aa00d7fa1fe2811d20d846625ae4396283dcd7dcb6d0900e0a81d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15P_GasGasFE400_V1.00.xdf",
+          "bytes": 107699,
+          "sha256": "bf7c3e973e73e714348800684d136da97d5e47cecae8edbef96e871770328d9e"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15RC_EEPROM_V1.01.zip",
+      "bytes": 990,
+      "sha256": "64de293f9fc9563be4dba41006e1a1b91e4aadf71c70b8af98f3a0577ef355fe",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15RC_EEPROM_V1.01.xdf",
+          "bytes": 3272,
+          "sha256": "dee03d8b446f6a1d5c17317ef9faac9cdb1b3dcff2d11098fd049467572d899c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15RC_GuzziDiag_1100_V2.17.zip",
+      "bytes": 5548,
+      "sha256": "71053784330dd5abdd596f1b6ab8c8cf4e56a73912b671c5817f3a45b5e25672",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15RC_GuzziDiag_1100_V2.17.xdf",
+          "bytes": 102210,
+          "sha256": "197a374ba2f3f374f418fe63bd35096f6d041a4b6a4211bce7af75ceb084e6e2"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/15RC_GuzziDiag_V7_V2.17.zip",
+      "bytes": 5522,
+      "sha256": "14e0f3f236158c38b212e59700bc5c352671ca43222cfdef492774dbb9512c1a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "15RC_GuzziDiag_V7_V2.17.xdf",
+          "bytes": 102232,
+          "sha256": "900221f3f0f5810994d758c609dbdfd4bd3b66d545eb85d341f36d6dbdca7902"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/16M_Duc748_916S_64k_V1.1.zip",
+      "bytes": 2479,
+      "sha256": "c6dcd0537d629c56ca1ebbfb26dd00038625a897b95d083c92449eb63ce861e1",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "16M_Duc748_916S_64k_V1.1.xdf",
+          "bytes": 39264,
+          "sha256": "6d455f36e53a81f15ba8a1e3e97ca6bd5bbfab00a2e19370a5d83b7bede2246c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/16M_GuzziDiag_32k_V1.23.zip",
+      "bytes": 2259,
+      "sha256": "05d3504e8a3aa1ea3562b82d39bd5d6f8d72ec4d48b3830b8ad579c014981e72",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "16M_GuzziDiag_32k_V1.23.xdf",
+          "bytes": 34851,
+          "sha256": "ffece2061a2dbf3a162a7af2d96b8937ea228070de4133d673d69bbc6e9a6e42"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
+      "bytes": 2122,
+      "sha256": "60fd311dc59113f413e04ca45049d878d73a86564d41d1a513400c3da201df3f",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
+          "bytes": 33754,
+          "sha256": "9de7a2101771ec50489ee3cc7af8f5ee7dd0d2496114832ab4152a7c4a195c15"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/16M_GuzziDiag_64k_V1.23.zip",
+      "bytes": 2243,
+      "sha256": "be8c31059eef533dabd3d4b7d8c45e7f8ed94d1f2bd3d5d35ebcc9bfd01e480e",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "16M_GuzziDiag_64k_V1.23.xdf",
+          "bytes": 34767,
+          "sha256": "cc17d9edd4d0aa4f620afb6a2b4715f04b8f1d836266f3ed58f3c0a7de963d7f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/59M_Ducati_1000SS_V1.28.zip",
+      "bytes": 3182,
+      "sha256": "6be93dabcc3a785c4f159fb9dc73cf34a1a740a2f80cf63ad9e3253efeed9567",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "59M_Ducati_1000SS_V1.28.xdf",
+          "bytes": 58223,
+          "sha256": "303894198e527d837699fc7cf5f57d4fdefaf4d64a9a41fec9170543ab7641d8"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/59M_Ducati_ST4S_2003_1.01.xdf.zip",
+      "bytes": 17868,
+      "sha256": "58b7d3752b1450e3dca1fe9fb616291cddfe41551653e435c4ab4ac3c696cc1a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "59M_Ducati_ST4S_2003_1.01.xdf",
+          "bytes": 352453,
+          "sha256": "efb73aba4841e1720ce6c24a5ddc941c184416e8d4e2fbdd425116ad1667841d"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/59M_Monster S4_2002_96508702B_V1.28.zip",
+      "bytes": 3401,
+      "sha256": "543603a7fb7d56e0903524431e47a69906cc73d1ad6fb58438278867dd361368",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "59M_Monster S4_2002_96508702B_V1.28.xdf",
+          "bytes": 62311,
+          "sha256": "d1a66314a102dccb0d501e1de6e2cedf8b72112ff11c68fe62b3faa6793f082b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/59M_Monster S4_28640191B_V1.30.zip",
+      "bytes": 3213,
+      "sha256": "88e5813dd25170651a9d8bb6dbd3c871e60af1875a986f573a069275d7f2ca2f",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "59M_Monster S4_28640191B_V1.30.xdf",
+          "bytes": 63219,
+          "sha256": "d7232abe727eb4352e39ff1607db51905802a9fc1c9c4144a842576f732716e9"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/59M_SS-800_28640671A_V1.28.zip",
+      "bytes": 3351,
+      "sha256": "cd4e663bc1cb537081d33217131299b319956a027c6a66c477ec6f1921b9d4d7",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "59M_SS-800_28640671A_V1.28.xdf",
+          "bytes": 62264,
+          "sha256": "a425ffe343add8f4a93b4d41559c32c0dd8a09745eb0a716094ad0119f1a10b2"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_1198SP_96520411B_2.2.zip",
+      "bytes": 5659,
+      "sha256": "8a7600f315757ec63121c87dc6dc40a203bc58fe29effc81dceadb07a342f331",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_1198SP_96520411B_2.2 Readme.txt",
+          "bytes": 1305,
+          "sha256": "762d4d34115f9c987e7383ea2d530dd77c75c47f057c774530c013f4c17ce2d9"
+        },
+        {
+          "name": "5AM_1198SP_96520411B_2.2.xdf",
+          "bytes": 77676,
+          "sha256": "29fdf7c3afa80a92c221ba74c369b9c73db9b31048ee6762af96b7f4d36ea3f8"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Aprilia_GP850_V1.00.zip",
+      "bytes": 6650,
+      "sha256": "44b89d34a21d366cc19c61b5d664563fdaafd38a407980959b970cddb869c712",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Aprilia_GP850_V1.00 Readme.txt",
+          "bytes": 80,
+          "sha256": "e50997a7e5fa41da22fe747ab94017ad7e0e94d6029b54af46355ee621647825"
+        },
+        {
+          "name": "5AM_Aprilia_GP850_V1.00.xdf",
+          "bytes": 106954,
+          "sha256": "5faa1272cf6b8f70a9811b26dcc2460db3bb967385e0808d0a60e6434fcf2e2d"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Aprilia_Mana_V1.38.ZIP",
+      "bytes": 33288,
+      "sha256": "a6fcd85082b2c95abf3c83c1d9a2ba81041fed70408348683815078cc4562d88",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM Aprilia Mana 850 2253GX84_641197 readme.txt",
+          "bytes": 207,
+          "sha256": "bb9b672314801f0e44eeffc9e93d16c5425275b45d1d57e9e4e8db8a6dbfeffe"
+        },
+        {
+          "name": "5AM_Aprilia_Mana_V1.38.xdf",
+          "bytes": 685461,
+          "sha256": "188fd543b639a7e7260245773466598dce5261c641e4333581abdb4ba17ab82c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Aprilia_SRV850_V1.00.zip",
+      "bytes": 6789,
+      "sha256": "6327758a190c4c4f5ebe27ab744eb5153204c4e1fafba135cf8227dd1b147a92",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Aprilia_SRV850_V1.00 Readme.txt",
+          "bytes": 80,
+          "sha256": "e50997a7e5fa41da22fe747ab94017ad7e0e94d6029b54af46355ee621647825"
+        },
+        {
+          "name": "5AM_Aprilia_SRV850_V1.00.xdf",
+          "bytes": 110923,
+          "sha256": "05a5611cc3cf0146f495c45a237cba205ae7bf4412726500bc1e6e06275eb28b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_1098R_22C3_013_V1.28.zip",
+      "bytes": 4072,
+      "sha256": "15691087d7cfeb2a6e0a9555f2df68efe103bb6344be66f18bb2a8dd0645984c",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_1098R_22C3_013_V1.28.xdf",
+          "bytes": 78178,
+          "sha256": "0133ec9f61f3ba490f78fa22e7537d9ae47fd4e0acff31ef6d2c741af8d42d48"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_1098_S_DP_V1.1.zip",
+      "bytes": 3724,
+      "sha256": "72c5292a563fee15deb099a231e0e4aeda4404c6f6d55abc825120b3709e53f2",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_1098_S_DP_V1.1.xdf",
+          "bytes": 50180,
+          "sha256": "9626ea8ec72e7449cdec6863ecc82d4093be6962549f42d949fadf877e02a347"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
+      "bytes": 3851,
+      "sha256": "65f4938335d5d542c57058845acb94ede8b11b05f2c07790af9cb582a6e3307a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
+          "bytes": 58801,
+          "sha256": "78b8e0f77742498991bb2c52f3902a49691ab2a8f589669ac13825051a237778"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_1198_328641831D_V1.27.zip",
+      "bytes": 3410,
+      "sha256": "2a0a3a9f738461c147b07db2439045cd733584778a07fb37bead89705c6bdd9d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_1198_328641831D_V1.27.xdf",
+          "bytes": 49602,
+          "sha256": "76f7845bc7e8efc5abbe5faff153c7b163df032fa7c13d57d8ab799b4d873451"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_1198_DP_V1.27.zip",
+      "bytes": 3950,
+      "sha256": "58d003b2941b6421923366647df9690a18859a5660e609d1b47c47b160725e46",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_1198_DP_V1.27.xdf",
+          "bytes": 59655,
+          "sha256": "b7d32dd2505374be1497bca37c8edbf7eda12b7722e523f4139ac60524450fa9"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
+      "bytes": 3073,
+      "sha256": "4f8851d7e3e50eb4d03ed5314c85d71f6510541a5aa38f6f600e05e25e35146d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
+          "bytes": 47903,
+          "sha256": "33deb1a9b3efa9ca8eb2f6b2b5e21dc7cac7e402842cbf688c08e4d677cfac60"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
+      "bytes": 3072,
+      "sha256": "1721d95e6559da3fef67fd58b48734cef9ffed2996a2a8e5f0fefcfec2df597c",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
+          "bytes": 46459,
+          "sha256": "901c599ddf525d19b5b7603ef5a7e45df73798d76581ff1e6da64e1b8a047c01"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_848_V1.0.zip",
+      "bytes": 1835,
+      "sha256": "49c10ca7d9fa5e2eea4a67cbbd194db0a281108eae3ed02edd0d289fea55b7da",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_848_V1.0.xdf",
+          "bytes": 16611,
+          "sha256": "ac6e7c95e83e41b42ffa3c8ffadc18f1e59547937a1401e42d1f885693282eea"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_Hypermotard_1100_V1.0.zip",
+      "bytes": 1957,
+      "sha256": "47393d82ec338ae398e90320d9f0e028d98e08365d93cf4230e4de56f5889248",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_Hypermotard_1100_V1.0.xdf",
+          "bytes": 16944,
+          "sha256": "78e106977ef2b25c76e1fba31f98d2a12d184bdc2ca4ac592f9d2bbafb06bcf4"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_MTS1000_HW103_V1.0.zip",
+      "bytes": 1725,
+      "sha256": "9f5a1941cec78b21b54fc622bd2d5a51aac3ac0e3acbd172453c8cddd9c7d720",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_MTS1000_HW103_V1.0.xdf",
+          "bytes": 13355,
+          "sha256": "32d839df1db637fca1eefbd5e131e725cdbdf967b070fcbf6d74206e702f2007"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_MTS1000_HW610_V1.0.zip",
+      "bytes": 1727,
+      "sha256": "77b5f749e2b72d7aaf311a84826986b8788a2249b47f913caa5450f957b8214a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_MTS1000_HW610_V1.0.xdf",
+          "bytes": 14737,
+          "sha256": "6fd3de622c0f465d5031bc7eb9c5952e92ccc2115aaffec19a4e1acb6636914a"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_Multistrada_1100_V1.28.zip",
+      "bytes": 3726,
+      "sha256": "9b95498d0ef3d8c9bd90aff490d29204dbd2947ff6818e456c3f3d8d72a8c9a5",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_Multistrada_1100_V1.28.xdf",
+          "bytes": 68540,
+          "sha256": "d338d500fe096131660c0793efd5e9e146f5a806e93ab8c18b6eb32b72735fea"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_S2_1000R_DP_V1.28.zip",
+      "bytes": 3688,
+      "sha256": "5d9e2352e5dd90823738f3fc51006cc49c95e98b4928c6bd9920acaf2b34acea",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_S2_1000R_DP_V1.28.xdf",
+          "bytes": 68495,
+          "sha256": "35cac57f7bd1ad5e64d14fce42471bc1853323f713013ff6131a0082a9769527"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_S2_800R_V1.28.zip",
+      "bytes": 3677,
+      "sha256": "b857a1a54565fc0ea46bd42ba4aa16b713c443d37aec5612bff0f7ff64df78fa",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_S2_800R_V1.28.xdf",
+          "bytes": 68499,
+          "sha256": "aa314426b9af61844853302274b5d869da60f1ee54fd517e13d70781eae3adc3"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
+      "bytes": 1745,
+      "sha256": "ef1ef006cfb13d6816cb18ea5cbb6aa791b230c7cc6206d55233d52506f85c90",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
+          "bytes": 14732,
+          "sha256": "f2d2957266f934dee9e1ab7437aeb8d77699854ce4e5613707fc2b35535a7e54"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
+      "bytes": 5372,
+      "sha256": "c502696372f6dcb9434859be2f7f9795caf0da82f0965ca1b784f5b8e87a4034",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_(28641281D 96518407B)_S4RS_(28641461A 96517906B)_V1.35.xdf",
+          "bytes": 86561,
+          "sha256": "c1ff0fd526ed43024291ef9fd346a676c291dfcbf19ab40ac18adbef6526edce"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
+      "bytes": 5203,
+      "sha256": "a050e88dac41a21a61c75e2023f8f0cbff8620a06352a4b31785910736c27569",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_(96517006B)_V1.35.xdf",
+          "bytes": 85223,
+          "sha256": "5af35df92a19c4d5a390c8ab3c3273dedd05e9a12c09099a4ac62e9e51ad8c85"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
+      "bytes": 5250,
+      "sha256": "3be8d0b85ac3afe9d37c74d9261e0a35354d18c43eab01d047a9f506587a6a89",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_(2229B29DAP5 )_PaulSmart_(2229B29DAP6)_V1.35.xdf",
+          "bytes": 85601,
+          "sha256": "a0ef34eb75e691f9035cbe24267af69099b3060a1e1f160f545a58abcc7c17ac"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_SF_Serie_V1.28.zip",
+      "bytes": 3369,
+      "sha256": "89a08f66a209f4f94232d89e4ab104e4b003fe79ce22917b392d74fd2db9928c",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_SF_Serie_V1.28.xdf",
+          "bytes": 54896,
+          "sha256": "88beac656b4a274140d69d5768a530c686c6b91a524607a046769b90b23b32eb"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
+      "bytes": 3083,
+      "sha256": "601795d22c2b7480e639937bcfaa342c8444a628a8ccc79794fd9680d9c5a9ca",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf",
+          "bytes": 47875,
+          "sha256": "aa7f5fe591b4cfffa3026d854164db9ec52cadb8db1d9d7af7d512c70162931c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_EEPROM_V1.01.zip",
+      "bytes": 1450,
+      "sha256": "4e9a0ad0f38d23e1e481e6a3b12ddf5d6e57d8966abcb9b56e68a07140c4db1d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_EEPROM_V1.01.xdf",
+          "bytes": 18997,
+          "sha256": "6983f0d884bb2f327af2936e3b86666076241a281b32e762eb0eecfcb9bb21e7"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Gilera_GP800_V1.05.zip",
+      "bytes": 2446,
+      "sha256": "77f5958880e97ba79f00ceb4a95879c77ae0bc5cd5c7ce1b961a0cebcd1debac",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Gilera_GP800_V1.05.xdf",
+          "bytes": 55705,
+          "sha256": "5e683b3ce16ce1b4039b5ed23c15dc5fef0f063e34623eb721acf3c3982bde54"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_GuzziDiag_One_Lambda_V1.41.zip",
+      "bytes": 25731,
+      "sha256": "222b16ec554dc53f6b66a83265b0599341488f2097d56c15727b053638f715b8",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_GuzziDiag_One_Lambda_V1.41.xdf",
+          "bytes": 464670,
+          "sha256": "a53f2a3cf772d61ebc5a071909363b449d96dbed69b3036f3b253080a173bac0"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_GuzziDiag_Two_Lambda_V1.40.zip",
+      "bytes": 38802,
+      "sha256": "cb27cd5feb22d4d2a1d46634e87b9dd46ad01a381bd28813ee164b028c8e574e",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
+          "bytes": 832210,
+          "sha256": "988369cc3db349043a91f014ccc1229224e4a71a5963a21c0726247c13047e6f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
+      "bytes": 4553,
+      "sha256": "c5ab1ea8dfec27d6ebf8237a534879ad65dfe23bf2f459b7bc75912ea54f4259",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
+          "bytes": 69650,
+          "sha256": "378c0351bc4578cc49016530d629553c07443954f54a6f2742c239cb3667848f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Morini_Corsaro_V1.25.zip",
+      "bytes": 7762,
+      "sha256": "2d0c931fc6f8ef9b39becf4445c1a3e3efce4f2bd30bca85093398226cf5917a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Morini_Corsaro_V1.25.xdf",
+          "bytes": 114313,
+          "sha256": "31874e90f98e80c18ee5ac7dfade0255dca6578eb7d72ec869fb465e45c194b9"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Morini_GP_2_Lambda_V1.22.zip",
+      "bytes": 2903,
+      "sha256": "d56ec9877178aa11b00f9b72f89936f7360e862c0279333d6bb5a79afb462949",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Morini_GP_2_Lambda_V1.22.xdf",
+          "bytes": 39783,
+          "sha256": "c850ff147a77869235f769dbbd17629b373e84548b93fadf55023ba86f43a9b0"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
+      "bytes": 7799,
+      "sha256": "ba6f2db4ae44ed3392535c6fa48afba9d6fb93d24cc6af91079a5d15d6253dba",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf",
+          "bytes": 114316,
+          "sha256": "b629ae6ce0ff499176ecc43b69b4ec281cb0afd64f4e7b9d09c67167691b5703"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_Caponord_1200_1050Fxxx.zip",
+      "bytes": 2746,
+      "sha256": "4b6ca7a76375f6811eea700e07912b1c1982d245b00d93d167e69845c403b8b3",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_Caponord_1200_1050Fxxx.xdf",
+          "bytes": 60891,
+          "sha256": "41fb9c0820c75d132040c6649939cd9435f605ecd2e0463952ec992296f28937"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
+      "bytes": 3152,
+      "sha256": "c04f8be113d4cdfa043c33dde61ca6ccf68474623c1b6bc7976b3c7a50be361d",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
+          "bytes": 62407,
+          "sha256": "f9fda80b3ca9f86cf9925f248574f2006e811250de3938511a049253d4a82468"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
+      "bytes": 5106,
+      "sha256": "e11b6675a0934c765e9306e6b6abc83c28334f63fd62c27c157feccd22f8b1de",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
+          "bytes": 107343,
+          "sha256": "c8eff6fd398959fda111a8282abcff0f9aa7175cc8ff5aafc34da2cf0fbc75ab"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
+      "bytes": 5262,
+      "sha256": "c9edee6e7061430c7139c51858937e323afe1c273ff2c3ed52aade1d7558c439",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
+          "bytes": 104734,
+          "sha256": "fb00ca5699a4487b5c08965e734a4c53d6984ddd08801f19ee947434f0f2e507"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
+      "bytes": 2718,
+      "sha256": "0547b0174d4e81f6cfdcaf37d334b834eabfb456e9983acaf1f2b22e29c297b4",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
+          "bytes": 59130,
+          "sha256": "a53110225e0297fc8cc0d3b36c96ffd9e69e129e67343cedd30a9a2feeef9b2b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
+      "bytes": 5575,
+      "sha256": "3c2b6ee8b6ecd4751cbd929cb8b9159e93f677401f22ea61ca4d8df4ff8f76cc",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf",
+          "bytes": 106052,
+          "sha256": "ef3511291144681f3bad700d5513690f4f10c41e85fbe7b74f73fe3e4b231630"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_1037AH01_V1.03.zip",
+      "bytes": 4994,
+      "sha256": "b82e44c436bda4649ea2a7e0c1b99b131e3eab1d5e66364f4ee1af24d1f94a76",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_1037AH01_V1.03.xdf",
+          "bytes": 109830,
+          "sha256": "fadec499563171e09b524d19af3d4ba37359b8c98229c0ba41b36d5ad52898b3"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_1338XXxx_V0.14.zip",
+      "bytes": 3130,
+      "sha256": "6582b25688fb7d3793f63f9c380dfe87f7cc5b32f4cd1f554daf9526ac529230",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_1338XXxx_V0.14.xdf",
+          "bytes": 62393,
+          "sha256": "2af2607b10aa75bb8397c5e187112f341d9f8390ae53332594d08da604eb90ae"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_13A9XXxx_V0.15.zip",
+      "bytes": 3388,
+      "sha256": "11c6defb9da61a96771d84bc7d6518ed31035171e14f6749a469e796f2faae4f",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_13A9XXxx_V0.15.xdf",
+          "bytes": 77971,
+          "sha256": "87bf77a4e0afce9c7dc6948ea9837e8283a70bd6d7ba9cd1455a08e68410f1da"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_40xxXXxx_V0.12.zip",
+      "bytes": 2744,
+      "sha256": "9328f1649d13de94532125528ce2ed0673b1b4e403d156d3c1994a13d114e107",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_40xxXXxx_V0.12.xdf",
+          "bytes": 60812,
+          "sha256": "7de8f76cf1c401183a206d1ca26ecab259414ed1a6cc123569d4352f7d17c266"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_6403XXxx_V0.13.zip",
+      "bytes": 3046,
+      "sha256": "2f5ae291a4eb6660bd2c9fd278821f9d692108b25bb882a303791963d838fd2b",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_6403XXxx_V0.13.xdf",
+          "bytes": 60846,
+          "sha256": "4fb3bd314bdf15121591c2726fdab2767f277d1c9bc4e409f5619da6b682556a"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_6404XXxx_V0.15.zip",
+      "bytes": 2793,
+      "sha256": "8a905c66d4890b65a8e9795c67936812088135893bfee544f5177f033191103f",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_6404XXxx_V0.15.xdf",
+          "bytes": 60326,
+          "sha256": "1635544a8b43ac677c9c406d50b889b6cca1d1f06d9596988996c890bdacdac6"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_7614XXxx_V0.15.zip",
+      "bytes": 2865,
+      "sha256": "45ee02a0a162c2118a571ecb7a3ab255f2b6ee00f8fbe06e5099e7c6612d7803",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_7614XXxx_V0.15.xdf",
+          "bytes": 62147,
+          "sha256": "b652d4e52866d1d36baad16d0d01e8ce41e838e95828c420002f0e3ea1983e8b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/7SM_RSV4_7617XXxx_V0.15.zip",
+      "bytes": 4479,
+      "sha256": "c80464ae84cfc3d9c98ed163a8596b5bc9c76e81f7c5c602ee721c199823ac35",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "7SM_RSV4_7617XXxx_V0.15.xdf",
+          "bytes": 123729,
+          "sha256": "7b1beaa6ae174d7ad303ac8279a9d197c9b8cf88cec0f9cd0836f38986e497ca"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MBC1_BMW_C600_V1.01.zip",
+      "bytes": 4397,
+      "sha256": "336a119e33883e0dc1ea4b43fb97d30ce4871c5a90e7671967ed17006b63fede",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MBC1_BMW_C600_V1.01.xdf",
+          "bytes": 66758,
+          "sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MBC1_Nuda_900_V1.00.zip",
+      "bytes": 4491,
+      "sha256": "ea68c4690eb9b2c9ebbe2dc882f0aabb8e5300290063a54c149df740f4c666d9",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MBC1_Nuda_900_V1.00.xdf",
+          "bytes": 67038,
+          "sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIU1_CM081701_22A3GS14_V0.03.zip",
+      "bytes": 2608,
+      "sha256": "4ae1f630f2866c305587a5c94611d607343ae4b7e1fa73e6ca1ee541f9e18adc",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIU1_CM081701_22A3GS14_V0.03.xdf",
+          "bytes": 54928,
+          "sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
+      "bytes": 2034,
+      "sha256": "d1bf723760341ec57459d573db1af8dd97b9ce56b337ebc0d5d0c3e4cbd07202",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
+          "bytes": 45537,
+          "sha256": "6ac6b4b2fa63a52a538ab0c9e4c520b4161c03ab0b94636cf1e59e8be9211cf1"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
+      "bytes": 4143,
+      "sha256": "8fcfd8b7e0e86d928b005fa849d6644153ec9bdf3659e3602383bafbfbd68f9e",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
+          "bytes": 113526,
+          "sha256": "10a4678a87dda463222f16fe0d4b9cfc0e7ac24034bf9ddb09bcbdedf0872ed1"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
+      "bytes": 3971,
+      "sha256": "e4a6371671ffb9e0fbcffa445233096958559fba2270046d43bb6675a41f4fb1",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
+          "bytes": 114807,
+          "sha256": "a8911c57248dbfde58a921855b38ee3de6f2da2e968e9f00741b58f43ed72643"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
+      "bytes": 7500,
+      "sha256": "e989b8128870c5ddc24a2e1ff8d31c2c4b59ef49d95f13033bd8609b56a1edeb",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Aprilia_SX125__464EA105_V1.00.xdf",
+          "bytes": 194306,
+          "sha256": "62493d3f683701ab2b8928a8e06a23447cacca444588daab841c064b2238b2e1"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
+      "bytes": 3472,
+      "sha256": "f6be8ee00079c37ce2ee12dc89a631de80089448c64611e393092c02b0b3c6c4",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf",
+          "bytes": 77219,
+          "sha256": "4b9d610e8f422eef6ddf701ff818cf84a394f3525ebf7b4c6e687d3bcda917dc"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_MotoGuzzi_V7III_V1.15.zip",
+      "bytes": 5877,
+      "sha256": "0ff1f769ee8a6582c4c66585801e669ff386672dc4642730c140ad25fa133ef0",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_MotoGuzzi_V7III_V1.15.xdf",
+          "bytes": 95056,
+          "sha256": "27f7ab55a5655389e0457f9eba699d2c04f5ef58a13f1d1e77b022164e5c0f03"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_MotoGuzzi_V7II_V1.15.zip",
+      "bytes": 5429,
+      "sha256": "da0d40da99ab243b3be257f1bdea25f5f04c4c8a07c14b1aaffd278310846930",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_MotoGuzzi_V7II_V1.15.xdf",
+          "bytes": 83708,
+          "sha256": "fbdbd06ad782b7aed667fb120f642e1865bd187edb0b63541d05012616299fe4"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_MotoGuzzi_V7_V1.10.zip",
+      "bytes": 4943,
+      "sha256": "15933b39fd135623932d8dc8eefa7339fd55cd4ca894f24bfe1d0a3866995128",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_MotoGuzzi_V7_V1.10.xdf",
+          "bytes": 131682,
+          "sha256": "6c64bf986dd8e44c1c7fd5ad87edffd79acc4ef966bb1f8212f68831b19b6d5b"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
+      "bytes": 5603,
+      "sha256": "af97ea520d27db614ef74b6e3cc6fd24f1463c6eaa5ed3a288cf168c0d18fab8",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
+          "bytes": 169007,
+          "sha256": "7e33bc2c719d06283f9cb06bd381fd6f2c389f86511029c9be0267e016e10e0c"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
+      "bytes": 6089,
+      "sha256": "57252380ab669423b8d3c8e15f9456d12961776234d0554e6c451e36be6759b3",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf",
+          "bytes": 193316,
+          "sha256": "80cefabf65f17f4448a18aeffcbfc3a5788baa6c5b4375734d79907acfafeb8a"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_34B9BU42_V1.00.zip",
+      "bytes": 1831,
+      "sha256": "58070631964cbeae8eb8b9850b1cfdbe15db8e3def4b7e8717810c655cbbde8a",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_34B9BU42_V1.00.xdf",
+          "bytes": 34245,
+          "sha256": "b5621bbbdd9a2acca15fde59136b4415a30596ca261a9dcf2f408d2a26b9013f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_4528BU53_V1.00.zip",
+      "bytes": 2477,
+      "sha256": "14b18af3076225d9dcdc90a5ede207a737beab07c6c6aaeb536d9ce7aeb24fdb",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_4528BU53_V1.00.xdf",
+          "bytes": 48637,
+          "sha256": "8ff0dad8befc19cc3e2d2d0501d265546fe5e448e482edda61e10358fd55975f"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+      "bytes": 2580,
+      "sha256": "35469d2881ec83544a32d90077b3d4b68917eca24930b8aa9bd53ffde0aee01e",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+          "bytes": 50239,
+          "sha256": "cb30675ee31c3b90662083e9232eea271ad3180465dd2163f88147e2dee4064d"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+      "bytes": 2631,
+      "sha256": "25e5636159071ea1f5b27101c8e6802bb46a5c962433490baec85f4464ffb787",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+          "bytes": 49445,
+          "sha256": "55efa7f44aeed8b2f1bc1dabea759913b999c1b53fe80c41fb848e62a70c9c61"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_Fly_3V_V1.01.zip",
+      "bytes": 1817,
+      "sha256": "e0828d9536009420ae7684a365db10edd11720259353840d517df62d745da8db",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_Fly_3V_V1.01.xdf",
+          "bytes": 34236,
+          "sha256": "aeba3bc30860b0e3e92ff9fb8b12e9b3a9ebeb0216674758ebabf51e1c852ddf"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+      "bytes": 2686,
+      "sha256": "b23b28c343d7691d93423e5ca6f5ace65673bae3c5fbdd3df1df433e3ae4208b",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+          "bytes": 49757,
+          "sha256": "fbab3ef70b8d72d4c7e1d04c06e2e15abcf282ea499b607dece2a91be8127aba"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+      "bytes": 2525,
+      "sha256": "d51e530859dbf2e2fd453089ace76366184f2a1125d89bc1328717e1b9d16e10",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+          "bytes": 48932,
+          "sha256": "c953deca62585edefb229f02140bc09cb2df1e306357eafcbd554c0e8fda1407"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/MIUG3_Scomadi_200_V0.02.zip",
+      "bytes": 3946,
+      "sha256": "716409ec68b6d06eb29a686d9c4867253013fad3534795c51393e39c88c861e8",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "MIUG3_Scomadi_200_V0.02.xdf",
+          "bytes": 111968,
+          "sha256": "9551a6210691c7fa8c60e02216c9e307aad676e86f03c44788117e8564815470"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/P7_GuzziDiag_16k_V1.26.zip",
+      "bytes": 2082,
+      "sha256": "3237cf87e62157b45f4456fa5ee22fc8aa16ac1eb9d2638f550b84326f4e265b",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "P7_GuzziDiag_16k_V1.26.xdf",
+          "bytes": 36401,
+          "sha256": "bd51e7d279ecad4d538dfa226bb200888cb27ebf90c8fd657f6e3fb0a51506d1"
+        }
+      ]
+    },
+    {
+      "path": "vendor/guzzidiag/xdf/P8_GuzziDiag_32k_V1.30.zip",
+      "bytes": 3005,
+      "sha256": "c7903226ab0cf2411b2a1a121f95e777417c26753b4197fa1a16141225858709",
+      "manifest_matches": true,
+      "members": [
+        {
+          "name": "P8_GuzziDiag_32k_V1.30.xdf",
+          "bytes": 87473,
+          "sha256": "1957f3bb020b486be2d00db5fb1e20622a804322a95d21abfe21930c9734694b"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+
+IAW15xWriter_V0.27.exe:     file format pei-i386
+
+
+Disassembly of section .code:
+
+00403817 <.code+0x2817>:
+  403817:	68 04 00 00 00       	push   0x4
+  40381c:	b8 5e 77 42 00       	mov    eax,0x42775e
+  403821:	50                   	push   eax
+  403822:	68 02 00 00 00       	push   0x2
+  403827:	68 00 00 00 00       	push   0x0
+  40382c:	e8 7f 26 00 00       	call   0x405eb0
+  403831:	eb 06                	jmp    0x403839
+  403833:	ff 44 24 08          	inc    DWORD PTR [esp+0x8]
+  403837:	71 a5                	jno    0x4037de
+  403839:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  40383d:	8b 5d 0c             	mov    ebx,DWORD PTR [ebp+0xc]
+  403840:	21 db                	and    ebx,ebx
+  403842:	75 25                	jne    0x403869
+  403844:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  403848:	c7 45 0c 00 40 00 00 	mov    DWORD PTR [ebp+0xc],0x4000
+  40384f:	68 04 00 00 00       	push   0x4
+  403854:	b8 5a 73 42 00       	mov    eax,0x42735a
+  403859:	50                   	push   eax
+  40385a:	68 02 00 00 00       	push   0x2
+  40385f:	68 00 00 00 00       	push   0x0
+  403864:	e8 47 26 00 00       	call   0x405eb0
+  403869:	8b                   	.byte 0x8b
+  40386a:	6c                   	ins    BYTE PTR es:[edi],dx
+  40386b:	24                   	.byte 0x24

@@ -1,0 +1,255 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "synthetic_only": true,
+  "parser_entry_va": "0x4022d3",
+  "block_helper_entry_va": "0x404156",
+  "stubbed_callees": [
+    "0x423eb0",
+    "0x4086af",
+    "0x4086e8",
+    "0x408722",
+    "0x4121ee",
+    "0x4230f0"
+  ],
+  "results": [
+    {
+      "case": "ack09",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "03090009",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "03090009a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "negative0a",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "030a000a",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "030a000aa5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "negative0b",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "030b000b",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "030b000ba5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "other_positive",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "03420042",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "03420042a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "bad_checksum",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "030900ff",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "030900ffa5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "",
+      "result": -1,
+      "one_ms_sleep_count": 3,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "a5a5a5a5a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "partial_timeout",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "030900",
+      "result": -1,
+      "one_ms_sleep_count": 3,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "030900a5a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "extra_byte_left",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "03090009aa",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "aa",
+      "transmitted_to_stub": [],
+      "output_prefix": "03090009a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "length_zero",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "00",
+      "result": -1,
+      "one_ms_sleep_count": 3,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "00a5a5a5a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "length_one",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "0100",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "0100a5a5a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "length_two",
+      "original_block_helper_integrated": false,
+      "synthetic_response": "020000",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [],
+      "output_prefix": "020000a5a5a5a5a5",
+      "matches": true
+    },
+    {
+      "case": "ack09",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "03090009",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0309000940001020",
+      "matches": true
+    },
+    {
+      "case": "negative0a",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "030a000a",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "030a000a40001020",
+      "matches": true
+    },
+    {
+      "case": "negative0b",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "030b000b",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "030b000b40001020",
+      "matches": true
+    },
+    {
+      "case": "other_positive",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "03420042",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0342004240001020",
+      "matches": true
+    },
+    {
+      "case": "bad_checksum",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "030900ff",
+      "result": -2,
+      "one_ms_sleep_count": 0,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "030900ff40001020",
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "",
+      "result": -1,
+      "one_ms_sleep_count": 100,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0b72000040001020",
+      "matches": true
+    },
+    {
+      "case": "partial_timeout",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "030900",
+      "result": -1,
+      "one_ms_sleep_count": 100,
+      "unread_response": "",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0309000040001020",
+      "matches": true
+    },
+    {
+      "case": "extra_byte_left",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "03090009aa",
+      "result": 1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "aa",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0309000940001020",
+      "matches": true
+    },
+    {
+      "case": "short_send",
+      "original_block_helper_integrated": true,
+      "synthetic_response": "03090009",
+      "result": -1,
+      "one_ms_sleep_count": 0,
+      "unread_response": "03090009",
+      "transmitted_to_stub": [
+        "0b7200004000102030400152"
+      ],
+      "output_prefix": "0b72000040001020",
+      "matches": true
+    }
+  ]
+}

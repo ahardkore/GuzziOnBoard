@@ -1,0 +1,800 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "synthetic_only": true,
+  "clock_model": "initial 0; step 10000ms, or 60000/60001ms for named boundary cases; no wall clock",
+  "stubbed_vas": {
+    "0x427f80": "runtime prologue",
+    "0x4155cc": "clock",
+    "0x41566d": "sleep",
+    "0x417a77": "UI",
+    "0x403615": "status builder/send",
+    "0x403770": "receive helper"
+  },
+  "results": [
+    {
+      "family": "erase",
+      "case": "positive_one",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "positive_two",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": 2,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "wrong_selector",
+      "entry_va": "0x4023e1",
+      "return": 0,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "negative_busy_then_positive",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": -2,
+          "bytes": "0021"
+        },
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000,
+        30000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "negative_other_then_positive",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": -2,
+          "bytes": "0022"
+        },
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "zero_then_positive",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "minus_one_then_positive",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": -1,
+          "bytes": "0000"
+        },
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "timeout",
+      "entry_va": "0x4023e1",
+      "return": 0,
+      "receives": [
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "exact_60000_allows_receive",
+      "entry_va": "0x4023e1",
+      "return": 1,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        60000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "over_60000_stops_before_receive",
+      "entry_va": "0x4023e1",
+      "return": 0,
+      "receives": [],
+      "clock_values_ms": [
+        0,
+        60001
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            196
+          ]
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "positive_one",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "positive_two",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": 2,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "wrong_selector",
+      "entry_va": "0x402aba",
+      "return": 0,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c400"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "negative_busy_then_positive",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": -2,
+          "bytes": "0021"
+        },
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000,
+        30000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "negative_other_then_positive",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": -2,
+          "bytes": "0022"
+        },
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "zero_then_positive",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "minus_one_then_positive",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": -1,
+          "bytes": "0000"
+        },
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "timeout",
+      "entry_va": "0x402aba",
+      "return": 0,
+      "receives": [
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        },
+        {
+          "result": 0,
+          "bytes": "0000"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        10000,
+        20000,
+        30000,
+        40000,
+        50000,
+        60000,
+        70000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "exact_60000_allows_receive",
+      "entry_va": "0x402aba",
+      "return": 1,
+      "receives": [
+        {
+          "result": 1,
+          "bytes": "c500"
+        }
+      ],
+      "clock_values_ms": [
+        0,
+        60000
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        },
+        {
+          "sleep_argument": 1
+        }
+      ],
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "over_60000_stops_before_receive",
+      "entry_va": "0x402aba",
+      "return": 0,
+      "receives": [],
+      "clock_values_ms": [
+        0,
+        60001
+      ],
+      "events": [
+        {
+          "sleep_argument": 100
+        },
+        {
+          "stubbed_status_builder": [
+            291,
+            197
+          ]
+        }
+      ],
+      "matches": true
+    }
+  ]
+}

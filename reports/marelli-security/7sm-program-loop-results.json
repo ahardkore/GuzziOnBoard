@@ -1,0 +1,259 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "entry_va": "0x406aa6",
+  "synthetic_only": true,
+  "stubbed_callees": [
+    "0x427f80",
+    "0x404551",
+    "0x41566d",
+    "0x408008",
+    "0x417a5d",
+    "0x4085cc",
+    "0x404b8c",
+    "0x4053e4",
+    "0x417a77",
+    "0x404820",
+    "0x4029e1",
+    "0x406a27",
+    "0x404f4f"
+  ],
+  "results": [
+    {
+      "case": "normal",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": 128,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit",
+        "final"
+      ],
+      "block_count": 5440,
+      "first_block": [
+        24576,
+        128
+      ],
+      "last_block": [
+        720768,
+        128
+      ],
+      "bytes_attempted": 696320,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "remainder",
+      "synthetic_start_offset": "0xaff00",
+      "stub_download_result": 100,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit",
+        "final"
+      ],
+      "block_count": 3,
+      "first_block": [
+        720640,
+        100
+      ],
+      "last_block": [
+        720840,
+        56
+      ],
+      "bytes_attempted": 256,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "last_two_one_byte_chunks",
+      "synthetic_start_offset": "0xafffe",
+      "stub_download_result": 1,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit",
+        "final"
+      ],
+      "block_count": 1,
+      "first_block": [
+        720894,
+        1
+      ],
+      "last_block": [
+        720894,
+        1
+      ],
+      "bytes_attempted": 1,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "last_two_two_byte_chunk",
+      "synthetic_start_offset": "0xafffe",
+      "stub_download_result": 2,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit",
+        "final"
+      ],
+      "block_count": 1,
+      "first_block": [
+        720894,
+        2
+      ],
+      "last_block": [
+        720894,
+        2
+      ],
+      "bytes_attempted": 2,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "setup_zero",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": 0,
+      "stub_failure": null,
+      "calls": [
+        "download"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "setup_negative",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": -1,
+      "stub_failure": null,
+      "calls": [
+        "download"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "erase_fail",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": 128,
+      "stub_failure": "erase",
+      "calls": [
+        "download",
+        "erase"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "prelude_fail",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": 128,
+      "stub_failure": "prelude",
+      "calls": [
+        "download",
+        "erase",
+        "prelude"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "first_block_fail",
+      "synthetic_start_offset": "0x6000",
+      "stub_download_result": 128,
+      "stub_failure": "block",
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit"
+      ],
+      "block_count": 1,
+      "first_block": [
+        24576,
+        128
+      ],
+      "last_block": [
+        24576,
+        128
+      ],
+      "bytes_attempted": 128,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "exit_fail",
+      "synthetic_start_offset": "0xaff80",
+      "stub_download_result": 128,
+      "stub_failure": "exit",
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit"
+      ],
+      "block_count": 1,
+      "first_block": [
+        720768,
+        128
+      ],
+      "last_block": [
+        720768,
+        128
+      ],
+      "bytes_attempted": 128,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "final_status_fail",
+      "synthetic_start_offset": "0xaff80",
+      "stub_download_result": 128,
+      "stub_failure": "final",
+      "calls": [
+        "download",
+        "erase",
+        "prelude",
+        "exit",
+        "final"
+      ],
+      "block_count": 1,
+      "first_block": [
+        720768,
+        128
+      ],
+      "last_block": [
+        720768,
+        128
+      ],
+      "bytes_attempted": 128,
+      "result": 0,
+      "matches": true
+    }
+  ]
+}

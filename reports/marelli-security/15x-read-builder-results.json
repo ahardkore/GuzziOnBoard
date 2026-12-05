@@ -1,0 +1,627 @@
+{
+  "synthetic_only": true,
+  "reader_hooks": {
+    "0x419120": "runtime prologue",
+    "0x40ac60": "scratch allocation"
+  },
+  "eeprom_hooks": "none; original byte stores execute; explicit local frame",
+  "cases": 66,
+  "results": [
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x402787",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "0771000000000071",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x402787",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "077110001fff019f",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x402787",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "07714000ffff02af",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x402787",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "0771ffffffff046d",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x402787",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "0771123456780185",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "entry_va": "0x401cd3",
+      "stop_before_transmit_va": "0x404271",
+      "synthetic_payload": "03000000",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe00",
+      "synthetic_payload": "06300e00100054",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe10",
+      "synthetic_payload": "06300e10100064",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe20",
+      "synthetic_payload": "06300e20100074",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe30",
+      "synthetic_payload": "06300e30100084",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe40",
+      "synthetic_payload": "06300e40100094",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe50",
+      "synthetic_payload": "06300e501000a4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe60",
+      "synthetic_payload": "06300e601000b4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe70",
+      "synthetic_payload": "06300e701000c4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe80",
+      "synthetic_payload": "06300e801000d4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xe90",
+      "synthetic_payload": "06300e901000e4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xea0",
+      "synthetic_payload": "06300ea01000f4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xeb0",
+      "synthetic_payload": "06300eb0100104",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xec0",
+      "synthetic_payload": "06300ec0100114",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xed0",
+      "synthetic_payload": "06300ed0100124",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xee0",
+      "synthetic_payload": "06300ee0100134",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xef0",
+      "synthetic_payload": "06300ef0100144",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf00",
+      "synthetic_payload": "06300f00100055",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf10",
+      "synthetic_payload": "06300f10100065",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf20",
+      "synthetic_payload": "06300f20100075",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf30",
+      "synthetic_payload": "06300f30100085",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf40",
+      "synthetic_payload": "06300f40100095",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf50",
+      "synthetic_payload": "06300f501000a5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf60",
+      "synthetic_payload": "06300f601000b5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf70",
+      "synthetic_payload": "06300f701000c5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf80",
+      "synthetic_payload": "06300f801000d5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xf90",
+      "synthetic_payload": "06300f901000e5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xfa0",
+      "synthetic_payload": "06300fa01000f5",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xfb0",
+      "synthetic_payload": "06300fb0100105",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xfc0",
+      "synthetic_payload": "06300fc0100115",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xfd0",
+      "synthetic_payload": "06300fd0100125",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xfe0",
+      "synthetic_payload": "06300fe0100135",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x402b5c packet-building slice",
+      "stop_before_transmit_call_va": "0x402c5b",
+      "synthetic_address": "0xff0",
+      "synthetic_payload": "06300ff0100145",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe00",
+      "count": 16,
+      "synthetic_payload": "1636010e00000102030405060708090a0b0c0d0e0f00d3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe10",
+      "count": 16,
+      "synthetic_payload": "1636010e10101112131415161718191a1b1c1d1e1f01e3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe20",
+      "count": 16,
+      "synthetic_payload": "1636010e20202122232425262728292a2b2c2d2e2f02f3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe30",
+      "count": 16,
+      "synthetic_payload": "1636010e30303132333435363738393a3b3c3d3e3f0403",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe40",
+      "count": 16,
+      "synthetic_payload": "1636010e40404142434445464748494a4b4c4d4e4f0513",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe50",
+      "count": 16,
+      "synthetic_payload": "1636010e50505152535455565758595a5b5c5d5e5f0623",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe60",
+      "count": 16,
+      "synthetic_payload": "1636010e60606162636465666768696a6b6c6d6e6f0733",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe70",
+      "count": 16,
+      "synthetic_payload": "1636010e70707172737475767778797a7b7c7d7e7f0843",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe80",
+      "count": 16,
+      "synthetic_payload": "1636010e80808182838485868788898a8b8c8d8e8f0953",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xe90",
+      "count": 16,
+      "synthetic_payload": "1636010e90909192939495969798999a9b9c9d9e9f0a63",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xea0",
+      "count": 16,
+      "synthetic_payload": "1636010ea0a0a1a2a3a4a5a6a7a8a9aaabacadaeaf0b73",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xeb0",
+      "count": 16,
+      "synthetic_payload": "1636010eb0b0b1b2b3b4b5b6b7b8b9babbbcbdbebf0c83",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xec0",
+      "count": 16,
+      "synthetic_payload": "1636010ec0c0c1c2c3c4c5c6c7c8c9cacbcccdcecf0d93",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xed0",
+      "count": 16,
+      "synthetic_payload": "1636010ed0d0d1d2d3d4d5d6d7d8d9dadbdcdddedf0ea3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xee0",
+      "count": 16,
+      "synthetic_payload": "1636010ee0e0e1e2e3e4e5e6e7e8e9eaebecedeeef0fb3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xef0",
+      "count": 16,
+      "synthetic_payload": "1636010ef0f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff10c3",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf00",
+      "count": 16,
+      "synthetic_payload": "1636010f00000102030405060708090a0b0c0d0e0f00d4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf10",
+      "count": 16,
+      "synthetic_payload": "1636010f10101112131415161718191a1b1c1d1e1f01e4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf20",
+      "count": 16,
+      "synthetic_payload": "1636010f20202122232425262728292a2b2c2d2e2f02f4",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf30",
+      "count": 16,
+      "synthetic_payload": "1636010f30303132333435363738393a3b3c3d3e3f0404",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf40",
+      "count": 16,
+      "synthetic_payload": "1636010f40404142434445464748494a4b4c4d4e4f0514",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf50",
+      "count": 16,
+      "synthetic_payload": "1636010f50505152535455565758595a5b5c5d5e5f0624",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf60",
+      "count": 16,
+      "synthetic_payload": "1636010f60606162636465666768696a6b6c6d6e6f0734",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf70",
+      "count": 16,
+      "synthetic_payload": "1636010f70707172737475767778797a7b7c7d7e7f0844",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf80",
+      "count": 16,
+      "synthetic_payload": "1636010f80808182838485868788898a8b8c8d8e8f0954",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xf90",
+      "count": 16,
+      "synthetic_payload": "1636010f90909192939495969798999a9b9c9d9e9f0a64",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xfa0",
+      "count": 16,
+      "synthetic_payload": "1636010fa0a0a1a2a3a4a5a6a7a8a9aaabacadaeaf0b74",
+      "matches": true
+    },
+    {
+      "artifact": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "entry_va": "0x40216c write-packet-building slice ONLY",
+      "stop_before_transmit_call_va": "0x40232a",
+      "synthetic_address": "0xfb0",
+      "count": 15,
+      "synthetic_payload": "1536010fb0b0b1b2b3b4b5b6b7b8b9babbbcbdbe0bc4",
+      "matches": true
+    }
+  ]
+}

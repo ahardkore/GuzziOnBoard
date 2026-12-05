@@ -1,0 +1,468 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "synthetic_only": true,
+  "clock_model": "100ms per clock call; no real-time delays",
+  "original_parser_executed": "0x403770",
+  "stubbed_vas": {
+    "0x427f80": "runtime prologue",
+    "0x40b772": "queue availability",
+    "0x40b7ac": "read one synthetic byte",
+    "0x4155cc": "clock",
+    "0x41566d": "sleep",
+    "0x405579": "receive logging",
+    "0x4270e0": "write one byte",
+    "0x417a77": "UI",
+    "0x403615": "status builder/send, inject response queue"
+  },
+  "results": [
+    {
+      "family": "erase",
+      "case": "valid_negative_busy",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f3321d6"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f3321d60273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "bad_checksum_busy",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f332100"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f3321000273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "missing_checksum_busy",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f3321"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f33210273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "wrong_echoed_service_busy",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f99213c"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "9921"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f99213c0273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "marker_only_stale_21",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a521",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "a521"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f0273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "one_data_byte_stale_21",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a521",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f33"
+        },
+        {
+          "selector": 196,
+          "injected_stream": "0273c439"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c421"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f330273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "marker_only_stale_22",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a522",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "037f"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "a522"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c422"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f0273c439",
+      "matches": true
+    },
+    {
+      "family": "erase",
+      "case": "bad_checksum_positive",
+      "entry_va": "0x4023e1",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 196,
+          "injected_stream": "0273c400"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "c4a5"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c4a5"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "0273c4000273c439",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "valid_negative_busy",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f3321d6"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f3321d60273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "bad_checksum_busy",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f332100"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f3321000273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "missing_checksum_busy",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f3321"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f33210273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "wrong_echoed_service_busy",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f99213c"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "9921"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f99213c0273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "marker_only_stale_21",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a521",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "a521"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f0273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "one_data_byte_stale_21",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a521",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f33"
+        },
+        {
+          "selector": 197,
+          "injected_stream": "0273c53a"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3321"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c521"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f330273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "marker_only_stale_22",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a522",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "037f"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "a522"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c522"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "037f0273c53a",
+      "matches": true
+    },
+    {
+      "family": "program",
+      "case": "bad_checksum_positive",
+      "entry_va": "0x402aba",
+      "initial_output_first_two": "a5a5",
+      "queries": [
+        {
+          "selector": 197,
+          "injected_stream": "0273c500"
+        }
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "c5a5"
+        },
+        {
+          "return": 1,
+          "output_first_two": "c5a5"
+        }
+      ],
+      "return": 1,
+      "consumed_stream": "0273c5000273c53a",
+      "matches": true
+    }
+  ]
+}

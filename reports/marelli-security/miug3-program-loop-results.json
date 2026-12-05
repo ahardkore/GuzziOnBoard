@@ -1,0 +1,163 @@
+{
+  "artifact": "IAWMIUG3Writer_V0.06.exe",
+  "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248",
+  "entry_va": "0x403028",
+  "synthetic_only": true,
+  "stubbed_callees": [
+    "0x426800",
+    "0x416923",
+    "0x402f19",
+    "0x40282a",
+    "0x40526e",
+    "0x414527"
+  ],
+  "results": [
+    {
+      "case": "normal",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": 127,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "exit"
+      ],
+      "block_count": 3122,
+      "first_block": [
+        131064,
+        8
+      ],
+      "last_block": [
+        524192,
+        96
+      ],
+      "bytes_attempted": 393224,
+      "sleep_50_count": 3123,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "capacity_ignored",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": 1,
+      "stub_failure": null,
+      "calls": [
+        "download",
+        "exit"
+      ],
+      "block_count": 3122,
+      "first_block": [
+        131064,
+        8
+      ],
+      "last_block": [
+        524192,
+        96
+      ],
+      "bytes_attempted": 393224,
+      "sleep_50_count": 3123,
+      "result": 1,
+      "matches": true
+    },
+    {
+      "case": "zero_setup",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": 0,
+      "stub_failure": null,
+      "calls": [
+        "download"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "sleep_50_count": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "negative_setup",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": -1,
+      "stub_failure": null,
+      "calls": [
+        "download"
+      ],
+      "block_count": 0,
+      "first_block": null,
+      "last_block": null,
+      "bytes_attempted": 0,
+      "sleep_50_count": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "prefix_failure",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": 127,
+      "stub_failure": "prefix",
+      "calls": [
+        "download",
+        "exit"
+      ],
+      "block_count": 1,
+      "first_block": [
+        131064,
+        8
+      ],
+      "last_block": [
+        131064,
+        8
+      ],
+      "bytes_attempted": 8,
+      "sleep_50_count": 0,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "first_data_failure",
+      "synthetic_start": "0x1fff8",
+      "stub_download_result": 127,
+      "stub_failure": "block",
+      "calls": [
+        "download",
+        "exit"
+      ],
+      "block_count": 2,
+      "first_block": [
+        131064,
+        8
+      ],
+      "last_block": [
+        131072,
+        126
+      ],
+      "bytes_attempted": 134,
+      "sleep_50_count": 2,
+      "result": 0,
+      "matches": true
+    },
+    {
+      "case": "exit_failure",
+      "synthetic_start": "0x7ff78",
+      "stub_download_result": 127,
+      "stub_failure": "exit",
+      "calls": [
+        "download",
+        "exit"
+      ],
+      "block_count": 3,
+      "first_block": [
+        524152,
+        8
+      ],
+      "last_block": [
+        524286,
+        2
+      ],
+      "bytes_attempted": 136,
+      "sleep_50_count": 4,
+      "result": 0,
+      "matches": true
+    }
+  ]
+}

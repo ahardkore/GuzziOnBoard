@@ -3,7 +3,11 @@
 target-version = "py311"
 line-length = 100
 # Vendored mirrors and the packaging build tree are not this project's source.
-extend-exclude = ["vendor", "build", "dist", "web", "cloudflare"]
+# reports/ holds self-contained reverse-engineering evidence packages whose
+# scripts are pinned byte-for-byte by their own verification runner
+# (reports/marelli-security/run_verification.py); they are preserved exactly as
+# delivered rather than reformatted, so they are outside this lint gate too.
+extend-exclude = ["vendor", "build", "dist", "web", "cloudflare", "reports"]
 
 [lint]
 # Deliberately a correctness gate, not a style revolution: every rule selected

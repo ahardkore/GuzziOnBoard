@@ -1,0 +1,132 @@
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x405168..0x4051a3 exclusive
+  405168:	ff 35 0c f8 42 00    	push   DWORD PTR ds:0x42f80c
+  40516e:	bb 01 00 00 00       	mov    ebx,0x1
+  405173:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  405176:	75 11                	jne    0x405189
+  405178:	8d 54 24 14          	lea    edx,[esp+0x14]
+  40517c:	52                   	push   edx
+  40517d:	8d 54 24 10          	lea    edx,[esp+0x10]
+  405181:	52                   	push   edx
+  405182:	e8 28 db ff ff       	call   0x402caf
+  405187:	eb 19                	jmp    0x4051a2
+  405189:	bb 02 00 00 00       	mov    ebx,0x2
+  40518e:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  405191:	75 0f                	jne    0x4051a2
+  405193:	8d 54 24 14          	lea    edx,[esp+0x14]
+  405197:	52                   	push   edx
+  405198:	8d 54 24 10          	lea    edx,[esp+0x10]
+  40519c:	52                   	push   edx
+  40519d:	e8 ee df ff ff       	call   0x403190
+  4051a2:	58                   	pop    eax
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x405fff..0x4060ab exclusive
+  405fff:	c7 44 24 2c 01 00 00 	mov    DWORD PTR [esp+0x2c],0x1
+  406006:	00 
+  406007:	c7 05 0c f8 42 00 01 	mov    DWORD PTR ds:0x42f80c,0x1
+  40600e:	00 00 00 
+  406011:	83 7c 24 28 00       	cmp    DWORD PTR [esp+0x28],0x0
+  406016:	0f 84 83 08 00 00    	je     0x40689f
+  40601c:	b8 04 b8 42 00       	mov    eax,0x42b804
+  406021:	50                   	push   eax
+  406022:	e8 bd f3 ff ff       	call   0x4053e4
+  406027:	8b ac 24 98 00 00 00 	mov    ebp,DWORD PTR [esp+0x98]
+  40602e:	ba e8 b6 42 00       	mov    edx,0x42b6e8
+  406033:	8d 8d 8f 00 00 00    	lea    ecx,[ebp+0x8f]
+  406039:	e8 ca 1f 00 00       	call   0x408008
+  40603e:	68 01 00 00 00       	push   0x1
+  406043:	68 00 00 00 00       	push   0x0
+  406048:	68 00 00 00 00       	push   0x0
+  40604d:	68 02 00 01 00       	push   0x10002
+  406052:	e8 06 1a 01 00       	call   0x417a5d
+  406057:	8b ac 24 98 00 00 00 	mov    ebp,DWORD PTR [esp+0x98]
+  40605e:	ff b5 9b 00 00 00    	push   DWORD PTR [ebp+0x9b]
+  406064:	e8 63 25 00 00       	call   0x4085cc
+  406069:	83 7c 24 2c 00       	cmp    DWORD PTR [esp+0x2c],0x0
+  40606e:	74 04                	je     0x406074
+  406070:	31 c0                	xor    eax,eax
+  406072:	eb 05                	jmp    0x406079
+  406074:	b8 01 00 00 00       	mov    eax,0x1
+  406079:	21 c0                	and    eax,eax
+  40607b:	0f 84 46 05 00 00    	je     0x4065c7
+  406081:	68 64 00 00 00       	push   0x64
+  406086:	e8 e2 f5 00 00       	call   0x41566d
+  40608b:	8d 44 24 44          	lea    eax,[esp+0x44]
+  40608f:	50                   	push   eax
+  406090:	ff 74 24 08          	push   DWORD PTR [esp+0x8]
+  406094:	e8 15 0f 00 00       	call   0x406fae
+  406099:	21 c0                	and    eax,eax
+  40609b:	0f 84 e1 04 00 00    	je     0x406582
+  4060a1:	c7 05 0c f8 42 00 01 	mov    DWORD PTR ds:0x42f80c,0x1
+  4060a8:	00 00 00 
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x406582..0x4065c7 exclusive
+  406582:	52                   	push   edx
+  406583:	e8 58 18 02 00       	call   0x427de0
+  406588:	5a                   	pop    edx
+  406589:	50                   	push   eax
+  40658a:	b8 80 00 00 00       	mov    eax,0x80
+  40658f:	50                   	push   eax
+  406590:	ff 74 24 0c          	push   DWORD PTR [esp+0xc]
+  406594:	e8 8e d5 ff ff       	call   0x403b27
+  406599:	8d 44 24 44          	lea    eax,[esp+0x44]
+  40659d:	50                   	push   eax
+  40659e:	e8 7d 18 02 00       	call   0x427e20
+  4065a3:	ff 74 24 40          	push   DWORD PTR [esp+0x40]
+  4065a7:	ba 24 b0 42 00       	mov    edx,0x42b024
+  4065ac:	59                   	pop    ecx
+  4065ad:	e8 ce 1a 00 00       	call   0x408080
+  4065b2:	75 09                	jne    0x4065bd
+  4065b4:	ff 74 24 40          	push   DWORD PTR [esp+0x40]
+  4065b8:	e8 27 ee ff ff       	call   0x4053e4
+  4065bd:	c7 05 0c f8 42 00 02 	mov    DWORD PTR ds:0x42f80c,0x2
+  4065c4:	00 00 00 
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x406fae..0x407058 exclusive
+  406fae:	55                   	push   ebp
+  406faf:	53                   	push   ebx
+  406fb0:	31 c0                	xor    eax,eax
+  406fb2:	50                   	push   eax
+  406fb3:	50                   	push   eax
+  406fb4:	e8 c7 0f 02 00       	call   0x427f80
+  406fb9:	8d 2d d0 f8 42 00    	lea    ebp,ds:0x42f8d0
+  406fbf:	55                   	push   ebp
+  406fc0:	5d                   	pop    ebp
+  406fc1:	c6 45 0c 21          	mov    BYTE PTR [ebp+0xc],0x21
+  406fc5:	55                   	push   ebp
+  406fc6:	5d                   	pop    ebp
+  406fc7:	c6 45 0d b0          	mov    BYTE PTR [ebp+0xd],0xb0
+  406fcb:	68 0a 00 00 00       	push   0xa
+  406fd0:	68 00 00 00 00       	push   0x0
+  406fd5:	68 f1 00 00 00       	push   0xf1
+  406fda:	68 02 00 00 00       	push   0x2
+  406fdf:	8d 45 0c             	lea    eax,[ebp+0xc]
+  406fe2:	50                   	push   eax
+  406fe3:	68 02 00 00 00       	push   0x2
+  406fe8:	ff 74 24 2c          	push   DWORD PTR [esp+0x2c]
+  406fec:	e8 ec cf ff ff       	call   0x403fdd
+  406ff1:	68 e8 03 00 00       	push   0x3e8
+  406ff6:	68 f1 00 00 00       	push   0xf1
+  406ffb:	b8 21 00 00 00       	mov    eax,0x21
+  407000:	50                   	push   eax
+  407001:	8d 2d d0 f8 42 00    	lea    ebp,ds:0x42f8d0
+  407007:	8d 85 4c 01 00 00    	lea    eax,[ebp+0x14c]
+  40700d:	50                   	push   eax
+  40700e:	ff 74 24 24          	push   DWORD PTR [esp+0x24]
+  407012:	e8 59 c7 ff ff       	call   0x403770
+  407017:	89 44 24 04          	mov    DWORD PTR [esp+0x4],eax
+  40701b:	8b 5c 24 04          	mov    ebx,DWORD PTR [esp+0x4]
+  40701f:	83 fb 43             	cmp    ebx,0x43
+  407022:	7c 25                	jl     0x407049
+  407024:	68 43 00 00 00       	push   0x43
+  407029:	ff 74 24 1c          	push   DWORD PTR [esp+0x1c]
+  40702d:	8d 2d d0 f8 42 00    	lea    ebp,ds:0x42f8d0
+  407033:	8d 85 4c 01 00 00    	lea    eax,[ebp+0x14c]
+  407039:	89 c3                	mov    ebx,eax
+  40703b:	43                   	inc    ebx
+  40703c:	53                   	push   ebx
+  40703d:	e8 7e 00 02 00       	call   0x4270c0
+  407042:	c7 04 24 01 00 00 00 	mov    DWORD PTR [esp],0x1
+  407049:	8b 04 24             	mov    eax,DWORD PTR [esp]
+  40704c:	eb 02                	jmp    0x407050
+  40704e:	31 c0                	xor    eax,eax
+  407050:	83 c4 08             	add    esp,0x8
+  407053:	5b                   	pop    ebx
+  407054:	5d                   	pop    ebp
+  407055:	c2 08 00             	ret    0x8

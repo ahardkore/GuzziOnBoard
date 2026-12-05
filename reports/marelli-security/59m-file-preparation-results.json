@@ -1,0 +1,445 @@
+{
+  "artifact": "IAW5xWriter_V0.24.exe",
+  "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16",
+  "entry_va": "0x405970",
+  "synthetic_only": true,
+  "stubbed_callees": [
+    "0x426410",
+    "0x408028",
+    "0x415dd0",
+    "0x415e90",
+    "0x415ee0",
+    "0x415a00",
+    "0x407eb6",
+    "0x40aa43",
+    "0x426470"
+  ],
+  "skipped_ui_spans": [
+    "0x405a7a..0x405aea (string-build/dialog preamble; dialog result emulated at the branch)",
+    "0x405f51..0x405fb4 (checksum-format/UI-only span)"
+  ],
+  "cases": [
+    {
+      "case": "pattern",
+      "result": 1,
+      "file_read_counts": [
+        262144
+      ],
+      "closes": 1,
+      "selected_type": "0x1",
+      "source_start": "0x3ff8",
+      "source_length": "0x3c008",
+      "range_begin": "0x4000",
+      "range_end": "0x3ffff",
+      "pre_transform_byte_sum": "0x2000",
+      "original_encoder_calls": [
+        [
+          "0x1004ff8",
+          245768,
+          "type1"
+        ]
+      ],
+      "output_sha256": "a67e7189cd0479c4df22c499160844e74deea800d23403368ca228abf521a874",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [
+        [
+          "log",
+          "0x429066"
+        ],
+        "0x405f51"
+      ],
+      "matches": true
+    },
+    {
+      "case": "all_zero",
+      "result": 1,
+      "file_read_counts": [
+        262144
+      ],
+      "closes": 1,
+      "selected_type": "0x1",
+      "source_start": "0x3ff8",
+      "source_length": "0x3c008",
+      "range_begin": "0x4000",
+      "range_end": "0x3ffff",
+      "pre_transform_byte_sum": "0x0",
+      "original_encoder_calls": [
+        [
+          "0x1004ff8",
+          245768,
+          "type1"
+        ]
+      ],
+      "output_sha256": "8e95f290ccca2c05ed9c22101d982831ba53e70254500f35bd19e6247fa7dbb2",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [
+        [
+          "log",
+          "0x429066"
+        ],
+        "0x405f51"
+      ],
+      "matches": true
+    },
+    {
+      "case": "all_ff",
+      "result": 1,
+      "file_read_counts": [
+        262144
+      ],
+      "closes": 1,
+      "selected_type": "0x1",
+      "source_start": "0x3ff8",
+      "source_length": "0x3c008",
+      "range_begin": "0x4000",
+      "range_end": "0x3ffff",
+      "pre_transform_byte_sum": "0x4000",
+      "original_encoder_calls": [
+        [
+          "0x1004ff8",
+          245768,
+          "type1"
+        ]
+      ],
+      "output_sha256": "b5c0b8c7b0f4e9ff1b521b654899000d8af9bc046c947b603e4c4686d663b98a",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [
+        [
+          "log",
+          "0x429066"
+        ],
+        "0x405f51"
+      ],
+      "matches": true
+    },
+    {
+      "case": "open_failure",
+      "result": 0,
+      "file_read_counts": [],
+      "closes": 0,
+      "selected_type": "0xdddddddd",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "b9b8561490d31103a2783ddcbf67ffcb6aa02b1aa71a9800aad615aeb20c8c55",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "wrong_size",
+      "result": 0,
+      "file_read_counts": [],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "b9b8561490d31103a2783ddcbf67ffcb6aa02b1aa71a9800aad615aeb20c8c55",
+      "ui_dialog_answers": [],
+      "messages": [
+        [
+          4363272,
+          4363356
+        ]
+      ],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "high_size_word",
+      "result": 0,
+      "file_read_counts": [],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "b9b8561490d31103a2783ddcbf67ffcb6aa02b1aa71a9800aad615aeb20c8c55",
+      "ui_dialog_answers": [
+        0
+      ],
+      "messages": [
+        [
+          4363272,
+          4363356
+        ]
+      ],
+      "skipped_ui_spans": [
+        "0x405a7a"
+      ],
+      "matches": true
+    },
+    {
+      "case": "short_read",
+      "result": 0,
+      "file_read_counts": [
+        262143
+      ],
+      "closes": 1,
+      "selected_type": "0x1",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "bebd472e91c233b6693fe5f68cc7f6ff6db3eb9d6618df13e2c0b611e6711ce6",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "negative_read",
+      "result": 0,
+      "file_read_counts": [
+        -1
+      ],
+      "closes": 1,
+      "selected_type": "0x1",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "b9b8561490d31103a2783ddcbf67ffcb6aa02b1aa71a9800aad615aeb20c8c55",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "type2_pattern",
+      "result": 1,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x2",
+      "source_start": "0x3ff8",
+      "source_length": "0x4c008",
+      "range_begin": "0x4000",
+      "range_end": "0x4ffff",
+      "pre_transform_byte_sum": "0x9e03",
+      "original_encoder_calls": [
+        [
+          "0x1004ff8",
+          311304,
+          "type2"
+        ]
+      ],
+      "output_sha256": "200f616dae5aefdca2880bc4755aa1385e0c16a6a79e0a35b946ca2a89fe1f97",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [
+        [
+          "log",
+          "0x4296ae"
+        ],
+        "0x405f51"
+      ],
+      "matches": true
+    },
+    {
+      "case": "type2_all_zero",
+      "result": 0,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "2a485d9808471f72251cdf417ae13ef875bc06a387f988b1db9c3b6875b66e90",
+      "ui_dialog_answers": [],
+      "messages": [
+        [
+          4364990,
+          4363132
+        ]
+      ],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "type2_all_ff",
+      "result": 0,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "2a485d9808471f72251cdf417ae13ef875bc06a387f988b1db9c3b6875b66e90",
+      "ui_dialog_answers": [],
+      "messages": [
+        [
+          4364990,
+          4363132
+        ]
+      ],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "type2_marker_fail",
+      "result": 0,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "8e2a1ad15ed1fe4444871c9ef63f84b05ec8bdc1ddb948248700c11dd39ae76f",
+      "ui_dialog_answers": [],
+      "messages": [
+        [
+          4364990,
+          4363132
+        ]
+      ],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "type2_short_read",
+      "result": 0,
+      "file_read_counts": [
+        327679
+      ],
+      "closes": 1,
+      "selected_type": "0x2",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "3562235e3ce91e3c884266c446e68b89c854bde39a021d4a6301cbf42383e8b1",
+      "ui_dialog_answers": [],
+      "messages": [],
+      "skipped_ui_spans": [],
+      "matches": true
+    },
+    {
+      "case": "wrong_size_dialog_yes",
+      "result": 1,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x2",
+      "source_start": "0x3ff8",
+      "source_length": "0x4c008",
+      "range_begin": "0x4000",
+      "range_end": "0x4ffff",
+      "pre_transform_byte_sum": "0x9e03",
+      "original_encoder_calls": [
+        [
+          "0x1004ff8",
+          311304,
+          "type2"
+        ]
+      ],
+      "output_sha256": "200f616dae5aefdca2880bc4755aa1385e0c16a6a79e0a35b946ca2a89fe1f97",
+      "ui_dialog_answers": [
+        6
+      ],
+      "messages": [],
+      "skipped_ui_spans": [
+        "0x405a7a",
+        [
+          "log",
+          "0x4296ae"
+        ],
+        "0x405f51"
+      ],
+      "matches": true
+    },
+    {
+      "case": "wrong_size_dialog_yes_bad_marker",
+      "result": 0,
+      "file_read_counts": [
+        327680
+      ],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "2a485d9808471f72251cdf417ae13ef875bc06a387f988b1db9c3b6875b66e90",
+      "ui_dialog_answers": [
+        6
+      ],
+      "messages": [
+        [
+          4364990,
+          4363132
+        ]
+      ],
+      "skipped_ui_spans": [
+        "0x405a7a"
+      ],
+      "matches": true
+    },
+    {
+      "case": "wrong_size_dialog_no",
+      "result": 0,
+      "file_read_counts": [],
+      "closes": 1,
+      "selected_type": "0x0",
+      "source_start": "0xcccccccc",
+      "source_length": "0xcccccccc",
+      "range_begin": "0xcccccccc",
+      "range_end": "0xcccccccc",
+      "pre_transform_byte_sum": "0xcccc",
+      "original_encoder_calls": [],
+      "output_sha256": "9c4747ec3778d62a47c7f0ccdd0f04f05d53a9c6b39b25971c3d92163e321af4",
+      "ui_dialog_answers": [
+        0
+      ],
+      "messages": [
+        [
+          4363272,
+          4363356
+        ]
+      ],
+      "skipped_ui_spans": [
+        "0x405a7a"
+      ],
+      "matches": true
+    }
+  ]
+}

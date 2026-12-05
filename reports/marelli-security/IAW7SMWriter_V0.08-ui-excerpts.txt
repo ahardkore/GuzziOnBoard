@@ -1,0 +1,246 @@
+# IAW7SMWriter_V0.08 UI dispatch and thread-creation excerpts
+# Base 0x400000; all VAs are file/image VAs. Static disassembly, not executed.
+
+# --- Window construction captions (UTF-16LE) ---
+
+# --- WinMain/form command dispatcher, entry of switch ---
+  401763:	68 0a 00 00 00       	push   0xa
+  401768:	e8 11 44 01 00       	call   0x415b7e
+  40176d:	a3 f8 f7 42 00       	mov    ds:0x42f7f8,eax
+  401772:	e8 67 63 01 00       	call   0x417ade
+  401777:	50                   	push   eax
+  401778:	31 db                	xor    ebx,ebx
+  40177a:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  40177d:	0f 85 d4 05 00 00    	jne    0x401d57
+
+# --- case 5: fill object+0 and object+0x6b from components; create thread ---
+  4017c5:	68 01 00 00 00       	push   0x1
+  4017ca:	68 05 00 00 00       	push   0x5
+  4017cf:	e8 36 d3 00 00       	call   0x40eb0a
+  4017d4:	52                   	push   edx
+  4017d5:	e8 06 66 02 00       	call   0x427de0
+  4017da:	5a                   	pop    edx
+  4017db:	50                   	push   eax
+  4017dc:	52                   	push   edx
+  4017dd:	e8 fe 65 02 00       	call   0x427de0
+  4017e2:	5a                   	pop    edx
+  4017e3:	50                   	push   eax
+  4017e4:	68 04 00 00 00       	push   0x4
+  4017e9:	e8 3f e8 00 00       	call   0x41002d
+  4017ee:	8d 2d 2c f8 42 00    	lea    ebp,ds:0x42f82c
+  4017f4:	8d 45 00             	lea    eax,[ebp+0x0]
+  4017f7:	50                   	push   eax
+  4017f8:	e8 23 66 02 00       	call   0x427e20
+  4017fd:	52                   	push   edx
+  4017fe:	e8 dd 65 02 00       	call   0x427de0
+  401803:	5a                   	pop    edx
+  401804:	50                   	push   eax
+  401805:	52                   	push   edx
+  401806:	e8 d5 65 02 00       	call   0x427de0
+  40180b:	5a                   	pop    edx
+  40180c:	50                   	push   eax
+  40180d:	68 0b 00 00 00       	push   0xb
+  401812:	e8 16 e8 00 00       	call   0x41002d
+  401817:	8d 45 6b             	lea    eax,[ebp+0x6b]
+  40181a:	50                   	push   eax
+  40181b:	e8 00 66 02 00       	call   0x427e20
+  401820:	68 2c f8 42 00       	push   0x42f82c
+  401825:	8d 05 cc 5a 40 00    	lea    eax,ds:0x405acc
+  40182b:	50                   	push   eax
+  40182c:	e8 ac 6d 00 00       	call   0x4085dd
+  401831:	a3 b4 f7 42 00       	mov    ds:0x42f7b4,eax
+  401836:	68 20 00 00 00       	push   0x20
+  40183b:	ff 35 b4 f7 42 00    	push   DWORD PTR ds:0x42f7b4
+  401841:	e8 37 6e 00 00       	call   0x40867d
+  401846:	e9 c6 01 00 00       	jmp    0x401a11
+  40184b:	bb 08 00 00 00       	mov    ebx,0x8
+
+# --- message loop tail (end of WinMain; conditional loop back to 0x401763) ---
+  40204d:	58                   	pop    eax
+  40204e:	8b 1d b4 f7 42 00    	mov    ebx,DWORD PTR ds:0x42f7b4
+  402054:	21 db                	and    ebx,ebx
+  402056:	74 26                	je     0x40207e
+  402058:	ff 35 b4 f7 42 00    	push   DWORD PTR ds:0x42f7b4
+  40205e:	e8 54 64 00 00       	call   0x4084b7
+  402070:	21 c0                	and    eax,eax
+  402072:	74 0a                	je     0x40207e
+  402074:	c7 05 f4 f7 42 00 01 	mov    DWORD PTR ds:0x42f7f4,0x1
+  40207e:	83 3d f4 f7 42 00 00 	cmp    DWORD PTR ds:0x42f7f4,0x0
+  402085:	0f 84 d8 f6 ff ff    	je     0x401763
+  4020ab:	ff b5 9b 00 00 00    	push   DWORD PTR [ebp+0x9b]
+  4020ab:	e8 d0 64 00 00       	call   0x408586
+  4020b1:	ff b5 8b 00 00 00    	push   DWORD PTR [ebp+0x8b]
+  4020bc:	e8 c5 64 00 00       	call   0x408586
+  4017bc:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  4017bf:	0f 85 86 00 00 00    	jne    0x40184b
+  4017c5:	68 01 00 00 00       	push   0x1
+  4017ca:	68 05 00 00 00       	push   0x5
+
+# --- case 3: file-chooser sub-form creation ---
+  4017a7:	ff 35 00 f8 42 00    	push   DWORD PTR ds:0x42f800
+  4017ad:	e8 b3 55 00 00       	call   0x406d65
+  4017b2:	e9 5a 02 00 00       	jmp    0x401a11
+  4017b7:	bb 05 00 00 00       	mov    ebx,0x5
+  4017bc:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  4017bf:	0f 85 86 00 00 00    	jne    0x40184b
+  4017c5:	68 01 00 00 00       	push   0x1
+
+# --- case 8: 0x200 alloc + 0x1c4-byte copy from 0x42bde8 ---
+  4017bf:	0f 85 86 00 00 00    	jne    0x40184b
+  4017c5:	68 01 00 00 00       	push   0x1
+  4017ca:	68 05 00 00 00       	push   0x5
+  4017cf:	e8 36 d3 00 00       	call   0x40eb0a
+  4017d4:	52                   	push   edx
+  4017d5:	e8 06 66 02 00       	call   0x427de0
+  4017da:	5a                   	pop    edx
+  4017db:	50                   	push   eax
+  4017dc:	52                   	push   edx
+  4017dd:	e8 fe 65 02 00       	call   0x427de0
+  4017e2:	5a                   	pop    edx
+  4017e3:	50                   	push   eax
+  4017e4:	68 04 00 00 00       	push   0x4
+  4017e9:	e8 3f e8 00 00       	call   0x41002d
+  4017ee:	8d 2d 2c f8 42 00    	lea    ebp,ds:0x42f82c
+  4017f4:	8d 45 00             	lea    eax,[ebp+0x0]
+  4017f7:	50                   	push   eax
+  4017f8:	e8 23 66 02 00       	call   0x427e20
+  4017fd:	52                   	push   edx
+  4017fe:	e8 dd 65 02 00       	call   0x427de0
+  401803:	5a                   	pop    edx
+  401804:	50                   	push   eax
+  401805:	52                   	push   edx
+  401806:	e8 d5 65 02 00       	call   0x427de0
+  40180b:	5a                   	pop    edx
+  40180c:	50                   	push   eax
+  40180d:	68 0b 00 00 00       	push   0xb
+  401812:	e8 16 e8 00 00       	call   0x41002d
+  401817:	8d 45 6b             	lea    eax,[ebp+0x6b]
+  40181a:	50                   	push   eax
+  40181b:	e8 00 66 02 00       	call   0x427e20
+  401820:	68 2c f8 42 00       	push   0x42f82c
+  401825:	8d 05 cc 5a 40 00    	lea    eax,ds:0x405acc
+  40182b:	50                   	push   eax
+  40182c:	e8 ac 6d 00 00       	call   0x4085dd
+  401831:	a3 b4 f7 42 00       	mov    ds:0x42f7b4,eax
+  401836:	68 20 00 00 00       	push   0x20
+  40183b:	ff 35 b4 f7 42 00    	push   DWORD PTR ds:0x42f7b4
+  401841:	e8 37 6e 00 00       	call   0x40867d
+  401846:	e9 c6 01 00 00       	jmp    0x401a11
+  40184b:	bb 08 00 00 00       	mov    ebx,0x8
+  401850:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  401853:	0f 85 b8 01 00 00    	jne    0x401a11
+  401859:	e8 9e 62 01 00       	call   0x417afc
+  40185e:	89 c3                	mov    ebx,eax
+  401860:	21 db                	and    ebx,ebx
+  401862:	0f 85 a9 01 00 00    	jne    0x401a11
+  401868:	68 00 02 00 00       	push   0x200
+  40186d:	e8 9e 55 02 00       	call   0x426e10
+  401872:	a3 ec f7 42 00       	mov    ds:0x42f7ec,eax
+  401877:	83 3d ec f7 42 00 00 	cmp    DWORD PTR ds:0x42f7ec,0x0
+  40187e:	0f 84 8d 01 00 00    	je     0x401a11
+  401884:	68 00 02 00 00       	push   0x200
+  401889:	ff 35 ec f7 42 00    	push   DWORD PTR ds:0x42f7ec
+  40188f:	bd ac be 42 00       	mov    ebp,0x42beac
+  401894:	89 eb                	mov    ebx,ebp
+  401896:	bd e8 bd 42 00       	mov    ebp,0x42bde8
+  40189b:	29 eb                	sub    ebx,ebp
+  40189d:	53                   	push   ebx
+  40189e:	bd e8 bd 42 00       	mov    ebp,0x42bde8
+  4018a3:	55                   	push   ebp
+
+# --- worker thread entry 0x405acc (selected) ---
+  401825:	8d 05 cc 5a 40 00    	lea    eax,ds:0x405acc
+  40182b:	50                   	push   eax
+  40182c:	e8 ac 6d 00 00       	call   0x4085dd
+  401831:	a3 b4 f7 42 00       	mov    ds:0x42f7b4,eax
+  401836:	68 20 00 00 00       	push   0x20
+  40183b:	ff 35 b4 f7 42 00    	push   DWORD PTR ds:0x42f7b4
+  401841:	e8 37 6e 00 00       	call   0x40867d
+  401846:	e9 c6 01 00 00       	jmp    0x401a11
+  40184b:	bb 08 00 00 00       	mov    ebx,0x8
+  401850:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  401853:	0f 85 b8 01 00 00    	jne    0x401a11
+  401859:	e8 9e 62 01 00       	call   0x417afc
+  40185e:	89 c3                	mov    ebx,eax
+  401860:	21 db                	and    ebx,ebx
+  401862:	0f 85 a9 01 00 00    	jne    0x401a11
+  401868:	68 00 02 00 00       	push   0x200
+  40186d:	e8 9e 55 02 00       	call   0x426e10
+  401872:	a3 ec f7 42 00       	mov    ds:0x42f7ec,eax
+  401877:	83 3d ec f7 42 00 00 	cmp    DWORD PTR ds:0x42f7ec,0x0
+  40187e:	0f 84 8d 01 00 00    	je     0x401a11
+
+# --- scheduler call site 0x406771 (in worker) ---
+  406766:	ff b4 24 9c 00 00 00 	push   DWORD PTR [esp+0x9c]
+  40676d:	ff 74 24 0c          	push   DWORD PTR [esp+0xc]
+  406771:	e8 30 03 00 00       	call   0x406aa6
+  406776:	89 44 24 2c          	mov    DWORD PTR [esp+0x2c],eax
+  40677a:	58                   	pop    eax
+  40677b:	83 7c 24 28 00       	cmp    DWORD PTR [esp+0x28],0x0
+  406780:	74 11                	je     0x406793
+
+# --- KSPY list setup (startup) ---
+  401228:	68 04 00 00 00       	push   0x4
+  40122d:	b8 76 ba 42 00       	mov    eax,0x42ba76
+  401232:	50                   	push   eax
+  401233:	ff 35 04 f8 42 00    	push   DWORD PTR ds:0x42f804
+  401239:	e8 f2 5b 02 00       	call   0x426e30
+  40123e:	8b 2d 04 f8 42 00    	mov    ebp,DWORD PTR ds:0x42f804
+  401244:	c6 45 04 01          	mov    BYTE PTR [ebp+0x4],0x1
+  401248:	83 05 04 f8 42 00 05 	add    DWORD PTR ds:0x42f804,0x5
+  40124f:	e8 2a 73 00 00       	call   0x40857e
+  401254:	50                   	push   eax
+  401255:	8d 2d 2c f8 42 00    	lea    ebp,ds:0x42f82c
+  40125b:	8f 85 8b 00 00 00    	pop    DWORD PTR [ebp+0x8b]
+  401261:	e8 18 73 00 00       	call   0x40857e
+  401266:	50                   	push   eax
+  401267:	8f 85 9b 00 00 00    	pop    DWORD PTR [ebp+0x9b]
+  40126d:	c7 85 97 00 00 00 04 	mov    DWORD PTR [ebp+0x97],0x4
+
+# --- component creation calls with captions ---
+  401630:	b8 48 b8 42 00       	mov    eax,0x42b848
+  401635:	50                   	push   eax
+  401636:	68 08 00 00 00       	push   0x8
+  40163b:	e8 63 c9 00 00       	call   0x40dfa3
+  401640:	68 01 00 00 00       	push   0x1
+  401645:	b8 0e bb 42 00       	mov    eax,0x42bb0e
+  40164a:	50                   	push   eax
+  40164b:	68 1e 00 00 00       	push   0x1e
+  401650:	68 7c 01 00 00       	push   0x17c
+  401655:	68 aa 00 00 00       	push   0xaa
+  40165a:	68 0a 00 00 00       	push   0xa
+  40165f:	68 09 00 00 00       	push   0x9
+  401664:	e8 80 c2 00 00       	call   0x40d8e9
+  401669:	68 00 00 00 00       	push   0x0
+  40166e:	e8 96 5c 02 00       	call   0x427309
+  401673:	50                   	push   eax
+  401674:	68 09 00 00 00       	push   0x9
+  401679:	e8 80 c0 00 00       	call   0x40d6fe
+  40167e:	68 cc 00 00 00       	push   0xcc
+  401683:	68 02 00 00 00       	push   0x2
+  401688:	68 09 00 00 00       	push   0x9
+  40168d:	e8 90 c3 00 00       	call   0x40da22
+  401692:	b8 6e b9 42 00       	mov    eax,0x42b96e
+  401697:	50                   	push   eax
+  401698:	68 19 00 00 00       	push   0x19
+  40169d:	68 46 00 00 00       	push   0x46
+  4016a2:	68 dc 00 00 00       	push   0xdc
+  4016a7:	68 0a 00 00 00       	push   0xa
+  4016ac:	68 0a 00 00 00       	push   0xa
+  4016b1:	e8 4c c3 00 00       	call   0x40da02
+  4016b6:	68 cc 00 00 00       	push   0xcc
+  4016bb:	68 02 00 00 00       	push   0x2
+  4016c0:	68 0a 00 00 00       	push   0xa
+  4016c5:	e8 58 c3 00 00       	call   0x40da22
+  4016ca:	b8 e2 b0 42 00       	mov    eax,0x42b0e2
+  4016cf:	50                   	push   eax
+  4016d0:	68 19 00 00 00       	push   0x19
+  4016d5:	68 50 00 00 00       	push   0x50
+  4016da:	68 dc 00 00 00       	push   0xdc
+  4016df:	68 5a 00 00 00       	push   0x5a
+  4016e4:	68 0b 00 00 00       	push   0xb
+  4016e9:	e8 30 c6 00 00       	call   0x40dd1e
+  4016ee:	b8 ac b4 42 00       	mov    eax,0x42b4ac
+  4016f3:	50                   	push   eax
+  4016f4:	68 0b 00 00 00       	push   0xb
+  4016f9:	e8 a5 c8 00 00       	call   0x40dfa3

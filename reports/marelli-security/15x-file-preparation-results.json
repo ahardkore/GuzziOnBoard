@@ -1,0 +1,300 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "entry_va": "0x4036b3",
+  "synthetic_only": true,
+  "fixture_mapping": "inverse tables obtained from original decoder, not independent confirmation",
+  "fixture_byte_position_pairs": 2048,
+  "stubbed_callees": [
+    "0x423eb0",
+    "0x406022",
+    "0x413f80",
+    "0x414040",
+    "0x414090",
+    "0x413bb0",
+    "0x405eb0",
+    "0x40351e",
+    "0x4089a0",
+    "0x423d10",
+    "0x423e10",
+    "0x422d80",
+    "0x405052",
+    "0x422e00",
+    "0x423de0",
+    "0x4050b0"
+  ],
+  "results": [
+    {
+      "case": "raw_start4000",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "raw_start1280",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x1280",
+      "object_program_sum": "0xd73c",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "already_corrected",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "encoded_start4000",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 1,
+      "correction_log_count": 1,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "encoded_start1280",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 1,
+      "correction_log_count": 1,
+      "object_start": "0x1280",
+      "object_program_sum": "0xd73c",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "encoded_already_corrected",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 1,
+      "correction_log_count": 0,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "open_failure",
+      "result": 0,
+      "read_counts": [],
+      "file_close_count": 0,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "wrong_size",
+      "result": 0,
+      "read_counts": [],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "high_size_word",
+      "result": 0,
+      "read_counts": [],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "short_read",
+      "result": 0,
+      "read_counts": [
+        65535
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "bad_marker",
+      "result": 0,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 1,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "scan_first1000",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x1000",
+      "object_program_sum": "0x54bc",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "scan_end_page107f",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x1000",
+      "object_program_sum": "0x54bd",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "scan_next_page1080",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x1080",
+      "object_program_sum": "0xd53c",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "scan_last3fff",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x3f80",
+      "object_program_sum": "0x3a6",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "scan_before0fff",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "scan_after4000",
+      "result": 1,
+      "read_counts": [
+        65536
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 1,
+      "object_start": "0x4000",
+      "object_program_sum": "0x85a4",
+      "object_admission_sum": "0xf8fc",
+      "matches": true
+    },
+    {
+      "case": "zero_size",
+      "result": 0,
+      "read_counts": [],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "zero_read",
+      "result": 0,
+      "read_counts": [
+        0
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    },
+    {
+      "case": "negative_read",
+      "result": 0,
+      "read_counts": [
+        -1
+      ],
+      "file_close_count": 1,
+      "original_decoder_calls": 0,
+      "correction_log_count": 0,
+      "object_start": "0xdeadbeef",
+      "object_program_sum": "0xcccc",
+      "object_admission_sum": "0xdddd",
+      "matches": true
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "synthetic_only": true,
+  "hooks": [
+    "0x426d90",
+    "0x40282c",
+    "0x4067b4"
+  ],
+  "results": [
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 0,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 0,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 0,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 0,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 1,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 1,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 1,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x405bac",
+      "input_values": [],
+      "payload": "108503",
+      "stub_send_result": 1,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 0,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 0,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 0,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 0,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 1,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 1,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 1,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        30,
+        2,
+        10,
+        20,
+        0
+      ],
+      "payload": "83031e020a1400",
+      "stub_send_result": 1,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 0,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 0,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 0,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 0,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 1,
+      "stub_parser_result": -2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 1,
+      "stub_parser_result": 0,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 1,
+      "stub_parser_result": 1,
+      "result": 1,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    },
+    {
+      "entry_va": "0x403bae",
+      "input_values": [
+        291,
+        4294967295,
+        256,
+        2748,
+        384
+      ],
+      "payload": "830323ff00bc80",
+      "stub_send_result": 1,
+      "stub_parser_result": 2,
+      "result": 0,
+      "calls": [
+        "send",
+        "parser"
+      ],
+      "matches": true
+    }
+  ]
+}

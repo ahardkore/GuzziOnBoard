@@ -1,0 +1,132 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "synthetic_only": true,
+  "query_hooks": [
+    "0x427f80",
+    "0x403fdd",
+    "0x403770",
+    "0x4270c0"
+  ],
+  "dispatch_hooks": [
+    "0x402caf",
+    "0x403190"
+  ],
+  "query_cases": [
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": -2,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 0,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 1,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 66,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 67,
+      "result": 1,
+      "copy_bytes": 67,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 68,
+      "result": 1,
+      "copy_bytes": 67,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": -2,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 0,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 1,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 66,
+      "result": 0,
+      "copy_bytes": 0,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 67,
+      "result": 1,
+      "copy_bytes": 67,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 68,
+      "result": 1,
+      "copy_bytes": 67,
+      "matches": true
+    }
+  ],
+  "dispatch_cases": [
+    {
+      "selector": 0,
+      "key_calls": [],
+      "matches": true
+    },
+    {
+      "selector": 1,
+      "key_calls": [
+        "0x402caf"
+      ],
+      "matches": true
+    },
+    {
+      "selector": 2,
+      "key_calls": [
+        "0x403190"
+      ],
+      "matches": true
+    },
+    {
+      "selector": 3,
+      "key_calls": [],
+      "matches": true
+    },
+    {
+      "selector": 4294967295,
+      "key_calls": [],
+      "matches": true
+    }
+  ]
+}

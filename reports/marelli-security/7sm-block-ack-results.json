@@ -1,0 +1,208 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "entry_va": "0x4029e1",
+  "original_parser_executed": "0x403770",
+  "synthetic_only": true,
+  "clock_model": "100ms per clock call; no real-time delays",
+  "stubbed_vas": {
+    "0x427f80": "runtime prologue",
+    "0x40b772": "queue availability",
+    "0x40b7ac": "read one synthetic byte",
+    "0x4155cc": "clock",
+    "0x41566d": "sleep",
+    "0x405579": "receive logging",
+    "0x4270e0": "write one byte",
+    "0x4270c0": "copy bytes",
+    "0x403fdd": "capture payload; return zero without sending"
+  },
+  "results": [
+    {
+      "case": "zero_data_ack",
+      "synthetic_streams": [
+        "017677"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": 0,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "return": 1,
+      "matches": true
+    },
+    {
+      "case": "negative_pending",
+      "synthetic_streams": [
+        "037f367830"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3678"
+        }
+      ],
+      "return": 0,
+      "matches": true
+    },
+    {
+      "case": "negative_pending_bad_checksum",
+      "synthetic_streams": [
+        "037f367800"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3678"
+        }
+      ],
+      "return": 0,
+      "matches": true
+    },
+    {
+      "case": "bad_positive_checksum",
+      "synthetic_streams": [
+        "017600"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "return": 0,
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "synthetic_streams": [
+        ""
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": -99,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_one_byte",
+      "synthetic_streams": [
+        "0276aa22"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": 1,
+          "output_first_two": "aaa5"
+        }
+      ],
+      "return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_one_byte_stale_78",
+      "synthetic_streams": [
+        "0276aa22",
+        "017677"
+      ],
+      "initial_output_first_two": "a578",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": 1,
+          "output_first_two": "aa78"
+        },
+        {
+          "return": 0,
+          "output_first_two": "aa78"
+        }
+      ],
+      "return": 1,
+      "matches": true
+    },
+    {
+      "case": "positive_two_bytes_pending",
+      "synthetic_streams": [
+        "0376aa789b",
+        "017677"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        },
+        {
+          "return": 0,
+          "output_first_two": "aa78"
+        }
+      ],
+      "return": 1,
+      "matches": true
+    },
+    {
+      "case": "three_positive_pending",
+      "synthetic_streams": [
+        "0376aa789b",
+        "0376aa789b",
+        "0376aa789b",
+        "017677"
+      ],
+      "initial_output_first_two": "a5a5",
+      "stubbed_send_payloads": [
+        "36304050"
+      ],
+      "parser_returns": [
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        },
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        },
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        },
+        {
+          "return": 0,
+          "output_first_two": "aa78"
+        }
+      ],
+      "return": 1,
+      "matches": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "artifact": "IAWMBC1Reader_V0.01.exe",
+  "sha256": "df7ca34e5012562a036eae636440318eff3d236bf4e7d37a632aa017f79545da",
+  "hook": "0x41d6b0 runtime prologue only",
+  "not_captures": true,
+  "results": [
+    {
+      "entry_va": "0x4048ba",
+      "stop_before_transmit_va": "0x4040a6",
+      "synthetic_payload": "2709",
+      "matches": true
+    },
+    {
+      "entry_va": "0x401af8",
+      "stop_before_transmit_va": "0x4040a6",
+      "synthetic_payload": "270a12343754",
+      "matches": true
+    }
+  ]
+}

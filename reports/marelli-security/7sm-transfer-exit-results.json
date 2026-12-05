@@ -1,0 +1,380 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "wrapper_entry_va": "0x406a27",
+  "original_parser_executed": "0x403770",
+  "synthetic_only": true,
+  "clock_model": "100ms per clock call; no real-time delays",
+  "stubbed_vas": {
+    "0x427f80": "runtime prologue",
+    "0x40b772": "queue availability",
+    "0x40b7ac": "read one synthetic byte",
+    "0x4155cc": "clock",
+    "0x41566d": "sleep",
+    "0x405579": "receive logging",
+    "0x4270e0": "write one byte",
+    "0x403fdd": "capture payload; return zero without sending"
+  },
+  "results": [
+    {
+      "case": "zero_data_ack",
+      "synthetic_streams": [
+        "017778"
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 0,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 1,
+      "matches": true
+    },
+    {
+      "case": "positive_one_byte",
+      "synthetic_streams": [
+        "0277aa23"
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 1,
+          "output_first_two": "aaa5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_two_bytes",
+      "synthetic_streams": [
+        "0377aa789c"
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "negative_pending",
+      "synthetic_streams": [
+        "037f377831"
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3778"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "bad_positive_checksum",
+      "synthetic_streams": [
+        "017700"
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "synthetic_streams": [
+        ""
+      ],
+      "prior_chunk_failure": null,
+      "entry_va": "0x406a27",
+      "stop_va": "0x11fff00",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -99,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "zero_data_ack",
+      "synthetic_streams": [
+        "017778"
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406ce2",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 0,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 1,
+      "matches": true
+    },
+    {
+      "case": "zero_data_ack",
+      "synthetic_streams": [
+        "017778"
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 0,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 1,
+      "matches": true
+    },
+    {
+      "case": "positive_one_byte",
+      "synthetic_streams": [
+        "0277aa23"
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 1,
+          "output_first_two": "aaa5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_one_byte",
+      "synthetic_streams": [
+        "0277aa23"
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 1,
+          "output_first_two": "aaa5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_two_bytes",
+      "synthetic_streams": [
+        "0377aa789c"
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "positive_two_bytes",
+      "synthetic_streams": [
+        "0377aa789c"
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": 2,
+          "output_first_two": "aa78"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "negative_pending",
+      "synthetic_streams": [
+        "037f377831"
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3778"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "negative_pending",
+      "synthetic_streams": [
+        "037f377831"
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -2,
+          "output_first_two": "3778"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "bad_positive_checksum",
+      "synthetic_streams": [
+        "017700"
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "bad_positive_checksum",
+      "synthetic_streams": [
+        "017700"
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -3,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "synthetic_streams": [
+        ""
+      ],
+      "prior_chunk_failure": 0,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -99,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "synthetic_streams": [
+        ""
+      ],
+      "prior_chunk_failure": 1,
+      "entry_va": "0x406cb3",
+      "stop_va": "0x406d56",
+      "stubbed_send_payloads": [
+        "37"
+      ],
+      "parser_returns": [
+        {
+          "return": -99,
+          "output_first_two": "a5a5"
+        }
+      ],
+      "wrapper_expected_return": 0,
+      "matches": true
+    }
+  ]
+}

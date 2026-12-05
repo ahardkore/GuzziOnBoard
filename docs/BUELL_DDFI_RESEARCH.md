@@ -128,6 +128,10 @@ not an actual motorcycle or adapter. Rebuilding the 12 additional XDFs requires 
 XBTune TOML: `scripts/build_buell_xdfs.py`; the earlier BUEIB adaptation is
 maintained separately. The full upstream database is not bundled.
 
+The Buell panel offers expandable complete EcmSpy runtime and imported EEPROM
+decodes, including all returned rows, cells and unavailable reasons; the concise
+summary remains bounded. This does not change the transport or write gates.
+
 ## Importing an existing EcmSpy read
 
 Reads that were saved by EcmSpy (or a tool that writes the same formats) can be

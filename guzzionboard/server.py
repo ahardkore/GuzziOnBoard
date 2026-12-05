@@ -21,6 +21,8 @@ import secrets
 import threading
 import time
 import traceback
+import xml.etree.ElementTree as ET
+from dataclasses import asdict
 from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -52,6 +54,7 @@ from . import (
     rusefi_tune,
     sessiondiff,
     tools,
+    tunerpro,
     yamaha_mt03_listen,
 )
 from . import confirmations as confirmations_mod
@@ -2375,6 +2378,36 @@ class Api:
         finally:
             self._jetdrive_lock.release()
 
+    def post_tools_tunerpro(self, body: dict) -> tuple[int, dict]:
+        """Inspect bounded, user-selected bytes as data; never load or run DLLs."""
+        kind, encoded = body.get("kind"), body.get("data_base64")
+        if kind not in ("plugin", "adx") or not isinstance(encoded, str):
+            return 400, {"error": "Choose a PE32 plug-in or ADX definition and provide file data."}
+        limit = 2 * 1024 * 1024
+        if len(encoded) > 4 * ((limit + 2) // 3):
+            return 400, {"error": "File exceeds the 2 MiB inspection limit."}
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError):
+            return 400, {"error": "File data is not valid base64."}
+        if not data or len(data) > limit:
+            return 400, {"error": "File must contain 1 byte to 2 MiB."}
+        try:
+            if kind == "plugin":
+                result = asdict(tunerpro.inspect_checksum_abi_bytes(data))
+                result["has_tp_factory_abi"] = tunerpro.inspect_pe_exports_bytes(data).has_tp_factory_abi
+            else:
+                # ElementTree need not process DTDs or entities to summarize ADX.
+                # Reject before parsing, including UTF-16/32 encodings containing NUL.
+                if b"\x00" in data or re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", data, re.I):
+                    return 400, {"error": "ADX must be UTF-8 XML without DTD or entity declarations."}
+                result = tunerpro.parse_adx_summary(data.decode("utf-8-sig"))
+        except (ValueError, ET.ParseError) as exc:
+            return 400, {"error": f"Cannot inspect {kind}: {exc}"}
+        return 200, {"kind": kind, "sha256": hashlib.sha256(data).hexdigest(), "result": result,
+                     "validation": tunerpro.VALIDATION,
+                     "note": "Static inspection only; no plug-in execution, checksum verdict or ECU access."}
+
     def post_tools_buell_ddfi(self, body: dict) -> tuple[int, dict]:
         """Explicit TTL serial Buell version, runtime or bounded EEPROM GET."""
         if body.get("action") == "import":
@@ -2964,6 +2997,7 @@ ROUTES_POST = {
     "/api/tools/jetdrive": "post_tools_jetdrive",
     "/api/tools/bikestudio": "post_tools_bikestudio",
     "/api/tools/buell-ddfi": "post_tools_buell_ddfi",
+    "/api/tools/tunerpro": "post_tools_tunerpro",
     "/api/tools/harley-memory": "post_tools_harley_memory",
     "/api/tools/rusefi-read": "post_tools_rusefi_read",
     "/api/tools/yamaha-mt03-listen": "post_tools_yamaha_mt03_listen",

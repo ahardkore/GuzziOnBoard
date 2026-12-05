@@ -1105,6 +1105,7 @@
       <div class="toolbar"><button class="btn" id="buellIdentify">Identify ECM</button><button class="btn" id="buellRuntime">Read runtime snapshot</button><button class="btn" id="buellRead">Read EEPROM range</button><button class="btn" id="buellImage">Read source-layout EEPROM image</button><button class="btn" id="buellSaveImage" disabled>Save EEPROM XPR</button></div>
       <p class="muted small">Full source-described EEPROM layouts are available for 19 identified DDFI ECM IDs. This integration is synthetic-tested, not hardware-tested; responses do not echo addresses. A saved image is not independently verified. The comparison checkbox can repeat an image read. A successful single image read automatically saves an original for editable Maps input and write review; writing still requires explicit review and confirmation.</p>
       <pre id="buellOut" class="small" aria-live="polite">Not connected.</pre>
+      <details><summary>Complete EcmSpy runtime decode (all rows)</summary><pre id="buellRuntimeFull" class="small" style="max-height:32rem;overflow:auto">No runtime decode.</pre></details>
       <details id="buellImportPanel">
         <summary>Import an EcmSpy .epr read or <code>Reihe:</code> hex dump (offline)</summary>
         <p class="small">Checks a read you already have against the bundled source page layouts and saves a research copy for Maps. An EcmSpy read normally omits page zero, so it can be inspected but not used for the experimental write review. No port is opened and no ECU command is sent.</p>
@@ -1112,6 +1113,7 @@
         <label class="field"><span>ECM ID (only when a binary read's name and byte count are ambiguous)</span><input id="buellImportEcm" maxlength="5" placeholder="BUEIB"></label>
         <div class="toolbar"><button class="btn" id="buellImportRun">Import research copy</button></div>
         <pre id="buellImportOut" class="small" aria-live="polite">No import.</pre>
+        <details><summary>Complete EcmSpy EEPROM decode (all rows and cells)</summary><pre id="buellImportFull" class="small" style="max-height:32rem;overflow:auto">No import.</pre></details>
       </details>
       <p class="muted small">Each read action reconnects and identifies the ECM. Range reads exclude page 0 and pages 32+; image reads use the source-described geometry including page 0 where present. A range is not a complete backup. Runtime layouts vary by ECM; a 100-byte BUEIA frame also shows source-described candidate values. Read actions never send SET, fault-clear, actuator or reset commands. <a href="https://github.com/bkp123/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e" target="_blank" rel="noopener noreferrer">EcmDroid source</a> · <a href="https://www.ecmspy.com/eeprom_info.shtml" target="_blank" rel="noopener noreferrer">EcmSpy protocol and wiring notes</a>.</p>
       <details class="danger-zone" id="buellWritePanel">
@@ -1978,6 +1980,63 @@
       <p class="muted small">Aprilia 7SM and MIU G3 profiles in this program are identification-only: the catalog has
       no verified region geometry for them, so this tool makes no claim about where their flash starts — you supply
       the base and it tells you what falls inside. Reading a definition is not programming authorization.</p>
+    </article>
+
+    <article class="panel" id="tunerproInspectPanel" data-tool-cat="reference" data-tool-brand="general">
+      <h2>TunerPro · plug-in and ADX inspector</h2>
+      <p class="muted small">Inspect a local PE32 DLL or ADX acquisition definition as data. The selected file is sent to the connected GuzziOnBoard server, which must be trusted; it is never loaded or executed. Maximum 2 MiB. The hosted demo cannot inspect files. ADX must be UTF-8 without DTD or entity declarations.</p>
+      <p class="tip warn">Static metadata and export names do not prove a plug-in is safe, that it works with an image, or that a checksum is valid. The SUM1.0 stored-field and byte-order behavior is still unknown. Nothing here modifies an image, accesses an ECU or authorizes flashing.</p>
+      <label class="inline">File type <select id="tunerproKind"><option value="plugin">PE32 checksum plug-in DLL</option><option value="adx">ADX acquisition definition</option></select></label>
+      <input type="file" id="tunerproFile" aria-label="TunerPro plug-in or ADX file">
+      <button class="btn" id="tunerproRun">Inspect selected file</button>
+      <button class="btn" id="tunerproClear">Clear</button>
+      <pre id="tunerproOut" class="small" aria-live="polite"></pre>
+      <details><summary>Rexxer PWG III · reported checksum-family names</summary>
+        <p class="small">Search the names reported from the Rexxer installer. The research prose says 84 getters while the table lists 108 distinct names; the discrepancy is unresolved. These are reference leads, not checksum support, fitment or flash authorization.</p>
+        <button class="btn" id="rexxerLoad">Load reference</button>
+        <label class="inline">Filter <input type="search" id="rexxerSearch" disabled placeholder="ECU family or vendor"></label>
+        <pre id="rexxerOut" class="small" style="max-height:24rem;overflow:auto" aria-live="polite"></pre>
+      </details>
+    </article>
+
+    <article class="panel" id="marelliResearchPanel" data-tool-cat="calibration" data-tool-brand="general">
+      <h2>Marelli · offline protocol research</h2>
+      <p class="tip warn">Host behavior verified against original binaries through static tracing and isolated synthetic emulation; ECU acceptance is a separate question. No ECU communication, image modification or programming is performed. Never use these results as flashing authorization; ECU safety gates and coverage remain unchanged.</p>
+      <details class="advanced"><summary>Research coverage and remaining gaps</summary>
+        <p class="small"><b>7SM:</b> two key variants, host transfer and logical windows traced; selector-to-firmware mapping, complete session and physical sectors remain open. <b>15x:</b> handshake, host loops and decoded-buffer checksum traced; family applicability and ECU confirmation remain open. <b>MIU G3:</b> writer and reader key paths differ; host session and logical windows traced, physical sectors unconfirmed. <b>59M:</b> 5x-selected host path and logical windows traced; full closure and independent confirmation remain open. <b>MIU1:</b> candidate paths, applicability open. <b>MBC1:</b> reader key path only; no writer established. <b>MIU G4 / 11MP:</b> memory geometry unrecovered. Logical windows are not physical sector maps.</p>
+      </details>
+      <h3>Search the complete research evidence</h3>
+      <p class="muted small">Browse the full reports, original-code excerpts, verifier scripts, provenance and saved synthetic results locally. Start with <b>COVERAGE.md</b>: it supersedes older coverage tables and records corrections. Historical reports are preserved, not silently rewritten. Scripts are shown as text, never executed.</p>
+      <button class="btn" id="marelliEvidenceLoad">Load local research evidence</button>
+      <label class="inline">Find in file names or contents <input id="marelliEvidenceSearch" type="search" disabled placeholder="e.g. 7SM, parser, checksum"></label>
+      <label class="field"><span>Evidence file</span><select id="marelliEvidenceFiles" disabled></select></label>
+      <p id="marelliEvidenceStatus" class="muted small" aria-live="polite"></p>
+      <pre id="marelliEvidenceOut" class="small" style="max-height:32rem;overflow:auto;white-space:pre-wrap" aria-label="Research evidence text"></pre>
+      <h3>Seed/key arithmetic comparison</h3>
+      <p class="muted small">Compare synthetic or previously collected values against arithmetic verified by isolated execution of the original host binaries. The 7SM selector is not a model identifier; MIU G3 writer and reader algorithms are distinct. No accepted ECU pair was independently confirmed.</p>
+      <label class="inline">Source path <select id="marelliVariant"><option value="7sm-1">7SM writer selector 1 / reader</option><option value="7sm-2">7SM writer selector 2</option><option value="miug3-writer">MIU G3 writer</option><option value="5x">5x / 59M selected path / MIU reader</option><option value="mbc1-reader">MBC1 / MIU G3 reader and EEPROM</option></select></label>
+      <label class="inline">Four seed bytes, wire order <input id="marelliSeed" placeholder="12 34 56 78" autocomplete="off" spellcheck="false"></label>
+      <button class="btn" id="marelliKeyRun">Calculate offline</button>
+      <pre id="marelliKeyOut" class="small" aria-live="polite"></pre>
+      <h3>7SM / MIU G3 / 59M memory-payload inspection</h3>
+      <p class="muted small">Decode a selected source-tool application payload, without K-Line framing or a response. Download windows and read selectors are utility requests, not physical flash or EEPROM maps. Select the observed source path; no ECU identity is inferred.</p>
+      <label class="inline">Source-tool layout <select id="marelliMemoryKind"><option value="download">7SM / 59M / MIU G3 / MIU1 download (34)</option><option value="7sm-upload">7SM reader upload (35)</option><option value="7sm-flash">7SM flash read (36 35)</option><option value="miug3-flash">MIU G3 flash read (36 23)</option><option value="59m-flash">59M flash read (36 21)</option><option value="eeprom-read">7SM / MIU G3 EEPROM read (36 22)</option><option value="eeprom-write">7SM / MIU G3 EEPROM data (36 24)</option></select></label>
+      <label class="field"><span>Application payload bytes</span><input id="marelliMemoryPayload" placeholder="34 00 60 00 01 0A A0 00" spellcheck="false"></label>
+      <button class="btn" id="marelliMemoryRun">Inspect payload locally</button>
+      <pre id="marelliMemoryOut" class="small" aria-live="polite"></pre>
+      <h3>15x request-frame inspection</h3>
+      <p class="muted small">Inspect previously recorded or synthetic bytes using the original-tool layouts and checksum rules. Reader <code>71</code> requests cover both singleton reads and range checks; EEPROM and flash use different sum rules. This does not transmit or establish acceptance.</p>
+      <label class="inline">Traced layout <select id="marelli15xFrameKind"><option value="range">15x 71 reader/writer range</option><option value="flash-block">15x 72 writer data</option><option value="eeprom-read">15x EEPROM 30 read</option><option value="eeprom-write">15x EEPROM 36 01 data</option></select></label>
+      <label class="field"><span>Full request bytes</span><input id="marelli15xFrame" placeholder="07 71 10 00 1F FF 01 9F" spellcheck="false"></label>
+      <button class="btn" id="marelli15xFrameRun">Inspect frame locally</button>
+      <pre id="marelli15xFrameOut" class="small" aria-live="polite"></pre>
+      <h3>15x decoded-buffer checksum inspection</h3>
+      <p class="muted small">The writer first conditionally decodes its input. This tool does not decode: use only an already-decoded 65536-byte buffer. The FA 00 marker is an admission check, not proof of correct decoding or model fit. The scan and sum were verified against the original writer with synthetic buffers; a stock-image check remains open.</p>
+      <input type="file" id="marelli15xImage" aria-label="15x decoded buffer">
+      <label class="check"><input type="checkbox" id="marelli15xDecoded"> I understand this must already be in the decoded-buffer representation.</label>
+      <button class="btn" id="marelli15xRun">Inspect locally</button>
+      <pre id="marelli15xOut" class="small" aria-live="polite"></pre>
+      <p class="muted small">Source: GuzziOnBoard Marelli research package, <code>reports/marelli-security/COVERAGE.md</code> and <code>15x-file-preparation.md</code>. No files are uploaded or exported by this panel.</p>
     </article>
 
     <article class="panel" id="injectorPanel" data-tool-cat="calibration" data-tool-brand="general">
@@ -2961,6 +3020,10 @@
 <script src="brand-tools.js"></script>
 <script src="kmsk16.js"></script>
 <script src="iaw-layout.js"></script>
+<script src="tunerpro-inspect.js"></script>
+<script src="rexxer-reference.js"></script>
+<script src="marelli-research.js"></script>
+<script src="marelli-evidence.js"></script>
 <script src="bench-calculators.js"></script>
 <script src="speedo-math.js"></script>
 <script src="help-content.js"></script>

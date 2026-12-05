@@ -50,6 +50,8 @@ GuzziOnBoard's docs fall into four groups. Start with the first one.
 | [External motorcycle research](EXTERNAL_MOTORCYCLE_RESEARCH.md) | The source review behind the cross-brand coverage |
 | [Tool expansion research](TOOL_EXPANSION_RESEARCH.md) | Candidate tools, brand by brand |
 | [Reverse engineering targets](REVERSE_ENGINEERING_TARGETS.md) | What is left to reverse engineer, what it would unlock, and what is a wall |
+| [Four-patch integration audit](LAST_FOUR_PATCH_AUDIT.md) | What was integrated, workflow boundaries and remaining blockers |
+| [Marelli research integration](MARELLI_RESEARCH_INTEGRATION.md) | Offline research tools, evidence scope and remaining limitations |
 | [GuzziDiag binary analysis](GUZZIDIAG_BINARY_ANALYSIS.md) | The closed writers read: every family's checksum algorithm, per family, with addresses |
 | [Honda VFR research](HONDA_VFR_RESEARCH.md) | Source-scoped reads and what remains unimplemented |
 | [Buell DDFI research](BUELL_DDFI_RESEARCH.md) | The Delphi-derived Buell path |

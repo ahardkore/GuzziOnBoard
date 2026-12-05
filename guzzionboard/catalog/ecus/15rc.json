@@ -11,14 +11,14 @@
   },
   "session": {
     "physical_supported": false,
-    "physical_blocked_reason": "Available compatibility records and closed binaries do not disclose a trustworthy family-specific diagnostic initialization or request definition."
+    "physical_blocked_reason": "Source-tool analysis recovered portions of a 15x programming exchange, but a complete family-specific diagnostic session and per-variant applicability remain unestablished."
   },
   "identification": {},
   "memory": {
     "image_size": null,
     "read_supported": false,
     "write_supported": false,
-    "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+    "write_blocked_reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented.",
     "regions": {}
   },
   "capabilities": [],

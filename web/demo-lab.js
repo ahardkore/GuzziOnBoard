@@ -7202,6 +7202,12 @@
     });
   });
 
+  // The hosted demo has no server-side PE32/ADX inspector. Never forward a
+  // selected file to a remote service or pretend that it was inspected.
+  D.register('POST', '/api/tools/tunerpro', function () {
+    throw httpError(501, 'TunerPro file inspection needs a connected local workstation; the hosted demo does not inspect or upload files.', 'demo_local_only');
+  });
+
   /* Research *exports* write files beside the XDF library on disk, which
    * /api/maps/research-preview above deliberately does not do. */
   ['/api/maps/research-export', '/api/maps/harley-research-export', '/api/tools/ecu-checksum'].forEach(function (path) {

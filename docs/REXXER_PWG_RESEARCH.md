@@ -10,10 +10,12 @@ forensics, not a description of any live service.
 ## What ships
 
 The suite's checksum work lives in **`PWGChecksum.dll`** (11.5 KiB, PDB path
-`D:\Source\PWGIII\PWGChecksum\Release\PWGChecksum.pdb`). It exports **84
-`get_<ecu>` getters** — one per supported ECU family — plus the CRC and
-section-error constants the suite reports. The getter names are the family
-inventory:
+`D:\Source\PWGIII\PWGChecksum\Release\PWGChecksum.pdb`). The original
+report says it exports **84 `get_<ecu>` getters**, plus CRC and section-error
+constants. It calls the following names the family inventory. **Count discrepancy:**
+the prose reports 84 getters, but the table contains 108 distinct names. The
+underlying extracted DLL is not available in this checkout to reconcile the two;
+treat the table as reported leads, not a verified 108-export census:
 
 | Vendor | Families |
 | --- | --- |

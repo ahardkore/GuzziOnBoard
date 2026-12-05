@@ -64,7 +64,7 @@
     "image_size": null,
     "read_supported": false,
     "write_supported": false,
-    "write_blocked_reason": "A dedicated GuzziDiag-family reader/writer proves that a path exists, but no public source or raw family-specific transfer capture establishes the session, geometry, SecurityAccess, or block sequence.",
+    "write_blocked_reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented.",
     "regions": {}
   },
   "capabilities": [

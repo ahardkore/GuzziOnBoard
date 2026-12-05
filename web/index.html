@@ -1982,18 +1982,37 @@
 
     <article class="panel" id="marelliResearchPanel" data-tool-cat="calibration" data-tool-brand="general">
       <h2>Marelli · offline protocol research</h2>
-      <p class="tip warn">Binary-derived host behavior and synthetic emulation, not independent ECU confirmation. No ECU communication, image modification or programming is performed. Never use these results as flashing authorization; ECU safety gates and coverage remain unchanged.</p>
+      <p class="tip warn">Host behavior verified against original binaries through static tracing and isolated synthetic emulation; ECU acceptance is a separate question. No ECU communication, image modification or programming is performed. Never use these results as flashing authorization; ECU safety gates and coverage remain unchanged.</p>
       <details class="advanced"><summary>Research coverage and remaining gaps</summary>
         <p class="small"><b>7SM:</b> two key variants, host transfer and logical windows traced; selector-to-firmware mapping, complete session and physical sectors remain open. <b>15x:</b> handshake, host loops and decoded-buffer checksum traced; family applicability and ECU confirmation remain open. <b>MIU G3:</b> writer and reader key paths differ; host session and logical windows traced, physical sectors unconfirmed. <b>59M:</b> 5x-selected host path and logical windows traced; full closure and independent confirmation remain open. <b>MIU1:</b> candidate paths, applicability open. <b>MBC1:</b> reader key path only; no writer established. <b>MIU G4 / 11MP:</b> memory geometry unrecovered. Logical windows are not physical sector maps.</p>
       </details>
+      <h3>Search the complete research evidence</h3>
+      <p class="muted small">Browse the full reports, original-code excerpts, verifier scripts, provenance and saved synthetic results locally. Start with <b>COVERAGE.md</b>: it supersedes older coverage tables and records corrections. Historical reports are preserved, not silently rewritten. Scripts are shown as text, never executed.</p>
+      <button class="btn" id="marelliEvidenceLoad">Load local research evidence</button>
+      <label class="inline">Find in file names or contents <input id="marelliEvidenceSearch" type="search" disabled placeholder="e.g. 7SM, parser, checksum"></label>
+      <label class="field"><span>Evidence file</span><select id="marelliEvidenceFiles" disabled></select></label>
+      <p id="marelliEvidenceStatus" class="muted small" aria-live="polite"></p>
+      <pre id="marelliEvidenceOut" class="small" style="max-height:32rem;overflow:auto;white-space:pre-wrap" aria-label="Research evidence text"></pre>
       <h3>Seed/key arithmetic comparison</h3>
-      <p class="muted small">Compare synthetic or previously collected values against a selected host-binary transcription. The 7SM selector is not a model identifier; MIU G3 writer and reader algorithms are distinct. No accepted ECU pair was independently confirmed.</p>
+      <p class="muted small">Compare synthetic or previously collected values against arithmetic verified by isolated execution of the original host binaries. The 7SM selector is not a model identifier; MIU G3 writer and reader algorithms are distinct. No accepted ECU pair was independently confirmed.</p>
       <label class="inline">Source path <select id="marelliVariant"><option value="7sm-1">7SM writer selector 1 / reader</option><option value="7sm-2">7SM writer selector 2</option><option value="miug3-writer">MIU G3 writer</option><option value="5x">5x / 59M selected path / MIU reader</option><option value="mbc1-reader">MBC1 / MIU G3 reader and EEPROM</option></select></label>
       <label class="inline">Four seed bytes, wire order <input id="marelliSeed" placeholder="12 34 56 78" autocomplete="off" spellcheck="false"></label>
       <button class="btn" id="marelliKeyRun">Calculate offline</button>
       <pre id="marelliKeyOut" class="small" aria-live="polite"></pre>
+      <h3>7SM / MIU G3 / 59M memory-payload inspection</h3>
+      <p class="muted small">Decode a selected source-tool application payload, without K-Line framing or a response. Download windows and read selectors are utility requests, not physical flash or EEPROM maps. Select the observed source path; no ECU identity is inferred.</p>
+      <label class="inline">Source-tool layout <select id="marelliMemoryKind"><option value="download">7SM / 59M / MIU G3 / MIU1 download (34)</option><option value="7sm-upload">7SM reader upload (35)</option><option value="7sm-flash">7SM flash read (36 35)</option><option value="miug3-flash">MIU G3 flash read (36 23)</option><option value="59m-flash">59M flash read (36 21)</option><option value="eeprom-read">7SM / MIU G3 EEPROM read (36 22)</option><option value="eeprom-write">7SM / MIU G3 EEPROM data (36 24)</option></select></label>
+      <label class="field"><span>Application payload bytes</span><input id="marelliMemoryPayload" placeholder="34 00 60 00 01 0A A0 00" spellcheck="false"></label>
+      <button class="btn" id="marelliMemoryRun">Inspect payload locally</button>
+      <pre id="marelliMemoryOut" class="small" aria-live="polite"></pre>
+      <h3>15x request-frame inspection</h3>
+      <p class="muted small">Inspect previously recorded or synthetic bytes using the original-tool layouts and checksum rules. Reader <code>71</code> requests cover both singleton reads and range checks; EEPROM and flash use different sum rules. This does not transmit or establish acceptance.</p>
+      <label class="inline">Traced layout <select id="marelli15xFrameKind"><option value="range">15x 71 reader/writer range</option><option value="flash-block">15x 72 writer data</option><option value="eeprom-read">15x EEPROM 30 read</option><option value="eeprom-write">15x EEPROM 36 01 data</option></select></label>
+      <label class="field"><span>Full request bytes</span><input id="marelli15xFrame" placeholder="07 71 10 00 1F FF 01 9F" spellcheck="false"></label>
+      <button class="btn" id="marelli15xFrameRun">Inspect frame locally</button>
+      <pre id="marelli15xFrameOut" class="small" aria-live="polite"></pre>
       <h3>15x decoded-buffer checksum inspection</h3>
-      <p class="muted small">The writer first conditionally decodes its input. This tool does not decode: use only an already-decoded 65536-byte buffer. The FA 00 marker is an admission check, not proof of correct decoding or model fit. Results are synthetic-tested against host code, not stock-image validated.</p>
+      <p class="muted small">The writer first conditionally decodes its input. This tool does not decode: use only an already-decoded 65536-byte buffer. The FA 00 marker is an admission check, not proof of correct decoding or model fit. The scan and sum were verified against the original writer with synthetic buffers; a stock-image check remains open.</p>
       <input type="file" id="marelli15xImage" aria-label="15x decoded buffer">
       <label class="check"><input type="checkbox" id="marelli15xDecoded"> I understand this must already be in the decoded-buffer representation.</label>
       <button class="btn" id="marelli15xRun">Inspect locally</button>
@@ -2983,6 +3002,7 @@
 <script src="kmsk16.js"></script>
 <script src="iaw-layout.js"></script>
 <script src="marelli-research.js"></script>
+<script src="marelli-evidence.js"></script>
 <script src="bench-calculators.js"></script>
 <script src="speedo-math.js"></script>
 <script src="help-content.js"></script>

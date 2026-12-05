@@ -54,3 +54,30 @@ def test_browser_panel_interactions():
     if not shutil.which("node"):
         pytest.skip("Node.js is required for browser interaction tests")
     subprocess.run(["node", "tests/marelli-research-ui.cjs"], cwd=ROOT, check=True)
+
+
+def test_evidence_bundle_is_current_complete_and_text_only():
+    spec = importlib.util.spec_from_file_location("marelli_bundle", ROOT / "scripts/build_marelli_evidence.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    bundle_path = ROOT / "web/marelli-evidence.json"
+    assert bundle_path.read_text(encoding="utf-8") == builder.build()
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    files = {item["name"]: item for item in bundle["files"]}
+    assert {"COVERAGE.md", "MIUG3-orchestration.md", "59m-security-flow.md",
+            "15x-file-preparation.md", "seed_key.py", "expanded-provenance.json",
+            "verify_7sm_program_loop.py"} <= files.keys()
+    assert len(files) > 150
+    assert all(Path(name).suffix in {".md", ".json", ".txt", ".py"} for name in files)
+    assert all(len(item["sha256"]) == 64 for item in files.values())
+    html = (ROOT / "web/index.html").read_text()
+    assert '<script src="marelli-evidence.js"></script>' in html
+    viewer = (ROOT / "web/marelli-evidence.js").read_text()
+    assert 'out.textContent = selected ? selected.text' in viewer
+    assert 'innerHTML' not in viewer
+
+
+def test_evidence_viewer_interactions():
+    if not shutil.which("node"):
+        pytest.skip("Node.js is required for browser interaction tests")
+    subprocess.run(["node", "tests/marelli-evidence-ui.cjs"], cwd=ROOT, check=True)

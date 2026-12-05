@@ -448,13 +448,15 @@
     {
       id: 'marelli-research', name: 'Marelli · offline protocol research', category: 'calibration',
       view: 'tools', selector: '#marelliResearchPanel',
-      summary: 'Compare recovered host-binary key arithmetic and inspect a decoded 15x checksum locally.',
+      summary: 'Browse the complete research evidence, compare verified host-binary key arithmetic, and inspect recovered Marelli memory payloads, 15x requests and decoded-buffer checksums locally.',
       steps: [
+        'Load and search the local research evidence; start with the current coverage index.',
         'Choose the exact source path and enter four wire-order seed bytes for an offline arithmetic comparison.',
+        'Inspect a previously recorded or synthetic Marelli memory payload or 15x request using a selected source layout.',
         'For 15x, choose an already-decoded 65536-byte buffer and confirm its representation before inspection.',
         'Review the source limitations and remaining gaps; no file is exported and no ECU is contacted.',
       ],
-      caution: 'Synthetic host-code tests are not independent ECU acceptance or flash authorization.',
+      caution: 'Host behavior was verified against original binaries and synthetic cases; ECU acceptance and flash authorization are separate.',
       tags: ['marelli', '7sm', '15x', '59m', 'miu', 'mbc1', 'checksum', 'research'],
     },
     {

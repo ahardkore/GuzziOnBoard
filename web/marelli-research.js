@@ -59,7 +59,49 @@
     const correction = (bytes[0xbffe] << 8) | bytes[0xbfff];
     return { start: first, lower, sum, target, correction, matches: sum === target };
   }
-  const api = { key, inspect15x };
+  // Parse only the specific 15x request layouts traced in the named tools.
+  // A structural/checksum match is not ECU identification or accepted traffic.
+  function inspect15xFrame(bytes, kind) {
+    if (!(bytes instanceof Uint8Array) || bytes.length < 4) throw new Error('Frame is too short.');
+    if (bytes[0] !== bytes.length - 1) throw new Error('Length byte does not match frame length.');
+    let start, end = null, count, sumStart;
+    if (kind === 'range') {
+      if (bytes.length !== 8 || bytes[1] !== 0x71) throw new Error('Expected a 71 range request.');
+      start = (bytes[2] << 8) | bytes[3]; end = (bytes[4] << 8) | bytes[5]; count = null; sumStart = 1;
+    } else if (kind === 'flash-block') {
+      if (bytes.length < 9 || bytes[1] !== 0x72 || bytes[2] !== 0 || bytes[3] !== 0) throw new Error('Expected a 72 flash data request.');
+      start = (bytes[4] << 8) | bytes[5]; count = bytes.length - 8; sumStart = 1;
+    } else if (kind === 'eeprom-read') {
+      if (bytes.length !== 7 || bytes[1] !== 0x30 || bytes[4] !== 0x10) throw new Error('Expected a 30 EEPROM 16-byte read request.');
+      start = (bytes[2] << 8) | bytes[3]; count = bytes[4]; sumStart = 0;
+    } else if (kind === 'eeprom-write') {
+      if (bytes.length < 8 || bytes[1] !== 0x36 || bytes[2] !== 1) throw new Error('Expected a 36 01 EEPROM data request.');
+      start = (bytes[3] << 8) | bytes[4]; count = bytes.length - 7; sumStart = 0;
+    } else throw new Error('Unknown 15x request layout.');
+    let sum = 0;
+    for (let i = sumStart; i < bytes.length - 2; i++) sum = (sum + bytes[i]) & 0xffff;
+    const stored = (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1];
+    return { start, end, count, sum, stored, matches: sum === stored };
+  }
+  // KWP-like *application payloads* from specific source-tool builders;
+  // this deliberately does not parse transport framing or infer ECU identity.
+  function inspectMemoryPayload(bytes, kind) {
+    if (!(bytes instanceof Uint8Array)) throw new Error('Expected payload bytes.');
+    const be24 = i => bytes[i] * 65536 + bytes[i + 1] * 256 + bytes[i + 2];
+    if (kind === 'download' || kind === '7sm-upload') {
+      const expected = kind === 'download' ? 0x34 : 0x35;
+      if (bytes.length !== 8 || bytes[0] !== expected) throw new Error('Expected an eight-byte source-tool address/length payload.');
+      if (kind === '7sm-upload' && bytes[4] !== 0) throw new Error('7SM reader upload uses a zero format byte.');
+      return { start: be24(1), mode: bytes[4], length: be24(5), kind };
+    }
+    const selectors = { '7sm-flash': 0x35, 'miug3-flash': 0x23, '59m-flash': 0x21, 'eeprom-read': 0x22, 'eeprom-write': 0x24 };
+    if (!Object.prototype.hasOwnProperty.call(selectors, kind)) throw new Error('Unknown source-tool payload layout.');
+    if (bytes.length < 6 || bytes[0] !== 0x36 || bytes[1] !== selectors[kind]) throw new Error('Payload does not match the selected source-tool layout.');
+    const count = bytes[5];
+    if (!count || bytes.length !== (kind === 'eeprom-write' ? 6 + count : 6)) throw new Error('Payload count and length disagree.');
+    return { start: be24(2), count, kind };
+  }
+  const api = { key, inspect15x, inspect15xFrame, inspectMemoryPayload };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (!root.document) return;
   const $ = id => root.document.getElementById(id);
@@ -76,9 +118,43 @@
       if (!/^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{2}(?:[\s:][0-9a-fA-F]{2}){3})$/.test(value)) throw new Error('Enter four hexadecimal bytes, in wire order.');
       const compact = value.replace(/[\s:]/g, '');
       const input = Uint8Array.from(compact.match(/../g), x => parseInt(x, 16));
-      keyOut.textContent = `Candidate: ${format(key(input, variant.value))}\nSynthetic host-binary transcription, not independently ECU-confirmed. Selector is not a model ID; never use this result as flashing authorization.`;
+      keyOut.textContent = `Candidate: ${format(key(input, variant.value))}\nVerified against the inspected host binaries by isolated synthetic emulation; independent ECU acceptance has not been established. Selector is not a model ID; never use this result as flashing authorization.`;
     } catch (error) { keyOut.textContent = `Not calculated: ${error.message}`; }
   });
+  const frameInput = $('marelli15xFrame'), frameKind = $('marelli15xFrameKind'), frameOut = $('marelli15xFrameOut');
+  if (frameInput && frameKind && frameOut && $('marelli15xFrameRun')) {
+    const clearFrame = () => { frameOut.textContent = ''; };
+    frameInput.addEventListener('input', clearFrame); frameKind.addEventListener('change', clearFrame);
+    $('marelli15xFrameRun').addEventListener('click', () => {
+      try {
+        const value = frameInput.value.trim();
+        if (!/^(?:[0-9a-fA-F]{2})+(?:\s+[0-9a-fA-F]{2})*$/.test(value) &&
+            !/^(?:[0-9a-fA-F]{2}\s+)+[0-9a-fA-F]{2}$/.test(value)) throw new Error('Enter hexadecimal bytes.');
+        const compact = value.replace(/\s/g, '');
+        if (compact.length > 512) throw new Error('Frame exceeds 256 bytes.');
+        const bytes = Uint8Array.from(compact.match(/../g), x => parseInt(x, 16));
+        const r = inspect15xFrame(bytes, frameKind.value);
+        frameOut.textContent = `Start: ${hex(r.start)}${r.end === null ? '' : `; end: ${hex(r.end)}`} ${r.count === null ? '' : `; data/read count: ${r.count}`}\nStored sum: ${hex(r.stored)}; calculated: ${hex(r.sum)} · ${r.matches ? 'matches' : 'differs'}\nSource-binary builder layout, verified against synthetic original-code tests. A match does not prove ECU identity, an accepted exchange, or flash readiness.`;
+      } catch (error) { frameOut.textContent = `Not inspected: ${error.message}`; }
+    });
+  }
+  const memoryInput = $('marelliMemoryPayload'), memoryKind = $('marelliMemoryKind'), memoryOut = $('marelliMemoryOut');
+  if (memoryInput && memoryKind && memoryOut && $('marelliMemoryRun')) {
+    const clearMemory = () => { memoryOut.textContent = ''; };
+    memoryInput.addEventListener('input', clearMemory); memoryKind.addEventListener('change', clearMemory);
+    $('marelliMemoryRun').addEventListener('click', () => {
+      try {
+        const value = memoryInput.value.trim();
+        if (!/^(?:[0-9a-fA-F]{2}\s*)+$/.test(value)) throw new Error('Enter complete hexadecimal bytes.');
+        const compact = value.replace(/\s/g, '');
+        if (compact.length > 1024) throw new Error('Payload exceeds 512 bytes.');
+        const bytes = Uint8Array.from(compact.match(/../g), x => parseInt(x, 16));
+        const r = inspectMemoryPayload(bytes, memoryKind.value);
+        const detail = r.length === undefined ? `count: ${r.count}` : `mode byte: ${hex(r.mode, 2)}; length: ${hex(r.length, 6)}; end exclusive: ${hex(r.start + r.length, 6)}`;
+        memoryOut.textContent = `Requested address/offset: ${hex(r.start, 6)}; ${detail}\nSource-tool application payload only, not a physical sector map, ECU identification or evidence of acceptance. Framing and responses are not checked.`;
+      } catch (error) { memoryOut.textContent = `Not inspected: ${error.message}`; }
+    });
+  }
   let generation = 0;
   function clearImage() { generation++; imageOut.textContent = ''; }
   image.addEventListener('change', clearImage); acknowledged.addEventListener('change', clearImage);

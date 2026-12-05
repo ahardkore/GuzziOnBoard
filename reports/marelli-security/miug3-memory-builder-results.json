@@ -1,0 +1,83 @@
+[
+  {
+    "artifact": "IAWMIUG3Reader_V0.05.exe",
+    "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+    "entry_va": "0x403cb6",
+    "stop_before_transmit_va": "0x401bfe",
+    "synthetic_payload": "3523",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3Reader_V0.05.exe",
+    "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+    "entry_va": "0x402310",
+    "stop_before_transmit_va": "0x401bfe",
+    "synthetic_payload": "3623c00000f0",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3Reader_V0.05.exe",
+    "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+    "entry_va": "0x402310",
+    "stop_before_transmit_va": "0x401bfe",
+    "synthetic_payload": "3623c7ff8080",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3Writer_V0.06.exe",
+    "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248",
+    "entry_va": "0x402f19",
+    "stop_before_transmit_va": "0x402370",
+    "synthetic_payload": "34c2000003060000",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3Writer_V0.06.exe",
+    "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248",
+    "entry_va": "0x40282a",
+    "stop_before_transmit_va": "0x402370",
+    "synthetic_payload": "3600010203",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "entry_va": "0x403e3f",
+    "stop_before_transmit_va": "0x401d17",
+    "synthetic_payload": "3522",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "entry_va": "0x402a22",
+    "stop_before_transmit_va": "0x401d17",
+    "synthetic_payload": "3424",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "entry_va": "0x402512",
+    "stop_before_transmit_va": "0x401d17",
+    "synthetic_payload": "3622000fe020",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "entry_va": "0x402be3",
+    "stop_before_transmit_va": "0x401d17",
+    "synthetic_payload": "3624000fe00400010203",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  }
+]

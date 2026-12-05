@@ -1,0 +1,236 @@
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x406aa6..0x406d65 exclusive
+  406aa6:	55                   	push   ebp
+  406aa7:	53                   	push   ebx
+  406aa8:	ba 08 00 00 00       	mov    edx,0x8
+  406aad:	83 ec 04             	sub    esp,0x4
+  406ab0:	c7 04 24 00 00 00 00 	mov    DWORD PTR [esp],0x0
+  406ab7:	4a                   	dec    edx
+  406ab8:	75 f3                	jne    0x406aad
+  406aba:	e8 c1 14 02 00       	call   0x427f80
+  406abf:	68 00 a0 0a 00       	push   0xaa000
+  406ac4:	68 01 00 00 00       	push   0x1
+  406ac9:	68 00 60 00 00       	push   0x6000
+  406ace:	ff 74 24 38          	push   DWORD PTR [esp+0x38]
+  406ad2:	e8 7a da ff ff       	call   0x404551
+  406ad7:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+  406adb:	8b 5c 24 14          	mov    ebx,DWORD PTR [esp+0x14]
+  406adf:	21 db                	and    ebx,ebx
+  406ae1:	0f 8e 6f 02 00 00    	jle    0x406d56
+  406ae7:	68 32 00 00 00       	push   0x32
+  406aec:	e8 7c eb 00 00       	call   0x41566d
+  406af1:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406af5:	ba 9e bc 42 00       	mov    edx,0x42bc9e
+  406afa:	8d 8d 8f 00 00 00    	lea    ecx,[ebp+0x8f]
+  406b00:	e8 03 15 00 00       	call   0x408008
+  406b05:	68 01 00 00 00       	push   0x1
+  406b0a:	68 00 00 00 00       	push   0x0
+  406b0f:	68 00 00 00 00       	push   0x0
+  406b14:	68 02 00 01 00       	push   0x10002
+  406b19:	e8 3f 0f 01 00       	call   0x417a5d
+  406b1e:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406b22:	ff b5 9b 00 00 00    	push   DWORD PTR [ebp+0x9b]
+  406b28:	e8 9f 1a 00 00       	call   0x4085cc
+  406b2d:	ff 74 24 30          	push   DWORD PTR [esp+0x30]
+  406b31:	ff 74 24 30          	push   DWORD PTR [esp+0x30]
+  406b35:	e8 52 e0 ff ff       	call   0x404b8c
+  406b3a:	21 c0                	and    eax,eax
+  406b3c:	0f 84 14 02 00 00    	je     0x406d56
+  406b42:	b8 66 ba 42 00       	mov    eax,0x42ba66
+  406b47:	50                   	push   eax
+  406b48:	e8 97 e8 ff ff       	call   0x4053e4
+  406b4d:	c7 05 e8 f7 42 00 00 	mov    DWORD PTR ds:0x42f7e8,0x0
+  406b54:	00 00 00 
+  406b57:	68 00 00 00 00       	push   0x0
+  406b5c:	68 00 00 00 00       	push   0x0
+  406b61:	68 00 00 00 00       	push   0x0
+  406b66:	68 00 00 00 00       	push   0x0
+  406b6b:	68 01 00 01 00       	push   0x10001
+  406b70:	e8 02 0f 01 00       	call   0x417a77
+  406b75:	68 00 00 0b 00       	push   0xb0000
+  406b7a:	68 01 00 00 00       	push   0x1
+  406b7f:	68 00 00 00 00       	push   0x0
+  406b84:	68 00 00 00 00       	push   0x0
+  406b89:	68 01 00 01 00       	push   0x10001
+  406b8e:	e8 e4 0e 01 00       	call   0x417a77
+  406b93:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406b97:	ba 6e b5 42 00       	mov    edx,0x42b56e
+  406b9c:	8d 8d 8f 00 00 00    	lea    ecx,[ebp+0x8f]
+  406ba2:	e8 61 14 00 00       	call   0x408008
+  406ba7:	68 01 00 00 00       	push   0x1
+  406bac:	68 00 00 00 00       	push   0x0
+  406bb1:	68 00 00 00 00       	push   0x0
+  406bb6:	68 02 00 01 00       	push   0x10002
+  406bbb:	e8 9d 0e 01 00       	call   0x417a5d
+  406bc0:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406bc4:	ff b5 9b 00 00 00    	push   DWORD PTR [ebp+0x9b]
+  406bca:	e8 fd 19 00 00       	call   0x4085cc
+  406bcf:	ff 74 24 2c          	push   DWORD PTR [esp+0x2c]
+  406bd3:	e8 48 dc ff ff       	call   0x404820
+  406bd8:	21 c0                	and    eax,eax
+  406bda:	0f 84 76 01 00 00    	je     0x406d56
+  406be0:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406be4:	ff 75 5b             	push   DWORD PTR [ebp+0x5b]
+  406be7:	58                   	pop    eax
+  406be8:	89 44 24 0c          	mov    DWORD PTR [esp+0xc],eax
+  406bec:	ff 74 24 14          	push   DWORD PTR [esp+0x14]
+  406bf0:	58                   	pop    eax
+  406bf1:	89 44 24 18          	mov    DWORD PTR [esp+0x18],eax
+  406bf5:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+  406bf9:	f7 db                	neg    ebx
+  406bfb:	81 c3 00 00 0b 00    	add    ebx,0xb0000
+  406c01:	3b 5c 24 14          	cmp    ebx,DWORD PTR [esp+0x14]
+  406c05:	7d 10                	jge    0x406c17
+  406c07:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+  406c0b:	f7 db                	neg    ebx
+  406c0d:	81 c3 00 00 0b 00    	add    ebx,0xb0000
+  406c13:	89 5c 24 18          	mov    DWORD PTR [esp+0x18],ebx
+  406c17:	ff 74 24 18          	push   DWORD PTR [esp+0x18]
+  406c1b:	ff 74 24 10          	push   DWORD PTR [esp+0x10]
+  406c1f:	8b 6c 24 38          	mov    ebp,DWORD PTR [esp+0x38]
+  406c23:	ff 75 4f             	push   DWORD PTR [ebp+0x4f]
+  406c26:	ff 74 24 38          	push   DWORD PTR [esp+0x38]
+  406c2a:	e8 b2 bd ff ff       	call   0x4029e1
+  406c2f:	21 c0                	and    eax,eax
+  406c31:	74 48                	je     0x406c7b
+  406c33:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+  406c37:	03 5c 24 18          	add    ebx,DWORD PTR [esp+0x18]
+  406c3b:	89 5c 24 0c          	mov    DWORD PTR [esp+0xc],ebx
+  406c3f:	ff 74 24 0c          	push   DWORD PTR [esp+0xc]
+  406c43:	68 02 00 00 00       	push   0x2
+  406c48:	68 00 00 00 00       	push   0x0
+  406c4d:	68 00 00 00 00       	push   0x0
+  406c52:	68 01 00 01 00       	push   0x10001
+  406c57:	e8 1b 0e 01 00       	call   0x417a77
+  406c5c:	ff 74 24 0c          	push   DWORD PTR [esp+0xc]
+  406c60:	68 00 00 00 00       	push   0x0
+  406c65:	68 01 00 00 00       	push   0x1
+  406c6a:	68 00 00 00 00       	push   0x0
+  406c6f:	68 02 00 01 00       	push   0x10002
+  406c74:	e8 fe 0d 01 00       	call   0x417a77
+  406c79:	eb 08                	jmp    0x406c83
+  406c7b:	c7 44 24 1c 01 00 00 	mov    DWORD PTR [esp+0x1c],0x1
+  406c82:	00 
+  406c83:	68 32 00 00 00       	push   0x32
+  406c88:	e8 e0 e9 00 00       	call   0x41566d
+  406c8d:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+  406c91:	81 fb ff ff 0a 00    	cmp    ebx,0xaffff
+  406c97:	7d 09                	jge    0x406ca2
+  406c99:	83 7c 24 1c 00       	cmp    DWORD PTR [esp+0x1c],0x0
+  406c9e:	75 02                	jne    0x406ca2
+  406ca0:	eb 07                	jmp    0x406ca9
+  406ca2:	b8 01 00 00 00       	mov    eax,0x1
+  406ca7:	eb 02                	jmp    0x406cab
+  406ca9:	31 c0                	xor    eax,eax
+  406cab:	21 c0                	and    eax,eax
+  406cad:	0f 84 42 ff ff ff    	je     0x406bf5
+  406cb3:	c7 05 e8 f7 42 00 01 	mov    DWORD PTR ds:0x42f7e8,0x1
+  406cba:	00 00 00 
+  406cbd:	ff 74 24 2c          	push   DWORD PTR [esp+0x2c]
+  406cc1:	e8 61 fd ff ff       	call   0x406a27
+  406cc6:	21 c0                	and    eax,eax
+  406cc8:	0f 84 88 00 00 00    	je     0x406d56
+  406cce:	83 7c 24 1c 00       	cmp    DWORD PTR [esp+0x1c],0x0
+  406cd3:	74 04                	je     0x406cd9
+  406cd5:	31 c0                	xor    eax,eax
+  406cd7:	eb 05                	jmp    0x406cde
+  406cd9:	b8 01 00 00 00       	mov    eax,0x1
+  406cde:	21 c0                	and    eax,eax
+  406ce0:	74 74                	je     0x406d56
+  406ce2:	b8 3c bc 42 00       	mov    eax,0x42bc3c
+  406ce7:	50                   	push   eax
+  406ce8:	e8 f7 e6 ff ff       	call   0x4053e4
+  406ced:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406cf1:	ba 50 b9 42 00       	mov    edx,0x42b950
+  406cf6:	8d 8d 8f 00 00 00    	lea    ecx,[ebp+0x8f]
+  406cfc:	e8 07 13 00 00       	call   0x408008
+  406d01:	68 01 00 00 00       	push   0x1
+  406d06:	68 00 00 00 00       	push   0x0
+  406d0b:	68 00 00 00 00       	push   0x0
+  406d10:	68 02 00 01 00       	push   0x10002
+  406d15:	e8 43 0d 01 00       	call   0x417a5d
+  406d1a:	8b 6c 24 30          	mov    ebp,DWORD PTR [esp+0x30]
+  406d1e:	ff b5 9b 00 00 00    	push   DWORD PTR [ebp+0x9b]
+  406d24:	e8 a3 18 00 00       	call   0x4085cc
+  406d29:	68 64 00 00 00       	push   0x64
+  406d2e:	e8 3a e9 00 00       	call   0x41566d
+  406d33:	ff 74 24 30          	push   DWORD PTR [esp+0x30]
+  406d37:	ff 74 24 30          	push   DWORD PTR [esp+0x30]
+  406d3b:	e8 0f e2 ff ff       	call   0x404f4f
+  406d40:	21 c0                	and    eax,eax
+  406d42:	74 12                	je     0x406d56
+  406d44:	b8 9c b1 42 00       	mov    eax,0x42b19c
+  406d49:	50                   	push   eax
+  406d4a:	e8 95 e6 ff ff       	call   0x4053e4
+  406d4f:	c7 04 24 01 00 00 00 	mov    DWORD PTR [esp],0x1
+  406d56:	8b 04 24             	mov    eax,DWORD PTR [esp]
+  406d59:	eb 02                	jmp    0x406d5d
+  406d5b:	31 c0                	xor    eax,eax
+  406d5d:	83 c4 20             	add    esp,0x20
+  406d60:	5b                   	pop    ebx
+  406d61:	5d                   	pop    ebp
+  406d62:	c2 08 00             	ret    0x8
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x404b8c..0x404be6 exclusive
+  404b8c:	55                   	push   ebp
+  404b8d:	53                   	push   ebx
+  404b8e:	31 c0                	xor    eax,eax
+  404b90:	50                   	push   eax
+  404b91:	e8 ea 33 02 00       	call   0x427f80
+  404b96:	8b 6c 24 14          	mov    ebp,DWORD PTR [esp+0x14]
+  404b9a:	ff 75 6b             	push   DWORD PTR [ebp+0x6b]
+  404b9d:	8b 6c 24 18          	mov    ebp,DWORD PTR [esp+0x18]
+  404ba1:	ff 75 5f             	push   DWORD PTR [ebp+0x5f]
+  404ba4:	8b 6c 24 1c          	mov    ebp,DWORD PTR [esp+0x1c]
+  404ba8:	ff 75 5b             	push   DWORD PTR [ebp+0x5b]
+  404bab:	ff 74 24 1c          	push   DWORD PTR [esp+0x1c]
+  404baf:	e8 10 02 00 00       	call   0x404dc4
+  404bb4:	21 c0                	and    eax,eax
+  404bb6:	74 1f                	je     0x404bd7
+  404bb8:	8b 6c 24 14          	mov    ebp,DWORD PTR [esp+0x14]
+  404bbc:	ff 75 73             	push   DWORD PTR [ebp+0x73]
+  404bbf:	bb 01 00 00 00       	mov    ebx,0x1
+  404bc4:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  404bc7:	75 0d                	jne    0x404bd6
+  404bc9:	ff 74 24 14          	push   DWORD PTR [esp+0x14]
+  404bcd:	e8 0f d8 ff ff       	call   0x4023e1
+  404bd2:	89 44 24 04          	mov    DWORD PTR [esp+0x4],eax
+  404bd6:	58                   	pop    eax
+  404bd7:	8b 04 24             	mov    eax,DWORD PTR [esp]
+  404bda:	eb 02                	jmp    0x404bde
+  404bdc:	31 c0                	xor    eax,eax
+  404bde:	83 c4 04             	add    esp,0x4
+  404be1:	5b                   	pop    ebx
+  404be2:	5d                   	pop    ebp
+  404be3:	c2 08 00             	ret    0x8
+# Original artifact IAW7SMWriter_V0.08.exe VA 0x404f4f..0x404fab exclusive
+  404f4f:	55                   	push   ebp
+  404f50:	53                   	push   ebx
+  404f51:	31 c0                	xor    eax,eax
+  404f53:	50                   	push   eax
+  404f54:	e8 27 30 02 00       	call   0x427f80
+  404f59:	8b 6c 24 14          	mov    ebp,DWORD PTR [esp+0x14]
+  404f5d:	ff 75 5f             	push   DWORD PTR [ebp+0x5f]
+  404f60:	8b 6c 24 18          	mov    ebp,DWORD PTR [esp+0x18]
+  404f64:	ff 75 5b             	push   DWORD PTR [ebp+0x5b]
+  404f67:	8b 6c 24 1c          	mov    ebp,DWORD PTR [esp+0x1c]
+  404f6b:	0f b7 45 63          	movzx  eax,WORD PTR [ebp+0x63]
+  404f6f:	50                   	push   eax
+  404f70:	ff 74 24 1c          	push   DWORD PTR [esp+0x1c]
+  404f74:	e8 df 20 00 00       	call   0x407058
+  404f79:	21 c0                	and    eax,eax
+  404f7b:	74 1f                	je     0x404f9c
+  404f7d:	8b 6c 24 14          	mov    ebp,DWORD PTR [esp+0x14]
+  404f81:	ff 75 73             	push   DWORD PTR [ebp+0x73]
+  404f84:	bb 01 00 00 00       	mov    ebx,0x1
+  404f89:	3b 1c 24             	cmp    ebx,DWORD PTR [esp]
+  404f8c:	75 0d                	jne    0x404f9b
+  404f8e:	ff 74 24 14          	push   DWORD PTR [esp+0x14]
+  404f92:	e8 23 db ff ff       	call   0x402aba
+  404f97:	89 44 24 04          	mov    DWORD PTR [esp+0x4],eax
+  404f9b:	58                   	pop    eax
+  404f9c:	8b 04 24             	mov    eax,DWORD PTR [esp]
+  404f9f:	eb 02                	jmp    0x404fa3
+  404fa1:	31 c0                	xor    eax,eax
+  404fa3:	83 c4 04             	add    esp,0x4
+  404fa6:	5b                   	pop    ebx
+  404fa7:	5d                   	pop    ebp
+  404fa8:	c2 08 00             	ret    0x8

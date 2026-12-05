@@ -1,0 +1,188 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "entry_va": "0x402663",
+  "synthetic_only": true,
+  "checked_imports": {
+    "0x429f70": "Sleep",
+    "0x429f74": "QueryPerformanceFrequency",
+    "0x429f78": "QueryPerformanceCounter",
+    "0x429f7c": "GetTickCount",
+    "0x42a25c": "timeBeginPeriod"
+  },
+  "stubbed_callees": [
+    "0x41220f",
+    "0x4086af",
+    "0x4121ee",
+    "0x4086e8",
+    "0x408722",
+    "0x4146c3"
+  ],
+  "results": [
+    {
+      "case": "immediate_55",
+      "synthetic_bytes": "55",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 1,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x402753",
+      "bounded_stop": false,
+      "handshake_accepted": true,
+      "matches": true
+    },
+    {
+      "case": "echo_then_55",
+      "synthetic_bytes": "8055",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 2,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x402753",
+      "bounded_stop": false,
+      "handshake_accepted": true,
+      "matches": true
+    },
+    {
+      "case": "noise_then_55",
+      "synthetic_bytes": "128055",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 3,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x402753",
+      "bounded_stop": false,
+      "handshake_accepted": true,
+      "matches": true
+    },
+    {
+      "case": "send_zero_still_accepts",
+      "synthetic_bytes": "55",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 0,
+      "sends": [
+        "80"
+      ],
+      "read_count": 1,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x402753",
+      "bounded_stop": false,
+      "handshake_accepted": true,
+      "matches": true
+    },
+    {
+      "case": "empty_timeout",
+      "synthetic_bytes": "",
+      "synthetic_clock_values": [
+        100,
+        20101
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 0,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 1,
+      "stop_va": "0x40314d",
+      "bounded_stop": false,
+      "handshake_accepted": false,
+      "matches": true
+    },
+    {
+      "case": "deadline_equality_retries",
+      "synthetic_bytes": "",
+      "synthetic_clock_values": [
+        100,
+        20100,
+        20101
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80",
+        "80"
+      ],
+      "read_count": 0,
+      "sleeps": [
+        50,
+        50
+      ],
+      "progress_display_count": 1,
+      "stop_va": "0x40314d",
+      "bounded_stop": false,
+      "handshake_accepted": false,
+      "matches": true
+    },
+    {
+      "case": "continuous_noise_bounded",
+      "synthetic_bytes": "12121212121212121212121212121212",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 16,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x4086e8",
+      "bounded_stop": true,
+      "handshake_accepted": false,
+      "matches": true
+    },
+    {
+      "case": "continuous_echo_bounded",
+      "synthetic_bytes": "80808080808080808080808080808080",
+      "synthetic_clock_values": [
+        100
+      ],
+      "stub_send_result": 1,
+      "sends": [
+        "80"
+      ],
+      "read_count": 16,
+      "sleeps": [
+        50
+      ],
+      "progress_display_count": 0,
+      "stop_va": "0x4086e8",
+      "bounded_stop": true,
+      "handshake_accepted": false,
+      "matches": true
+    }
+  ]
+}

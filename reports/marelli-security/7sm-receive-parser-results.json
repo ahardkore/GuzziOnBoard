@@ -1,0 +1,208 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "entry_va": "0x403770",
+  "synthetic_only": true,
+  "clock_model": "100ms per call, deadline refreshed by original code",
+  "stubbed_vas": {
+    "0x427f80": "runtime prologue",
+    "0x40b772": "queue availability",
+    "0x40b7ac": "read one synthetic byte",
+    "0x4155cc": "clock",
+    "0x41566d": "sleep",
+    "0x405579": "receive logging",
+    "0x4270e0": "write one byte"
+  },
+  "results": [
+    {
+      "case": "short_c4",
+      "synthetic_stream": "0273c439",
+      "requested_service": 51,
+      "return": 1,
+      "written_bytes": "c4",
+      "consumed_bytes": 4,
+      "clock_calls": 12,
+      "matches": true
+    },
+    {
+      "case": "short_c5",
+      "synthetic_stream": "0273c53a",
+      "requested_service": 51,
+      "return": 1,
+      "written_bytes": "c5",
+      "consumed_bytes": 4,
+      "clock_calls": 12,
+      "matches": true
+    },
+    {
+      "case": "two_output_bytes",
+      "synthetic_stream": "0373c4124c",
+      "requested_service": 51,
+      "return": 2,
+      "written_bytes": "c412",
+      "consumed_bytes": 5,
+      "clock_calls": 15,
+      "matches": true
+    },
+    {
+      "case": "no_output_bytes",
+      "synthetic_stream": "017374",
+      "requested_service": 51,
+      "return": 0,
+      "written_bytes": "",
+      "consumed_bytes": 3,
+      "clock_calls": 9,
+      "matches": true
+    },
+    {
+      "case": "addressed",
+      "synthetic_stream": "82f11073c4ba",
+      "requested_service": 51,
+      "return": 1,
+      "written_bytes": "c4",
+      "consumed_bytes": 6,
+      "clock_calls": 18,
+      "matches": true
+    },
+    {
+      "case": "explicit_length",
+      "synthetic_stream": "80f1100273c4ba",
+      "requested_service": 51,
+      "return": 1,
+      "written_bytes": "c4",
+      "consumed_bytes": 7,
+      "clock_calls": 21,
+      "matches": true
+    },
+    {
+      "case": "wildcard_service",
+      "synthetic_stream": "0273c439",
+      "requested_service": 255,
+      "return": 1,
+      "written_bytes": "c4",
+      "consumed_bytes": 4,
+      "clock_calls": 12,
+      "matches": true
+    },
+    {
+      "case": "negative_busy",
+      "synthetic_stream": "037f3321d6",
+      "requested_service": 51,
+      "return": -2,
+      "written_bytes": "3321",
+      "consumed_bytes": 5,
+      "clock_calls": 15,
+      "matches": true
+    },
+    {
+      "case": "negative_other_service",
+      "synthetic_stream": "037f99223d",
+      "requested_service": 51,
+      "return": -2,
+      "written_bytes": "9922",
+      "consumed_bytes": 5,
+      "clock_calls": 15,
+      "matches": true
+    },
+    {
+      "case": "bad_checksum_positive",
+      "synthetic_stream": "0273c400",
+      "requested_service": 51,
+      "return": -3,
+      "written_bytes": "c4",
+      "consumed_bytes": 4,
+      "clock_calls": 12,
+      "matches": true
+    },
+    {
+      "case": "bad_checksum_negative",
+      "synthetic_stream": "037f332100",
+      "requested_service": 51,
+      "return": -2,
+      "written_bytes": "3321",
+      "consumed_bytes": 5,
+      "clock_calls": 15,
+      "matches": true
+    },
+    {
+      "case": "truncated_positive",
+      "synthetic_stream": "0273c4",
+      "requested_service": 51,
+      "return": -99,
+      "written_bytes": "c4",
+      "consumed_bytes": 3,
+      "clock_calls": 20,
+      "matches": true
+    },
+    {
+      "case": "truncated_negative",
+      "synthetic_stream": "037f3321",
+      "requested_service": 51,
+      "return": -2,
+      "written_bytes": "3321",
+      "consumed_bytes": 4,
+      "clock_calls": 23,
+      "matches": true
+    },
+    {
+      "case": "wrong_service",
+      "synthetic_stream": "0274c43a",
+      "requested_service": 51,
+      "return": -99,
+      "written_bytes": "",
+      "consumed_bytes": 4,
+      "clock_calls": 23,
+      "matches": true
+    },
+    {
+      "case": "wrong_target",
+      "synthetic_stream": "82f01073c4b9",
+      "requested_service": 51,
+      "return": -99,
+      "written_bytes": "c4b9",
+      "consumed_bytes": 6,
+      "clock_calls": 29,
+      "matches": true
+    },
+    {
+      "case": "wrong_source",
+      "synthetic_stream": "82f11173c4bb",
+      "requested_service": 51,
+      "return": -99,
+      "written_bytes": "",
+      "consumed_bytes": 6,
+      "clock_calls": 29,
+      "matches": true
+    },
+    {
+      "case": "negative_marker_only",
+      "synthetic_stream": "037f",
+      "requested_service": 51,
+      "return": -2,
+      "written_bytes": "",
+      "consumed_bytes": 2,
+      "clock_calls": 17,
+      "matches": true
+    },
+    {
+      "case": "explicit_255_length",
+      "synthetic_stream": "80f110ff73000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfd76",
+      "requested_service": 51,
+      "return": 254,
+      "written_bytes": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfd",
+      "consumed_bytes": 260,
+      "clock_calls": 780,
+      "matches": true
+    },
+    {
+      "case": "empty",
+      "synthetic_stream": "",
+      "requested_service": 51,
+      "return": -99,
+      "written_bytes": "",
+      "consumed_bytes": 0,
+      "clock_calls": 12,
+      "matches": true
+    }
+  ]
+}

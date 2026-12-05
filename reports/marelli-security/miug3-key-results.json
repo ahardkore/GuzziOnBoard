@@ -1,0 +1,77 @@
+[
+  {
+    "artifact": "IAWMIUG3Writer_V0.06.exe",
+    "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248",
+    "va": "0x403218",
+    "matching_inputs": 1003,
+    "hooks": {
+      "0x426800": "runtime prologue no-op",
+      "0x4039dc": "16-bit list push",
+      "0x4068e1": "16-bit list pop"
+    },
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "14b20166"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "e8e6d59a"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "7a9f26b2"
+      }
+    ]
+  },
+  {
+    "artifact": "IAWMIUG3Reader_V0.05.exe",
+    "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+    "va": "0x40245d",
+    "matching_inputs": 1003,
+    "hooks": {
+      "0x41cb50": "runtime prologue no-op",
+      "0x40293e": "16-bit list push",
+      "0x404916": "16-bit list pop"
+    },
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "14b20166"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "e8e6d59a"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "7a9f26b2"
+      }
+    ]
+  },
+  {
+    "artifact": "IAWMIUG3EEPROMTool_V0.02.exe",
+    "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+    "va": "0x40265f",
+    "matching_inputs": 1003,
+    "hooks": {
+      "0x41d100": "runtime prologue no-op",
+      "0x4029ff": "16-bit list push",
+      "0x404a1c": "16-bit list pop"
+    },
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "14b20166"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "e8e6d59a"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "7a9f26b2"
+      }
+    ]
+  }
+]

@@ -1,0 +1,98 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "entry_va": "0x40575e",
+  "synthetic_only": true,
+  "file_and_ui_runtime_hooks": [
+    "0x426d90",
+    "0x408028",
+    "0x416750",
+    "0x416810",
+    "0x416860",
+    "0x416380",
+    "0x407008",
+    "0x407eb6",
+    "0x426bf0",
+    "0x426cf0",
+    "0x426c30",
+    "0x426cc0",
+    "0x407052",
+    "0x4070b0",
+    "0x425a90",
+    "0x426df0",
+    "0x40aa43",
+    "0x40aa12"
+  ],
+  "original_sum_encoding_and_byte_helpers_executed": true,
+  "results": [
+    {
+      "case": "valid_synthetic",
+      "return": 1,
+      "mode_field": 1,
+      "synthetic_read_counts": [
+        327680
+      ],
+      "file_close_calls": 1,
+      "stubbed_dialog_calls": [],
+      "matches": true
+    },
+    {
+      "case": "first_signature_failure",
+      "return": 0,
+      "mode_field": 0,
+      "synthetic_read_counts": [
+        327680
+      ],
+      "file_close_calls": 1,
+      "stubbed_dialog_calls": [
+        "0x40aa43"
+      ],
+      "matches": true
+    },
+    {
+      "case": "last_signature_failure",
+      "return": 0,
+      "mode_field": 0,
+      "synthetic_read_counts": [
+        327680
+      ],
+      "file_close_calls": 1,
+      "stubbed_dialog_calls": [
+        "0x40aa43"
+      ],
+      "matches": true
+    },
+    {
+      "case": "short_read",
+      "return": 0,
+      "mode_field": 1,
+      "synthetic_read_counts": [
+        327679
+      ],
+      "file_close_calls": 1,
+      "stubbed_dialog_calls": [],
+      "matches": true
+    },
+    {
+      "case": "open_failure",
+      "return": 0,
+      "mode_field": 0,
+      "synthetic_read_counts": [],
+      "file_close_calls": 0,
+      "stubbed_dialog_calls": [],
+      "matches": true
+    },
+    {
+      "case": "size_rejected",
+      "return": 0,
+      "mode_field": 0,
+      "synthetic_read_counts": [],
+      "file_close_calls": 1,
+      "stubbed_dialog_calls": [
+        "0x40aa12",
+        "0x40aa43"
+      ],
+      "matches": true
+    }
+  ]
+}

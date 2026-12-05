@@ -1,0 +1,751 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "synthetic_only": true,
+  "echo_poll_bound": 16,
+  "stubbed_callees": [
+    "0x423eb0",
+    "0x4156d8",
+    "0x41582b",
+    "0x4086af",
+    "0x4086e8",
+    "0x408722",
+    "0x4121ee"
+  ],
+  "cases": [
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "normal",
+      "request": "03000000",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        500
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "send_zero",
+      "request": "03000000",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        500
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "read_zero",
+      "request": "03000000",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        500
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "response_timeout",
+      "request": "03000000",
+      "result": -1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4
+      ],
+      "parser_budgets": [
+        500
+      ],
+      "sleep_1_count": 500,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "no_echo",
+      "request": "03000000",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "setup",
+      "entry_va": "0x40344a",
+      "mode": "short_echo",
+      "request": "03000000",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "normal",
+      "request": "0771fa00ffff0369",
+      "result": 22136,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        62
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "send_zero",
+      "request": "0771fa00ffff0369",
+      "result": 22136,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        62
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "read_zero",
+      "request": "0771fa00ffff0369",
+      "result": 22136,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        8,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        62
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "response_timeout",
+      "request": "0771fa00ffff0369",
+      "result": -1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        8
+      ],
+      "parser_budgets": [
+        62
+      ],
+      "sleep_1_count": 62,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "no_echo",
+      "request": "0771fa00ffff0369",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "range",
+      "entry_va": "0x403b49",
+      "mode": "short_echo",
+      "request": "0771fa00ffff0369",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "normal",
+      "request": "03300030",
+      "result": 288,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        50
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "send_zero",
+      "request": "03300030",
+      "result": 288,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        50
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "read_zero",
+      "request": "03300030",
+      "result": 288,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        50
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "response_timeout",
+      "request": "03300030",
+      "result": -1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4
+      ],
+      "parser_budgets": [
+        50
+      ],
+      "sleep_1_count": 50,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "no_echo",
+      "request": "03300030",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "status",
+      "entry_va": "0x4020b0",
+      "mode": "short_echo",
+      "request": "03300030",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "normal",
+      "request": "0472040076",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "send_zero",
+      "request": "0472040076",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "read_zero",
+      "request": "0472040076",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        5,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "response_timeout",
+      "request": "0472040076",
+      "result": -1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        5
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 200,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "no_echo",
+      "request": "0472040076",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "command",
+      "entry_va": "0x401fde",
+      "mode": "short_echo",
+      "request": "0472040076",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "normal",
+      "request": "03050005",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "send_zero",
+      "request": "03050005",
+      "result": -1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "read_zero",
+      "request": "03050005",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4,
+        1,
+        1,
+        1,
+        1
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 0,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "response_timeout",
+      "request": "03050005",
+      "result": 1,
+      "bounded_stop": false,
+      "echo_poll_observations": [],
+      "read_lengths": [
+        4
+      ],
+      "parser_budgets": [
+        200
+      ],
+      "sleep_1_count": 200,
+      "scratch_free_count": 1,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "no_echo",
+      "request": "03050005",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    },
+    {
+      "helper": "finish",
+      "entry_va": "0x4042d4",
+      "mode": "short_echo",
+      "request": "03050005",
+      "result": null,
+      "bounded_stop": true,
+      "echo_poll_observations": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "read_lengths": [],
+      "parser_budgets": [],
+      "sleep_1_count": 0,
+      "scratch_free_count": 0,
+      "matches": true
+    }
+  ]
+}

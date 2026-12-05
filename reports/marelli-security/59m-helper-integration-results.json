@@ -1,0 +1,523 @@
+{
+  "artifact": "IAW5xWriter_V0.24.exe",
+  "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16",
+  "synthetic_only": true,
+  "entry_va": "0x40253f",
+  "stubbed_callees": [
+    "0x426410",
+    "0x416516",
+    "0x4254e0",
+    "0x4054b6",
+    "0x404c25"
+  ],
+  "cases": [
+    {
+      "case": "normal",
+      "source_length": 245760,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 1,
+      "blocks": 1920,
+      "data_bytes": 245760,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        262016,
+        128
+      ],
+      "service_order": "34,36,36,36...",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 1920,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "block",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "97f35eff7140c11c5efca0ce97dc2fd8f774f51adb62b8896fd7a1938a2b6ec2",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "remainder257",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 1,
+      "blocks": 3,
+      "data_bytes": 257,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16640,
+        1
+      ],
+      "service_order": "34,36,36,36...",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 3,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "block",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "a4c133535981d9ba2206ac95f5b3757b6d62d61d6f42109a46cb24e972fb68de",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "download_rx_zero",
+      "source_length": 257,
+      "download_rx_result": 0,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 0,
+      "data_bytes": 0,
+      "first_block": null,
+      "last_block": null,
+      "service_order": "34",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 0,
+        "exit": 0
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          0
+        ]
+      ],
+      "last_helper_return": [
+        "download",
+        0
+      ],
+      "packet_stream_sha256": "c6346f97129df01f4af7bd91d0111dad8a8643fc01881c6fd33dbb95fc304254",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "download_rx_negative",
+      "source_length": 257,
+      "download_rx_result": -1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 0,
+      "data_bytes": 0,
+      "first_block": null,
+      "last_block": null,
+      "service_order": "34",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 0,
+        "exit": 0
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          0
+        ]
+      ],
+      "last_helper_return": [
+        "download",
+        0
+      ],
+      "packet_stream_sha256": "c6346f97129df01f4af7bd91d0111dad8a8643fc01881c6fd33dbb95fc304254",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "download_rx_two",
+      "source_length": 257,
+      "download_rx_result": 2,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 0,
+      "data_bytes": 0,
+      "first_block": null,
+      "last_block": null,
+      "service_order": "34",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 0,
+        "exit": 0
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          0
+        ]
+      ],
+      "last_helper_return": [
+        "download",
+        0
+      ],
+      "packet_stream_sha256": "c6346f97129df01f4af7bd91d0111dad8a8643fc01881c6fd33dbb95fc304254",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "download_capacity_zero",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 0,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 0,
+      "data_bytes": 0,
+      "first_block": null,
+      "last_block": null,
+      "service_order": "34",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 0,
+        "exit": 0
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          0
+        ]
+      ],
+      "last_helper_return": [
+        "download",
+        0
+      ],
+      "packet_stream_sha256": "c6346f97129df01f4af7bd91d0111dad8a8643fc01881c6fd33dbb95fc304254",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "block_rx_positive",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 1,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 1,
+      "data_bytes": 128,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16384,
+        128
+      ],
+      "service_order": "34,36,37",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 1,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          0
+        ],
+        [
+          "exit",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "aaab9667cbf442e6b70cf4b037365cb2224e498a4f570c3adff69dd8f6898723",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "block_rx_negative",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": -1,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 1,
+      "data_bytes": 128,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16384,
+        128
+      ],
+      "service_order": "34,36,37",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 1,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          0
+        ],
+        [
+          "exit",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "aaab9667cbf442e6b70cf4b037365cb2224e498a4f570c3adff69dd8f6898723",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "exit_rx_positive",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 1,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 3,
+      "data_bytes": 257,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16640,
+        1
+      ],
+      "service_order": "34,36,36,36...",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 3,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "block",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        0
+      ],
+      "packet_stream_sha256": "a4c133535981d9ba2206ac95f5b3757b6d62d61d6f42109a46cb24e972fb68de",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "exit_rx_negative",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": -1,
+      "transmit_stub_result": 1,
+      "scheduler_result": 0,
+      "blocks": 3,
+      "data_bytes": 257,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16640,
+        1
+      ],
+      "service_order": "34,36,36,36...",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 3,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "block",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        0
+      ],
+      "packet_stream_sha256": "a4c133535981d9ba2206ac95f5b3757b6d62d61d6f42109a46cb24e972fb68de",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "transmit_zero_ignored",
+      "source_length": 257,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 0,
+      "scheduler_result": 1,
+      "blocks": 3,
+      "data_bytes": 257,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16640,
+        1
+      ],
+      "service_order": "34,36,36,36...",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 3,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "block",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "a4c133535981d9ba2206ac95f5b3757b6d62d61d6f42109a46cb24e972fb68de",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "zero_source_length",
+      "source_length": 0,
+      "download_rx_result": 1,
+      "capacity_byte": 129,
+      "block_rx_result": 0,
+      "exit_rx_result": 0,
+      "transmit_stub_result": 1,
+      "scheduler_result": 1,
+      "blocks": 1,
+      "data_bytes": 0,
+      "first_block": [
+        16384,
+        0
+      ],
+      "last_block": [
+        16384,
+        0
+      ],
+      "service_order": "34,36,37",
+      "helper_return_counts": {
+        "download": 1,
+        "block": 1,
+        "exit": 1
+      },
+      "first_helper_returns": [
+        [
+          "download",
+          129
+        ],
+        [
+          "block",
+          1
+        ],
+        [
+          "exit",
+          1
+        ]
+      ],
+      "last_helper_return": [
+        "exit",
+        1
+      ],
+      "packet_stream_sha256": "7f3f4fe416da03a11a1c28c9c73b417e7d3235d689622422b39cefa0f59833be",
+      "source_unchanged": true,
+      "matches": true
+    }
+  ]
+}

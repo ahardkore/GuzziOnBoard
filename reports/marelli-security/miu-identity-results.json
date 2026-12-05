@@ -1,0 +1,111 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "synthetic_only": true,
+  "entry_va": "0x402eba",
+  "hooks": [
+    "0x426d90",
+    "0x40282c",
+    "0x4067b4",
+    "0x4073a5 imported memcpy"
+  ],
+  "original_copy_wrapper_executed": "0x425fc0",
+  "results": [
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": -2,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 0,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 1,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 61,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 62,
+      "result": 1,
+      "copied_bytes": 61,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 0,
+      "stub_parser_result": 63,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": -2,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 0,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 1,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 61,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 62,
+      "result": 1,
+      "copied_bytes": 61,
+      "destination_guards_intact": true,
+      "matches": true
+    },
+    {
+      "stub_send_result": 1,
+      "stub_parser_result": 63,
+      "result": 0,
+      "copied_bytes": 0,
+      "destination_guards_intact": true,
+      "matches": true
+    }
+  ]
+}

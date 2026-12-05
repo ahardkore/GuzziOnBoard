@@ -1,0 +1,275 @@
+{
+  "source_commit": "e251b7e5fe9dbe42559461044705a224be1bfdb2",
+  "artifacts": [
+    {
+      "archive": "IAW15xEEPROMTool_V0.04.zip",
+      "archive_sha256": "3d294470ffbffd4fbf18ad1939ea1b4e36c19db7f34c3c321705decafce5e6a5",
+      "manifest_matches": true,
+      "member": "IAW15xEEPROMTool_V0.04.exe",
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x20bd",
+          "raw_offset": "0x400",
+          "raw_size": "0x2200"
+        },
+        {
+          "name": ".text",
+          "va": "0x404000",
+          "virtual_size": "0x17f69",
+          "raw_offset": "0x2600",
+          "raw_size": "0x18000"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x41c000",
+          "virtual_size": "0x3fe",
+          "raw_offset": "0x1a600",
+          "raw_size": "0x400"
+        },
+        {
+          "name": ".data",
+          "va": "0x41d000",
+          "virtual_size": "0x4260",
+          "raw_offset": "0x1aa00",
+          "raw_size": "0x3800"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x422000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x1e200",
+          "raw_size": "0x1200"
+        }
+      ]
+    },
+    {
+      "archive": "IAW15xReader_V0.68.zip",
+      "archive_sha256": "50f2c90a202d935d87cc3e292b11c5f4420158a7c3d908a330e0cff61b7e9520",
+      "manifest_matches": true,
+      "member": "IAW15xReader_V0.68.exe",
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x1915",
+          "raw_offset": "0x400",
+          "raw_size": "0x1a00"
+        },
+        {
+          "name": ".text",
+          "va": "0x403000",
+          "virtual_size": "0x17250",
+          "raw_offset": "0x1e00",
+          "raw_size": "0x17400"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x41b000",
+          "virtual_size": "0x54c",
+          "raw_offset": "0x19200",
+          "raw_size": "0x600"
+        },
+        {
+          "name": ".data",
+          "va": "0x41c000",
+          "virtual_size": "0x4734",
+          "raw_offset": "0x19800",
+          "raw_size": "0x3c00"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x421000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x1d400",
+          "raw_size": "0x1200"
+        }
+      ]
+    },
+    {
+      "archive": "IAW15xWriter_V0.27.zip",
+      "archive_sha256": "502ee0588e271e20fa311bc83e48deb1cd2b885f7e04ceb875f8c654e2f3f028",
+      "manifest_matches": true,
+      "member": "IAW15xWriter_V0.27.exe",
+      "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x3430",
+          "raw_offset": "0x400",
+          "raw_size": "0x3600"
+        },
+        {
+          "name": ".text",
+          "va": "0x405000",
+          "virtual_size": "0x200e0",
+          "raw_offset": "0x3a00",
+          "raw_size": "0x20200"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x426000",
+          "virtual_size": "0x8c4",
+          "raw_offset": "0x23c00",
+          "raw_size": "0xa00"
+        },
+        {
+          "name": ".data",
+          "va": "0x427000",
+          "virtual_size": "0x5cec",
+          "raw_offset": "0x24600",
+          "raw_size": "0x4600"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x42d000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x28c00",
+          "raw_size": "0x1200"
+        }
+      ]
+    },
+    {
+      "archive": "IAW7SMEEPROMTool_V0.01.zip",
+      "archive_sha256": "e3df932065f0cba6fca07da323568e4682014cec1c5c5dd4917f61970427cf8e",
+      "manifest_matches": true,
+      "member": "IAW7SMEEPROMTool_V0.01.exe",
+      "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x36ba",
+          "raw_offset": "0x400",
+          "raw_size": "0x3800"
+        },
+        {
+          "name": ".text",
+          "va": "0x405000",
+          "virtual_size": "0x196c0",
+          "raw_offset": "0x3c00",
+          "raw_size": "0x19800"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x41f000",
+          "virtual_size": "0x5a0",
+          "raw_offset": "0x1d400",
+          "raw_size": "0x600"
+        },
+        {
+          "name": ".data",
+          "va": "0x420000",
+          "virtual_size": "0x4cd8",
+          "raw_offset": "0x1da00",
+          "raw_size": "0x3e00"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x425000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x21800",
+          "raw_size": "0x1200"
+        }
+      ]
+    },
+    {
+      "archive": "IAW7SMReader_V0.03.zip",
+      "archive_sha256": "0597d5119a32a783558143fae493fc9c6d45f68f4f5f40804e84d9eeb9f00a55",
+      "manifest_matches": true,
+      "member": "IAW7SMReader_V0.03.exe",
+      "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x3413",
+          "raw_offset": "0x400",
+          "raw_size": "0x3600"
+        },
+        {
+          "name": ".text",
+          "va": "0x405000",
+          "virtual_size": "0x17d80",
+          "raw_offset": "0x3a00",
+          "raw_size": "0x17e00"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x41d000",
+          "virtual_size": "0x594",
+          "raw_offset": "0x1b800",
+          "raw_size": "0x600"
+        },
+        {
+          "name": ".data",
+          "va": "0x41e000",
+          "virtual_size": "0x47fc",
+          "raw_offset": "0x1be00",
+          "raw_size": "0x3c00"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x423000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x1fa00",
+          "raw_size": "0x1200"
+        }
+      ]
+    },
+    {
+      "archive": "IAW7SMWriter_V0.08.zip",
+      "archive_sha256": "17742028111fac539721e6b2fb7d31c402d0545eb62a981d83836f21346e2965",
+      "manifest_matches": true,
+      "member": "IAW7SMWriter_V0.08.exe",
+      "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+      "image_base": "0x400000",
+      "sections": [
+        {
+          "name": ".code",
+          "va": "0x401000",
+          "virtual_size": "0x62f4",
+          "raw_offset": "0x400",
+          "raw_size": "0x6400"
+        },
+        {
+          "name": ".text",
+          "va": "0x408000",
+          "virtual_size": "0x211b0",
+          "raw_offset": "0x6800",
+          "raw_size": "0x21200"
+        },
+        {
+          "name": ".rdata",
+          "va": "0x42a000",
+          "virtual_size": "0x8ac",
+          "raw_offset": "0x27a00",
+          "raw_size": "0xa00"
+        },
+        {
+          "name": ".data",
+          "va": "0x42b000",
+          "virtual_size": "0x62ec",
+          "raw_offset": "0x28400",
+          "raw_size": "0x4800"
+        },
+        {
+          "name": ".rsrc",
+          "va": "0x432000",
+          "virtual_size": "0x1008",
+          "raw_offset": "0x2cc00",
+          "raw_size": "0x1200"
+        }
+      ]
+    }
+  ]
+}

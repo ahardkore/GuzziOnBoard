@@ -1,0 +1,223 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "entry_va": "0x402457",
+  "synthetic_only": true,
+  "stubbed_callees": [
+    "0x423eb0",
+    "0x41220f",
+    "0x40875b",
+    "0x40864e",
+    "0x40344a",
+    "0x403b49",
+    "0x4020b0",
+    "0x401fde",
+    "0x4042d4",
+    "0x423d10",
+    "0x423e10",
+    "0x423d50",
+    "0x423f10",
+    "0x422b40",
+    "0x422d80",
+    "0x405052",
+    "0x4050b0",
+    "0x4146c3",
+    "0x40351e",
+    "0x405008",
+    "0x414691",
+    "0x4146a9",
+    "0x4055b0",
+    "0x4086af",
+    "0x4086e8",
+    "0x408722",
+    "0x4121ee",
+    "0x4230f0"
+  ],
+  "original_block_and_receive_executed": true,
+  "results": [
+    {
+      "case": "success",
+      "stub_final_sums": [
+        4660
+      ],
+      "stub_response_kind": "ok",
+      "events": [
+        "connect",
+        "setup",
+        "admission_sum",
+        "status",
+        "command",
+        "final_sum",
+        "finish",
+        "cleanup"
+      ],
+      "handshake_send_count": 1,
+      "block_attempts": 256,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        49024,
+        128
+      ],
+      "sleep_15_count": 1,
+      "sleep_50_count": 1,
+      "sleep_100_count": 101,
+      "source_unchanged": true,
+      "bounded_stop": false,
+      "return_value": 0,
+      "matches": true
+    },
+    {
+      "case": "final_mismatch_then_success",
+      "stub_final_sums": [
+        4661,
+        4660
+      ],
+      "stub_response_kind": "ok",
+      "events": [
+        "connect",
+        "setup",
+        "admission_sum",
+        "status",
+        "command",
+        "final_sum",
+        "command",
+        "final_sum",
+        "finish",
+        "cleanup"
+      ],
+      "handshake_send_count": 1,
+      "block_attempts": 512,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        49024,
+        128
+      ],
+      "sleep_15_count": 1,
+      "sleep_50_count": 1,
+      "sleep_100_count": 202,
+      "source_unchanged": true,
+      "bounded_stop": false,
+      "return_value": 0,
+      "matches": true
+    },
+    {
+      "case": "three_final_mismatches",
+      "stub_final_sums": [
+        4661,
+        4661,
+        4661
+      ],
+      "stub_response_kind": "ok",
+      "events": [
+        "connect",
+        "setup",
+        "admission_sum",
+        "status",
+        "command",
+        "final_sum",
+        "command",
+        "final_sum",
+        "command",
+        "final_sum",
+        "cleanup"
+      ],
+      "handshake_send_count": 1,
+      "block_attempts": 768,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        49024,
+        128
+      ],
+      "sleep_15_count": 1,
+      "sleep_50_count": 1,
+      "sleep_100_count": 303,
+      "source_unchanged": true,
+      "bounded_stop": false,
+      "return_value": 0,
+      "matches": true
+    },
+    {
+      "case": "five_block_negatives",
+      "stub_final_sums": [],
+      "stub_response_kind": "negative",
+      "events": [
+        "connect",
+        "setup",
+        "admission_sum",
+        "status",
+        "command",
+        "cleanup"
+      ],
+      "handshake_send_count": 1,
+      "block_attempts": 5,
+      "first_block": [
+        16384,
+        128
+      ],
+      "last_block": [
+        16384,
+        128
+      ],
+      "sleep_15_count": 1,
+      "sleep_50_count": 1,
+      "sleep_100_count": 101,
+      "source_unchanged": true,
+      "bounded_stop": false,
+      "return_value": 0,
+      "matches": true
+    },
+    {
+      "case": "connection_failure",
+      "stub_final_sums": [],
+      "stub_response_kind": "ok",
+      "events": [
+        "connect"
+      ],
+      "handshake_send_count": 0,
+      "block_attempts": 0,
+      "first_block": null,
+      "last_block": null,
+      "sleep_15_count": 0,
+      "sleep_50_count": 0,
+      "sleep_100_count": 0,
+      "source_unchanged": true,
+      "bounded_stop": false,
+      "return_value": 0,
+      "matches": true
+    },
+    {
+      "case": "command_failure_bounded",
+      "stub_final_sums": [],
+      "stub_response_kind": "command_failure",
+      "events": [
+        "connect",
+        "setup",
+        "admission_sum",
+        "status",
+        "command",
+        "command",
+        "command"
+      ],
+      "handshake_send_count": 1,
+      "block_attempts": 0,
+      "first_block": null,
+      "last_block": null,
+      "sleep_15_count": 1,
+      "sleep_50_count": 1,
+      "sleep_100_count": 0,
+      "source_unchanged": true,
+      "bounded_stop": true,
+      "return_value": null,
+      "matches": true
+    }
+  ]
+}

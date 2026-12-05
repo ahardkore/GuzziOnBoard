@@ -1,0 +1,137 @@
+[
+  {
+    "artifact": "IAW5xReader_V0.28.exe",
+    "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+    "entry_va": "0x4037cf",
+    "stop_before_transmit_va": "0x403946",
+    "synthetic_payload": "100c0c09",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xReader_V0.28.exe",
+    "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+    "entry_va": "0x401c08",
+    "stop_before_transmit_va": "0x403946",
+    "synthetic_payload": "361100fe020101",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xReader_V0.28.exe",
+    "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+    "entry_va": "0x401db2",
+    "stop_before_transmit_va": "0x403946",
+    "synthetic_payload": "362100000020",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xReader_V0.28.exe",
+    "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+    "entry_va": "0x401db2",
+    "stop_before_transmit_va": "0x403946",
+    "synthetic_payload": "362103ffe020",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xReader_V0.28.exe",
+    "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+    "entry_va": "0x4025af",
+    "stop_before_transmit_va": "0x403946",
+    "synthetic_payload": "310100400003ffffabcd",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xWriter_V0.24.exe",
+    "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16",
+    "entry_va": "0x4031cb",
+    "stop_before_transmit_va": "0x4054b6",
+    "synthetic_payload": "340040000303c000",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW5xWriter_V0.24.exe",
+    "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16",
+    "entry_va": "0x402737",
+    "stop_before_transmit_va": "0x4054b6",
+    "synthetic_payload": "3600010203",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW15xWriter_V0.27.exe",
+    "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+    "entry_va": "0x404156",
+    "stop_before_transmit_va": "0x4086af",
+    "synthetic_payload": "0b720000128000010203010a",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMWriter_V0.08.exe",
+    "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+    "entry_va": "0x404551",
+    "stop_before_transmit_va": "0x403fdd",
+    "synthetic_payload": "34006000010aa000",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMReader_V0.03.exe",
+    "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+    "entry_va": "0x402175",
+    "stop_before_transmit_va": "0x4030b9",
+    "synthetic_payload": "35000000000b0000",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMEEPROMTool_V0.01.exe",
+    "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+    "entry_va": "0x4042ff",
+    "stop_before_transmit_va": "0x4038d5",
+    "synthetic_payload": "3522",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMEEPROMTool_V0.01.exe",
+    "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+    "entry_va": "0x404410",
+    "stop_before_transmit_va": "0x4038d5",
+    "synthetic_payload": "3424",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMEEPROMTool_V0.01.exe",
+    "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+    "entry_va": "0x4044b1",
+    "stop_before_transmit_va": "0x4038d5",
+    "synthetic_payload": "3622000fe020",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMWriter_V0.08.exe",
+    "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+    "entry_va": "0x407058",
+    "stop_before_transmit_va": "0x403fdd",
+    "synthetic_payload": "31c50060000affffabcd",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  },
+  {
+    "artifact": "IAW7SMWriter_V0.08.exe",
+    "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+    "entry_va": "0x4029e1",
+    "stop_before_transmit_va": "0x403fdd",
+    "synthetic_payload": "3600010203",
+    "expected_matches": true,
+    "note": "synthetic arguments; NOT an ECU capture; transmit helper never executed"
+  }
+]

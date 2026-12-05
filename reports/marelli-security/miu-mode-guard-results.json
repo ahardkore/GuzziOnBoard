@@ -1,0 +1,61 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "synthetic_only": true,
+  "initialization": {
+    "entry_va": "0x4042fb",
+    "stop_va": "0x404314",
+    "zeroed_local_bytes": 64,
+    "hook": "0x426d90 runtime prologue",
+    "matches": true
+  },
+  "guard_entry_va": "0x404c82",
+  "literal_va": "0x4299c6",
+  "guard_hooks": {
+    "0x407040": "temporary string base zero",
+    "0x4070b0": "temporary cleanup pop one argument"
+  },
+  "original_utf16_compare_executed": "0x407070",
+  "guard_cases": [
+    {
+      "matches_IAWMIU_literal": true,
+      "mode": 1,
+      "initial_local": 1,
+      "result_local": 1,
+      "stop_va": "0x404dc5",
+      "matches": true
+    },
+    {
+      "matches_IAWMIU_literal": true,
+      "mode": 2,
+      "initial_local": 1,
+      "result_local": 0,
+      "stop_va": "0x404ccb",
+      "matches": true
+    },
+    {
+      "matches_IAWMIU_literal": true,
+      "mode": 0,
+      "initial_local": 1,
+      "result_local": 0,
+      "stop_va": "0x404ccb",
+      "matches": true
+    },
+    {
+      "matches_IAWMIU_literal": false,
+      "mode": 2,
+      "initial_local": 1,
+      "result_local": 1,
+      "stop_va": "0x404dc5",
+      "matches": true
+    },
+    {
+      "matches_IAWMIU_literal": false,
+      "mode": 2,
+      "initial_local": 0,
+      "result_local": 0,
+      "stop_va": "0x404ccb",
+      "matches": true
+    }
+  ]
+}

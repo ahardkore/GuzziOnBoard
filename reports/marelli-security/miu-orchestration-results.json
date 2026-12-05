@@ -1,0 +1,586 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "entry_va": "0x404ea0",
+  "return_sentinel": "0x11fff00",
+  "synthetic_only": true,
+  "protocol_helpers_all_stubbed": true,
+  "additional_hooks": {
+    "0x41499a": "sleep",
+    "0x4053a2": "log",
+    "0x407008": "UI string assignment",
+    "0x416e89": "UI command",
+    "0x4075b6": "UI refresh",
+    "0x426bf0": "temporary marker zero",
+    "0x426cf0": "skip string append",
+    "0x426c30": "string assignment placeholder with two arguments",
+    "0x426df0": "free string, preserve EAX",
+    "0x40a64e": "handle cleanup"
+  },
+  "results": [
+    {
+      "case": "all_helpers_positive",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "transfer_loop",
+          "va": "0x4055b6",
+          "result": 1
+        },
+        {
+          "step": "range_3101",
+          "va": "0x4052f7",
+          "result": 1
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        300,
+        100
+      ],
+      "success_local_after_return": 1,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bce"
+        ],
+        [
+          119,
+          "0x42928a"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_security",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_field_3b98",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_field_3b99",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_range_3102",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_transfer_loop",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "transfer_loop",
+          "va": "0x4055b6",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "fail_range_3101",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "transfer_loop",
+          "va": "0x4055b6",
+          "result": 1
+        },
+        {
+          "step": "range_3101",
+          "va": "0x4052f7",
+          "result": 0
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        300,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "mode_zero_skips_transfer",
+      "mode_field": 0,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        100
+      ],
+      "success_local_after_return": 0,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bde"
+        ],
+        [
+          119,
+          "0x4294c2"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "mode_two_preloaded_transfer_result",
+      "mode_field": 2,
+      "preloaded_transfer_result": 1,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "range_3101",
+          "va": "0x4052f7",
+          "result": 1
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 1
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        300,
+        100
+      ],
+      "success_local_after_return": 1,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bce"
+        ],
+        [
+          119,
+          "0x42928a"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    },
+    {
+      "case": "cleanup_zero_after_success",
+      "mode_field": 1,
+      "preloaded_transfer_result": 0,
+      "calls": [
+        {
+          "step": "security",
+          "va": "0x40340c",
+          "result": 1
+        },
+        {
+          "step": "field_3b98",
+          "va": "0x402ce6",
+          "result": 1
+        },
+        {
+          "step": "field_3b99",
+          "va": "0x405c37",
+          "result": 1
+        },
+        {
+          "step": "range_3102",
+          "va": "0x403915",
+          "result": 1
+        },
+        {
+          "step": "transfer_loop",
+          "va": "0x4055b6",
+          "result": 1
+        },
+        {
+          "step": "range_3101",
+          "va": "0x4052f7",
+          "result": 1
+        },
+        {
+          "step": "cleanup_20",
+          "va": "0x406495",
+          "result": 0
+        }
+      ],
+      "sleep_arguments_ms": [
+        200,
+        100,
+        100,
+        100,
+        300,
+        100
+      ],
+      "success_local_after_return": 1,
+      "enclosing_function_return": 0,
+      "selected_ui_literal_vas": [
+        [
+          115,
+          "0x429bce"
+        ],
+        [
+          119,
+          "0x42928a"
+        ],
+        [
+          115,
+          "0x42941a"
+        ]
+      ],
+      "matches": true
+    }
+  ]
+}

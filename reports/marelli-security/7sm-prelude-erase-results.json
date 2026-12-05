@@ -1,0 +1,153 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "stop_before_transmit_va": "0x403fdd",
+  "synthetic_only": true,
+  "hooks": {
+    "0x427f80": "runtime prologue",
+    "0x408000": "local string reference assignment",
+    "0x4270c0": "byte copy",
+    "0x427de0": "temporary arena marker",
+    "0x4266b0": "UTF16 substring at most six code units (ASCII tests)",
+    "0x427e20": "temporary string assignment",
+    "0x42e230": "WideCharToMultiByte ASCII-only stub"
+  },
+  "results": [
+    {
+      "case": "prelude",
+      "entry_va": "0x404820",
+      "synthetic_tail": null,
+      "observed_payload": "36da677839f65b1594",
+      "conversion_stub_calls": [],
+      "matches": true
+    },
+    {
+      "case": "null_tail",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": null,
+      "observed_payload": "31c40060000affff",
+      "conversion_stub_calls": [],
+      "matches": true
+    },
+    {
+      "case": "empty_tail",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": "",
+      "observed_payload": "31c40060000affff",
+      "conversion_stub_calls": [],
+      "matches": true
+    },
+    {
+      "case": "one_char",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": "A",
+      "observed_payload": "31c40060000affff41",
+      "conversion_stub_calls": [
+        {
+          "source": "A",
+          "nchars": 1,
+          "output_length": 1
+        },
+        {
+          "source": "A",
+          "nchars": 1,
+          "output_length": 1
+        },
+        {
+          "source": "A",
+          "nchars": 4294967295,
+          "output_length": 2
+        }
+      ],
+      "matches": true
+    },
+    {
+      "case": "six_chars",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": "ABC123",
+      "observed_payload": "31c40060000affff414243313233",
+      "conversion_stub_calls": [
+        {
+          "source": "ABC123",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": "ABC123",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": "ABC123",
+          "nchars": 4294967295,
+          "output_length": 7
+        }
+      ],
+      "matches": true
+    },
+    {
+      "case": "over_six",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": "ABC123XYZ",
+      "observed_payload": "31c40060000affff414243313233",
+      "conversion_stub_calls": [
+        {
+          "source": "ABC123",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": "ABC123",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": "ABC123",
+          "nchars": 4294967295,
+          "output_length": 7
+        }
+      ],
+      "matches": true
+    },
+    {
+      "case": "ascii_space",
+      "entry_va": "0x404dc4",
+      "synthetic_tail": " A B C D ",
+      "observed_payload": "31c40060000affff204120422043",
+      "conversion_stub_calls": [
+        {
+          "source": " A B C",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": " A B C",
+          "nchars": 6,
+          "output_length": 6
+        },
+        {
+          "source": " A B C",
+          "nchars": 4294967295,
+          "output_length": 7
+        }
+      ],
+      "matches": true
+    },
+    {
+      "case": "status_erase",
+      "entry_va": "0x403615",
+      "synthetic_tail": null,
+      "observed_payload": "33c4",
+      "conversion_stub_calls": [],
+      "matches": true
+    },
+    {
+      "case": "status_program",
+      "entry_va": "0x403615",
+      "synthetic_tail": null,
+      "observed_payload": "33c5",
+      "conversion_stub_calls": [],
+      "matches": true
+    }
+  ]
+}

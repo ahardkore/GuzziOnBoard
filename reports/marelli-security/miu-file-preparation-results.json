@@ -1,0 +1,121 @@
+{
+  "artifact": "IAWMIUWriter_V0.01.exe",
+  "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+  "synthetic_only": true,
+  "preparation_hook": {
+    "0x407eb6": "UI update only"
+  },
+  "encoding_hook": {
+    "0x426d90": "runtime prologue only"
+  },
+  "original_byte_helpers_and_ror_executed": true,
+  "shared_transcription": "transfer_transform.encode_transfer_region",
+  "prepared_prefix_encoded": "da677839f65b1594",
+  "exhaustive_value_position_pairs": 2048,
+  "preparations": [
+    {
+      "case": "zeros",
+      "entry_va": "0x405962",
+      "stop_before_encode": "0x4022fa",
+      "host_word_before_overwrite": 0,
+      "prefix_plaintext": "c20716336febb01d",
+      "encoded_source_offset": 131064,
+      "encoded_length": 196616,
+      "range_start": 131072,
+      "range_end_inclusive": 327679,
+      "matches": true
+    },
+    {
+      "case": "ff",
+      "entry_va": "0x405962",
+      "stop_before_encode": "0x4022fa",
+      "host_word_before_overwrite": 65281,
+      "prefix_plaintext": "c20716336febb01d",
+      "encoded_source_offset": 131064,
+      "encoded_length": 196616,
+      "range_start": 131072,
+      "range_end_inclusive": 327679,
+      "matches": true
+    },
+    {
+      "case": "pattern",
+      "entry_va": "0x405962",
+      "stop_before_encode": "0x4022fa",
+      "host_word_before_overwrite": 32513,
+      "prefix_plaintext": "c20716336febb01d",
+      "encoded_source_offset": 131064,
+      "encoded_length": 196616,
+      "range_start": 131072,
+      "range_end_inclusive": 327679,
+      "matches": true
+    }
+  ],
+  "encoding_cases": [
+    {
+      "length": 256,
+      "input_sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "output_sha256": "7720f3a02faa00da58ae1d51efd2566da0bab5a31bf2f9a5dd58b36a463d077e",
+      "matches": true
+    },
+    {
+      "length": 2048,
+      "input_sha256": "6929a9f9a494497a50aa534e1e9afd6e7fb35acfd4a60896930dabeab98464ae",
+      "output_sha256": "1b044992a28abe255d1ece1020269065d7c390fd07f75c981d63248d18599211",
+      "matches": true
+    },
+    {
+      "length": 0,
+      "input_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "matches": true
+    },
+    {
+      "length": 1,
+      "input_sha256": "e7cf46a078fed4fafd0b5e3aff144802b853f8ae459a4f0c14add3314b7cc3a6",
+      "output_sha256": "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
+      "matches": true
+    },
+    {
+      "length": 7,
+      "input_sha256": "e759cdfe6d8119afd0dccf1b85394ff66d02636fd01db3189dae43e91e3c1385",
+      "output_sha256": "7bc2b5e5fb2714d2fda9973a75f0d68ec9bc96772781af7b762b83eab46e5bc7",
+      "matches": true
+    },
+    {
+      "length": 8,
+      "input_sha256": "ada1a184226d6b2fd6a3728f3c5411d6651f387a6365d84fee8972f8fe55dba9",
+      "output_sha256": "2fb4bff8bf44c2662e98c90c6e154424395a898c543510cc30b0c92a0765fb72",
+      "matches": true
+    },
+    {
+      "length": 9,
+      "input_sha256": "5e0f483e871e0f84851ecd8b9ed0001677c4bf98638ab260d85ed264258c6904",
+      "output_sha256": "a6a5223340790afbaa9d5fa75699e54f865a63c990725bf9bf638e9006c444c6",
+      "matches": true
+    },
+    {
+      "length": 15,
+      "input_sha256": "09792492cd2b1db99c9726d9e94640a1b7fd99dce348acbdcd55daba1c7e7bf2",
+      "output_sha256": "9a27ff2af49302e0f7b94b637d5f1b64d335ba9c1e6978c350b5387d7cea5e9b",
+      "matches": true
+    },
+    {
+      "length": 16,
+      "input_sha256": "cd7d620a0588e54dd46e114a6f4ae5212c82e48abe5a13703649a745861a0c60",
+      "output_sha256": "aa7217927ee676091adc85ecedde25c32b8782d250d65fbfcdce02ebe6781995",
+      "matches": true
+    },
+    {
+      "length": 17,
+      "input_sha256": "d6ef72ccf1dc07afb3074967c93919b8c410f0b633fec60ee3c7233441ceff44",
+      "output_sha256": "7e338df2abc651855922aaf3c3cfee3d2a9b634cbd13b2004222473e3dfae83f",
+      "matches": true
+    },
+    {
+      "length": 257,
+      "input_sha256": "08570fb3dfab53bcb3e8f4ca60b7331d9c603460a45d978226e18dd019468d07",
+      "output_sha256": "dc50c8ac2d3f981c702fa7a413707fd279582d1a9f94bd76b1346cd9af87acee",
+      "matches": true
+    }
+  ]
+}

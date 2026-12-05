@@ -1,0 +1,291 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "entry_va": "0x402a13",
+  "synthetic_only": true,
+  "stubbed_callees": [
+    "0x4146c3",
+    "0x404156",
+    "0x40351e",
+    "0x405008",
+    "0x414691",
+    "0x4055b0",
+    "0x4121ee",
+    "0x4086e8",
+    "0x408722"
+  ],
+  "results": [
+    {
+      "case": "normal",
+      "synthetic_start": "0x4000",
+      "attempts": 256,
+      "first_attempt": [
+        16384,
+        128,
+        1
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        1
+      ],
+      "accepted_bytes": 32768,
+      "final_error_counter": 0,
+      "stop_va": "0x402bcf",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "unaligned_start",
+      "synthetic_start": "0x4003",
+      "attempts": 256,
+      "first_attempt": [
+        16387,
+        125,
+        1
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        1
+      ],
+      "accepted_bytes": 32765,
+      "final_error_counter": 0,
+      "stop_va": "0x402bcf",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "zero_result_advances",
+      "synthetic_start": "0xbf80",
+      "attempts": 1,
+      "first_attempt": [
+        49024,
+        128,
+        0
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        0
+      ],
+      "accepted_bytes": 128,
+      "final_error_counter": 0,
+      "stop_va": "0x402bcf",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "other_positive_advances",
+      "synthetic_start": "0xbf80",
+      "attempts": 1,
+      "first_attempt": [
+        49024,
+        128,
+        99
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        99
+      ],
+      "accepted_bytes": 128,
+      "final_error_counter": 0,
+      "stop_va": "0x402bcf",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "five_minus_two",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        -2
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        -2
+      ],
+      "accepted_bytes": 0,
+      "final_error_counter": 5,
+      "stop_va": "0x402ee7",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "five_minus_three",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        -3
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        -3
+      ],
+      "accepted_bytes": 0,
+      "final_error_counter": 5,
+      "stop_va": "0x402ee7",
+      "sleep_100_count": 0,
+      "matches": true
+    },
+    {
+      "case": "five_minus_one",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        -1
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        -1
+      ],
+      "accepted_bytes": 0,
+      "final_error_counter": 5,
+      "stop_va": "0x402ee7",
+      "sleep_100_count": 4,
+      "matches": true
+    },
+    {
+      "case": "mixed_errors_accumulate",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        -2
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        -3
+      ],
+      "accepted_bytes": 0,
+      "final_error_counter": 5,
+      "stop_va": "0x402ee7",
+      "sleep_100_count": 1,
+      "matches": true
+    },
+    {
+      "case": "success_resets_counter",
+      "synthetic_start": "0xbf00",
+      "attempts": 10,
+      "first_attempt": [
+        48896,
+        128,
+        -2
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        1
+      ],
+      "accepted_bytes": 256,
+      "final_error_counter": 0,
+      "stop_va": "0x402bcf",
+      "sleep_100_count": 0,
+      "matches": true
+    }
+  ],
+  "gate_cases": [
+    {
+      "case": "all_gates_pass",
+      "stub_replies": [
+        1,
+        4660,
+        288,
+        1
+      ],
+      "calls": [
+        "0x40344a",
+        "0x403b49",
+        "0x4020b0",
+        "0x401fde"
+      ],
+      "stop_va": "0x40284f",
+      "matches": true
+    },
+    {
+      "case": "setup_fail",
+      "stub_replies": [
+        0
+      ],
+      "calls": [
+        "0x40344a"
+      ],
+      "stop_va": "0x403100",
+      "matches": true
+    },
+    {
+      "case": "remote_checksum_differs",
+      "stub_replies": [
+        1,
+        4661
+      ],
+      "calls": [
+        "0x40344a",
+        "0x403b49"
+      ],
+      "stop_va": "0x4030b1",
+      "matches": true
+    },
+    {
+      "case": "status_word_differs",
+      "stub_replies": [
+        1,
+        4660,
+        289
+      ],
+      "calls": [
+        "0x40344a",
+        "0x403b49",
+        "0x4020b0"
+      ],
+      "stop_va": "0x402f91",
+      "matches": true
+    },
+    {
+      "case": "command_ack_fail",
+      "stub_replies": [
+        1,
+        4660,
+        288,
+        0
+      ],
+      "calls": [
+        "0x40344a",
+        "0x403b49",
+        "0x4020b0",
+        "0x401fde"
+      ],
+      "stop_va": "0x402e0c",
+      "matches": true
+    },
+    {
+      "case": "command_ack_not_exact_one",
+      "stub_replies": [
+        1,
+        4660,
+        288,
+        2
+      ],
+      "calls": [
+        "0x40344a",
+        "0x403b49",
+        "0x4020b0",
+        "0x401fde"
+      ],
+      "stop_va": "0x402e0c",
+      "matches": true
+    }
+  ]
+}

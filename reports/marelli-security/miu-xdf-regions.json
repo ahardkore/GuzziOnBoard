@@ -1,0 +1,69 @@
+[
+  {
+    "archive": "MBC1_BMW_C600_V1.01.zip",
+    "archive_sha256": "336a119e33883e0dc1ea4b43fb97d30ce4871c5a90e7671967ed17006b63fede",
+    "member": "MBC1_BMW_C600_V1.01.xdf",
+    "member_sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb",
+    "title": "BMW MBC1 00268L63/8543645",
+    "internal_fileversion": "1.01",
+    "regions": [
+      {
+        "type": "0xFFFFFFFF",
+        "startaddress": "0x0",
+        "size": "0x80000",
+        "regionflags": "0x0",
+        "name": "Binary File",
+        "desc": "This region describes the bin file edited by this XDF"
+      }
+    ],
+    "baseoffset": {
+      "offset": "0",
+      "subtract": "0"
+    }
+  },
+  {
+    "archive": "MBC1_Nuda_900_V1.00.zip",
+    "archive_sha256": "ea68c4690eb9b2c9ebbe2dc882f0aabb8e5300290063a54c149df740f4c666d9",
+    "member": "MBC1_Nuda_900_V1.00.xdf",
+    "member_sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf",
+    "title": "Husqvarna MBC1 ",
+    "internal_fileversion": "1.00",
+    "regions": [
+      {
+        "type": "0xFFFFFFFF",
+        "startaddress": "0x0",
+        "size": "0x80000",
+        "regioncolor": "0x0",
+        "regionflags": "0x0",
+        "name": "Binary File",
+        "desc": "This region describes the bin file edited by this XDF"
+      }
+    ],
+    "baseoffset": {
+      "offset": "0",
+      "subtract": "0"
+    }
+  },
+  {
+    "archive": "MIU1_CM081701_22A3GS14_V0.03.zip",
+    "archive_sha256": "4ae1f630f2866c305587a5c94611d607343ae4b7e1fa73e6ca1ee541f9e18adc",
+    "member": "MIU1_CM081701_22A3GS14_V0.03.xdf",
+    "member_sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0",
+    "title": "MIU1 CM081701 22A3GS14",
+    "internal_fileversion": "0.02",
+    "regions": [
+      {
+        "type": "0xFFFFFFFF",
+        "startaddress": "0x0",
+        "size": "0x50000",
+        "regionflags": "0x0",
+        "name": "Binary File",
+        "desc": "This region describes the bin file edited by this XDF"
+      }
+    ],
+    "baseoffset": {
+      "offset": "0",
+      "subtract": "0"
+    }
+  }
+]

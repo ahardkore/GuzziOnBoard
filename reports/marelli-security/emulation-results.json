@@ -1,0 +1,71 @@
+[
+  {
+    "archive": "IAW7SMWriter_V0.08.zip",
+    "archive_sha256": "17742028111fac539721e6b2fb7d31c402d0545eb62a981d83836f21346e2965",
+    "member": "IAW7SMWriter_V0.08.exe",
+    "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+    "va": "0x402caf",
+    "variant": 1,
+    "matching_inputs": 1003,
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "b0c5c06b"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "b0f0c06b"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "e95eb5a4"
+      }
+    ]
+  },
+  {
+    "archive": "IAW7SMWriter_V0.08.zip",
+    "archive_sha256": "17742028111fac539721e6b2fb7d31c402d0545eb62a981d83836f21346e2965",
+    "member": "IAW7SMWriter_V0.08.exe",
+    "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+    "va": "0x403190",
+    "variant": 2,
+    "matching_inputs": 1003,
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "efda51d4"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "29da50e0"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "ffe1368b"
+      }
+    ]
+  },
+  {
+    "archive": "IAW7SMReader_V0.03.zip",
+    "archive_sha256": "0597d5119a32a783558143fae493fc9c6d45f68f4f5f40804e84d9eeb9f00a55",
+    "member": "IAW7SMReader_V0.03.exe",
+    "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+    "va": "0x403b56",
+    "variant": 1,
+    "matching_inputs": 1003,
+    "synthetic_examples_not_captures": [
+      {
+        "synthetic_seed": "00000000",
+        "emulated_key": "b0c5c06b"
+      },
+      {
+        "synthetic_seed": "ffffffff",
+        "emulated_key": "b0f0c06b"
+      },
+      {
+        "synthetic_seed": "12345678",
+        "emulated_key": "e95eb5a4"
+      }
+    ]
+  }
+]

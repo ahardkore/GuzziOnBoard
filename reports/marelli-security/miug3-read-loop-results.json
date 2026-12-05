@@ -1,0 +1,54 @@
+{
+  "artifact": "IAWMIUG3Reader_V0.05.exe",
+  "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+  "entry_va": "0x4026b6",
+  "stubs": {
+    "0x41cb50": "runtime prologue",
+    "0x403cb6": "synthetic setup response",
+    "0x402310": "synthetic block response",
+    "0x41b250": "memory copy",
+    "0x40dc85": "UI progress no-op"
+  },
+  "no_transport_or_os": true,
+  "synthetic_only": true,
+  "results": [
+    {
+      "scenario": "success",
+      "attempts": 2185,
+      "copied_bytes": 524288,
+      "return_value": 1,
+      "last_successful_request": {
+        "address": "0xc7ff80",
+        "count": 128
+      },
+      "matches": true
+    },
+    {
+      "scenario": "setup_failure",
+      "attempts": 0,
+      "copied_bytes": 0,
+      "return_value": 1,
+      "last_successful_request": null,
+      "matches": true
+    },
+    {
+      "scenario": "three_block_failures",
+      "attempts": 3,
+      "copied_bytes": 0,
+      "return_value": 1,
+      "last_successful_request": null,
+      "matches": true
+    },
+    {
+      "scenario": "two_failures_then_success",
+      "attempts": 2187,
+      "copied_bytes": 524288,
+      "return_value": 1,
+      "last_successful_request": {
+        "address": "0xc7ff80",
+        "count": 128
+      },
+      "matches": true
+    }
+  ]
+}

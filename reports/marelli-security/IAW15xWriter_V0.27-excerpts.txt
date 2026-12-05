@@ -1,0 +1,188 @@
+
+_reference/security-analysis/IAW15xWriter_V0.27/IAW15xWriter_V0.27.exe:     file format pei-i386
+
+
+Disassembly of section .code:
+
+0040377a <.code+0x277a>:
+  40377a:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  40377e:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  403781:	81 c3 fe ff 00 00    	add    ebx,0xfffe
+  403787:	53                   	push   ebx
+  403788:	e8 43 f9 01 00       	call   0x4230d0
+  40378d:	89 c3                	mov    ebx,eax
+  40378f:	81 fb fa 00 00 00    	cmp    ebx,0xfa
+  403795:	74 11                	je     0x4037a8
+  403797:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+  40379b:	50                   	push   eax
+  40379c:	8b 6c 24 38          	mov    ebp,DWORD PTR [esp+0x38]
+  4037a0:	ff 75 04             	push   DWORD PTR [ebp+0x4]
+  4037a3:	e8 78 07 00 00       	call   0x403f20
+  4037a8:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4037ac:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  4037af:	81 c3 fe ff 00 00    	add    ebx,0xfffe
+  4037b5:	53                   	push   ebx
+  4037b6:	e8 15 f9 01 00       	call   0x4230d0
+  4037bb:	89 c3                	mov    ebx,eax
+  4037bd:	81 fb fa 00 00 00    	cmp    ebx,0xfa
+  4037c3:	0f 85 fe 02 00 00    	jne    0x403ac7
+  4037c9:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4037cd:	c7 45 0c 00 00 00 00 	mov    DWORD PTR [ebp+0xc],0x0
+  4037d4:	c7 44 24 08 00 10 00 	mov    DWORD PTR [esp+0x8],0x1000
+  4037db:	00 
+  4037dc:	eb 00                	jmp    0x4037de
+  4037de:	b8 ff 3f 00 00       	mov    eax,0x3fff
+  4037e3:	3b 44 24 08          	cmp    eax,DWORD PTR [esp+0x8]
+  4037e7:	7c 50                	jl     0x403839
+  4037e9:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4037ed:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  4037f0:	03 5c 24 08          	add    ebx,DWORD PTR [esp+0x8]
+  4037f4:	53                   	push   ebx
+  4037f5:	e8 c6 f8 01 00       	call   0x4230c0
+  4037fa:	89 c3                	mov    ebx,eax
+  4037fc:	81 fb ff 00 00 00    	cmp    ebx,0xff
+  403802:	74 2f                	je     0x403833
+  403804:	8b 5c 24 08          	mov    ebx,DWORD PTR [esp+0x8]
+  403808:	81 e3 80 ff 00 00    	and    ebx,0xff80
+  40380e:	53                   	push   ebx
+  40380f:	8b 6c 24 38          	mov    ebp,DWORD PTR [esp+0x38]
+  403813:	58                   	pop    eax
+  403814:	89 45 0c             	mov    DWORD PTR [ebp+0xc],eax
+  403817:	68 04 00 00 00       	push   0x4
+  40381c:	b8 5e 77 42 00       	mov    eax,0x42775e
+  403821:	50                   	push   eax
+  403822:	68 02 00 00 00       	push   0x2
+  403827:	68 00 00 00 00       	push   0x0
+  40382c:	e8 7f 26 00 00       	call   0x405eb0
+  403831:	eb 06                	jmp    0x403839
+  403833:	ff 44 24 08          	inc    DWORD PTR [esp+0x8]
+  403837:	71 a5                	jno    0x4037de
+  403839:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  40383d:	8b 5d 0c             	mov    ebx,DWORD PTR [ebp+0xc]
+  403840:	21 db                	and    ebx,ebx
+  403842:	75 25                	jne    0x403869
+  403844:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  403848:	c7 45 0c 00 40 00 00 	mov    DWORD PTR [ebp+0xc],0x4000
+  40384f:	68 04 00 00 00       	push   0x4
+  403854:	b8 5a 73 42 00       	mov    eax,0x42735a
+  403859:	50                   	push   eax
+  40385a:	68 02 00 00 00       	push   0x2
+  40385f:	68 00 00 00 00       	push   0x0
+  403864:	e8 47 26 00 00       	call   0x405eb0
+  403869:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  40386d:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  403870:	81 c3 fc bf 00 00    	add    ebx,0xbffc
+  403876:	53                   	push   ebx
+  403877:	e8 44 f8 01 00       	call   0x4230c0
+  40387c:	89 c3                	mov    ebx,eax
+  40387e:	c1 e3 08             	shl    ebx,0x8
+  403881:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  403885:	8b 7d 04             	mov    edi,DWORD PTR [ebp+0x4]
+  403888:	81 c7 fd bf 00 00    	add    edi,0xbffd
+  40388e:	57                   	push   edi
+  40388f:	e8 2c f8 01 00       	call   0x4230c0
+  403894:	09 c3                	or     ebx,eax
+  403896:	89 5c 24 10          	mov    DWORD PTR [esp+0x10],ebx
+  40389a:	66 c7 44 24 18 00 00 	mov    WORD PTR [esp+0x18],0x0
+  4038a1:	c7 44 24 08 fe ff 00 	mov    DWORD PTR [esp+0x8],0xfffe
+  4038a8:	00 
+  4038a9:	eb 00                	jmp    0x4038ab
+  4038ab:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4038af:	8b 5d 0c             	mov    ebx,DWORD PTR [ebp+0xc]
+  4038b2:	81 e3 00 ff 00 00    	and    ebx,0xff00
+  4038b8:	3b 5c 24 08          	cmp    ebx,DWORD PTR [esp+0x8]
+  4038bc:	7f 45                	jg     0x403903
+  4038be:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4038c2:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  4038c5:	03 5c 24 08          	add    ebx,DWORD PTR [esp+0x8]
+  4038c9:	53                   	push   ebx
+  4038ca:	e8 f1 f7 01 00       	call   0x4230c0
+  4038cf:	89 c3                	mov    ebx,eax
+  4038d1:	c1 e3 08             	shl    ebx,0x8
+  4038d4:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  4038d8:	8b 7d 04             	mov    edi,DWORD PTR [ebp+0x4]
+  4038db:	03 7c 24 08          	add    edi,DWORD PTR [esp+0x8]
+  4038df:	47                   	inc    edi
+  4038e0:	57                   	push   edi
+  4038e1:	e8 da f7 01 00       	call   0x4230c0
+  4038e6:	09 c3                	or     ebx,eax
+  4038e8:	89 5c 24 0c          	mov    DWORD PTR [esp+0xc],ebx
+  4038ec:	0f b7 5c 24 18       	movzx  ebx,WORD PTR [esp+0x18]
+  4038f1:	03 5c 24 0c          	add    ebx,DWORD PTR [esp+0xc]
+  4038f5:	53                   	push   ebx
+  4038f6:	58                   	pop    eax
+  4038f7:	66 89 44 24 18       	mov    WORD PTR [esp+0x18],ax
+  4038fc:	83 44 24 08 fe       	add    DWORD PTR [esp+0x8],0xfffffffe
+  403901:	71 a8                	jno    0x4038ab
+  403903:	0f b7 5c 24 18       	movzx  ebx,WORD PTR [esp+0x18]
+  403908:	8b 44 24 10          	mov    eax,DWORD PTR [esp+0x10]
+  40390c:	39 c3                	cmp    ebx,eax
+  40390e:	0f 84 8a 00 00 00    	je     0x40399e
+  403914:	b8 06 75 42 00       	mov    eax,0x427506
+  403919:	50                   	push   eax
+  40391a:	e8 ff fb ff ff       	call   0x40351e
+  40391f:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  403923:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  403926:	81 c3 fe bf 00 00    	add    ebx,0xbffe
+  40392c:	53                   	push   ebx
+  40392d:	e8 8e f7 01 00       	call   0x4230c0
+  403932:	89 c3                	mov    ebx,eax
+  403934:	c1 e3 08             	shl    ebx,0x8
+  403937:	8b 6c 24 34          	mov    ebp,DWORD PTR [esp+0x34]
+  40393b:	8b 7d 04             	mov    edi,DWORD PTR [ebp+0x4]
+  40393e:	81 c7 ff bf 00 00    	add    edi,0xbfff
+  403944:	57                   	push   edi
+  403945:	e8 76 f7 01 00       	call   0x4230c0
+  40394a:	09 c3                	or     ebx,eax
+  40394c:	89 5c 24 14          	mov    DWORD PTR [esp+0x14],ebx
+  403950:	8b 5c 24 14          	mov    ebx,DWORD PTR [esp+0x14]
+  403954:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
+  403958:	0f b7 44 24 18       	movzx  eax,WORD PTR [esp+0x18]
+  40395d:	29 c7                	sub    edi,eax
+  40395f:	01 fb                	add    ebx,edi
+  403961:	89 5c 24 14          	mov    DWORD PTR [esp+0x14],ebx
+  403965:	8b 5c 24 14          	mov    ebx,DWORD PTR [esp+0x14]
+  403969:	c1 fb 08             	sar    ebx,0x8
+  40396c:	53                   	push   ebx
+  40396d:	8b 6c 24 38          	mov    ebp,DWORD PTR [esp+0x38]
+  403971:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  403974:	81 c3 fe bf 00 00    	add    ebx,0xbffe
+  40397a:	53                   	push   ebx
+  40397b:	e8 60 f7 01 00       	call   0x4230e0
+  403980:	8b 5c 24 14          	mov    ebx,DWORD PTR [esp+0x14]
+  403984:	81 e3 ff 00 00 00    	and    ebx,0xff
+  40398a:	53                   	push   ebx
+  40398b:	8b 6c 24 38          	mov    ebp,DWORD PTR [esp+0x38]
+  40398f:	8b 5d 04             	mov    ebx,DWORD PTR [ebp+0x4]
+  403992:	81 c3 ff bf 00 00    	add    ebx,0xbfff
+  403998:	53                   	push   ebx
+  403999:	e8 42 f7 01 00       	call   0x4230e0
+
+_reference/security-analysis/IAW15xWriter_V0.27/IAW15xWriter_V0.27.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004230c0 <.text+0x1e0c0>:
+  4230c0:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+  4230c4:	0f b6 00             	movzx  eax,BYTE PTR [eax]
+  4230c7:	c2 04 00             	ret    0x4
+  4230ca:	cc                   	int3
+  4230cb:	cc                   	int3
+  4230cc:	cc                   	int3
+  4230cd:	cc                   	int3
+  4230ce:	cc                   	int3
+  4230cf:	cc                   	int3
+  4230d0:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+  4230d4:	0f b7 00             	movzx  eax,WORD PTR [eax]
+  4230d7:	c2 04 00             	ret    0x4
+  4230da:	cc                   	int3
+  4230db:	cc                   	int3
+  4230dc:	cc                   	int3
+  4230dd:	cc                   	int3
+  4230de:	cc                   	int3
+  4230df:	cc                   	int3
+  4230e0:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+  4230e4:	8a 4c 24 08          	mov    cl,BYTE PTR [esp+0x8]
+  4230e8:	88 08                	mov    BYTE PTR [eax],cl
+  4230ea:	c2 08 00             	ret    0x8

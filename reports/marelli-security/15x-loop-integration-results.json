@@ -1,0 +1,256 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "synthetic_only": true,
+  "entry_va": "0x402a13",
+  "original_helpers_executed": [
+    "0x404156",
+    "0x4022d3",
+    "0x4230c0"
+  ],
+  "stubbed_callees": [
+    "0x423eb0",
+    "0x4086af",
+    "0x4086e8",
+    "0x408722",
+    "0x4121ee",
+    "0x4230f0",
+    "0x4146c3",
+    "0x40351e",
+    "0x405008",
+    "0x414691",
+    "0x4055b0"
+  ],
+  "results": [
+    {
+      "case": "full_success",
+      "synthetic_start": "0x4000",
+      "attempts": 256,
+      "first_attempt": [
+        16384,
+        128,
+        "ok"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "ok"
+      ],
+      "block_returns": {
+        "one_count": 256
+      },
+      "source_bytes_advanced": 32768,
+      "final_error_counter": 0,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402bcf",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "unaligned_success",
+      "synthetic_start": "0xbf03",
+      "attempts": 2,
+      "first_attempt": [
+        48899,
+        125,
+        "ok"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "ok"
+      ],
+      "block_returns": [
+        1,
+        1
+      ],
+      "source_bytes_advanced": 253,
+      "final_error_counter": 0,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402bcf",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "five_negative",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        "negative"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "negative"
+      ],
+      "block_returns": [
+        -2,
+        -2,
+        -2,
+        -2,
+        -2
+      ],
+      "source_bytes_advanced": 0,
+      "final_error_counter": 5,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402ee7",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "five_corrupt",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        "corrupt"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "corrupt"
+      ],
+      "block_returns": [
+        -2,
+        -2,
+        -2,
+        -2,
+        -2
+      ],
+      "source_bytes_advanced": 0,
+      "final_error_counter": 5,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402ee7",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "five_wrong_positive",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        "wrong"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "wrong"
+      ],
+      "block_returns": [
+        -2,
+        -2,
+        -2,
+        -2,
+        -2
+      ],
+      "source_bytes_advanced": 0,
+      "final_error_counter": 5,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402ee7",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "five_timeouts",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        "timeout"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "timeout"
+      ],
+      "block_returns": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "source_bytes_advanced": 0,
+      "final_error_counter": 5,
+      "sleep_1_count": 500,
+      "sleep_100_count": 4,
+      "stop_va": "0x402ee7",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "five_short_sends",
+      "synthetic_start": "0xbf80",
+      "attempts": 5,
+      "first_attempt": [
+        49024,
+        128,
+        "short_send"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "short_send"
+      ],
+      "block_returns": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "source_bytes_advanced": 0,
+      "final_error_counter": 5,
+      "sleep_1_count": 0,
+      "sleep_100_count": 4,
+      "stop_va": "0x402ee7",
+      "source_unchanged": true,
+      "matches": true
+    },
+    {
+      "case": "counter_reset",
+      "synthetic_start": "0xbf00",
+      "attempts": 10,
+      "first_attempt": [
+        48896,
+        128,
+        "negative"
+      ],
+      "last_attempt": [
+        49024,
+        128,
+        "ok"
+      ],
+      "block_returns": [
+        -2,
+        -2,
+        -2,
+        -2,
+        1,
+        -2,
+        -2,
+        -2,
+        -2,
+        1
+      ],
+      "source_bytes_advanced": 256,
+      "final_error_counter": 0,
+      "sleep_1_count": 0,
+      "sleep_100_count": 0,
+      "stop_va": "0x402bcf",
+      "source_unchanged": true,
+      "matches": true
+    }
+  ]
+}

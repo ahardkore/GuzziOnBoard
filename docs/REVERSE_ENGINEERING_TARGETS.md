@@ -105,7 +105,7 @@ which is what the rest of this document already tries to do.
 | XDF parser, validator, applier, differ | `guzzionboard/maps.py` (3,225 lines) | Format facts: none new. Coverage facts: yes, cheaply | **Exhausted** for format work; keep it as the measuring instrument |
 | Bundled definition library | `guzzionboard/xdfs/` (128 files, 4,430 tables) | Address geometry of anything a definition names, including checksums | **Under-used.** See the 7SM finding below |
 | Log-to-correction analysis | `guzzionboard/map_analysis.py` | Correction proposals from a ride log | Working; the input is a log, not a reverse-engineering artefact |
-| Checksum verify/repair workbench | `guzzionboard/ecu_image_checksums.py`, 9 families | Recognition and repair for Bosch, Keihin, Dell'Orto, Continental, Yamaha, Italjet | **Working, and covers zero Guzzi families** |
+| Checksum verify/repair workbench | `guzzionboard/ecu_image_checksums.py`, 11 verify/repair families + 2 report-only | Recognition and repair for Bosch, Keihin, Dell'Orto, Continental, Yamaha, Italjet — plus, since §0, the Guzzi families the writers gave us: 7SM and 15M/15RC/15P verify + repair, 5x and MIU G3 report-only | **Working; covers the Guzzi families §0 recovered** |
 | Checksum plugin contract | `guzzionboard/checksums.py`, [plugins](CHECKSUM_PLUGINS.md) | Any algorithm a user supplies, process-isolated and fingerprinted | **The current unlock path**, and it needs no code from us |
 | Image identity | `guzzionboard/firmware.py` | Size, sums, magic, hardware strings, timestamps | Working; identifies, never validates |
 | Protocol layer | `guzzionboard/protocol/` (17 modules) | Frame behaviour already documented per family | Closed upstream; no further RE without hardware |
@@ -190,7 +190,7 @@ is in `guzzionboard/ecu_image_checksums.py` and its checks are
 | IAW 7SM | LE 16-bit word sum over `0x6000`–`0x7FFF` **and** `0x18000`–`0xAFFFF`, minus one, at `0x8FF9A`, with `0xFFFF - sum` at `0x8FF9C` | yes |
 | IAW 5AM / 59M / 5SM / 5DM | byte sum `0x4000`–`0x3FFFD` (0x40000-byte device) or `0x4000`–`0x4FFFD` (5AM) | yes, sent in the program frame |
 | MIU G3 | byte sum `0x20000`–`0x7FFFF` | yes, sent in the program frame |
-| IAW 15M / 15RC / 15P | BE 16-bit word sum over `0x0000`–`0xBFFD`, minus `0xFFFF`, at `0xBFFE` | yes, and it prints "Checksum corrected" |
+| IAW 15M / 15RC / 15P | BE 16-bit word sum over `[bound, 0x10000)`, where `bound` is the first non-FF byte in `0x1000`–`0x3FFF` stored `& 0xFF80` and summed `& 0xFF00` (`0x4000` fallback), compared against `0xBFFC`, correction rewritten at `0xBFFE` — settled by emulation, superseding the old `0x0000`–`0xBFFD` candidate | yes, and it prints "Checksum corrected" |
 
 So the answer is "both", and the split matters: the two-place families have a
 *stored* field to verify, while the program-frame families have only a

@@ -107,39 +107,76 @@ def iaw_upload_blob(payload: bytes) -> bytes:
 # ---------------------------------------------------------------------------
 # 15M / 15RC / 15P  (IAW15xWriter V0.27 @ 0x4038xx)
 #
-# STATUS: CANDIDATE RULE, NOT CONFIRMED. The 15x routine at 0x4038ab mixes a
-# decrementing loop offset (0x8(%esp)) with a masked struct field (0xc(%ebp),
-# `and $0xff00`), and a single static pass over it was not enough to state the
-# range and the correction arithmetic with confidence. What follows is one
-# reading of those instructions, kept here so it can be checked against a real
-# 15x image - NOT a transcription the way the 5x/7SM/MIU G3 rules are.
-# GuzziOnBoard does not implement this family for exactly that reason.
+# STATUS: [V] TRANSCRIBED, THEN CONFIRMED BY EMULATION. The first static pass
+# over the loop at 0x4038ab (a decrementing offset at 0x8(%esp) mixed with a
+# masked struct field at 0xc(%ebp), `and $0xff00`) produced a candidate rule
+# that is no longer current. The routine was subsequently executed under
+# isolated Unicorn emulation over synthetic images - reports/marelli-security/
+# 15x-checksum-bounds.md (24 random + 15 bound cases) - which pins the model
+# below. GuzziOnBoard implements it as verify_marelli_15x/repair_marelli_15x.
+#
+# Admission (writer 0x4036b3..0x403b35): the file is exactly 0x10000 bytes
+# and the last word read little-endian at 0xFFFE must be 0x00FA (file bytes
+# FA 00, the "cold jump vector"); otherwise the in-place decoder at 0x403f20
+# runs once and the marker test repeats. That decoder is NOT reimplemented
+# here, so only the decoded form is recognised.
 #
 # Solid: byte order is big-endian (the reader at 0x4230c0 is movzbl and every
 # word is assembled as byte[n] << 8 | byte[n+1]), and the two field pairs are
-# 0xBFFC/0xBFFD (compared against) and 0xBFFE/0xBFFF (repaired).
+# 0xBFFC/0xBFFD (compared against) and 0xBFFE/0xBFFF (repaired). Both sit
+# inside the sum window.
 # ---------------------------------------------------------------------------
 
-IAW15X_CHECKSUM_OFFSET = 0xBFFE
+IAW15X_IMAGE_SIZE = 0x10000
+IAW15X_CHECKSUM_OFFSET = 0xBFFE   # the correction word the writer rewrites
+IAW15X_TARGET_OFFSET = 0xBFFC     # the target word the writer compares against
+IAW15X_SCAN_START = 0x1000
+IAW15X_SCAN_END = 0x3FFF          # inclusive
+IAW15X_SCAN_FALLBACK = 0x4000
+
+
+def iaw15x_scan_bound(image: bytes) -> int:
+    """Writer's admission scan (@0x4037d4): first byte != 0xFF in
+    0x1000..0x3FFF stored as ``offset & 0xFF80``; 0x4000 when the window
+    is all FF (the case the writer logs as "15M")."""
+    data = bytes(image)
+    if len(data) != IAW15X_IMAGE_SIZE:
+        raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    for offset in range(IAW15X_SCAN_START, IAW15X_SCAN_END + 1):
+        if data[offset] != 0xFF:
+            return offset & 0xFF80
+    return IAW15X_SCAN_FALLBACK
+
+
+def iaw15x_sum(image: bytes) -> int:
+    """Big-endian 16-bit word sum over ``[bound & 0xFF00, 0x10000)``
+    (writer @0x40389a..0x40399e; the loop walks down from 0xFFFE, which
+    sums the same words)."""
+    data = bytes(image)
+    if len(data) != IAW15X_IMAGE_SIZE:
+        raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    lower = iaw15x_scan_bound(data) & 0xFF00
+    total = 0
+    for offset in range(lower, IAW15X_IMAGE_SIZE, 2):
+        total = (total + struct.unpack_from('>H', data, offset)[0]) & 0xFFFF
+    return total
 
 
 def iaw15x_checksum(image: bytes) -> int:
-    """CANDIDATE: big-endian 16-bit sum of image[0x0000:0xBFFE], minus 0xFFFF.
+    """The correction word the writer would store at 0xBFFE.
 
-    One reading of IAW15xWriter V0.27 @ 0x40389a: seed the accumulator with
-    the big-endian word already stored at 0xBFFE, add every big-endian word at
-    even offsets below 0xBFFE, then subtract 0xFFFF. **Not confirmed** - see
-    the status note above and docs/GUZZIDIAG_BINARY_ANALYSIS.md §3.1. Do not
-    use this to reject an image.
+    [V] IAW15xWriter V0.27 @0x403926..0x403999: ``(old + target - sum)
+    & 0xFFFF``, where target is the big-endian word at 0xBFFC and sum is
+    ``iaw15x_sum``. When sum already equals the target the writer skips the
+    write; the formula returns the unchanged old value in that case, so this
+    is always the value the field ends up with.
     """
     data = bytes(image)
-    if len(data) < IAW15X_CHECKSUM_OFFSET + 2:
-        raise ValueError(f'15x image shorter than {IAW15X_CHECKSUM_OFFSET + 2:#x} bytes')
-    stored = struct.unpack_from('>H', data, IAW15X_CHECKSUM_OFFSET)[0]
-    total = stored
-    for offset in range(0, IAW15X_CHECKSUM_OFFSET, 2):
-        total = (total + struct.unpack_from('>H', data, offset)[0]) & 0xFFFF
-    return (total - 0xFFFF) & 0xFFFF
+    if len(data) != IAW15X_IMAGE_SIZE:
+        raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    target = struct.unpack_from('>H', data, IAW15X_TARGET_OFFSET)[0]
+    old = struct.unpack_from('>H', data, IAW15X_CHECKSUM_OFFSET)[0]
+    return (old + target - iaw15x_sum(data)) & 0xFFFF
 
 
 def iaw15x_checksum_bytes(image: bytes) -> bytes:
@@ -147,15 +184,13 @@ def iaw15x_checksum_bytes(image: bytes) -> bytes:
 
 
 def iaw15x_verify(image: bytes) -> bool:
-    """True when the stored big-endian word at 0xBFFE already satisfies the sum."""
+    """True when the writer's compare at @0x40389a..0x403903 would pass:
+    the sum over the scan window equals the target word at 0xBFFC."""
     data = bytes(image)
-    if len(data) < IAW15X_CHECKSUM_OFFSET + 2:
-        raise ValueError(f'15x image shorter than {IAW15X_CHECKSUM_OFFSET + 2:#x} bytes')
-    stored = struct.unpack_from('>H', data, IAW15X_CHECKSUM_OFFSET)[0]
-    total = 0
-    for offset in range(0, IAW15X_CHECKSUM_OFFSET, 2):
-        total = (total + struct.unpack_from('>H', data, offset)[0]) & 0xFFFF
-    return total == stored + 0xFFFF or total == stored
+    if len(data) != IAW15X_IMAGE_SIZE:
+        raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    target = struct.unpack_from('>H', data, IAW15X_TARGET_OFFSET)[0]
+    return iaw15x_sum(data) == target
 
 
 # ---------------------------------------------------------------------------

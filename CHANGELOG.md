@@ -11,6 +11,30 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **The 15x checksum rule is now a verifier.** `verify_marelli_15x` /
+  `repair_marelli_15x` land in `guzzionboard/ecu_image_checksums.py` for the
+  Magneti Marelli IAW 15M / 15RC / 15P families: a big-endian 16-bit word sum
+  over `[bound, 0x10000)` — the bound being the first non-FF byte in
+  0x1000..0x3FFF, stored `& 0xFF80` and summed `& 0xFF00` (0x4000 when the
+  window is all FF) — compared against the target at 0xBFFC, rewriting only
+  the correction at 0xBFFE with the writer's own
+  `(old + target - sum) & 0xFFFF`. Recognition requires the exact 0x10000
+  size and the `FA 00` cold jump vector at 0xFFFE, which the writer itself
+  rejects without; encoded inputs are not decoded. The rule comes from
+  isolated Unicorn emulation of `IAW15xWriter_V0.27`'s correction routine
+  over synthetic images (24 random + 15 bound cases) and supersedes the old
+  static candidate reading — sum over `[0, 0xBFFE)` minus 0xFFFF — which the
+  offline codec in `docs/re/guzzidiag/iaw_codecs.py` still carried: that
+  candidate is replaced by the emulated rule here too, its three tests
+  rewritten (still 16/16). `ALGORITHM_METADATA['marelli_15x']` states
+  plainly that no stock 15M/15RC/15P read has confirmed it, exactly as
+  7SM/5x/MIU G3 do. Consequences recorded in
+  `docs/GUZZIDIAG_BINARY_ANALYSIS.md` §3.1/§6/§7/§9 (both copies), the
+  workbench row of `docs/REVERSE_ENGINEERING_TARGETS.md` (now 11
+  verify/repair + 2 report-only, pinned by
+  `tests/test_marelli_checksums.py`), and `docs/API.md`'s stale "9
+  families" is gone.
+
 - **The XDF library table was accurate but only half-pinned.** The sweep over
   "N of M" claims led to `docs/REVERSE_ENGINEERING_TARGETS.md`, whose table
   states 128 definitions / 4,430 tables, 24 / 1,244 for Moto Guzzi, 18 / 961 for

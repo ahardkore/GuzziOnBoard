@@ -58,6 +58,11 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x404065: "6820030000",          # push $0x320   (retry delay input)
         0x421083: b"Fast init".hex(),    # UI label for the 25/50 ms routine
         0x42138B: b"Slow init".hex(),    # UI label for the 1000 ms routine
+        0x402D74: "C74424040A000000",    # movl $0xa     (security seed retries)
+        0x402D81: "B801000000",          # mov $0x1      (27 01 seed subfn)
+        0x402D8B: "E885210000",          # call 0x404f15 (27 01 builder)
+        0x403052: "B802000000",          # mov $0x2      (27 02 key subfn)
+        0x40305C: "E852ECFFFF",          # call 0x401cb3 (27 02 builder)
     },
     "IAWMIUG3Reader_V0.05.zip": {
         0x402B61: "68A0280000",          # push $0x28a0  (10400 open)
@@ -68,6 +73,17 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x40421F: "83FB02",              # cmp $0x2      (key-byte length)
         0x404224: "683C000000",          # push $0x3c    (Sleep 60 after keys)
         0x404259: "C6450C10",            # movb $0x10    (parameterised session)
+        0x402D1A: "6881000000",          # push $0x81    (session sid 0x81)
+        0x402D23: "E81F150000",          # call 0x404247 (10 81 builder)
+        0x401B01: "C6450C10",            # movb $0x10    (hardcoded 10 84 04)
+        0x401B07: "C6450D84",            # movb $0x84
+        0x401B0D: "C6450E04",            # movb $0x04
+        0x401B20: "6803000000",          # push $0x3     (3-byte send)
+        0x403DA0: "B809000000",          # mov $0x9      (27 09 seed subfn)
+        0x403DAA: "E8B2EBFFFF",          # call 0x402961 (27 09 builder)
+        0x404062: "6864000000",          # push $0x64    (Sleep 100 before key)
+        0x404071: "B80A000000",          # mov $0xa      (27 0a key subfn)
+        0x40407B: "E838E0FFFF",          # call 0x4020b8 (27 0a builder)
     },
     "IAWMBC1Reader_V0.01.zip": {
         0x403360: "68A0280000",          # push $0x28a0  (10400 open)
@@ -77,6 +93,13 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x402177: "C6450C81",            # movb $0x81    (StartCommunication)
         0x4021C9: "83FB02",              # cmp $0x2      (key-byte length)
         0x4021D6: "6864000000",          # push $0x64    (Sleep 100 after keys)
+        0x40264D: "C74424040A000000",    # movl $0xa     (security seed retries)
+        0x40265A: "B809000000",          # mov $0x9      (27 09 seed subfn)
+        0x402664: "E851220000",          # call 0x4048ba (27 09 builder)
+        0x40291C: "6864000000",          # push $0x64    (Sleep 100 before key)
+        0x40292B: "B80A000000",          # mov $0xa      (27 0a key subfn)
+        0x402935: "E8BEF1FFFF",          # call 0x401af8 (27 0a builder)
+        0x402947: "68DC050000",          # push $0x5dc   (1500 ms retry wait)
     },
     "IAW7SMReader_V0.03.zip": {
         0x40236C: "68A0280000",          # push $0x28a0  (10400 open)
@@ -86,6 +109,38 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x40199E: "81FB08070000",        # cmp $0x708    (1800 ms low)
         0x401A57: "B855000000",          # mov $0x55     (greeting byte)
         0x401A7E: "E8C7130000",          # call 0x402e4a (100 ms follow-up)
+        0x401AD5: "F7D3",                # not %ebx      (complement ack)
+        0x401AEA: "E888460000",          # call 0x406177 (one-byte send)
+        0x401AFD: "E83C460000",          # call 0x40613e (follow-up helper)
+        0x401B0B: "E83A130000",          # call 0x402e4a (100 ms receive)
+        0x401B29: "6864000000",          # push $0x64    (flag Sleep 100)
+        0x4024C2: "E8CEF3FFFF",          # call 0x401895 (wake call site)
+        0x4042A3: "C6450C21",            # movb $0x21    (21 b0 builder)
+        0x4042A9: "C6450DB0",            # movb $0xb0
+        0x404301: "83FB43",              # cmp $0x43     (reply >= 0x43 bytes)
+        0x40434C: "C6450C10",            # movb $0x10    (10 builder)
+        0x40438B: "6803000000",          # push $0x3     (3-byte send: 10 85 07)
+        0x402840: "6864000000",          # push $0x64    (Sleep 100 pre-session)
+        0x40284A: "B807000000",          # mov $0x7      (session third byte)
+        0x402850: "B885000000",          # mov $0x85     (session sid)
+        0x402872: "6864000000",          # push $0x64    (Sleep 100 post-session)
+        0x402880: "E87B370000",          # call 0x406000 (close before re-baud)
+        0x4028B7: "E8F4380000",          # call 0x4061b0 (38400 open)
+        0x403583: "C6450C83",            # movb $0x83    (timing builder)
+        0x403589: "C6450D03",            # movb $0x03
+        0x4035F1: "6807000000",          # push $0x7     (7-byte timing frame)
+        0x403666: "C6450C27",            # movb $0x27    (generic 27 builder)
+        0x4037A7: "B801000000",          # mov $0x1      (seed subfn 01)
+        0x4037B1: "E895FEFFFF",          # call 0x40364b (27 01 builder)
+        0x401C95: "C6450C27",            # movb $0x27    (key builder)
+        0x401C9B: "C6450D02",            # movb $0x02    (key subfn 02)
+        0x403A69: "6864000000",          # push $0x64    (Sleep 100 before key)
+        0x403A7C: "E8FAE1FFFF",          # call 0x401c7b (27 02 builder)
+        0x402188: "C6450C35",            # movb $0x35    (35 read builder)
+        0x4041CE: "C6450C36",            # movb $0x36    (36 read builder)
+        0x40422C: "6806000000",          # push $0x6     (6-byte read frame)
+        0x402957: "E8F30D0000",          # call 0x40374f (security block)
+        0x4029B9: "E882050000",          # call 0x402f40 (read block)
     },
 }
 

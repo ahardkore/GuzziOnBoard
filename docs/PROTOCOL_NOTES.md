@@ -260,7 +260,11 @@ helper `0x407b6a`, whose case 3 (`0x407bd5`) maps to EscapeCommFunction
 SETBREAK/CLRBREAK (import at `0x423708`). After StartCommunication the reader
 requests session `10 0c 0c 09` (bytes stored at `0x4037e1`–`0x4037f3`, builder
 entry `0x4037cf`, receive timeout 2000 ms at `0x40385b`) and then drives
-security and the `36 21 <addr24> <count>` read loop previously recorded in
+security — now pinned: **`27 01`** seed (builder entry `0x404f15`, called
+at `0x402d8b` with subfn `1` pushed at `0x402d81`, retry counter
+`movl $0xa` at `0x402d74`) followed by **`27 02`** key (builder entry
+`0x401cb3`, called at `0x40305c` with subfn `2` pushed at `0x403052`) — and
+the `36 21 <addr24> <count>` read loop previously recorded in
 `59M.md` (payload length check `count+5` at `0x401e63`). The reader never
 re-bauds: this EXE contains no `push $0x9600`.
 
@@ -270,7 +274,15 @@ re-bauds: this EXE contains no `push $0x9600`.
 drain (`0x4041a3`), `81` (`movb $0x81` at `0x4041cd`) with reply length 2
 (`cmp $0x2` at `0x40421f`) and a further Sleep 60 ms (`push $0x3c` at
 `0x404224`), then a parameterised session request `10 <sid>` (`movb $0x10` at
-`0x404259`, reply length 1 at `0x4042b7`). No slow-init variant and no
+`0x404259`, reply length 1 at `0x4042b7`), called at `0x402d23` with sid
+`0x81` (`push $0x81` at `0x402d1a`) — matching the writer's `10 81`. A
+second, hardcoded session builder sends **`10 84 04`** (entry `0x401aee`,
+stores `0x401b01`/`0x401b07`/`0x401b0d`, 3-byte send push at `0x401b20`,
+called at `0x403145`). Security uses the MBC1 subfunction pair: **`27 09`**
+seed (builder entry `0x402961`, called at `0x403daa`, subfn `9` pushed at
+`0x403da0`) and **`27 0a`** key (builder entry `0x4020b8`, called at
+`0x40407b`, subfn `0xa` pushed at `0x404071`, preceded by Sleep(100) at
+`0x404062`). No slow-init variant and no
 re-baud in this EXE; the writer-side 38400 bootloader re-baud is writer-only
 (`MIUG3-orchestration.md`).
 
@@ -284,7 +296,13 @@ asserts/releases with inter-pulse sleeps of 200/200/200/400/200/600/30 ms
 (`not` at `0x402121`, send at `0x402136`) before sending `81` (`movb $0x81`
 at `0x402177`) with reply length 2 (`cmp $0x2` at `0x4021c9`) and Sleep 100 ms
 (`push $0x64` at `0x4021d6`). This pre-`81` greeting-plus-complement exchange
-is a step no generic KWP fast-init performs.
+is a step no generic KWP fast-init performs. The session's security exchange
+uses the **`09`/`0a`** subfunction pair, matching `COVERAGE.md`'s reader-side
+record (lines 84 and 233): **`27 09`** seed (builder entry `0x4048ba`,
+called at `0x402664` with subfn `9` pushed at `0x40265a`, retry counter
+`movl $0xa` at `0x40264d`) then Sleep(100) at `0x40291c` and **`27 0a`**
+key (builder entry `0x401af8`, called at `0x402935` with subfn `0xa` pushed
+at `0x40292b`; a failed attempt waits 1500 ms at `0x402947`).
 
 **IAW7SMReader_V0.03 (7SM)** — another distinct wake: Sleep 300 ms
 (`push $0x12c` at `0x4018a2`), break assert, **200 ms** (`cmp $0xc8` at
@@ -292,19 +310,55 @@ is a step no generic KWP fast-init performs.
 **1800 ms** (`cmp $0x708` at `0x40199e`), release, **2000 ms** (`cmp $0x7d0`
 at `0x4019e4`), then a 3000 ms window (`cmp $0xbb8` at `0x401a17`) polling
 for `55` (`mov $0x55,%eax` at `0x401a57`) and a 100 ms follow-up receive
-(call at `0x401a7e`). After the UI prompts the port is re-opened at 38400
-(`0x4028a3`). The EXE stores no `81` immediate; its identity/session request
-builders (`21 b0` / `1A 80` / `10 85` exist writer-side in
-`7SM-session-order.md`) are **not yet pinned in the reader** and stay open.
-The reader's seed/key reaches only `0x403b56` — a different arithmetic from
-the writer's (`7SM-key-paths.md`).
+(call at `0x401a7e`). **Like MBC1, the reader then transmits the
+one's-complement acknowledgement**: `not %ebx` at `0x401ad5`, the one-byte
+send (helper `0x406177`) at `0x401aea`, follow-up helper `0x40613e` at
+`0x401afd`, a 100 ms receive at `0x401b0b`, and the flag Sleep(100) at
+`0x401b29` — so the complement acknowledgement is a shared pattern, not an
+MBC1 quirk. The wake is called at `0x4024c2`.
+
+The reader's recovered session request sequence (call sites in execution
+order): identity **`21 b0`** (builder entry `0x404290`, service/subfn stores
+`0x4042a3`/`0x4042a9`, called at `0x40257b`; the reply must be at least 0x43
+bytes — `cmp $0x43,%ebx` at `0x404301`); Sleep(100) at `0x402840`; session
+**`10 85 07`** (parameterised `10 <sid>` builder entry `0x40433a`, service
+store `0x40434c`, called at `0x40285a` with sid `0x85` (`mov $0x85` at
+`0x402850`) and a third byte `7` (`mov $0x7` at `0x40284a`); the send pushes
+a **3-byte** length at `0x40438b` — the writer sends plain `10 85`);
+Sleep(100) at `0x402872`, close at `0x402880`, **re-open at 38400**
+(`push $0x9600` at `0x4028a3`, open call at `0x4028b7`); timing
+**`83 03 1e 02 0a 14 00`** (builder entry `0x403571`, service/subfn stores
+`0x403583`/`0x403589`, 7-byte send push at `0x4035f1`, called at `0x4028f3`
+with the five parameter bytes pushed at `0x4028d6`–`0x4028ea`); the security
+block (entry `0x40374f`, called at `0x402957`): **`27 01`** seed (generic
+`27 <subfn>` builder entry `0x40364b`, service store `0x403666`, subfn `1`
+pushed at `0x4037a7`, called at `0x4037b1`; retry counter `movl $0xa` at
+`0x40379a`, a failed attempt waits 1500 ms at `0x403a96`), then Sleep(100)
+at `0x403a69` and **`27 02`** key (builder entry `0x401c7b`, stores
+`0x401c95`/`0x401c9b`, called at `0x403a7c`); finally the read block (entry
+`0x402f40`, called at `0x4029b9`): `35 <addr24>` (builder entry `0x402175`,
+service store `0x402188`, called at `0x402f9e`) and `36 35 <addr24> <count>`
+(builder entry `0x4041bb`, service store `0x4041ce`, 6-byte send push at
+`0x40422c`, called at `0x402fd3`).
+
+The EXE stores no `81` immediate and contains **zero** `mov $0x1a`
+references: the writer-side `1A 80` fallback (`7SM-session-order.md`) is not
+used by the reader — identity is `21 b0` only. The reader's seed/key reaches
+only `0x403b56` — a different arithmetic from the writer's
+(`7SM-key-paths.md`).
 
 **What a protocol layer would have to add** (compared with the generic
 fast-init KWP path in §3–§4): the 15x non-KWP `80`/`55` handshake; the MBC1
-pre-session `55` greeting with its complement acknowledgement; the 5x
+**and 7SM** `55` greeting with its one's-complement acknowledgement; the 5x
 fast/slow init choice; per-family post-`81` reply acceptance (length 2 key
 bytes rather than a full `83 F1 … C1 EA 8F` frame parse); the parameterised
-`10 <sid>` variants; and the 7SM in-session 10400→38400 switch. Whether each
+`10 <sid>` variants (5x `10 0c 0c 09`, MIU G3 `10 81` plus the hardcoded
+`10 84 04`, 7SM `10 85 07`); the post-session timing `83 03 …` exchange
+(7SM); the per-family security subfunction pairs — `27 01`/`27 02` (5x,
+7SM) versus `27 09`/`27 0a` (MBC1, MIU G3) — with Sleep(100) before the key
+and a 10-attempt/1500 ms retry around the seed; the `35`/`36 <svc>` read
+builders (7SM `36 35`, 5x `36 21`); and the 7SM in-session 10400→38400
+switch. Whether each
 step is *needed against real ECUs* remains [W] until a capture exists; what is
 [V] is that the vendored tooling performs them at these addresses.
 

@@ -18,7 +18,12 @@ minor bump may include a breaking change; it is always called out here.
   non-KWP `80`/`55` handshake, the 5x fast (25/50 ms break pulse) vs slow
   (1000 ms break) init choice behind a selector flag, the MIU G3 fast-init
   shape with `10 <sid>`, the MBC1 multi-pulse wake with its `55` greeting
-  and complement acknowledgement, and the 7SM wake waveform.
+  and complement acknowledgement, and the 7SM wake waveform — plus the
+  recovered session request sequences: 7SM `21 b0` → `10 85 07` → 38400
+  re-open → `83 03 1e 02 0a 14 00` → `27 01`/`27 02` → `35`/`36 35` reads,
+  the 7SM reader's own one's-complement acknowledgement after `55` (shared
+  with MBC1), MBC1's `27 09`/`27 0a` security pair (with MIU G3; 5x and 7SM
+  use `27 01`/`27 02`), and MIU G3's `10 81` plus hardcoded `10 84 04`.
   `tests/test_protocol_notes_reader_evidence.py` pins every cited address to
   the bytes in the zips and the zips to `expanded-provenance.json`, so the
   section cannot drift from the binaries silently. Static evidence only — no

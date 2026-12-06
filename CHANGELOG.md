@@ -23,7 +23,9 @@ minor bump may include a breaking change; it is always called out here.
   re-open → `83 03 1e 02 0a 14 00` → `27 01`/`27 02` → `35`/`36 35` reads,
   the 7SM reader's own one's-complement acknowledgement after `55` (shared
   with MBC1), MBC1's `27 09`/`27 0a` security pair (with MIU G3; 5x and 7SM
-  use `27 01`/`27 02`), and MIU G3's `10 81` plus hardcoded `10 84 04`.
+  use `27 01`/`27 02`), the full per-family `10` session variants (5x
+  `10 85` then `10 0c 0c 09`, MIU G3 and MBC1 `10 81`, 7SM `10 85 07`, and
+  the hardcoded `10 84 04` shared by 5x, MIU G3 and MBC1).
   `tests/test_protocol_notes_reader_evidence.py` pins every cited address to
   the bytes in the zips and the zips to `expanded-provenance.json`, so the
   section cannot drift from the binaries silently. Static evidence only — no

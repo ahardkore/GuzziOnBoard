@@ -257,9 +257,21 @@ The connect path retries a failed pulse up to **10** times (`movl $0xa` at
 `0x404004`) with a delay computed from 800/1200 (`push $0x320` at `0x404065`,
 `push $0x4b0` at `0x40406a`) between attempts. Break control goes through
 helper `0x407b6a`, whose case 3 (`0x407bd5`) maps to EscapeCommFunction
-SETBREAK/CLRBREAK (import at `0x423708`). After StartCommunication the reader
-requests session `10 0c 0c 09` (bytes stored at `0x4037e1`–`0x4037f3`, builder
-entry `0x4037cf`, receive timeout 2000 ms at `0x40385b`) and then drives
+SETBREAK/CLRBREAK (import at `0x423708`). After StartCommunication (call site
+`0x40403f`, in the same function as the selector — no `ret` between
+`0x404010` and `0x404564`) the reader sends **`10 85`** (parameterised
+`10 <sid>` builder entry `0x404e8a`, service store `0x404e9c`, sid loaded
+from the argument at `0x404ea0`, 2-byte send push at `0x404ebb`; called at
+`0x4040fc` with sid `0x85` (`mov $0x85` at `0x4040f2`) after Sleep(50) at
+`0x4040e8`; receive timeout 1000 ms at `0x404ed2`) and then requests session
+`10 0c 0c 09` (bytes stored at `0x4037e1`–`0x4037f3`, builder entry
+`0x4037cf`, receive timeout 2000 ms at `0x40385b`), calling that builder
+twice — at `0x404534` with argument `0` (`push $0x0` at `0x40452b`) and,
+when the first call returns 0, again at `0x404564` with argument `1`
+(`push $0x1` at `0x40455b`), Sleep(100) before each (`0x404521`,
+`0x404551`). A third builder sends the hardcoded **`10 84 04`** (entry
+`0x401fc0`, stores `0x401fd3`/`0x401fd9`/`0x401fdf`, receive timeout 2000 ms
+at `0x402009`; called at `0x402b09`). The reader then drives
 security — now pinned: **`27 01`** seed (builder entry `0x404f15`, called
 at `0x402d8b` with subfn `1` pushed at `0x402d81`, retry counter
 `movl $0xa` at `0x402d74`) followed by **`27 02`** key (builder entry
@@ -302,7 +314,14 @@ record (lines 84 and 233): **`27 09`** seed (builder entry `0x4048ba`,
 called at `0x402664` with subfn `9` pushed at `0x40265a`, retry counter
 `movl $0xa` at `0x40264d`) then Sleep(100) at `0x40291c` and **`27 0a`**
 key (builder entry `0x401af8`, called at `0x402935` with subfn `0xa` pushed
-at `0x40292b`; a failed attempt waits 1500 ms at `0x402947`).
+at `0x40292b`; a failed attempt waits 1500 ms at `0x402947`). Session
+requests: **`10 81`** (parameterised `10 <sid>` builder entry `0x4049da`,
+service store `0x4049ec`, sid loaded from the argument at `0x4049f0`,
+2-byte send push at `0x404a0b`; called at `0x403522` with sid `0x81`
+(`push $0x81` at `0x403519`) after Sleep(100) at `0x40350f`; receive timeout
+1000 ms at `0x404a22`) and the hardcoded **`10 84 04`** (entry `0x401e26`,
+stores `0x401e39`/`0x401e3f`/`0x401e45`, receive timeout 2000 ms at
+`0x401e6f`; called at `0x403944` after Sleep(100) at `0x403936`).
 
 **IAW7SMReader_V0.03 (7SM)** — another distinct wake: Sleep 300 ms
 (`push $0x12c` at `0x4018a2`), break assert, **200 ms** (`cmp $0xc8` at
@@ -351,9 +370,11 @@ only `0x403b56` — a different arithmetic from the writer's
 fast-init KWP path in §3–§4): the 15x non-KWP `80`/`55` handshake; the MBC1
 **and 7SM** `55` greeting with its one's-complement acknowledgement; the 5x
 fast/slow init choice; per-family post-`81` reply acceptance (length 2 key
-bytes rather than a full `83 F1 … C1 EA 8F` frame parse); the parameterised
-`10 <sid>` variants (5x `10 0c 0c 09`, MIU G3 `10 81` plus the hardcoded
-`10 84 04`, 7SM `10 85 07`); the post-session timing `83 03 …` exchange
+bytes rather than a full `83 F1 … C1 EA 8F` frame parse); the per-family
+`10` session variants — 5x `10 85` then `10 0c 0c 09`, MIU G3 and MBC1
+`10 81`, 7SM `10 85 07`, with 5x, MIU G3 and MBC1 all also sending the
+hardcoded `10 84 04` (15x stores no `10` at all); the post-session timing
+`83 03 …` exchange
 (7SM); the per-family security subfunction pairs — `27 01`/`27 02` (5x,
 7SM) versus `27 09`/`27 0a` (MBC1, MIU G3) — with Sleep(100) before the key
 and a 10-attempt/1500 ms retry around the seed; the `35`/`36 <svc>` read

@@ -228,7 +228,7 @@ recorded, per family, with addresses.**
 | Binary | Question it would settle | Where in the docs it is currently recorded as unknown |
 | --- | --- | --- |
 | GuzziDiag (reader) | The exact request/response framing we *infer* per family, and whether any family needs a step our protocol layer lacks | **Settled (static)** — [Protocol notes](PROTOCOL_NOTES.md) §4 "Reader-side bring-up": per-family connect/init/session addresses for all five readers, the recovered session request sequences (7SM `21 b0`/`10 85 07`/`83`/`27`/reads, security subfunction pairs `27 01`/`02` vs `27 09`/`0a`) plus the missing-steps list, pinned by `tests/test_protocol_notes_reader_evidence.py` |
-| GuzziDiag Writer | The write sequence, erase/verify order, and whether the checksum is recomputed (§0) | [7SM workflow](7SM_WORKFLOW.md) |
+| GuzziDiag Writer | The write sequence, erase/verify order, and whether the checksum is recomputed (§0) | **Settled (static)** — write sequencing recovered with addresses (§0 above; `docs/GUZZIDIAG_BINARY_ANALYSIS.md` §6) and the full session/write-phase graph assembled in `reports/marelli-security/7SM-session-graph.md` (scheduler `0x406aa6`, single call `0x406771`, erase/program wrappers, both status polls, early/late error paths); [7SM workflow](7SM_WORKFLOW.md) status paragraph corrected. Remaining: ECU-side acceptance only |
 | TunerPro RT | `<XDFTABLE flags>` meaning, `<XDFCHECKSUM>` `calculationmethod` values, and the plugin module ABI our checksum provider contract imitates | [TunerPro XDF gaps](TUNERPRO_GAPS.md) §6, [checksum plugins](CHECKSUM_PLUGINS.md) |
 
 The third is the one that costs nothing to attempt and cannot go wrong: it

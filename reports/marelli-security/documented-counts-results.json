@@ -3,31 +3,31 @@
     {
       "file": "docs/LAST_FOUR_PATCH_AUDIT.md",
       "line": 54,
-      "stated": 69
+      "stated": 70
     },
     {
       "file": "reports/marelli-security/COVERAGE.md",
-      "line": 540,
-      "stated": 69
+      "line": 545,
+      "stated": 70
     },
     {
       "file": "reports/marelli-security/MIUG3-orchestration.md",
       "line": 446,
-      "stated": 69
+      "stated": 70
     },
     {
       "file": "reports/marelli-security/README.md",
       "line": 72,
-      "stated": 69
+      "stated": 70
     },
     {
       "file": "reports/marelli-security/README.md",
-      "line": 110,
-      "stated": 69
+      "line": 111,
+      "stated": 70
     }
   ],
   "claims_checked": 5,
-  "conclusion": "69 verifier pairs are listed by the runner and present on disk. 5 statements of a verifier count across the tree all agree with it. The figure had been stated as 45 in five places; that drift is now caught here rather than corrected by hand.",
+  "conclusion": "70 verifier pairs are listed by the runner and present on disk. 5 statements of a verifier count across the tree all agree with it. The figure had been stated as 45 in five places; that drift is now caught here rather than corrected by hand.",
   "not_claimed": [
     "that every number in every document is checked; only the verifier count is",
     "that a document cannot state a wrong count in different words; this matches the phrasings the tree actually uses"
@@ -35,7 +35,7 @@
   "quoted_corrections_skipped": [
     {
       "file": "CHANGELOG.md",
-      "line": 97,
+      "line": 111,
       "reason": "checksum verifiers, a different sense"
     },
     {
@@ -52,7 +52,7 @@
   "stale": [],
   "static_only": true,
   "unbacked_literal_flags": [],
-  "verifier_count": 69,
+  "verifier_count": 70,
   "verifiers": [
     "verify_15x_callback",
     "verify_15x_checksum",
@@ -84,6 +84,7 @@
     "verify_7sm_receive_parser",
     "verify_7sm_selector",
     "verify_7sm_selector_origin",
+    "verify_7sm_session_graph",
     "verify_7sm_session_order",
     "verify_7sm_status_integration",
     "verify_7sm_status_loops",

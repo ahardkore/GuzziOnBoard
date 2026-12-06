@@ -101,3 +101,11 @@ not proof of checksum-valid completion or echoed-service match; output may be
 partial/stale. The local polling results above remain valid for the supplied
 helper outputs, but do not establish integrated frame acceptance. Full parser/
 caller integration and independent ECU confirmation are still outstanding.
+
+### Subsequent session-graph analysis
+
+[7SM-session-graph.md](7SM-session-graph.md) places both pollers in the
+integrated graph: each wrapper is its poll's only call site (`0x404bcd`,
+`0x404f92`), each re-checks `object+0x73 == 1` before polling, and the
+scheduler consumes the wrapper returns at `0x406b3c` (erase) and `0x406d42`
+(program). The polling policy above is unchanged.

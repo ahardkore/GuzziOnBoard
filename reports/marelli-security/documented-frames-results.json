@@ -33,37 +33,37 @@
       {
         "context": "went wrong -- quote: \"no frame can carry an address\", \"cannot carry an address\",",
         "file": "COVERAGE.md",
-        "line": 445,
+        "line": 450,
         "pattern": "no frame can carry an address"
       },
       {
         "context": "went wrong -- quote: \"no frame can carry an address\", \"cannot carry an address\",",
         "file": "COVERAGE.md",
-        "line": 445,
+        "line": 450,
         "pattern": "cannot carry an address"
       },
       {
         "context": "\"can carry a 4-byte address\", \"nothing ever writes 4 bytes into a frame\" -- and",
         "file": "COVERAGE.md",
-        "line": 446,
+        "line": 451,
         "pattern": "can carry a 4-byte address"
       },
       {
         "context": "\"can carry a 4-byte address\", \"nothing ever writes 4 bytes into a frame\" -- and",
         "file": "COVERAGE.md",
-        "line": 446,
+        "line": 451,
         "pattern": "nothing ever writes 4 bytes into a frame"
       },
       {
         "context": "listed quote: \"no request from this program carries an address\" under **Established**;",
         "file": "COVERAGE.md",
-        "line": 456,
+        "line": 461,
         "pattern": "no request .{0,60}carries an address"
       },
       {
         "context": "mislabelled: quote: `0x402876` as \"8-byte frame, checksum tail\", `0x403c38` as",
         "file": "COVERAGE.md",
-        "line": 402,
+        "line": 407,
         "pattern": "8-byte frame, checksum tail"
       }
     ],

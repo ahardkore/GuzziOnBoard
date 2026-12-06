@@ -128,3 +128,13 @@ flasher or production provider was added.
 loops, including wrong-selector terminal failure, -2/21 resend and the strict
 >60000 elapsed check. It supersedes only the polling-policy unknown above;
 parser/caller semantics and independent ECU acceptance remain unconfirmed.
+
+### Subsequent session-graph analysis
+
+[7SM-session-graph.md](7SM-session-graph.md) assembles this report's wrappers,
+the status loops' pollers, and the session order's flow into one verified
+control-flow graph: the single scheduler call `0x406771` gated on
+`object+0x73 == 1`, every write-phase gate (including the chunk-flag
+`0x1c(%esp)` abort-before-`uploaded!` at `0x406cce..0x406ce0`), and the two
+error classes. It supersedes no measurement here; it pins the edges between
+them.

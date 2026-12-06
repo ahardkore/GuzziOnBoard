@@ -72,8 +72,17 @@ Resetting autolearning parameters clears handle and throttle learning, so the UI
 A published real session log now grounds the 7SM K-Line session and `1A 80`
 identification layout, so that identification operation is exposed through the
 physical serial transport with guided key-on/engine-off setup. It returns and
-logs the captured field layout only; it does not claim a checksum. Live data,
-DTCs, identifier discovery, memory read/write, checksum handling, adaptations,
-and actuator commands remain unavailable because their family-specific frames,
-scaling, security, and safety conditions were not recovered. Future bench work
-is a project-maintainer validation task, not a customer protocol exercise.
+logs the captured field layout only; it does not claim a checksum.
+
+**Updated (static analysis of the vendored EXEs):** the surrounding evidence
+has since been recovered and pinned — the writer's full session and
+write-phase control flow (`reports/marelli-security/7SM-session-graph.md`,
+with the session-order, orchestration and status-loop reports), the
+reader-side framing (`docs/PROTOCOL_NOTES.md` §4), and the 7SM checksum rule
+(`docs/GUZZIDIAG_BINARY_ANALYSIS.md` §3.1; `verify_marelli_7sm` /
+`repair_marelli_7sm` implement it). None of that changes what this app does:
+live data, DTCs, identifier discovery, memory read/write, checksum handling
+*on this transport*, adaptations, and actuator commands remain unavailable as
+capabilities. The recovered frames are evidence about the official tool, not
+a flashing feature of this app. Future bench work is a project-maintainer
+validation task, not a customer protocol exercise.

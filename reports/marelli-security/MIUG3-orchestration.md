@@ -470,7 +470,7 @@ checksum → teardown via `20`/`82`. Differences observed in this artifact:
   nothing here authorizes or describes a real programming session.
 - The repository's verification suite (`run_verification.py`) **was re-run**
   for this pass against the `_reference/GuzziOnBoard` mirror present in the
-  workspace: exit 0, **69 verifiers plus two inventory/audit checks, all
+  workspace: exit 0, **70 verifiers plus two inventory/audit checks, all
   byte-for-byte exact matches** (47/47). Per the repository's standing
   caveat, passing is transcription/control-flow evidence under the
   disclosed stubs/models — **not** independent ECU acceptance — and the

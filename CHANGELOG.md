@@ -11,6 +11,20 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **7SM writer session/write-phase graph assembled.**
+  `reports/marelli-security/7SM-session-graph.md` ties the existing session,
+  orchestration, status-loop, transfer-exit and UI-origin reports into one
+  verified control flow for `IAW7SMWriter_V0.08`: the thread session function
+  `0x405aca..0x406a24`, the single scheduler call `0x406771` gated on
+  `object+0x73 == 1`, every write-phase gate (`34` → erase → prelude → chunk
+  loop with its chunk-flag abort before `uploaded!` → `37` → program), both
+  wrappers as the polls' only call sites, and the early/late error-class
+  parting (`0x40689d` vs `0x406793`). `verify_7sm_session_graph.py` pins 47
+  edges and is registered in `run_verification.py`. Stale status prose in
+  `docs/7SM_WORKFLOW.md` and the writer row of
+  `docs/REVERSE_ENGINEERING_TARGETS.md` corrected to match. Static evidence
+  only — no ECU, adapter, or capture was involved.
+
 - **Reader session framing recovered from the five vendored IAW reader
   EXEs.** `docs/PROTOCOL_NOTES.md` gains a code-addressed "Reader-side
   bring-up" section: connect bauds (19200 for IAW15xReader, 10400 for the

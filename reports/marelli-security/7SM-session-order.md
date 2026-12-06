@@ -149,3 +149,12 @@ older prose in `REPORT.md` where the two differ.
   mapping from those cells to ECU response bytes is not established here.
 * Selector→firmware-family, selector→model, and selector→real key algorithm
   agreement remain **unconfirmed** without an accepted ECU session per selector.
+
+## 6. Subsequent session-graph analysis
+
+[7SM-session-graph.md](7SM-session-graph.md) verifies this order as one
+control flow: every step's call edge in the thread session function
+(`0x405aca..0x406a24`), the `object+0x73` scheduler gate at
+`0x406759..0x406771` (instruction order noted against the phrasing in
+`7SM-ui-origin.md`), the scheduler's internal gates, and the two error
+classes. The limits above still apply to every step it pins.

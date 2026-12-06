@@ -56,7 +56,7 @@ ADX, malformed files, the guarded HTTP endpoint, and browser UI; no DLL is
 loaded. `tests/test_marelli_research_panel.py` checks browser transcriptions
 against source evidence, recovered synthetic request fixtures, full evidence
 bundle parity and UI behavior. `reports/marelli-security/run_verification.py`
-checks all 69 verifiers and two inventory audits byte-for-byte. None of these
+checks all 70 verifiers and two inventory audits byte-for-byte. None of these
 asserts real ECU acceptance. `scripts/build_rexxer_reference.py` and
 `scripts/build_marelli_evidence.py` regenerate their text-only UI assets from
 in-tree evidence. Raw ECU connections are never required to satisfy this audit.

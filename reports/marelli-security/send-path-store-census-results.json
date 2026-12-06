@@ -1,0 +1,397 @@
+{
+  "adaptertest_note": {
+    "consequence": "its frame is assembled by string formatting, so the integer-store test does not describe it",
+    "what": "0x4093ce is a jmp thunk to the strcat import at 0x40b56c, not a frame builder"
+  },
+  "adaptertest_transmit": {
+    "already_classified_as": "docs/CAPABILITY_PARITY.md, \"USB-KKL adapter wiring/driver check, guided clamp hookup\"",
+    "call_chain": "0x402e89 -> 0x402e0d -> WriteFile",
+    "echo_at": "0x40b1f8",
+    "echo_expectation": "ff ff ff ff ff ff ff ff",
+    "literal": "This is a test!",
+    "literal_at": "0x40b103",
+    "verdict": "driver/wiring check, not a protocol request; there is no frame"
+  },
+  "address_bearing_frames": {
+    "consequence": "these tools CAN and DO put a 16-bit address on the wire, one byte per store, so a no-wide-store result must not be read as no-address",
+    "read_frame": "06 30 <address_be16> 10 <sum_be16>  (first 06 30 0e 00 10 00 54)",
+    "sites": [
+      "0x402c5b",
+      "0x40232a"
+    ],
+    "source": "reports/marelli-security/15x-memory.md, independently derived by emulating the packet-building slices",
+    "tool": "IAW15xEEPROMTool_V0.04",
+    "write_frame": "[count+6] 36 01 <address_be16> <data> <sum_be16>"
+  },
+  "conclusion": "Across the four serial tools that send without a global frame, no site writes a value wider than one byte into the buffer it transmits. Literal frames are laid out one byte per store, dynamic frames go through a one-byte helper, and the EEPROM tool sends pre-assembled .rdata constants. So the byte-store negative that held for the global-frame family tools holds here too, reached by a different route.",
+  "coverage": {
+    "covered_elsewhere": [
+      "GuzziCanDiag_V0.02",
+      "GuzziDiag_V0.61",
+      "IAW5AMEEPROMTool_V0.04",
+      "IAW5xReader_V0.28",
+      "IAW5xWriter_V0.24",
+      "IAW7SMEEPROMTool_V0.01",
+      "IAW7SMReader_V0.03",
+      "IAW7SMWriter_V0.08",
+      "IAWDiag_V0.52",
+      "IAWMBC1Reader_V0.01",
+      "IAWMIUG3EEPROMTool_V0.02",
+      "IAWMIUG3Reader_V0.05",
+      "IAWMIUG3Writer_V0.06",
+      "IAWMIUReader_V0.01",
+      "IAWMIUWriter_V0.01"
+    ],
+    "covered_here": [
+      "AdapterTest_V1.01",
+      "IAW15xEEPROMTool_V0.04",
+      "IAW15xReader_V0.68",
+      "IAW15xWriter_V0.27"
+    ],
+    "excluded_on_import_table_not_store_census": [
+      "GearSpeed_V1.55"
+    ],
+    "no_address": "NOT established for these four. IAW15xEEPROMTool provably sends a 16-bit address via a byte split, so the no-wide-store result does not generalise to a no-address result",
+    "no_wide_store": "19 of the 20 PEs have a positive no-wide-store result (12 family + 3 big + 4 here); GearSpeed is negative for the different reason that it imports no serial API -- it does import WriteFile, but for a .ini file and the log, not a COM port",
+    "note": "GearSpeed is absent by design: it is not an ECU tool and imports no serial API (see verify_no_frame_tools_requests). Its place in the count is a negative from the import table, not from a store census, and it is labelled that way rather than folded in.",
+    "population": 20,
+    "population_derivation": "12 family tools + 3 big tools + 5 no-frame tools",
+    "sites_censused": 23,
+    "tools_censused": 4
+  },
+  "helper": {
+    "address": "0x418d30",
+    "implied": "one byte per call",
+    "shape": "mov [eax],cl; ret 8"
+  },
+  "indexed_frame_stores": [
+    {
+      "at": "0x40421c",
+      "form": "ebp+ebx",
+      "width": 1
+    },
+    {
+      "at": "0x404239",
+      "form": "ebp+ebx",
+      "width": 1
+    }
+  ],
+  "not_claimed": [
+    "that a one-byte-at-a-time shift split cannot still carry an address -- it can, and IAW15xEEPROMTool does exactly that: 06 30 <address_be16> 10 <sum_be16> for reads, [count+6] 36 01 <address_be16> <data> <sum_be16> for writes",
+    "that the reader, writer and AdapterTest splits carry an address; here they carry a checksum or a record key, and that was checked per site rather than assumed",
+    "that every send site in these tools is covered; this censuses the sites that reach the wrapper each tool's own verify_no_frame_tools_requests enumerated",
+    "any protocol meaning for the static frames beyond their literal bytes"
+  ],
+  "range_frames": {
+    "address_bits": 16,
+    "length": 8,
+    "shape": "07 71 <start_be16> <end_be16> <sum_be16>",
+    "sites": {
+      "IAW15xReader_V0.68": {
+        "builder": "0x4027d2",
+        "send": "0x402876"
+      },
+      "IAW15xWriter_V0.27": {
+        "builder": "0x403b49",
+        "send": "0x403c38"
+      }
+    },
+    "source": "15x-session-helpers.md, 15x-helper-io.md; both builders re-disassembled here",
+    "worked_example": "07 71 fa 00 ff ff 03 70",
+    "worked_example_args": "start=0xfa00 end=0xffff (15x-helper-io.md)"
+  },
+  "shift_splits": {
+    "IAW15xEEPROMTool_V0.04": {
+      "0x40232a": "ADDRESS 0x0e00..0x0fb0 into [count+6] 36 01 addr_be16 data sum",
+      "0x402c5b": "ADDRESS 0x0e00..0x0ff0 into 06 30 addr_be16 10 sum"
+    },
+    "IAW15xReader_V0.68": {
+      "0x402876": "07 71 <start_be16> <end_be16> <sum_be16> -- range request, builder 0x4027d2"
+    },
+    "IAW15xWriter_V0.27": {
+      "0x403c38": "07 71 <start_be16> <end_be16> <sum_be16> -- range request, builder 0x403b49",
+      "0x404252": "written-record key into a variable frame"
+    },
+    "note": "These two carry a 16-bit address, as 15x-memory.md already documents; the reader/writer splits carry a checksum or a record key. The split is the family tools' and this tool's mechanism for putting an address on the wire one byte at a time."
+  },
+  "static_only": true,
+  "tools": {
+    "AdapterTest_V1.01": {
+      "are_request_sites": false,
+      "per_site": {
+        "0x402e93": {
+          "buffer": null,
+          "construction": "literal test string \"This is a test!\", widened by MultiByteToWideChar; not a request frame",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 0,
+          "widest_store": 0
+        }
+      },
+      "sites": 1,
+      "wrapper": "0x402e0d"
+    },
+    "IAW15xEEPROMTool_V0.04": {
+      "are_request_sites": true,
+      "per_site": {
+        "0x401fde": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d28e",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402085": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d296",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x40232a": {
+          "buffer": "ebx",
+          "construction": "byte-at-a-time through 0x418d30 (mov [eax],cl; ret 8)",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402436": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2a1",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x4024e5": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2b1",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402588": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2bc",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x4029ce": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d28e",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402a75": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d296",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402c5b": {
+          "buffer": "ebx",
+          "construction": "byte-at-a-time through 0x418d30 (mov [eax],cl; ret 8)",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402e8b": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2a1",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402f3a": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2b1",
+          "stores": 0,
+          "widest_store": 0
+        },
+        "0x402fdd": {
+          "buffer": null,
+          "construction": "static .rdata constant, assembled at compile time",
+          "offsets": [],
+          "stack_slot": null,
+          "static_frame": "0x41d2bc",
+          "stores": 0,
+          "widest_store": 0
+        }
+      },
+      "sites": 12,
+      "wrapper": "0x40565a"
+    },
+    "IAW15xReader_V0.68": {
+      "are_request_sites": true,
+      "per_site": {
+        "0x401d27": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        },
+        "0x402073": {
+          "buffer": null,
+          "construction": "stack slot at [esp+0x4], literal byte store(s)",
+          "offsets": [
+            0
+          ],
+          "stack_slot": 4,
+          "static_frame": null,
+          "stores": 1,
+          "widest_store": 1
+        },
+        "0x402876": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        }
+      },
+      "sites": 3,
+      "wrapper": "0x404271"
+    },
+    "IAW15xWriter_V0.27": {
+      "are_request_sites": true,
+      "per_site": {
+        "0x402034": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 5,
+          "widest_store": 1
+        },
+        "0x402106": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        },
+        "0x402696": {
+          "buffer": null,
+          "construction": "stack slot at [esp+0x4], literal byte store(s)",
+          "offsets": [
+            0
+          ],
+          "stack_slot": 4,
+          "static_frame": null,
+          "stores": 1,
+          "widest_store": 1
+        },
+        "0x40349e": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        },
+        "0x403c38": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        },
+        "0x404252": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 1,
+          "widest_store": 1
+        },
+        "0x404326": {
+          "buffer": "ebp",
+          "construction": "stack local in ebp, literal byte stores",
+          "offsets": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stack_slot": null,
+          "static_frame": null,
+          "stores": 4,
+          "widest_store": 1
+        }
+      },
+      "sites": 7,
+      "wrapper": "0x4086af"
+    }
+  }
+}

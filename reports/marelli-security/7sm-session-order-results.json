@@ -1,0 +1,478 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "static_only": true,
+  "orchestrator": "0x4055c2..0x406347",
+  "worker": "0x406aa6..0x406d62",
+  "literal_order": [
+    {
+      "va": "0x42b026",
+      "text": "Omologation: "
+    },
+    {
+      "va": "0x42b042",
+      "text": "\n"
+    },
+    {
+      "va": "0x42b116",
+      "text": "Switch ignition on.\n"
+    },
+    {
+      "va": "0x42b14e",
+      "text": "Serial: "
+    },
+    {
+      "va": "0x42b160",
+      "text": "Tester: "
+    },
+    {
+      "va": "0x42b17c",
+      "text": "Then press Ok.\n"
+    },
+    {
+      "va": "0x42b23e",
+      "text": "This file is not a plain 7SM image!\nNo valid jump table."
+    },
+    {
+      "va": "0x42b474",
+      "text": "IAW7SMHW1xx"
+    },
+    {
+      "va": "0x42b4d0",
+      "text": "Boot7SM"
+    },
+    {
+      "va": "0x42b4e0",
+      "text": "connecting..."
+    },
+    {
+      "va": "0x42b4fc",
+      "text": "50"
+    },
+    {
+      "va": "0x42b502",
+      "text": "Wait 10 seconds, then press Ok.\n"
+    },
+    {
+      "va": "0x42b588",
+      "text": "Info"
+    },
+    {
+      "va": "0x42b5dc",
+      "text": "This file is to small !!!"
+    },
+    {
+      "va": "0x42b658",
+      "text": "Checksum: "
+    },
+    {
+      "va": "0x42b66e",
+      "text": "recover..."
+    },
+    {
+      "va": "0x42b684",
+      "text": "7SM"
+    },
+    {
+      "va": "0x42b68c",
+      "text": "64"
+    },
+    {
+      "va": "0x42b692",
+      "text": "IAW7SMHW"
+    },
+    {
+      "va": "0x42b6e8",
+      "text": "connected"
+    },
+    {
+      "va": "0x42b804",
+      "text": "Init Ok"
+    },
+    {
+      "va": "0x42b984",
+      "text": "Software: "
+    },
+    {
+      "va": "0x42ba04",
+      "text": "Hardware: "
+    },
+    {
+      "va": "0x42ba1a",
+      "text": "then press Ok..\n"
+    },
+    {
+      "va": "0x42bc50",
+      "text": "File: "
+    },
+    {
+      "va": "0x42bc5e",
+      "text": "Drawing: "
+    },
+    {
+      "va": "0x42bc72",
+      "text": "Switch ignition off.\n"
+    },
+    {
+      "va": "0x42bd02",
+      "text": "Error"
+    },
+    {
+      "va": "0x42bd0e",
+      "text": "Switch ignition on,\n"
+    },
+    {
+      "va": "0x42bd72",
+      "text": "IAW7SMHW3xx"
+    }
+  ],
+  "identity_fields": [
+    {
+      "va": "0x42bc5e",
+      "text": "Drawing: "
+    },
+    {
+      "va": "0x42ba04",
+      "text": "Hardware: "
+    },
+    {
+      "va": "0x42b984",
+      "text": "Software: "
+    },
+    {
+      "va": "0x42b026",
+      "text": "Omologation: "
+    },
+    {
+      "va": "0x42b14e",
+      "text": "Serial: "
+    },
+    {
+      "va": "0x42b160",
+      "text": "Tester: "
+    }
+  ],
+  "identity_prefix": {
+    "va": "0x42bc50",
+    "text": "File: ",
+    "site": "0x405c61 (outside the 0x4060ab..0x406347 block)"
+  },
+  "identity_length_blocks": [
+    {
+      "site": "0x4060cb",
+      "declared_length": 11,
+      "preceding_label": null,
+      "following_label": "Drawing: "
+    },
+    {
+      "site": "0x406136",
+      "declared_length": 11,
+      "preceding_label": "Drawing: ",
+      "following_label": "Hardware: "
+    },
+    {
+      "site": "0x4061dd",
+      "declared_length": 10,
+      "preceding_label": "Software: ",
+      "following_label": "Omologation: "
+    },
+    {
+      "site": "0x406251",
+      "declared_length": 6,
+      "preceding_label": "Omologation: ",
+      "following_label": "Serial: "
+    },
+    {
+      "site": "0x4062c5",
+      "declared_length": 9,
+      "preceding_label": "Serial: ",
+      "following_label": "Tester: "
+    },
+    {
+      "site": "0x406339",
+      "declared_length": 6,
+      "preceding_label": "Tester: ",
+      "following_label": null
+    }
+  ],
+  "narrow_format_lengths": [],
+  "session_anchors": [
+    {
+      "site": "0x40245f",
+      "target": "0x403615",
+      "meaning": "0x33 routine result"
+    },
+    {
+      "site": "0x402a34",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x402b38",
+      "target": "0x403615",
+      "meaning": "0x33 routine result"
+    },
+    {
+      "site": "0x40365b",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x40370e",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x403b74",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x403c53",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x40460b",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x40483d",
+      "target": "0x4029e1",
+      "meaning": "0x36 transfer_data"
+    },
+    {
+      "site": "0x404b36",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x404baf",
+      "target": "0x404dc4",
+      "meaning": "0x31 c4 erase start"
+    },
+    {
+      "site": "0x404c78",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x404d0c",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x404efd",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x404f74",
+      "target": "0x407058",
+      "meaning": "0x31 c5 erase status"
+    },
+    {
+      "site": "0x40500d",
+      "target": "0x404cc0",
+      "meaning": "0x27 01 seed"
+    },
+    {
+      "site": "0x40530a",
+      "target": "0x403673",
+      "meaning": "0x27 02 key"
+    },
+    {
+      "site": "0x40539d",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x405f64",
+      "target": "0x404a29",
+      "meaning": "probe"
+    },
+    {
+      "site": "0x406094",
+      "target": "0x406fae",
+      "meaning": "0x21 b0 query"
+    },
+    {
+      "site": "0x406594",
+      "target": "0x403b27",
+      "meaning": "0x1A 80 ident"
+    },
+    {
+      "site": "0x40660d",
+      "target": "0x40717c",
+      "meaning": "0x10 85 start_session(7)"
+    },
+    {
+      "site": "0x4066d0",
+      "target": "0x404be6",
+      "meaning": "0x83 timing"
+    },
+    {
+      "site": "0x4067a1",
+      "target": "0x403c1c",
+      "meaning": "0x20 01 stop"
+    },
+    {
+      "site": "0x4067c3",
+      "target": "0x405366",
+      "meaning": "0x82 01 stop"
+    },
+    {
+      "site": "0x406a5f",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x406ad2",
+      "target": "0x404551",
+      "meaning": "0x34 download"
+    },
+    {
+      "site": "0x406c2a",
+      "target": "0x4029e1",
+      "meaning": "0x36 transfer_data"
+    },
+    {
+      "site": "0x406cc1",
+      "target": "0x406a27",
+      "meaning": "0x37 exit"
+    },
+    {
+      "site": "0x406fec",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x40711c",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x4071df",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    },
+    {
+      "site": "0x40720d",
+      "target": "0x403fdd",
+      "meaning": "0x80 legacy session"
+    }
+  ],
+  "status_log_order": [
+    {
+      "site": "0x4027ff",
+      "va": "0x42b0f0",
+      "text": "SlowInit RxD: "
+    },
+    {
+      "site": "0x40443c",
+      "va": "0x42b09e",
+      "text": "0"
+    },
+    {
+      "site": "0x40515e",
+      "va": "0x42b09e",
+      "text": "0"
+    },
+    {
+      "site": "0x4052e7",
+      "va": "0x42b09e",
+      "text": "0"
+    },
+    {
+      "site": "0x405c84",
+      "va": "0x42bc50",
+      "text": "File: "
+    },
+    {
+      "site": "0x406022",
+      "va": "0x42b804",
+      "text": "Init Ok"
+    },
+    {
+      "site": "0x406161",
+      "va": "0x42bc5e",
+      "text": "Drawing: "
+    },
+    {
+      "site": "0x406198",
+      "va": "0x42ba04",
+      "text": "Hardware: "
+    },
+    {
+      "site": "0x40620c",
+      "va": "0x42b984",
+      "text": "Software: "
+    },
+    {
+      "site": "0x406280",
+      "va": "0x42b026",
+      "text": "Omologation: "
+    },
+    {
+      "site": "0x4062f4",
+      "va": "0x42b14e",
+      "text": "Serial: "
+    },
+    {
+      "site": "0x406368",
+      "va": "0x42b160",
+      "text": "Tester: "
+    },
+    {
+      "site": "0x4065b8",
+      "va": "0x42b024",
+      "text": ""
+    },
+    {
+      "site": "0x406620",
+      "va": "0x42b7de",
+      "text": "Diagnostic started"
+    },
+    {
+      "site": "0x406684",
+      "va": "0x42bb58",
+      "text": "Baudrate switched"
+    },
+    {
+      "site": "0x4066df",
+      "va": "0x42bb2c",
+      "text": "Timing parameters set"
+    },
+    {
+      "site": "0x406743",
+      "va": "0x42b0d0",
+      "text": "Login Ok"
+    },
+    {
+      "site": "0x4067b0",
+      "va": "0x42b412",
+      "text": "Diagnostic 2 stopped"
+    },
+    {
+      "site": "0x4067ce",
+      "va": "0x42b9a2",
+      "text": "Communication stopped"
+    },
+    {
+      "site": "0x406b48",
+      "va": "0x42ba66",
+      "text": "erased!"
+    },
+    {
+      "site": "0x406ce8",
+      "va": "0x42bc3c",
+      "text": "uploaded!"
+    },
+    {
+      "site": "0x406d4a",
+      "va": "0x42b19c",
+      "text": "programmed!"
+    }
+  ]
+}

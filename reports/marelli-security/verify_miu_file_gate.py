@@ -110,9 +110,10 @@ for label in ['valid_synthetic', 'first_signature_failure', 'last_signature_fail
         assert bytes(u.mem_read(source, 0x50000)) == expected
     else:
         assert bytes(u.mem_read(source, 0x50000)) == b'\xa5'*0x50000
+    matches = True   # every branch above asserts before reaching this line
     rows.append({'case': label, 'return': result, 'mode_field': mode,
                  'synthetic_read_counts': reads, 'file_close_calls': len(closes),
-                 'stubbed_dialog_calls': messages, 'matches': True})
+                 'stubbed_dialog_calls': messages, 'matches': matches})
 print(json.dumps({'artifact': name+'.exe', 'sha256': digest, 'entry_va': '0x40575e',
     'synthetic_only': True, 'file_and_ui_runtime_hooks': [hex(x) for x in hooks],
     'original_sum_encoding_and_byte_helpers_executed': True,

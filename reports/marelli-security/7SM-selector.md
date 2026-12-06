@@ -61,3 +61,24 @@ caller's source is now identified, but its relationship to actual firmware
 identities/response support remains unconfirmed and not fully statically
 resolved. Second independent accepted evidence is deliberately deferred,
 not replaced by these same-artifact tests.
+
+## Reading of the two values
+
+[V] `0x42f80c` is written unconditionally to 1 at `0x406007` before the probe
+result is tested (`0x406011`), so every startup begins at **1 = normal startup**.
+It stays 1 when the `21 b0` firmware-text query answers (`0x4060a1`), and becomes
+**2 = identity fallback** at `0x4065bd` when the query returns zero and the
+`1A 80` identity comparison (`0x408080`) does not match the expected cell. The
+two values also select the seed→key arithmetic at `0x405168..0x4051a3`.
+
+Neither the artifact nor this research names a motorcycle model or firmware
+family for either value. See [7SM-session-order.md](7SM-session-order.md) for
+the full ordered request/log flow around these sites.
+
+## Late correction
+
+[V] The 0x1FA jump-table gate lives at `0x4054db..0x405715` and is *not*
+conditional only on `obj+0x73 == 1`: with the flag at 0 the same words are
+checked on a different stride, and a wrong word raises the
+`This file is not a plain 7SM image!` dialog in both flag states. Exact cases:
+`7sm-selector-origin-results.json` (`jump_table_cases`).

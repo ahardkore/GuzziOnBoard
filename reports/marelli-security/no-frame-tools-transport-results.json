@@ -1,0 +1,129 @@
+{
+  "coverage": {
+    "established_here": "all five transmit through WriteFile and build no frame in a global; two frame constructions shown concretely",
+    "not_established": "a per-family request-frame census for these five",
+    "overall_no_address_coverage": "15 of 20 PEs at the time of this file; superseded by verify_send_path_store_census"
+  },
+  "frame_examples": {
+    "IAW15xEEPROMTool_V0.04": {
+      "evidence": [
+        "0x406313 lea eax,[esp+0x40]  (length out-param)",
+        "0x406318 push 0x12  (18 bytes)",
+        "0x40631a lea eax,[esp+0x24]  (buffer)",
+        "0x406325 call WriteFile directly, no wrapper"
+      ],
+      "kind": "stack buffer, inline send",
+      "site": "0x406313"
+    },
+    "IAW15xReader_V0.68": {
+      "evidence": [
+        "0x401d06 mov ebp,[esp+8]  (buffer pointer)",
+        "0x401d0a-0x401d16 byte stores [ebp+0..3] = 03 00 00 00",
+        "0x401d1a push 4; 0x401d1f lea eax,[ebp]",
+        "0x401d27 call 0x404271 (send wrapper)"
+      ],
+      "kind": "heap buffer via pointer",
+      "site": "0x401d0a"
+    },
+    "IAW15xReader_V0.68_stack_byte": {
+      "evidence": [
+        "0x402061 mov byte [esp], 0x80  (one-byte frame)",
+        "0x402065 push 1  (length)",
+        "0x40206a lea eax,[esp+4]  (length out-param)",
+        "0x402073 call 0x404271  (send wrapper)"
+      ],
+      "kind": "single-byte frame on the stack",
+      "site": "0x402061"
+    }
+  },
+  "not_claimed": [
+    "that no request from these five carries an address; that needs the per-family census this pass did not build",
+    "that the send wrapper at 0x4086af/0x404271/0x40565a is used by every request in its tool; several sites call WriteFile inline",
+    "any window, offset or address meaning for the frames shown"
+  ],
+  "send_wrappers": {
+    "IAW15xEEPROMTool_V0.04": "0x40565a",
+    "IAW15xReader_V0.68": "0x404271",
+    "IAW15xWriter_V0.27": "0x4086af"
+  },
+  "static_only": true,
+  "tools": {
+    "AdapterTest_V1.01": {
+      "imports_writefile": true,
+      "lea_ebp_global_sites": 0,
+      "site_count": 1,
+      "writefile_call_sites": [
+        "0x402e61"
+      ],
+      "writefile_iat": "0x40b5f4"
+    },
+    "GearSpeed_V1.55": {
+      "imports_writefile": true,
+      "lea_ebp_global_sites": 2,
+      "site_count": 7,
+      "writefile_call_sites": [
+        "0x406c55",
+        "0x40c477",
+        "0x40c7dd",
+        "0x40c8e3",
+        "0x418801",
+        "0x41887b",
+        "0x41896d"
+      ],
+      "writefile_iat": "0x426750"
+    },
+    "IAW15xEEPROMTool_V0.04": {
+      "imports_writefile": true,
+      "lea_ebp_global_sites": 6,
+      "site_count": 12,
+      "writefile_call_sites": [
+        "0x40567f",
+        "0x406325",
+        "0x406345",
+        "0x406361",
+        "0x4063e1",
+        "0x406568",
+        "0x40b8c7",
+        "0x40bd1d",
+        "0x40bf1e",
+        "0x417271",
+        "0x4172eb",
+        "0x4173dd"
+      ],
+      "writefile_iat": "0x41f570"
+    },
+    "IAW15xReader_V0.68": {
+      "imports_writefile": true,
+      "lea_ebp_global_sites": 5,
+      "site_count": 7,
+      "writefile_call_sites": [
+        "0x404296",
+        "0x409b57",
+        "0x409ebd",
+        "0x409fc3",
+        "0x415a21",
+        "0x415a9b",
+        "0x415b8d"
+      ],
+      "writefile_iat": "0x41e994"
+    },
+    "IAW15xWriter_V0.27": {
+      "imports_writefile": true,
+      "lea_ebp_global_sites": 12,
+      "site_count": 10,
+      "writefile_call_sites": [
+        "0x4086d4",
+        "0x40950f",
+        "0x40969c",
+        "0x413c47",
+        "0x41416d",
+        "0x4141c6",
+        "0x414463",
+        "0x4204a1",
+        "0x42051b",
+        "0x42060d"
+      ],
+      "writefile_iat": "0x429ed4"
+    }
+  }
+}

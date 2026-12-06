@@ -1,0 +1,89 @@
+{
+  "archives": [
+    "AdapterTest_V1.01",
+    "CDM-v2.12.36.20-WHQL-Certified",
+    "GearSpeed_V1.55",
+    "GuzziCanDiag_V0.02",
+    "GuzziDiag_V0.61",
+    "IAW15xEEPROMTool_V0.04",
+    "IAW15xReader_V0.68",
+    "IAW15xWriter_V0.27",
+    "IAW5AMEEPROMTool_V0.04",
+    "IAW5xReader_V0.28",
+    "IAW5xWriter_V0.24",
+    "IAW7SMEEPROMTool_V0.01",
+    "IAW7SMReader_V0.03",
+    "IAW7SMWriter_V0.08",
+    "IAWDiag_V0.52",
+    "IAWMBC1Reader_V0.01",
+    "IAWMIUG3EEPROMTool_V0.02",
+    "IAWMIUG3Reader_V0.05",
+    "IAWMIUG3Writer_V0.06",
+    "IAWMIUReader_V0.01",
+    "IAWMIUWriter_V0.01",
+    "RPMSensorEmu_V0.17",
+    "ZT2CSVToLogWorksDIF_V0.71"
+  ],
+  "archives_total": 23,
+  "archives_without_pe": {
+    "CDM-v2.12.36.20-WHQL-Certified": "FTDI driver set, no executable",
+    "ZT2CSVToLogWorksDIF_V0.71": "log converter, no executable"
+  },
+  "conclusion": "23 archives hold 20 executables that form the population (12 family + 5 no-frame + 3 big), one executable outside it (RPMSensorEmu, a bench signal generator) and two archives with no PE (an FTDI driver set and a log converter). The quoted fraction 19/20 is 12 family + 3 big + 4 no-frame tools, with GearSpeed the twentieth because it imports no serial API (it does import WriteFile, for a .ini file and the log). Every archive is accounted for exactly once, and the no-PE and outside-population claims are tested by looking inside the archives rather than trusted.",
+  "executables_outside_population": {
+    "RPMSensorEmu_V0.17": "bench signal generator; drives a phonic wheel, not an ECU"
+  },
+  "executables_total": 21,
+  "gear_speed_imports": {
+    "reading": "WriteFile reaches a .ini file and the log; no serial API is imported, so there is no port and no ECU buffer",
+    "serial_apis": [],
+    "writefile": true
+  },
+  "no_wide_store": {
+    "denominator": 20,
+    "excluded_because": "imports no serial API at all, so it has no ECU transport for a store census to describe",
+    "excluded_tool": "GearSpeed_V1.55",
+    "fraction": "19/20",
+    "numerator": 19
+  },
+  "not_claimed": [
+    "that 20 is the right population for any question other than the ones this report asks; it is the set of tools that ship alongside GuzziDiag and carry a PE",
+    "that RPMSensorEmu lacks ECU capability; it was excluded for what it does, not for what it fails to do",
+    "that the two non-PE archives are irrelevant to the project; they are relevant, they are simply not executables"
+  ],
+  "partition": {
+    "big": 3,
+    "family": 12,
+    "no_frame": 5
+  },
+  "population": {
+    "big": [
+      "GuzziCanDiag_V0.02",
+      "GuzziDiag_V0.61",
+      "IAWDiag_V0.52"
+    ],
+    "family": [
+      "IAW5AMEEPROMTool_V0.04",
+      "IAW5xReader_V0.28",
+      "IAW5xWriter_V0.24",
+      "IAW7SMEEPROMTool_V0.01",
+      "IAW7SMReader_V0.03",
+      "IAW7SMWriter_V0.08",
+      "IAWMBC1Reader_V0.01",
+      "IAWMIUG3EEPROMTool_V0.02",
+      "IAWMIUG3Reader_V0.05",
+      "IAWMIUG3Writer_V0.06",
+      "IAWMIUReader_V0.01",
+      "IAWMIUWriter_V0.01"
+    ],
+    "no_frame": [
+      "IAW15xEEPROMTool_V0.04",
+      "IAW15xReader_V0.68",
+      "IAW15xWriter_V0.27",
+      "AdapterTest_V1.01",
+      "GearSpeed_V1.55"
+    ]
+  },
+  "population_size": 20,
+  "static_only": true
+}

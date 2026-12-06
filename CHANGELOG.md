@@ -11,6 +11,443 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **The XDF library table was accurate but only half-pinned.** The sweep over
+  "N of M" claims led to `docs/REVERSE_ENGINEERING_TARGETS.md`, whose table
+  states 128 definitions / 4,430 tables, 24 / 1,244 for Moto Guzzi, 18 / 961 for
+  Aprilia, 15 unsupported items across the Guzzi definitions, and eight Guzzi
+  families. All were **correct**, which is the first time in this session a
+  swept figure survived unchanged -- but only two rows were pinned by
+  `tests/test_rea_evidence.py` (the `<XDFCHECKSUM>` counts). The other four had
+  nothing comparing them to the library. All six rows are pinned now, including
+  the family list, and the additions were checked to fail when perturbed.
+
+- **Five verifiers emitted `'matches': True` without computing it.** The
+  assertions in each were real, so no claim was false -- but the evidence JSON
+  stated a match that no code produced, which is the same shape as the `desync`
+  counter: a value that cannot be false. All are now bound to the comparison
+  (`matches = (actual, observed) == (expected, expected_output)`) and the
+  literal is gone. `verify_documented_counts.py` additionally polices this
+  across the tree, asserting no `matches`/`verified`/`ok`/`passed` flag is
+  written as a literal without an assertion above it.
+  While auditing the same class, `verify_mbc1_security_builders.py` turned out
+  to have the thinnest evidence in the report -- two emulated cases -- so its
+  result now records what those two cases show (the emitted `27` request) and
+  what they do not (the seed arithmetic, which `verify_seed_key.py` covers over
+  1003 seeds against an independent transcription).
+
+- **The documented frame tables rebuild from the binaries.**
+  `verify_documented_builders.py` (69th) decodes each builder the documents name
+  and collects the immediate byte stores it makes into its frame buffer, ordered
+  by target offset, then asserts the result against the quoted bytes. All four
+  Writer helpers in `15x-session-helpers.md` reproduce exactly: `0x40344a` ->
+  `03 00 00 00`, `0x4020b0` -> `03 30 00 30`, `0x401fde` -> `04 72 04 00 76`,
+  `0x4042d4` -> `03 05 00 05`.
+  Two of my own assumptions failed while writing it, and both were recorded
+  rather than papered over. The Reader does **not** carry the Writer's helper
+  addresses -- decoding them yields no stores at all -- because the document's
+  Reader column lists *caller* sites, as its header says; that claim was dropped
+  rather than asserted. And a control address I guessed (`0x401000`) produced no
+  stores, which says only that it is not a builder, not that the collector
+  works; the control is now a known builder paired with a known non-builder.
+
+- **The verifier count was stated as 45 in five places; it is 68.** That is the
+  same stale-number defect as the vehicle catalog and the EEPROM census, and it
+  had been drifting while every round of this work added verifiers. Rather than
+  correct the five by hand, `verify_documented_counts.py` (68th) now counts the
+  pairs the runner executes, checks that list against the scripts on disk in
+  both directions, and scans every `.md` for statements of a verifier count,
+  asserting each agrees.
+  It proved itself immediately: adding it to the runner made all five statements
+  stale, and it failed with them listed. The count in prose is now derived
+  rather than maintained.
+  Two scoping details matter. Another sense of "verifier" exists in the tree --
+  `ecu_image_checksums.py` has 8 checksum verifiers -- so only statements with
+  suite/runner/audit context are matched, and a bare "8 verifiers" is skipped
+  rather than flagged. And the sweep asserts it found at least four claims, so a
+  broken pattern fails loudly instead of passing vacuously over zero lines.
+
+- **`verify_7sm_session_order.py` asserted only the artifact hash.** It is the
+  last verifier in the tree whose only assertion was its SHA256 -- everything it
+  reported about the writer's identification layout was unguarded, so a change
+  would have printed different JSON and exited 0. Its findings are now
+  asserted: the six identity fields in order, the six declared field lengths
+  `[11, 11, 10, 6, 9, 6]` summing to 53 bytes, the block-to-block label
+  sequence, and the 33 session anchors / 22 status-log entries.
+  The assertions also caught an asymmetry worth recording rather than
+  smoothing: `Software: ` appears as a *preceding* label but never as a
+  *following* one, because that field is read by a different path in the
+  orchestrator.
+
+- **Two verifiers asserted nothing, and one test could not fail.** Sweeping for
+  the defect class behind the earlier corrections turned up three instances.
+  `tests/test_http_hardening.py` had
+  `assert once.count(b"gobBenchToken") == once.count(b"gobBenchToken")` in a
+  test named "wired only once" -- a literal tautology; the real count is 1.
+  `verify_7sm_key_paths.py` and `verify_tool_frames.py` each printed a JSON
+  report and exited 0 whatever the numbers said: their only assertions were
+  artifact hashes (and none at all, respectively). Both now assert their
+  findings -- the writer-only rotation variants, the reader's 16-bit routine,
+  the builder counts 313/621/206, GearSpeed building none -- which had been
+  reported all along and guarded by nothing.
+  Both also carried the `desync` tautology; that counter is replaced by a
+  coverage measure, which immediately exposed the EEPROM tool at 20.55% (the
+  same truncation `verify_disassembly_coverage.py` documents).
+
+- **"Zero disassembly desync" was a tautology, and coverage is not 100%.**
+  The figure was computed as `ins.address != expected`, which cannot be true
+  when decoding linearly -- it reported nothing about how much code was read.
+  Measured properly, four tools stop decoding early and silently:
+  `IAW7SMEEPROMTool` and `IAWMIUG3EEPROMTool` read **9.86%/9.94%** of `.text`
+  (93 KB unread each), `IAW5AMEEPROMTool` 88.46% and `IAWMIUG3Writer` 91.08%.
+  Cause: a pointer table embedded in `.text` at `0x407818`; the linear sweep
+  hits it, fails to decode, and abandons the rest of the section.
+  `verify_disassembly_coverage.py` (67th) measures coverage, recovers the skipped
+  code (31,865 and 31,562 additional instructions in the worst two), and asserts
+  no frame builder sits above any stop. None does, so every census finding
+  survives -- but by luck, not design.
+
+- **The no-address guard was porous; it now has negative controls.**
+  `verify_documented_frames.py` excuses a forbidden phrase when a nearby line
+  looks like a correction, and its allowlist contained ordinary words --
+  `'is the one'`, `'refutes'`, `'needs the'`, `'contradict'`. Each of them
+  accepts a *live* claim: "The frame builder is the one that sends no address"
+  passed as a correction. The allowlist is now only markers that speak about the
+  correction itself (`earlier revision`, `was wrong`, `retract`, `quote:`, …),
+  and the four sentences that defeated the old guard are kept in the verifier as
+  negative controls, so a drift back to permissiveness fails loudly instead of
+  reporting green while catching nothing.
+
+- **The MIUG4/11MP "no address window" census is now a verifier, and it
+  reproduces exactly.** `verify_miug4_frame_census.py` (66th) re-derives every
+  number in `MIUG4-11MP-storeddata.md`: 245 builder blocks, 545 frame-base loads
+  all into `ebp`, 0 pushes of the frame base, 684 stores into frame offsets with
+  every one a single byte, deepest offset `+0x10`, and exactly four
+  register-sourced bytes at the four cited block origins. This is the strongest
+  negative claim in the report -- it is what makes "no address window" more than
+  an assertion about two functions -- so it should not have rested on prose.
+  Two traps worth recording: the builders live in a **separate `.code` section
+  at `0x46a000`**, so a `.text`-only sweep finds zero `lea` sites and looks like
+  a refutation (that was my first attempt); and blocks must be measured from
+  their **own first `lea`**, since `ebp` is reloaded 545 times across 245 blocks,
+  so scanning back from a store attributes it to a reload. The not-claimed list
+  now says explicitly that a byte-wise bit-at-a-time address is not excluded --
+  only the ordinary 4-byte store is.
+
+- **The 19/20 denominator is now pinned by a verifier rather than a paragraph.**
+  `verify_tool_population.py` (65th) walks the archive set: 23 archives hold 21
+  executables, of which 20 form the population (12 family + 5 no-frame + 3 big)
+  and one sits outside it (`RPMSensorEmu`, a bench signal generator); two
+  archives carry no PE (an FTDI driver set and a log converter). The
+  `no-wide-store` numerator (19) is **read from the store census** rather than
+  restated, so it cannot drift from its evidence. The no-PE and
+  outside-population claims are tested by opening the archives, not trusted.
+  This matters because "19 of 20" and the identity of the twentieth tool are
+  load-bearing for every coverage fraction in the report -- and the partition
+  had already been misstated once.
+- **`GearSpeed` does import `WriteFile`; "opens no serial port" was too loose.**
+  The 65th verifier now tests the distinction instead of restating it: GearSpeed
+  imports `WriteFile` but none of the eight serial-port APIs, so its writes reach
+  a `.ini` file and the log rather than a COM port. The store census asks whether
+  a wide store lands in a buffer transmitted to an ECU -- with no port, there is
+  no such buffer. Corrected in `COVERAGE.md` and in the census's own `coverage`
+  note.
+
+- **The big tools do shift bytes into frames, and the claim that they do not is
+  retracted.** `request-surface.md` said the three big tools do not use the
+  shift-split mechanism that the family tools use to put an address on the wire.
+  `verify_shift_split_address.py` (64th verifier) tests it and finds **GuzziDiag
+  has 2 such sites and IAWDiag 3** -- five in total, all of shape `lea ebp,[g];
+  mov byte [ebp+0xe],<5|7>; and ebx,0xff; mov byte [ebp+0xf],al; push 4`, i.e.
+  one computed byte at `+0xf` of a 4-byte `30 15 <sel> <byte>` frame. Only
+  `GuzziCanDiag` has none.
+  What survives is the narrower claim the MIU G4 reasoning needs: every big-tool
+  split writes a *single* byte, so none assembles a 32-bit address across four
+  stores the way `IAWMIUG3Reader` `0x402310` does. The test carries a positive
+  control (the documented `0x402310` split) and a negative control (the
+  `imul`/`idiv` near-miss at `GuzziCanDiag` `0x42e8f6`), and asserts the byte
+  count per site. Counting `sar` alone would not have found this: there are
+  271/245/261 of them, almost all fixed-point scaling.
+
+- **`AdapterTest` is a wiring check, not a protocol tool.** Its only send path is
+  `0x402e89` -> `0x402e0d` -> `WriteFile`, and what it transmits is the literal
+  string `"This is a test!"`; it then waits for an `ff ff ff ff ff ff ff ff`
+  echo. `docs/CAPABILITY_PARITY.md` had already classified it as the USB-KKL
+  adapter wiring/driver check. This closes the last "no address frame found"
+  statement left open by the 62nd verifier: the tool carries no request at all,
+  so it cannot carry an address. It also explains why its buffer looked
+  string-formatted to a store census -- it is a string, widened by
+  `MultiByteToWideChar` before the write, so there is no integer store to
+  measure. Of the four serial tools, three send address-bearing frames and the
+  fourth sends a fixed test string.
+
+- **Two more address-bearing frames, at sites the census had already counted and
+  mislabelled.** The Reader and Writer both send `07 71 <start_be16>
+  <end_be16> <sum_be16>` -- an eight-byte range request whose middle four bytes
+  are a 16-bit address start and end. Builders `0x4027d2` and `0x403b49`, sends
+  `0x402876` and `0x403c38`. Both send sites were already in the byte-store
+  census, recorded as a "heap pointer + checksum tail" and a "byte checksum into
+  `[ebp+6]`/`[ebp+7]`"; neither label was right. The worked example
+  `403b49(0xfa00, 0xffff)` gives `07 71 fa 00 ff ff 03 70`, which checks.
+  `AdapterTest` remains the only one of the four with no address-bearing frame
+  found. So the question the 62nd verifier left open -- whether an address can
+  reach the Reader's and Writer's frames -- is now answered, and the answer is
+  yes. `15x-session-helpers.md` and `15x-helper-io.md` had both recorded this
+  frame already, making this the third time a census contradicted a document
+  that was right.
+
+- **A guard for the failure mode itself: a claim sweep plus a documented-frame
+  re-check.** `verify_documented_frames.py` (63rd verifier) exists because the
+  same class of error was made twice, and both times the correct answer was
+  already in the tree. It re-checks the arithmetic of every address-bearing frame
+  the narrative documents record -- the 15x read/write `be16` frames and the
+  24-bit `36 21` / `36 35` / `36 23` frames -- and then sweeps every verifier and
+  doc for the phrasings that went wrong, failing if one appears without being
+  marked as a correction (or as a `not_claimed` disclaimer).
+  Clearing that sweep fixed five real instances, three never previously examined:
+  `verify_family_request_surface` said "byte stores cannot carry an address" and
+  "the shift-split is how an address gets on the wire" in the same breath, and
+  did it twice; `MIUG4-11MP-storeddata.md` listed "no request from this program
+  carries an address" under **Established**; and the byte-store census
+  generalised store width into address carriage. The distinction the verifier
+  enforces: a claim about *store width* and a claim about *what is on the wire*
+  are different claims, and only the first is settled by counting bytes.
+
+- **A correction: "no wide store" does not mean "no address", and one of these
+  tools proves it.** `verify_send_path_store_census.py` (62nd verifier) ran the
+  byte-store test over the four serial tools that send without a global frame --
+  23 request sites, and at no site is a value wider than one byte written into
+  the buffer transmitted. The first version of that finding then concluded the
+  coverage number could rise to 19 of 20 PEs, on the reasoning that the
+  address-split test had not been run for these tools.
+  That reasoning was wrong, and wrong in the direction that flattered the
+  number. The split is present throughout, and in `IAW15xEEPROMTool` it is
+  carrying an address:
+
+  ```
+  read  slice 0x402b5c..0x402c5b :  06 30 <address_be16> 10 <sum_be16>
+  write slice 0x40216c..0x40232a :  [count+6] 36 01 <address_be16> <data> <sum_be16>
+  ```
+
+  First read request is `06 30 0e 00 10 00 54`, last is `06 30 0f f0 10 01 45`,
+  and the sums check. `15x-memory.md` had documented these frames for several
+  sessions; the new verifier should have read it before asserting the opposite,
+  which is the second time in this programme that a "no X" claim has outrun its
+  evidence. So the numbers are now kept apart: **no-wide-store is 19 of 20**,
+  while **no-address is not established for these four** -- for the reader,
+  writer and `AdapterTest` the split carries a checksum or a record key, checked
+  per site, but that is not a whole-tool negative.
+
+- **Per-tool request census for the tools with no global frame, and GearSpeed is
+  not an ECU tool.** `verify_no_frame_tools_requests.py` (61st verifier) decodes
+  how each of them builds what it sends. `IAW15xReader` uses one
+  `(handle, buffer, length)` wrapper at `0x404271` with three request sites and
+  `IAW15xWriter` the same convention at `0x4086af` with seven, all byte-built
+  from literal prefixes, a one-byte `0x80`, checksum tails split by `sar 8` /
+  `and 0xff`, and one variable-length payload. `IAW15xEEPROMTool` instead sends
+  **static `.rdata` constants** (`03 34 51 88`, `04 00 06 00 0a`,
+  `04 01 03 00 08`, `04 10 00 00 14`) through `0x40565a`.
+  `GearSpeed` turned out not to be an ECU tool at all: it imports no serial API,
+  loads no library dynamically, and its file I/O serves a `.ini` and a log. It
+  is a PureBasic gear-ratio calculator. It stays inside the population of 20 --
+  which this entry can now derive instead of asserting: 23 archives, 21
+  executables, and **20 = 12 family + 5 no-frame + 3 big**, with
+  `RPMSensorEmu_V0.17` the one executable excluded and two archives carrying no
+  executable. `verify_family_request_surface.py` now checks that arithmetic
+  against the archive set on disk and verifies each exclusion against its import
+  table, so the denominator cannot drift the way the prose did. The no-address
+  coverage number still does not move -- the census maps send paths, it does not
+  yet prove a negative over them.
+
+- **The five "no global frame" tools do send requests — their frames just live
+  somewhere else.** `verify_no_frame_tools_transport.py` (60th verifier) pins
+  that all five import and call `WriteFile`, and records three concrete frame
+  constructions: a heap buffer reached through a pointer
+  (`IAW15xReader` `0x401d0a`, byte stores `03 00 00 00` then a 4-byte send), a
+  single-byte stack frame (`0x402061`), and an inline send with no wrapper at
+  all (`IAW15xEEPROMTool` `0x406325`, length `0x12`).
+  This corrects the impression left by the previous entry: "builds no frame in
+  a global" does not mean "builds no frame". It still does **not** advance the
+  no-address coverage number, which stays **15 of 20 PEs** — a per-family frame
+  census for these five was not built, and the verifier says so rather than
+  implying otherwise.
+
+- **The no-address census now covers the family tools: 15 of 20 PEs, up from
+  3.** `verify_family_request_surface.py` (59th verifier) censuses the 12 family
+  tools that build a request frame in a global. Every frame byte is a
+  single-byte store at offsets `0xc`-`0x15`, and the address that does go on the
+  wire is laid down by `sar 0x10` / `sar 8` / `and 0xff` — **three bytes, not
+  four**, which is the real difference from the big tools.
+  Two traps made this harder than it looks, both recorded in the verifier. In
+  these builds `ebp` is a scratch register (`push ebp` / `pop ebp` around every
+  store), so `[ebp+0]` is a *local*, not frame offset zero — a census that
+  accepts `disp >= 0` reports one "wide store" in every tool, all of them the
+  same idiom recompiled. And `0x402a01` widens received bytes into caller
+  variables, which is a parse, not a request.
+  The remaining **five PEs are explicitly not covered**: the three 15x tools,
+  AdapterTest and GearSpeed build no frame this way. They touch one global as
+  scratch state, written with sub-register `pop` and 32-bit `mov`. The earlier
+  text said 20 PEs was reachable; it is 15, and the gap is stated.
+
+- **The last open observation from the generic diagnostic tool is closed:
+  `push 0xc80002` at `0x46f9fc` is UI text, not a request.** It was carried as
+  "unexplained" across several sessions because its value looks like
+  `0xc80000 + 2`, and `0xc80000` is the MIU G3 stored-data window end.
+  `verify_ui_progress_constant.py` (58th verifier) shows the value never reaches
+  a message buffer: it flows through a string-build chain into `0x40fda0`, a
+  number-to-text formatter, and its object comes from a lookup with a constant
+  key over a fixed `0x34`-byte allocation. It occurs **exactly once in the
+  image** — at that push — so there is no byte-wise build and no wide store of
+  it anywhere.
+  A first draft of this pass also called `0xc00000` (the only other constant of
+  that shape) the matching window *start*. The import table refuted it:
+  `0x40c4e8` feeds argument 4 of `RegisterClassW`, where it is
+  `CS_BYTEALIGNCLIENT`. The verifier pins that through the IAT, and the numeric
+  resemblance is now recorded only as a resemblance.
+
+- **Corrected again, and this time the earlier correction was also wrong:
+  `0x40c200` is `(key, buffer, length)` and the key is the opened stream.**
+  `verify_storeddata_call_contract.py` (57th verifier) resolves the contract on
+  one anchored stack model, validated first by requiring each stored-data loop
+  body to net exactly zero stack change between its top and its back edge.
+  - The recorded signature `(length, object, key)` was a wrong permutation; the
+    body null-checks its **second** argument as the buffer, gives the **third**
+    to `WriteFile` as `nBytes`, and gives the **first** to `0x4116c7`.
+  - The "slot key unresolved" note is now closed: both readers push the pointer
+    returned by `0x40c100` as that key. `0x4116c7` accepts a small integer as an
+    array index and anything else as a pointer, so a stream object is legal.
+  - The cause of two opposite errors is kept in the report because it is
+    reusable: `[esp+0xc]` names the record counter at the frame-index push and
+    the stream at the write-key push, and those two sites sit at different
+    stack depths. Reading either textually yields a plausible answer.
+
+- **Corrected: three API labels in the stored-data report, two of them wrong.**
+  `verify_storeddata_io_labels.py` (56th verifier) pins every label to the
+  import table instead of to a reading of the call site: `0x45201c` is
+  **`CreateFileW`**, not `CreateFileA` (the `W` is what makes the UTF-16
+  filename literal coherent); the retry open is `GENERIC_WRITE` + `OPEN_EXISTING`,
+  not read-only — `0x40000000` is `GENERIC_WRITE`, a sign-bit slip; and
+  `0x4212a0` is a **buffered write helper** (count dispatch into 1/2/3-byte and
+  bulk paths, buffer counter at object`+0xc`, `WriteFile` flush, reposition via
+  `SetFilePointer(FILE_CURRENT, negative)`), after being called "buffered
+  writer", then "seek/truncate", then doubted.
+  Also records what stays **unresolved**: `0x40c200`'s third argument is a slot
+  key resolved by `0x4116c7` (`map[key]`, not a byte offset), so the report's
+  earlier "records land in the file at `index-1`" is downgraded in `COVERAGE.md`
+  and the stored-data report rather than asserted.
+
+- **Corrected: the MIUG3 address mechanism is a shift-split, not a body
+  builder.** `verify_miug3_address_frame.py` (55th verifier) records how a
+  family tool actually gets a 32-bit address onto the wire: `0x402310` takes it
+  as one argument and emits `sar ebx,0x10` → frame`+0xe`, `sar ebx,8` → `+0xf`,
+  `and ebx,0xff` → `+0x10`, with the selector at `+0xd` and count at `+0x11`,
+  sent as a 6-byte frame through `0x401bfe`; the caller sets `0xc00000` and
+  steps to `0xc80000` in `0xf0` chunks. This matters because the address arrives
+  **one byte at a time from a register** — a store-width census sees only 1-byte
+  stores and the request still carries an address. So "no wide frame store" is
+  not sufficient on its own for a no-address claim; it must be paired with "no
+  shift-split of an address argument".
+  The same verifier corrects an earlier claim in `request-surface.md`:
+  `0x40458e` is a **receive-side** field/checksum parser (64-bit accumulator,
+  case dispatch 1..6 on a loop counter, width bytes `0x10`/`0x7f`/`0x40`/`0xff`
+  compared via `cmp ebx,eax`), called with `[frame+0x14c]`, the RX buffer — not
+  a TX body builder.
+
+- **Cross-tool request surface: store width, not byte values, decides whether an
+  address can be sent.** `verify_tool_request_surface.py` locates the submit
+  primitive structurally in the three big tools (2 / 11 / 14 of them in
+  GuzziCanDiag / GuzziDiag / IAWDiag) and walks every block that builds a frame
+  and submits it — 245 / 354 / 712 blocks — asserting that **none stores more
+  than one byte into the frame**. A KWP `23`/`34` needs a 4-byte address in the
+  frame, so these three tools cannot express one. Two documented traps:
+  GuzziCanDiag's `22 10 34/35/36` are indices in a contiguous `22 10 0x30..0xa1`
+  parameter sweep (112 values), not upload/erase/transfer; and `0xc00000` in
+  GuzziDiag at `0x448e5e` is an x87 control-word mask, not the MIUG3 read
+  window. Family tools are explicitly out of scope — they use a parameter-driven
+  body builder (`0x40458e` in IAWMIUG3Reader), which is how their 4-byte windows
+  are expressible.
+
+- **MIU G4 and 11MP stored data: the readers are index enumerations, not
+  memory reads.** `verify_miug4_storeddata_path.py` decodes both paths in
+  `GuzziCanDiag_V0.02.exe` — G4 at `0x4825aa` (`31 01 02 24` count, then
+  `31 03 02 24 <index>`) and 11MP split across `0x46cf9c` (`22 10 37` count)
+  and `0x46d09a` (`33 24 <index>`, a registered callback rather than a `call`
+  target) — appending an index-ordered record stream to
+  `_MIUG4_StoredData.bin` and `_11MP_StoredData.bin` with record lengths taken
+  from the response. **No request from this program carries an address**: a
+  census of all 245 frame builders finds only single-byte frame stores, a
+  deepest offset of +0x10, and the frame base loaded into `ebp` alone and never
+  pushed as an argument. That is why MIU G4/11MP geometry reads as
+  "unrecovered" — there is no window here to recover. The `imul 0xc8` at
+  `0x46d021` is a display constant divided by ten, not a 200-byte stride.
+  Two sweep traps are documented: continuing the 11MP sweep past its `ret 4`
+  invents a `31 24` request from the next function, and a filename-literal
+  function may be only the count step. Physical geometry and record semantics
+  still need an authorized capture.
+
+- **The 7SM EEPROM tool's key derivation was found — it uses `idiv`, not
+  rotations.** `7SM-key-paths.md` recorded the four key bytes as unlocated
+  because the tool has no `rol`/`ror`, no block-state global and only
+  layout-arithmetic `imul`s. The census was right, the inference was not: the
+  derivation is **`0x403d8f`**, called once at `0x403696`, and it reduces two
+  16-bit words with `idiv 0xb2` (quotient) and `idiv 0xc8` (remainder) into
+  `d0`/`d1`, then emits the constants `0x75 0x31` as `d2`/`d3`.
+  `verify_7sm_eeprom_key_math.py` pins the exact instruction sequence and
+  matches 131 synthetic 16-byte records against a re-implementation without
+  mutating the record. It is **not** seed→key like the writer's
+  `0x402caf`/`0x403190` (there is no seed input), and `27 02` does not send
+  those constants — it copies its four tail bytes out of the ECU's response
+  buffer. ECU acceptance stays unconfirmed.
+- **The 15x EEPROM tool's 446/447 discrepancy is arithmetic, not a mystery.**
+  `verify_15x_eeprom_message_contract.py` closes the open question recorded in
+  `15x-memory.md`: the write loop's first byte is `0xe00` and its last is
+  `0xfbe`, and `0xfbe - 0xe00 = 0x1be = 446`. The dialog literal and the
+  enqueued `0x1be` are therefore the same last-minus-first expression, while
+  the loop still emits 447 inclusive bytes (27×16 + 15). The verifier also
+  corrects a transposed field map: the enqueue at `0x402639` is 5-argument
+  stdcall, so `0x1be` is the *last* argument and lands in event field
+  `+0x18`, not `+0x4` (`+0x4` is `0x10001`). `0x40c116` ends in
+  `PostMessageA` to a `PostEventClass` window whose procedure `0x40c066`
+  forwards all five fields to `0x40c20a`, and `0x1be` occurs exactly once as
+  an instruction immediate in the image — it is a message parameter, not a
+  size limit. Vendor intent for the off-by-one and the excluded `0xfbf..0xfff`
+  tail stay open.
+
+- **7SM selector semantics and the writer's ordered session flow.** The
+  7SM writer's `0x42f80c` selector is now traced end to end: it starts at 1
+  before the adapter probe result is tested, stays 1 when the `21 b0`
+  firmware-text query answers, and becomes 2 on the `1A 80` identity fallback
+  — so **1 = normal startup, 2 = identity fallback**, and the same value picks
+  the seed→key arithmetic. `verify_7sm_selector_origin.py` executes only those
+  slices plus the `0x1FA` jump-table gate against synthetic memory; the
+  accompanying `7SM-session-order.md` records the ordered UI log stream (18
+  literals from `File: ` to `programmed!`), the six identity field widths and
+  the full request order `27 01 → 27 02 → 81 → 21 b0 → 1A 80 → 10 85 → 83 →
+  20 01 → 82 01 → 34 → 36 → 37`. No model or firmware family is named by
+  either selector value.
+- **15x checksum boundaries decoded, not guessed.** The `FA 00` marker gate,
+  the `&0xff80` stored bound followed by the `&0xff00` sum mask, the `0x4000`
+  fallback with its `15M` log literal, the `15RC` literal on the scan path, and
+  the fact that `0xbffc` is only compared while `0xbffe` is the field rewritten
+  on mismatch are all asserted in `verify_15x_checksum_bounds.py` against 15
+  synthetic images. The rule stays unimplemented in
+  `guzzionboard/ecu_image_checksums.py`: no stock 15M/15RC/15P read exists to
+  test it against.
+- **7SM key paths: the reader does not corroborate the writer.** A byte-pattern
+  and rotation census of Writer 0.08, Reader 0.03 and EEPROMTool 0.01
+  (`verify_7sm_key_paths.py`, `7SM-key-paths.md`) shows the writer is the only
+  one of the three containing `rol`/`ror` code (6 uses) and the only one where
+  both `0x402caf` and `0x403190` are call targets. The reader has **zero**
+  rotations, calls `0x403b56` once (`0x403916`, `&key`/`&seed` locals) and mixes
+  on a private four-word state at `0x421c20..0x421c26`, so the earlier “also
+  found in reader” wording is corrected to “a different algorithm”. The EEPROM
+  tool has neither shape; its key arithmetic remains unlocated.
+- **Cross-tool request-frame census.** `verify_tool_frames.py` sweeps all 20
+  mirrored tool executables with zero disassembly desync and reports every
+  function that assembles a frame from immediate stores — including the
+  15x `71`/`72`/`30` **length-prefixed** builders that the immediate-store
+  heuristic used to miss. This corrects the earlier “IAW15x yields no
+  builders” reading: it was a heuristic limit, not an absent KWP stack.
+  `tool-frames.md` has the per-family table.
 - **EcmSpy's own databases, extracted from its installer.** The EcmSpy Mono
   payload carries the application's XML databases — 19 ECM registry rows,
   297 live-frame offset rows with 68 fault-bit rows, and 5,030 EEPROM

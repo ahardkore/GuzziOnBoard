@@ -49,8 +49,20 @@ for entry, subfunction, expected in [(0x4048ba, 9, '2709'),
     u.emu_start(entry, 0x101ff00, count=100000)
     assert observed == [expected], (hex(entry), observed)
     assert u.reg_read(UC_X86_REG_EIP) == 0x4040a6
+    # `matches` is computed from the comparison above, not asserted into
+    # existence: a hardcoded True here would survive any change to `expected`
+    matches = observed == [expected]
+    assert matches, (hex(entry), observed, expected)
     results.append({'entry_va': hex(entry), 'stop_before_transmit_va': '0x4040a6',
-                    'synthetic_payload': observed[0], 'matches': True})
+                    'synthetic_payload': observed[0],
+                    'expected': expected, 'matches': matches})
+
+# The payloads are the emitted 27-service request, not the key: the seed->key
+# arithmetic is transcribed in seed_key.py and checked against emulation by
+# verify_seed_key.py over 1003 seeds. Two emulated cases here is thin, and the
+# result states what they do and do not show rather than implying coverage.
+assert len(results) == 2
+assert [r['synthetic_payload'] for r in results] == ['2709', '270a12343754']
 print(json.dumps({'artifact': name+'.exe', 'sha256': digest,
                   'hook': '0x41d6b0 runtime prologue only',
                   'not_captures': True, 'results': results}, indent=2))

@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "0x4116c7_key_modes": [
+      "in [0, container+8): element at [container+0x0c][key]",
+      "outside that range: the key itself, kept only if [key]!=0"
+    ],
+    "0x4116c7_ret": 8,
+    "buffer_is_arg": 2,
+    "key_is_arg": 1,
+    "length_is_arg": 3,
+    "loop_body_net_zero": true,
+    "miug4_slots": {
+      "counter_local": "esp-16",
+      "key_pushed_is_stream": true,
+      "stream_local": "esp-24"
+    },
+    "mp11_slots": {
+      "counter_local": "esp-28",
+      "key_pushed_is_stream": true,
+      "stream_local": "esp-36"
+    }
+  },
+  "conclusion": "0x40c200 is (key, buffer, length). Both stored-data readers pass the pointer returned by 0x40c100 as the key, so it is a stream object, not a record index. 0x4116c7 accepts an index or a pointer, which is what makes an object a legal key. \"Which key\" is answered: the opened stream.",
+  "corrections": {
+    "signature": {
+      "now": "(key, buffer, length) -> bytes written, key = the opened stream",
+      "was_twice": [
+        "(length, object, key) with the key unresolved",
+        "then: the key is the loop counter"
+      ],
+      "why": "the two [esp+0xc] references sit at different stack depths; anchored, one is the record counter and the other is the stream pointer, so conflating them produced both errors"
+    }
+  },
+  "stdcall": {
+    "0x40bf30": 4,
+    "0x40c100": 8,
+    "0x40c200": 12,
+    "0x40cba9": 16,
+    "0x410b00": 8,
+    "0x410f40": 8,
+    "0x411020": 4,
+    "0x411110": 0,
+    "0x41159f": 0,
+    "0x411632": 8,
+    "0x4116c7": 8,
+    "0x4212a0": 12,
+    "0x47d42f": 4
+  },
+  "tool": "GuzziCanDiag_V0.02",
+  "unresolved": []
+}

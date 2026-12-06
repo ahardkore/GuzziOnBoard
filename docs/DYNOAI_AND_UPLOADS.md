@@ -66,8 +66,17 @@ particular PVV should be handled; no ECU flash or security access is added.
 
 ## Harley trouble-code descriptions
 
-The source JSON has 178 entries and 175 distinct code strings. Three codes have
-multiple entries; one is the nonstandard string `P691`. The repository has no
+The shipped table has **167 entries and 154 distinct description strings**.
+**Six** description strings are shared by more than one code -- `ECU Internal
+Fault` by nine, and `Fuel Sender High / Open`, `Fuel Sender Low`, `Handlebar
+Switch Open / Stuck`, `Handlebar Switch Shorted / Stuck` and
+`Ignition Switch Open / Low` by two each. `P691` is **not** in the table.
+
+This paragraph previously said 178 entries, 175 distinct, three shared codes and
+a nonstandard `P691`. Every clause of that was wrong. What makes it worth
+recording rather than quietly fixing is that `tests/test_harley_j1850.py` asserts
+`len(DESCRIPTIONS) == 167` and has done so throughout -- so the document was
+contradicting a test that passes, and nothing compared the two. The repository has no
 license file; GuzziOnBoard does not bundle its data or fetch it automatically.
 In Fault codes, a user can select their own `codes.json` and do an in-memory
 lookup. Duplicate descriptions are retained, including nonstandard source

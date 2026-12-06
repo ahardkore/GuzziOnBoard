@@ -1,0 +1,146 @@
+{
+  "artifact": "IAW15xWriter_V0.27.exe",
+  "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022",
+  "synthetic_only": true,
+  "executed": true,
+  "marker_fixup_call": "0x403f20 (called when image[0xfffe] != 0xFA)",
+  "lower_bound_scan": "0x4037d4..0x403842 start 0x1000, skip 0xff bytes, mask 0xff80",
+  "fallback_bound": "0x4000 stored at 0x403848 when the scan yields 0",
+  "upper_bound": "0xfffe (word loop at 0x4038a1..0x403901, step -2)",
+  "model_strings": {
+    "0x42735a": "15M",
+    "0x42775e": "15RC",
+    "0x427506": "Checksum corrected",
+    "0x4274f0": "Checksum: "
+  },
+  "bound_masks": {
+    "scan_result": "and 0xff80 at 0x403808 (stored field +0xc)",
+    "sum_loop": "and 0xff00 at 0x4038b2 (effective word-sum start)"
+  },
+  "repair_string": "0x427506 \"Checksum corrected\" printed only when computed != stored at 0xbffc",
+  "correction_field": "0xbffe big-endian; new = old + stored_expected - computed",
+  "comparison_field": "0xbffc big-endian; only compared, never rewritten",
+  "word_order": "big-endian words via byte readers 0x4230c0 at off and off+1",
+  "cases": [
+    {
+      "synthetic_ff_prefix": 0,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0xc2cf",
+      "new_correction": "0x263b",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 0,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0xf945",
+      "new_correction": "0xb76",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 0,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0x1ead",
+      "new_correction": "0xc9d3",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 1,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0xc05",
+      "new_correction": "0x4615",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 1,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0x34ca",
+      "new_correction": "0x336",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 1,
+      "stored_bound": "0x1000",
+      "sum_starts_at": "0x1000",
+      "target": "0xd393",
+      "new_correction": "0xf44a",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 128,
+      "stored_bound": "0x1080",
+      "sum_starts_at": "0x1000",
+      "target": "0x8726",
+      "new_correction": "0xc74e",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 128,
+      "stored_bound": "0x1080",
+      "sum_starts_at": "0x1000",
+      "target": "0xa7ff",
+      "new_correction": "0x50cb",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 128,
+      "stored_bound": "0x1080",
+      "sum_starts_at": "0x1000",
+      "target": "0x729a",
+      "new_correction": "0xc226",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 256,
+      "stored_bound": "0x1100",
+      "sum_starts_at": "0x1100",
+      "target": "0xe78b",
+      "new_correction": "0x19ac",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 256,
+      "stored_bound": "0x1100",
+      "sum_starts_at": "0x1100",
+      "target": "0x50ea",
+      "new_correction": "0xe6cd",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 256,
+      "stored_bound": "0x1100",
+      "sum_starts_at": "0x1100",
+      "target": "0x66da",
+      "new_correction": "0x1c1e",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 8192,
+      "stored_bound": "0x3000",
+      "sum_starts_at": "0x3000",
+      "target": "0xdea0",
+      "new_correction": "0xbe85",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 8192,
+      "stored_bound": "0x3000",
+      "sum_starts_at": "0x3000",
+      "target": "0xbcc5",
+      "new_correction": "0x3786",
+      "matches": true
+    },
+    {
+      "synthetic_ff_prefix": 8192,
+      "stored_bound": "0x3000",
+      "sum_starts_at": "0x3000",
+      "target": "0xac4d",
+      "new_correction": "0xeb80",
+      "matches": true
+    }
+  ]
+}

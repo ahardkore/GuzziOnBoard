@@ -60,7 +60,7 @@ test('tools quick-jump shows two rows with an explicit expand, and short lists s
   await expect(page.locator('#toolsQuickJump')).toBeVisible();
   await expect(page.locator('.tools-jump-chips')).toHaveClass(/collapsed/);
   const toggle = page.locator('#toolsJumpToggle');
-  await expect(toggle).toContainText('Show all 46 tools');
+  await expect(toggle).toContainText('Show all 48 tools');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
   await toggle.click();

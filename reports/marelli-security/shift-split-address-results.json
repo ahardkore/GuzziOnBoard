@@ -1,0 +1,131 @@
+{
+  "bits_contrast": {
+    "GuzziCanDiag_V0.02": "0 bits -- no split at all",
+    "GuzziDiag_V0.61": "8 bits, one masked byte at +0xf, 4-byte frame",
+    "IAWDiag_V0.52": "8 bits, one masked byte at +0xf, 4-byte frame",
+    "IAWMIUG3Reader_V0.05": "24 bits across +0xe/+0xf/+0x10 from one argument"
+  },
+  "conclusion": "request-surface.md says none of the three big tools shifts an address into a frame. That is false for two of them: GuzziDiag has 2 such sites and IAWDiag 3, all writing one computed byte at +0xf of a 4-byte `30 15 <sel> <byte>` frame. Only GuzziCanDiag has none. What survives is a narrower and more useful claim: every big-tool split writes a SINGLE byte, at +0xf, in a 4-byte frame -- so none of them assembles a 32-bit address across four stores the way the family tools do (compare IAWMIUG3Reader 0x402310, which writes +0xe/+0xf/+0x10 from one argument). The test now reports the true counts and asserts the byte count per site, so the distinction cannot collapse back into \"no mechanism\".",
+  "near_miss_rejected": {
+    "address": "0x42e8f6",
+    "instruction": "mov byte [ebp + 1], al",
+    "tool": "GuzziCanDiag_V0.02",
+    "why_not_a_frame_write": "the block is imul/idiv fixed-point conversion and no lea ebp,[imm] frame base precedes it"
+  },
+  "not_claimed": [
+    "that these three tools send no address by any other means; this excludes the shift-split mechanism, which is the one the families use",
+    "that the family tools were exhaustively censused for shift splits; only the documented positive control was checked here",
+    "any window, sector or physical geometry"
+  ],
+  "static_only": true,
+  "tools": {
+    "GuzziCanDiag_V0.02": {
+      "computed_bits_into_frame": 0,
+      "lea_ebp_frame_bases": 603,
+      "sar_operands_in_image": 271,
+      "shift_split_into_frame": []
+    },
+    "GuzziDiag_V0.61": {
+      "computed_bits_into_frame": 8,
+      "lea_ebp_frame_bases": 1073,
+      "sar_operands_in_image": 245,
+      "shift_split_into_frame": [
+        {
+          "frame_base_loaded_at": "0x423b15",
+          "frame_len": 4,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x423b25",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x423b35",
+          "store_offset": "0xf"
+        },
+        {
+          "frame_base_loaded_at": "0x4269ef",
+          "frame_len": 4,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x4269ff",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x426a0f",
+          "store_offset": "0xf"
+        }
+      ]
+    },
+    "IAWDiag_V0.52": {
+      "computed_bits_into_frame": 8,
+      "lea_ebp_frame_bases": 1921,
+      "sar_operands_in_image": 261,
+      "shift_split_into_frame": [
+        {
+          "frame_base_loaded_at": "0x43b3ad",
+          "frame_len": 4,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x43b3bd",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x43b3cd",
+          "store_offset": "0xf"
+        },
+        {
+          "frame_base_loaded_at": "0x43e737",
+          "frame_len": 4,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x43e747",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x43e757",
+          "store_offset": "0xf"
+        },
+        {
+          "frame_base_loaded_at": "0x4411e5",
+          "frame_len": 4,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x4411f5",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x441205",
+          "store_offset": "0xf"
+        }
+      ]
+    },
+    "IAWMIUG3Reader_V0.05": {
+      "computed_bits_into_frame": 24,
+      "lea_ebp_frame_bases": 38,
+      "role": "positive control -- documented in request-surface.md at 0x402310",
+      "sar_operands_in_image": 180,
+      "shift_split_into_frame": [
+        {
+          "frame_base_loaded_at": "0x40231b",
+          "frame_len": 3,
+          "mask_bits": null,
+          "shift": "sar ebx, 0x10",
+          "shift_at": "0x402337",
+          "store": "byte ptr [ebp + 0xe], al",
+          "store_at": "0x40233e",
+          "store_offset": "0xe"
+        },
+        {
+          "frame_base_loaded_at": "0x40231b",
+          "frame_len": 2,
+          "mask_bits": 16,
+          "shift": "sar ebx, 8",
+          "shift_at": "0x40234b",
+          "store": "byte ptr [ebp + 0xf], al",
+          "store_at": "0x402352",
+          "store_offset": "0xf"
+        },
+        {
+          "frame_base_loaded_at": "0x40231b",
+          "frame_len": 2,
+          "mask_bits": 8,
+          "shift": "and ebx, 0xff",
+          "shift_at": "0x402359",
+          "store": "byte ptr [ebp + 0x10], al",
+          "store_at": "0x402363",
+          "store_offset": "0x10"
+        }
+      ]
+    }
+  }
+}

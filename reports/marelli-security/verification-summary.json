@@ -1,7 +1,7 @@
 {
   "verification_scope": "synthetic/offline only; not independent ECU acceptance",
   "source_commit_recorded": "e251b7e5fe9dbe42559461044705a224be1bfdb2",
-  "verifier_count": 45,
+  "verifier_count": 50,
   "inventory_audit_count": 2,
   "all_exact_matches": true,
   "checks": [
@@ -273,6 +273,36 @@
       "script": "verify_15x_helper_io.py",
       "expected_file": "15x-helper-io-results.json",
       "output_sha256": "490b79602af804c264635a91862bb0be88d875266f098f60e69d07882f3b09f3",
+      "exact_match": true
+    },
+    {
+      "script": "verify_7sm_selector_origin.py",
+      "expected_file": "7sm-selector-origin-results.json",
+      "output_sha256": "b70a719af9b641bc014d954d39f9b38400e79420fa6d8bb6cf51167bcc9ec05a",
+      "exact_match": true
+    },
+    {
+      "script": "verify_7sm_session_order.py",
+      "expected_file": "7sm-session-order-results.json",
+      "output_sha256": "8cfe51c61ce6540b15b4070d943ec60bf91cd0e336f354d8623b8b2916930e58",
+      "exact_match": true
+    },
+    {
+      "script": "verify_tool_frames.py",
+      "expected_file": "tool-frames-results.json",
+      "output_sha256": "fb0ede8df0ab541da31212a30b78cee4a70bb4a9acaebfb2918b90bbc16e60cc",
+      "exact_match": true
+    },
+    {
+      "script": "verify_15x_checksum_bounds.py",
+      "expected_file": "15x-checksum-bounds-results.json",
+      "output_sha256": "e6a63f526c0118c8b2242644246451fb42f2a7d74d2cdd7de795e197687a1081",
+      "exact_match": true
+    },
+    {
+      "script": "verify_7sm_key_paths.py",
+      "expected_file": "7sm-key-paths-results.json",
+      "output_sha256": "ef8c0b61c966d9fcffecdbcd6345ba7ca91f51ab8351ab4a9397f1ab0df46683",
       "exact_match": true
     },
     {

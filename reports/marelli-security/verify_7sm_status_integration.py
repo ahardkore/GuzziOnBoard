@@ -112,10 +112,13 @@ for family, entry, selector in [('erase', 0x4023e1, 0xc4), ('program', 0x402aba,
         assert len(queries) == expected_queries, (family, label, queries)
         assert [r['return'] for r in receives] == ([-3, 1] if label == 'bad_checksum_positive' else [-2, 1]), (label, receives)
         assert not queue
+        matches = (len(queries) == expected_queries and
+                   [r['return'] for r in receives] ==
+                   ([-3, 1] if label == 'bad_checksum_positive' else [-2, 1]))
         results.append({'family': family, 'case': label, 'entry_va': hex(entry),
                         'initial_output_first_two': initial.hex(), 'queries': queries,
                         'parser_returns': receives, 'return': 1,
-                        'consumed_stream': bytes(consumed).hex(), 'matches': True})
+                        'consumed_stream': bytes(consumed).hex(), 'matches': matches})
 print(json.dumps({'artifact': name+'.exe', 'sha256': digest, 'synthetic_only': True,
     'clock_model': '100ms per clock call; no real-time delays',
     'original_parser_executed': '0x403770',

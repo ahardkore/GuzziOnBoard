@@ -1,0 +1,161 @@
+{
+  "address_bits_observed": [
+    16,
+    24
+  ],
+  "claim_sweep": {
+    "allowed_as_corrections": 10,
+    "hits": [
+      {
+        "context": "address gets on the wire. quote: \"byte stores cannot carry an address\" and then",
+        "file": "verify_family_request_surface.py",
+        "line": 30,
+        "pattern": "cannot carry an address"
+      },
+      {
+        "context": "'that no request from these tools carries an address',",
+        "file": "verify_no_frame_tools_requests.py",
+        "line": 376,
+        "pattern": "no request .{0,60}carries an address"
+      },
+      {
+        "context": "'that no request from these five carries an address; that needs the '",
+        "file": "verify_no_frame_tools_transport.py",
+        "line": 175,
+        "pattern": "no request .{0,60}carries an address"
+      },
+      {
+        "context": "# the whole thing \"8-byte frame, checksum tail\".",
+        "file": "verify_send_path_store_census.py",
+        "line": 412,
+        "pattern": "8-byte frame, checksum tail"
+      },
+      {
+        "context": "went wrong -- quote: \"no frame can carry an address\", \"cannot carry an address\",",
+        "file": "COVERAGE.md",
+        "line": 445,
+        "pattern": "no frame can carry an address"
+      },
+      {
+        "context": "went wrong -- quote: \"no frame can carry an address\", \"cannot carry an address\",",
+        "file": "COVERAGE.md",
+        "line": 445,
+        "pattern": "cannot carry an address"
+      },
+      {
+        "context": "\"can carry a 4-byte address\", \"nothing ever writes 4 bytes into a frame\" -- and",
+        "file": "COVERAGE.md",
+        "line": 446,
+        "pattern": "can carry a 4-byte address"
+      },
+      {
+        "context": "\"can carry a 4-byte address\", \"nothing ever writes 4 bytes into a frame\" -- and",
+        "file": "COVERAGE.md",
+        "line": 446,
+        "pattern": "nothing ever writes 4 bytes into a frame"
+      },
+      {
+        "context": "listed quote: \"no request from this program carries an address\" under **Established**;",
+        "file": "COVERAGE.md",
+        "line": 456,
+        "pattern": "no request .{0,60}carries an address"
+      },
+      {
+        "context": "mislabelled: quote: `0x402876` as \"8-byte frame, checksum tail\", `0x403c38` as",
+        "file": "COVERAGE.md",
+        "line": 402,
+        "pattern": "8-byte frame, checksum tail"
+      }
+    ],
+    "live_claims": [],
+    "negative_controls_rejected": 4,
+    "patterns": [
+      "no frame can carry an address",
+      "cannot put an address on the wire",
+      "no frame carries an address",
+      "cannot carry an address",
+      "can carry a 4-byte address",
+      "nothing ever writes 4 bytes into a frame",
+      "no site .{0,40}writes a multi-byte value",
+      "no request .{0,60}carries an address",
+      "8-byte frame, checksum tail",
+      "None of the three tools in this report do",
+      "cannot shift an address into a frame"
+    ]
+  },
+  "conclusion": "The documented record contains four address-bearing request frames, two of them from IAW15xEEPROMTool, which an earlier revision of the byte-store census said could not happen. Both of that tool's frames now arithmetic-check here from their own bytes, and no verifier or narrative document any longer asserts that these tools cannot carry an address. What remains provable from store width alone is the weaker statement: no single store writes more than one byte into a frame.",
+  "count": 7,
+  "frames": {
+    "IAW15xEEPROMTool_V0.04_read": {
+      "address_bits": 16,
+      "first": "06 30 0e 00 10 00 54",
+      "last": "06 30 0f f0 10 01 45",
+      "shape": "06 30 <address_be16> 10 <sum_be16>",
+      "site": "0x402c5b",
+      "source": "15x-memory.md",
+      "window": "0x0e00..0x0fff, 32 blocks of 16"
+    },
+    "IAW15xEEPROMTool_V0.04_write": {
+      "address_bits": 16,
+      "shape": "[count+6] 36 01 <address_be16> <data> <sum_be16>",
+      "site": "0x40232a",
+      "source": "15x-memory.md",
+      "window": "0x0e00..0xfbe, 447 bytes"
+    },
+    "IAW15xReader_V0.68_range": {
+      "address_bits": 16,
+      "builder": "0x4027d2",
+      "length": 8,
+      "shape": "07 71 <start_be16> <end_be16> <sum_be16>",
+      "site": "0x402876",
+      "source": "15x-session-helpers.md, 15x-helper-io.md",
+      "worked_example": "07 71 fa 00 ff ff 03 70"
+    },
+    "IAW15xWriter_V0.27_range": {
+      "address_bits": 16,
+      "builder": "0x403b49",
+      "length": 8,
+      "shape": "07 71 <start_be16> <end_be16> <sum_be16>",
+      "site": "0x403c38",
+      "source": "15x-session-helpers.md, 15x-helper-io.md",
+      "worked_example": "07 71 fa 00 ff ff 03 70"
+    },
+    "IAW5AMEEPROMTool_V0.04": {
+      "address_bits": 24,
+      "shape": "36 21 <address_be24> <count_u8>",
+      "site": null,
+      "source": "59M.md"
+    },
+    "IAW7SMEEPROMTool_V0.01": {
+      "address_bits": 24,
+      "shape": "36 35 <address_be24> <count_u8>",
+      "site": null,
+      "source": "FOLLOWUP.md"
+    },
+    "IAWMIUG3EEPROMTool_V0.02": {
+      "address_bits": 24,
+      "shape": "36 23 <address_be24> <count_u8>",
+      "site": null,
+      "source": "MIUG3.md"
+    }
+  },
+  "no_frame_tools": {
+    "AdapterTest_V1.01": {
+      "expects": "ff ff ff ff ff ff ff ff",
+      "source": "docs/CAPABILITY_PARITY.md",
+      "transmits": "This is a test!",
+      "verdict": "driver/wiring check, not a protocol request"
+    },
+    "GearSpeed_V1.55": {
+      "source": "verify_no_frame_tools_requests.py",
+      "transmits": null,
+      "verdict": "not an ECU tool; imports no serial API"
+    }
+  },
+  "not_claimed": [
+    "that the four listed frames are the only address-bearing frames in the tree; they are the ones the narrative documents record, and a new one would have to be added here by hand",
+    "that the 24-bit frames were re-derived here; they are transcribed from the documents named alongside them",
+    "any physical address, window or sector beyond the logical windows given"
+  ],
+  "static_only": true
+}

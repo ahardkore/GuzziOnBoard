@@ -1,0 +1,141 @@
+{
+  "coverage": {
+    "no_address_census": "15 of 20 PEs at the time of this file; superseded by verify_send_path_store_census",
+    "not_an_ecu_tool": [
+      "GearSpeed_V1.55"
+    ],
+    "send_paths_enumerated": 4
+  },
+  "not_claimed": [
+    "that no request from these tools carries an address",
+    "any protocol meaning for the static frames beyond their literal bytes",
+    "that the enumeration is complete for the buffered-writer routes"
+  ],
+  "not_done": [
+    "the byte-store no-address census over these enumerations; this file maps the send entry points, it does not yet prove a negative for them",
+    "the dynamically built frames from AdapterTest 0x4093ce and EEPROMTool 0x40232a, whose contents are not decoded here",
+    "the buffered-writer routes in the reader, writer and EEPROM tool, which bypass the (handle,buffer,len) convention entirely"
+  ],
+  "static_only": true,
+  "tools": {
+    "AdapterTest_V1.01": {
+      "expects": "ff ff ff ff ff ff ff ff",
+      "outer_wrapper": "0x402e89",
+      "request_sites": 0,
+      "send_wrapper": "0x402e0d",
+      "serial_apis_imported": 5,
+      "transmits": "This is a test!",
+      "verdict": "driver/wiring check; carries no protocol request",
+      "writefile_iat": "0x40b5f4",
+      "writefile_sites": 1
+    },
+    "GearSpeed_V1.55": {
+      "is_ecu_tool": false,
+      "serial_apis_imported": 0,
+      "why": "no serial API is imported and no library is loaded dynamically; CreateFileW/WriteFile serve a .ini file and the log, not a port",
+      "writefile_iat": "0x426750",
+      "writefile_sites": 7
+    },
+    "IAW15xEEPROMTool_V0.04": {
+      "dynamic_frame_sites": [
+        "0x40232a",
+        "0x402c5b"
+      ],
+      "dynamic_frames": {
+        "0x40232a": {
+          "bytes": "[count+6] 36 01 <addr_be16> <data> <sum_be16>",
+          "counts": "0x15 normally, 0x16 in the final block",
+          "field": "address 0x0e00..0x0fb0",
+          "length": "count+7",
+          "service": "0x36"
+        },
+        "0x402c5b": {
+          "bytes": "06 30 <addr_be16> 10 <sum_be16>",
+          "checksum": "sum of the five preceding bytes, big-endian",
+          "field": "address 0x0e00..0x0ff0",
+          "first": "06 30 0e 00 10 00 54",
+          "last": "06 30 0f f0 10 01 45",
+          "length": 7,
+          "service": "0x30",
+          "verified_first": "06 30 0e 00 10 00 54",
+          "verified_last": "06 30 0f f0 10 01 45"
+        }
+      },
+      "request_sites": 12,
+      "static_frames_compared_not_sent": {
+        "0x41d29b": "05 0d 02 06 00 1a",
+        "0x41d2ad": "03 09 00 0c",
+        "0x41d2b6": "05 0d 03 06 00 1b"
+      },
+      "static_frames_sent": {
+        "0x41d28e": "03 34 51 88",
+        "0x41d296": "04 00 06 00 0a",
+        "0x41d2b1": "04 01 03 00 08",
+        "0x41d2bc": "04 10 00 00 14"
+      },
+      "writefile_iat": "0x41f570",
+      "writefile_sites": 12
+    },
+    "IAW15xReader_V0.68": {
+      "frames": {
+        "0x401d27": {
+          "buffer": "heap pointer",
+          "length": 4
+        },
+        "0x402073": {
+          "buffer": "stack",
+          "length": 1
+        },
+        "0x402876": {
+          "buffer": "07 71 range request, builder 0x4027d2",
+          "length": 8
+        }
+      },
+      "request_sites": 3,
+      "send_wrapper": "0x404271",
+      "writefile_iat": "0x41e994",
+      "writefile_sites": 7
+    },
+    "IAW15xWriter_V0.27": {
+      "literal_frame_prefixes": {
+        "0x402034": "04 72 04 00 76",
+        "0x402106": "03 30 00 30",
+        "0x40349e": "03 00 00 00",
+        "0x404326": "03 05 00 05"
+      },
+      "other_constructions": {
+        "0x402696": "one byte 0x80 on the stack, length 1",
+        "0x403c38": "07 71 <start_be16> <end_be16> <sum_be16> range request, builder 0x403b49; the address bytes come from sar 8 / and 0xff",
+        "0x404252": "variable length, counter at [esp+0x28]"
+      },
+      "request_sites": 7,
+      "send_wrapper": "0x4086af",
+      "writefile_iat": "0x429ed4",
+      "writefile_sites": 10
+    }
+  },
+  "traps": {
+    "buffered_writer": {
+      "address": "0x40b8a0",
+      "shape": "same as GuzziCanDiag 0x4212a0: pending-count check at +0x14, WriteFile, then reset the cursor at +0xc",
+      "tool": "IAW15xEEPROMTool_V0.04"
+    },
+    "frame_shaped_constant": {
+      "actually": "compared by 0x418cb0 (memcmp) via 0x401f51, never transmitted",
+      "address": "0x41d288",
+      "bytes": "55 b0 80 80 80 85",
+      "tool": "IAW15xEEPROMTool_V0.04"
+    },
+    "frame_shaped_log_string": {
+      "actually": "pushed at 0x401268 into 0x41528d, an snprintf-style log wrapper around 0x415190",
+      "address": "0x41d2c1",
+      "bytes": "42 4d 3e 1c",
+      "tool": "IAW15xEEPROMTool_V0.04"
+    },
+    "writefile_is_not_a_send": {
+      "actually": "fild/fdiv timing helper",
+      "address": "0x409805",
+      "tool": "IAW15xReader_V0.68"
+    }
+  }
+}

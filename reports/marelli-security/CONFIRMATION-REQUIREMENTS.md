@@ -48,7 +48,15 @@ representation separate.
 If an authorized XDF is used, retain its hash and quote the exact applicable
 **geometry-definition text/XML**, with file identity and location. Do not infer
 geometry from the highest table address. No XDF geometry was used by the current
-reports. MIU G4 and 11MP geometry remain specifically unrecovered.
+reports. MIU G4 and 11MP geometry remain specifically unrecovered, and the
+reason is now artifact-derived rather than assumed: their only readers in
+`GuzziCanDiag_V0.02.exe` (`0x4825aa`; count step `0x46cf9c`, record loop
+`0x46d09a`) enumerate records by 1-based index and never request an address
+([MIUG4-11MP-storeddata.md](MIUG4-11MP-storeddata.md)). A capture of either
+path would yield an ordered record table, so it could confirm the read
+procedure but **cannot by itself** yield a memory map. Geometry from these
+families needs an explicit memory-service definition or a capture taken with a
+tool that uses one.
 
 ## Checksum confirmation
 

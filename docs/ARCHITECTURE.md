@@ -132,10 +132,18 @@ transport parameters, session bring-up, identification layout, live parameters
 (local id, offset, length, endianness, sign, scale, bias, state enums), the
 actuator map, routines, memory limits, declared capabilities and **sources**.
 
-`catalog/vehicles.json` — 81 model variants mapped to families with year
-windows, displacement, TPS type and per-model warnings. Guzzi changed ECUs as
-running changes, so overlapping entries are expected; `Catalog.resolve` prefers
-the narrower window and `Catalog.ambiguous` lets the UI say so out loud.
+`catalog/vehicles.json` — **637 model variants across 19 makes** (Moto Guzzi 84,
+Harley-Davidson 207, Honda 129, Kawasaki 55, Ducati 52, Aprilia 21, Yamaha 21,
+Suzuki 20, and ten more) mapped to families with year windows, displacement, TPS
+type and per-model warnings. Twenty-three of the variants are Moto Guzzi's own
+and the rest come from the other makes the catalog now covers; Guzzi changed ECUs
+as running changes, so overlapping entries are expected within that group too.
+`Catalog.resolve` prefers the narrower window and `Catalog.ambiguous` lets the UI
+say so out loud.
+
+This paragraph used to say "81 model variants", which was the Moto Guzzi-only
+figure from before the multi-make expansion, left in place as the catalog grew to
+637. No test compared the two, which is why it survived.
 
 `catalog/dtc_sae.json` — shared SAE J2012 table merged into every family and
 overridable per family.

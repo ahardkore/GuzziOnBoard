@@ -240,6 +240,15 @@ def test_service_checks_initialize_method_before_open():
 def test_harleydroid_reference_descriptions_are_scoped_and_unknown_remains_unknown():
     from guzzionboard.harley_dtc_descriptions import DESCRIPTIONS
     assert len(DESCRIPTIONS) == 167
+    # `docs/DYNOAI_AND_UPLOADS.md` quotes these; pin them so the prose cannot
+    # drift away from the table again (it previously claimed 178/175/'P691').
+    from collections import Counter
+    assert len(set(DESCRIPTIONS.values())) == 154
+    shared = Counter(DESCRIPTIONS.values())
+    multi = {k: v for k, v in shared.items() if v > 1}
+    assert len(multi) == 6
+    assert multi['ECU Internal Fault'] == 9
+    assert 'P691' not in DESCRIPTIONS
     assert DESCRIPTIONS['C1151'] == 'Front Wheel ABS Release Too Long'
     assert 'PFFFF' not in DESCRIPTIONS
     conn = FakeConnection()

@@ -19,6 +19,19 @@ accepted sessions or stock reads were fabricated.
 | Initial 7SM keys / 15x checksum | [REPORT.md](REPORT.md), historical; use current coverage/corrections |
 | Additional memory builders / shared security / transfer transform | [FOLLOWUP.md](FOLLOWUP.md), chronological |
 | 15x flash/EEPROM read paths and extent mismatch | [15x-memory.md](15x-memory.md) |
+| 15x EEPROM enqueue contract and the 446/447 reconciliation | [15x-memory.md](15x-memory.md), `verify_15x_eeprom_message_contract.py` |
+| 7SM EEPROMTool key derivation (`idiv`, not rotations) | [7SM-key-paths.md](7SM-key-paths.md), `verify_7sm_eeprom_key_math.py` |
+| MIU G4 / 11MP stored-data readers (index, not address) | [MIUG4-11MP-storeddata.md](MIUG4-11MP-storeddata.md), `verify_miug4_storeddata_path.py` |
+| Cross-tool request surface (what can carry an address) | [request-surface.md](request-surface.md), `verify_tool_request_surface.py` |
+| MIUG3 address-in-frame mechanism (shift-split) | [request-surface.md](request-surface.md), `verify_miug3_address_frame.py` |
+| Stored-data I/O API labels (import-table pinned) | `verify_storeddata_io_labels.py` |
+| Stored-data write-call contract `(key, buffer, length)` | `verify_storeddata_call_contract.py` |
+| `0xc80002` is UI text, not a request (with the Win32 constant nearby) | `verify_ui_progress_constant.py` |
+| No-address census across the family tools (12 PEs) | `verify_family_request_surface.py` |
+| Byte-store census over the send paths of the remaining four (no wide store, **not** no address) | `verify_send_path_store_census.py` |
+| Guard: documented frames re-checked, and no over-broad address claim left standing | `verify_documented_frames.py` |
+| The five no-global-frame tools still send via `WriteFile` | `verify_no_frame_tools_transport.py` |
+| How each of those tools builds its request frames | `verify_no_frame_tools_requests.py` |
 | MIU G3 called-key correction and memory windows | [MIUG3.md](MIUG3.md) |
 | MIU G3 outer session / erase / status graph | [MIUG3-orchestration.md](MIUG3-orchestration.md) |
 | MIU file-validation routine and post-timing final return | [MIU1-file-and-tail.md](MIU1-file-and-tail.md) |
@@ -56,7 +69,7 @@ against saved JSON. It fails on an unregistered verify_*.py file, nonzero exit,
 timeout or changed evidence; it does not overwrite evidence. All individual
 verifiers remain directly runnable with the mirror checkout as their argument.
 
-The suite covers **45 verifiers plus two inventory/audit checks**:
+The suite covers **69 verifiers plus two inventory/audit checks**:
 
 - Arithmetic: verify_seed_key, verify_miug3_key, verify_five_x_key,
   verify_shared_security (pure transcriptions in seed_key.py).
@@ -97,7 +110,7 @@ findings. P7/P8/16M remain out of scope; existing IAW5AM work is not rederived.
 Suite-runner failure handling has five standard-library unit tests (exact
 agreement, unregistered verifier, changed output, failed subprocess, timeout):
 `python -m unittest discover -s . -p 'test_verification_runner.py' -v`.
-These test the runner, not ECU behavior, and are separate from the 45 verifiers.
+These test the runner, not ECU behavior, and are separate from the 69 verifiers.
 
 
 ### Definition-only region follow-up

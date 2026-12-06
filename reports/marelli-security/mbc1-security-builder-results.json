@@ -8,12 +8,14 @@
       "entry_va": "0x4048ba",
       "stop_before_transmit_va": "0x4040a6",
       "synthetic_payload": "2709",
+      "expected": "2709",
       "matches": true
     },
     {
       "entry_va": "0x401af8",
       "stop_before_transmit_va": "0x4040a6",
       "synthetic_payload": "270a12343754",
+      "expected": "270a12343754",
       "matches": true
     }
   ]

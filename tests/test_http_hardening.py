@@ -270,8 +270,11 @@ def test_the_token_bridge_is_wired_only_once():
     page = b'<html><body data-backend="live"><script src="app.js"></script></body></html>'
     once = add_token_bridge(page)
     assert b"gobBenchToken" in once
-    assert once.count(b"gobBenchToken") == once.count(b"gobBenchToken")
+    # "wired only once" has to mean a count. This assertion previously compared
+    # the expression to itself and could never fail; the real count is 1.
+    assert once.count(b"gobBenchToken") == 1
     assert add_token_bridge(once) == once, "injecting twice must be a no-op"
+    assert add_token_bridge(once).count(b"gobBenchToken") == 1
 
     plain = b"<html><body><p>no marker here</p></body></html>"
     bridged = add_token_bridge(plain)

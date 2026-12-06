@@ -105,3 +105,31 @@ def test_the_document_is_indexed():
     """A guide nothing links to may as well not exist."""
     index = (ROOT / "docs" / "README.md").read_text(encoding="utf-8")
     assert "REVERSE_ENGINEERING_TARGETS.md" in index
+
+
+def test_the_library_counts_the_document_quotes(definitions):
+    """The document's table is quoted, so its numbers are pinned here.
+
+    It states 128 definitions / 4,430 tables overall, 24 / 1,244 for Moto Guzzi
+    and 18 / 961 for Aprilia, plus 15 unsupported items across the Guzzi
+    definitions. Those were true when written and nothing checked them; a
+    definition added or replaced would have left the table quietly wrong. This
+    is the same defect that had a vehicle catalog documented at 81 entries when
+    it held 637.
+    """
+    guzzi = [x for x in definitions if "/moto_guzzi/" in str(x.path)]
+    aprilia = [x for x in definitions if "/aprilia/" in str(x.path)]
+
+    assert len(definitions) == 128
+    assert sum(len(x.tables) for x in definitions) == 4430
+    assert (len(guzzi), sum(len(x.tables) for x in guzzi)) == (24, 1244)
+    assert (len(aprilia), sum(len(x.tables) for x in aprilia)) == (18, 961)
+    assert sum(len(x.unsupported) for x in guzzi) == 15
+
+
+def test_the_document_lists_eight_guzzi_families_and_that_is_all_of_them(definitions):
+    """"Guzzi families with a definition" is a closed list in the document."""
+    guzzi = [Path(str(x.path)) for x in definitions
+             if "/moto_guzzi/" in str(x.path)]
+    prefixes = {p.name.split("_")[0] for p in guzzi}
+    assert prefixes == {"15M", "15RC", "16M", "P7", "P8", "5AM", "7SM", "MIUG3"}, prefixes

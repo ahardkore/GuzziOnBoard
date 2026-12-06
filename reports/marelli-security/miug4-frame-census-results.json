@@ -1,0 +1,65 @@
+{
+  "address_capacity_bits": 8,
+  "blocks_measured": 245,
+  "blocks_without_origin": 0,
+  "conclusion": "245 builder blocks, 545 frame-base loads all into ebp, 0 pushes of the frame base, 681 stores into frame offsets and every one of them a single byte, deepest offset +0x10, and 4 bytes sourced from a register (at the four block origins the document names). The shape a 4-byte KWP address requires does not occur: no store into a frame is wider than one byte anywhere in the binary.",
+  "deepest_offset": 16,
+  "deepest_offset_hex": "0x10",
+  "frame_base": "0x467e90",
+  "frame_base_load_registers": {
+    "ebp": 545
+  },
+  "frame_base_loads": 545,
+  "frame_base_pushed_as_argument": 0,
+  "not_claimed": [
+    "that a frame byte cannot encode an address bit by bit -- it could, four bits at a time; what is excluded is the ordinary 4-byte store",
+    "that the 245 blocks are every request path; they are the ones that reach this submit primitive with this frame base",
+    "anything about MIU G4 physical geometry, which still needs an ECU"
+  ],
+  "register_sourced_bytes": [
+    {
+      "at": "0x46d1df",
+      "block_origin": "0x46d1c6",
+      "store": "byte ptr [ebp + 0xe], al"
+    },
+    {
+      "at": "0x479ce6",
+      "block_origin": "0x479cc6",
+      "store": "byte ptr [ebp + 0xe], al"
+    },
+    {
+      "at": "0x482706",
+      "block_origin": "0x4826e1",
+      "store": "byte ptr [ebp + 0x10], al"
+    },
+    {
+      "at": "0x4863b3",
+      "block_origin": "0x486397",
+      "store": "byte ptr [ebp + 0xd], al"
+    }
+  ],
+  "register_sourced_origins": [
+    "0x46d1c6",
+    "0x479cc6",
+    "0x4826e1",
+    "0x486397"
+  ],
+  "sections_scanned": {
+    ".code": {
+      "instructions": 35877,
+      "start": "0x46a000"
+    },
+    ".text": {
+      "instructions": 97646,
+      "start": "0x401000"
+    }
+  },
+  "static_only": true,
+  "store_count": 684,
+  "store_widths": {
+    "1": 684
+  },
+  "submit_primitive": "0x47d42f",
+  "submit_sites": 245,
+  "tool": "GuzziCanDiag_V0.02"
+}

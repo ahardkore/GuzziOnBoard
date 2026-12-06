@@ -1,0 +1,46 @@
+{
+  "artifact": "GuzziCanDiag_V0.02.exe",
+  "sha256": "7b207cbcf7a436db7e0d40c63d1418c72d3ee6b49971a3cc47116cd60f2c1515",
+  "imports": {
+    "0x45201c": {
+      "name": "CreateFileW",
+      "dll": "KERNEL32.dll"
+    },
+    "0x452044": {
+      "name": "EnterCriticalSection",
+      "dll": "KERNEL32.dll"
+    },
+    "0x452108": {
+      "name": "HeapAlloc",
+      "dll": "KERNEL32.dll"
+    },
+    "0x452140": {
+      "name": "LeaveCriticalSection",
+      "dll": "KERNEL32.dll"
+    },
+    "0x452180": {
+      "name": "SetFilePointer",
+      "dll": "KERNEL32.dll"
+    },
+    "0x4521d4": {
+      "name": "WriteFile",
+      "dll": "KERNEL32.dll"
+    }
+  },
+  "labels": {
+    "0x40c100": "open: CreateFileW(GENERIC_READ|GENERIC_WRITE, CREATE_ALWAYS) with a WRITE-ONLY (0x40000000) + OPEN_EXISTING (5) retry; returns a 0x18-byte stream object, not a raw handle",
+    "0x4212a0": "buffered write helper: dispatches on the count into 1/2/3-byte inline copies and a bulk path, decrements the buffer counter at object+0xc by the count, flushes with WriteFile when the request does not fit, and repositions with SetFilePointer (FILE_CURRENT, negative) at 0x4212da",
+    "0x40c200": "write entry: length guard, slot lookup via 0x4116c7 (map[key] on the object in 0x468e3c), then seek path (object+4 != 0) or WriteFile (object+4 == 0)"
+  },
+  "corrections": [
+    "CreateFileA -> CreateFileW (0x45201c); the UTF-16 filename literal is what makes the W form coherent",
+    "0x40000000 is GENERIC_WRITE (write-only OPEN_EXISTING retry), not read-only -- a sign-bit slip worth recording",
+    "0x4212a0: called \"buffered writer\", then \"seek/truncate\", then doubted; it is a buffered write helper that also repositions. All three passes were reading fragments; the assertions above cover the whole body",
+    "0x40c200 third argument = slot index resolved by 0x4116c7, not a raw file offset"
+  ],
+  "unresolved": [
+    "which value the G4/11MP readers pass as the slot key",
+    "whether the two readers land on the seek path or the WriteFile path"
+  ],
+  "static_only": true
+}

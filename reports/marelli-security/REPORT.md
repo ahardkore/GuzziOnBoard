@@ -27,10 +27,18 @@ Artefacts: IAW7SMWriter_V0.08.exe and IAW7SMReader_V0.03.exe; EEPROM tool V0.01 
 
 [V] There are **two** arithmetic branches, dispatched by global selector `0x42f80c` at `0x405168–0x40519d`:
 
-- selector 1: `0x402caf`, also found in reader at `0x403b56`;
+- selector 1: `0x402caf`;
 - selector 2: `0x403190`, not corroborated in a second tool here.
 
-Selector assignments occur at writer `0x406007`, `0x4060a1` (1), and `0x4065bd` (2). Do not map these numbers to specific motorcycle models or firmware IDs: the upstream identification/control-flow predicates have not been fully reconstructed.
+[C] The reader's routine `0x403b56` was earlier described as "also found in
+reader". It is **not** the same arithmetic: the reader has no `rol`/`ror` at all,
+calls `0x403b56` once (`0x403916`, with `&key`/`&seed` stack locals) and mixes on
+a private 4-word state at `0x421c20..0x421c26`, while both writer routines are
+32-bit rotate/XOR. A byte-pattern check of the three named entries across the
+three tools is in [7SM-key-paths.md](7SM-key-paths.md); only the writer contains
+`0x403190` as code.
+
+Selector assignments occur at writer `0x406007`, `0x4060a1` (1), and `0x4065bd` (2). [V] The predicate is now traced: `0x42f80c` starts at 1 before the probe result is tested (`0x406011`), stays 1 when the `21 b0` firmware-text query answers, and becomes 2 on the `1A 80` identity fallback. **1 = normal startup, 2 = identity fallback.** Do not map these numbers to specific motorcycle models or firmware IDs: no artifact literal names a model, and no accepted ECU session exists per selector. Ordered session log, identity widths and request order: [7SM-session-order.md](7SM-session-order.md).
 
 [V] Pure offline implementation: **[seed_key.py](seed_key.py)**. Interpret input/output as four **big-endian wire-order bytes**, all arithmetic modulo 2^32. `ROL`/`ROR` operate on unsigned 32-bit values.
 
@@ -57,7 +65,8 @@ variant 2:
 
 [V] Variant 2 evidence: word assembly `0x4031ac–0x4031c8`; addition/carry `0x4031f1–0x403247`; rotate-right-14 `0x40324d–0x403316`; XOR `0x40331c–0x403340`; rotate-left-11 `0x403346–0x40340f`; final XOR `0x403415–0x403439`; 13-round bound `0x40343f–0x403466`; output `0x40348a–0x4034cf`.
 
-[V] Validation: **[emulation-results.json](emulation-results.json)** records 1,003 synthetic inputs per routine, 3,009 matches total across writer variants 1 and 2 and reader variant 1. It checks function return reached the sentinel, with an instruction limit. It executes only the isolated arithmetic functions, with no API hooks or serial access. This establishes transcription fidelity for the tested inputs, **not actual ECU acceptance**.
+[V] Validation: **[emulation-results.json](emulation-results.json)** records 1,003 synthetic inputs per routine, 3,009 matches total across writer variants 1 and 2 and the reader's separate
+16-bit routine. It checks function return reached the sentinel, with an instruction limit. It executes only the isolated arithmetic functions, with no API hooks or serial access. This establishes transcription fidelity for the tested inputs, **not actual ECU acceptance**.
 
 Confirmed against: first branch corroborated in a second binary (reader), but likely shared source. **UNCONFIRMED independently** — needs an owner-authorised raw session showing received seed, transmitted key, positive acceptance and firmware identity for each selector, or an independent implementation/published pair with trustworthy provenance. Variant 2 additionally needs second-tool corroboration and selector-to-identity mapping.
 

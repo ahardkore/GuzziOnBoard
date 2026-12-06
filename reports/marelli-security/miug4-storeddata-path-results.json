@@ -1,0 +1,109 @@
+{
+  "artifact": "GuzziCanDiag_V0.02.exe",
+  "sha256": "7b207cbcf7a436db7e0d40c63d1418c72d3ee6b49971a3cc47116cd60f2c1515",
+  "families": {
+    "MIU G4": {
+      "function": "0x4825aa (single function, ret 4 at 0x4827e3)",
+      "dispatcher_case": {
+        "case": 7,
+        "call_site": "0x47b263"
+      },
+      "stored_file_string": {
+        "va": "0x4558fa",
+        "text": "_MIUG4_StoredData.bin",
+        "referenced_at": "0x482689"
+      },
+      "count_request": {
+        "bytes": "31 01 02 24",
+        "length": 4
+      },
+      "count_source": "response byte +0x1e",
+      "index_request": {
+        "bytes": "31 03 02 24 <index>",
+        "length": 5,
+        "index_byte_va": "0x482706",
+        "index_is_fifth_frame_byte": true
+      },
+      "sentinel": "response byte +0x1f == 0xaa -> record skipped",
+      "payload": "response[+0x20 .. +0x20+len-3)",
+      "append_index": "index-1",
+      "index_range": "1..count inclusive"
+    },
+    "11MP": {
+      "count_function": "0x46cf9c (ret 4 at 0x46d097)",
+      "count_dispatcher_case": {
+        "case": 9,
+        "call_site": "0x47b29b"
+      },
+      "count_request": {
+        "bytes": "22 10 37",
+        "length": 3
+      },
+      "count_source": "BE16(response[+0x1d] << 8 | response[+0x1e]), rejects <=-1 and 0xffff, stored at object +0x10",
+      "record_function": "0x46d09a (ret 4 at 0x46d2aa)",
+      "record_entry": "registered callback: lea eax,[0x46d09a]; mov [ebp+0x18],eax at 0x485845; invoked as call dword ptr [ecx+0x18] at 0x4092d9",
+      "stored_file_string": {
+        "va": "0x455946",
+        "text": "_11MP_StoredData.bin",
+        "referenced_at": "0x46d16e"
+      },
+      "record_count_source": "response byte +0x1d (byte, not the word the count function builds)",
+      "index_request": {
+        "bytes": "33 24 <index>",
+        "length": 3,
+        "index_byte_va": "0x46d1df",
+        "index_transmitted": true
+      },
+      "payload": "response[+0x1c+2 .. +0x1c+2+len-2)",
+      "append_index": "index-1",
+      "index_range": "1..count inclusive",
+      "note": "the count function does not touch the stored file; an earlier revision of this report attributed the filename to 0x46cf9c, which is wrong"
+    }
+  },
+  "whole_binary_census": {
+    "submit_call": "0x47d42f",
+    "frame_buffer": "0x467e90",
+    "builders": 245,
+    "all_frame_stores_single_byte": true,
+    "deepest_frame_offset": "0x10",
+    "register_sourced_bytes": [
+      "0x46d1c6",
+      "0x479cc6",
+      "0x4826e1",
+      "0x486397"
+    ],
+    "frame_base_register_loads": 545,
+    "frame_base_registers": [
+      "ebp"
+    ],
+    "frame_base_pushed_as_argument": 0,
+    "conclusion": "no builder in the program can place a 4-byte address in a frame; every frame byte is a single-byte store and the deepest offset touched is +0x10"
+  },
+  "no_address_requested": true,
+  "services_used": {
+    "MIU G4": [
+      "0x31"
+    ],
+    "11MP": [
+      "0x22",
+      "0x33"
+    ]
+  },
+  "stored_file_is": "index-ordered record stream; record length from response length, so records need not be uniform",
+  "corrections_applied": [
+    "11MP filename belongs to 0x46d09a, not 0x46cf9c",
+    "G4 count request is 31 01 02 24 and count is at +0x1e (the +0x1f byte is the 0xaa sentinel)",
+    "11MP count step reads a big-endian word; the record loop reads a single byte at a different offset"
+  ],
+  "correction_avoided": {
+    "claim": "imul 0xc8 at 0x46d021 is not a 200-byte record stride",
+    "why": "0xc8 is the decimal constant 200; the product is divided by 10.0 (float at 0x456694) and consumed by the float formatter at 0x46d051..0x46d061, then stored at object +0x2c"
+  },
+  "not_claimed": [
+    "record field meanings",
+    "any physical ECU address or window",
+    "that the index space is the whole stored state",
+    "V7/V9 model applicability"
+  ],
+  "static_only": true
+}

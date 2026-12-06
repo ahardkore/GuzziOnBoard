@@ -1,0 +1,148 @@
+{
+  "static_only": true,
+  "executed": false,
+  "question": "which 7SM tool contains which seed->key arithmetic",
+  "tools": {
+    "IAW7SMWriter_V0.08.exe": {
+      "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+      "instructions": 53687,
+      "covered_bytes": 160932,
+      "section_bytes": 160932,
+      "coverage_pct": 100.0,
+      "function_starts": 1692,
+      "rotation_uses": [
+        {
+          "site": "0x40D493",
+          "op": "ror ecx, 0xd"
+        },
+        {
+          "site": "0x40D49B",
+          "op": "ror edx, 5"
+        },
+        {
+          "site": "0x40D51B",
+          "op": "ror edi, 0xd"
+        },
+        {
+          "site": "0x40D523",
+          "op": "ror eax, 5"
+        },
+        {
+          "site": "0x40D573",
+          "op": "ror esi, 0xd"
+        },
+        {
+          "site": "0x40D57A",
+          "op": "ror edi, 5"
+        }
+      ],
+      "rotation_use_count": 6,
+      "word_blocks_4": [
+        {
+          "va": "0x42F810",
+          "sites": 60
+        },
+        {
+          "va": "0x42F812",
+          "sites": 54
+        }
+      ],
+      "known_entries": [
+        {
+          "va": "0x402CAF",
+          "expected": "writer variant 1 (rotate/XOR, 7 rounds)",
+          "in_code": true,
+          "is_call_target": true,
+          "first_bytes": "55535731c0505050508b442420890424"
+        },
+        {
+          "va": "0x403190",
+          "expected": "writer variant 2 (rotate/XOR, 13 rounds)",
+          "in_code": true,
+          "is_call_target": true,
+          "first_bytes": "55535731c05050508b44241c8904248b"
+        },
+        {
+          "va": "0x403B56",
+          "expected": "reader 16-bit routine (7 rounds, no rotations)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "0000680000000068f100000068020000"
+        }
+      ]
+    },
+    "IAW7SMReader_V0.03.exe": {
+      "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+      "instructions": 36838,
+      "covered_bytes": 110995,
+      "section_bytes": 110995,
+      "coverage_pct": 100.0,
+      "function_starts": 1242,
+      "rotation_uses": [],
+      "rotation_use_count": 0,
+      "word_blocks_4": [
+        {
+          "va": "0x421C20",
+          "sites": 39
+        }
+      ],
+      "known_entries": [
+        {
+          "va": "0x402CAF",
+          "expected": "writer variant 1 (rotate/XOR, 7 rounds)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "0c0100008bac248c00000083bd800000"
+        },
+        {
+          "va": "0x403190",
+          "expected": "writer variant 2 (rotate/XOR, 13 rounds)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "0c0fb644243c508b5c240c035c241053"
+        },
+        {
+          "va": "0x403B56",
+          "expected": "reader 16-bit routine (7 rounds, no rotations)",
+          "in_code": true,
+          "is_call_target": true,
+          "first_bytes": "55535731c0505050508b442420890424"
+        }
+      ]
+    },
+    "IAW7SMEEPROMTool_V0.01.exe": {
+      "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+      "instructions": 7631,
+      "covered_bytes": 24274,
+      "section_bytes": 118138,
+      "coverage_pct": 20.55,
+      "function_starts": 396,
+      "rotation_uses": [],
+      "rotation_use_count": 0,
+      "word_blocks_4": [],
+      "known_entries": [
+        {
+          "va": "0x402CAF",
+          "expected": "writer variant 1 (rotate/XOR, 7 rounds)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "000068000000006800000100e8d5a500"
+        },
+        {
+          "va": "0x403190",
+          "expected": "writer variant 2 (rotate/XOR, 13 rounds)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "24044b895c24248b5c241843895c2418"
+        },
+        {
+          "va": "0x403B56",
+          "expected": "reader 16-bit routine (7 rounds, no rotations)",
+          "in_code": true,
+          "is_call_target": false,
+          "first_bytes": "db7402eb07b801000000eb0231c021c0"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "builders": [
+    {
+      "built": "03 00 00 00",
+      "entry": "0x40344a",
+      "expected": "03 00 00 00",
+      "helper": "Setup",
+      "match": true,
+      "source": "15x-session-helpers.md",
+      "tool": "IAW15xWriter_V0.27"
+    },
+    {
+      "built": "03 30 00 30",
+      "entry": "0x4020b0",
+      "expected": "03 30 00 30",
+      "helper": "Status word",
+      "match": true,
+      "source": "15x-session-helpers.md",
+      "tool": "IAW15xWriter_V0.27"
+    },
+    {
+      "built": "04 72 04 00 76",
+      "entry": "0x401fde",
+      "expected": "04 72 04 00 76",
+      "helper": "Command gate",
+      "match": true,
+      "source": "15x-session-helpers.md",
+      "tool": "IAW15xWriter_V0.27"
+    },
+    {
+      "built": "03 05 00 05",
+      "entry": "0x4042d4",
+      "expected": "03 05 00 05",
+      "helper": "Finish",
+      "match": true,
+      "source": "15x-session-helpers.md",
+      "tool": "IAW15xWriter_V0.27"
+    }
+  ],
+  "conclusion": "All four Writer helper frames quoted in 15x-session-helpers.md rebuild exactly from their documented entries (0x40344a, 0x4020b0, 0x401fde, 0x4042d4), and the Reader carries the same four helpers at the same addresses producing the same bytes. The document's Reader column gives caller return sites rather than entries, which is what the column header says; testing those as entries produces no stores and looks like a refutation, which is how the distinction was found.",
+  "control": {
+    "builder_0x40344a": "03 00 00 00",
+    "non_builder_0x401000": "no stores -- distinguishes a builder from a function that merely exists"
+  },
+  "not_claimed": [
+    "that the frame is complete at the return; only the immediate byte stores up to the first ret are collected, so a computed field shows as absent",
+    "that these four are the only documented frames; they are the ones that name both an entry and its bytes, which is what makes them checkable",
+    "anything executed; no code runs here"
+  ],
+  "reader_note": "the Reader does not share the Writer entry addresses; decoding them yields no stores. Its builders are at different addresses and are covered by the 15x range-frame and no-frame-requests verifiers, not by this table",
+  "static_only": true
+}

@@ -240,10 +240,17 @@ tail of the last normal page — BUEIB's `Stored Error Byte 0` at offset −1
 is exactly the last byte of the 1210-byte full image, and BUEIA has no
 negative rows at all. Positive offsets are direct indices, and every
 positive row in the catalog fits inside its ECM's normal `size`, pinned
-over all 5,030 rows by `tests/test_buell_ecmspy.py` with zero violations;
-anything else reports `out_of_bounds`. Type histograms across the
-catalog: Value 3,434 · Bits 441 · Table 525 · Axis 205 · Map 189 ·
-Array 232 · String 4.
+over all **5,822** positive rows by `tests/test_buell_ecmspy.py` with zero
+violations; anything else reports `out_of_bounds`. Type histograms across the
+catalog: **Value 3,836 · Bits 592 · Table 717 · Axis 287 · Map 261 ·
+Array 296 · String 7** (5,996 non-placeholder rows in total, over 19 ECMs).
+
+Those figures were previously given as 5,030 rows and Value 3,434 / Bits 441 /
+Table 525 / Axis 205 / Map 189 / Array 232 / String 4, and every one of them
+was wrong. The test could not catch it because it asserted `checked > 4000` --
+a lower bound, not a pin, so any count above 4,000 passed and the document was
+free to state a number the code disagreed with. Both are pinned now: the
+positive-row count and the histogram are asserted exactly.
 
 The import panel prints a bounded digest — the first 40 rows in image
 order, then an unavailable summary by reason — and the full list rides in

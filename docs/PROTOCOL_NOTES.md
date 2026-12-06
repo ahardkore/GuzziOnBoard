@@ -41,6 +41,11 @@ a physical port from even being opened.
 | **11MP** | Commercial Piaggio diagnostic coverage | CAN diagnostics exist | Same missing CAN/application evidence as MIU G4. No physical connection or capabilities. |
 | **Mana TCU** | Raw PADS traffic in the ApriliaForum archive and Mana workshop procedure | Physical KWP addressing uses ECU `0xEC`, tester `0xF1`; exact captured routines are `30 02 08` (belt replacement) and `30 01 08` (potentiometer reset) | No controls are exposed. Security access and all mechanical conditions cannot be enforced; initialization, safe session sequencing, identity, DTC, live-data, and memory definitions are incomplete, so physical connection is blocked. |
 
+Session evidence in this table tracks writer-side and capture work. Reader-side
+session bring-up for all five vendored IAW readers is now statically recovered
+with code addresses in §4 ("Reader-side bring-up"); it changes none of the
+missing-cells above, because no ECU, adapter, or capture was involved.
+
 This is intentionally conservative: customers are not asked to probe the
 unknown families to validate this project's assumptions. Physical sessions for
 P8, 15M, 15RC, 59M, MIU G3, MIU G4, 11MP, and Mana TCU fail before opening
@@ -74,6 +79,11 @@ families use at least two incompatible applications:
   initialization/session has not been recovered.
 - The P8, 15M, 15RC, 59M, and MIU G3 physical applications are not treated as
   established merely because all of them use a K-Line pin.
+
+Tool-side baud constants from the vendored reader EXEs are static facts, not
+captures: IAW15xReader opens its session at 19200, the other four readers open
+at 10400, and IAW7SMReader alone re-opens at 38400 mid-session (addresses in
+§4, "Reader-side bring-up"). They say nothing about what an ECU answers.
 
 On the usual half-duplex USB K-Line adapter, everything sent by the tester is
 echoed on RX before the ECU replies. The echo must be consumed. The cable must
@@ -135,6 +145,14 @@ is this tester, its service is positive StartCommunication `C1`, and two key
 bytes are present. The physical transport has then completed StartCommunication;
 the session layer must not send `81` a second time.
 
+None of the five vendored reader EXEs stores this frame — the byte sequence
+`C1 33 F1 81 66` appears in none of them. What they hold is the timing
+primitive itself, recovered per family in §4: IAW5xReader and IAWMIUG3Reader
+implement the 25 ms/50 ms pulse with UART break control, IAW5xReader
+additionally offers a 1000 ms "Slow init" pulse behind a selector flag, and
+IAWMBC1Reader and IAW7SMReader hold distinct multi-pulse wake waveforms
+instead.
+
 ### Legacy 16M key-on initialization
 
 This is separate from KWP slow initialization:
@@ -190,6 +208,105 @@ armed lazily, immediately before the first control command.
 
 Negative responses are `7F <SID> <NRC>`. `NRC 0x78` (responsePending) is
 retried transparently by `KWP2000Session.request`.
+
+### Reader-side bring-up recovered from the vendored reader EXEs (2026-12-06)
+
+Static recovery from the five reader binaries under `vendor/guzzidiag/tools/`,
+each SHA-256-verified against `reports/marelli-security/expanded-provenance.json`
+before any byte was read. Every address below is a virtual address inside that
+reader's own EXE; the claims are disassembly, not capture, and no ECU or
+adapter was involved. `tests/test_protocol_notes_reader_evidence.py` pins these
+addresses to the bytes in the zips and the zips to the provenance hashes, so
+this section cannot drift from the binaries silently.
+
+**Connect bauds (open-call immediates).** IAW15xReader opens its session at
+**19200** (`push $0x4b00` at `0x401e76`); the other four open at **10400**
+(`push $0x28a0`: IAW5xReader `0x403edb`, IAWMIUG3Reader `0x402b61`,
+IAWMBC1Reader `0x403360`, IAW7SMReader `0x40236c`). IAW7SMReader re-opens the
+port at **38400** (`push $0x9600` at `0x4028a3`) — the only reader that
+switches baud mid-session, matching the published session log's switch. These
+are tool-side constants; they do not establish any ECU's answer timing.
+
+**IAW15xReader_V0.68 (15M/15RC/15P)** — not a KWP session: the EXE stores no
+`81` StartCommunication, no `10` StartDiagnosticSession byte-store, and no
+`27` SecurityAccess immediate at all. The handshake is its own exchange:
+timeout 50 ms (`movl $0x32` at `0x402059`), send the single byte `80`
+(`movb $0x80` at `0x402061`), poll for a reply, accept the echo `80`
+(`mov $0x80,%eax` at `0x4020a5`) and require `55` (`mov $0x55,%eax` at
+`0x4020b2` and again at `0x402123`), retrying the whole exchange until a
+deadline of now+20000 ms (`addl $0x4e20` at `0x402047`). The reader-side
+request builders are the previously recorded `03 00 00 00` (builder at
+`0x401cd3`, `15x-memory.md`) and the `71` range request (`movb $0x71` at
+`0x4027d6`, function `0x402787`, `tool-frames.md`). The `72` transfer block
+builder is writer-side only — no reader EXE contains a `72` immediate.
+
+**IAW5xReader_V0.28 (59M/5AM/5SM)** — a selector flag at object+0x51
+(`cmpl $0x0,0x51(%ebp)` at `0x404010`) picks between two init routines:
+
+- "Fast init" (`0x421083`): Sleep 300 ms (`push $0x12c` at `0x40366e`),
+  assert UART break (`push $0x1` for helper code 3 at `0x4036af`), hold
+  **25 ms** (`cmp $0x19` at `0x4036de`), release (`push $0x0` at `0x4036f2`),
+  wait **50 ms** (`cmp $0x32` at `0x403721`), drain the echo, then build and
+  send `81` (`movb $0x81` at `0x40375f`) and accept a reply of length 2
+  (`cmp $0x2` at `0x4037b1`, receive timeout 1000 ms) — the two
+  StartCommunication key bytes.
+- "Slow init" (`0x42138b`): the same frame, but the break is held **1000 ms**
+  (`cmp $0x3e8` at `0x4020d0`) before release.
+
+The connect path retries a failed pulse up to **10** times (`movl $0xa` at
+`0x404004`) with a delay computed from 800/1200 (`push $0x320` at `0x404065`,
+`push $0x4b0` at `0x40406a`) between attempts. Break control goes through
+helper `0x407b6a`, whose case 3 (`0x407bd5`) maps to EscapeCommFunction
+SETBREAK/CLRBREAK (import at `0x423708`). After StartCommunication the reader
+requests session `10 0c 0c 09` (bytes stored at `0x4037e1`–`0x4037f3`, builder
+entry `0x4037cf`, receive timeout 2000 ms at `0x40385b`) and then drives
+security and the `36 21 <addr24> <count>` read loop previously recorded in
+`59M.md` (payload length check `count+5` at `0x401e63`). The reader never
+re-bauds: this EXE contains no `push $0x9600`.
+
+**IAWMIUG3Reader_V0.05 (MIU G3)** — the fast-init shape only: Sleep 300 ms
+(`0x4040dc`), break assert (`0x40411d`), **25 ms** (`cmp $0x19` at
+`0x40414c`), release (`0x404160`), **50 ms** (`cmp $0x32` at `0x40418f`),
+drain (`0x4041a3`), `81` (`movb $0x81` at `0x4041cd`) with reply length 2
+(`cmp $0x2` at `0x40421f`) and a further Sleep 60 ms (`push $0x3c` at
+`0x404224`), then a parameterised session request `10 <sid>` (`movb $0x10` at
+`0x404259`, reply length 1 at `0x4042b7`). No slow-init variant and no
+re-baud in this EXE; the writer-side 38400 bootloader re-baud is writer-only
+(`MIUG3-orchestration.md`).
+
+**IAWMBC1Reader_V0.01 (MBC1)** — a distinct multi-pulse wake, all via break
+(helper `0x406297`): Sleep 300 ms (`push $0x12c` at `0x401fba`), then line
+asserts/releases with inter-pulse sleeps of 200/200/200/400/200/600/30 ms
+(sites `0x401fc4`–`0x402085`). It then waits up to 3000 ms (`push $0xbb8` at
+`0x4020b1`) for a greeting byte and requires `55` (`mov $0x55,%eax` at
+`0x4020d0`), performs two 50 ms receives (`0x4020dd`, `0x4020f8`), sleeps
+10 ms (`0x402113`), and transmits the one's-complement of a received byte
+(`not` at `0x402121`, send at `0x402136`) before sending `81` (`movb $0x81`
+at `0x402177`) with reply length 2 (`cmp $0x2` at `0x4021c9`) and Sleep 100 ms
+(`push $0x64` at `0x4021d6`). This pre-`81` greeting-plus-complement exchange
+is a step no generic KWP fast-init performs.
+
+**IAW7SMReader_V0.03 (7SM)** — another distinct wake: Sleep 300 ms
+(`push $0x12c` at `0x4018a2`), break assert, **200 ms** (`cmp $0xc8` at
+`0x401912`), release, **400 ms** (`cmp $0x190` at `0x401958`), assert again,
+**1800 ms** (`cmp $0x708` at `0x40199e`), release, **2000 ms** (`cmp $0x7d0`
+at `0x4019e4`), then a 3000 ms window (`cmp $0xbb8` at `0x401a17`) polling
+for `55` (`mov $0x55,%eax` at `0x401a57`) and a 100 ms follow-up receive
+(call at `0x401a7e`). After the UI prompts the port is re-opened at 38400
+(`0x4028a3`). The EXE stores no `81` immediate; its identity/session request
+builders (`21 b0` / `1A 80` / `10 85` exist writer-side in
+`7SM-session-order.md`) are **not yet pinned in the reader** and stay open.
+The reader's seed/key reaches only `0x403b56` — a different arithmetic from
+the writer's (`7SM-key-paths.md`).
+
+**What a protocol layer would have to add** (compared with the generic
+fast-init KWP path in §3–§4): the 15x non-KWP `80`/`55` handshake; the MBC1
+pre-session `55` greeting with its complement acknowledgement; the 5x
+fast/slow init choice; per-family post-`81` reply acceptance (length 2 key
+bytes rather than a full `83 F1 … C1 EA 8F` frame parse); the parameterised
+`10 <sid>` variants; and the 7SM in-session 10400→38400 switch. Whether each
+step is *needed against real ECUs* remains [W] until a capture exists; what is
+[V] is that the vendored tooling performs them at these addresses.
 
 ---
 
@@ -445,6 +562,9 @@ machine — USB timing jitter has bricked ECUs.
   [guzzitek.org](https://guzzitek.org/)
 - guzzifan.com ECU and error-code reference
 - Published 7SM session log (ApriliaForum) — init, identity block, baud switch
+- The five vendored IAW reader EXEs (`vendor/guzzidiag/tools/IAW*Reader*.zip`),
+  SHA-256-pinned in `reports/marelli-security/expanded-provenance.json` —
+  reader-side connect/init/session framing (§4), disassembly only
 - GuzziDiag beginner tutorials (thisoldtractor.com, wildguzzi.com) — TPS target
   values and per-model reset rules
 - ISO 14230-1/-2/-3 (KWP2000), ISO 9141-2, ISO 15765-2 (ISO-TP), SAE J2012

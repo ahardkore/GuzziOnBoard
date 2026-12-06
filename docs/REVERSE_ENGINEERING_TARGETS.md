@@ -72,7 +72,9 @@ the whole of the new §0. Three closed binaries are now targets:
   the library is affected by the answer.
 - **GuzziDiag Writer** - whether it recomputes the calibration checksum, and
   the write sequence it uses.
-- **GuzziDiag (reader)** - the framing we currently infer per family.
+- **GuzziDiag (reader)** - the framing we currently infer per family. **Done:
+  per-family bring-up with addresses is in PROTOCOL_NOTES §4 and pinned to the
+  binaries by `tests/test_protocol_notes_reader_evidence.py`.**
 
 ### What this does not change, and what I could not run
 
@@ -225,7 +227,7 @@ recorded, per family, with addresses.**
 
 | Binary | Question it would settle | Where in the docs it is currently recorded as unknown |
 | --- | --- | --- |
-| GuzziDiag (reader) | The exact request/response framing we *infer* per family, and whether any family needs a step our protocol layer lacks | [Protocol notes](PROTOCOL_NOTES.md) |
+| GuzziDiag (reader) | The exact request/response framing we *infer* per family, and whether any family needs a step our protocol layer lacks | **Settled (static)** — [Protocol notes](PROTOCOL_NOTES.md) §4 "Reader-side bring-up": per-family connect/init/session addresses for all five readers plus the missing-steps list, pinned by `tests/test_protocol_notes_reader_evidence.py` |
 | GuzziDiag Writer | The write sequence, erase/verify order, and whether the checksum is recomputed (§0) | [7SM workflow](7SM_WORKFLOW.md) |
 | TunerPro RT | `<XDFTABLE flags>` meaning, `<XDFCHECKSUM>` `calculationmethod` values, and the plugin module ABI our checksum provider contract imitates | [TunerPro XDF gaps](TUNERPRO_GAPS.md) §6, [checksum plugins](CHECKSUM_PLUGINS.md) |
 

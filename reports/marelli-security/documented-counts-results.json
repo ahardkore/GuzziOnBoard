@@ -35,7 +35,7 @@
   "quoted_corrections_skipped": [
     {
       "file": "CHANGELOG.md",
-      "line": 77,
+      "line": 90,
       "reason": "checksum verifiers, a different sense"
     },
     {

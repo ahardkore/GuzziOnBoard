@@ -11,6 +11,19 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **Reader session framing recovered from the five vendored IAW reader
+  EXEs.** `docs/PROTOCOL_NOTES.md` gains a code-addressed "Reader-side
+  bring-up" section: connect bauds (19200 for IAW15xReader, 10400 for the
+  other four, the 10400→38400 re-open only in IAW7SMReader), the 15x
+  non-KWP `80`/`55` handshake, the 5x fast (25/50 ms break pulse) vs slow
+  (1000 ms break) init choice behind a selector flag, the MIU G3 fast-init
+  shape with `10 <sid>`, the MBC1 multi-pulse wake with its `55` greeting
+  and complement acknowledgement, and the 7SM wake waveform.
+  `tests/test_protocol_notes_reader_evidence.py` pins every cited address to
+  the bytes in the zips and the zips to `expanded-provenance.json`, so the
+  section cannot drift from the binaries silently. Static evidence only — no
+  ECU, adapter, or capture was involved.
+
 - **The 15x checksum rule is now a verifier.** `verify_marelli_15x` /
   `repair_marelli_15x` land in `guzzionboard/ecu_image_checksums.py` for the
   Magneti Marelli IAW 15M / 15RC / 15P families: a big-endian 16-bit word sum

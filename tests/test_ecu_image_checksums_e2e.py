@@ -1,4 +1,4 @@
-"""Synthetic tests for all 9 ECU image checksum families, research preview/export, and /api/tools/ecu-checksum."""
+"""Synthetic tests for the ECU image checksum families, research preview/export, and /api/tools/ecu-checksum."""
 from __future__ import annotations
 
 import hashlib

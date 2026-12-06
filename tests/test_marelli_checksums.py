@@ -90,6 +90,100 @@ def test_iaw7sm_is_reachable_through_verify_image():
     assert cs.verify_image(fixed)['marelli_7sm']['ok'] is True
 
 
+# ---------------------------------------------------------------- 15x
+def _iaw15x_image(seed: int = 7, size: int = cs.IAW15X_IMAGE_SIZE) -> bytes:
+    rnd = random.Random(seed)
+    img = bytearray(rnd.randrange(256) for _ in range(size))
+    # The FA 00 cold jump vector at 0xFFFE is the writer's admission gate
+    # (@0x40377a): without it the file never reaches the checksum routine.
+    img[cs.IAW15X_MARKER_OFFSET:cs.IAW15X_MARKER_OFFSET + 2] = cs.IAW15X_MARKER
+    return bytes(img)
+
+
+def test_iaw15x_verify_accepts_a_repaired_image_and_rejects_the_original():
+    original = _iaw15x_image()
+    assert cs.verify_marelli_15x(original)['ok'] is False
+    record = cs.verify_marelli_15x(cs.repair_marelli_15x(original))
+    assert record['ok'] is True
+    assert record['computed'] == record['stored']
+    assert record['target_offset'] == 0xBFFC
+
+
+def test_iaw15x_repair_follows_the_writers_formula_and_touches_two_bytes():
+    # Writer @0x403926..0x403999: new = (old + target - sum) & 0xFFFF, and
+    # only the correction word at 0xBFFE..0xBFFF is written.
+    original = _iaw15x_image()
+    before = cs.verify_marelli_15x(original)
+    repaired = cs.repair_marelli_15x(original)
+    expected = (before['correction'] + before['stored'] - before['computed']) & 0xFFFF
+    assert int.from_bytes(repaired[0xBFFE:0xC000], 'big') == expected
+    changed = [i for i, (a, b) in enumerate(zip(original, repaired)) if a != b]
+    assert changed and all(0xBFFE <= i < 0xC000 for i in changed)
+    assert cs.repair_marelli_15x(repaired) == repaired
+
+
+def test_iaw15x_scan_bound_is_stored_0xff80_and_summed_0xff00():
+    # First non-FF byte at 0x1081 -> bound 0x1080 (&0xFF80) but the sum still
+    # starts at 0x1000 (&0xFF00): the two masks are not the same operation.
+    img = bytearray(_iaw15x_image())
+    img[0x1000:0x1081] = b'\xFF' * 0x81
+    if img[0x1081] == 0xFF:
+        img[0x1081] = 0x01
+    record = cs.verify_marelli_15x(bytes(img))
+    assert record['bound'] == 0x1080
+    assert record['start'] == 0x1000
+
+    # An all-FF window falls back to 0x4000, logged as "15M" by the writer.
+    img = bytearray(_iaw15x_image())
+    img[0x1000:0x4000] = b'\xFF' * 0x3000
+    record = cs.verify_marelli_15x(bytes(img))
+    assert record['bound'] == 0x4000
+    assert record['start'] == 0x4000
+
+
+def test_iaw15x_sum_window_ignores_everything_below_the_bound():
+    img = bytearray(_iaw15x_image())
+    img[0x1000:0x4000] = b'\xFF' * 0x3000  # forces the 0x4000 fallback
+    baseline = cs.verify_marelli_15x(bytes(img))['computed']
+    img[0x0000:0x1000] = bytes(0x1000)  # below both bound and scan window
+    img[0x0000:0x0100] = b'\xAA' * 0x100
+    assert cs.verify_marelli_15x(bytes(img))['computed'] == baseline
+
+
+def test_iaw15x_target_and_correction_words_are_inside_the_sum():
+    # Both fields sit in [bound, 0x10000), so changing either changes the sum
+    # by exactly the same delta - the property the repair formula relies on.
+    img = bytearray(_iaw15x_image())
+    baseline = cs.verify_marelli_15x(bytes(img))['computed']
+    img2 = bytearray(img)
+    img2[0xBFFC] = (img2[0xBFFC] + 1) & 0xFF
+    assert cs.verify_marelli_15x(bytes(img2))['computed'] == (baseline + 0x100) & 0xFFFF
+    img3 = bytearray(img)
+    img3[0xBFFF] = (img3[0xBFFF] + 1) & 0xFF
+    assert cs.verify_marelli_15x(bytes(img3))['computed'] == (baseline + 1) & 0xFFFF
+
+
+def test_iaw15x_recognises_only_admitted_images():
+    # Wrong size: not a 15x image at all.
+    assert cs.verify_marelli_15x(bytes(0x40000)) is None
+    assert cs.verify_marelli_15x(bytes(0x10001)) is None
+    with pytest.raises(ValueError):
+        cs.repair_marelli_15x(bytes(0x40000))
+    # Right size but no cold jump vector: the writer rejects the file before
+    # the checksum routine runs ("No valid cold jump vector."), so there is
+    # no verdict to give.
+    img = bytearray(_iaw15x_image())
+    img[0xFFFE:0x10000] = b'\x00\x00'
+    assert cs.verify_marelli_15x(bytes(img)) is None
+    # A marker-only image still fails the size gate when encoded differently.
+    assert cs.verify_marelli_15x(cs.IAW15X_MARKER) is None
+
+
+def test_iaw15x_is_reachable_through_verify_image():
+    fixed = cs.repair_marelli_15x(_iaw15x_image())
+    assert cs.verify_image(fixed)['marelli_15x']['ok'] is True
+
+
 # ------------------------------------------------- 5x / MIU G3 (report-only)
 def test_iaw5x_reports_the_value_the_program_frame_carries():
     # 0x50000-byte 5AM: byte sum of 0x4000..0x4FFFD (@0x405c19-@0x405c47).
@@ -154,12 +248,20 @@ def test_report_only_families_are_not_dressed_up_as_verifiers():
 
 
 def test_every_marelli_family_carries_its_confirmation_status():
-    for family in ('marelli_7sm', 'marelli_5x', 'marelli_miug3'):
+    for family in ('marelli_7sm', 'marelli_5x', 'marelli_miug3', 'marelli_15x'):
         assert family in cs.ALGORITHM_METADATA
         meta = cs.ALGORITHM_METADATA[family]
         assert meta['tested'] == '', f'{family} has no bench-tested image yet'
         assert meta['confirmation'], f'{family} must say what confirmed the algorithm'
         assert 'disassembly' in meta['confirmation']
+
+
+def test_registry_sizes_match_the_re_targets_workbench_row():
+    # docs/REVERSE_ENGINEERING_TARGETS.md quotes these counts in its workbench
+    # row; when a family is added, both that row and this pin must move together.
+    assert len(cs.VERIFIERS) == 11
+    assert len(cs.PROGRAM_FRAME_CHECKS) == 2
+    assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
 
 
 def test_verify_image_reports_program_frame_families_without_an_ok_verdict():

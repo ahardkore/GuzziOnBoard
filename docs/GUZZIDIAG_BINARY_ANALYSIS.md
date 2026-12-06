@@ -203,38 +203,49 @@ post-`83 03` fast rate, and reports `"Baudrate switched"` @ `0x28f58`.
 
 ## 3. The other writers
 
-### 3.1 15M / 15RC / 15P — `IAW15xWriter V0.27` *(arithmetic read; not implemented)*
+### 3.1 15M / 15RC / 15P — `IAW15xWriter V0.27` *(recovered and emulated; implemented)*
 
 Big-endian, not little-endian — that much is unambiguous, because the byte
 reader at `0x4230c0` is `movzbl` and every word is assembled as
-`byte[n] << 8 | byte[n+1]`. What is **not** established is the exact sum range
-and the correction arithmetic: the loop around `0x4038ab` mixes the
-decrementing offset at `0x8(%esp)` with a masked field at `0xc(%ebp)`
-(`and $0xff00`), so a naive reading is not trustworthy.
-
-As a *candidate* reading:
+`byte[n] << 8 | byte[n+1]`. The first static pass over the loop at `0x4038ab`
+mixed the decrementing offset at `0x8(%esp)` with the masked field at
+`0xc(%ebp)` (`and $0xff00`) and produced only a *candidate* reading — sum over
+`[0, 0xBFFE)`, correction = seed + sum − 0xFFFF — which this section used to
+carry and which is now superseded. The routine was subsequently **executed**
+under isolated Unicorn emulation over synthetic images
+(`reports/marelli-security/verify_15x_checksum.py`, 24 random cases, and
+`verify_15x_checksum_bounds.py`, 15 bound cases; results in
+`15x-checksum-results.json` / `15x-checksum-bounds-results.json`), which pins
+the model:
 
 ```
-0x403869  byte[image+0xBFFC] << 8 | byte[image+0xBFFD]   -> expected
-0x40389a  sum := 0
-0x4038ab  sum += (byte[off] << 8) | byte[off+1]   for off = 0,2,…,0xBFFC
-0x403903  if sum != expected -> print "Checksum corrected" (@ 0x427506)
-0x403926  expected := (byte[image+0xBFFE] << 8) | byte[image+0xBFFF]
-0x403958  expected += sum - 0xFFFF
-0x40397b  byte[image+0xBFFE] = expected >> 8
-0x403999  byte[image+0xBFFF] = expected & 0xFF
-0x4039b3  format "Checksum: " + expected
+(admission) file size must be exactly 0x10000            @0x40371f..0x403737
+(admission) LE word at 0xFFFE must be 0x00FA (bytes FA 00) — the "cold jump
+            vector"; otherwise the in-place decoder 0x403f20 runs once and
+            the test repeats, still unequal rejects     @0x40377a..0x4037c3
+            (the decoder's semantics are not reimplemented)
+0x4037d4   bound := first byte != 0xFF in 0x1000..0x3FFF, else 0x4000,
+            stored as bound & 0xFF80                     @0x403804..0x403814
+0x403869   expected := BE16[image+0xBFFC]
+0x40389a   sum := BE16-word sum over [bound & 0xFF00, 0x10000)   (walks down
+            from 0xFFFE; both field pairs sit inside the window)
+0x403903   if sum == expected -> skip the write entirely
+0x403914   else print "Checksum corrected" (@0x427506) and write
+           BE16[image+0xBFFE] := (old + expected - sum) & 0xFFFF
 ```
 
 Two checksum fields exist: `0xBFFC`/`0xBFFD` is the *expected* value the writer
-compares against, and `0xBFFE`/`0xBFFF` is the one it repairs. Both big-endian.
-`"Checksum corrected"` (@ `0x24b06`) is the string a successful repair prints,
-which is the direct proof that the 15x writer does not flash a bad checksum —
-it fixes it and says so. That much is solid; the range is not.
+compares against, and `0xBFFE`/`0xBFFF` is the one it repairs. Both big-endian
+and both inside the sum window, so the correction absorbs the difference and
+the sum equals the target after the write. `"Checksum corrected"` (@ `0x427506`)
+is the string a successful repair prints, which is the direct proof that the
+15x writer does not flash a bad checksum — it fixes it and says so.
 
-**Consequence:** `guzzionboard/ecu_image_checksums.py` ships no 15x family.
-A verifier added from this reading could reject a good image, which is worse
-than having none.
+**Consequence:** implemented as `verify_marelli_15x` / `repair_marelli_15x` in
+`guzzionboard/ecu_image_checksums.py`, tests in `tests/test_marelli_checksums.py`.
+The emulation is stronger evidence than any static reading but still not a
+stock read: `15x-checksum-results.json` says "synthetic emulation only; no
+stock read or second tool", and `ALGORITHM_METADATA['marelli_15x']` repeats it.
 
 ### 3.2 5AM / 59M / 5SM / 5DM — `IAW5xWriter V0.24`
 
@@ -542,7 +553,7 @@ named stack and drop the "no public capture" sentence.
 | §0 writer recomputes? | **Answered per family** — yes in all four writers, with the 7SM/5x/MIUG3 rule now transcribed |
 | §1 7SM algorithm | **Algorithm recovered**; confirmation still needs one stock read + one accepted image |
 | §2 5AM / MIU G3 | **Algorithms recovered** — `0x4000`–`0x4FFFD` byte sum and `0x20000`–`0x7FFFF` byte sum; 5AM corroborated independently |
-| 15M / 15RC / 15P | **Recovered, not implemented** — big-endian words, `FA 00` marker gate, `&0xff80` stored bound with `&0xff00` sum mask and `0x4000` fallback, correction written to `0xbffe` only on mismatch; nothing implemented and no stock read |
+| 15M / 15RC / 15P | **Implemented as `verify_marelli_15x` / `repair_marelli_15x`** — big-endian words, `FA 00` marker gate, `&0xff80` stored bound with `&0xff00` sum mask and `0x4000` fallback, correction written to `0xbffe` only on mismatch; rule confirmed by isolated emulation of the writer's routine, no stock read |
 | §3 hardware we cannot name | Unchanged for 16M / P7 / P8: no writer in the suite covers them, so the binary has nothing to add |
 | §4 write sequencing | **Recovered** for 7SM, 5x, MIUG3, 15x (service bytes in §2.2/§3). Recommendation stands: use it for compatibility claims, do not rebuild the flash |
 | MIU G4 / 11MP (§3 of the catalog) | **Transport and application named** (§5); memory geometry still absent |
@@ -552,10 +563,11 @@ named stack and drop the "no public capture" sentence.
 
 ## 7. Consequences for GuzziOnBoard
 
-0. **15x is transcribed but still unimplemented and unconfirmed.** The bound
-   selection and the correction condition are now read (below), so the rule is
-   no longer the blocker: what is missing is a stock 15M/15RC/15P read to test
-   it against. See `reports/marelli-security/15x-checksum-bounds.md`.
+0. **15x is implemented and still unconfirmed.** The bound selection and the
+   correction condition were settled by isolated emulation of the writer's own
+   bytes (§3.1, `reports/marelli-security/15x-checksum-bounds.md`), so the code
+   now ships as `verify_marelli_15x` / `repair_marelli_15x`. What is still
+   missing is a stock 15M/15RC/15P read to confirm the model against.
 1. **§0 is closed and the answer is "both".** The writers repair the checksum
    before flashing, so a checksum-valid image is a *pre-flight* requirement in
    the sense that a wrong one is silently fixed by the official tool — but the
@@ -602,17 +614,19 @@ python3 -m pytest tests/test_marelli_checksums.py
 
 ## 9. Limits of this analysis
 
-* Nothing was executed. Every claim is static: disassembly, strings, PE
-  headers, or arithmetic replayed over synthetic buffers.
+* No ECU was involved. Every claim is static — disassembly, strings, PE
+  headers, or arithmetic replayed over synthetic buffers — except the 15x
+  correction loop, which was additionally executed in isolated Unicorn
+  emulation of `IAW15xWriter_V0.27`'s own bytes: stronger than a static read,
+  still not an ECU.
 * The codec tests use synthetic images. They prove the transcription is
   self-consistent and matches GuzziOnBoard's independent 5AM code; they cannot
   prove the ECU agrees, because that needs hardware.
 * Range boundaries for 7SM and MIU G3 are read from `cmp` immediates and loop
   bounds. A stock read falsifies them cheaply if they are wrong.
-* The 15x checksum rule is transcribed (§3.1, and
-  `reports/marelli-security/15x-checksum-bounds.md`) but **not implemented** in
-  `guzzionboard/ecu_image_checksums.py`, because no stock 15M/15RC/15P read
-  exists to test it against.
+* The 15x checksum rule is implemented (§3.1,
+  `reports/marelli-security/15x-checksum-bounds.md`) but, like the others, has
+  **no stock 15M/15RC/15P read** to test it against.
 * TunerPro was not available, so `<XDFTABLE flags>` and the `<XDFCHECKSUM>`
   `calculationmethod` values are untouched.
 * The local-identifier *numbers* in §5 are recovered; their *meanings* are not.

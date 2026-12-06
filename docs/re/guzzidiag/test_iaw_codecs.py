@@ -4,6 +4,7 @@ Run with: python3 -m pytest docs/re/guzzidiag/test_iaw_codecs.py
 """
 from __future__ import annotations
 
+import random
 import struct
 import sys
 from pathlib import Path
@@ -44,32 +45,47 @@ def test_blob_starts_with_the_encoded_magic_and_decodes_back_to_it():
     assert c.iaw_upload_decode(blob)[:8] == c.UPLOAD_MAGIC
 
 
-# --- 15x (CANDIDATE rule; these pin one reading, not a verified algorithm) ---
+# --- 15x (emulated rule; see the status note in iaw_codecs.py) ---
 
 
-def _iaw15x_image(stored: int, fill: int = 0) -> bytes:
-    image = bytearray(b'\x00' * 0xC000)
-    for offset in range(0, 0xBFFE, 2):
-        image[offset:offset + 2] = struct.pack('>H', fill)
-    image[0xBFFE:0xC000] = struct.pack('>H', stored)
+def _iaw15x_image(seed: int = 5) -> bytes:
+    rnd = random.Random(seed)
+    image = bytearray(rnd.randrange(256) for _ in range(c.IAW15X_IMAGE_SIZE))
+    image[0xFFFE:0x10000] = b'\xFA\x00'
     return bytes(image)
 
 
-def test_iaw15x_candidate_sum_is_big_endian_words_over_the_low_region():
-    # 0xBFFE bytes of big-endian 0x0001 words plus a zero stored word.
-    image = _iaw15x_image(0, fill=1)
-    words = 0xBFFE // 2
-    assert c.iaw15x_checksum(image) == (words - 0xFFFF) & 0xFFFF
+def test_iaw15x_sum_is_big_endian_words_from_the_scan_aligned_bound():
+    # All-FF scan window -> bound 0x4000, so 0x0000..0x3FFF is outside the
+    # sum entirely; two known words inside the window pin the arithmetic.
+    # The FA 00 marker itself sits in the window and counts as 0xFA00.
+    image = bytearray(c.IAW15X_IMAGE_SIZE)
+    image[0x0000:0x1000] = b'\xAA' * 0x1000  # below the bound: invisible
+    image[0x1000:0x4000] = b'\xFF' * 0x3000  # all-FF scan window -> 0x4000
+    image[0x5000:0x5004] = b'\x00\x01\x00\x02'
+    image[0xFFFE:0x10000] = b'\xFA\x00'
+    assert c.iaw15x_scan_bound(bytes(image)) == 0x4000
+    assert c.iaw15x_sum(bytes(image)) == 0x01 + 0x02 + 0xFA00
 
 
-def test_iaw15x_candidate_writes_sum_minus_0xffff_using_the_stored_word_as_a_seed():
-    image = _iaw15x_image(0x1234, fill=0)
-    assert c.iaw15x_checksum(image) == (0x1234 - 0xFFFF) & 0xFFFF
+def test_iaw15x_checksum_is_old_plus_target_minus_sum():
+    # The writer's formula (@0x403926..0x403999) rewrites only 0xBFFE..0xBFFF
+    # and makes the sum equal the target; when they already match it is a no-op.
+    image = bytearray(_iaw15x_image())
+    target = struct.unpack_from('>H', image, 0xBFFC)[0]
+    old = struct.unpack_from('>H', image, 0xBFFE)[0]
+    expected = (old + target - c.iaw15x_sum(bytes(image))) & 0xFFFF
+    assert c.iaw15x_checksum(bytes(image)) == expected
+    image[0xBFFE:0xC000] = struct.pack('>H', expected)
+    assert c.iaw15x_verify(bytes(image)) is True
+    assert c.iaw15x_checksum(bytes(image)) == expected  # already satisfied
 
 
 def test_iaw15x_rejects_short_images():
     with pytest.raises(ValueError):
         c.iaw15x_checksum(b'\x00' * 0xBFFF)
+    with pytest.raises(ValueError):
+        c.iaw15x_checksum(b'\x00' * (c.IAW15X_IMAGE_SIZE + 1))
 
 
 # --- 5x --------------------------------------------------------------------

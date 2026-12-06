@@ -9,7 +9,7 @@ write-class and included ONLY because the upstream author confirms byte-identica
 output vs. commercial flash tools / bench-tested images on the listed models.
 They operate on local file images only; this module never communicates with an ECU.
 
-Algorithms (9 families):
+Algorithms (13 families):
   - yamaha_mt:       whole-image 16-bit BE word sum must equal 0x5AA5 (1 MB)
                      or 0xE81F (896 KB); checksum word at end-8 after the
                      8-char software ID (byte end-12 == 'Y'), followed by 64 02.
@@ -51,11 +51,19 @@ Algorithms (9 families):
                      stored in a labelled field.
   - marelli_miug3:   Magneti Marelli MIU G3; byte sum of 0x20000..0x7FFFF, sent
                      in the program frame.
+  - marelli_15x:     Magneti Marelli IAW 15M / 15RC / 15P; big-endian 16-bit
+                     word sum over [bound, 0x10000), where bound is the first
+                     non-FF byte found in 0x1000..0x3FFF (stored as offset &
+                     0xFF80, summed as bound & 0xFF00, 0x4000 when the window
+                     is all FF), compared against the target word at 0xBFFC;
+                     the correction word at 0xBFFE is rewritten on mismatch.
+                     Recognised only in decoded form: the FA 00 cold jump
+                     vector at 0xFFFE must be present.
 
-The three marelli_* families are transcribed from disassembly of the closed
+The four marelli_* families are transcribed from disassembly of the closed
 GuzziDiag writers that ship in vendor/guzzidiag/tools/ (IAW7SMWriter V0.08,
-IAW5xWriter V0.24, IAWMIUG3Writer V0.06); the derivation, every code address
-and the ranking of what is still unconfirmed are in
+IAW5xWriter V0.24, IAWMIUG3Writer V0.06, IAW15xWriter V0.27); the derivation,
+every code address and the ranking of what is still unconfirmed are in
 docs/GUZZIDIAG_BINARY_ANALYSIS.md. They are verify_* + repair_* on local file
 images exactly like the families above: no transport, no ECU communication.
 """
@@ -318,11 +326,12 @@ def verify_continental_m3c(img: bytes):
 # Transcribed from the closed GuzziDiag writers in vendor/guzzidiag/tools/.
 # Derivation and code addresses: docs/GUZZIDIAG_BINARY_ANALYSIS.md.
 #
-# Standing caveat for all three: the algorithm is read out of the writer that
+# Standing caveat for all four: the algorithm is read out of the writer that
 # flashes the ECU, which is stronger evidence than a single image - the writer
 # computes the value the ECU ends up validating. It is still not the same as an
 # ECU-accepted image: the range boundaries are asserted from `cmp` immediates
-# and loop bounds, and no stock read has confirmed them yet.
+# and loop bounds (15x additionally from isolated instruction-level emulation
+# of the writer's own bytes), and no stock read has confirmed them yet.
 
 IAW7SM_IMAGE_SIZE = 0xB0000
 IAW7SM_SUM_OFFSET = 0x8FF9A
@@ -338,6 +347,26 @@ IAW5X_SUM_START = 0x4000
 MIUG3_IMAGE_SIZE = 0x80000
 MIUG3_SUM_START = 0x20000
 MIUG3_SUM_END = 0x7FFFF
+
+#: 15x admission and geometry, all from IAW15xWriter V0.27's local file
+#: routine (0x4036b3..0x403b35): the file must be exactly 0x10000 bytes and
+#: must carry the "cold jump vector" marker FA 00 at 0xFFFE, which the writer
+#: rejects without (reports/marelli-security/15x-file-preparation.md).
+IAW15X_IMAGE_SIZE = 0x10000
+IAW15X_MARKER_OFFSET = 0xFFFE
+IAW15X_MARKER = b'\xFA\x00'
+#: The two big-endian fields at 0xBFFC..0xBFFF both sit *inside* the sum
+#: window: 0xBFFC is the target the writer compares against, 0xBFFE is the
+#: correction it rewrites.
+IAW15X_TARGET_OFFSET = 0xBFFC
+IAW15X_CORRECTION_OFFSET = 0xBFFE
+#: The sum start is image-derived: scan 0x1000..0x3FFF for the first byte
+#: that is not 0xFF (writer 0x4037d4..0x403837), store offset & 0xFF80,
+#: fall back to 0x4000 when the window is all FF (logged as "15M"), then mask
+#: the stored bound with 0xFF00 for the actual sum start (0x4038b2).
+IAW15X_SCAN_START = 0x1000
+IAW15X_SCAN_END = 0x3FFF
+IAW15X_SCAN_FALLBACK = 0x4000
 
 
 def _iaw7sm_sum(img: bytes) -> int:
@@ -440,6 +469,73 @@ def verify_marelli_miug3(img: bytes):
     }
 
 
+def _iaw15x_bound(img: bytes) -> int:
+    """Writer's admission scan (0x4037d4..0x403837): first non-FF byte in
+    0x1000..0x3FFF stored as ``offset & 0xFF80``; 0x4000 when the whole
+    window is FF."""
+    for offset in range(IAW15X_SCAN_START, IAW15X_SCAN_END + 1):
+        if img[offset] != 0xFF:
+            return offset & 0xFF80
+    return IAW15X_SCAN_FALLBACK
+
+
+def _iaw15x_sum(img: bytes) -> int:
+    """Big-endian 16-bit word sum over ``[bound & 0xFF00, 0x10000)``
+    (writer 0x40389a..0x40399e; the loop actually walks down from 0xFFFE,
+    which sums the same words)."""
+    lower = _iaw15x_bound(img) & 0xFF00
+    total = 0
+    for offset in range(lower, IAW15X_IMAGE_SIZE, 2):
+        total = (total + _be16(img, offset)) & 0xFFFF
+    return total
+
+
+def verify_marelli_15x(img: bytes) -> dict | None:
+    """15M / 15RC / 15P: ``BE16 sum [bound, 0x10000)`` must equal the target
+    word at 0xBFFC. Returns None for images the writer would not admit
+    (wrong size, or no FA 00 cold jump vector at 0xFFFE)."""
+    img = bytes(img)
+    if len(img) != IAW15X_IMAGE_SIZE:
+        return None
+    if img[IAW15X_MARKER_OFFSET:IAW15X_MARKER_OFFSET + 2] != IAW15X_MARKER:
+        return None
+    bound = _iaw15x_bound(img)
+    lower = bound & 0xFF00
+    computed = _iaw15x_sum(img)
+    target = _be16(img, IAW15X_TARGET_OFFSET)
+    return {
+        'algorithm': 'marelli_15x',
+        'label': 'BE16 word sum [scan-aligned bound, 0x10000), target at 0xBFFC',
+        'checksum_offset': IAW15X_CORRECTION_OFFSET,
+        'target_offset': IAW15X_TARGET_OFFSET,
+        'bound': bound,
+        'start': lower,
+        'end': IAW15X_IMAGE_SIZE - 1,
+        'stored': target,
+        'correction': _be16(img, IAW15X_CORRECTION_OFFSET),
+        'computed': computed,
+        'ok': computed == target,
+    }
+
+
+def repair_marelli_15x(img: bytes) -> bytes:
+    """Rewrite only the correction word at 0xBFFE with the writer's own
+    formula ``(old + target - sum) & 0xFFFF`` (0x403926..0x403999), which
+    makes the sum equal the target without touching the target itself.
+    The marker is not touched: the writer rejects a file that lacks it
+    rather than repairing it."""
+    img = bytearray(img)
+    if len(img) != IAW15X_IMAGE_SIZE:
+        raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    computed = _iaw15x_sum(bytes(img))
+    target = _be16(img, IAW15X_TARGET_OFFSET)
+    if computed != target:
+        old = _be16(img, IAW15X_CORRECTION_OFFSET)
+        new = (old + target - computed) & 0xFFFF
+        img[IAW15X_CORRECTION_OFFSET:IAW15X_CORRECTION_OFFSET + 2] = new.to_bytes(2, 'big')
+    return bytes(img)
+
+
 # ---- Opt-in repair (author-confirmed; local file images only) -------------
 
 def repair_yamaha_mt(img: bytes) -> bytes:
@@ -538,6 +634,7 @@ REPAIRERS = {
     'italjet_suzuki': repair_italjet_suzuki,
     'continental_m3c': repair_continental_m3c,
     'marelli_7sm': repair_marelli_7sm,
+    'marelli_15x': repair_marelli_15x,
 }
 
 
@@ -552,6 +649,7 @@ VERIFIERS = {
     'italjet_suzuki': verify_italjet_suzuki,
     'continental_m3c': verify_continental_m3c,
     'marelli_7sm': verify_marelli_7sm,
+    'marelli_15x': verify_marelli_15x,
 }
 
 #: Families whose checksum is computed by the official writer and *sent in the
@@ -641,6 +739,19 @@ ALGORITHM_METADATA = {
             'The value is not stored in the image: it is sent in the 31 01 program frame, so '
             'this family is report-only. Range boundaries are from loop bounds and have not '
             'been confirmed against an accepted image.'
+        ),
+    },
+    'marelli_15x': {
+        'label': 'Magneti Marelli IAW 15M/15RC/15P (BE16 word sum from scan-aligned bound, target at 0xBFFC)',
+        'tested': '',
+        'confirmation': 'algorithm read from IAW15xWriter V0.27 disassembly (@0x40377a-0x403999) and replayed in isolated instruction-level emulation of the writer\u0027s own correction loop over synthetic images (reports/marelli-security/15x-checksum-bounds.md, 15x-checksum-results.json); not yet confirmed against a stock read',
+        'caveat': (
+            'The sum window is image-derived: the writer scans 0x1000-0x3FFF for the first '
+            'non-FF byte, stores offset & 0xFF80, sums from that bound & 0xFF00 (0x4000 when '
+            'the window is all FF), and compares against the target at 0xBFFC, rewriting only '
+            'the correction at 0xBFFE. Recognition additionally requires the FA 00 cold jump '
+            'vector at 0xFFFE - the writer rejects a file without it - and encoded inputs are '
+            'not decoded here. Confirm on two images before treating a repair as authoritative.'
         ),
     },
 }
@@ -752,7 +863,7 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
 
 
 def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
-    """Inspect a standalone binary image against one or all 9 checksum families."""
+    """Inspect a standalone binary image against one or all known checksum families."""
     data = bytes(img)
     names = list(VERIFIERS) if algorithm in ('', 'auto') else [algorithm]
     out: list[dict] = []

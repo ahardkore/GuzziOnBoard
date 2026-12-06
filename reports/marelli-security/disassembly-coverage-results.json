@@ -1,0 +1,477 @@
+{
+  "builders_above_linear_stop": {
+    "AdapterTest_V1.01": 0,
+    "GearSpeed_V1.55": 0,
+    "GuzziCanDiag_V0.02": 0,
+    "GuzziDiag_V0.61": 0,
+    "IAW15xEEPROMTool_V0.04": 0,
+    "IAW15xReader_V0.68": 0,
+    "IAW15xWriter_V0.27": 0,
+    "IAW5AMEEPROMTool_V0.04": 0,
+    "IAW5xReader_V0.28": 0,
+    "IAW5xWriter_V0.24": 0,
+    "IAW7SMEEPROMTool_V0.01": 0,
+    "IAW7SMReader_V0.03": 0,
+    "IAW7SMWriter_V0.08": 0,
+    "IAWDiag_V0.52": 0,
+    "IAWMBC1Reader_V0.01": 0,
+    "IAWMIUG3EEPROMTool_V0.02": 0,
+    "IAWMIUG3Reader_V0.05": 0,
+    "IAWMIUG3Writer_V0.06": 0,
+    "IAWMIUReader_V0.01": 0,
+    "IAWMIUWriter_V0.01": 0,
+    "RPMSensorEmu_V0.17": 0
+  },
+  "builders_at_risk": {},
+  "conclusion": "Four tools decode far less than 100% of .text under a linear sweep, the worst being two EEPROM tools at 9.9%, because a pointer table embedded in .text stops capstone and the sweep gives up silently. The \"zero disassembly desync\" figure reported for every tool is a tautology: linear decoding cannot desync. Desync recovery reaches 100% and adds more than 30,000 instructions in each of the two worst tools. Every census finding survives because no frame builder sits above any stop -- but that was luck, not design, and it is now asserted.",
+  "desync_is_tautological": "capstone decodes linearly, so ins.address always equals the previous end; the desync counter used by verify_tool_frames.py can never be non-zero and therefore reports nothing about coverage",
+  "instructions_recovered": {
+    "IAW5AMEEPROMTool_V0.04": 4680,
+    "IAW7SMEEPROMTool_V0.01": 31865,
+    "IAWMIUG3EEPROMTool_V0.02": 31562,
+    "IAWMIUG3Writer_V0.06": 4684
+  },
+  "not_claimed": [
+    "that the recovered instructions were all previously invisible to any analysis; only the linear sweeps in this report stopped there",
+    "that desync recovery is exact; a data byte sequence of 12+ decodable instructions would be absorbed, which is why the bar is 12 and not 3",
+    "that 100% coverage means every byte is code; jump tables and literal pools inside .text are skipped, not explained"
+  ],
+  "static_only": true,
+  "tools": {
+    "AdapterTest_V1.01": {
+      ".code": {
+        "linear_covered_bytes": 2098,
+        "linear_instructions": 489,
+        "linear_pct": 100.0,
+        "recovered_end": "0x401832",
+        "recovered_instructions": 489,
+        "recovered_pct": 100.0,
+        "vsize": 2098
+      },
+      ".text": {
+        "linear_covered_bytes": 31431,
+        "linear_instructions": 11421,
+        "linear_pct": 100.0,
+        "recovered_end": "0x409ac7",
+        "recovered_instructions": 11421,
+        "recovered_pct": 100.0,
+        "vsize": 31431
+      }
+    },
+    "GearSpeed_V1.55": {
+      ".code": {
+        "linear_covered_bytes": 16127,
+        "linear_instructions": 3929,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404eff",
+        "recovered_instructions": 3929,
+        "recovered_pct": 100.0,
+        "vsize": 16127
+      },
+      ".text": {
+        "linear_covered_bytes": 106976,
+        "linear_instructions": 36742,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41f1e0",
+        "recovered_instructions": 36742,
+        "recovered_pct": 100.0,
+        "vsize": 106976
+      }
+    },
+    "GuzziCanDiag_V0.02": {
+      ".code": {
+        "linear_covered_bytes": 116124,
+        "linear_instructions": 35877,
+        "linear_pct": 100.0,
+        "recovered_end": "0x48659c",
+        "recovered_instructions": 35877,
+        "recovered_pct": 100.0,
+        "vsize": 116124
+      },
+      ".text": {
+        "linear_covered_bytes": 279197,
+        "linear_instructions": 97646,
+        "linear_pct": 100.0,
+        "recovered_end": "0x44529d",
+        "recovered_instructions": 97646,
+        "recovered_pct": 100.0,
+        "vsize": 279197
+      }
+    },
+    "GuzziDiag_V0.61": {
+      ".code": {
+        "linear_covered_bytes": 240763,
+        "linear_instructions": 72587,
+        "linear_pct": 100.0,
+        "recovered_end": "0x43bc7b",
+        "recovered_instructions": 72587,
+        "recovered_pct": 100.0,
+        "vsize": 240763
+      },
+      ".text": {
+        "linear_covered_bytes": 138859,
+        "linear_instructions": 47119,
+        "linear_pct": 100.0,
+        "recovered_end": "0x45de6b",
+        "recovered_instructions": 47119,
+        "recovered_pct": 100.0,
+        "vsize": 138859
+      }
+    },
+    "IAW15xEEPROMTool_V0.04": {
+      ".code": {
+        "linear_covered_bytes": 8381,
+        "linear_instructions": 2197,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4030bd",
+        "recovered_instructions": 2197,
+        "recovered_pct": 100.0,
+        "vsize": 8381
+      },
+      ".text": {
+        "linear_covered_bytes": 98153,
+        "linear_instructions": 33038,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41bf69",
+        "recovered_instructions": 33038,
+        "recovered_pct": 100.0,
+        "vsize": 98153
+      }
+    },
+    "IAW15xReader_V0.68": {
+      ".code": {
+        "linear_covered_bytes": 6421,
+        "linear_instructions": 1734,
+        "linear_pct": 100.0,
+        "recovered_end": "0x402915",
+        "recovered_instructions": 1734,
+        "recovered_pct": 100.0,
+        "vsize": 6421
+      },
+      ".text": {
+        "linear_covered_bytes": 94800,
+        "linear_instructions": 31816,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41a250",
+        "recovered_instructions": 31816,
+        "recovered_pct": 100.0,
+        "vsize": 94800
+      }
+    },
+    "IAW15xWriter_V0.27": {
+      ".code": {
+        "linear_covered_bytes": 13360,
+        "linear_instructions": 3828,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404430",
+        "recovered_instructions": 3828,
+        "recovered_pct": 100.0,
+        "vsize": 13360
+      },
+      ".text": {
+        "linear_covered_bytes": 131296,
+        "linear_instructions": 44550,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4250e0",
+        "recovered_instructions": 44550,
+        "recovered_pct": 100.0,
+        "vsize": 131296
+      }
+    },
+    "IAW5AMEEPROMTool_V0.04": {
+      ".code": {
+        "linear_covered_bytes": 13496,
+        "linear_instructions": 4088,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4044b8",
+        "recovered_instructions": 4088,
+        "recovered_pct": 100.0,
+        "vsize": 13496
+      },
+      ".text": {
+        "linear_covered_bytes": 91292,
+        "linear_instructions": 30305,
+        "linear_pct": 88.46,
+        "recovered_end": "0x41e320",
+        "recovered_instructions": 34985,
+        "recovered_pct": 100.0,
+        "vsize": 103200
+      }
+    },
+    "IAW5xReader_V0.28": {
+      ".code": {
+        "linear_covered_bytes": 16411,
+        "linear_instructions": 5026,
+        "linear_pct": 100.0,
+        "recovered_end": "0x40501b",
+        "recovered_instructions": 5026,
+        "recovered_pct": 100.0,
+        "vsize": 16411
+      },
+      ".text": {
+        "linear_covered_bytes": 103721,
+        "linear_instructions": 35245,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41f529",
+        "recovered_instructions": 35245,
+        "recovered_pct": 100.0,
+        "vsize": 103721
+      }
+    },
+    "IAW5xWriter_V0.24": {
+      ".code": {
+        "linear_covered_bytes": 22935,
+        "linear_instructions": 6829,
+        "linear_pct": 100.0,
+        "recovered_end": "0x406997",
+        "recovered_instructions": 6829,
+        "recovered_pct": 100.0,
+        "vsize": 22935
+      },
+      ".text": {
+        "linear_covered_bytes": 132608,
+        "linear_instructions": 45151,
+        "linear_pct": 100.0,
+        "recovered_end": "0x427600",
+        "recovered_instructions": 45151,
+        "recovered_pct": 100.0,
+        "vsize": 132608
+      }
+    },
+    "IAW7SMEEPROMTool_V0.01": {
+      ".code": {
+        "linear_covered_bytes": 14010,
+        "linear_instructions": 4121,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4046ba",
+        "recovered_instructions": 4121,
+        "recovered_pct": 100.0,
+        "vsize": 14010
+      },
+      ".text": {
+        "linear_covered_bytes": 10264,
+        "linear_instructions": 3510,
+        "linear_pct": 9.86,
+        "recovered_end": "0x41e6c0",
+        "recovered_instructions": 35375,
+        "recovered_pct": 100.0,
+        "vsize": 104128
+      }
+    },
+    "IAW7SMReader_V0.03": {
+      ".code": {
+        "linear_covered_bytes": 13331,
+        "linear_instructions": 3873,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404413",
+        "recovered_instructions": 3873,
+        "recovered_pct": 100.0,
+        "vsize": 13331
+      },
+      ".text": {
+        "linear_covered_bytes": 97664,
+        "linear_instructions": 32965,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41cd80",
+        "recovered_instructions": 32965,
+        "recovered_pct": 100.0,
+        "vsize": 97664
+      }
+    },
+    "IAW7SMWriter_V0.08": {
+      ".code": {
+        "linear_covered_bytes": 25332,
+        "linear_instructions": 7370,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4072f4",
+        "recovered_instructions": 7370,
+        "recovered_pct": 100.0,
+        "vsize": 25332
+      },
+      ".text": {
+        "linear_covered_bytes": 135600,
+        "linear_instructions": 46317,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4291b0",
+        "recovered_instructions": 46317,
+        "recovered_pct": 100.0,
+        "vsize": 135600
+      }
+    },
+    "IAWDiag_V0.52": {
+      ".code": {
+        "linear_covered_bytes": 385484,
+        "linear_instructions": 118479,
+        "linear_pct": 100.0,
+        "recovered_end": "0x45f1cc",
+        "recovered_instructions": 118479,
+        "recovered_pct": 100.0,
+        "vsize": 385484
+      },
+      ".text": {
+        "linear_covered_bytes": 140806,
+        "linear_instructions": 47867,
+        "linear_pct": 100.0,
+        "recovered_end": "0x482606",
+        "recovered_instructions": 47867,
+        "recovered_pct": 100.0,
+        "vsize": 140806
+      }
+    },
+    "IAWMBC1Reader_V0.01": {
+      ".code": {
+        "linear_covered_bytes": 15011,
+        "linear_instructions": 4493,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404aa3",
+        "recovered_instructions": 4493,
+        "recovered_pct": 100.0,
+        "vsize": 15011
+      },
+      ".text": {
+        "linear_covered_bytes": 104726,
+        "linear_instructions": 35460,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41e916",
+        "recovered_instructions": 35460,
+        "recovered_pct": 100.0,
+        "vsize": 104726
+      }
+    },
+    "IAWMIUG3EEPROMTool_V0.02": {
+      ".code": {
+        "linear_covered_bytes": 14938,
+        "linear_instructions": 4386,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404a5a",
+        "recovered_instructions": 4386,
+        "recovered_pct": 100.0,
+        "vsize": 14938
+      },
+      ".text": {
+        "linear_covered_bytes": 10264,
+        "linear_instructions": 3510,
+        "linear_pct": 9.94,
+        "recovered_end": "0x41e370",
+        "recovered_instructions": 35072,
+        "recovered_pct": 100.0,
+        "vsize": 103280
+      }
+    },
+    "IAWMIUG3Reader_V0.05": {
+      ".code": {
+        "linear_covered_bytes": 14676,
+        "linear_instructions": 4429,
+        "linear_pct": 100.0,
+        "recovered_end": "0x404954",
+        "recovered_instructions": 4429,
+        "recovered_pct": 100.0,
+        "vsize": 14676
+      },
+      ".text": {
+        "linear_covered_bytes": 103881,
+        "linear_instructions": 35328,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41e5c9",
+        "recovered_instructions": 35328,
+        "recovered_pct": 100.0,
+        "vsize": 103881
+      }
+    },
+    "IAWMIUG3Writer_V0.06": {
+      ".code": {
+        "linear_covered_bytes": 22967,
+        "linear_instructions": 6837,
+        "linear_pct": 100.0,
+        "recovered_end": "0x4069b7",
+        "recovered_instructions": 6837,
+        "recovered_pct": 100.0,
+        "vsize": 22967
+      },
+      ".text": {
+        "linear_covered_bytes": 121756,
+        "linear_instructions": 40790,
+        "linear_pct": 91.08,
+        "recovered_end": "0x427a30",
+        "recovered_instructions": 45474,
+        "recovered_pct": 100.0,
+        "vsize": 133680
+      }
+    },
+    "IAWMIUReader_V0.01": {
+      ".code": {
+        "linear_covered_bytes": 11693,
+        "linear_instructions": 3503,
+        "linear_pct": 100.0,
+        "recovered_end": "0x403dad",
+        "recovered_instructions": 3503,
+        "recovered_pct": 100.0,
+        "vsize": 11693
+      },
+      ".text": {
+        "linear_covered_bytes": 103670,
+        "linear_instructions": 35060,
+        "linear_pct": 100.0,
+        "recovered_end": "0x41d4f6",
+        "recovered_instructions": 35060,
+        "recovered_pct": 100.0,
+        "vsize": 103670
+      }
+    },
+    "IAWMIUWriter_V0.01": {
+      ".code": {
+        "linear_covered_bytes": 23841,
+        "linear_instructions": 7032,
+        "linear_pct": 100.0,
+        "recovered_end": "0x406d21",
+        "recovered_instructions": 7032,
+        "recovered_pct": 100.0,
+        "vsize": 23841
+      },
+      ".text": {
+        "linear_covered_bytes": 135104,
+        "linear_instructions": 45905,
+        "linear_pct": 100.0,
+        "recovered_end": "0x427fc0",
+        "recovered_instructions": 45905,
+        "recovered_pct": 100.0,
+        "vsize": 135104
+      }
+    },
+    "RPMSensorEmu_V0.17": {
+      ".code": {
+        "linear_covered_bytes": 12893,
+        "linear_instructions": 3504,
+        "linear_pct": 100.0,
+        "recovered_end": "0x40425d",
+        "recovered_instructions": 3504,
+        "recovered_pct": 100.0,
+        "vsize": 12893
+      },
+      ".text": {
+        "linear_covered_bytes": 75145,
+        "linear_instructions": 26689,
+        "linear_pct": 100.0,
+        "recovered_end": "0x417589",
+        "recovered_instructions": 26689,
+        "recovered_pct": 100.0,
+        "vsize": 75145
+      }
+    }
+  },
+  "truncated_count": 4,
+  "truncated_sections": {
+    "IAW5AMEEPROMTool_V0.04": {
+      ".text": 88.46
+    },
+    "IAW7SMEEPROMTool_V0.01": {
+      ".text": 9.86
+    },
+    "IAWMIUG3EEPROMTool_V0.02": {
+      ".text": 9.94
+    },
+    "IAWMIUG3Writer_V0.06": {
+      ".text": 91.08
+    }
+  }
+}

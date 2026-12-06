@@ -15,6 +15,22 @@ def catalog():
     return load_catalog()
 
 
+def test_vehicle_catalog_size_matches_the_documented_figure():
+    """`docs/ARCHITECTURE.md` quotes the vehicle-catalog size and its makes.
+
+    It said "81 model variants" long after the catalog had grown to 637 across
+    19 makes, because nothing compared the document to the data. Pin both.
+    """
+    from collections import Counter
+    catalog = load_catalog()
+    assert len(catalog.vehicles) == 637
+    make = Counter(v.make for v in catalog.vehicles)
+    assert len(make) == 19, sorted(make)
+    assert make["Moto Guzzi"] == 84
+    assert make["Harley-Davidson"] == 207
+    assert make["Honda"] == 129
+
+
 def test_catalog_loads_every_ecu_family(catalog):
     assert set(catalog.ecus) >= {
         "p8", "16m", "15m", "15rc", "59m", "5am", "7sm", "miug3",

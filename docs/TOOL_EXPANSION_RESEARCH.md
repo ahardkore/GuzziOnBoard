@@ -16,10 +16,10 @@ local; tools that describe an ECU say so in the panel.
 ## Where the bench stands
 
 The bench stood at 24 tools in 10 brand groups when this pass was written. It
-now carries **46 tools in 20 brand groups**: 23 general, plus Aprilia, Bajaj,
-BMW, Buell, CFMoto, Ducati, Harley-Davidson (4), Honda (2), Husqvarna, Indian,
-Kawasaki, KTM, Moto Guzzi, Suzuki, Triumph, Yamaha, BRT Juken, Dynojet and
-rusEFI. The analysis below is kept as written so the reasoning can be checked
+now carries **46 tools in 20 groups**: 23 general tools (one group), plus 19
+brand groups carrying 23 more -- Aprilia, Bajaj, BMW, Buell, CFMoto, Ducati,
+Harley-Davidson (4), Honda (2), Husqvarna, Indian, Kawasaki, KTM, Moto Guzzi,
+Suzuki, Triumph, Yamaha, BRT Juken, Dynojet and rusEFI. The analysis below is kept as written so the reasoning can be checked
 against what shipped.
 
 Two obvious gaps show up when you count what the repository already ships:

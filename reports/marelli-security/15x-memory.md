@@ -132,15 +132,22 @@ or device operation executes. This is not a verified programming sequence.
 [V-static + isolated emulation] Write entry **0x402610**
 (`IAW15xEEPROMTool_V0.04.exe`), reached only when `[ebp+8] != 0`:
 
-1. Calls **0x40c116** at **0x402634..0x402639** with **0x1be, 0x1, 0x0, 0x0,
-   0x10001** (pushed at **0x402620..0x40262f**). That helper allocates a
-   **0x20-byte** work item via `ds:0x41f544` (a CRT allocation entry) and
-   stores fields: `+0x4 = 0x1be`, `+0xc = arg3 (0)`, `+0x10 = arg2 (1)`,
-   `+0x14 = arg4 (0)`, `+0x18 = arg5 (0x10001)`. It then calls `ds:0x41f760`
-   with the two globals `0x421128` and `0x421124`. The thread-start-shaped
-   call and the argument roles are unverified; they must not be read as wire
-   protocol semantics. A first-argument size/extent reading is contradicted
-   by the builder emulation below, so no role is assigned.
+1. Calls **0x40c116** at **0x402639**, pushing **0x1be, 1, 0, 0, 0x10001** in
+   that source order at **0x402620..0x402634**. The call is 5-argument stdcall,
+   so the push order is reversed on entry: **`[ebp+8] = 0x10001`,
+   `[ebp+0xc] = 0`, `[ebp+0x10] = 0`, `[ebp+0x14] = 1`,
+   `[ebp+0x18] = 0x1be`**. That helper allocates a **0x20-byte** event via
+   `ds:0x41f544` (HeapAlloc) and copies the arguments into
+   `+0x4 = 0x10001`, `+0xc = 0`, `+0x10 = 0`, `+0x14 = 1`, `+0x18 = 0x1be`
+   (stores at `0x40c12f`..`0x40c147`). It then calls `ds:0x41f760` =
+   **PostMessageA** with `0x421124` (the `PB_PostEventMessage` window) and
+   `0x421128` (the `PostEventClass` window). This is the PureBasic event
+   queue, not a thread start: the registered window procedure **0x40c066**
+   reads the five event fields, calls the dispatcher **0x40c20a** with 1 as
+   an extra flag, and `HeapFree`s the event. Every field, `0x1be` included,
+   is therefore a `PostMessageA` message parameter; a first-argument or
+   size/extent reading is invalid (the earlier `+0x4 = 0x1be` mapping in this
+   file was transposed).
 2. Inside the same branch it calls the admission gate **0x401c31** at
    **0x402642** — the same gate that requires the input file to be exactly
    **0x200** bytes (**0x401cd0..0x401cdb**, via `0x40b6ac`, the full-path /
@@ -153,13 +160,25 @@ or device operation executes. This is not a verified programming sequence.
    cp1252 literals). Gate failure sets `object+0x10 = 0x41d221` `Error` and
    `object+0x14 = 0x41d227` `Writing EEPROM failed`.
 
-**446 vs 447, documented, not resolved.** The builder emulation (28 slices in
-`verify_15x_read_builders.py`) emits 27 blocks of 16 bytes plus a final
-15-byte block, i.e. **447 bytes** covering **0xe00..0xfbe**. The tool's own
-success wording (`0x41d140`) and the `0x1be` work-item argument both say
-**446**. No static evidence resolves what `0x1be` means (byte extent, timeout,
-count or something else), and the wording cannot be reconciled with the
-emitted extent. Do not "fix" either number. The sibling EEPROMTools iterate
+**446 vs 447, resolved as one expression, intent still open.** The builder
+emulation (28 slices in `verify_15x_read_builders.py`) emits 27 blocks of 16
+bytes plus a final 15-byte block, i.e. **447 bytes** covering **0xe00..0xfbe**.
+The last programmed byte is `0xfbe` and the first is `0xe00`, and
+**`0xfbe - 0xe00 = 0x1be = 446`**. The dialog's 446 and the enqueued `0x1be`
+are the *same quantity*: last address minus first address. That is a
+difference of two addresses, not a count of programmed bytes, which is why it
+sits one below the 447 bytes the loop actually touches. 446 is exact, 447 is
+exact, and the gap is arithmetic rather than unknown. `0x1be` occurs exactly
+once as an instruction immediate in the image (the push at `0x402620`) and is
+never compared, subtracted, used as a copy length or added into an address, so
+it cannot be a runtime limit. `verify_15x_eeprom_message_contract.py` pins the
+whole chain: argument order, event-field stores, the `PostMessageA` ->
+`PostEventClass` -> `0x40c066` -> `0x40c20a` delivery, the single immediate
+occurrence, the 28 block starts, `0xfbe - 0xe00`, and the exactly-once dialog
+literal. What stays open is *intent* — whether the vendor meant the extent or
+the difference, whether the 15-byte final block is deliberate, and why
+`0xfbf..0xfff` stays outside the loop. Do not "fix" either number. The sibling
+EEPROMTools iterate
 their full logical extent in 32-byte chunks on both read and write sides:
 5AM gates `mov eax,0x7ff` at `0x4020be`/`0x402307` (`0x800` bytes),
 7SM gate `cmp ebx,0x1000` at `0x4017a9`,

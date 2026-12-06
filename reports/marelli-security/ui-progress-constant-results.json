@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "alloc_is_heap": false,
+    "alloc_size": 52,
+    "arithmetic": {
+      "minus_0x2": "0xc80000",
+      "note": "0xc80000 is the MIU G3 stored-data read window end; the resemblance is recorded as a resemblance only",
+      "value": "0xc80002"
+    },
+    "consumer": "0x40fda0",
+    "formats": {
+      "sign_glyph": "0x2d",
+      "zero_glyph": "0x30"
+    },
+    "lookup_key_is_constant": true,
+    "lookup_key_value": 1,
+    "nearby_constant_is_not_the_window": {
+      "actually": "argument 4 of RegisterClassW = CS_BYTEALIGNCLIENT",
+      "pinned_by": "import table: 0x40c4d3 and 0x40c4f0 call RegisterClassW and CreateWindowExW",
+      "site": "0x40c4e8",
+      "value": "0xc00000",
+      "witheld_claim": "the first draft called this the MIU G3 window start"
+    },
+    "occurrences_in_image": 1,
+    "only_use_is_this_push": true,
+    "pushed_at": "0x46f9fc"
+  },
+  "conclusion": "0xc80002 is a display value formatted to decimal text through 0x40fda0. It is not a request-frame byte: the lookup that supplies its object takes a constant key, the object is a fixed 0x34-byte allocation, and no byte store of the constant exists. The earlier \"unexplained push\" is explained as UI text; the reason it looked like a request is that its value is the MIU G3 window end plus 2.",
+  "not_claimed": [
+    "what the rendered label means; no string on this path names the region",
+    "that the value is displayed as a user-visible address rather than a size",
+    "that 0xc80000 here refers to the MIU G3 window rather than to a size in a different scale"
+  ],
+  "site": "0x46f9fc",
+  "tool": "GuzziCanDiag_V0.02"
+}

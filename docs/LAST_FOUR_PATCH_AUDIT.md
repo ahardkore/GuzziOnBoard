@@ -30,8 +30,10 @@ reports and separates static gaps from deferred independent confirmation.
 - **7SM:** selector-to-firmware mapping and full session/cleanup graph remain
   open; the research has not been implemented as a complete memory workflow.
 - **15M/15RC/15P:** per-variant applicability, physical geometry and parts of
-  the error/programming behavior remain open; the EEPROM 446/447 discrepancy
-  is unresolved.
+  the error/programming behavior remain open. The EEPROM 446/447 discrepancy
+  is now reconciled as one last-minus-first expression (`0xfbe-0xe00=0x1be`):
+  the loop emits 447 inclusive bytes, so what remains is vendor intent for
+  that off-by-one and the excluded `0xfbf..0xfff` tail, not an unexplained gap.
 - **MIU G3:** outer writer graph is statically traced, but preparation semantics,
   variant applicability, physical geometry and a complete GuzziOnBoard device
   implementation remain open.
@@ -54,7 +56,7 @@ ADX, malformed files, the guarded HTTP endpoint, and browser UI; no DLL is
 loaded. `tests/test_marelli_research_panel.py` checks browser transcriptions
 against source evidence, recovered synthetic request fixtures, full evidence
 bundle parity and UI behavior. `reports/marelli-security/run_verification.py`
-checks all 45 verifiers and two inventory audits byte-for-byte. None of these
+checks all 69 verifiers and two inventory audits byte-for-byte. None of these
 asserts real ECU acceptance. `scripts/build_rexxer_reference.py` and
 `scripts/build_marelli_evidence.py` regenerate their text-only UI assets from
 in-tree evidence. Raw ECU connections are never required to satisfy this audit.

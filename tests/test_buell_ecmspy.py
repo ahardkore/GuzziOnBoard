@@ -54,7 +54,11 @@ def test_eeprom_positive_params_fit_the_normal_pages():
             checked += 1
             if offset + int(row.get("size") or 0) > normal:
                 violations.append((name, row.get("name"), offset, row.get("size")))
-    assert checked > 4000, "the census did not run over the real tables"
+    # The count is pinned, not bounded. It was `> 4000` while the document
+    # claimed a specific 5,030 -- so the document was wrong (the real figure is
+    # 5,822) and the test could not notice, because any number above the bound
+    # passed. A lower bound is not a pin.
+    assert checked == 5822, f"positive-row census changed: {checked}"
     assert violations == []
 
 
@@ -84,6 +88,21 @@ def test_every_dataset_decodes_cleanly_over_a_full_image():
             p.get("unavailable") != "page_zero_missing" for p in result["params"]
         )
     assert seen_junk > 0, "the junk filter never ran"
+
+
+def test_type_histogram_matches_the_document():
+    """The document quotes a type histogram; it must be the real one."""
+    from collections import Counter
+    catalog = load_catalog()
+    hist = Counter()
+    for ecm in catalog["ecms"]:
+        for row in dataset_for(ecm["name"])["eeoffsets"]:
+            if row.get("name") == JUNK_PARAM:
+                continue
+            hist[row.get("type")] += 1
+    assert hist == {"Value": 3836, "Bits": 592, "Table": 717, "Axis": 287,
+                    "Map": 261, "Array": 296, "String": 7}, dict(hist)
+    assert sum(hist.values()) == 5996
 
 
 def test_junk_rows_are_dropped_and_counted():

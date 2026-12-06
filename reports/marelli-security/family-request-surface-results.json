@@ -1,0 +1,466 @@
+{
+  "common_field_offsets": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "conclusion": "In the 12 family tools that build a request frame in a global, no frame receives a multi-byte store. Every frame byte is a single-byte store at offsets 0xc-0x15, so no single store can write a multi-byte address into a frame. That is a statement about STORE WIDTH, not about whether a frame carries an address -- an earlier revision of this string said \"so no frame can carry an address\" and then, in the same sentence, that the address arrives one byte per store. Those two clauses contradict each other, and the first is the one that got quoted downstream as if it were established. In fact the address travels as three bytes, one per store, via sar 0x10 / sar 8 / and 0xff, so these frames DO carry an address. What the census proves is that no wide store exists; the negative on address carriage comes from a different observation and is not what this file establishes. Together with the big-tool census that is 15 of 20 PEs with a positive no-wide-store result at the time of this file; verify_send_path_store_census later covers the other four serial tools. The remaining five (three 15x tools, AdapterTest, GearSpeed) build no frame this way and are NOT covered by this conclusion.",
+  "coverage": {
+    "censused_with_a_frame": [
+      "IAW5AMEEPROMTool_V0.04",
+      "IAW5xReader_V0.28",
+      "IAW5xWriter_V0.24",
+      "IAW7SMEEPROMTool_V0.01",
+      "IAW7SMReader_V0.03",
+      "IAW7SMWriter_V0.08",
+      "IAWMBC1Reader_V0.01",
+      "IAWMIUG3EEPROMTool_V0.02",
+      "IAWMIUG3Reader_V0.05",
+      "IAWMIUG3Writer_V0.06",
+      "IAWMIUReader_V0.01",
+      "IAWMIUWriter_V0.01"
+    ],
+    "covered": 15,
+    "no_frame_in_this_idiom": [
+      "IAW15xWriter_V0.27",
+      "IAW15xReader_V0.68",
+      "IAW15xEEPROMTool_V0.04",
+      "AdapterTest_V1.01",
+      "GearSpeed_V1.55"
+    ],
+    "note": "The three big tools are counted as covered because verify_tool_request_surface censuses them; their numbers are not restated here. The five no-frame tools are NOT covered: this census cannot say whether they carry an address, only that they do not do it by laying a request out in a global.",
+    "pe_total": 20
+  },
+  "no_frame": {
+    "AdapterTest_V1.01": {
+      "blocks_laying_out_a_frame": {},
+      "lea_ebp_globals": 0,
+      "scratch_globals": [],
+      "sha256": "3ee8776033da212d45b4adaaf8b04d283811550f12ccf73370cbce2cdb6b8206"
+    },
+    "GearSpeed_V1.55": {
+      "blocks_laying_out_a_frame": {},
+      "lea_ebp_globals": 2,
+      "scratch_globals": [
+        "0x427cf4"
+      ],
+      "sha256": "7924b48adb347013aaa7bb95cb2ce3be6c4b2f3790b41399cf58416cd5fdb60b"
+    },
+    "IAW15xEEPROMTool_V0.04": {
+      "blocks_laying_out_a_frame": {},
+      "lea_ebp_globals": 6,
+      "scratch_globals": [
+        "0x4207b8"
+      ],
+      "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede"
+    },
+    "IAW15xReader_V0.68": {
+      "blocks_laying_out_a_frame": {},
+      "lea_ebp_globals": 5,
+      "scratch_globals": [
+        "0x41fbb0"
+      ],
+      "sha256": "c6b05550c072dabca30d78d64ace9746a4cfcd20bb9278e40531b20adc78c7be"
+    },
+    "IAW15xWriter_V0.27": {
+      "blocks_laying_out_a_frame": {},
+      "lea_ebp_globals": 12,
+      "scratch_globals": [
+        "0x42b4e4"
+      ],
+      "sha256": "69efcb0fd137931e660fd378a3c568a2cf668b14a9af6521c274ed13f521c022"
+    }
+  },
+  "no_frame_note": "The 15x tools and AdapterTest/GearSpeed do reference a global via lea ebp,[imm], but as scratch state written with sub-register pop and 32-bit mov. They build no byte request frame there, so the census reaches no conclusion about how they transmit requests.",
+  "not_claimed": [
+    "that 0xc-0x12 is a documented KWP2000 layout; it is where this compiler put the fields, not a protocol definition",
+    "that the five no-frame tools issue no requests at all; they issue them through a different construction path not censused here",
+    "any physical address, window or sector derived from these offsets"
+  ],
+  "population": {
+    "archives": 23,
+    "derivation": "12 family tools + 5 no-frame tools + 3 big tools",
+    "excluded": {
+      "CDM-v2.12.36.20-WHQL-Certified": "FTDI driver DLLs, no executable",
+      "RPMSensorEmu_V0.17": "bench phonic-wheel generator; opens no serial port",
+      "ZT2CSVToLogWorksDIF_V0.71": "log converter, no executable"
+    },
+    "note": "Each excluded archive is verified above to import no serial API or to carry no executable, so the exclusions are facts about the bytes rather than a hand-kept list.",
+    "pe_total": 20
+  },
+  "scope": {
+    "covers": [
+      "IAW5AMEEPROMTool_V0.04",
+      "IAW5xReader_V0.28",
+      "IAW5xWriter_V0.24",
+      "IAW7SMEEPROMTool_V0.01",
+      "IAW7SMReader_V0.03",
+      "IAW7SMWriter_V0.08",
+      "IAWMBC1Reader_V0.01",
+      "IAWMIUG3EEPROMTool_V0.02",
+      "IAWMIUG3Reader_V0.05",
+      "IAWMIUG3Writer_V0.06",
+      "IAWMIUReader_V0.01",
+      "IAWMIUWriter_V0.01"
+    ],
+    "excluded_deliberately": "the three big tools; verify_tool_request_surface already censuses them and this file does not restate its numbers",
+    "no_frame_in_this_idiom": [
+      "IAW15xWriter_V0.27",
+      "IAW15xReader_V0.68",
+      "IAW15xEEPROMTool_V0.04",
+      "AdapterTest_V1.01",
+      "GearSpeed_V1.55"
+    ]
+  },
+  "static_only": true,
+  "tools": {
+    "IAW5AMEEPROMTool_V0.04": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 33,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frame": "0x423e88",
+      "sha256": "44a0598a384a2e8036e0de3f3d2b8e0d5f86f871d6490b038d910a48e1b88eae",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x40449d",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAW5xReader_V0.28": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 36,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frame": "0x424a14",
+      "sha256": "c46a632275fdee821abf38465546241d96f37d04544297070a070bbe7bc796d9",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x405000",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAW5xWriter_V0.24": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 8"
+      ],
+      "blocks": 41,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frame": "0x42d560",
+      "sha256": "77207c5ad99454791718897b5554c4ba2db32bb40227d8854b41ce2725d1df16",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x4068e4",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAW7SMEEPROMTool_V0.01": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 32,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frame": "0x423efc",
+      "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x404015",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAW7SMReader_V0.03": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 25,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "frame": "0x421ce8",
+      "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x403734",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAW7SMWriter_V0.08": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 8"
+      ],
+      "blocks": 46,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frame": "0x42f8d0",
+      "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x404da9",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMBC1Reader_V0.01": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 26,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frame": "0x423e70",
+      "sha256": "df7ca34e5012562a036eae636440318eff3d236bf4e7d37a632aa017f79545da",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x4049bf",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMIUG3EEPROMTool_V0.02": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 31,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frame": "0x423e88",
+      "sha256": "1978d2ad23a5ae9ea086876cff0a5f1d277852113c24c9ba3c248715035efa5c",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x402bc8",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMIUG3Reader_V0.05": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 26,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "frame": "0x4239d4",
+      "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x402a66",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMIUG3Writer_V0.06": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 8"
+      ],
+      "blocks": 41,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frame": "0x42d5d8",
+      "sha256": "4774de85239504d021a0a9f934e6b04c9f679833f1798b1aa09f721dec2e3248",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x403c3f",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMIUReader_V0.01": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 0xffff",
+        "ebx, 8"
+      ],
+      "blocks": 21,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "frame": "0x422d38",
+      "sha256": "5f1dc70e03d92e7fad223ebe782578193fb61d60362ac819aac11f60b9577d7c",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x402285",
+          "[ebp+0xc]"
+        ]
+      ]
+    },
+    "IAWMIUWriter_V0.01": {
+      "address_split": [
+        "ebx, 0x10",
+        "ebx, 0xff",
+        "ebx, 8"
+      ],
+      "blocks": 37,
+      "byte_store_offsets": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "frame": "0x42d774",
+      "sha256": "c7e37a07bc447b00be993a8471272e6b23bf62b47bd9e7c1be263696bbe4fe36",
+      "wide_stores_into_frame": [],
+      "wide_stores_into_loaded_base": [
+        [
+          "0x40337a",
+          "[ebp+0xc]"
+        ]
+      ]
+    }
+  },
+  "widening_recorded": {
+    "IAW5AMEEPROMTool_V0.04": 1,
+    "IAW5xReader_V0.28": 1,
+    "IAW5xWriter_V0.24": 1,
+    "IAW7SMEEPROMTool_V0.01": 1,
+    "IAW7SMReader_V0.03": 1,
+    "IAW7SMWriter_V0.08": 1,
+    "IAWMBC1Reader_V0.01": 1,
+    "IAWMIUG3EEPROMTool_V0.02": 1,
+    "IAWMIUG3Reader_V0.05": 1,
+    "IAWMIUG3Writer_V0.06": 1,
+    "IAWMIUReader_V0.01": 1,
+    "IAWMIUWriter_V0.01": 1
+  }
+}

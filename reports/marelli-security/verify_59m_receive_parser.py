@@ -106,9 +106,10 @@ for label, stream, service, expected, expected_output in cases:
     assert (actual, observed) == (expected, expected_output), (label, actual, observed)
     assert len(consumed) == len(stream)
     assert bytes(u.mem_read(out+len(writes), 256-len(writes))) == b'\xa5'*(256-len(writes))
+    matches = (actual, observed) == (expected, expected_output)
     results.append({'case': label, 'synthetic_stream': stream.hex(), 'requested_service': service,
                     'return': actual, 'written_bytes': observed, 'consumed_bytes': len(consumed),
-                    'clock_calls': len(ticks), 'sleep_1_count': len(sleeps), 'matches': True})
+                    'clock_calls': len(ticks), 'sleep_1_count': len(sleeps), 'matches': matches})
 print(json.dumps({'artifact': name+'.exe', 'sha256': digest, 'entry_va': '0x404c25',
     'synthetic_only': True, 'clock_model': '100ms per call, deadline refreshed by original code',
     'stubbed_vas': {'0x40a92d': 'queue availability',

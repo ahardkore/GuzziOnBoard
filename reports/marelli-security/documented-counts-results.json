@@ -1,0 +1,127 @@
+{
+  "claims": [
+    {
+      "file": "docs/LAST_FOUR_PATCH_AUDIT.md",
+      "line": 54,
+      "stated": 69
+    },
+    {
+      "file": "reports/marelli-security/COVERAGE.md",
+      "line": 540,
+      "stated": 69
+    },
+    {
+      "file": "reports/marelli-security/MIUG3-orchestration.md",
+      "line": 446,
+      "stated": 69
+    },
+    {
+      "file": "reports/marelli-security/README.md",
+      "line": 72,
+      "stated": 69
+    },
+    {
+      "file": "reports/marelli-security/README.md",
+      "line": 110,
+      "stated": 69
+    }
+  ],
+  "claims_checked": 5,
+  "conclusion": "69 verifier pairs are listed by the runner and present on disk. 5 statements of a verifier count across the tree all agree with it. The figure had been stated as 45 in five places; that drift is now caught here rather than corrected by hand.",
+  "not_claimed": [
+    "that every number in every document is checked; only the verifier count is",
+    "that a document cannot state a wrong count in different words; this matches the phrasings the tree actually uses"
+  ],
+  "quoted_corrections_skipped": [
+    {
+      "file": "CHANGELOG.md",
+      "line": 53,
+      "reason": "checksum verifiers, a different sense"
+    },
+    {
+      "file": "docs/CAPTURE_SEARCH_2026-11-03.md",
+      "line": 490,
+      "reason": "checksum verifiers, a different sense"
+    },
+    {
+      "file": "experiments/marelli/PUSH-BLOCKED.md",
+      "line": 307,
+      "stated": 45
+    }
+  ],
+  "stale": [],
+  "static_only": true,
+  "unbacked_literal_flags": [],
+  "verifier_count": 69,
+  "verifiers": [
+    "verify_15x_callback",
+    "verify_15x_checksum",
+    "verify_15x_checksum_bounds",
+    "verify_15x_completion",
+    "verify_15x_eeprom_message_contract",
+    "verify_15x_file_preparation",
+    "verify_15x_handshake",
+    "verify_15x_helper_io",
+    "verify_15x_loop_integration",
+    "verify_15x_program_loop",
+    "verify_15x_read_builders",
+    "verify_15x_receive",
+    "verify_15x_session_helpers",
+    "verify_59m_erase_gate",
+    "verify_59m_file_preparation",
+    "verify_59m_helper_integration",
+    "verify_59m_parser_integration",
+    "verify_59m_program_loop",
+    "verify_59m_read_loop",
+    "verify_59m_receive_parser",
+    "verify_59m_security_flow",
+    "verify_59m_session_tail",
+    "verify_7sm_block_ack",
+    "verify_7sm_eeprom_key_math",
+    "verify_7sm_key_paths",
+    "verify_7sm_prelude_erase",
+    "verify_7sm_program_loop",
+    "verify_7sm_receive_parser",
+    "verify_7sm_selector",
+    "verify_7sm_selector_origin",
+    "verify_7sm_session_order",
+    "verify_7sm_status_integration",
+    "verify_7sm_status_loops",
+    "verify_7sm_transfer_exit",
+    "verify_disassembly_coverage",
+    "verify_documented_builders",
+    "verify_documented_counts",
+    "verify_documented_frames",
+    "verify_family_request_surface",
+    "verify_five_x_key",
+    "verify_mbc1_security_builders",
+    "verify_memory_builders",
+    "verify_miu_file_gate",
+    "verify_miu_file_preparation",
+    "verify_miu_identity",
+    "verify_miu_mode_guard",
+    "verify_miu_orchestration",
+    "verify_miu_setup",
+    "verify_miu_writer_memory",
+    "verify_miug3_address_frame",
+    "verify_miug3_key",
+    "verify_miug3_memory_builders",
+    "verify_miug3_program_loop",
+    "verify_miug3_read_loop",
+    "verify_miug4_frame_census",
+    "verify_miug4_storeddata_path",
+    "verify_no_frame_tools_requests",
+    "verify_no_frame_tools_transport",
+    "verify_seed_key",
+    "verify_send_path_store_census",
+    "verify_shared_security",
+    "verify_shift_split_address",
+    "verify_storeddata_call_contract",
+    "verify_storeddata_io_labels",
+    "verify_tool_frames",
+    "verify_tool_population",
+    "verify_tool_request_surface",
+    "verify_transfer_transform",
+    "verify_ui_progress_constant"
+  ]
+}

@@ -77,10 +77,13 @@ for family, entry, selector in [('erase', 0x4023e1, 0xc4), ('program', 0x402aba,
         assert u.reg_read(UC_X86_REG_ESP) == sp+8
         actual = u.reg_read(UC_X86_REG_EAX)
         assert (actual, len(receives)) == (expected, count), (family, label, actual, receives)
-        assert sum('stubbed_status_builder' in e for e in events) == (2 if label == 'negative_busy_then_positive' else 1), (family, label, events)
+        matches = (actual, len(receives)) == (expected, count) and sum(
+            'stubbed_status_builder' in e for e in events) == (
+            2 if label == 'negative_busy_then_positive' else 1)
+        assert matches, (family, label, actual, receives, events)
         results.append({'family': family, 'case': label, 'entry_va': hex(entry),
                         'return': actual, 'receives': receives, 'clock_values_ms': ticks,
-                        'events': events, 'matches': True})
+                        'events': events, 'matches': matches})
 print(json.dumps({'artifact': name+'.exe', 'sha256': digest, 'synthetic_only': True,
                   'clock_model': 'initial 0; step 10000ms, or 60000/60001ms for named boundary cases; no wall clock',
                   'stubbed_vas': {'0x427f80': 'runtime prologue', '0x4155cc': 'clock',

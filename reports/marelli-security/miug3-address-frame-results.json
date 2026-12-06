@@ -1,0 +1,36 @@
+{
+  "artifact": "IAWMIUG3Reader_V0.05.exe",
+  "sha256": "bd2d9096544ab14b19ad14d4b740c4153eca9c00598446704f71c400a952f69a",
+  "address_mechanism": {
+    "prep_function": "0x403cb6",
+    "prep_request": "35 23 (2 bytes, no address)",
+    "block_function": "0x402310",
+    "block_frame": "6 bytes: +0xc=0x36, +0xd=selector, +0xe..+0x10=address big-endian, +0x11=count",
+    "address_split": [
+      "sar ebx, 0x10 -> +0xe",
+      "sar ebx, 8 -> +0xf",
+      "and ebx, 0xff -> +0x10"
+    ],
+    "send_primitive": "0x401bfe",
+    "caller_move_va": "0x4026e9",
+    "window": {
+      "start": "0xc00000",
+      "end": "0xc80000",
+      "chunk": 240
+    }
+  },
+  "why_this_matters": "the address reaches the frame one byte at a time from a register, so a store-width census sees only 1-byte stores and still the request carries an address. Store width alone does not prove no-address -- it must be combined with \"no shift-split of an address argument\".",
+  "rx_parser": {
+    "function": "0x40458e",
+    "kind": "receive-side field/checksum parser, not a TX body builder",
+    "called_with": "lea eax, [ebp + 0x14c]  (RX buffer)",
+    "switch": "field index 0..5, width bytes 0x10 / 0x7f / 0x40 / 0xff"
+  },
+  "correction": "an earlier draft of request-surface.md called 0x40458e a length-prefixed body builder; it is an RX parser",
+  "not_claimed": [
+    "that the 0x36 frame is accepted by the ECU",
+    "that 0xf0 is the ECU maximum chunk",
+    "that other families use the same opcode shape"
+  ],
+  "static_only": true
+}

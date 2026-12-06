@@ -1,0 +1,44 @@
+{
+  "artifact": "IAW15xEEPROMTool_V0.04.exe",
+  "sha256": "25c6049ec79846b9cb827b8402e8cd5def277bb412426dab1be5fe79ba01cede",
+  "enqueue_va": "0x402639",
+  "enqueue_callee": "0x40c116",
+  "argument_map_corrected": {
+    "+0x4": "0x10001",
+    "+0xc": "0x0",
+    "+0x10": "0x0",
+    "+0x14": "0x1",
+    "+0x18": "0x1be"
+  },
+  "message_field_0x1be": {
+    "slot": "+0x18",
+    "argument_index": 4,
+    "instruction_immediates_in_image": 1,
+    "immediate_va": "0x402620",
+    "consumer": "PostMessageA -> PostEventClass window 0x40c066 -> 0x40c20a",
+    "is_byte_count": false
+  },
+  "dispatcher_size_test": "0x40c262 cmp edx, 0x10000 (address argument only)",
+  "extent": {
+    "first_byte": "0xe00",
+    "last_byte": "0xfbe",
+    "starts": 28,
+    "final_count": 15,
+    "emitted_bytes": 447,
+    "difference_last_minus_first": 446,
+    "difference_in_hex": "0x1be"
+  },
+  "dialog_literal": "0x41d140 Writing EEPROM succesfull (only 446 bytes possible)",
+  "reconciliation": "446 = 0xfbe-0xe00 (difference); 447 = inclusive byte count",
+  "resolved": [
+    "argument field order",
+    "0x1be is a message parameter, not a count",
+    "source of the 446 and 447 values identified as one last-minus-first expression"
+  ],
+  "still_open": [
+    "vendor intent for the 15-byte final block",
+    "why 0xfbf..0xfff is outside the loop",
+    "physical EEPROM geometry"
+  ],
+  "synthetic_only": true
+}

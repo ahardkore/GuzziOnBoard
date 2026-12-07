@@ -11,6 +11,21 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **7SM checksum confirmed against a stock read.**
+  `verify_marelli_7sm` reproduces the stored checksum of
+  `guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin` (exactly
+  `0xB0000` = 720,896 bytes, SHA-256
+  `680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a` — a
+  public 2016 Tuono V4 HW310/`6404DB51` reader dump linked from ApriliaForum
+  t-282399, Google Drive id `1q2G6YMjo4mtQ2Na5NMmwCa10V7BjI2AT`, added to the
+  repository in `f9aec2a`): stored `0x8B00` at `0x8FF9A`, complement `0x74FF`
+  at `0x8FF9C` (sum `0xFFFF`), zeroed-field LE16 word sum `0x8B01` = stored +
+  1. `docs/REVERSE_ENGINEERING_TARGETS.md` §1 moves to "confirmed on one
+  stock read; second read outstanding"; `ALGORITHM_METADATA['marelli_7sm']`
+  and the GuzziDiag analysis status table updated to match. The second image
+  that rules out the alternatives to the `-1` — the gate on repair — is still
+  missing.
+
 - **7SM writer session/write-phase graph assembled.**
   `reports/marelli-security/7SM-session-graph.md` ties the existing session,
   orchestration, status-loop, transfer-exit and UI-origin reports into one

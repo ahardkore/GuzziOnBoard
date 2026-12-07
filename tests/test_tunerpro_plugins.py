@@ -10,10 +10,12 @@ Two grounds are used deliberately:
   skips when the pack is absent, so the suite does not depend on a third-party
   archive staying in the repository.
 
-``calculate_sum10`` is pinned to what it actually does - a masked byte-range sum
-- including the fact that a stored checksum inside the region still contributes
-to it. That is a documented limitation, not a behaviour to be discovered later
-by someone comparing against a real ECU image.
+``calculate_sum10``/``verify_sum10`` are pinned to the arithmetic the stock
+``TPChecksumPlugin.dll`` performs, read out of the DLL that
+``SetupTunerProRT_v6_0_540.exe`` installs: a word sum over the whole declared
+range in the caller's byte order, with the stored field contributing to its own
+checksum. Every expected value below is computed by hand from that rule, not
+taken from the implementation, so a change in either shows up as a failure.
 """
 from __future__ import annotations
 
@@ -263,32 +265,44 @@ def test_the_validation_status_names_the_basis_and_its_scope():
     status = tunerpro.VALIDATION
     assert "TunerPro" in status and "shipped" in status
     assert "objdump" in status and "pinned by tests" in status
-    assert "not SUM1.0" in status          # the unconfirmed part stays out
+    assert "SUM1.0 arithmetic is read from" in status
+    assert "SHA-256-verifies" in status
+    # The gaps that remain must still be named as gaps, not implied solved.
+    assert "flags" not in status
 
 
-# --- calculate_sum10 does one thing and says so -----------------------------
+# --- SUM1.0 arithmetic, as the stock plug-in performs it ---------------------
+
+VECTORS = bytes([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08])
 
 
-def test_calculate_sum10_takes_no_storage_address_and_no_byte_order():
-    """The narrowed signature is the point of this test."""
-    assert list(inspect.signature(tunerpro.calculate_sum10).parameters) == [
-        "image", "start", "end", "size_bits",
-    ]
+def test_calculate_sum10_word_width_and_byte_order():
+    """Hand-computed: 0x0102+0x0304+0x0506+0x0708 = 4116."""
+    assert tunerpro.calculate_sum10(VECTORS, 0, 7, 16) == 4116
+    """Little-endian: 0x0201+0x0403+0x0605+0x0807 = 5136."""
+    assert tunerpro.calculate_sum10(VECTORS, 0, 7, 16, little_endian=True) == 5136
+    """8-bit: 1+2+...+8 = 36."""
+    assert tunerpro.calculate_sum10(VECTORS, 0, 7, 8) == 36
 
 
-def test_calculate_sum10_masks_to_the_requested_width():
-    assert tunerpro.calculate_sum10(bytes([1, 2, 3, 4]), 0, 3) == 10
-    assert tunerpro.calculate_sum10(bytes([0xFF, 0x02, 0]), 0, 1) == 0x101
-    assert tunerpro.calculate_sum10(bytes([0xFF, 0x02, 0]), 0, 1, size_bits=8) == 1
+def test_calculate_sum10_is_a_word_sum_not_a_byte_sum():
+    """The old byte-sum reading would give 0x102 here; the plug-in gives 0xFA02."""
+    assert tunerpro.calculate_sum10(bytes([0xFB, 0x00]), 0, 1, 16) == 0xFB00
 
 
-def test_calculate_sum10_sums_only_the_given_range():
-    image = bytes([9, 9, 1, 2, 9, 9])
-    assert tunerpro.calculate_sum10(image, 2, 3) == 3
-    assert tunerpro.calculate_sum10(image, 0, 5) == 39
+def test_calculate_sum10_adds_nothing_for_a_ragged_tail():
+    """24-bit words over four bytes: one word read, then 3+3 > 4 - nothing."""
+    assert tunerpro.calculate_sum10(bytes([0x01, 0x02, 0x03, 0x04]), 0, 3, 24) == 0x010203
 
 
-def test_calculate_sum10_rejects_an_impossible_region():
+def test_calculate_sum10_wraps_in_32_bits():
+    """0xFFFFFFFF + 0xFFFFFFFF + 2 = 0x1_0000_0000, which the 32-bit add drops."""
+    words = (0xFFFFFFFF, 0xFFFFFFFF, 0x00000002)
+    image = b"".join(word.to_bytes(4, "big") for word in words)
+    assert tunerpro.calculate_sum10(image, 0, len(image) - 1, 32) == 0
+
+
+def test_calculate_sum10_rejects_a_region_or_width_the_plugin_rejects():
     with pytest.raises(ValueError, match="out of bounds"):
         tunerpro.calculate_sum10(bytes(4), 2, 1)
     with pytest.raises(ValueError, match="out of bounds"):
@@ -297,20 +311,101 @@ def test_calculate_sum10_rejects_an_impossible_region():
         tunerpro.calculate_sum10(bytes(4), -1, 2)
     with pytest.raises(ValueError, match="multiple of 8"):
         tunerpro.calculate_sum10(bytes(4), 0, 3, size_bits=12)
+    with pytest.raises(ValueError, match="at most 32 bits"):
+        tunerpro.calculate_sum10(bytes(8), 0, 3, size_bits=40)
+    with pytest.raises(ValueError, match="unknown checksum mode"):
+        tunerpro.calculate_sum10(bytes(4), 0, 3, mode="xor")
 
 
-def test_a_stored_checksum_inside_the_region_still_contributes():
-    """The documented limitation, pinned rather than left to be discovered.
+def test_the_other_two_modes_transform_the_same_accumulator():
+    """Index 1 is two's complement, index 2 is one's complement - not swapped.
 
-    IAW 7SM zeroes its checksum words before accumulating, because the writer
-    demonstrably does; nothing equivalent was confirmed for TunerPro's SUM1.0,
-    so this accumulator deliberately does not exclude anything. A caller who
-    needs that must implement it against a reference.
+    The dispatcher at 0x10001434 walks ``eax = struct[+4]`` down from 0: index 1
+    lands at 0x100014bb, which sums and then runs ``not eax`` (0x100014dc) and
+    ``inc eax`` (0x100014e0); index 2 lands at 0x1000148b, which sums and runs
+    only ``not dword ptr [ebp-4]`` (0x100014a6). So ``twos`` is ``~sum + 1`` and
+    ``ones`` is ``~sum``; the transform order in this module used to be the
+    other way round.
     """
-    stored = bytearray(8)
-    stored[4:6] = b"\xFF\xFF"
-    assert tunerpro.calculate_sum10(bytes(stored), 0, 7) == 0x1FE
-    assert tunerpro.calculate_sum10(bytes(8), 0, 7) == 0
+    assert tunerpro.calculate_sum10(VECTORS, 0, 1, 16) == 0x0102
+    # 0x0102 -> not -> 0xFFFFFEFD (one's complement) -> +1 -> 0xFFFFFEFE (two's).
+    assert tunerpro.calculate_sum10(VECTORS, 0, 1, 16, mode="twos") == 0xFFFFFEFE
+    assert tunerpro.calculate_sum10(VECTORS, 0, 1, 16, mode="ones") == 0xFFFFFEFD
+    assert [i for i, _, _ in tunerpro.TP_CHECKSUM_MODES] == [0, 1, 2]
+    assert [name for _, name, _ in tunerpro.TP_CHECKSUM_MODES] == [
+        "SUM1.0",
+        "TWOSCOMP1.0",
+        "ONESCOMP1.0",
+    ]
+
+
+def test_a_stored_field_inside_the_range_is_summed_not_excluded():
+    """The open question from ``docs/TUNERPRO_GAPS.md``, answered by the DLL.
+
+    ``0x10001660`` walks the whole declared range and never clears the bytes at
+    ``store_address``. Bytes 0..5 sum to 0x090C; a field of 0x090C at 6..7 then
+    adds itself, so the total is 0x1218 and the field no longer matches it. With
+    no exclusion there is no value the stored field could hold that reproduces
+    itself unless the rest of the range were congruent to zero.
+    """
+    image = bytearray(VECTORS)
+    image[6:8] = (0x090C).to_bytes(2, "big")
+    check = tunerpro.verify_sum10(
+        bytes(image), data_start=0, data_end=7, store_address=6, store_size_bits=16
+    )
+    assert check.stored == 0x090C
+    assert check.computed == 0x090C + 0x090C
+    assert check.ok is False
+    assert check.store_in_range is True
+    assert "summed as part of the range" in check.note
+
+
+def test_verify_sum10_accepts_a_matching_field_outside_the_range():
+    """Bytes 0..5 sum to 0x090C; store that at 6..7, outside the summed range."""
+    image = bytearray(VECTORS)
+    image[6:8] = (0x090C).to_bytes(2, "big")
+    check = tunerpro.verify_sum10(
+        bytes(image), data_start=0, data_end=5, store_address=6, store_size_bits=16
+    )
+    assert check.stored == 0x090C
+    assert check.computed == 0x090C
+    assert check.ok is True
+    assert check.store_in_range is False
+
+
+def test_verify_sum10_reports_a_store_width_the_plugin_ignores():
+    """Widths other than 8/16/32 return S_OK and write nothing (0x1000188a)."""
+    check = tunerpro.verify_sum10(
+        VECTORS, data_start=0, data_end=7, store_address=6, store_size_bits=12
+    )
+    assert check.stored is None and check.ok is None
+    assert "writes nothing" in check.note
+    assert check.computed == tunerpro.calculate_sum10(VECTORS, 0, 7, 16)
+
+
+def test_verify_sum10_rejects_a_store_past_the_image():
+    with pytest.raises(ValueError, match="beyond the"):
+        tunerpro.verify_sum10(
+            VECTORS, data_start=0, data_end=7, store_address=7, store_size_bits=16
+        )
+
+
+def test_the_abi_constants_match_the_struct_sizes_the_host_writes():
+    """The host writes the size itself before each call (0x50629b et al)."""
+    assert tunerpro.TP_CHECKSUM_STRUCT_SIZE == 0x38
+    assert tunerpro.TP_CHECKSUM_INFO_STRUCT_SIZE == 0x24C
+    assert tunerpro.TP_CHECKSUM_PLUGIN_INFO_STRUCT_SIZE == 0x2C4
+    assert [mode for _, _, mode in tunerpro.TP_CHECKSUM_MODES] == ["sum", "twos", "ones"]
+    assert [title for _, title, _ in tunerpro.TP_CHECKSUM_MODES] == [
+        "SUM1.0", "TWOSCOMP1.0", "ONESCOMP1.0",
+    ]
+    assert [index for index, _, _ in tunerpro.TP_CHECKSUM_MODES] == [0, 1, 2]
+    assert set(tunerpro.TP_CHECKSUM_HRESULTS) == {
+        0x80070057, 0x80070666, 0x80070585, 0x800701E7, 0x80004001,
+    }
+    # The struct map must name only offsets a 0x38-byte struct can hold.
+    assert max(tunerpro.TP_CHECKSUM_STRUCT_FIELDS) < tunerpro.TP_CHECKSUM_STRUCT_SIZE
+    assert len(tunerpro.TP_CHECKSUM_STRUCT_FIELDS) == 11
 
 
 # --- .adx reading -----------------------------------------------------------
@@ -455,3 +550,176 @@ def test_checksum_abi_refuses_a_non_pe_file(tmp_path):
 def test_checksum_abi_refuses_a_pe32_plus_image(tmp_path):
     with pytest.raises(ValueError, match="PE32"):
         inspect_abi_bytes(build_pe(list(MTX_EXPORTS), pe32_plus=True), tmp_path)
+
+
+# --- the XDF reader's limits, as XDFEditor.dll enforces them ----------------
+
+def test_xdf_version_gate_is_inclusive_at_1_9():
+    """0x100a4883: comiss against 1.9f at 0x100c7db8, then jbe to accept."""
+    assert tunerpro.XDF_FORMAT_VERSION_LIMIT == 1.9
+    assert tunerpro.xdf_version_supported(1.8) is True
+    assert tunerpro.xdf_version_supported(1.9) is True
+    assert tunerpro.xdf_version_supported(1.79) is True
+    assert tunerpro.xdf_version_supported(1.91) is False
+    assert tunerpro.xdf_version_supported(2.0) is False
+    gate = tunerpro.XDF_VERSION_GATE
+    assert gate["site"] == 0x100A4800
+    assert gate["root_tag"] == "XDFFORMAT"
+    assert gate["version_field"] == 0x38
+    assert gate["limit_constant"] == 0x100C7DB8
+    assert gate["accepted_flag_field"] == 0x34
+    assert gate["rejection_hresult"] == 0x80004005
+
+
+def test_the_version_branches_are_all_legacy_ones():
+    """Nothing is added for newer files; every branch predates 1.9."""
+    for site, version, kind in tunerpro.XDF_VERSION_BRANCHES:
+        assert kind == "legacy"
+        assert version < tunerpro.XDF_FORMAT_VERSION_LIMIT
+        assert 0x10001000 <= site <= 0x100B0000
+
+
+def test_embedded_data_field_table_matches_the_writer():
+    """0x57d990 emits these eight attributes in this order, some conditionally."""
+    names = [f["attribute"] for f in tunerpro.XDF_EMBEDDED_DATA_FIELDS]
+    assert names == [
+        "mmedtypeflags", "mmedaddress", "mmedelementsizebits", "mmedstartbit",
+        "mmedrowcount", "mmedcolcount", "mmedmajorstridebits",
+        "mmedminorstridebits",
+    ]
+    offsets = [f["source"] for f in tunerpro.XDF_EMBEDDED_DATA_FIELDS]
+    assert offsets == [0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C]
+    by_name = {f["attribute"]: f for f in tunerpro.XDF_EMBEDDED_DATA_FIELDS}
+    # The two the tests above exercise: both are omitted when zero, which is
+    # why a definition can carry an item with neither attribute at all.
+    assert by_name["mmedtypeflags"]["omit_when"] == "zero"
+    assert by_name["mmedaddress"]["omit_when"] == "zero"
+    assert by_name["mmedcolcount"]["omit_when"] == "one"
+    # mmedtypeflags is the stored dword, so no bit is invented by writing.
+    assert by_name["mmedtypeflags"]["format"] == "0x%.2X"
+
+
+def test_checksum_attribute_order_is_the_writers():
+    assert tunerpro.XDF_CHECKSUM_ATTRIBUTES == (
+        "flags", "REGION", "filename", "pluginmoduleid", "dataend", "datastart",
+        "storesizebits", "datasizebits", "calculationmethod", "storeaddress",
+    )
+
+
+def test_reader_field_tables_match_the_dll():
+    """0x100a4460 reads EMBEDDEDDATA, 0x100a2dc2 onward the checksum fields."""
+    assert tunerpro.XDF_READER["embeddeddata"] == 0x100A4460
+    assert tunerpro.XDF_READER["attribute_map"] == (0x954, 0x958)
+    assert tunerpro.XDF_EMBEDDED_DATA_READER_FIELDS == {
+        "mmedtypeflags": 0x00, "mmedaddress": 0x04, "mmedelementsizebits": 0x08,
+    }
+    fields = tunerpro.XDF_CHECKSUM_READER_FIELDS
+    assert fields["calculationmethod"] == 0x460
+    assert fields["storeaddress"] == 0x454
+    assert fields["storesizebits"] == 0x45C
+    # The writer formats +0x460 back out as calculationmethod, so the two
+    # binaries agree on the object layout rather than each having its own.
+    assert "calculationmethod" in tunerpro.XDF_CHECKSUM_ATTRIBUTES
+    assert tunerpro.XDF_EMBEDINFO_FIELDS == {
+        "type": 0x5EC, "value": 0x5F4, "axis_x": 0x78, "axis_y": 0x79,
+    }
+
+
+def test_plugin_info_layout_and_guid_match():
+    """0x10001010 fills it; 0x5068b4 compares four dwords from +8."""
+    info = tunerpro.TP_CHECKSUM_PLUGIN_INFO
+    assert info["struct_size"] == tunerpro.TP_CHECKSUM_PLUGIN_INFO_STRUCT_SIZE == 0x2C4
+    assert info["interface_version"] == 1
+    assert (info["guid_field"], info["guid_length"]) == (0x08, 16)
+    assert info["calculator_count_field"] == 0x18
+    assert info["host_match_dwords"] == 4
+    assert info["host_match_dwords"] * 4 == info["guid_length"]
+    assert info["host_match_site"] == 0x5068B4
+
+
+def test_checksum_info_is_descriptive_not_a_verdict():
+    info = tunerpro.TP_CHECKSUM_INFO_FIELDS
+    assert info["size_field"] == 0
+    assert tunerpro.TP_CHECKSUM_INFO_STRUCT_SIZE == 0x24C
+    assert info["name"] == 0x04 and info["name_max"] == 0x32
+    assert info["description"] == 0x36 and info["description_max"] == 0x200
+    assert info["type_id"] == 0x236 and info["type_id_max"] == 0x0F
+    assert info["cleared"] == 0x248
+    # Every field must fit inside the struct it describes.
+    for key, value in info.items():
+        if key.endswith(("_max",)) or key == "cleared":
+            continue
+        assert 0 <= value < tunerpro.TP_CHECKSUM_INFO_STRUCT_SIZE
+
+
+def test_calculation_method_is_a_plug_in_calculator_index():
+    """Q2: ``calculationmethod`` indexes the plug-in's own calculator list.
+
+    The host does not constrain the value to an enum of its own; the plug-in
+    advertises a count (``TP_CHECKSUM_PLUGIN_INFO["calculator_count_field"]``)
+    and rejects an out-of-range index with 0x80070585. The stock DLL offers the
+    three SUM1.0 family calculators, so the index is contiguous from zero.
+    """
+    indices = [i for i, _, _ in tunerpro.TP_CHECKSUM_MODES]
+    assert indices == list(range(len(tunerpro.TP_CHECKSUM_MODES)))
+    assert tunerpro.TP_CHECKSUM_PLUGIN_INFO["calculator_count_field"] == 0x18
+    names = [n for _, n, _ in tunerpro.TP_CHECKSUM_MODES]
+    assert names == ["SUM1.0", "TWOSCOMP1.0", "ONESCOMP1.0"]
+
+
+def test_bundled_axis_legend_forms_are_the_ones_the_parser_expects():
+    """Q6 census, pinned: how a legend can reach an axis in this library.
+
+    Three forms are possible in the format — a file-mapped array
+    (``mmedaddress``), a nested ``<XDFTABLE>``, or a link to another object
+    (``<embedinfo type="1"|"3" linkobjid="..."/>``). The bundled library uses
+    the link for 3218 of its 13344 axes and never nests a table, which is why
+    the axis/legend divergence is a live question at that scale and a
+    non-question for the nested form. The test fails if a future definition
+    introduces a shape the parser has never seen.
+    """
+    import pathlib
+    import re
+
+    root = pathlib.Path(tunerpro.__file__).resolve().parent / "xdfs"
+    files = sorted(root.rglob("*.xdf"))
+    assert len(files) >= 100
+    axes = linked = 0
+    offenders = []
+    for path in files:
+        head = path.open("rb").read(2)
+        enc = "utf-16" if head in (b"\xff\xfe", b"\xfe\xff") else "utf-8"
+        text = path.read_text(encoding=enc, errors="ignore")
+        for match in re.finditer(r"<XDFAXIS\b.*?</XDFAXIS>", text, re.S | re.I):
+            axes += 1
+            block = match.group(0)
+            if re.search(r"<XDFTABLE\b|<mmedaddress\b", block, re.I):
+                offenders.append(str(path))
+            if re.search(r"<embedinfo\b", block, re.I):
+                linked += 1
+    assert axes > 10_000
+    assert linked > 3_000
+    assert not offenders, sorted(set(offenders))[:5]
+
+
+def test_the_fifth_export_is_a_handshake_calculate_refuses_without():
+    """``MMMH`` is not decorative: no handshake, no checksum.
+
+    Host thunk ``0x506970`` pushes ``0x1388`` and the plug-in's ``0x10001580``
+    stores the host-services pointer at ``0x10007450``; ``MMCSCalculateChecksum``
+    tests that global at ``0x10001420`` and returns ``0x80004001`` when it is
+    still null. A realistic host emulation has to call the handshake first, and
+    this test pins the numbers that make that possible.
+    """
+    hs = tunerpro.TP_PLUGIN_HANDSHAKE
+    assert hs["export"] == "MMMH"
+    assert hs["export_slot"] == 0x4E0
+    assert hs["reason"] == 0x1388
+    assert hs["plugin_entry"] == 0x10001580
+    assert hs["host_thunk"] == 0x506970
+    assert hs["host_services_global"] == 0x10007450
+    assert hs["descriptor_size"] == 0x1C
+    assert hs["calculate_guard_site"] == 0x10001420
+    assert hs["calculate_guard_error"] == 0x80004001
+    # E_NOTIMPL, not the "wrong struct size" code the same function returns.
+    assert hs["calculate_guard_error"] != 0x80070666

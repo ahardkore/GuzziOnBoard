@@ -1,0 +1,718 @@
+{
+  "comparison": {
+    "differing": [
+      "TPChecksumPlugin.dll",
+      "TunerPro.exe",
+      "TunerProHelp.chm",
+      "XDFEditor.dll"
+    ],
+    "identical": [
+      "16kOn29C256.bsl",
+      "16kOn29F040.bsl",
+      "6E.xdf",
+      "README_TRANSLATORS.txt",
+      "Readme.txt",
+      "TunerProPu.dat",
+      "apyp.bin",
+      "arap.bin",
+      "basetypes.txt",
+      "cs.txt",
+      "de.txt",
+      "elf.txt",
+      "en.txt",
+      "fr.txt",
+      "hu.txt",
+      "it.txt",
+      "license.txt",
+      "msvcp100.dll",
+      "msvcp120.dll",
+      "msvcr100.dll",
+      "msvcr120.dll",
+      "pe.txt",
+      "pl.txt",
+      "th.txt",
+      "vcredist_x86.exe"
+    ],
+    "rt_only": [
+      "1227165_6E.adx",
+      "ADXEditor.dll",
+      "ELM327PlugIn.dll",
+      "MoatesOnboardLogger.dll",
+      "PromIO.dll",
+      "SAE_DTC.tsv",
+      "ScannerProModule.dll",
+      "TPMoatesEmulatorPlugin.dll",
+      "TunerProELM327_V6.adx",
+      "TunerProELM327_V6.xdl",
+      "emudls.wav",
+      "emuuls.wav",
+      "emuupdf.wav",
+      "emuupds.wav",
+      "hwconnect.wav",
+      "verifyf.wav",
+      "verifys.wav"
+    ],
+    "shared": [
+      "16kOn29C256.bsl",
+      "16kOn29F040.bsl",
+      "6E.xdf",
+      "README_TRANSLATORS.txt",
+      "Readme.txt",
+      "TPChecksumPlugin.dll",
+      "TunerPro.exe",
+      "TunerProHelp.chm",
+      "TunerProPu.dat",
+      "XDFEditor.dll",
+      "apyp.bin",
+      "arap.bin",
+      "basetypes.txt",
+      "cs.txt",
+      "de.txt",
+      "elf.txt",
+      "en.txt",
+      "fr.txt",
+      "hu.txt",
+      "it.txt",
+      "license.txt",
+      "msvcp100.dll",
+      "msvcp120.dll",
+      "msvcr100.dll",
+      "msvcr120.dll",
+      "pe.txt",
+      "pl.txt",
+      "th.txt",
+      "vcredist_x86.exe"
+    ]
+  },
+  "format_reference": "jrsoftware/issrc tag is-7_0_2 (Shared.Struct.pas, Compression.Base.pas)",
+  "installers": [
+    {
+      "app_id": "TunerPro RT v6",
+      "chunks": 46,
+      "default_dir": "{commonpf}\\TunerPro RT v6",
+      "extracted": 46,
+      "file": "SetupTunerProRT_v6_0_540.exe",
+      "file_entries": 47,
+      "files": [
+        {
+          "call_optimized": true,
+          "dest": "{app}\\TunerPro.exe",
+          "name": "TunerPro.exe",
+          "sha256": "520a897434b0970ae1725da4eb27aa7bb2f686c7d52ddd6f2cae9cfbaffa9c6e",
+          "sha_ok": true,
+          "size": 2581504
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\TunerProHelp.chm",
+          "name": "TunerProHelp.chm",
+          "sha256": "360246f236c2d9917bedaa10f89acdc217379f8e8cac0d4052dcdb22e181dd2a",
+          "sha_ok": true,
+          "size": 1808678
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\TunerProPu.dat",
+          "name": "TunerProPu.dat",
+          "sha256": "2dbe46a60b2769b6e781acc3521abdcc9615a30d7cc08293785326456f2f1b53",
+          "sha_ok": true,
+          "size": 152
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\license.txt",
+          "name": "license.txt",
+          "sha256": "7e0271b59d0a5442ef6fe47dc9575655087c6a025e4ca569566c168d20353464",
+          "sha_ok": true,
+          "size": 2339
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\XDFEditor.dll",
+          "name": "XDFEditor.dll",
+          "sha256": "b414b999a9b3c2ba784e6e9783a086317224d115c8a0ab3c0a9d96eb067c87c9",
+          "sha_ok": true,
+          "size": 937984
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\TPChecksumPlugin.dll",
+          "name": "TPChecksumPlugin.dll",
+          "sha256": "d70a469280c29413259d634fb1bdb90e9e3167a3c6730fd0312f02e3fa5f03de",
+          "sha_ok": true,
+          "size": 26624
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\PromIO.dll",
+          "name": "PromIO.dll",
+          "sha256": "7f2c920f489da5e13100a26354e4a2a5239eb4c4746c60aeb29d3719c2e845f4",
+          "sha_ok": true,
+          "size": 445952
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\MoatesOnboardLogger.dll",
+          "name": "MoatesOnboardLogger.dll",
+          "sha256": "1853fc03974c3e30118193f4515ce7c09acb0d821ff2045c5c34b5e0dc02ebe9",
+          "sha_ok": true,
+          "size": 653312
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\ADXEditor.dll",
+          "name": "ADXEditor.dll",
+          "sha256": "90e4651875f7c3ab0a1cf6cb788bca4408d8426cee75a7a6bdb6d76f0a725c71",
+          "sha_ok": true,
+          "size": 1021440
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\ScannerProModule.dll",
+          "name": "ScannerProModule.dll",
+          "sha256": "4b827473a83e09eea6c099d33f44fcdf626c15896c3ba3a3425453ce0c1a3982",
+          "sha_ok": true,
+          "size": 723968
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\TPMoatesEmulatorPlugin.dll",
+          "name": "TPMoatesEmulatorPlugin.dll",
+          "sha256": "e3b0c544c1e2d25f9459f33b707c8e83af08f003c4afc7bb0bcfd53c3b4a4c1f",
+          "sha_ok": true,
+          "size": 86528
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\ELM327PlugIn.dll",
+          "name": "ELM327PlugIn.dll",
+          "sha256": "b8d38ff3df093a88b91655c1e0d425fa1c2efba43721b545706a4f4a8331b451",
+          "sha_ok": true,
+          "size": 168448
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\emudls.wav",
+          "name": "emudls.wav",
+          "sha256": "3862574386925efa9468686ce4fe87b0b92fe58cf7667d1438f5b202086992c0",
+          "sha_ok": true,
+          "size": 3202
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\emuuls.wav",
+          "name": "emuuls.wav",
+          "sha256": "a71a7bbd525574a9e94426be587255ae4723d3548a6f2401e2ba41f33e60289c",
+          "sha_ok": true,
+          "size": 3202
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\emuupdf.wav",
+          "name": "emuupdf.wav",
+          "sha256": "9998f14663db7e88078fd2bb76742024d0859abb25d458d5b65468c17ef9b851",
+          "sha_ok": true,
+          "size": 8228
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\emuupds.wav",
+          "name": "emuupds.wav",
+          "sha256": "7bb00a2465e42df311ec40ac6cbfba6fe02b0b8aecd375bbbe85d895b0e38aa2",
+          "sha_ok": true,
+          "size": 3188
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\hwconnect.wav",
+          "name": "hwconnect.wav",
+          "sha256": "876965a69f1232d8df5cd63d3c02b3cdfa23f83225cd31de502a6e8b23fe3658",
+          "sha_ok": true,
+          "size": 2728
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\verifyf.wav",
+          "name": "verifyf.wav",
+          "sha256": "9ad618d81db18c774ca4607fd3317ac5a6aed2458eea2e4bc3a955130c151250",
+          "sha_ok": true,
+          "size": 4062
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\Sounds\\verifys.wav",
+          "name": "verifys.wav",
+          "sha256": "25291d0e121d09ac5bb8583150ba6ac24fab73e9ee3f8037f6cd31b00cb7b369",
+          "sha_ok": true,
+          "size": 3476
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\basetypes.txt",
+          "name": "basetypes.txt",
+          "sha256": "6e35d862119deedae27bff4d9bd39cd31847a50059d3d1be383776dfbc10a8c6",
+          "sha_ok": true,
+          "size": 1207
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\elf.txt",
+          "name": "elf.txt",
+          "sha256": "56406f1d514551ac4013ce4e7f97c16ec5e11f2e6c772deea6eb23fdafc00a8d",
+          "sha_ok": true,
+          "size": 1690
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\pe.txt",
+          "name": "pe.txt",
+          "sha256": "511a5a039075277fb9874d7d1bbc1b421d28ac10894a98b665bad0c3ccf68f61",
+          "sha_ok": true,
+          "size": 8968
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\en.txt",
+          "name": "en.txt",
+          "sha256": "74b493b1df798d31e4e67336d8fe217b5642c458c141a1e130316b761df4a5d0",
+          "sha_ok": true,
+          "size": 116534
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\README_TRANSLATORS.txt",
+          "name": "README_TRANSLATORS.txt",
+          "sha256": "51b36dfa3591282abf21353288f7a5e9233d49021b10ae49c21b539b8d2e168a",
+          "sha_ok": true,
+          "size": 4361
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\cs.txt",
+          "name": "cs.txt",
+          "sha256": "bdbf18f26642acbe7ffac5026d0a5cea4ac0caa68203f59817b3d1f2d23f06a4",
+          "sha_ok": true,
+          "size": 125404
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\fr.txt",
+          "name": "fr.txt",
+          "sha256": "70af3d92d5b0deae49a55f7a325b70640a4bc3566f17461009400fc4eb7b92ef",
+          "sha_ok": true,
+          "size": 130270
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\de.txt",
+          "name": "de.txt",
+          "sha256": "7f2bcec87269e4cc1ed0b2468933da0f12fb9f093659f128cba40ded90292750",
+          "sha_ok": true,
+          "size": 126156
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\hu.txt",
+          "name": "hu.txt",
+          "sha256": "703ebfa043d2e984b25a39afca2aed7be47c95d59f1ded141752e7562719756a",
+          "sha_ok": true,
+          "size": 128343
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\it.txt",
+          "name": "it.txt",
+          "sha256": "c9b86f21d89027906d3648799f4d06c4cc00c67331595ea28de47abf71fbe303",
+          "sha_ok": true,
+          "size": 126456
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\pl.txt",
+          "name": "pl.txt",
+          "sha256": "90e6466f4830769a9dc6b206561c59040071d482c4a78b64e09df07844778a53",
+          "sha_ok": true,
+          "size": 125188
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\th.txt",
+          "name": "th.txt",
+          "sha256": "80b739fd1c8bc4cedae63a7ecaaaba0b55eaa5dea235bfe1e9da69a0dc3c0a12",
+          "sha_ok": true,
+          "size": 153680
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\obd\\SAE_DTC.tsv",
+          "name": "SAE_DTC.tsv",
+          "sha256": "66753c80f20028db8476c9ac6f697467dbda791cd9d20e52ef347f54dba1d38e",
+          "sha_ok": true,
+          "size": 10339
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\vcredist_x86.exe",
+          "name": "vcredist_x86.exe",
+          "sha256": "510fc8c2112e2bc544fb29a72191eabcc68d3a5a7468d35d7694493bc8593a79",
+          "sha_ok": true,
+          "size": 13853648
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcp100.dll",
+          "name": "msvcp100.dll",
+          "sha256": "a3ba6421991241bea9c8334b62c3088f8f131ab906c3cc52113945d05016a35f",
+          "sha_ok": true,
+          "size": 421200
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcr100.dll",
+          "name": "msvcr100.dll",
+          "sha256": "1221a09484964a6f38af5e34ee292b9afefccb3dc6e55435fd3aaf7c235d9067",
+          "sha_ok": true,
+          "size": 770384
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcp120.dll",
+          "name": "msvcp120.dll",
+          "sha256": "87c42ca155473e4e71857d03497c8cbc28fa8ff7f2c8d72e8a1f39b71078f608",
+          "sha_ok": true,
+          "size": 455328
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcr120.dll",
+          "name": "msvcr120.dll",
+          "sha256": "86e39b5995af0e042fcdaa85fe2aefd7c9ddc7ad65e6327bd5e7058bc3ab615f",
+          "sha_ok": true,
+          "size": 970912
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bins\\apyp.bin",
+          "name": "apyp.bin",
+          "sha256": "fd368fd9a848719dcc3201fcdac7ddc110c200a60db79724f0d4317e98a9d855",
+          "sha_ok": true,
+          "size": 16384
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bins\\arap.bin",
+          "name": "arap.bin",
+          "sha256": "f03aa8188d7a7a1fe93c8627cf9e4e96535b398f817f6d49dde772671b14d88c",
+          "sha_ok": true,
+          "size": 16384
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bin Definitions\\6E.xdf",
+          "name": "6E.xdf",
+          "sha256": "d69777f6ce9da753ed16b1b1973d521cb23f4bd666291dac5442ffbfeb2d6cc8",
+          "sha_ok": true,
+          "size": 153873
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Layouts\\16kOn29C256.bsl",
+          "name": "16kOn29C256.bsl",
+          "sha256": "99d86069da9ed4d1e9e14774fc140a652fbded72ed3edf1fca5aee7e9d3ed163",
+          "sha_ok": true,
+          "size": 8600
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Layouts\\16kOn29F040.bsl",
+          "name": "16kOn29F040.bsl",
+          "sha256": "50ec1996d40cfb1d68e8e5b84f3e7d75d6bf61bd14da51502bf787df46c4c645",
+          "sha_ok": true,
+          "size": 8600
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\DataStreams\\1227165_6E.adx",
+          "name": "1227165_6E.adx",
+          "sha256": "9df07f9dd77cb34fd15d415a5664b15bbaa75982516d5cc191c15544e126c846",
+          "sha_ok": true,
+          "size": 55585
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\DataStreams\\TunerProELM327_V6.adx",
+          "name": "TunerProELM327_V6.adx",
+          "sha256": "f418cb8a627ee7b97d1a3beb512d6e5edca001922e195776733e11184f0a84ab",
+          "sha_ok": true,
+          "size": 27119
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\DataStreams\\TunerProELM327_V6.xdl",
+          "name": "TunerProELM327_V6.xdl",
+          "sha256": "8230c0442c28d515f2c5c12189a4738a928332dec413846c483ff9f5cddd2ed0",
+          "sha_ok": true,
+          "size": 8546
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Plugins\\Readme.txt",
+          "name": "Readme.txt",
+          "sha256": "2b735170da69e20cde957b1bbb75577e17af55cff2930d27015e820d6f9b63de",
+          "sha_ok": true,
+          "size": 81
+        }
+      ],
+      "setup_data_version": "Inno Setup Setup Data (7.0.0.3)",
+      "sha256": "741b0a1c3a47e0417bfbb70f1e41c3b6daa47423767962c88a67d1a7e358fd62",
+      "verified": 46
+    },
+    {
+      "app_id": "TunerPro Free v6",
+      "chunks": 29,
+      "default_dir": "{commonpf}\\TunerPro Free v6",
+      "extracted": 29,
+      "file": "SetupTunerProFree_v6_0_540.exe",
+      "file_entries": 30,
+      "files": [
+        {
+          "call_optimized": true,
+          "dest": "{app}\\TunerPro.exe",
+          "name": "TunerPro.exe",
+          "sha256": "51b144aee0a30439bcf7dcccdb5b6c9d30ef8398cdce808bb526989acc0fc463",
+          "sha_ok": true,
+          "size": 2156544
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\TunerProHelp.chm",
+          "name": "TunerProHelp.chm",
+          "sha256": "faea3defc566504590a1f92adf91f1f8622ded747ec27ec2a4a4f7f75acd9f6b",
+          "sha_ok": true,
+          "size": 1808674
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\TunerProPu.dat",
+          "name": "TunerProPu.dat",
+          "sha256": "2dbe46a60b2769b6e781acc3521abdcc9615a30d7cc08293785326456f2f1b53",
+          "sha_ok": true,
+          "size": 152
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\license.txt",
+          "name": "license.txt",
+          "sha256": "7e0271b59d0a5442ef6fe47dc9575655087c6a025e4ca569566c168d20353464",
+          "sha_ok": true,
+          "size": 2339
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\XDFEditor.dll",
+          "name": "XDFEditor.dll",
+          "sha256": "50750b91ddf0cc148160c0e2fcda0d5dd543901e20454cbaa3817397f3dcade2",
+          "sha_ok": true,
+          "size": 937984
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\TPChecksumPlugin.dll",
+          "name": "TPChecksumPlugin.dll",
+          "sha256": "cc4bcd4ea680ba50264dc02e478fb0d75f9f299f90dfc3fc320a518ec7311aec",
+          "sha_ok": true,
+          "size": 26624
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\basetypes.txt",
+          "name": "basetypes.txt",
+          "sha256": "6e35d862119deedae27bff4d9bd39cd31847a50059d3d1be383776dfbc10a8c6",
+          "sha_ok": true,
+          "size": 1207
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\elf.txt",
+          "name": "elf.txt",
+          "sha256": "56406f1d514551ac4013ce4e7f97c16ec5e11f2e6c772deea6eb23fdafc00a8d",
+          "sha_ok": true,
+          "size": 1690
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\typelib\\pe.txt",
+          "name": "pe.txt",
+          "sha256": "511a5a039075277fb9874d7d1bbc1b421d28ac10894a98b665bad0c3ccf68f61",
+          "sha_ok": true,
+          "size": 8968
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\en.txt",
+          "name": "en.txt",
+          "sha256": "74b493b1df798d31e4e67336d8fe217b5642c458c141a1e130316b761df4a5d0",
+          "sha_ok": true,
+          "size": 116534
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\README_TRANSLATORS.txt",
+          "name": "README_TRANSLATORS.txt",
+          "sha256": "51b36dfa3591282abf21353288f7a5e9233d49021b10ae49c21b539b8d2e168a",
+          "sha_ok": true,
+          "size": 4361
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\cs.txt",
+          "name": "cs.txt",
+          "sha256": "bdbf18f26642acbe7ffac5026d0a5cea4ac0caa68203f59817b3d1f2d23f06a4",
+          "sha_ok": true,
+          "size": 125404
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\fr.txt",
+          "name": "fr.txt",
+          "sha256": "70af3d92d5b0deae49a55f7a325b70640a4bc3566f17461009400fc4eb7b92ef",
+          "sha_ok": true,
+          "size": 130270
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\de.txt",
+          "name": "de.txt",
+          "sha256": "7f2bcec87269e4cc1ed0b2468933da0f12fb9f093659f128cba40ded90292750",
+          "sha_ok": true,
+          "size": 126156
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\hu.txt",
+          "name": "hu.txt",
+          "sha256": "703ebfa043d2e984b25a39afca2aed7be47c95d59f1ded141752e7562719756a",
+          "sha_ok": true,
+          "size": 128343
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\it.txt",
+          "name": "it.txt",
+          "sha256": "c9b86f21d89027906d3648799f4d06c4cc00c67331595ea28de47abf71fbe303",
+          "sha_ok": true,
+          "size": 126456
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\pl.txt",
+          "name": "pl.txt",
+          "sha256": "90e6466f4830769a9dc6b206561c59040071d482c4a78b64e09df07844778a53",
+          "sha_ok": true,
+          "size": 125188
+        },
+        {
+          "call_optimized": false,
+          "dest": "{app}\\lang\\th.txt",
+          "name": "th.txt",
+          "sha256": "80b739fd1c8bc4cedae63a7ecaaaba0b55eaa5dea235bfe1e9da69a0dc3c0a12",
+          "sha_ok": true,
+          "size": 153680
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\vcredist_x86.exe",
+          "name": "vcredist_x86.exe",
+          "sha256": "510fc8c2112e2bc544fb29a72191eabcc68d3a5a7468d35d7694493bc8593a79",
+          "sha_ok": true,
+          "size": 13853648
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcp100.dll",
+          "name": "msvcp100.dll",
+          "sha256": "a3ba6421991241bea9c8334b62c3088f8f131ab906c3cc52113945d05016a35f",
+          "sha_ok": true,
+          "size": 421200
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcr100.dll",
+          "name": "msvcr100.dll",
+          "sha256": "1221a09484964a6f38af5e34ee292b9afefccb3dc6e55435fd3aaf7c235d9067",
+          "sha_ok": true,
+          "size": 770384
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcp120.dll",
+          "name": "msvcp120.dll",
+          "sha256": "87c42ca155473e4e71857d03497c8cbc28fa8ff7f2c8d72e8a1f39b71078f608",
+          "sha_ok": true,
+          "size": 455328
+        },
+        {
+          "call_optimized": true,
+          "dest": "{app}\\msvcr120.dll",
+          "name": "msvcr120.dll",
+          "sha256": "86e39b5995af0e042fcdaa85fe2aefd7c9ddc7ad65e6327bd5e7058bc3ab615f",
+          "sha_ok": true,
+          "size": 970912
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bins\\apyp.bin",
+          "name": "apyp.bin",
+          "sha256": "fd368fd9a848719dcc3201fcdac7ddc110c200a60db79724f0d4317e98a9d855",
+          "sha_ok": true,
+          "size": 16384
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bins\\arap.bin",
+          "name": "arap.bin",
+          "sha256": "f03aa8188d7a7a1fe93c8627cf9e4e96535b398f817f6d49dde772671b14d88c",
+          "sha_ok": true,
+          "size": 16384
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Bin Definitions\\6E.xdf",
+          "name": "6E.xdf",
+          "sha256": "d69777f6ce9da753ed16b1b1973d521cb23f4bd666291dac5442ffbfeb2d6cc8",
+          "sha_ok": true,
+          "size": 153873
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Layouts\\16kOn29C256.bsl",
+          "name": "16kOn29C256.bsl",
+          "sha256": "99d86069da9ed4d1e9e14774fc140a652fbded72ed3edf1fca5aee7e9d3ed163",
+          "sha_ok": true,
+          "size": 8600
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Layouts\\16kOn29F040.bsl",
+          "name": "16kOn29F040.bsl",
+          "sha256": "50ec1996d40cfb1d68e8e5b84f3e7d75d6bf61bd14da51502bf787df46c4c645",
+          "sha_ok": true,
+          "size": 8600
+        },
+        {
+          "call_optimized": false,
+          "dest": "{userdocs}\\TunerPro Files\\Plugins\\Readme.txt",
+          "name": "Readme.txt",
+          "sha256": "2b735170da69e20cde957b1bbb75577e17af55cff2930d27015e820d6f9b63de",
+          "sha_ok": true,
+          "size": 81
+        }
+      ],
+      "setup_data_version": "Inno Setup Setup Data (7.0.0.3)",
+      "sha256": "de1d9a49873d25ec171092578bafc6d790e584c604afb132f786987b1b980fa5",
+      "verified": 29
+    }
+  ],
+  "note": "No installer payload is stored in this repository; only the hashes above.",
+  "tool": "scripts/extract_inno7_installer.py"
+}

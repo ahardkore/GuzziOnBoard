@@ -18,8 +18,10 @@ every motorcycle from those manufacturers.
 > cannot connect to a motorcycle. GuzziOnBoard's hardware integrations have
 > not been validated by this project on a physical motorcycle. A supported
 > source, a catalog entry or a matching identifier is not proof of compatibility.
-> Physical ECU writing remains blocked pending the required evidence and bench
-> confirmation. No OEM firmware is included.
+> The standard physical ECU flashing path is blocked pending evidence and bench
+> confirmation. Separate experimental Buell DDFI, Harley Delphi and rusEFI Tools workflows
+> can send writes under explicit confirmation; they are not physically validated
+> and can alter an ECU. No OEM firmware is included.
 
 Honda source-scoped research reads, automatic candidate XDF review and offline checksum-copy review are described in [Honda VFR research](docs/HONDA_VFR_RESEARCH.md). GuzziOnBoard has synthetic tests only; no Honda flash writing or recovery is implemented.
 
@@ -171,9 +173,10 @@ See [XDF library and Honda limitations](docs/XDF_LIBRARY.md),
   ventilation, stable power, the correct wiring and qualified supervision.
 - Review each capability's evidence and the exact ECU hardware/software; stop
   on unexpected identity, communication, power or checksum results.
-- Physical flashing is blocked in this build. The simulator's successful write
-  does not change that. Back up and independently verify original data before
-  any future ECU programming.
+- Standard physical flashing is blocked; the separately confirmed experimental
+  Buell DDFI EEPROM, Harley Delphi tune-write and rusEFI RAM-write/burn Tools are exceptions, not
+  validated flashing workflows. A simulator success does not validate hardware.
+  Review their specific warnings, backup limitations and recovery gaps before use.
 - Research tools process selected files locally. External links, including
   identifier searches, are optional and send information to the destination
   when opened. Avoid putting VINs or other personal data in search queries.
@@ -213,7 +216,7 @@ The full index is [docs/README.md](docs/README.md). The most-used guides:
 | Desktop setup and exports | [Desktop application](docs/DESKTOP.md) |
 | ECU coverage, evidence and protocols | [Protocol notes](docs/PROTOCOL_NOTES.md) · [Physical validation](docs/PHYSICAL_VALIDATION.md) · [Hosted read sharing](docs/HOSTED_READ_SHARING.md) · [Cloudflare deployment](docs/CLOUDFLARE_DEPLOYMENT.md) |
 | XDFs, maps and checksum providers | [XDF library](docs/XDF_LIBRARY.md) · [Checksum plugins](docs/CHECKSUM_PLUGINS.md) |
-| ECU number and vehicle research | [ECU number research](docs/ECU_NUMBER_RESEARCH.md) |
+| ECU number, vehicle research and tuning gaps | [ECU number research](docs/ECU_NUMBER_RESEARCH.md) · [Tuning gaps by family](docs/TUNING_GAPS_BY_FAMILY.md) |
 | Harley diagnostics and Delphi research | [Harley tuning](docs/HARLEY_TUNING.md) |
 | Programming and recovery boundaries | [Programming](docs/PROGRAMMING.md) |
 | Workshop utilities and multi-brand sources | [Workshop tools](docs/WORKSHOP_REFERENCE_TOOLS.md) · [External research](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) · [Source review](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) |

@@ -11,6 +11,248 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **Plug-in identity is a GUID, and the `flags` bits have no consumer.**
+  Two corrections/additions from the host loader at `0x506740`:
+
+  - The loader resolves all five exports into their own slots —
+    `MMCSGetChecksumPluginInfo` `+0x4D0`, `MMCSGetChecksumInfo` `+0x4D4`,
+    `MMCSCalculateChecksum` `+0x4D8`, `MMCSGetLastErrorMessage` `+0x4DC`,
+    `MMMH` `+0x4E0` — and requires the four `MMCS*` pointers before it will use a
+    module (`0x5067ea`–`0x50680d`).
+  - The binding test at `0x5068b4`–`0x5068d2` sets `esi = 0xC` and compares
+    dwords while `esi` stays non-negative, which is **four** comparisons from
+    `+8`, i.e. the whole 16-byte GUID. The earlier note in these files read the
+    byte counter as "12 dwords"; that is corrected. `MMCSGetChecksumPluginInfo`
+    (`0x10001010`) fills `[0] = 0x2C4`, `+4 = 1`, the GUID at `+8` via
+    `UuidFromStringA`, `+0x18 = 3` calculators, then its identity strings — now
+    `TP_CHECKSUM_PLUGIN_INFO`, alongside `TP_CHECKSUM_INFO_FIELDS` for the
+    `0x24C` description struct (name/description/type id, no verdict).
+
+- **`calculationmethod` is an index, and the "detect-only / calculate /
+  confirm" list is retracted.** A plug-in advertises its calculator count at
+  `+0x18` and the attribute selects one of them; out of range is `0x80070585`.
+  The mode names an earlier revision of the notes listed do not exist in any
+  artifact — a keyword sweep of both binaries and the eleven MTX plug-ins only
+  matched substrings of `ability` and `tHead`. Corrected in the gaps doc, the
+  re-prompt and `_reference/EXE-RE-REPORT.md` §3, and pinned by
+  `test_calculation_method_is_a_plug_in_calculator_index`.
+- **The fifth export is a handshake, and calculate refuses without it.**
+  `MMMH` (`0x10001580`) is called by the host thunk `0x506970` as
+  `MMMH(0x1388, host_services, 0)`; the plug-in keeps that pointer at
+  `0x10007450` and `MMCSCalculateChecksum` answers `0x80004001` (E_NOTIMPL) at
+  `0x10001420` until it is set. Modelling a plug-in host means doing the
+  handshake first — now recorded in `TP_PLUGIN_HANDSHAKE` and pinned by
+  `test_the_fifth_export_is_a_handshake_calculate_refuses_without`.
+- **Fixed: `twos` and `ones` were swapped in `calculate_sum10`.** The
+  dispatcher at `0x10001434` sends index 1 (`TWOSCOMP1.0`) to `0x100014bb`,
+  which applies `not` *and then* `inc` — two's complement, `~sum + 1` — and
+  index 2 (`ONESCOMP1.0`) to `0x1000148b`, which applies `not` alone — one's
+  complement, `~sum`. The module had the two transforms the other way round, so
+  any definition selecting `TWOSCOMP1.0` was computed with the wrong transform.
+  Corrected with the VAs named in the docstring and pinned by
+  `test_the_other_two_modes_transform_the_same_accumulator`, which now also
+  asserts the index/name table.
+- **Q6: the linked-legend population is 3218 axes, and the warning count is 74.**
+  A structural census of the 128 bundled definitions (13344 axes) finds 3218
+  carrying an `<embedinfo>` link — 2926 `type="3"`, 292 `type="1"` — and no axis
+  nesting an `<XDFTABLE>`. The audit's 106/74 split is a narrower runtime
+  computation (only legends the parser can actually apply), so the two do not
+  conflict; but it means a preference for the link inside TunerPro would affect
+  far more axes than the warnings suggest. The read-side consumer was not
+  located, so the preference stays unproven and the divergence record stands,
+  now with both populations named. Census pinned by a test.
+- **The engine has no float bit.** `0x10000` is tested nowhere in either binary;
+  the 56 `0x08` sites are the same compiler-library code at the same offsets in
+  both images. Neither convention is implemented by 6.0.540, so nothing is
+  claimed for either and the loud refusal of `0x08` stays.
+
+  Q3 is closed as a **scoped negative**: the `flags` attribute is read at
+  fourteen sites in `XDFEditor.dll` (table branch `0x100a0bfa`) and transported;
+  a whole-`.text` sweep of both binaries for immediate tests of 0x10/0x30 finds
+  no consumer. The two `test al,0x10` sites in the XDF region of `TunerPro.exe`
+  are a file-attribute directory bit (`0x5735b2`) and a draw-mode argument
+  (`0x58d05b`), not the item's flags. Stated scope: a mask-free consumer
+  (lookup table, shift, whole-value compare) is not excluded, so the parser keeps
+  ignoring the attribute and saying so.
+
+- **The XDF reader is name-driven by its wide copies — and it does not refuse a
+  missing address.** Correcting an earlier note: the narrow element names in
+  either binary belong to writers; `XDFEditor.dll` also carries UTF-16 copies
+  (`mmedaddress` `0x100c5a8c`, `mmedtypeflags` `0x100c5a10`,
+  `calculationmethod` `0x100c604c`, `storeaddress` `0x100c6030`, `embedinfo`
+  `0x100c667c`) which the parse path resolves through `0x100a4d40` — a linear
+  scan of the attribute map at document+0x954..0x958 with the wide `strcmp` at
+  `[0x100b1594]`.
+
+  From that path:
+
+  - `0x100a4460` reads `<EMBEDDEDDATA>` into the item at +0x00
+    (`mmedtypeflags`), +0x04 (`mmedaddress`) and +0x08
+    (`mmedelementsizebits`). When an attribute is absent the getter fails and
+    the store is simply skipped — no HRESULT, no message, no default written.
+    **Q5 is closed:** TunerPro neither refuses an address-less item nor
+    distinguishes "absent" from "zero", and its writer omits a zero address
+    again. GuzziOnBoard's refusal to invent `0x0` is stricter than the tool, on
+    purpose. `XDF_EMBEDDED_DATA_READER_FIELDS` records the offsets.
+  - the checksum reader stores `storesizebits` at +0x45C, `storeaddress` at
+    +0x454 and `calculationmethod` at **+0x460 verbatim, with no range check**
+    (`0x100a2e0e`); `REGION` becomes a 16-byte GUID at +0x234 via
+    `UuidFromStringW`, and `pluginmoduleid` a wide string at +0x244. The writer
+    formats the same +0x460 back out, so both binaries agree on the layout. The
+    bound on `calculationmethod` lives only in the plug-in (`0x80070585` above
+    its own list). `XDF_CHECKSUM_READER_FIELDS` records the offsets.
+  - `embedinfo` lands at table+0x5EC (type) and +0x5F4 (value), keyed by the
+    axis tag `'x'`/`'y'`, i.e. **beside** the axis' own `<EMBEDDEDDATA>` rather
+    than replacing it: the file format does not rank the two sources at load
+    time. The documented divergence therefore has a reason, and the remaining
+    preference question is UI-side. `XDF_EMBEDINFO_FIELDS` records the offsets.
+  - `XDF_READER` collects the plumbing addresses so a future pass starts from
+    the getter rather than from a string search.
+
+- **The XDF engine's version ceiling is 1.9, and the writer invents no bits.**
+  The XDF *reader* is not in `TunerPro.exe` — it is `XDFEditor.dll`, which
+  carries every element name and the whole `MMXDF*` object model as RTTI;
+  both binaries contain only serialisers. From that:
+
+  - `xdf_version_supported()` and `XDF_FORMAT_VERSION_LIMIT` implement the
+    header gate at `0x100a4800`: root tag must be `XDFFORMAT`, `version` is
+    parsed with `atof` into document+0x38 and compared with **1.9f**
+    (`0x100c7db8`); `jbe` accepts and sets document+0x34 = 1, anything greater
+    fails the load with `0x80004005` and "XDF was created with newer version of
+    the software." (`0x100c5994`). Every other version branch in the image is a
+    *legacy* fixup (1.2, 1.5, 1.6), so nothing is added for newer definitions —
+    the audit's warning was right about the fields and wrong about the ceiling.
+  - `XDF_EMBEDDED_DATA_FIELDS` records `<EMBEDDEDDATA>` exactly as the writer at
+    `0x57d990` emits it: eight attributes in order, `mmedtypeflags` and
+    `mmedaddress` as `0x%.2X` **of the object's stored dword**, and each with
+    the condition under which the attribute is omitted entirely (`zero` — and
+    `one` for `mmedcolcount`). That settles the float-bit question on the write
+    side: there is no mask constant, so a definition gets back only the bits it
+    declared. The reader's interpretation of those bits stays unknown, and no
+    bundled item declares either candidate bit.
+  - `XDF_CHECKSUM_ATTRIBUTES` records the `<XDFCHECKSUM>` emission order, and
+    `XDF_VERSION_BRANCHES` the seven legacy version comparisons with their
+    constants.
+
+  Tests pin the inclusive `<=` rule, the legacy-only branch set, the attribute
+  order and the omit rules. Recorded negative, so the next session does not
+  repeat it: the literal names `mmedaddress`, `mmedtypeflags`, `EMBEDDEDDATA`,
+  `XDFCHECKSUM`, `calculationmethod`, `storeaddress` and `XDFTABLE` occur
+  exactly once per binary, always inside a writer — the reader resolves
+  attributes through a table or hash dispatch that has not been isolated yet,
+  which is why Q2/Q5/Q6 stay open on their reader halves.
+
+- **The 6.0.540 installers can be read, and `SUM1.0` is no longer a guess.**
+  `scripts/extract_inno7_installer.py` unpacks an Inno Setup 7.x single-file
+  installer without running it (stdlib only: `SetupID` → encryption header →
+  the two LZMA blocks → `TSetupFileLocationEntry` table → `zlb`+zlib chunks →
+  the per-64 KiB call-instruction inverse) and verifies every extracted file
+  against the installer's own `SHA256Sum`. On `SetupTunerProRT_v6_0_540.exe`
+  that is 46/46 and on `SetupTunerProFree_v6_0_540.exe` 29/29, with no payload
+  committed — only the installer SHA-256 values, in
+  `_reference/EXE-RE-REPORT.md` §3a. `tests/test_inno7_extract.py` covers the
+  three fragile steps (block framing, LZMA1 framing, the block-relative call
+  transform) with hand-built inputs, including a displacement that straddles a
+  64 KiB boundary.
+
+  The payload settles the checksum gap `docs/TUNERPRO_GAPS.md` §11 left open.
+  The stock `TPChecksumPlugin.dll` (payload SHA-256 `d70a4692…fa5f03de`) sums
+  **words** over the **whole declared range — the stored field is not excluded
+  from its own sum** — reads them in the byte order a caller flag bit selects
+  (`0x100017b3`), transforms the accumulator for the two complement modes
+  (`0x100014a6`, `0x100014dc`) and stores only 8/16/32-bit fields
+  (`0x1000188a`–`0x100018c7`). Accordingly:
+
+  - `calculate_sum10()` now takes `little_endian=` and `mode=` and returns the
+    plug-in's accumulator (`sum`, `twos`, `ones`) instead of a masked byte sum.
+    **Behaviour change:** a 16-bit call no longer adds bytes 0x01 + 0x02; it
+    adds the word 0x0102, which is what TunerPro does.
+  - New `verify_sum10()` compares that value with the field a definition
+    stores, reports whether the field was inside the summed range (for the one
+    definition in the library that declares a checksum, it is), and returns
+    `ok=None` for a store width the plug-in silently ignores.
+  - New `TP_CHECKSUM_MODES`, `TP_CHECKSUM_STRUCT_FIELDS`, `TP_CHECKSUM_HRESULTS`
+    and the three struct sizes (`0x38` calculate, `0x24C` checksum info,
+    `0x2C4` plug-in info), each mapped to the host thunk that pre-writes it.
+  - `tests/test_tunerpro_plugins.py` pins all of it with hand-computed vectors,
+    including the case that motivated the old refusal: a field inside its own
+    range cannot reproduce itself, and the answer now says so instead of
+    hedging.
+
+  Still not claimed: which XDF construct supplies the byte-order flag
+  (`<XDFCHECKSUM>` has no endianness attribute), any meaning of the flags beyond
+  that bit, and anything about ECU acceptance.
+
+- **The plug-in factory question is answered from the host.** `TunerPro.exe`
+  resolves `TPCreatePlugin` and `TPReleasePlugin` through `GetProcAddress`
+  (`0x4e3c76`/`0x4e3c7e`), calls `TPCreatePlugin` with no arguments
+  (`0x4e3cac`) and keeps the object at context `+0x214`; the checksum plug-in
+  itself is loaded by path and driven through the five `MMCS*`/`MMMH` exports.
+  `docs/TUNERPRO_RE_PROMPT.md` Q1/Q8 are marked closed and Q9 partial, with the
+  remaining anchors named.
+
+- **The 7SM writer's admission decision is an API answer.** `iaw7sm_admission()`
+  in `guzzionboard/ecu_image_checksums.py` turns the two decisions decoded from
+  `IAW7SMWriter_V0.08` into a description of any candidate image: whether the
+  size is `0xB0000`, whether the twenty jump-table entries at `4..0x50` whose low
+  half-word must be `0x1FA` all pass (with the first failing index), the
+  eleven-character hardware label and where it came from (`identification block`
+  at `0x8FF60..0x8FFFF`, or the `Boot7SM` banner at `0x5FE0..0x5FFF` with its
+  `50`/`64` token), and the program range `[0x6000, 0xAFFFF]` with its word sum.
+  `verify_marelli_7sm()` now carries the object as `admission`, and
+  `inspect_and_propose()` repeats it at the top level, so
+  `POST /api/tools/ecu-checksum` reports *why* the writer would refuse a file and
+  not only whether the checksums agree. On the stock Tuono image: size and gate
+  pass, label `IAW7SMHW310` from the identification block, program sum `23550`.
+  Four known-answer tests cover the gate (`0x1FA` at index 7 fails with
+  `first_bad_index` 7; entry 0 is not examined, matching the writer), both label
+  sources, the no-label case, and the inspection block appearing for 7SM only.
+  This describes a file; it claims nothing about ECU acceptance.
+
+- **The 7SM label finder returns a byte pointer, and the "file too small" dialog
+  never appears.** `verify_7sm_finder_and_bounds.py` settles three loose ends.
+  `0x404853` converts its needle by a *mode* argument (`0x18`/`2`/`0x19`) and
+  walks the image one byte at a time with `CompareMem` (`0x427120`), returning
+  the matched pointer or zero — so the hardware fallback's `+8` is eight bytes,
+  exactly the `64` of `Boot7SM 64Mz`. `0xB0000` is a `GetMem` allocation at
+  `0x401132`, not a check: the file is measured only against its own size, so a
+  short file would be prepared from the rest of the buffer, which is why our
+  helpers refuse anything that is not exactly `0xB0000`. And "This file is to
+  small !!!" (`0x42b5dc`) is unreachable — its only reference tests a flag that
+  was set to 1 four instructions earlier. Also pins the `0x34` arguments:
+  start `0x6000`, length `0xAA000`, which is the size `iaw7sm_upload_region()`
+  encodes.
+
+- **7SM admission is decoded: the writer's own reason to reject a file, and
+  where it gets the hardware label.** `verify_7sm_image_admission.py` reads both
+  decisions out of `IAW7SMWriter_V0.08` and runs them against the stock Tuono
+  image. The plain-image gate (`0x4056c6..0x405715`) requires the low 16 bits of
+  the **twenty** jump-table dwords at offsets `4..0x50` to be `0x1FA`; any
+  mismatch raises *"This file is not a plain 7SM image! No valid jump table."*
+  and clears the write-mode flag at `0x405706`. The stock image passes all
+  twenty, and flipping one entry makes it fail. The hardware label at
+  `object+0x77` is the eleven characters at the image's `IAW7SMHW` marker inside
+  `0x8FF60..0x8FFFF` — `IAW7SMHW310` here — with a `Boot7SM`/`50`/`64` fallback
+  for images without one. That also corrects `7SM-session-order.md` §4, which
+  claimed the gate checks "only word 1". Static decode plus arithmetic over a
+  file; no ECU, adapter or capture.
+
+- **The 7SM file half is closed end to end, and the upload encoding turns out to
+  be one we already ship.** `verify_7sm_upload_path.py` decodes the prepare
+  routine at `0x4055c2`: open, size, read, size compare, close — four file calls
+  and no write, so the writer stamps the checksum and encodes the region in
+  memory and never touches your file. It then stamps the checksum (`0x8FF9A` /
+  `0x8FF9C`), sums the bytes of `0x6000..0xAFFFF` into `object+0x63` (so the sum
+  covers the words just written), records the range and encodes the region with
+  `0x403d93`. That byte sum is the third field of the `31 C5` frame, which makes
+  the prepare stage the input to the write orchestration rather than a separate
+  story. A zero checksum field is left alone: the block is skipped at
+  `0x40589e`. The encoding is `iaw5am_encode` — emulating the real routine over
+  the stock image matches it on all 696,320 bytes — so `iaw7sm_program_sum()`
+  and `iaw7sm_upload_region()` now sit in `guzzionboard/firmware.py`, pinned by
+  tests on the stock image and on synthetic data. Static decode plus emulation
+  over a file; no ECU, adapter or capture.
+
 - **7SM checksum confirmed against a stock read.**
   `verify_marelli_7sm` reproduces the stored checksum of
   `guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin` (exactly

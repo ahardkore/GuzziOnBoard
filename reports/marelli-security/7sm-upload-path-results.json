@@ -1,0 +1,110 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "static_only": true,
+  "transmitted": false,
+  "image": {
+    "name": "hw310-6404DB51-2016Tuono-stock.bin",
+    "sha256": "680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a",
+    "size": 720896
+  },
+  "prepare": {
+    "entry": "0x4055c2",
+    "returns": "1 on success (0x405a87)",
+    "file_calls_in_order": [
+      "0x417300",
+      "0x417430",
+      "0x417480",
+      "0x416f30"
+    ],
+    "writes_the_file_back": false,
+    "write_flag": {
+      "cleared": "0x40562a",
+      "set": "0x405659",
+      "set_only_after": "0x417480 read matched 0x417430 size"
+    },
+    "steps": [
+      "open 0x417300",
+      "size 0x417430",
+      "read 0x417480",
+      "size compare 0x405666..0x4056a6",
+      "plain-image gate 0x4056c6",
+      "hardware label 0x405715",
+      "checksum 0x405886",
+      "byte sum 0x4059a9",
+      "range 0x4059ed",
+      "encode 0x405a1e",
+      "close 0x416f30"
+    ]
+  },
+  "checksum": {
+    "skipped_when": "the dword at 0x8FF9A is zero (0x408040 + je 0x4059a9)",
+    "word_ranges": [
+      [
+        "0x6000",
+        "0x7fff"
+      ],
+      [
+        "0x18000",
+        "0xaffff"
+      ]
+    ],
+    "minus_one": "0x40595e",
+    "stores": [
+      "0x8FF9A = sum",
+      "0x8FF9C = 0xFFFF - sum"
+    ],
+    "stock": {
+      "sum_word": "0x8b00",
+      "inv_word": "0x74ff",
+      "byte_sum": "0x5bfe",
+      "word_sum_held": "0x8b00",
+      "range": [
+        "0x6000",
+        "0xaffff"
+      ]
+    },
+    "zero_field_control": {
+      "sum_word": "0x0",
+      "inv_word": "0x0",
+      "byte_sum": "0x5a00",
+      "word_sum_held": "0x0",
+      "range": [
+        "0x6000",
+        "0xaffff"
+      ]
+    },
+    "byte_sum_covers_the_stamped_words": true
+  },
+  "final_frame": {
+    "builder": "0x407058",
+    "caller": "0x404f4f (0x31 C5)",
+    "shape": "31 c5 <start:3 BE> <end:3 BE> <byte sum:2 BE>",
+    "length": "0x0a",
+    "arguments": [
+      "object+0x5b start",
+      "object+0x5f end",
+      "object+0x63 byte sum"
+    ],
+    "stock_frame": "31 c5 00 60 00 0f ff ff 5b fe"
+  },
+  "transfer_encoding": {
+    "routine": "0x403d93",
+    "region": [
+      "0x6000",
+      "0xaffff"
+    ],
+    "bytes_encoded": 696320,
+    "index": "offset & 7 across the whole region (not per 16-byte block)",
+    "same_as": "guzzionboard.firmware.iaw5am_encode",
+    "matches_product_on_stock_image": true,
+    "encoded_sha256": "c679648bf8e1d0e950faa443e226c041a0b0d41b642993183fa21911d567d6b4",
+    "plain_sha256": "633fec6cff5ca20a7c5f20965d39e7b6a9d21a6f57d5c8570eb1355b705b2025"
+  },
+  "not_claimed": [
+    "that an ECU accepts this frame or this encoding",
+    "that the 31 C5 label in 7SM-session-order.md is the ECU routine id",
+    "that other 7SM hardware families use 0x6000..0xAFFFF",
+    "anything about provenance or redistribution of the image"
+  ]
+}

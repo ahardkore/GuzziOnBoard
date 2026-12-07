@@ -17,6 +17,8 @@ frozen worker binary. Its containment is tested where the worker is built.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from guzzionboard.checksums import ChecksumProvider, ChecksumUnavailable
@@ -132,3 +134,14 @@ def test_the_descriptor_says_how_the_provider_runs():
     described = isolated.as_dict()
     assert "fresh-python-process" in described["isolation"]
     assert described["isolation_timeout_seconds"]
+
+
+def test_worker_refuses_valid_json_that_is_not_an_object(monkeypatch):
+    import subprocess
+
+    from guzzionboard.checksums import _run_worker
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(
+        a[0], 0, stdout=b"[]", stderr=b""))
+    with pytest.raises(ChecksumUnavailable, match="expected an object"):
+        _run_worker(Path("plugin.py"), {}, command=["worker"])

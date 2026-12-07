@@ -1,0 +1,70 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "static_only": true,
+  "transmitted": false,
+  "image": {
+    "name": "hw310-6404DB51-2016Tuono-stock.bin",
+    "sha256": "680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a",
+    "size": 720896
+  },
+  "admission_gate": {
+    "loop": "0x4056c6..0x405715",
+    "entries_checked": 20,
+    "first_index": 1,
+    "last_index": 20,
+    "entry_stride": 4,
+    "read_width": 16,
+    "required_word": "0x1fa",
+    "entry_zero_checked": false,
+    "reader": "0x4271a0 (movzx eax, word [eax])",
+    "on_mismatch": "message 0x42b23e, then object+0x73 = 0 at 0x405706",
+    "failure_message": "This file is not a plain 7SM image!\nNo valid jump table.",
+    "unflagged_path": "0x405834 -> 0x405a8e (no entry is read)",
+    "stock_image_passes": true
+  },
+  "hardware_label": {
+    "destination": "object+0x77",
+    "primary": {
+      "window": [
+        "0x8ff60",
+        "0x8ffff"
+      ],
+      "search_literal": "IAW7SMHW",
+      "copied_chars": 11,
+      "stock_image_marker_at": "0x8ffa2",
+      "stock_image_label": "IAW7SMHW310"
+    },
+    "fallback": {
+      "reached_only_if": "the primary search finds nothing (je 0x405793)",
+      "window": [
+        "0x5fe0",
+        "0x5fff"
+      ],
+      "search_literal": "Boot7SM",
+      "comparators": {
+        "50": "IAW7SMHW1xx",
+        "64": "IAW7SMHW3xx"
+      },
+      "compare_polarity": "0x408080 returns 1 on equality, so `je` after it is taken when the strings differ",
+      "stock_image_window_text": "............MM Boot7SM 64Mz r02.",
+      "stock_image_matching_tokens": [
+        "64"
+      ],
+      "two_chars_at_marker_plus_8": "64",
+      "stock_image_consulted": false
+    }
+  },
+  "negative_controls": [
+    {
+      "patch": "word at 4*7 -> 0x1FB",
+      "gate_passes": false
+    }
+  ],
+  "not_claimed": [
+    "the return type of 0x404853 (byte pointer vs character pointer); both readings land on the same two characters in the stock image",
+    "what a label other than IAW7SMHW3xx selects in the write path",
+    "that every 7SM image carries both blocks",
+    "ECU acceptance of anything"
+  ]
+}

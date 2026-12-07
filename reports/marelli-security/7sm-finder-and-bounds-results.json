@@ -1,0 +1,73 @@
+{
+  "artifact": "IAW7SMWriter_V0.08.exe",
+  "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+  "static_only": true,
+  "transmitted": false,
+  "image": {
+    "name": "hw310-6404DB51-2016Tuono-stock.bin",
+    "sha256": "680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a",
+    "size": 720896
+  },
+  "finder": {
+    "entry": "0x404853",
+    "returns": "ret 0x14",
+    "result": "byte pointer into the image, or 0",
+    "needle_conversion": {
+      "0x18": "0x4265a0",
+      "2": "0x4265f0",
+      "0x19": "verbatim pointer"
+    },
+    "window": "image+start .. image+end-needle_length",
+    "compare_helper": {
+      "address": "0x427120",
+      "kind": "CompareMem",
+      "returns": "1 on equality, 0 otherwise"
+    },
+    "cursor_store": "0x404923 (mov [esp+4], eax)",
+    "cursor_return": "0x404934 (mov eax, [esp+4])",
+    "stock_matches": {
+      "IAW7SMHW": "0x8ffa2",
+      "Boot7SM": "0x5fef"
+    },
+    "fallback_offset_is_bytes": {
+      "marker_plus_8": "64",
+      "marker_plus_7": " 6"
+    }
+  },
+  "buffer": {
+    "size": "0x0b0000",
+    "allocator": "0x426e10 (GetMem)",
+    "allocated_at": "0x401132",
+    "stored_at": "object+0x4f",
+    "object": "0x42f82c (global)",
+    "allocation_failure_message": "Was not able to allocate memory!",
+    "file_size_validated_against_it": false,
+    "short_read": "silent: 0x4056a6 je 0x405a8e closes and returns 0"
+  },
+  "dead_dialog": {
+    "text": "This file is to small !!!",
+    "box": "Info",
+    "site": "0x405a90",
+    "only_reference": "0x405669 je 0x405a90",
+    "why_unreachable": "object+0x73 was set to 1 at 0x405659 with no store before the test"
+  },
+  "request_download": {
+    "builder": "0x404551",
+    "arguments": [
+      "object",
+      "0x6000",
+      "1",
+      "0xAA000"
+    ],
+    "start": "0x6000",
+    "length": "0xaa000",
+    "start_plus_length": "0xb0000",
+    "equals_image_size": true
+  },
+  "not_claimed": [
+    "what the 0x34 argument 1 (the constant 1) means to the ECU",
+    "that a short file is accepted by the ECU rather than by this tool",
+    "that the dead dialog was ever reachable in an older build",
+    "that other 7SM families share 0x6000..0xAFFFF"
+  ]
+}

@@ -62,10 +62,16 @@ Call sites of the request builders, in address order:
 0x406743        Login Ok logged
 0x4067a1 -> 0x403c1c  0x20 01   stop diagnostic session
 0x4067c3 -> 0x405366  0x82 01   stop communication
-0x406ad2 -> 0x404551  0x34      request download   [0x6000, 0xB0000)
+0x406ad2 -> 0x404551  0x34      request download   start 0x6000, length 0xAA000
 0x406c2a -> 0x4029e1  0x36      transfer data
 0x406cc1 -> 0x406a27  0x37      transfer exit
 ```
+
+The `31 C5` call at `0x404f74` is fed `object+0x5b`, `object+0x5f` and the word
+at `object+0x63` (`0x404f5d`, `0x404f64`, `0x404f6b`), i.e. the program range and
+the byte sum the prepare stage computed — `31 c5 00 60 00 0f ff ff 5b fe` for
+the stock image. The label "erase status poll" above describes when it runs;
+[7SM-upload-path.md](7SM-upload-path.md) decodes the frame itself.
 
 The identity block (`0x4060ab..0x406347`) is composed **before** the session
 opens: the writer reads six fields, prints `Drawing: ` … `Tester: `, and only
@@ -131,15 +137,24 @@ model for either value; do not promote "1/2" to a model claim.
 
 ## 4. Jump-table gate (re-verified here)
 
-`0x4054db..0x405715` is the "plain image" admission check. With
-`obj+0x73 == 1` it checks only word 1 of the load table against `0x1FA`; with
-the flag at 0 it walks the table. A failing word logs
+`0x4056c6..0x405715` is the "plain image" admission check. With
+`obj+0x73 == 1` it reads the **twenty** words at image offsets `4*i`,
+`i = 1..20`, through a 16-bit load (`0x4271a0` is `movzx eax, word [eax]`) and
+requires every one to equal `0x1FA`; entry 0 and the high half of each dword are
+not examined. A failing word logs
 `This file is not a plain 7SM image!\nNo valid jump table.` (`0x42b23e`) in an
-`Error` box (`0x42bd02`) and clears `obj+0x73`. Emulated cases in
-`7sm-selector-origin-results.json`: clean table → no dialog either way; a wrong
-word at index 7 → one dialog for both flag values. That behaviour is also
-implemented in `verify_7sm_selector_origin.py` and should be preferred over the
-older prose in `REPORT.md` where the two differ.
+`Error` box (`0x42bd02`) and clears `obj+0x73` at `0x405706`, which is what
+disables the write mode. Emulated cases in `7sm-selector-origin-results.json`:
+clean table → no dialog; a wrong word at index 7 → one dialog and the flag
+cleared. That behaviour is also implemented in `verify_7sm_selector_origin.py`.
+
+Earlier wording here said the flagged path checks "only word 1" and that the
+unflagged path "walks the table". Both were wrong. Twenty entries are checked,
+and the flag is re-tested later, at `0x405838`: with the flag at 0 the program
+jumps to `0x405a8e` and no entry of the table is read. The three emulated cases
+all reach the loop because the slice begins at `0x4056c6`, past that dispatch.
+The static decode and the run against the stock image are in
+`verify_7sm_image_admission.py` ([report](7SM-image-admission.md)).
 
 ## 5. Limits
 

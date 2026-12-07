@@ -13,6 +13,8 @@ from guzzionboard.firmware import (
     entropy_estimate,
     extract_hardware_strings,
     hardware_family,
+    iaw7sm_program_sum,
+    iaw7sm_upload_region,
     is_blank,
     looks_like_vector_table,
     summarise_findings,
@@ -334,3 +336,34 @@ def test_upload_checksum_covers_all_but_two_bytes():
     assert checksum == checksums(region[:IAW5AM_CHECKSUM_LEN])["sum16"]
     # Over the device form too, since the payload is the same.
     assert iaw5am_upload_checksum(bytes(0x4000) + region) == checksum
+
+
+# ------------------------------------------------------------ 7SM upload
+
+
+def test_iaw7sm_program_sum_covers_0x6000_to_0xaffff_inclusive():
+    image = bytes(range(256)) * (0xB0000 // 256)
+    region = image[0x6000:0xB0000]
+    assert len(region) == 0xAA000
+    assert iaw7sm_program_sum(image) == sum(region) & 0xFFFF
+    # bytes outside the region do not contribute
+    other = bytearray(image)
+    other[0] = (other[0] + 255) & 0xFF
+    other[0xB0000 - 1] = (other[0xB0000 - 1] + 7) & 0xFF
+    assert iaw7sm_program_sum(bytes(other)) != iaw7sm_program_sum(image)
+
+
+def test_iaw7sm_upload_region_is_the_5am_transform_of_the_program_region():
+    # The writer's 0x403d93 is the same per-byte pattern as the 5AM blob
+    # encoder; only the region differs. Verified against the real routine in
+    # reports/marelli-security/verify_7sm_upload_path.py.
+    image = bytes((i * 37 + 11) & 0xFF for i in range(0xB0000))
+    encoded = iaw7sm_upload_region(image)
+    assert len(encoded) == 0xAA000
+    assert encoded == iaw5am_encode(image[0x6000:0xB0000])
+    assert encoded != image[0x6000:0xB0000]
+
+
+def test_iaw7sm_upload_region_refuses_a_file_that_is_not_0xb0000():
+    with pytest.raises(FirmwareError):
+        iaw7sm_upload_region(bytes(0xB0001))

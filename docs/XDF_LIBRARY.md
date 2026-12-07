@@ -43,9 +43,11 @@ tables** and the real, named tables are already there.
 
 **All 128 cataloged definitions** are vendored — 4430 tables, 2156
 constants and 518 flags in total, every one parse-checked by
-`guzzionboard.maps.XdfFile`. 94 come from the GuzziDiag archive; the 13 Buell
-(XBTune) and 21 Honda PGM-FI definitions are marked `research_only` in
-`catalog.json`:
+`guzzionboard.maps.XdfFile`. 94 come from the GuzziDiag archive; all 13 Buell
+(XBTune) and 12 of the 21 Honda PGM-FI definitions are marked `research_only`
+in `catalog.json`. The other Honda definitions are not thereby validated for
+ordinary builds; the two supported offline builders are constrained to exact
+source-image/XDF combinations described below:
 
 | Brand | Files | | Brand | Files |
 |---|---|---|---|---|

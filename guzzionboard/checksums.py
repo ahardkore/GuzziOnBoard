@@ -1,6 +1,7 @@
 """Explicit, process-isolated calibration-checksum plugin interface.
 
-No ECU calibration checksum algorithm is bundled here. A provider is selected
+This module provides the plugin interface; narrowly scoped built-in Honda
+providers are registered elsewhere. A provider is selected
 by id (never guessed), must name every XDF checksum it supports, must update and
 verify deterministically, and is fingerprinted into the tuning plan.
 
@@ -117,6 +118,8 @@ def _run_worker(path: Path, request: dict, *,
             f"isolated {label} worker returned invalid output"
             + (f": {detail}" if detail else "")
         ) from exc
+    if not isinstance(response, dict):
+        raise ChecksumUnavailable(f"isolated {label} worker returned invalid output: expected an object")
     if result.returncode != 0 or not response.get("ok"):
         raise ChecksumUnavailable(
             f"isolated {label} plugin failed: {response.get('error') or 'unknown worker error'}"

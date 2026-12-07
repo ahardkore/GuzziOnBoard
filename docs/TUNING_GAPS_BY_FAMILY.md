@@ -1,0 +1,229 @@
+# Tuning research gaps by motorcycle and ECU family
+
+Inventory date: 2026-12-07. This is a source-tree research inventory, not a
+claim of compatibility or an exhaustive inventory of motorcycles ever made.
+It covers every one of the 60 catalog profiles, including generic and
+ECU-only profiles, plus the bundled XDF families and separate research tools.
+A model/year mapping is a lead, not ECU identification. Check the exact entry
+in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
+fitment conclusion; unmapped profiles must not be inferred to fit a vehicle.
+See [catalog schema](CATALOG_SCHEMA.md), [XDF library](XDF_LIBRARY.md),
+[programming](PROGRAMMING.md) and [physical validation](PHYSICAL_VALIDATION.md).
+
+## Evidence needed for a tuning workflow
+
+Every row inherits these open requirements, even when the profile can read
+or an XDF exists. These are research priorities, **not permission to write**:
+
+1. Establish exact manufacturer, model, year/market, ECU part number, hardware,
+   software and calibration identity from attributable primary evidence; resolve
+   conflicting fitments. A shared size, ID or model name is insufficient.
+2. Establish full memory geometry and an independently repeatable, complete
+   original/backup, distinguishing a snapshot, a partial page or unserved region
+   from full firmware. Verify error handling and no stale/delayed responses.
+3. Match each definition to that exact image: base address, byte order, axes,
+   scaling, table semantics and limits. Characterize unsupported XDF features
+   ([TunerPro gaps](TUNERPRO_GAPS.md)); inspect all changes. Research-only XDFs
+   do not become authorized builds merely because they render.
+4. Independently establish calibration checksum **and**, where applicable,
+   signatures/authentication, bootloader admission and image boundaries. A
+   checksum match or a local research copy does not prove fitment or flash safety.
+5. Before considering physical programming, establish exact write/session
+   sequence, voltage and engine-state requirements, recovery after interruption,
+   independent readback, and controlled bench/hardware validation. No such
+   validation is claimed by this project. Offline/simulator tests do not prove it.
+6. Validate proposed calibration changes against measured wideband/dyno data,
+   mechanical limits, drivability and applicable law with qualified supervision.
+   No supplied map or algorithm constitutes a safe tune recommendation.
+
+Standard physical flashing is gated, but separately confirmed experimental
+Tools can write Buell DDFI EEPROM, a narrowly scoped Harley Delphi tune, and
+rusEFI working settings/burn. These are distinct operations, **not validated
+firmware flashing**; see the special cases below. Never infer that a capability
+flag below authorizes a write. No new capability is enabled by this document.
+
+## Catalog profile inventory
+
+The motorcycle makes are exact names from vehicle mappings, not a compatibility
+claim; “ECU-only” means no vehicle mapping in this catalog. “Read” is the raw
+`memory.read_supported` flag only, not proof of a full or verified backup.
+The final column records a profile-specific gap or qualification from the catalog;
+all six shared requirements above still apply. Search the profile ID in
+`guzzionboard/catalog/ecus/` for detailed sources, scopes and current gates.
+
+| Profile ID | ECU/profile | Catalog motorcycle makes | Memory read flag | Profile-specific remaining gap / scope |
+| --- | --- | --- | --- | --- |
+| `11mp` | Marelli 11MP | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
+| `15m` | IAW 15M | Ducati, Moto Guzzi | no / unspecified | Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented. |
+| `15p` | Magneti Marelli IAW 15P | Aprilia, Gilera, Malaguti, Moto Morini, Piaggio | no / unspecified | Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented. |
+| `15rc` | IAW 15RC | Moto Guzzi | no / unspecified | Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented. |
+| `16m` | IAW 16M | Aprilia, Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
+| `59m` | Magneti Marelli IAW 59M | Ducati | no / unspecified | Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. |
+| `5am` | IAW 5AM | Aprilia, Ducati, Gilera, Moto Guzzi, Moto Morini | yes | The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. |
+| `7sm` | IAW 7SM | Aprilia, BMW Motorrad, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
+| `bikestudio_reference_only` | BikeStudio vehicle/ECU part reference (not an ECU family) | Honda, Yamaha | no / unspecified | No ECU memory protocol or programming implementation comes from part fitment data. |
+| `bmw_can_research` | BMW Motorrad CAN research (broadcast frames only) | BMW Motorrad | no / unspecified | No BMW memory-access sequence, geometry or security definition was recovered; this build refuses the operation. |
+| `delphi_mt05_kline_research` | Delphi MT05/MT05.2 K-Line KWP2000 (research) | ECU-only / no catalog mapping | no / unspecified | No memory access; seed/key fact cited only, not implemented. |
+| `generic_kwp2000_kline` | Generic KWP2000 / ISO 14230 K-Line (opt-in) | ECU-only / no catalog mapping | no / unspecified | The generic KWP2000 profile exposes no memory read and no write path; readMemoryByAddress (0x23) is not in the read-only allowlist. |
+| `generic_obd_can_11bit` | Generic OBD-II 11-bit CAN (opt-in) | Royal Enfield | no / unspecified | Standard OBD live PIDs and DTCs do not provide ECU memory or flashing. |
+| `generic_obd_iso9141_kline` | Generic OBD-II ISO 9141-2 K-Line (opt-in) | ECU-only / no catalog mapping | no / unspecified | Standard OBD live PIDs and DTCs do not provide ECU memory or flashing. |
+| `generic_uds_can_11bit` | Generic UDS / ISO 14229 11-bit CAN (opt-in) | ECU-only / no catalog mapping | no / unspecified | The generic UDS profile exposes no memory read and no write path; ReadMemoryByAddress (0x23) and the transfer services are not in the read-only allowlist. |
+| `harley_delphi_can_uds` | Harley Delphi CAN identity (research) | Harley-Davidson | no / unspecified | Source memory access needs a vehicle-specific opaque download payload and identity/fitment are unresolved. |
+| `harley_j1850_harleydroid` | Harley-Davidson J1850 VPW (HarleyDroid) | Harley-Davidson | no / unspecified | HarleyDroid diagnostic queries do not implement ECU calibration reading or programming. |
+| `honda_cb500_mgz_a03` | CB500-MGZ-A03 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_cb500_mjw` | CB500-MJW | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_cb500f_dashble` | Honda CB500F DashBle table 11 (year unspecified) | ECU-only / no catalog mapping | yes | No ECU flash writing is implemented for this profile. |
+| `honda_cbr1000rr_2012_us` | CBR1000RR-2012-US | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_cbr1000rr_mel` | CBR1000RR-MEL | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_cbr600rr_2005` | 2005 Honda CBR600RR (source-reported) | Honda | no / unspecified | Honda ECU memory, image validation and programming are not implemented. |
+| `honda_crf110f_kyk` | CRF110F-KYK-D12 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_ctx700_minidash` | Honda CTX700 K-Line (source-reported) | ECU-only / no catalog mapping | no / unspecified | Source covers live diagnostic tables, not flash memory or programming. |
+| `honda_msx125_k26_911` | MSX125-K26-911 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_msx125_k26_sf` | MSX125-K26-B13 / MSX125-K26-C31 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `honda_pgmfi_flash_research` | Honda PGM-FI source-ID flash research | ECU-only / no catalog mapping | yes | No ECU flash writing is implemented for this profile. |
+| `honda_pgmfi_research` | Honda Keihin PGM-FI K-Line (research) | Honda | no / unspecified | No ECU memory read or write in this profile. |
+| `honda_z125m_k0f` | Z125M-K0F-A01 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
+| `kawasaki_er6n_2006` | 2006 Kawasaki ER-6n KDS (source-reported) | Kawasaki | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
+| `kawasaki_kds3_can_research` | Kawasaki KDS3-era CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+| `kawasaki_kds_generic_research` | Kawasaki KDS K-Line (ECU-only research) | ECU-only / no catalog mapping | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
+| `kawasaki_kds_research` | Kawasaki KDS K-Line (research) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
+| `kawasaki_ninja650_2023_2026` | Kawasaki Ninja 650 / EX650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
+| `kawasaki_ninja7_hybrid` | Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported) | Kawasaki | no / unspecified | No source-established ECU programming, checksum, recovery or security access. |
+| `kawasaki_versys650_2012` | Kawasaki Versys 650 2012 (source-reported KDS) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
+| `kawasaki_z650_2023_2026` | Kawasaki Z650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
+| `kawasaki_zx6r_636_2024_2026` | Kawasaki Ninja ZX-6R (636) research (2024–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
+| `kmsk16_kline_research` | Keihin KMSK16 K-Line (research) | ECU-only / no catalog mapping | no / unspecified | Programming sequence not documented; security access is a supplier-specific secret not shipped. |
+| `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+| `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
+| `mbc1` | Magneti Marelli MBC1 | GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
+| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. |
+| `miug3` | Marelli MIU G3 | Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
+| `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
+| `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
+| `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
+| `suzuki_dl650_2017_research` | Suzuki V-Strom DL650XAL7 2017 (SDS research) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_gsxr1000_2004` | Suzuki GSX-R1000 2004 (source-reported SDS) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_gsxr600_2011` | Suzuki GSX-R600 2011 (source-reported SDS) | Suzuki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
+| `suzuki_sds_generic_research` | Suzuki SDS K-Line (ECU-only research) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_sds_gsxr_research` | Suzuki GSX-R / Hayabusa SDS (research) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_sv650_2003` | Suzuki SV650 2003–2005 (source-reported SDS) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_sv650ak7_2007` | 2007 Suzuki SV650AK7 SDS (source-reported) | Suzuki | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
+| `triumph_bonneville_865_2009` | 2009 Triumph Bonneville 865 EFI (source-reported) | Triumph | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
+| `triumph_can_research` | Triumph CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+| `triumph_daytona_675_2012` | 2012 Triumph Daytona 675 Keihin (source-reported) | Triumph | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
+| `yamaha_kline_research` | Yamaha K-Line research (MT / YZF / XSR / Tracer) | Yamaha | no / unspecified | Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation. |
+| `zero_sr_battery_can_research` | Zero SR/SR-F battery & ESC CAN (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+
+## Bundled definition inventory (additional fitment leads)
+
+The following is a count of XDF **catalog labels**, not verified image coverage.
+Some labels do not map one-to-one to ECU profiles, and a definition can list
+additional makes in its `used_by` entries. Consult each `catalog.json` entry
+and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only;
+they permit preview, not ordinary image builds. Two narrowly scoped Honda
+builders are available for exact source-image/XDF combinations, without
+permitting physical flashing. Definitions do not supply originals, validate
+checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
+open for each named definition family.
+
+| XDF catalog brand | ECU / definition family | Definitions |
+| --- | --- | ---: |
+| aprilia | 15P | 1 |
+| aprilia | 5AM | 3 |
+| aprilia | 7SM | 10 |
+| aprilia | MIUG3 | 4 |
+| bmw | MBC1 | 1 |
+| buell | B3R1D | 1 |
+| buell | B3R2D | 1 |
+| buell | B3R3D | 1 |
+| buell | BUECB | 1 |
+| buell | BUEGB | 1 |
+| buell | BUEGC | 1 |
+| buell | BUEIA | 1 |
+| buell | BUEIB | 1 |
+| buell | BUEJA | 1 |
+| buell | BUEOD | 1 |
+| buell | BUEWD | 1 |
+| buell | BUEYD | 1 |
+| buell | BUEZD | 1 |
+| ducati | 15M | 2 |
+| ducati | 16M | 1 |
+| ducati | 59M | 5 |
+| ducati | 5AM | 21 |
+| gasgas | 15P | 3 |
+| gilera | 15P | 1 |
+| gilera | 5AM | 1 |
+| honda | CB500-MGZ-A03 | 1 |
+| honda | CB500-MJW | 1 |
+| honda | CBR1000RR-2012-US | 1 |
+| honda | CBR1000RR-MEL | 1 |
+| honda | CRF110F-KYK-D12 | 1 |
+| honda | HONDA-RESEARCH | 9 |
+| honda | Honda Keihin VFR MGE-701 | 1 |
+| honda | Honda Keihin VFR MGE-773 | 1 |
+| honda | Honda Keihin VFR MGE-D41 | 1 |
+| honda | MSX125-K26-911 | 1 |
+| honda | MSX125-K26-B13 | 1 |
+| honda | MSX125-K26-C31 | 1 |
+| honda | Z125M-K0F-A01 | 1 |
+| husqvarna | MBC1 | 1 |
+| malaguti | MIUG3 | 1 |
+| morini | 5AM | 4 |
+| moto_guzzi | 15M | 4 |
+| moto_guzzi | 15RC | 3 |
+| moto_guzzi | 16M | 3 |
+| moto_guzzi | 5AM | 3 |
+| moto_guzzi | 7SM | 4 |
+| moto_guzzi | MIUG3 | 5 |
+| moto_guzzi | P7 | 1 |
+| moto_guzzi | P8 | 1 |
+| piaggio | 15P | 2 |
+| piaggio | MIU1 | 1 |
+| piaggio | MIUG3 | 7 |
+| scomadi | MIUG3 | 1 |
+
+## Separate research paths not represented by catalog family IDs
+
+- **Buell / DDFI**: 13 research definitions cover source-derived layouts for
+  19 ECM ID prefixes. Full firmware, independent fitment, checksum/signatures,
+  hardware validation and recovery remain open. The experimental EEPROM SET
+  path is limited to fuel/spark maps and axes; it prechecks affected chunks,
+  not a second full image. See [Buell research](BUELL_DDFI_RESEARCH.md).
+- **Harley-Davidson / Delphi CAN**: one source-scoped calibration/tune read and
+  16 KiB tune-write attempt exist separately from generic profile flags. Original
+  is not fully re-read immediately before write; authentication may itself alter
+  ECU state, and checksum, recovery, universal fitment and hardware validation
+  remain open. J1850 diagnostics do not imply tuning. See [Harley tuning](HARLEY_TUNING.md).
+- **rusEFI aftermarket** (any motorcycle with the actual matching controller,
+  not factory Harley Delphi): page read, externally edited same-size copy and
+  confirmed RAM write/burn are source-scoped. INI table decoding, RPM check,
+  persistent-flash proof, complete backup, recovery and hardware validation
+  remain open. See [rusEFI research](RUSEFI_AND_POWERVISION_RESEARCH.md).
+- **Honda Keihin**: narrow A01 and MGZ-A03 checksum builders require exact
+  source-image/XDF pairs; MGZ byte order is inferred. Research reads and VFR
+  candidates do not prove identity, full backup or safe flashing. See
+  [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
+- **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
+  research does not identify a live ECU or prove a tuned image safe. Reproduce
+  against independently sourced authorized images and exact variants before
+  making any broader claim. See [offline toolkit](OFFLINE_TOOLKIT.md) and
+  [checksum evidence](CHECKSUM_AND_DECODER_EVIDENCE.md).
+- **BRT Juken, Dynojet/Power Vision and other proprietary controllers**:
+  offline format or layout research is not an integrated stock-ECU tuning
+  workflow. Exact firmware/format, map meaning, checksum, access, write and
+  recovery evidence remain open. See [tool expansion](TOOL_EXPANSION_RESEARCH.md)
+  and [rusEFI / Power Vision](RUSEFI_AND_POWERVISION_RESEARCH.md).
+- **BMW, Ducati, Energica, Indian, Kawasaki, KTM, Suzuki, Triumph, Yamaha and
+  Zero passive capture decoders**: observed broadcasts or diagnostic values
+  are not calibration memory or tuning definitions. Source scope, exact
+  variants and physical validation remain open; consult [brand tools](BRAND_TOOLS.md)
+  and [external research](EXTERNAL_MOTORCYCLE_RESEARCH.md). Other motorcycles,
+  including those absent from the catalog, remain unknown rather than supported.
+
+## Keeping this inventory honest
+
+Profile IDs and XDF label counts are pinned by `tests/test_tuning_gap_inventory.py`;
+update this document when catalog coverage changes, then review the actual
+sources and operation gates rather than mechanically promoting capabilities.
+Existing dated research reports are historical snapshots; code and tests determine
+what is currently exposed, and neither replaces a physical validation record.

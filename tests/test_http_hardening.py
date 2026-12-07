@@ -183,7 +183,7 @@ def test_a_loopback_bind_stays_frictionless():
 
 # ----------------------------------------------------------------- CSV safety
 @pytest.mark.parametrize("hostile", ["=cmd|' /C calc'!A0", "@SUM(A1)", "\t=1",
-                                     "+HYPERLINK(\"http://x\")", "-1+1"])
+                                     "+HYPERLINK(\"http://x\")", "-1+1", "+nan", "+1_000", "-12 "])
 def test_exported_cells_cannot_become_spreadsheet_formulas(hostile):
     assert csvsafe.cell(hostile).startswith("'")
 

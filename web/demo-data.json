@@ -43,7 +43,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "Unverified transport; no write path exists."
+      "write_blocked_reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
      },
      "kline": {},
      "can": {
@@ -2312,7 +2312,7 @@
       "image_size": null,
       "read_supported": false,
       "write_supported": false,
-      "write_blocked_reason": "Unverified transport; no write path exists."
+      "write_blocked_reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
      },
      "kline": {},
      "can": {
@@ -18416,7 +18416,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "Unverified transport; no write path exists."
+     "write_blocked_reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
     },
     "kline": {},
     "can": {
@@ -23469,7 +23469,7 @@
      "image_size": null,
      "read_supported": false,
      "write_supported": false,
-     "write_blocked_reason": "Unverified transport; no write path exists."
+     "write_blocked_reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
     },
     "kline": {},
     "can": {

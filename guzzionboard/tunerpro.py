@@ -30,11 +30,16 @@ Validation status (project owner's policy, 2026-12-04)
     ``tests/test_tunerpro_plugins.py`` against the vendored pack. Per the
     owner's policy, data verified in the source application counts as
     validated, so those findings are considered validated (see ``VALIDATION``).
-    The policy does not manufacture evidence for what was never recovered:
-    ``SUM1.0``'s stored-field exclusion and byte order, the ``TPCreatePlugin``
-    factory ABI (no in-tree example) and the meaning of the ``flags`` bits
-    remain unconfirmed, and ``calculate_sum10`` still implements only the
-    accumulate step.
+    ``SUM1.0``'s arithmetic is no longer an open question: the stock
+    ``TPChecksumPlugin.dll`` shipped inside the 6.0.540 setups was extracted and
+    read, and ``calculate_sum10``/``verify_sum10`` now implement what its
+    ``MMCSCalculateChecksum`` actually does - a word sum over the whole declared
+    range (the stored field is *not* excluded), with byte order taken from the
+    caller's flag bit. The ``TPCreatePlugin``/``TPReleasePlugin`` factory pair is
+    also settled: both names are resolved by ``GetProcAddress`` in
+    ``TunerPro.exe`` itself. What remains unconfirmed is the meaning of the
+    ``<XDFTABLE flags>`` bits and which XDF attribute feeds the checksum byte
+    order, and the code says so rather than guessing.
 
 Only 32-bit PE32 export directories are parsed. A PE32+ image is refused by
 name rather than read at the PE32 data-directory offset, because an inspection
@@ -60,6 +65,122 @@ PE32_DATA_DIR_OFFSET = 96
 
 SECTION_HEADER_SIZE = 40
 
+#: Where the XDF engine lives, and the limits it enforces. Read out of the
+#: 6.0.540 payloads: the *reader* is ``XDFEditor.dll`` (every element name and
+#: the ``MMXDF*`` RTTI class names are in it), while the save paths that
+#: serialise an object back to XML sit in ``TunerPro.exe`` and in the DLL both.
+#: The version rule at 0x100a4800 in the DLL is the one that matters to a
+#: definition author: the root tag must be ``XDFFORMAT``, ``version`` is parsed
+#: as a float into document+0x38, and anything above the constant at
+#: 0x100c7db8 (1.9f) fails the load with 0x80004005 and
+#: "XDF was created with newer version of the software." (0x100c5994).
+#: 1.9 itself is accepted and sets document+0x34 = 1.
+XDF_FORMAT_VERSION_LIMIT = 1.9
+XDF_VERSION_GATE = {
+    "site": 0x100A4800,
+    "root_tag": "XDFFORMAT",
+    "version_attribute": 0x100C5984,
+    "version_field": 0x38,
+    "limit_constant": 0x100C7DB8,
+    "accepted_flag_field": 0x34,
+    "rejection_hresult": 0x80004005,
+    "rejection_message": 0x100C5994,
+}
+
+#: The only places the reader branches on the file's version, as far as the
+#: image shows: all of them are *legacy* fixups for old files, none adds a
+#: field for newer ones. Constants live in the float pool at 0x100c7d30+.
+XDF_VERSION_BRANCHES = (
+    (0x10049E61, 1.5, "legacy"),
+    (0x1006B438, 1.5, "legacy"),
+    (0x100A368A, 1.6, "legacy"),
+    (0x100A0D0E, 1.2, "legacy"),
+    (0x100A0FA9, 1.2, "legacy"),
+    (0x100A1FA6, 1.2, "legacy"),
+    (0x100A2BAE, 1.2, "legacy"),
+)
+
+#: ``<EMBEDDEDDATA>`` exactly as 6.0.540 writes it, in emission order, from
+#: ``TunerPro.exe`` 0x57d990 (and mirrored in ``XDFEditor.dll`` 0x10094e60).
+#: ``source`` is the offset in the writer's own object, ``format`` the printf
+#: that renders the value, and ``omit_when`` the condition under which the
+#: attribute is left out entirely - which is why the library's items carry so
+#: few of these attributes. Note what this means for ``mmedtypeflags``: it is
+#: the object's stored dword formatted ``0x%.2X``, never a mask the writer
+#: assembles, so TunerPro cannot invent a float bit that the file did not
+#: already carry.
+XDF_EMBEDDED_DATA_FIELDS = (
+    {"attribute": "mmedtypeflags", "source": 0x00, "format": "0x%.2X", "omit_when": "zero"},
+    {"attribute": "mmedaddress", "source": 0x04, "format": "0x%.2X", "omit_when": "zero"},
+    {"attribute": "mmedelementsizebits", "source": 0x08, "format": "int", "omit_when": None},
+    {"attribute": "mmedstartbit", "source": 0x0C, "format": "int", "omit_when": "zero"},
+    {"attribute": "mmedrowcount", "source": 0x10, "format": "int", "omit_when": "zero"},
+    {"attribute": "mmedcolcount", "source": 0x14, "format": "int", "omit_when": "one"},
+    {"attribute": "mmedmajorstridebits", "source": 0x18, "format": "int", "omit_when": None},
+    {"attribute": "mmedminorstridebits", "source": 0x1C, "format": "int", "omit_when": None},
+)
+
+#: The reader's own attribute plumbing, from ``XDFEditor.dll``. The narrow name
+#: strings in either binary belong to writers; the reader compares **wide**
+#: copies (``mmedaddress`` 0x100c5a8c, ``mmedtypeflags`` 0x100c5a10,
+#: ``calculationmethod`` 0x100c604c, ``storeaddress`` 0x100c6030, ``embedinfo``
+#: 0x100c667c) through ``0x100a4d40`` - a linear scan of the parsed attribute
+#: map at document+0x954..0x958 using the wide ``strcmp`` at ``[0x100b1594]``.
+#: ``0x100a4c80`` is the "does this attribute exist" test, ``0x10030000`` the
+#: hex/decimal parser behind it, and ``[0x100b1464]`` is ``atof``.
+XDF_READER = {
+    "embeddeddata": 0x100A4460,
+    "checksum": 0x100A2D00,
+    "attribute_getter": 0x100A4D40,
+    "attribute_test": 0x100A4C80,
+    "attribute_map": (0x954, 0x958),
+    "wide_compare": 0x100B1594,
+    "number_parse": 0x10030000,
+    "float_parse": 0x100B1464,
+}
+
+#: Where the reader puts each ``EMBEDDEDDATA`` attribute on the item object
+#: (``0x100a4460``). Absence is not an error: the getter fails, the store is
+#: skipped, and the field keeps whatever the item's constructor left there
+#: (0x100a449b-0x100a44d0). That is the reader half of the "no mmedaddress"
+#: question - TunerPro does not refuse such an item, and it does not invent a
+#: value at parse time either.
+XDF_EMBEDDED_DATA_READER_FIELDS = {
+    "mmedtypeflags": 0x00,
+    "mmedaddress": 0x04,
+    "mmedelementsizebits": 0x08,
+}
+
+#: ``<XDFCHECKSUM>`` attributes to the offsets the reader stores them at
+#: (``0x100a2dc2`` onward, ``edi`` = the checksum object). ``calculationmethod``
+#: is stored verbatim at +0x460 - there is no range check in the reader, and the
+#: same offset is what the writer formats back out, so the two binaries agree on
+#: the object layout. Rejection of an unsupported value happens in the plug-in
+#: (``0x80070585`` above 2 in the stock one), not here.
+XDF_CHECKSUM_READER_FIELDS = {
+    "storeaddress": 0x454,
+    "calculationmethod": 0x460,
+    "storesizebits": 0x45C,
+    "region_guid": 0x234,
+    "pluginmoduleid": 0x244,
+}
+
+#: ``embedinfo`` lands in fields of its own (+0x5EC type, +0x5F4 value) keyed by
+#: which axis carries it ('x' = 0x78, 'y' = 0x79, at 0x100a18a4-0x100a18d9), so
+#: parsing keeps an axis' own ``EMBEDDEDDATA`` and its legend link side by side.
+#: Which of the two the display or the maths prefers is decided later, outside
+#: this path - the divergence GuzziOnBoard documents is still not settled.
+XDF_EMBEDINFO_FIELDS = {"type": 0x5EC, "value": 0x5F4, "axis_x": 0x78, "axis_y": 0x79}
+
+#: ``<XDFCHECKSUM>`` as 6.0.540 writes it (``TunerPro.exe`` 0x5b59e0): the
+#: element, a child ``REGION``, then these attributes in this order. ``flags``
+#: is rendered ``0x%X`` of the object's stored dword; the numeric fields are
+#: decimal.
+XDF_CHECKSUM_ATTRIBUTES = (
+    "flags", "REGION", "filename", "pluginmoduleid", "dataend", "datastart",
+    "storesizebits", "datasizebits", "calculationmethod", "storeaddress",
+)
+
 #: Validation basis for the TunerPro reverse-engineering findings (project
 #: owner's policy, 2026-12-04). The MMCS ABI contract, the eleven-plugin
 #: census and the XDFTABLE flags round-trip no-op were read directly out of
@@ -67,18 +188,123 @@ SECTION_HEADER_SIZE = 40
 #: TunerPro itself loads and field-uses — cross-checked with objdump/strings
 #: and pinned by tests/test_tunerpro_plugins.py against the vendored pack.
 #: That cross-verification against the source application counts as
-#: validation. It covers the inspected ABI contract only: SUM1.0's
-#: stored-field exclusion and byte order, the TPCreatePlugin factory ABI and
-#: the meaning of the flags bits were never recovered and stay unconfirmed.
+#: validation. It covers the inspected ABI contract and, since the 6.0.540
+#: setups were unpacked, SUM1.0's arithmetic: the stored field is summed with
+#: the rest of the range rather than excluded, and the byte order comes from a
+#: caller flag bit - both read from the stock TPChecksumPlugin.dll itself. The
+#: TPCreatePlugin factory pair is likewise settled from the host. What stays
+#: unconfirmed is which XDF construct supplies that flag (the element has no
+#: endianness attribute) and the meaning of any other flags bit.
 #: The inspection functions themselves are generic PE32/ADX parsers; this
 #: status describes the documented findings, not every file they are pointed
 #: at (a synthetic PE carries no validated identity).
 VALIDATION = (
     "validated against TunerPro's own shipped plug-in binaries and executables "
     "(the ABI TunerPro itself loads and field-uses), cross-checked with "
-    "objdump/strings and pinned by tests against the vendored pack; covers the "
-    "inspected ABI contract, not SUM1.0's stored-field/byte-order behaviour"
+    "objdump/strings and pinned by tests against the vendored pack; the SUM1.0 "
+    "arithmetic is read from the stock TPChecksumPlugin.dll inside the 6.0.540 "
+    "setups, whose payload files this repository extracts and SHA-256-verifies"
 )
+
+#: ``MMCSGetChecksumPluginInfo``: the 0x2C4 struct the host asks a candidate for
+#: and matches a definition against. Read from the stock plug-in at 0x10001010
+#: and from the host's comparison loop at 0x5068b4-0x5068d2. The loop sets
+#: ``esi = 0xC`` and compares dwords while ``esi`` stays non-negative - four
+#: comparisons from ``+8`` - so the identity test is the whole 16-byte GUID, not
+#: twelve dwords as an earlier note had it.
+TP_CHECKSUM_PLUGIN_INFO = {
+    "struct_size": 0x2C4,
+    "size_field": 0x00,
+    "interface_version_field": 0x04,
+    "interface_version": 1,
+    "guid_field": 0x08,
+    "guid_length": 16,
+    "calculator_count_field": 0x18,
+    "host_match_site": 0x5068B4,
+    "host_match_dwords": 4,
+}
+
+#: ``MMCSGetChecksumInfo``: the 0x24C struct that describes one calculator. It
+#: is text plus a type id - no verdict lives here; "ok" comes from the stored
+#: field comparison in ``MMCSCalculateChecksum``.
+#: The fifth export, ``MMMH``, is the plug-in's handshake with the host, and the
+#: host calls it before any checksum is computed. ``TunerPro.exe`` has a thunk at
+#: ``0x506970`` that reads the slot at ``+0x4E0``, skips the call when the
+#: pointer is still null, and otherwise does ``push 0 / push arg / push 0x1388 /
+#: call eax`` — i.e. ``MMMH(0x1388, host_services, 0)``. The plug-in side
+#: (``0x10001580``) checks the first argument against ``0x1388``, stores the
+#: pointer at ``0x10007450`` and, when it is non-null, calls its first function
+#: with a ``0x1C``-byte descriptor. ``MMCSCalculateChecksum`` then refuses with
+#: ``0x80004001`` (E_NOTIMPL) at ``0x10001420`` while that pointer is null, so a
+#: host that never handshakes gets no checksum at all — a failure mode worth
+#: modelling rather than assuming away.
+TP_PLUGIN_HANDSHAKE = {
+    "export": "MMMH",
+    "export_slot": 0x4E0,
+    "plugin_entry": 0x10001580,
+    "reason": 0x1388,
+    "host_thunk": 0x506970,
+    "host_services_global": 0x10007450,
+    "descriptor_size": 0x1C,
+    "calculate_guard_site": 0x10001420,
+    "calculate_guard_error": 0x80004001,
+}
+
+TP_CHECKSUM_INFO_FIELDS = {
+    "size_field": 0x00,
+    "name": 0x04,
+    "name_max": 0x32,
+    "description": 0x36,
+    "description_max": 0x200,
+    "type_id": 0x236,
+    "type_id_max": 0x0F,
+    "cleared": 0x248,
+}
+
+#: The stock checksum plug-in's mode table, in ``calculationmethod`` order: the
+#: index the host puts in ``MMCSCalculateChecksum``'s struct at +0x04, the title
+#: the same DLL returns from ``MMCSGetChecksumInfo`` (VA 0x10005324/0x100053b0/
+#: 0x10005440 in the file inside SetupTunerProRT_v6_0_540.exe) and the transform
+#: it applies to the accumulator afterwards (0x1000148b ``not``, 0x100014d6
+#: ``not``+``inc``).
+TP_CHECKSUM_MODES = (
+    (0, "SUM1.0", "sum"),
+    (1, "TWOSCOMP1.0", "twos"),
+    (2, "ONESCOMP1.0", "ones"),
+)
+
+#: Struct sizes the two sides pre-check, with the VA that checks each. The host
+#: writes the size itself before calling: 0x38 at 0x50629b (calculate), 0x2C4 at
+#: 0x5062c1 (plugin info) and 0x24c at the ``MMCSGetChecksumInfo`` wrapper. A
+#: plug-in answers 0x80070666 when the number it finds is not its own.
+TP_CHECKSUM_STRUCT_SIZE = 0x38
+TP_CHECKSUM_INFO_STRUCT_SIZE = 0x24C
+TP_CHECKSUM_PLUGIN_INFO_STRUCT_SIZE = 0x2C4
+
+#: Fields of the 0x38-byte ``MMCSCalculateChecksum`` struct, by the offsets the
+#: stock DLL actually reads (0x10001688-0x10001694, 0x10001825-0x1000182a).
+TP_CHECKSUM_STRUCT_FIELDS = {
+    0x00: "struct_size (must be 0x38)",
+    0x04: "checksum_index",
+    0x08: "bin_data (pointer)",
+    0x0C: "bin_size",
+    0x10: "data_start",
+    0x14: "data_end",
+    0x1C: "store_address",
+    0x20: "store_size_bits",
+    0x24: "store_flags",
+    0x28: "calc_size_bits",
+    0x2C: "calc_flags",
+}
+
+#: HRESULTs the stock DLL returns, read at the VA noted.
+TP_CHECKSUM_HRESULTS = {
+    0x80070057: "invalid argument (0x100013b4, 0x1000151a, 0x100018d0)",
+    0x80070666: "struct size mismatch (0x100013d0)",
+    0x80070585: "invalid checksum index (0x10001454)",
+    0x800701E7: "range or store address beyond the bin (0x100016aa, 0x10001874)",
+    0x80004001: "no bin loaded (0x1000142a)",
+}
 
 
 @dataclass(frozen=True)
@@ -475,38 +701,186 @@ def inspect_pe_exports_bytes(data: bytes, *, name: str = "uploaded.dll") -> Tune
     )
 
 
-def calculate_sum10(image: bytes, start: int, end: int, size_bits: int = 16) -> int:
-    """Sum the bytes of ``image[start:end + 1]`` and mask to ``size_bits``.
+@dataclass(frozen=True)
+class Sum10Check:
+    """One SUM1.0-family verdict against the stored field a definition declares."""
 
-    This is only the accumulate step of a TunerPro-style SUM checksum. It does
-    **not** read, exclude or write a stored checksum field, and it does not apply
-    a byte order, because neither behaviour could be confirmed:
+    computed: int
+    stored: int | None
+    ok: bool | None
+    store_in_range: bool
+    note: str
 
-    - Whether the stored field is excluded from its own sum is the detail that
-      decides if a computed value matches anything. ``ecu_image_checksums``
-      answers it for IAW 7SM from the writer's own disassembly, which zeroes
-      ``0x8FF9A``/``0x8FF9C`` before accumulating, and
-      ``tests/test_marelli_checksums.py`` pins it. No equivalent reference was
-      available for TunerPro's SUM1.0 calculator, so this function does not
-      guess. A sum that silently includes its own stored field is wrong for
-      every region that contains it, and the caller cannot tell from the result.
-    - ``docs/TUNERPRO_GAPS.md`` names the model to read first: checksum type,
-      storage address, range and byte order. Range and width are implemented
-      here. Storage address and byte order are not.
 
-    An earlier revision of this function accepted ``store_addr`` and
-    ``little_endian``, validated both, and then ignored both - which read as a
-    complete checksum and behaved as a partial one. Callers that need a stored
-    field compared or repaired should implement it against a reference.
+def _sum10_accumulate(
+    image: bytes, start: int, end: int, size_bits: int, little_endian: bool
+) -> int:
+    """The stock plug-in's accumulate loop, transcribed from 0x10001660.
+
+    The loop reads ``(size_bits + 7) >> 3`` bytes per step and advances by
+    ``size_bits >> 3``, so for every whole-byte width the two agree. The read is
+    skipped when ``offset + step - 1`` is not below the range limit
+    (0x10001790-0x1000179f: ``cmp esi, 4`` / ``ja``, then
+    ``lea eax, [esi - 1]`` / ``add eax, edi`` / ``cmp eax, ecx`` / ``jae``), and
+    a skipped step still adds the cleared accumulator word - i.e. contributes
+    zero. The total wraps in 32 bits.
+    """
+    step = (size_bits + 7) // 8
+    stride = size_bits // 8
+    if step > 4:
+        raise ValueError("size_bits must describe a field of at most 32 bits")
+    order = "little" if little_endian else "big"
+    total = 0
+    offset = start
+    while offset <= end:
+        if offset + step <= end + 1:
+            total = (total + int.from_bytes(image[offset : offset + step], order)) & 0xFFFFFFFF
+        offset += stride
+    return total
+
+
+def calculate_sum10(
+    image: bytes,
+    start: int,
+    end: int,
+    size_bits: int = 16,
+    *,
+    little_endian: bool = False,
+    mode: str = "sum",
+) -> int:
+    """TunerPro's SUM1.0 accumulator over ``image[start:end + 1]``, as shipped.
+
+    Read from ``TPChecksumPlugin.dll`` inside ``SetupTunerProRT_v6_0_540.exe``
+    (payload SHA-256 ``d70a469280c29413259d634fb1bdb90e9e3167a3c6730fd0312f02e3fa5f03de``,
+    ``MMCSCalculateChecksum`` at 0x100013a0,
+    accumulate loop at 0x10001660). The rules it establishes, all of which this
+    function now applies:
+
+    - **The stored field is not excluded.** The loop walks the whole declared
+      range; nothing clears or skips the bytes at ``store_address`` even when
+      they fall inside it (which, for the one definition in the library that
+      declares a checksum, they do: data 0..0x3FFFF with the field at 0x3FFF8).
+      That was the open question in ``docs/TUNERPRO_GAPS.md``, and the answer is
+      the less convenient one.
+    - **Word width and stride are both ``size_bits``.** ``(size_bits + 7) >> 3``
+      bytes are read per step, but the cursor advances by ``size_bits >> 3``, so
+      for every whole-byte width the two agree; a ragged tail adds nothing.
+    - **Byte order is a caller flag, not a property of the file.** ``0x100017b3``
+      tests bit 1 of the struct's flags word: set means the bytes are read
+      little-endian, clear means they are byte-swapped before being added. It is
+      the same bit the store side tests at ``0x1000188f``/``0x100018a3``.
+    - ``mode`` selects the transform applied to the finished accumulator:
+      ``sum`` (SUM1.0, index 0 -> 0x100014f1), ``twos`` (TWOSCOMP1.0, index 1
+      -> 0x100014bb, ``not`` then ``inc`` at 0x100014dc-0x100014e1) or ``ones``
+      (ONESCOMP1.0, index 2 -> 0x1000148b, ``not`` alone at 0x100014a6).
+
+    Raises ``ValueError`` for a region or width the plug-in would reject rather
+    than returning a number that looks computed. The plug-in's own guards are
+    the ``0x800701E7`` return when the byte limit runs past the bin and the
+    ``0x80070057`` return for a width below 8; both are visible in the
+    ``MMCSCalculateChecksum`` prologue at 0x100013a0.
     """
     if size_bits < 8 or size_bits % 8 != 0:
         raise ValueError("size_bits must be a positive multiple of 8")
+    if mode not in {name for _, _, name in TP_CHECKSUM_MODES}:
+        raise ValueError(f"unknown checksum mode {mode!r}")
     if start < 0 or start > end or end >= len(image):
         raise ValueError(
             f"checksum data region {start:#x}..{end:#x} is out of bounds for a "
             f"{len(image):#x}-byte image"
         )
-    return sum(image[start : end + 1]) & ((1 << size_bits) - 1)
+    total = _sum10_accumulate(image, start, end, size_bits, little_endian)
+    # The dispatcher at 0x10001434 branches on the calculator index at struct+4
+    # and each branch transforms the same accumulator:
+    #   index 1 (TWOSCOMP1.0) -> 0x100014bb, `not eax` (0x100014dc) then
+    #     `inc eax` (0x100014e0), so two's complement is ``~total + 1``;
+    #   index 2 (ONESCOMP1.0) -> 0x1000148b, `not dword ptr [ebp-4]`
+    #     (0x100014a6), so one's complement is ``~total``.
+    # Earlier revisions had these two swapped, which is why the mapping is
+    # spelled out with its VAs here.
+    if mode == "twos":
+        total = ((~total) + 1) & 0xFFFFFFFF
+    elif mode == "ones":
+        total = (~total) & 0xFFFFFFFF
+    return total
+
+
+def verify_sum10(
+    image: bytes,
+    *,
+    data_start: int,
+    data_end: int,
+    data_size_bits: int = 16,
+    store_address: int,
+    store_size_bits: int = 16,
+    little_endian: bool = False,
+    mode: str = "sum",
+) -> Sum10Check:
+    """Compute SUM1.0 and compare it with the field the definition stores.
+
+    The store half is transcribed from 0x10001800: the accumulator is truncated
+    to ``store_size_bits`` (``movzx eax, dx`` at 0x10001809), written at
+    ``store_address`` in the caller's byte order (0x1000188f and 0x100018a3 test
+    bit 1 of the struct's store flags), and only for widths 8, 16 and 32 - any
+    other width returns ``S_OK`` **without writing anything**
+    (0x1000188a ``cmp edi, 0x20`` / ``jne 0x100018c7``), which is why ``ok`` is
+    ``None`` there instead of a silent pass. ``0x800701E7`` guards
+    ``store_address + store_size_bits/8`` against the image end (0x10001832).
+
+    ``store_in_range`` reports whether the field lies inside the summed range.
+    For the stock calculator it does not change the sum - the bytes are summed
+    with or without it - but a caller comparing against a definition should know
+    which situation it is in.
+    """
+    if store_size_bits not in (8, 16, 32):
+        computed = calculate_sum10(
+            image, data_start, data_end, data_size_bits,
+            little_endian=little_endian, mode=mode,
+        )
+        return Sum10Check(
+            computed=computed,
+            stored=None,
+            ok=None,
+            store_in_range=data_start <= store_address <= data_end,
+            note=(
+                f"the plug-in stores only 8/16/32-bit fields; a "
+                f"{store_size_bits}-bit store returns S_OK and writes nothing "
+                f"(0x1000188a-0x100018c7)"
+            ),
+        )
+    width = store_size_bits // 8
+    if store_address < 0 or store_address + width > len(image):
+        raise ValueError(
+            f"store address {store_address:#x} (+{width} bytes) is beyond the "
+            f"{len(image):#x}-byte image; the plug-in returns 0x800701E7"
+        )
+    computed = calculate_sum10(
+        image, data_start, data_end, data_size_bits,
+        little_endian=little_endian, mode=mode,
+    )
+    order = "little" if little_endian else "big"
+    stored = int.from_bytes(image[store_address : store_address + width], order)
+    mask = (1 << store_size_bits) - 1
+    return Sum10Check(
+        computed=computed,
+        stored=stored,
+        ok=(computed & mask) == stored,
+        store_in_range=data_start <= store_address <= data_end,
+        note="stored field is summed as part of the range when it lies inside it",
+    )
+
+
+def xdf_version_supported(version: float) -> bool:
+    """Whether 6.0.540's XDF editor would load a definition at ``version``.
+
+    The rule is ``<=``, not ``<``: the comparison at 0x100a4883 is
+    ``comiss xmm0, [0x100c7db8]`` followed by ``jbe`` to the accept path, with
+    1.9f in the constant, so a definition that declares exactly ``1.90`` loads
+    and one that declares more is refused with the "newer version of the
+    software" error. Values are compared as floats because that is how the
+    reader gets them - ``atof`` on the attribute text, stored at document+0x38.
+    """
+    return float(version) <= XDF_FORMAT_VERSION_LIMIT
 
 
 def parse_adx_summary(xml_text: str | bytes) -> dict[str, Any]:

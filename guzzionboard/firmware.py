@@ -192,6 +192,59 @@ def iaw5am_upload_checksum(image: bytes) -> int:
 
 
 # --------------------------------------------------------------------------
+# IAW 7SM upload encoding
+# --------------------------------------------------------------------------
+#
+# The 7SM writer prepares a file the same way the 5AM one prepares a blob, and
+# the per-byte pattern is the same code: ``IAW7SMWriter_V0.08`` @ ``0x403d93``
+# adds a constant, rotates right, and inverts at four of the eight positions,
+# indexed by ``offset & 7`` over the whole region rather than per 16-byte block.
+# Emulating that routine over the program region of the stock Tuono image
+# reproduces :func:`iaw5am_encode` byte for byte on 696,320 bytes, so the
+# transform is shared and only the region and the checksum differ
+# (``reports/marelli-security/7SM-upload-path.md``).
+#
+# What is 7SM-specific is the geometry: the writer prepares offsets
+# 0x6000..0xAFFFF only. It stamps the image checksum at 0x8FF9A first, sums the
+# *bytes* of that whole region second (so the sum covers the freshly written
+# checksum), and sends that sum in the ``31 C5`` frame together with the range.
+
+#: Every 7SM image the writer accepts is 0xB0000 bytes.
+IAW7SM_IMAGE_SIZE = 0xB0000
+#: The region RequestDownload names and TransferData streams.
+IAW7SM_PROGRAM_START = 0x6000
+IAW7SM_PROGRAM_END = 0xAFFFF
+IAW7SM_PROGRAM_LENGTH = IAW7SM_PROGRAM_END - IAW7SM_PROGRAM_START + 1
+
+
+def iaw7sm_program_sum(image: bytes) -> int:
+    """The byte sum of the 7SM program region, as the writer sends it.
+
+    This is ``object+0x63`` in the writer: a 16-bit sum over
+    0x6000..0xAFFFF inclusive, taken *after* the image checksum has been
+    stamped, and carried in the ``31 C5`` frame next to the range. It is a
+    different number from the image checksum (a 16-bit word sum over
+    0x6000..0x7FFF plus 0x18000..0xAFFFF) - do not mix the two.
+    """
+    region = image[IAW7SM_PROGRAM_START:IAW7SM_PROGRAM_END + 1]
+    return sum(region) & 0xFFFF
+
+
+def iaw7sm_upload_region(image: bytes) -> bytes:
+    """The TransferData encoding of a 7SM image's program region.
+
+    Feed it an image whose checksum field is already correct - the writer
+    stamps the checksum, *then* sums and encodes, so encoding a stale checksum
+    would send the wrong two bytes. Returns 0xA5000 bytes.
+    """
+    if len(image) != IAW7SM_IMAGE_SIZE:
+        raise FirmwareError(
+            f"a 7SM image is exactly {IAW7SM_IMAGE_SIZE} bytes, got {len(image)}"
+        )
+    return iaw5am_encode(image[IAW7SM_PROGRAM_START:IAW7SM_PROGRAM_END + 1])
+
+
+# --------------------------------------------------------------------------
 # Structure checks
 # --------------------------------------------------------------------------
 

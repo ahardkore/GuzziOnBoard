@@ -5,15 +5,22 @@ in ``vendor/guzzidiag/tools``. The derivation, the addresses and the list of
 what is still unconfirmed against real firmware are in
 ``docs/GUZZIDIAG_BINARY_ANALYSIS.md``.
 
-These tests are deliberately written against the *transcription*, not against a
-stock image: the repository holds no stock Guzzi read, and inventing one would
-make the suite pin a guess. What they do prove is that the transcription is
-self-consistent, that repair only ever touches the checksum bytes, and that the
-report-only families cannot be mistaken for verified ones.
+Most of these tests are written against the *transcription*, on synthetic
+images: they prove the transcription is self-consistent, that repair only ever
+touches the checksum bytes, and that the report-only families cannot be mistaken
+for verified ones. Inventing an image would make the suite pin a guess, so the
+synthetic ones stay synthetic.
+
+Since 2026-12-07 the repository does hold one real 7SM read, and the last test
+here uses it for the only thing it can prove: that the shipped rule reproduces
+that image's own stored word from its own bytes. One hardware family, so it
+confirms the arithmetic without confirming the family.
 """
 from __future__ import annotations
 
+import hashlib
 import random
+from pathlib import Path
 
 import pytest
 
@@ -24,6 +31,112 @@ from guzzionboard import ecu_image_checksums as cs
 def _iaw7sm_image(seed: int = 3, size: int = cs.IAW7SM_IMAGE_SIZE) -> bytes:
     rnd = random.Random(seed)
     return bytes(rnd.randrange(256) for _ in range(size))
+
+
+def test_iaw7sm_rule_reproduces_the_stock_hw310_read():
+    # The one real 7SM image in the tree: an Aprilia Tuono V1100 (HW310, drawing
+    # 6404DB51). A rule derived from the writer is only confirmed when it
+    # reproduces what the ECU itself stored, so this pins the stock case rather
+    # than a repaired synthetic one.
+    image = (Path(__file__).resolve().parents[1] / 'guzzionboard' / 'xdfs' /
+             'moto_guzzi' / 'hw310-6404DB51-2016Tuono-stock.bin').read_bytes()
+    assert hashlib.sha256(image).hexdigest() == \
+        '680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a'
+    record = cs.verify_marelli_7sm(image)
+    assert record['ok'] is True
+    assert record['stored'] == record['computed'] == 0x8B00
+    assert record['stored_complement'] == 0x74FF
+    # the two further record pairs the definitions name are ECU-authored and hold
+    # the same complement convention
+    for first in (0x8FF9E, 0x8FFE2):
+        a = int.from_bytes(image[first:first + 2], 'little')
+        b = int.from_bytes(image[first + 2:first + 4], 'little')
+        assert (a + b) & 0xFFFF == 0xFFFF
+    metadata = cs.ALGORITHM_METADATA['marelli_7sm']
+    assert 'hw310-6404DB51' in ' '.join(str(v) for v in metadata.values())
+
+def test_iaw7sm_program_sum_and_encoding_of_the_stock_read():
+    # The writer sums the program region *after* stamping the checksum and
+    # carries that sum in `31 C5` (0x404f6b -> 0x407058). On the stock image the
+    # real routine yields 0x5BFE, and the transfer encoding it applies is the
+    # 5AM transform, byte for byte (verify_7sm_upload_path.py).
+    from guzzionboard import firmware as fw
+
+    image = (Path(__file__).resolve().parents[1] / 'guzzionboard' / 'xdfs' /
+             'moto_guzzi' / 'hw310-6404DB51-2016Tuono-stock.bin').read_bytes()
+    assert fw.iaw7sm_program_sum(image) == 0x5BFE
+    encoded = fw.iaw7sm_upload_region(image)
+    assert len(encoded) == 0xAA000
+    assert hashlib.sha256(encoded).hexdigest() == \
+        'c679648bf8e1d0e950faa443e226c041a0b0d41b642993183fa21911d567d6b4'
+    # the checksum words sit inside the summed region, so the sum covers them
+    assert fw.iaw7sm_program_sum(cs.repair_marelli_7sm(image)) == \
+        fw.iaw7sm_program_sum(image)
+
+
+def test_iaw7sm_admission_matches_the_writers_gate_and_label():
+    # The writer's own two decisions, surfaced on the record: the twenty-entry
+    # jump-table gate and the eleven-character hardware label.
+    image = (Path(__file__).resolve().parents[1] / 'guzzionboard' / 'xdfs' /
+             'moto_guzzi' / 'hw310-6404DB51-2016Tuono-stock.bin').read_bytes()
+    admission = cs.iaw7sm_admission(image)
+    assert admission['image_size_ok'] is True
+    assert admission['plain_image'] is True
+    assert admission['first_bad_index'] is None
+    assert admission['hardware_label'] == 'IAW7SMHW310'
+    assert admission['hardware_label_source'] == 'identification block'
+    assert admission['program_sum'] == 0x5BFE
+    assert admission['program_range'] == [0x6000, 0xAFFFF]
+    assert cs.verify_marelli_7sm(image)['admission'] == admission
+
+
+def _iaw7sm_plain_image(seed: int = 11) -> bytearray:
+    """A synthetic image that passes the writer's gate (words 1..20 are 0x1FA)."""
+    image = bytearray(_iaw7sm_image(seed))
+    for index in range(1, 21):
+        image[4 * index:4 * index + 2] = cs.IAW7SM_GATE_WORD.to_bytes(2, 'little')
+    return image
+
+
+def test_iaw7sm_admission_rejects_a_bad_table_word_and_a_wrong_size():
+    assert cs.iaw7sm_admission(bytes(_iaw7sm_plain_image()))['plain_image'] is True
+    bad = _iaw7sm_plain_image()
+    bad[4 * 7:4 * 7 + 2] = (0x1FB).to_bytes(2, 'little')
+    admission = cs.iaw7sm_admission(bytes(bad))
+    assert admission['plain_image'] is False
+    assert admission['first_bad_index'] == 7
+    # entry 0 is not examined by the writer, so changing it changes nothing
+    entry_zero = _iaw7sm_plain_image()
+    entry_zero[0:2] = b'\x00\x00'
+    assert cs.iaw7sm_admission(bytes(entry_zero))['plain_image'] is True
+    small = cs.iaw7sm_admission(bytes(0x1000))
+    assert small['image_size_ok'] is False and small['plain_image'] is False
+    assert small['hardware_label'] is None and small['program_sum'] is None
+
+
+def test_iaw7sm_admission_falls_back_to_the_boot_banner():
+    image = _iaw7sm_plain_image()
+    image[0x8FF60:0x90000] = bytes(0xA0)          # no identification block
+    image[0x5FE0:0x6000] = b'\x00' * 12 + b'MM Boot7SM 64Mz r02\x00'
+    admission = cs.iaw7sm_admission(bytes(image))
+    assert admission['hardware_label'] == 'IAW7SMHW3xx'
+    assert admission['hardware_label_source'] == 'boot banner'
+    # the marker is seven bytes and one separator follows, so +8 is the token
+    image[0x5FEF + 8:0x5FEF + 10] = b'50'
+    assert cs.iaw7sm_admission(bytes(image))['hardware_label'] == 'IAW7SMHW1xx'
+    # an image with neither block gets no label rather than an invented one
+    bare = _iaw7sm_plain_image()
+    bare[0x8FF60:0x90000] = bytes(0xA0)
+    bare[0x5FE0:0x6000] = bytes(0x20)
+    assert cs.iaw7sm_admission(bytes(bare))['hardware_label'] is None
+
+
+def test_iaw7sm_inspection_carries_the_admission_block():
+    image = cs.repair_marelli_7sm(bytes(_iaw7sm_plain_image()))
+    rows = {r['family']: r for r in cs.inspect_and_propose(image)}
+    assert rows['marelli_7sm']['admission']['plain_image'] is True
+    # the admission block is a 7SM fact and stays absent for every other family
+    assert all(r['admission'] is None for name, r in rows.items() if name != 'marelli_7sm')
 
 
 def test_iaw7sm_repair_produces_the_complement_pair_the_definition_requires():

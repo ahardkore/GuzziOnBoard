@@ -104,7 +104,7 @@ RESULT['stale'] = stale
 
 # --- assertions -------------------------------------------------------
 # 1. the count is what the runner runs
-assert real == 70, f'the verifier count changed to {real}; update the prose'
+assert real == 74, f'the verifier count changed to {real}; update the prose'
 # 2. every stated count agrees with it
 assert stale == [], f'stale verifier count in prose: {stale}'
 # 3. the check actually found claims; a sweep over zero lines would pass

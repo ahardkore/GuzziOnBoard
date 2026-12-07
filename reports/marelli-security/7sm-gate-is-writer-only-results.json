@@ -1,0 +1,134 @@
+{
+  "question": "do the reader and the EEPROM tool apply the writer's admission gate?",
+  "answer": "no - the gate and the label literals exist only in the writer",
+  "artifacts": {
+    "writer": {
+      "exe": "IAW7SMWriter_V0.08.exe",
+      "sha256": "e767f594b086140fe48607e5f7f8e9c4f93743fb9d14539187f84b5951957249",
+      "size": 187904,
+      "gate_sites": [
+        [
+          "0x4056e9",
+          "cmp",
+          "ebx, 0x1fa"
+        ]
+      ],
+      "strings": {
+        "IAW7SMHW": [
+          "0x42b474",
+          "0x42b692",
+          "0x42bd72"
+        ],
+        "Boot7SM": [
+          "0x42b4d0"
+        ],
+        "plain 7SM": [
+          "0x42b264"
+        ]
+      },
+      "size_sites": [
+        [
+          "0x40112d",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x401597",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x404759",
+          "cmp",
+          "ebx, 0xb0000"
+        ],
+        [
+          "0x406b75",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x406bfb",
+          "add",
+          "ebx, 0xb0000"
+        ],
+        [
+          "0x406c0d",
+          "add",
+          "ebx, 0xb0000"
+        ]
+      ],
+      "size_site_count": 6
+    },
+    "reader": {
+      "exe": "IAW7SMReader_V0.03.exe",
+      "sha256": "1fa5f785e2f960aa59e32301ab09ae2fbbdf260fc00f069c33a48b0d848bf227",
+      "size": 134144,
+      "gate_sites": [],
+      "strings": {
+        "IAW7SMHW": [],
+        "Boot7SM": [],
+        "plain 7SM": []
+      },
+      "size_sites": [
+        [
+          "0x402318",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x402b8b",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x402f6d",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x402f90",
+          "push",
+          "0xb0000"
+        ],
+        [
+          "0x40303b",
+          "cmp",
+          "ebx, 0xb0000"
+        ],
+        [
+          "0x403049",
+          "add",
+          "ebx, 0xb0000"
+        ]
+      ],
+      "size_site_count": 6
+    },
+    "eeprom": {
+      "exe": "IAW7SMEEPROMTool_V0.01.exe",
+      "sha256": "145c6132385b226ec81c4bc513e1894b373373dc27c221ada10a6ddaf32e3e37",
+      "size": 141824,
+      "gate_sites": [],
+      "strings": {
+        "IAW7SMHW": [],
+        "Boot7SM": [],
+        "plain 7SM": []
+      },
+      "size_sites": [],
+      "size_site_count": 0
+    }
+  },
+  "gate_message": {
+    "va": "0x42b23e",
+    "text": "This file is not a plain 7SM image!\nNo valid jump table.",
+    "substring_at": "0x42b264",
+    "offset": 38,
+    "note": "nineteen UTF-16 characters in, so one message, not two"
+  },
+  "consequence": "the reader dumps any 0xB0000 answer from the ECU without looking inside it; the writer is where a file is first refused",
+  "not_claimed": [
+    "that a reader dump is ever wrong in practice",
+    "that the ECU validates anything the reader returns",
+    "that another tool version gates where 0.03 does not"
+  ]
+}

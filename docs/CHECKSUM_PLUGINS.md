@@ -60,8 +60,8 @@ algorithm correct on a physical ECU.
 ## TunerPro's own plug-in ABI is a different thing
 
 `guzzionboard/tunerpro.py` inspects *TunerPro's* checksum plug-ins: native Win32
-DLLs exporting the `MMCS*` ABI, chosen from an XDF header's Checksums tab with a
-calculator mode of Detect Only or Calculate Checksum. Those are not GuzziOnBoard
+DLLs exporting the `MMCS*` ABI, selected from an XDF header's Checksums tab by
+plug-in GUID and a calculator index (`calculationmethod`). Those are not GuzziOnBoard
 providers and are never loaded, imported or executed here — the export table is
 read as data out of a PE32 file. The two systems are not interchangeable: a
 TunerPro plug-in has no `PROVIDER_ID`, no `SUPPORTED_CHECKSUMS` and no `VERIFIED`
@@ -86,12 +86,26 @@ does not carry comes back empty, never as a plausible guess.
 These ABI facts are read from TunerPro's own shipped plug-ins — the artifacts
 TunerPro itself loads and field-uses — so per the project owner's validation
 policy (2026-12-04) they are considered validated (`tunerpro.VALIDATION`).
-That status covers the inspected ABI contract, not a checksum *verdict*:
-`SUM1.0`'s stored-field treatment is still unconfirmed, so `calculate_sum10`
-yields no `ok`/`VERIFIED` claim and these plug-ins remain distinct from
-GuzziOnBoard's own checksum providers.
 
-See [TunerPro gaps](TUNERPRO_GAPS.md) §11 for what was read out of the vendored
-plug-in pack and what is still unconfirmed — notably that `SUM1.0`'s treatment of
-its own stored field is unknown, so `calculate_sum10` implements only the
-accumulate step and no verdict is available from it.
+Since the 6.0.540 setups were unpacked, that status extends to `SUM1.0`'s
+arithmetic, which is no longer an unconfirmed half: the stock
+`TPChecksumPlugin.dll` inside `SetupTunerProRT_v6_0_540.exe` implements it, and
+`MMCSCalculateChecksum` (`0x100013a0`) shows a **word sum over the whole declared
+range — the stored field is not excluded from its own sum** — read in the byte
+order the caller's flag bit selects, then truncated to 8/16/32 bits and written
+back. `guzzionboard/tunerpro.py::calculate_sum10` and `verify_sum10` implement
+exactly that, and `tests/test_tunerpro_plugins.py` pins it with hand-computed
+vectors.
+
+What that still does not buy is a TunerPro *verdict* for an arbitrary XDF: the
+`<XDFCHECKSUM>` element carries no endianness attribute, so which XDF construct
+feeds the byte-order bit is unknown, and `verify_sum10` requires the caller to
+state the order rather than guess it. These plug-ins also remain distinct from
+GuzziOnBoard's own checksum providers — no `PROVIDER_ID`, no
+`SUPPORTED_CHECKSUMS`, and still nothing loaded or executed.
+
+See [TunerPro gaps](TUNERPRO_GAPS.md) §11 for the vendored-pack census and §12
+for the SUM1.0 and factory findings with their VAs. The installers themselves are
+read by `scripts/extract_inno7_installer.py`, which verifies every extracted file
+against the installer's own SHA-256 table (46/46 for RT, 29/29 for Free) and never
+runs them.

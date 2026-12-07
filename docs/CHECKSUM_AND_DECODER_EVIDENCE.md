@@ -41,7 +41,8 @@ and confusing them is the usual bug.
 | **Whole-image coherence test** | `guzzionboard/protocol/honda_cbr600rr.py` | Honda research read: the image's 8-bit sum is zero, which is a *candidate* test observed in source examples, not a guaranteed checksum. |
 | **Research checksum offsets** | `honda_cbr600rr.py` `HONDA_RESEARCH_CHECKSUM_OFFSETS` | Offsets only where a pinned fork's table lists a non-zero location (`0x3FFF8`, `0x7FFF8`, `0xFFFF8`). Absent locations are **not** guessed. |
 | **Generic sums** | `guzzionboard/firmware.py` | `sum16`, `sum32`, `word_sum16` (big/little) for recording an image's identity. |
-| **Calibration checksum providers** | `guzzionboard/checksums.py` | Deliberately bundles **no** algorithm: a provider is a user plugin, named by id, process-isolated, fingerprinted into the tuning plan. |
+| **7SM admission description** | `ecu_image_checksums.iaw7sm_admission()` | The writer's own two file decisions: the twenty-entry jump-table gate (`LE16 at 4*i == 0x1FA`, `i = 1..20`) and the eleven-character hardware label from the `IAW7SMHW` marker, with the `Boot7SM` banner as a stated fallback. A description of the file, never a claim that an ECU accepts it. |
+| **Calibration checksum providers** | `guzzionboard/checksums.py` | Explicitly selected providers are fingerprinted into the tuning plan; local plugins are process-isolated. Two narrowly scoped Honda built-in providers are also available for exact source-image/XDF combinations. See [checksum plugins](CHECKSUM_PLUGINS.md). |
 
 So the gap the [tool expansion](TOOL_EXPANSION_RESEARCH.md) describes is real:
 the program can verify a few *specific* things, but it cannot answer "what

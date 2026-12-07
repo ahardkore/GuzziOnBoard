@@ -341,6 +341,12 @@ payload restarts at step 0 — which is why the magic encodes to a fixed
 This is implemented in this repository as
 `guzzionboard/ecu_image_checksums.py` (`_iaw7sm_sum`, `verify_marelli_*`,
 `repair_marelli_7sm`) and pinned by `tests/test_marelli_checksums.py`.
+The two file-level decisions the writer takes before it does any arithmetic —
+the jump-table gate and the hardware label — are described by
+`iaw7sm_admission()`, attached to the 7SM record as `admission`, and repeated at
+the top level by `inspect_and_propose()`, so `POST /api/tools/ecu-checksum`
+reports *why* the writer would refuse a file as well as whether the sums match.
+It describes a file; it does not claim that any ECU would accept one.
 
 ---
 

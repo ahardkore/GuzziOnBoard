@@ -279,6 +279,29 @@ first time this app could produce a checksum-complete Guzzi image on its own.
 
 **Verdict: confirmed on one stock read; second read outstanding.**
 
+**Also confirmed 2026-12-07:** the two decisions the writer makes before it
+stamps anything. The plain-image gate (`0x4056c6..0x405715`) requires the low 16
+bits of the twenty jump-table dwords at offsets `4..0x50` to be `0x1FA`, and the
+stock image satisfies all twenty. The hardware label (`object+0x77`) is the
+eleven characters at the image's `IAW7SMHW` marker in `0x8FF60..0x8FFFF` —
+`IAW7SMHW310` for this file — with a `Boot7SM`/`50`/`64` fallback for images
+without one. So the app can reject a non-7SM file with the writer's own reason
+and name the hardware family offline, without a live `21 b0`. Pinned by
+`reports/marelli-security/verify_7sm_image_admission.py`
+([report](../reports/marelli-security/7SM-image-admission.md)).
+
+**And the file half is now closed end to end.** The prepare routine at `0x4055c2`
+reads a file, gates it, labels it, stamps the checksum, sums the program region
+`0x6000..0xAFFFF` byte-wise into `object+0x63`, records the range, and encodes
+the region in place — and never writes the file back. That byte sum is the third
+field of the `31 C5` frame (`31 c5 <start> <end> <sum>`, ten bytes), so the file
+and the wire are joined. The encoding itself (`0x403d93`) is the 5AM transform:
+emulating it over the stock image matches `iaw5am_encode` on all 696,320 bytes,
+so `iaw7sm_program_sum()` and `iaw7sm_upload_region()` in
+`guzzionboard/firmware.py` reproduce what the writer would send. Pinned by
+`reports/marelli-security/verify_7sm_upload_path.py`
+([report](../reports/marelli-security/7SM-upload-path.md)).
+
 ### 2. The same for 5AM and MIU G3 - needs two files and a search
 
 **Have (updated):** both algorithms, from `IAW5xWriter V0.24` @

@@ -386,6 +386,77 @@ def _iaw7sm_sum(img: bytes) -> int:
     return (total - 1) & 0xFFFF
 
 
+#: The writer's own admission test (reports/marelli-security/7SM-image-admission.md):
+#: the low 16 bits of the twenty jump-table dwords at 4*i, i = 1..20, are 0x1FA.
+#: Entry 0 and the high half of each dword are not examined.
+IAW7SM_GATE_WORD = 0x1FA
+IAW7SM_GATE_FIRST = 1
+IAW7SM_GATE_LAST = 20
+#: Hardware label: eleven characters at the "IAW7SMHW" marker inside the
+#: identification window, or - when that marker is absent - the two characters
+#: eight bytes past "Boot7SM" in the boot banner.
+IAW7SM_LABEL_WINDOW = (0x8FF60, 0x8FFFF)
+IAW7SM_LABEL_MARKER = b'IAW7SMHW'
+IAW7SM_LABEL_LENGTH = 11
+IAW7SM_BOOT_WINDOW = (0x5FE0, 0x5FFF)
+IAW7SM_BOOT_MARKER = b'Boot7SM'
+IAW7SM_BOOT_TOKEN_OFFSET = 8
+IAW7SM_BOOT_TOKENS = {'50': 'IAW7SMHW1xx', '64': 'IAW7SMHW3xx'}
+#: The region RequestDownload names and TransferData streams, as start and length.
+IAW7SM_PROGRAM_START = 0x6000
+IAW7SM_PROGRAM_END = 0xAFFFF
+
+
+def iaw7sm_admission(img: bytes) -> dict:
+    """What the 7SM writer decides about a file before it will write it.
+
+    Mirrors ``IAW7SMWriter V0.08`` at ``0x4056c6`` (the twenty-entry jump-table
+    gate), ``0x405715`` (the eleven-character hardware label) and ``0x405793``
+    (the boot-banner fallback), plus the program-region byte sum the writer keeps
+    for the ``31 C5`` frame. This is a *file* description: it never implies an
+    ECU would accept anything.
+
+    A file that fails the gate has two very different explanations, which is why
+    ``image_size_ok`` and ``plain_image`` are separate facts: the reader that
+    produced the dump checks only the size, so a bad read and a genuinely
+    non-plain image both surface here.
+    """
+    img = bytes(img)
+    size_ok = len(img) == IAW7SM_IMAGE_SIZE
+    bad_index = None
+    if size_ok:
+        for index in range(IAW7SM_GATE_FIRST, IAW7SM_GATE_LAST + 1):
+            if _le16(img, 4 * index) != IAW7SM_GATE_WORD:
+                bad_index = index
+                break
+    label = source = None
+    if size_ok:
+        start, end = IAW7SM_LABEL_WINDOW
+        at = img.find(IAW7SM_LABEL_MARKER, start, end + 1)
+        if at != -1:
+            label = img[at:at + IAW7SM_LABEL_LENGTH].decode('ascii', 'replace')
+            source = 'identification block'
+        else:
+            boot_start, boot_end = IAW7SM_BOOT_WINDOW
+            boot_at = img.find(IAW7SM_BOOT_MARKER, boot_start, boot_end + 1)
+            if boot_at != -1:
+                token = img[boot_at + IAW7SM_BOOT_TOKEN_OFFSET:
+                            boot_at + IAW7SM_BOOT_TOKEN_OFFSET + 2].decode('ascii', 'replace')
+                label = IAW7SM_BOOT_TOKENS.get(token)
+                source = 'boot banner' if label else None
+    return {
+        'image_size_ok': size_ok,
+        'plain_image': size_ok and bad_index is None,
+        'first_bad_index': bad_index,
+        'hardware_label': label,
+        'hardware_label_source': source,
+        'program_range': [IAW7SM_PROGRAM_START, IAW7SM_PROGRAM_END],
+        'program_sum': (sum(img[IAW7SM_PROGRAM_START:IAW7SM_PROGRAM_END + 1]) & 0xFFFF
+                        if size_ok else None),
+        'plain_image_rule': 'LE16 at 4*i == 0x1FA for i = 1..20',
+    }
+
+
 def verify_marelli_7sm(img: bytes):
     """IAW 7SM: LE word sum at 0x8FF9A with the 0xFFFF complement at 0x8FF9C."""
     img = bytes(img)
@@ -409,6 +480,9 @@ def verify_marelli_7sm(img: bytes):
         'computed_complement': (0xFFFF - computed) & 0xFFFF,
         'complement_ok': (stored + stored_inv) & 0xFFFF == 0xFFFF,
         'ok': stored == computed and (stored + stored_inv) & 0xFFFF == 0xFFFF,
+        # The writer's own gate and label, so a caller can tell "wrong file"
+        # from "wrong checksum" without re-deriving either rule.
+        'admission': iaw7sm_admission(img),
     }
 
 
@@ -897,7 +971,9 @@ def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
                     'after_hex': after.hex(),
                 })
         meta = ALGORITHM_METADATA[name]
+        admission = next((r['admission'] for r in recs if 'admission' in r), None)
         out.append({
+            'admission': admission,
             'family': name,
             'label': meta['label'],
             'tested': meta['tested'],

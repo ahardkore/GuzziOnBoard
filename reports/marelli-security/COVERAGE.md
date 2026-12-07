@@ -542,7 +542,7 @@ Use the pinned requirements and run:
 python run_verification.py /path/to/GuzziOnBoard
 ```
 
-The runner executes all **70 existing verifiers** plus PE-inventory and
+The runner executes all **74 existing verifiers** plus PE-inventory and
 vendor-source audits, requiring byte-exact saved JSON agreement. It refuses an
 unregistered verify_*.py file, subprocess error, timeout or changed result.
 `verification-summary.json` records output SHA256s and exact-match status.

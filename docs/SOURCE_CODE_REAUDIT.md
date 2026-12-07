@@ -1,4 +1,4 @@
-> Update: the Buell limitations described in this historical audit were expanded subsequently. See [BUELL_DDFI_RESEARCH.md](BUELL_DDFI_RESEARCH.md) and [EXTERNAL_MOTORCYCLE_RESEARCH.md](TWELVE_REPOSITORY_CODE_AUDIT.md) for current source-scoped image and offline map support.
+> Update: the Buell limitations described in this historical audit were expanded subsequently. See [BUELL_DDFI_RESEARCH.md](BUELL_DDFI_RESEARCH.md) and [EXTERNAL_MOTORCYCLE_RESEARCH.md](EXTERNAL_MOTORCYCLE_RESEARCH.md) for current source-scoped image and offline map support.
 
 # Source-code re-audit: 18 new links and prior sources
 

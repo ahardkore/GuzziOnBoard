@@ -14,16 +14,20 @@ as numbers, so only a leading sign that is *not* part of a number is quoted.
 """
 from __future__ import annotations
 
+import re
+
 #: Characters a spreadsheet treats as the start of a formula or a control cell.
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
+# Match the browser export exactly.  float() also accepts strings such as
+# "+nan", "+1_000", and trailing whitespace, which are not ordinary CSV
+# numbers and may be interpreted differently by spreadsheet applications.
+_NUMERIC = re.compile(r"[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
+
+
 def _looks_numeric(text: str) -> bool:
-    try:
-        float(text)
-    except ValueError:
-        return False
-    return True
+    return _NUMERIC.fullmatch(text) is not None
 
 
 def cell(value) -> object:

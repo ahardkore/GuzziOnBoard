@@ -69,7 +69,7 @@ against saved JSON. It fails on an unregistered verify_*.py file, nonzero exit,
 timeout or changed evidence; it does not overwrite evidence. All individual
 verifiers remain directly runnable with the mirror checkout as their argument.
 
-The suite covers **69 verifiers plus two inventory/audit checks**:
+The suite covers **70 verifiers plus two inventory/audit checks**:
 
 - Arithmetic: verify_seed_key, verify_miug3_key, verify_five_x_key,
   verify_shared_security (pure transcriptions in seed_key.py).
@@ -83,7 +83,8 @@ The suite covers **69 verifiers plus two inventory/audit checks**:
   verify_miu_file_gate.
 - 7SM completion: verify_7sm_prelude_erase, verify_7sm_status_loops,
   verify_7sm_receive_parser, verify_7sm_status_integration,
-  verify_7sm_block_ack, verify_7sm_transfer_exit.
+  verify_7sm_block_ack, verify_7sm_transfer_exit,
+  verify_7sm_session_graph.
 - Provenance: inventory.py and audit_source_evidence.py.
 
 `verification-summary.json` records latest exact-match checks/output SHA256s.
@@ -110,7 +111,7 @@ findings. P7/P8/16M remain out of scope; existing IAW5AM work is not rederived.
 Suite-runner failure handling has five standard-library unit tests (exact
 agreement, unregistered verifier, changed output, failed subprocess, timeout):
 `python -m unittest discover -s . -p 'test_verification_runner.py' -v`.
-These test the runner, not ECU behavior, and are separate from the 69 verifiers.
+These test the runner, not ECU behavior, and are separate from the 70 verifiers.
 
 
 ### Definition-only region follow-up

@@ -117,7 +117,7 @@ This establishes **a 4096-byte logical EEPROM workflow**, separate read (`22`) a
 
 ### Still open
 
-Full session and status-polling graph; optional erase string **origin now narrowed to runtime UI state** (see [7SM-ui-origin.md](7SM-ui-origin.md)); ECU-side meaning and component semantics open; all image transformations; negotiated sizes on actual firmware; physical sector layout; independent checksum and seed/key acceptance. No family-level “done” claim.
+Session and status-polling graph **assembled and verified** in [7SM-session-graph.md](7SM-session-graph.md) (ECU-side semantics still open); optional erase string **origin now narrowed to runtime UI state** (see [7SM-ui-origin.md](7SM-ui-origin.md)); ECU-side meaning and component semantics open; all image transformations; negotiated sizes on actual firmware; physical sector layout; independent checksum and seed/key acceptance. No family-level “done” claim.
 
 ## MIU G3 — recovered seed→key
 

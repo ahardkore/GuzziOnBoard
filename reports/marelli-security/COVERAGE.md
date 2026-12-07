@@ -74,7 +74,7 @@ appear in every tool including the EEPROM tools that never read memory.
 
 | Family / priority | Seed→key | Session / blocks | Memory evidence | Checksum | Definition of done |
 |---|---|---|---|---|---|
-| 7SM / P1 | [V] two 32-bit rotate/XOR variants; first reader-corroborated; EEPROMTool's own `idiv`-based derivation at `0x403d8f` transcribed (not seed→key, not the writer's variants); selector origin now traced (1 = normal startup, 2 = identity fallback), model mapping open | [V] timing/security suffix; prelude, block ack, status loops, parser and transfer-exit gate; UI→worker→scheduler chain and erase-tail UI origin traced; complete graph open | [V] flash read [0,b0000), download [6000,b0000), logical EEPROM 1000 bytes; physical sectors open | [R] requested split/minus-one stock-read confirmation missing; [V] host preparation/transform observations | **Not done** |
+| 7SM / P1 | [V] two 32-bit rotate/XOR variants; first reader-corroborated; EEPROMTool's own `idiv`-based derivation at `0x403d8f` transcribed (not seed→key, not the writer's variants); selector origin now traced (1 = normal startup, 2 = identity fallback), model mapping open | [V] timing/security suffix; prelude, block ack, status loops, parser and transfer-exit gate; UI→worker→scheduler chain and erase-tail UI origin traced; **complete session/write-phase graph assembled (7SM-session-graph.md)** | [V] flash read [0,b0000), download [6000,b0000), logical EEPROM 1000 bytes; physical sectors open | [R] requested split/minus-one stock-read confirmation missing; [V] host preparation/transform observations | **Not done** |
 | 15M/15RC/15P / P1 | Conventional seed/key unobserved; do not invent a 27 exchange; [V] length-prefixed `71/72/30` builders located | [V] 80/55 handshake, setup, 71/72 builders and boundary logic; per-variant/full error graph open | [V] probe-dependent logical read lower bound 1000/4000 through ffff; EEPROM read 512 bytes vs 447 write-builder payload bytes; write-path orchestration and dialog literals traced; 446/447 reconciled as one last-minus-first expression (`0xfbe-0xe00=0x1be`), vendor intent open; admission/correction dialog literals decoded; physical/per-variant maps open | [V] decoded-buffer dynamic sum/correction; independent validation open | **Not done** |
 | MIU G3 / P2 | [C/V] writer mixing differs from called reader/EEPROM division key | [V] security-level calls, memory builders/read-loop behavior; outer session/erase/status graph now statically traced ([MIUG3-orchestration.md](MIUG3-orchestration.md)) | [V] read [c00000,c80000), writer [c20000,c80000), logical EEPROM 1000 bytes; physical sectors open | [R] prior result retained; stock validation open | **Not done** |
 | 59M / P2 | [V] model-selected utility path uses five_x arithmetic; independent pair open | [V] session fragment, type-1 read loop, retry boundary and writer builders; complete write graph open | [V] logical flash read [0,40000), writer [4000,40000); physical map open | [R] prior 5x result, not independently reconfirmed | **Not done** |
@@ -134,6 +134,11 @@ Host evidence index:
   **1 = normal startup / 2 = identity fallback** reading with the full request
   order (`27 01`→`27 02`→`81`→`21 b0`→`1A 80`→`10 85`→`83`→`20 01`→`82 01`→
   `34`→`36`→`37`).
+- [7SM-session-graph.md](7SM-session-graph.md): the integrated graph — thread
+  session function `0x405aca..0x406a24`, single scheduler call `0x406771`
+  gated on `object+0x73 == 1`, write-phase gates and chunk-flag abort, both
+  wrappers as the polls' only call sites, and the early/late error-class
+  parting; 47 pinned edges in verify_7sm_session_graph.py.
 
 Selector semantics from the artifact are now explicit: `0x42f80c` starts at 1
 (`0x406007`), stays 1 when the `21 b0` firmware-text query answers, and becomes
@@ -537,7 +542,7 @@ Use the pinned requirements and run:
 python run_verification.py /path/to/GuzziOnBoard
 ```
 
-The runner executes all **69 existing verifiers** plus PE-inventory and
+The runner executes all **70 existing verifiers** plus PE-inventory and
 vendor-source audits, requiring byte-exact saved JSON agreement. It refuses an
 unregistered verify_*.py file, subprocess error, timeout or changed result.
 `verification-summary.json` records output SHA256s and exact-match status.

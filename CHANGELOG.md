@@ -11,6 +11,35 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **7SM checksum confirmed against a stock read.**
+  `verify_marelli_7sm` reproduces the stored checksum of
+  `guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin` (exactly
+  `0xB0000` = 720,896 bytes, SHA-256
+  `680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a` — a
+  public 2016 Tuono V4 HW310/`6404DB51` reader dump linked from ApriliaForum
+  t-282399, Google Drive id `1q2G6YMjo4mtQ2Na5NMmwCa10V7BjI2AT`, added to the
+  repository in `f9aec2a`): stored `0x8B00` at `0x8FF9A`, complement `0x74FF`
+  at `0x8FF9C` (sum `0xFFFF`), zeroed-field LE16 word sum `0x8B01` = stored +
+  1. `docs/REVERSE_ENGINEERING_TARGETS.md` §1 moves to "confirmed on one
+  stock read; second read outstanding"; `ALGORITHM_METADATA['marelli_7sm']`
+  and the GuzziDiag analysis status table updated to match. The second image
+  that rules out the alternatives to the `-1` — the gate on repair — is still
+  missing.
+
+- **7SM writer session/write-phase graph assembled.**
+  `reports/marelli-security/7SM-session-graph.md` ties the existing session,
+  orchestration, status-loop, transfer-exit and UI-origin reports into one
+  verified control flow for `IAW7SMWriter_V0.08`: the thread session function
+  `0x405aca..0x406a24`, the single scheduler call `0x406771` gated on
+  `object+0x73 == 1`, every write-phase gate (`34` → erase → prelude → chunk
+  loop with its chunk-flag abort before `uploaded!` → `37` → program), both
+  wrappers as the polls' only call sites, and the early/late error-class
+  parting (`0x40689d` vs `0x406793`). `verify_7sm_session_graph.py` pins 47
+  edges and is registered in `run_verification.py`. Stale status prose in
+  `docs/7SM_WORKFLOW.md` and the writer row of
+  `docs/REVERSE_ENGINEERING_TARGETS.md` corrected to match. Static evidence
+  only — no ECU, adapter, or capture was involved.
+
 - **Reader session framing recovered from the five vendored IAW reader
   EXEs.** `docs/PROTOCOL_NOTES.md` gains a code-addressed "Reader-side
   bring-up" section: connect bauds (19200 for IAW15xReader, 10400 for the
@@ -23,7 +52,9 @@ minor bump may include a breaking change; it is always called out here.
   re-open → `83 03 1e 02 0a 14 00` → `27 01`/`27 02` → `35`/`36 35` reads,
   the 7SM reader's own one's-complement acknowledgement after `55` (shared
   with MBC1), MBC1's `27 09`/`27 0a` security pair (with MIU G3; 5x and 7SM
-  use `27 01`/`27 02`), and MIU G3's `10 81` plus hardcoded `10 84 04`.
+  use `27 01`/`27 02`), the full per-family `10` session variants (5x
+  `10 85` then `10 0c 0c 09`, MIU G3 and MBC1 `10 81`, 7SM `10 85 07`, and
+  the hardcoded `10 84 04` shared by 5x, MIU G3 and MBC1).
   `tests/test_protocol_notes_reader_evidence.py` pins every cited address to
   the bytes in the zips and the zips to `expanded-provenance.json`, so the
   section cannot drift from the binaries silently. Static evidence only — no

@@ -57,6 +57,7 @@ PAIRS = [
     ('verify_15x_helper_io', '15x-helper-io-results'),
     ('verify_7sm_selector_origin', '7sm-selector-origin-results'),
     ('verify_7sm_session_order', '7sm-session-order-results'),
+    ('verify_7sm_session_graph', '7sm-session-graph-results'),
     ('verify_tool_frames', 'tool-frames-results'),
     ('verify_15x_checksum_bounds', '15x-checksum-bounds-results'),
     ('verify_7sm_key_paths', '7sm-key-paths-results'),

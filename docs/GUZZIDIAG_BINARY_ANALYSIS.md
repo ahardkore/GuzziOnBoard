@@ -551,7 +551,7 @@ named stack and drop the "no public capture" sentence.
 | Target (§) | Status after this analysis |
 | --- | --- |
 | §0 writer recomputes? | **Answered per family** — yes in all four writers, with the 7SM/5x/MIUG3 rule now transcribed |
-| §1 7SM algorithm | **Algorithm recovered**; confirmation still needs one stock read + one accepted image |
+| §1 7SM algorithm | **Algorithm recovered and reproduced on one stock read** — `hw310-6404DB51-2016Tuono-stock.bin` (`0xB0000`, SHA-256 `680517fb…5fe4a`): stored `0x8B00`, complement `0x74FF`, zeroed-field word sum `0x8B01` = stored + 1; a second image still outstanding |
 | §2 5AM / MIU G3 | **Algorithms recovered** — `0x4000`–`0x4FFFD` byte sum and `0x20000`–`0x7FFFF` byte sum; 5AM corroborated independently |
 | 15M / 15RC / 15P | **Implemented as `verify_marelli_15x` / `repair_marelli_15x`** — big-endian words, `FA 00` marker gate, `&0xff80` stored bound with `&0xff00` sum mask and `0x4000` fallback, correction written to `0xbffe` only on mismatch; rule confirmed by isolated emulation of the writer's routine, no stock read |
 | §3 hardware we cannot name | Unchanged for 16M / P7 / P8: no writer in the suite covers them, so the binary has nothing to add |
@@ -579,14 +579,16 @@ named stack and drop the "no public capture" sentence.
    `0xFFFF - sum`), 5x (`0x4000`–`0x3FFFD`/`0x4FFFD` byte sum), MIU G3
    (`0x20000`–`0x7FFFF` byte sum). They belong in
    `guzzionboard/ecu_image_checksums.py` as verifiers, with `ALGORITHM_METADATA`
-   stating "confirmed against IAW7SMWriter V0.08 disassembly; not yet confirmed
-   against a stock read".
+   stating "confirmed against IAW7SMWriter V0.08 disassembly; reproduced on the
+   stock read hw310-6404DB51-2016Tuono-stock.bin (…); a second image is still
+   required before treating a repair as authoritative".
 3. **The 5AM path was already correct.** `firmware.iaw5am_upload_checksum` and
    `iaw5am_encode` match the writer byte for byte on random images. That is a
    regression-test opportunity, not a fix.
-4. **7SM needs a reader that verifies, not repairs,** before the second
+4. **7SM keeps a reader that verifies, not repairs,** until the second
    artefact exists — the `-1` and the two-range split are the two things a
-   single file can falsify.
+   single file can falsify, and the stock read now on hand
+   (`hw310-6404DB51-2016Tuono-stock.bin`) did not falsify either.
 5. **MIU G4 / 11MP catalog entries should be re-worded** (§5) without flipping
    `physical_supported`, which stays `false` for a different, now-stated reason:
    no memory geometry, not an unknown transport.
@@ -623,7 +625,9 @@ python3 -m pytest tests/test_marelli_checksums.py
   self-consistent and matches GuzziOnBoard's independent 5AM code; they cannot
   prove the ECU agrees, because that needs hardware.
 * Range boundaries for 7SM and MIU G3 are read from `cmp` immediates and loop
-  bounds. A stock read falsifies them cheaply if they are wrong.
+  bounds. The one stock read now on hand (`hw310-6404DB51-2016Tuono-stock.bin`)
+  reproduced the 7SM sum rather than falsifying it; any other stock read still
+  falsifies these bounds cheaply if they are wrong.
 * The 15x checksum rule is implemented (§3.1,
   `reports/marelli-security/15x-checksum-bounds.md`) but, like the others, has
   **no stock 15M/15RC/15P read** to test it against.

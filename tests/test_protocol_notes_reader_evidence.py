@@ -63,6 +63,24 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x402D8B: "E885210000",          # call 0x404f15 (27 01 builder)
         0x403052: "B802000000",          # mov $0x2      (27 02 key subfn)
         0x40305C: "E852ECFFFF",          # call 0x401cb3 (27 02 builder)
+        0x40403F: "E81DF6FFFF",          # call 0x403661 (StartCommunication)
+        0x4040E8: "6832000000",          # push $0x32    (Sleep 50 pre-session)
+        0x4040F2: "B885000000",          # mov $0x85     (session sid)
+        0x4040FC: "E8890D0000",          # call 0x404e8a (10 85 builder)
+        0x404E9C: "C6450C10",            # movb $0x10    (parameterised 10)
+        0x404EA0: "0FB6442414",          # movzbl 0x14(%esp)  (sid from arg)
+        0x404EBB: "6802000000",          # push $0x2     (2-byte send)
+        0x401FD3: "C6450C10",            # movb $0x10    (hardcoded 10 84 04)
+        0x401FD9: "C6450D84",            # movb $0x84
+        0x401FDF: "C6450E04",            # movb $0x04
+        0x402009: "68D0070000",          # push $0x7d0   (receive timeout 2000)
+        0x402B09: "E8B2F4FFFF",          # call 0x401fc0 (10 84 04 call site)
+        0x404521: "6864000000",          # push $0x64    (Sleep 100 before 10 0c)
+        0x40452B: "6800000000",          # push $0x0     (first 10 0c argument)
+        0x404534: "E896F2FFFF",          # call 0x4037cf (10 0c 0c 09, arg 0)
+        0x404551: "6864000000",          # push $0x64    (Sleep 100 before retry)
+        0x40455B: "6801000000",          # push $0x1     (second 10 0c argument)
+        0x404564: "E866F2FFFF",          # call 0x4037cf (10 0c 0c 09, arg 1)
     },
     "IAWMIUG3Reader_V0.05.zip": {
         0x402B61: "68A0280000",          # push $0x28a0  (10400 open)
@@ -100,6 +118,18 @@ CLAIMS: dict[str, dict[int, str]] = {
         0x40292B: "B80A000000",          # mov $0xa      (27 0a key subfn)
         0x402935: "E8BEF1FFFF",          # call 0x401af8 (27 0a builder)
         0x402947: "68DC050000",          # push $0x5dc   (1500 ms retry wait)
+        0x40350F: "6864000000",          # push $0x64    (Sleep 100 pre-session)
+        0x403519: "6881000000",          # push $0x81    (session sid)
+        0x403522: "E8B3140000",          # call 0x4049da (10 81 builder)
+        0x4049EC: "C6450C10",            # movb $0x10    (parameterised 10)
+        0x4049F0: "0FB6442414",          # movzbl 0x14(%esp)  (sid from arg)
+        0x404A0B: "6802000000",          # push $0x2     (2-byte send)
+        0x404A22: "68E8030000",          # push $0x3e8   (receive timeout 1000)
+        0x401E39: "C6450C10",            # movb $0x10    (hardcoded 10 84 04)
+        0x401E3F: "C6450D84",            # movb $0x84
+        0x401E45: "C6450E04",            # movb $0x04
+        0x401E6F: "68D0070000",          # push $0x7d0   (receive timeout 2000)
+        0x403944: "E8DDE4FFFF",          # call 0x401e26 (10 84 04 call site)
     },
     "IAW7SMReader_V0.03.zip": {
         0x40236C: "68A0280000",          # push $0x28a0  (10400 open)

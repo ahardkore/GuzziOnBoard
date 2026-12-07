@@ -712,7 +712,14 @@ ALGORITHM_METADATA = {
     'marelli_7sm': {
         'label': 'Magneti Marelli IAW 7SM (LE16 word sum, two ranges, complement)',
         'tested': '',
-        'confirmation': 'algorithm read from IAW7SMWriter V0.08 disassembly (@0x405834-0x4059a4); not yet confirmed against a stock read or an ECU-accepted image',
+        'confirmation': (
+            'algorithm read from IAW7SMWriter V0.08 disassembly (@0x405834-0x4059a4); '
+            'reproduced on the stock read guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin '
+            '(0xB0000 bytes, SHA-256 680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a, '
+            'Google Drive id 1q2G6YMjo4mtQ2Na5NMmwCa10V7BjI2AT, repo commit f9aec2a): stored 0x8B00 at '
+            '0x8FF9A, complement 0x74FF at 0x8FF9C, zeroed-field word sum 0x8B01 = stored + 1; '
+            'a second image is still required before treating a repair as authoritative'
+        ),
         'caveat': (
             'Sum is 16-bit little-endian words over 0x6000-0x7FFF and 0x18000-0xAFFFF '
             '(the gap 0x8000-0x17FFF is skipped), decremented by one, stored at 0x8FF9A '

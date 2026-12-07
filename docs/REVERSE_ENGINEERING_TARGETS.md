@@ -27,8 +27,11 @@ hold, what is missing, and whether the missing part can be obtained at all.
   answers the question everything else waits on.
 - **One thing is both achievable and valuable**: the calibration checksum for
   7SM (and then 5AM and MIU G3). The geometry is already sitting in our own
-  definitions - nobody has used it. The algorithm needs one stock read, which
-  the repository will never contain and the user always can.
+  definitions - nobody has used it. The algorithm needed one stock read; the
+  owner has since added the one accepted image to the tree (`f9aec2a`,
+  `guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin`), the
+  single exception to this repository's standing no-ECU-images rule
+  (`.gitignore` bans `*.bin`).
 
 The difference the checksum makes is precise. Today the app can stage edits,
 quantise them, diff them, build a modified image and hash it. It cannot tell
@@ -228,14 +231,14 @@ recorded, per family, with addresses.**
 | Binary | Question it would settle | Where in the docs it is currently recorded as unknown |
 | --- | --- | --- |
 | GuzziDiag (reader) | The exact request/response framing we *infer* per family, and whether any family needs a step our protocol layer lacks | **Settled (static)** — [Protocol notes](PROTOCOL_NOTES.md) §4 "Reader-side bring-up": per-family connect/init/session addresses for all five readers, the recovered session request sequences (7SM `21 b0`/`10 85 07`/`83`/`27`/reads, security subfunction pairs `27 01`/`02` vs `27 09`/`0a`) plus the missing-steps list, pinned by `tests/test_protocol_notes_reader_evidence.py` |
-| GuzziDiag Writer | The write sequence, erase/verify order, and whether the checksum is recomputed (§0) | [7SM workflow](7SM_WORKFLOW.md) |
+| GuzziDiag Writer | The write sequence, erase/verify order, and whether the checksum is recomputed (§0) | **Settled (static)** — write sequencing recovered with addresses (§0 above; `docs/GUZZIDIAG_BINARY_ANALYSIS.md` §6) and the full session/write-phase graph assembled in `reports/marelli-security/7SM-session-graph.md` (scheduler `0x406aa6`, single call `0x406771`, erase/program wrappers, both status polls, early/late error paths); [7SM workflow](7SM_WORKFLOW.md) status paragraph corrected. Remaining: ECU-side acceptance only |
 | TunerPro RT | `<XDFTABLE flags>` meaning, `<XDFCHECKSUM>` `calculationmethod` values, and the plugin module ABI our checksum provider contract imitates | [TunerPro XDF gaps](TUNERPRO_GAPS.md) §6, [checksum plugins](CHECKSUM_PLUGINS.md) |
 
 The third is the one that costs nothing to attempt and cannot go wrong: it
 settles a format question the whole library depends on, with no motorcycle and
 no write path involved.
 
-### 1. The 7SM checksum algorithm - needs one file the user already has
+### 1. The 7SM checksum algorithm - confirmed against one stock read
 
 **Have (updated):** the algorithm. `IAW7SMWriter V0.08` @ `0x405834`–`0x4059a4`
 stamps a little-endian 16-bit word sum over `0x6000`–`0x7FFF` plus
@@ -243,17 +246,38 @@ stamps a little-endian 16-bit word sum over `0x6000`–`0x7FFF` plus
 one, and writes `sum` / `0xFFFF - sum` at `0x8FF9A` / `0x8FF9C`. The writer
 zeroes both words first, so they never contribute to their own sum.
 `verify_marelli_7sm` and `repair_marelli_7sm` implement it.
-**Missing:** confirmation against real firmware. One stock read must reproduce
-its own stored value from its own bytes, and a second image is what rules out
-the `-1`. Range boundaries are asserted from `cmp` immediates, not from an
-artifact - [one artefact never confirms](CHECKSUM_AND_DECODER_EVIDENCE.md).
-**Unlocks:** verifying a built image before it goes to Writer; refusing a stale
-checksum with a named reason instead of silence; and, after the second
-artefact, repair - which is the first time this app could produce a
-checksum-complete Guzzi image on its own.
-**Cost:** hours, not weeks, once the file exists. Implement as a verifier
-first, with `ALGORITHM_METADATA` stating what was confirmed and against what.
-**Verdict: the only high-value target left. Do it when a read is on the table.**
+
+**Confirmed against one stock read:**
+`guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin` — a public
+reader dump of a 2016 Tuono V4, HW310 ECU, software `6404DB51` (IAW 7SM in
+Paul Daytona's official-map table), linked from the ApriliaForum
+GuzziDiag-for-RSV4 thread
+([t-282399 p-11](https://www.apriliaforum.com/forums/archive/index.php/t-282399-p-11.html)),
+Google Drive id `1q2G6YMjo4mtQ2Na5NMmwCa10V7BjI2AT`, added to this repository
+in `f9aec2a`. Size is exactly `0xB0000` (720,896 bytes); SHA-256
+`680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a`.
+`verify_marelli_7sm` returns `ok` on it: stored `0x8B00` at `0x8FF9A`,
+complement `0x74FF` at `0x8FF9C` (the two words add to `0xFFFF`), and the LE16
+word sum over `[0x6000,0x7FFF) + [0x18000,0xAFFFF)` with the record words
+zeroed is `0x8B01` = stored + 1. The image reproduces its own stored value
+from its own bytes, and the `cmp`-immediate range boundaries were not
+falsified.
+
+**Missing:** a *second* image. One artefact cannot exclude a coincidental fit
+among the candidate range and offset variants, and the second read is what
+rules out the alternatives to the `-1` -
+[one artefact never confirms](CHECKSUM_AND_DECODER_EVIDENCE.md). The
+ECU-accepted-image half of the original question also still stands: nothing
+here has been flashed.
+
+**Unlocks:** verifying a built image before it goes to Writer and refusing a
+stale checksum with a named reason now rest on a reproduced real image, not
+only on disassembly. Repair stays gated on the second artefact - that is the
+first time this app could produce a checksum-complete Guzzi image on its own.
+
+**Cost:** any other stock read; verification against it is seconds.
+
+**Verdict: confirmed on one stock read; second read outstanding.**
 
 ### 2. The same for 5AM and MIU G3 - needs two files and a search
 

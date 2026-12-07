@@ -135,3 +135,12 @@ transform and protocol flow are documented separately (FOLLOWUP.md,
 7SM-orchestration.md, program-loop reports). Independent acceptance evidence
 (identity-tagged session, stock read, accepted capture) remains missing and
 is not approximated here.
+
+### Subsequent session-graph analysis
+
+[7SM-session-graph.md](7SM-session-graph.md) pins the invocation bytes cited
+above: `push 0x73(%ebp)` at `0x406759`, `jne 0x40677a` at `0x406764`, and
+`call 0x406aa6` at `0x406771` — by instruction order the call is gated on
+`object+0x73 == 1` alone, while the `[esp+0x28]` test sits at `0x40677b`,
+after the call returns and after the skip path joins at `0x40677a`. The
+`object+0x9f = 1` common-tail reading (`0x406782..0x406790`) stands.

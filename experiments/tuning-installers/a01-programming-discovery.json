@@ -1,0 +1,379 @@
+{
+  "date": "2026-12-07",
+  "queries": [
+    {
+      "query": "\"38770-MGP-A01\" in:readme",
+      "total_count": 0,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": []
+    },
+    {
+      "query": "\"HondaECU\" \"eculib\" in:readme",
+      "total_count": 3,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": [
+        "AlexDev-TH/TunerPro-HondaECU",
+        "traeak/gromecu",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    },
+    {
+      "query": "\"Honda\" \"M32R\" \"flash\" in:readme",
+      "total_count": 3,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": [
+        "AlexDev-TH/ECU-ArchID",
+        "WiseNoodle/honda-moto-ecu-suite",
+        "brstic/honda-diag"
+      ]
+    },
+    {
+      "query": "\"Keihin\" \"bootloader\" in:readme",
+      "total_count": 3,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": [
+        "bouletmarc/HondaReflashTool",
+        "abyryn/AMQC-WRT-Diagnosis",
+        "neilson66/CBR250r-remap"
+      ]
+    },
+    {
+      "query": "\"HondaECU\" \"capture\" in:readme",
+      "total_count": 2,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": [
+        "VIRUXE/hondaecu-cli",
+        "traeak/gromecu"
+      ]
+    },
+    {
+      "query": "\"HondaECU\" \"write\" \"log\" in:readme",
+      "total_count": 8,
+      "incomplete_results": false,
+      "limit": 20,
+      "repositories": [
+        "AlexDev-TH/TunerPro-HondaECU",
+        "VIRUXE/hondaecu-cli",
+        "VIRUXE/moates-cli",
+        "traeak/gromecu",
+        "neilson66/CBR250r-remap",
+        "facepot404/Honda-ECU-Logger",
+        "chakes007/Movies",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    }
+  ],
+  "eculib_name_query": {
+    "query": "eculib in:name",
+    "limit": 30,
+    "results": [
+      "Pongmi04/eculib",
+      "we711111/eculib",
+      "PhatDatPQ/eculib",
+      "dejavu21/ECUlib",
+      "myminte/eculib",
+      "eculibaba/eculibaba_CISP_400",
+      "tiefengrund/ECUlibre",
+      "eculibaba/eculibaba_CISP_400_SFML"
+    ]
+  },
+  "repositories": [
+    {
+      "repository": "AlexDev-TH/ECU-ArchID",
+      "commit": "0cdf6e296f075e5996e0dab149687e853457f9dd",
+      "tree_truncated": false
+    },
+    {
+      "repository": "PhatDatPQ/eculib",
+      "commit": "7921cc46551fd26d487ec778e8822ace4777899e",
+      "tree_truncated": false
+    },
+    {
+      "repository": "Pongmi04/eculib",
+      "commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff",
+      "tree_truncated": false
+    },
+    {
+      "repository": "WiseNoodle/honda-moto-ecu-suite",
+      "commit": "85431bd831b2c50a640fac35dccf36c09df20c07",
+      "tree_truncated": false
+    },
+    {
+      "repository": "abyryn/AMQC-WRT-Diagnosis",
+      "commit": "fe58e63e15d8941de5b0a4ccdad6808bd542874d",
+      "tree_truncated": false
+    },
+    {
+      "repository": "bouletmarc/HondaReflashTool",
+      "commit": "fff1713cb56f06b976cc3a8e487f2aeeecef5979",
+      "tree_truncated": false
+    },
+    {
+      "repository": "brstic/honda-diag",
+      "commit": "ba827f6efcefe45a464470b1ed70933dfee0038d",
+      "tree_truncated": false
+    },
+    {
+      "repository": "we711111/eculib",
+      "commit": "ae8987957ddf906642eea53821bd183577157bb4",
+      "tree_truncated": false
+    }
+  ],
+  "negative_results": [
+    {
+      "repository": "motorboystudio-ai/motorboy-obd2",
+      "result": "commits/HEAD HTTP 404; web search excerpt not verified against source"
+    },
+    {
+      "repository": "WiseNoodle/honda-moto-ecu-suite",
+      "path": ".gitmodules",
+      "result": "not present in pinned tree; gitlink was resolved by matching commit, not by a declared origin URL"
+    }
+  ],
+  "web_sources": [
+    {
+      "url": "https://www.woolichracing.com/products/honda/cbr1000rr/2013/2013-honda-cbr1000rr-ecu-flashing.aspx",
+      "finding": "commercial A01 support and non-guaranteed recovery service; no protocol/capture contract"
+    },
+    {
+      "url": "https://github.com/WiseNoodle/honda-moto-ecu-suite",
+      "finding": "web lead to eculib-source gitlink, subsequently verified via pinned GitHub API tree"
+    }
+  ],
+  "code_searches": [
+    {
+      "query": "\"38770-MGP-A01\"",
+      "limit": 20,
+      "total_count": 30,
+      "incomplete_results": false,
+      "results": [
+        {
+          "repository": "AlexDev-TH/TunerPro-HondaECU",
+          "path": "src/ecmids.inc",
+          "url": "https://github.com/AlexDev-TH/TunerPro-HondaECU/blob/faecb891fd1f009b11fc0ce752cc173b5e41f096/src/ecmids.inc"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/honda_tuning.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/honda_tuning.py"
+        },
+        {
+          "repository": "PoonLKB/Poon2",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/PoonLKB/Poon2/blob/4104a61cec4f4eb8d19b82fbe027ae313e76e92a/src/ecmids.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/CHECKSUM_PLUGINS.md",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/docs/CHECKSUM_PLUGINS.md"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/XDF_LIBRARY.md",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/docs/XDF_LIBRARY.md"
+        },
+        {
+          "repository": "kaivyy/ApexECUVault",
+          "path": "01_MOTORCYCLES/HONDA/UNDERBONE_SONIC_GTR_SUPRA_WAVE/HONDA_38770-MGP-A01_CBR1000RR_Fireblade_(2012-2016).xdf",
+          "url": "https://github.com/kaivyy/ApexECUVault/blob/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b/01_MOTORCYCLES/HONDA/UNDERBONE_SONIC_GTR_SUPRA_WAVE/HONDA_38770-MGP-A01_CBR1000RR_Fireblade_(2012-2016).xdf"
+        },
+        {
+          "repository": "Sirawit45/josave-tuner",
+          "path": "EcmDatabase.cs",
+          "url": "https://github.com/Sirawit45/josave-tuner/blob/2ac0fdeb679736271bf12fe210b578683d092aa2/EcmDatabase.cs"
+        },
+        {
+          "repository": "Cyclegadget/HONDAECU_2.1",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/Cyclegadget/HONDAECU_2.1/blob/fccb310639daa48e9d0731d098087c7a92f9726e/src/ecmids.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "web/help-content.js",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/web/help-content.js"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/server.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/server.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "web/honda-checksum-candidates.js",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/web/honda-checksum-candidates.js"
+        },
+        {
+          "repository": "norrisrahman/ecu-diag",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/norrisrahman/ecu-diag/blob/02a7982a304ad0cb6baf458be9010a202553c0f8/src/ecmids.py"
+        },
+        {
+          "repository": "singgihsujiatmoko/Test-HONDAECU-V.3.3",
+          "path": "ecmids.py",
+          "url": "https://github.com/singgihsujiatmoko/Test-HONDAECU-V.3.3/blob/c0963c53cccf8bb417c976f79a60d9bf5854f6eb/ecmids.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/protocol/honda_cbr600rr.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/protocol/honda_cbr600rr.py"
+        },
+        {
+          "repository": "kaivyy/ApexECUVault",
+          "path": "01_MOTORCYCLES/HONDA/CBR_SPORT/CBR1000RR_FIREBLADE/README.md",
+          "url": "https://github.com/kaivyy/ApexECUVault/blob/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b/01_MOTORCYCLES/HONDA/CBR_SPORT/CBR1000RR_FIREBLADE/README.md"
+        },
+        {
+          "repository": "kaivyy/ApexECUVault",
+          "path": "01_MOTORCYCLES/HONDA/UNDERBONE_SONIC_GTR_SUPRA_WAVE/README.md",
+          "url": "https://github.com/kaivyy/ApexECUVault/blob/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b/01_MOTORCYCLES/HONDA/UNDERBONE_SONIC_GTR_SUPRA_WAVE/README.md"
+        },
+        {
+          "repository": "Sirawit45/josave-tuner",
+          "path": "ecm_database.json",
+          "url": "https://github.com/Sirawit45/josave-tuner/blob/2ac0fdeb679736271bf12fe210b578683d092aa2/ecm_database.json"
+        },
+        {
+          "repository": "kaivyy/ApexECUVault",
+          "path": "01_MOTORCYCLES/HONDA/JOSAVE_HONDA_STUDIO_DEFINITIONS/EcmDatabase.cs",
+          "url": "https://github.com/kaivyy/ApexECUVault/blob/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b/01_MOTORCYCLES/HONDA/JOSAVE_HONDA_STUDIO_DEFINITIONS/EcmDatabase.cs"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "web/bikestudio-fitment.json",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/web/bikestudio-fitment.json"
+        }
+      ]
+    },
+    {
+      "query": "\"MGPA107\"",
+      "limit": 20,
+      "total_count": 0,
+      "incomplete_results": false,
+      "results": []
+    },
+    {
+      "query": "\"0E050600E7\"",
+      "limit": 20,
+      "total_count": 1,
+      "incomplete_results": false,
+      "results": [
+        {
+          "repository": "KeiTakagi/ArduinoBasic_cardKB",
+          "path": "ExtEEPROM_GameLoader/ExtEEPROM_GameLoader.ino.eightanaloginputs.hex",
+          "url": "https://github.com/KeiTakagi/ArduinoBasic_cardKB/blob/0453ce07de700937d65e79fb4dc742e53b206950/ExtEEPROM_GameLoader/ExtEEPROM_GameLoader.ino.eightanaloginputs.hex"
+        }
+      ]
+    },
+    {
+      "query": "\"38770-MGP-A01\"",
+      "page": 2,
+      "limit": 20,
+      "total_count": 30,
+      "incomplete_results": false,
+      "results": [
+        {
+          "repository": "Roxxas21/HondaTestNew",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/Roxxas21/HondaTestNew/blob/2aeadbe669a953d94de012bf66b0dde22a19a6f0/src/ecmids.py"
+        },
+        {
+          "repository": "WiseNoodle/honda-moto-ecu-suite",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/WiseNoodle/honda-moto-ecu-suite/blob/85431bd831b2c50a640fac35dccf36c09df20c07/src/ecmids.py"
+        },
+        {
+          "repository": "skysy031/Honda",
+          "path": "src/ecmids.py",
+          "url": "https://github.com/skysy031/Honda/blob/a86dde21557c532f0827f610aee5529c62ff266c/src/ecmids.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/catalog/vehicles.json",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/catalog/vehicles.json"
+        },
+        {
+          "repository": "DEVSKB666/FALSH-TOOL",
+          "path": "data.ini",
+          "url": "https://github.com/DEVSKB666/FALSH-TOOL/blob/5d018ee7c9019efc32287996545ccc9533701bcd/data.ini"
+        },
+        {
+          "repository": "FarizFx/honda-tuner-android",
+          "path": "app/src/main/assets/ecu_catalog.tsv",
+          "url": "https://github.com/FarizFx/honda-tuner-android/blob/3711b6d3f7c47667a2296fb80119debef1854671/app/src/main/assets/ecu_catalog.tsv"
+        },
+        {
+          "repository": "kaivyy/ApexECUVault",
+          "path": "01_MOTORCYCLES/HONDA/JOSAVE_HONDA_STUDIO_DEFINITIONS/ecm_database.json",
+          "url": "https://github.com/kaivyy/ApexECUVault/blob/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b/01_MOTORCYCLES/HONDA/JOSAVE_HONDA_STUDIO_DEFINITIONS/ecm_database.json"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "tests/test_bikestudio_reference.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/tests/test_bikestudio_reference.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "tests/test_honda_tuning.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/tests/test_honda_tuning.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "tests/test_honda_mgz_research_read.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/tests/test_honda_mgz_research_read.py"
+        }
+      ]
+    },
+    {
+      "query": "\"38770-MGP-A01\" extension:log",
+      "limit": 10,
+      "total_count": 0,
+      "incomplete_results": false,
+      "results": []
+    },
+    {
+      "query": "\"MGP-A01\" \"capture\"",
+      "limit": 10,
+      "total_count": 4,
+      "incomplete_results": false,
+      "results": [
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "web/help-content.js",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/web/help-content.js"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/server.py",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/server.py"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/catalog/vehicles.json",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/catalog/vehicles.json"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json",
+          "url": "https://github.com/ahardkore/GuzziOnBoard/blob/250a7e7ae45c628d358191cd272e2bfa76615edc/guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json"
+        }
+      ]
+    },
+    {
+      "query": "\"Honda\" \"0e 05 06\"",
+      "limit": 10,
+      "total_count": 0,
+      "incomplete_results": false,
+      "results": []
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "evidence_kind": "pinned raw serial method and original tuner over unified target",
+  "source_sha256": "f3cc7d2d70cb7bb0d6b77f4d0ea576fd5d177f21c293f7d550cb00ca51838ddc",
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "exchanges": 3098,
+  "chunk_policy": [
+    1,
+    0,
+    2,
+    7,
+    64
+  ],
+  "pipe": {
+    "flushes": 3098,
+    "discarded_bytes": 0,
+    "writes": 3098,
+    "written_bytes": 289951,
+    "reads": 25734,
+    "read_bytes": 305448,
+    "empty_reads": 5147
+  },
+  "target_events": {
+    "worker_pass": 9280,
+    "timer": 2040,
+    "uart": 305386
+  },
+  "last_target_exchange": {
+    "request": "7e060101007a",
+    "reply": "0e05010fdd"
+  },
+  "output_equals_input": true,
+  "raw_serial_method_executed": true,
+  "transport_owner": "pinned original send method",
+  "hardware_access": false,
+  "assumptions": [
+    "deterministic in-memory reads, writes and exact echo",
+    "virtual clock increments per clock query; not measured timing",
+    "target model assumptions from a01_unified_replay remain",
+    "no libftdi, OS USB stack, serial driver or physical line is executed"
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "schema_version": 1,
+  "target_repository": "ahardkore/GuzziOnBoard",
+  "target_base_commit": "250a7e7ae45c628d358191cd272e2bfa76615edc",
+  "patch_sha256": "705f86fca1e6ccfab105a2cc76811c844d5913dfd77b49d78b562449c6182c98",
+  "patch_bytes": 2114082,
+  "files": [
+    {
+      "path": ".gitignore",
+      "before_sha256": "3af0f784cf43d70472cf7abeca4af9f20092410da31d42cf071ae517b2b5cc9e",
+      "after_sha256": "f26296dfd09b09f6fac5b171e50f7027badfa72a7baba57c1194783b2c47014c",
+      "after_bytes": 986
+    },
+    {
+      "path": "CHANGELOG.md",
+      "before_sha256": "baa1451f2ce22d785c7e086015d39568e8d6a3a929831979922d372113d7505d",
+      "after_sha256": "1cc0b3527e154f5ca0b6db80d1e13f89efcce9963fd227d2f82bf5b346f21b88",
+      "after_bytes": 77891
+    },
+    {
+      "path": "LICENSES/REA-MIT.txt",
+      "before_sha256": null,
+      "after_sha256": "798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b",
+      "after_bytes": 1064
+    },
+    {
+      "path": "MANIFEST.in",
+      "before_sha256": "6d6b7aa4365266da257e43f71e30251a8b79952215d89b7fea1aab8184d2919d",
+      "after_sha256": "607f392cb3b64f3cd78bf0089ab3527887cc344b01d258764ace4d9bf1ba9923",
+      "after_bytes": 455
+    },
+    {
+      "path": "README.md",
+      "before_sha256": "90b95f036135007aa8720e762e6c5939efa55bfec62082ef347f37f0ffa08237",
+      "after_sha256": "a3e2ebb2f1ce00107dd1e51dfd722d7e3e00fbc70983cba689e85d983a63f2cf",
+      "after_bytes": 18980
+    },
+    {
+      "path": "docs/BUELL_CAPTURE_REPOSITORY_SEARCH.md",
+      "before_sha256": null,
+      "after_sha256": "af4184a6433ac2efc5ebc8b8f9d929f6ca5256a3a6b5abea94dd3a9e05e242de",
+      "after_bytes": 15692
+    },
+    {
+      "path": "docs/README.md",
+      "before_sha256": "39593b1b8c8770bad3920ba83503ad3dfd71e9a76542eb54af85f2383e7a5175",
+      "after_sha256": "5e17f605a63a6407d4e103f76e1fc6e1e72b727fadfdc758dc1bc92e375cf3f0",
+      "after_bytes": 7030
+    },
+    {
+      "path": "docs/REA_BUELL_INTEGRATION.md",
+      "before_sha256": null,
+      "after_sha256": "583e9f21c24c6f9329f6ee6d7132f883a38fb0df893f20e363a7f71cb01dd251",
+      "after_bytes": 5508
+    },
+    {
+      "path": "docs/TUNING_BUELL_ARCHIVE_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "02831e5774446a0df74452b983dd1bc71b490cff33455ccd53a4c1b78b0e5b68",
+      "after_bytes": 10541
+    },
+    {
+      "path": "docs/TUNING_BUELL_ARCHIVE_READBACK.md",
+      "before_sha256": null,
+      "after_sha256": "f74650972c5a899d4c02fdebbca8adb4e3b003d18bfd3a9d9cb13eb0e3f01c91",
+      "after_bytes": 8071
+    },
+    {
+      "path": "docs/TUNING_BUELL_AXIS_RESOLUTION.md",
+      "before_sha256": null,
+      "after_sha256": "5ada7cc8fdce2717ea830226af874aca2267f43e2d83db86cb921e9f228711bb",
+      "after_bytes": 7021
+    },
+    {
+      "path": "docs/TUNING_BUELL_CAPTURE_REPLAY.md",
+      "before_sha256": null,
+      "after_sha256": "e229c08a21231a9ca594d2c91233928a0f257b53c02b6eb44cbb5b0e70ae8fc9",
+      "after_bytes": 4900
+    },
+    {
+      "path": "docs/TUNING_BUELL_COMPATIBILITY.md",
+      "before_sha256": null,
+      "after_sha256": "7b234587efb3da4b6c65fdd31c108a4a7ee6d89ff04457b08df758402924c4b4",
+      "after_bytes": 10657
+    },
+    {
+      "path": "docs/TUNING_BUELL_COMPLETION_STATUS.md",
+      "before_sha256": null,
+      "after_sha256": "4cefaa8c513611c780bb7bca5d8b83fb6e52a2e547e1fb1105181c0b76b2c539",
+      "after_bytes": 24177
+    },
+    {
+      "path": "docs/TUNING_BUELL_DATABASE_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "0056b9f3b41746aaca7a70d2c1ad3734b0f3576af716ecc6ca093354bbe6b7bf",
+      "after_bytes": 9427
+    },
+    {
+      "path": "docs/TUNING_BUELL_DEEP_SEARCH.md",
+      "before_sha256": null,
+      "after_sha256": "a81f7dd518a27e6c2ed6ab21345b0fa604100db42f1c65083c742e91bd117c21",
+      "after_bytes": 13056
+    },
+    {
+      "path": "docs/TUNING_BUELL_DEFINITION_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "2d1fc5a4eba4ee7cf3dc6d2ecb1db92d1d496c3ddc0efa4bf838e29963433acd",
+      "after_bytes": 7128
+    },
+    {
+      "path": "docs/TUNING_BUELL_IMPORT_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "6bc58dc3c23adac087fc9acfbc9698a42485275b1b1bcd527daa91fc8382d0e7",
+      "after_bytes": 7699
+    },
+    {
+      "path": "docs/TUNING_BUELL_LAYOUT_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "186f7a5de6d0e8d67c3df7013b2e786ca31c39c20ab174d657a73dd838b06042",
+      "after_bytes": 9697
+    },
+    {
+      "path": "docs/TUNING_BUELL_MAP_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "111a9eb87200c52f189b482b49f1cdaddf459da6f396d93fc4d098a42e3d30aa",
+      "after_bytes": 10748
+    },
+    {
+      "path": "docs/TUNING_BUELL_OFFLINE_GATE.md",
+      "before_sha256": null,
+      "after_sha256": "d17d569c13615112267df52454fe3e2bd9c2eb1487296de77336692faa445aed",
+      "after_bytes": 5026
+    },
+    {
+      "path": "docs/TUNING_BUELL_REPOSITORY_GAPS.md",
+      "before_sha256": null,
+      "after_sha256": "0e3772ddb5cad39ea8db8c80ee3db0935bf23467c9cdac0e0fe61ba5cd76220e",
+      "after_bytes": 15539
+    },
+    {
+      "path": "docs/TUNING_BUELL_RUNTIME_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "26968aa6e8f5d120e76659f3a7e5695439f8c92a77386cac169fd8ae08d9fce7",
+      "after_bytes": 11134
+    },
+    {
+      "path": "docs/TUNING_BUELL_SIMULATION_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "9c7d1468573a51daad8620e304ce9320e03775d20bbdb05c942ef83a3d625c17",
+      "after_bytes": 9063
+    },
+    {
+      "path": "docs/TUNING_INSTALLER_FINDINGS.md",
+      "before_sha256": null,
+      "after_sha256": "a3aeed40006eb8b9602ea1cc66db228eaab48e52382c6e1cdaff4daa18574543",
+      "after_bytes": 40715
+    },
+    {
+      "path": "experiments/tuning-installers/README.md",
+      "before_sha256": null,
+      "after_sha256": "f6f12589a4691aef7651ab042a5de1b17da0699f4e07ca85fe93f59fc890b2c4",
+      "after_bytes": 1023
+    },
+    {
+      "path": "experiments/tuning-installers/buell-capture-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "e1c277691ec48e835aaac6660a421aadfabdbed84a3c5f7d1b84361cd2fc247e",
+      "after_bytes": 6437
+    },
+    {
+      "path": "experiments/tuning-installers/buell-capture-replay.json",
+      "before_sha256": null,
+      "after_sha256": "0c79e5d3db06e0b907f23d81f76e2f581da4ac4abcd655c5f71d98b393aad0cc",
+      "after_bytes": 5493
+    },
+    {
+      "path": "experiments/tuning-installers/buell-capture-search.json",
+      "before_sha256": null,
+      "after_sha256": "15146fb7238ad1ab961c90a9e9ebf0c74b484c84067d8833c53d40e2a0f534c6",
+      "after_bytes": 48175
+    },
+    {
+      "path": "experiments/tuning-installers/buell-compatibility-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "368487f5e2a239adb12c64c8f057244b3705cde730e75143b2ab385e0cfad506",
+      "after_bytes": 72071
+    },
+    {
+      "path": "experiments/tuning-installers/buell-database-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "548c70677683087a45317bf58079ac4ecb16da6e7407d286967ce440f354bde1",
+      "after_bytes": 289157
+    },
+    {
+      "path": "experiments/tuning-installers/buell-db-inputs.json",
+      "before_sha256": null,
+      "after_sha256": "5c97feb3e8f0bf37cdbaff5e567b3b680807ac583cae2475c6aaabe6b6e44b21",
+      "after_bytes": 466
+    },
+    {
+      "path": "experiments/tuning-installers/buell-deep-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "ed6a6b4c50bb8a7a53e1fd779d5d89b4bf1eaf9a14dec33b6856b6222f7c215c",
+      "after_bytes": 69261
+    },
+    {
+      "path": "experiments/tuning-installers/buell-deep-inputs.json",
+      "before_sha256": null,
+      "after_sha256": "7a3f78761ef840fda71f196bfaed8350d7fb5cedc8118e768b3c89e89820b88d",
+      "after_bytes": 23113
+    },
+    {
+      "path": "experiments/tuning-installers/buell-definition-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "8822595e9bf53f38a0282e69be9b74599262b8d5b140df737f73de9ea6a9a86f",
+      "after_bytes": 149112
+    },
+    {
+      "path": "experiments/tuning-installers/buell-handoff-inputs.json",
+      "before_sha256": null,
+      "after_sha256": "aa8fa8225fee5f8ac3e3865270a269c7521b5a0fc52fae43d70a15cec5aabf9e",
+      "after_bytes": 71663
+    },
+    {
+      "path": "experiments/tuning-installers/buell-layout-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "b9e5364c01254b064169b58d5405ae47936642f2c2b317456693759c1bc84611",
+      "after_bytes": 19306
+    },
+    {
+      "path": "experiments/tuning-installers/buell-map-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "0b27d23c5ab31a8e97353c3252cdb2706fdcf17b55537d44ab8e8827daae0aac",
+      "after_bytes": 30661
+    },
+    {
+      "path": "experiments/tuning-installers/buell-offline-gate-result.json",
+      "before_sha256": null,
+      "after_sha256": "2954ca5a013730d9a85aa9d3a85b6ef74105075ba591706a501905041df71d66",
+      "after_bytes": 6709
+    },
+    {
+      "path": "experiments/tuning-installers/buell-repo-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "3d1a506f20c49df901ae6f87a2bb630b6030f984f502ae5206301961b4f00246",
+      "after_bytes": 2986
+    },
+    {
+      "path": "experiments/tuning-installers/buell-repo-inputs.json",
+      "before_sha256": null,
+      "after_sha256": "238222255d30f29f1f64a6b5006c450ec0563a3c04b0bde0e23bde2e177483e0",
+      "after_bytes": 34419
+    },
+    {
+      "path": "experiments/tuning-installers/buell-runtime-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "3d107ae0b5c2989027a41b3918381bd596aa4b77a8aa3c9a39db6e2a75188ba8",
+      "after_bytes": 5883
+    },
+    {
+      "path": "experiments/tuning-installers/buell-snapshot-example.json",
+      "before_sha256": null,
+      "after_sha256": "c601af1a748047d301811040e5e4bc87f5c35d22532aaf75701fce9d547f87c6",
+      "after_bytes": 982
+    },
+    {
+      "path": "experiments/tuning-installers/buell-transaction-simulation.json",
+      "before_sha256": null,
+      "after_sha256": "e992e38b47c0118f9c5f764dd2c67da36b36d9abc8c184f9774b4d2b6fbe8e7e",
+      "after_bytes": 11970
+    },
+    {
+      "path": "experiments/tuning-installers/buell-tuner-functions.json",
+      "before_sha256": null,
+      "after_sha256": "4ca290fce5832e7f0367d38d6b6f4aaf3f60ad587fa163041df3151102732a60",
+      "after_bytes": 661566
+    },
+    {
+      "path": "experiments/tuning-installers/buell-wire-evidence.json",
+      "before_sha256": null,
+      "after_sha256": "16846d68cdae00cb9a9984996e72cc26e63325189dcc9fb19ea7a0c0c1af848c",
+      "after_bytes": 1190
+    },
+    {
+      "path": "experiments/tuning-installers/buell_archive.py",
+      "before_sha256": null,
+      "after_sha256": "caa711b9f48e5ebcd72bd84b8d63c63a8a7eff1662e785e4bf7329f934a0be1c",
+      "after_bytes": 12634
+    },
+    {
+      "path": "experiments/tuning-installers/buell_capture_audit.py",
+      "before_sha256": null,
+      "after_sha256": "f6e9b92e204df9b1dcf58f66982036e7b0103af279a71cb3df0e93c4adca6685",
+      "after_bytes": 6041
+    },
+    {
+      "path": "experiments/tuning-installers/buell_capture_replay.py",
+      "before_sha256": null,
+      "after_sha256": "f9a2ec534c8e517b2077cd014b237978b029521d7a3d35706ae79042ea17b167",
+      "after_bytes": 5247
+    },
+    {
+      "path": "experiments/tuning-installers/buell_compatibility.py",
+      "before_sha256": null,
+      "after_sha256": "3a279b492074157be19331083b7c309d79128853b3ce1c29afb2d4d9dedb596a",
+      "after_bytes": 12368
+    },
+    {
+      "path": "experiments/tuning-installers/buell_database_check.py",
+      "before_sha256": null,
+      "after_sha256": "48933c75b2a009888563033ef1e790c661beb8f9b053050665f642750c2392dd",
+      "after_bytes": 7299
+    },
+    {
+      "path": "experiments/tuning-installers/buell_deep_check.py",
+      "before_sha256": null,
+      "after_sha256": "8442725f22ceb4e6318e0b537b3f471a4ae5261a5f5ad25def336eb4841d3bf4",
+      "after_bytes": 8291
+    },
+    {
+      "path": "experiments/tuning-installers/buell_definition_check.py",
+      "before_sha256": null,
+      "after_sha256": "1abf9578643024884cd2ab5c290db228693c31106f9052b42cba5b07d779b8b2",
+      "after_bytes": 9612
+    },
+    {
+      "path": "experiments/tuning-installers/buell_image_read.py",
+      "before_sha256": null,
+      "after_sha256": "0819fdaa975e81952251cfd06405c0b119d29c0373f1680a6afd8bb64629e761",
+      "after_bytes": 2989
+    },
+    {
+      "path": "experiments/tuning-installers/buell_layout.py",
+      "before_sha256": null,
+      "after_sha256": "fa9eb5331fb0f4ce3b3e1fad6197908118d273255bfd351eca1a268c3c4b2431",
+      "after_bytes": 6634
+    },
+    {
+      "path": "experiments/tuning-installers/buell_map_check.py",
+      "before_sha256": null,
+      "after_sha256": "a20ac69b829f1a3fadfc2fb9e8651e1780bcca67b966496258569b1e93b87520",
+      "after_bytes": 10489
+    },
+    {
+      "path": "experiments/tuning-installers/buell_offline_gate.py",
+      "before_sha256": null,
+      "after_sha256": "4d1736a0d6d6f867045c1500da3ffee57e47bc73d9d58eb003792dd013e7e96a",
+      "after_bytes": 4672
+    },
+    {
+      "path": "experiments/tuning-installers/buell_repo_check.py",
+      "before_sha256": null,
+      "after_sha256": "434f12ef36e934f0315e8c44ea8cd31344b3c652334054eaf568c15821d97a14",
+      "after_bytes": 10911
+    },
+    {
+      "path": "experiments/tuning-installers/buell_runtime.py",
+      "before_sha256": null,
+      "after_sha256": "8da36d7dfbf8262a017fccd63bfc4924171d455bcc678a7a70c1ce76fee699d6",
+      "after_bytes": 3940
+    },
+    {
+      "path": "experiments/tuning-installers/buell_runtime_check.py",
+      "before_sha256": null,
+      "after_sha256": "ed691800eece693b8372483dd8db2d113917abe5b7feac71480441270c9035b0",
+      "after_bytes": 7017
+    },
+    {
+      "path": "experiments/tuning-installers/buell_snapshot.py",
+      "before_sha256": null,
+      "after_sha256": "15fbc25ea3571ba077c83994649bfd0032b195b76d15dcca76c5ea20e5968b9d",
+      "after_bytes": 7873
+    },
+    {
+      "path": "experiments/tuning-installers/buell_text_import.py",
+      "before_sha256": null,
+      "after_sha256": "9c368e4cea6d6d05754a58dd18d8ea57e87efe771cb1f937f8aa413bb6351c69",
+      "after_bytes": 2535
+    },
+    {
+      "path": "experiments/tuning-installers/buell_transaction_sim.py",
+      "before_sha256": null,
+      "after_sha256": "5a6a4353060c5923ac8515485fdc6b9a00b0f1da067fba18308816a305a8bd26",
+      "after_bytes": 6793
+    },
+    {
+      "path": "experiments/tuning-installers/buell_tuner_re.py",
+      "before_sha256": null,
+      "after_sha256": "2171b68d5479de666887ec441aa5399565934e50bbcede12dc2a24a4e82d9aff",
+      "after_bytes": 9322
+    },
+    {
+      "path": "experiments/tuning-installers/buell_wire_check.py",
+      "before_sha256": null,
+      "after_sha256": "9941cb377671b503bd53e40976c3e53a2c3fe1b5d33c8d637ed0f6c3a2135587",
+      "after_bytes": 3822
+    },
+    {
+      "path": "experiments/tuning-installers/fixtures/buell-capture.synthetic.json",
+      "before_sha256": null,
+      "after_sha256": "dce5192a8ef84b23ace613822b51df2d9913eb9c9076127d7863bf37378fab15",
+      "after_bytes": 6059
+    },
+    {
+      "path": "experiments/tuning-installers/requirements.txt",
+      "before_sha256": null,
+      "after_sha256": "983c9bd2ea7d4f5aec07b6919d39cd92596a2e46f2e0f9cafe215211916de6e7",
+      "after_bytes": 104
+    },
+    {
+      "path": "experiments/tuning-installers/restore_buell_inputs.py",
+      "before_sha256": null,
+      "after_sha256": "da2582fa5c631e0096aef23694233aa232741d966b183b63564e1969a777bf9a",
+      "after_bytes": 3928
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_archive.py",
+      "before_sha256": null,
+      "after_sha256": "dab1f589ec3aafdf465e744190c5cbecdd2a2d43b2e841d7d179053424356b96",
+      "after_bytes": 15910
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_archive_decode.py",
+      "before_sha256": null,
+      "after_sha256": "e357c03446e7183e99dfee97b88ef5334d75f6f1e5b36581fd1b1b791055f7ba",
+      "after_bytes": 11529
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_capture_audit.py",
+      "before_sha256": null,
+      "after_sha256": "355dcf039d41c7b78d8c9345701260e0b3484cba92c5cb30ea6b6fcad410d40d",
+      "after_bytes": 3458
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_capture_replay.py",
+      "before_sha256": null,
+      "after_sha256": "94db033b0db8f803c49e9e6c0198a87baf8422052708a4bceecc15ed08242101",
+      "after_bytes": 3956
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_compatibility.py",
+      "before_sha256": null,
+      "after_sha256": "668b9e841e3ace939cdb00758c8e55f31275d6c939247621c5552a513d445b80",
+      "after_bytes": 17507
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_database_check.py",
+      "before_sha256": null,
+      "after_sha256": "7b8c9d023d46bcc10903589f6e829830271417097148c12f200fc18124641841",
+      "after_bytes": 7131
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_definition_check.py",
+      "before_sha256": null,
+      "after_sha256": "226b4a6ab3aa239314fcdcf3f765f2565c6a230ff5d3576513c6577a21431141",
+      "after_bytes": 5746
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_image_read.py",
+      "before_sha256": null,
+      "after_sha256": "69c01269c416e5cf982b20f90e20d563a3d9ddee14e3c06d50eec17287591197",
+      "after_bytes": 4866
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_layout.py",
+      "before_sha256": null,
+      "after_sha256": "8aa9e13da6feeae5278f653ce2a7ccffd4c0fcb13d1f3dbefa6fffb07922174b",
+      "after_bytes": 3930
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_map_check.py",
+      "before_sha256": null,
+      "after_sha256": "671720f24fc182e03e8acb0e4167eb0d9af1d32fe5e24538df8bb4833b207768",
+      "after_bytes": 12179
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_offline_gate.py",
+      "before_sha256": null,
+      "after_sha256": "0705b772e9eb9af53e15e504396681d2853e5a8d9bd69fa88444a6f183ce9465",
+      "after_bytes": 2938
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_repo_check.py",
+      "before_sha256": null,
+      "after_sha256": "4eb0f20cc6276698d6847a68090b41742a3d87c75b82f2ba6b660eabf39bfdc7",
+      "after_bytes": 4856
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_runtime.py",
+      "before_sha256": null,
+      "after_sha256": "464dec9b6d64da39a859a4812af56d38bef06b02ab8ab96565186208690ec6f0",
+      "after_bytes": 6008
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_snapshot.py",
+      "before_sha256": null,
+      "after_sha256": "4f0bc20b1005cb5a093fc5be86706710e3a4f6465f488a93ce49ed47d7a3f300",
+      "after_bytes": 7568
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_text_import.py",
+      "before_sha256": null,
+      "after_sha256": "90ceca39635bf74e7b1e857df562b22af91e548aa709298e24e1407257053a40",
+      "after_bytes": 4344
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_transaction_sim.py",
+      "before_sha256": null,
+      "after_sha256": "90d2552a5ed5b0d074d25a4afd11694c0f1487084844d6fe445e7e093b03e680",
+      "after_bytes": 4566
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_tuner_re.py",
+      "before_sha256": null,
+      "after_sha256": "6bb58178c8ef3b52bbf8640906c5ff21b137064ad63d8ca6363bdd0688d9cb75",
+      "after_bytes": 3789
+    },
+    {
+      "path": "experiments/tuning-installers/test_buell_wire_check.py",
+      "before_sha256": null,
+      "after_sha256": "e446c3200d21cfbed638b8a551f8090d2f391d0f0b976e4435e776b19c530a02",
+      "after_bytes": 2391
+    },
+    {
+      "path": "experiments/tuning-installers/xdf_id_census.py",
+      "before_sha256": null,
+      "after_sha256": "cafdef2c81252c09a73e87117f235ce37f848cb965662c8b84e5e1c6d5a5110a",
+      "after_bytes": 6608
+    },
+    {
+      "path": "guzzionboard/buell_ecmspy.py",
+      "before_sha256": "09a6f75586b3fe714ea5321fec790a34c40544b455366681bdcd69222aba2cf4",
+      "after_sha256": "8890bd9309d5bda8453bba1b6ed28da974624b48f8a5d4a8683b55a94c376c48",
+      "after_bytes": 15829
+    },
+    {
+      "path": "guzzionboard/buell_epr.py",
+      "before_sha256": "b3520b2b83e62d0b8e415ad31b8e33e476381e0f73b430e58c15391beff54120",
+      "after_sha256": "d70d38746681375f50a8959106a7e9d20ffffae1ca2e7a6163fc259278b5248b",
+      "after_bytes": 13825
+    },
+    {
+      "path": "guzzionboard/maps.py",
+      "before_sha256": "0fd9675396222119338ad48c6e1d88620b4d24d1900ca15501f45e3aba9ae0a0",
+      "after_sha256": "686e99d7c303a4c158835a013989bd31b4f31ca266252b07b650e8638a96f328",
+      "after_bytes": 142321
+    },
+    {
+      "path": "ruff.toml",
+      "before_sha256": "8568c0e498a8e8a6f9c921d5997cf28cdc63833640a13e770950b4c529682f5a",
+      "after_sha256": "c595c96c87dad3f0995cee96abe35e6383b9c85a550a0307c17543e457189178",
+      "after_bytes": 2585
+    },
+    {
+      "path": "tests/test_buell_rea_integration.py",
+      "before_sha256": null,
+      "after_sha256": "5d133e0b0cdb92b265dd17e20bb7282be3ce61bb374fbb8e2b0ac3d4283bf714",
+      "after_bytes": 6497
+    },
+    {
+      "path": "tests/test_rea_buell_restore.py",
+      "before_sha256": null,
+      "after_sha256": "6e306e4c3a1d94c53158238f7ddc1412d8d24452f2d0c2490c83f10f809f4d37",
+      "after_bytes": 2102
+    },
+    {
+      "path": "web/demo-lab.js",
+      "before_sha256": "208840394e32919a88d73e6913019c84e6234ce63fa87051c4765dc7718b08ad",
+      "after_sha256": "7fa3a8348c5bf330654f01522e64ba1afa934c9ab195dc7cf379c4de1c66ff36",
+      "after_bytes": 321052
+    }
+  ],
+  "raw_vendor_binaries_included": false,
+  "raw_owner_calibrations_included": false,
+  "hardware_readiness_claimed": false
+}

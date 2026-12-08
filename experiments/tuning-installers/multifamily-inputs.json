@@ -1,0 +1,330 @@
+[
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "HondaECU.py",
+    "size": 11481,
+    "git_blob_sha1": "7683386bb2bb697cff20174ccfb6c58239556e7c",
+    "sha256": "f3cc7d2d70cb7bb0d6b77f4d0ea576fd5d177f21c293f7d550cb00ca51838ddc"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "README.md",
+    "size": 5856,
+    "git_blob_sha1": "9ddd7fe1998d6b39fd394d57b4b5cfb313b5d907",
+    "sha256": "960430df7a324567149170fc0d4cac3e1991f8acb87bfbde37eeb70041e7eb70"
+  },
+  {
+    "repository": "KOOD2003/honda-flasher",
+    "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+    "path": "README.md",
+    "size": 0,
+    "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "repository": "KOOD2003/honda-flasher",
+    "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+    "path": "ecm_offsets.csv",
+    "size": 14699,
+    "git_blob_sha1": "768db496a6bb30f5e7c2544d7c3afe9135b3f354",
+    "sha256": "b6705a5f0e7ce6eba5cbc3c7f57f6097d995174e8ca5f22be5a7fa1cc6aef6d2"
+  },
+  {
+    "repository": "quangvd917/ab125-kline",
+    "commit": "bc00b3a92dff7290e1ee00f6542ac7ba5badbf5e",
+    "path": "README.md",
+    "size": 5994,
+    "git_blob_sha1": "b048848d66eb497098e5e93b3f126c101f5667c0",
+    "sha256": "03216935ed697e5a961392a3b444506e600529f7a0f3ef9c6ff06f00ee8d9ecd"
+  },
+  {
+    "repository": "quangvd917/ab125-kline",
+    "commit": "bc00b3a92dff7290e1ee00f6542ac7ba5badbf5e",
+    "path": "docs/protocol.md",
+    "size": 7003,
+    "git_blob_sha1": "a29624c656f53f2fe98769489b56298847fba491",
+    "sha256": "4f47688eb8e5ca7b0e9adb7f6ae1823bb6652936dc811d750205630042353575"
+  },
+  {
+    "repository": "quangvd917/ab125-kline",
+    "commit": "bc00b3a92dff7290e1ee00f6542ac7ba5badbf5e",
+    "path": "docs/sample-logs/kline_20261015_195751.txt",
+    "size": 61795,
+    "git_blob_sha1": "3c0a3c5cc58257e17418e712810848d0dab25af3",
+    "sha256": "3d2fc08ce4426765e61bb3fad8387b4cf70515b4f8301cc70f2b7b80804772fc"
+  },
+  {
+    "repository": "flexhack/kawasaki-can-tools",
+    "commit": "e25f25e0dd3f0eece87fa5c34576e9a3fcd897db",
+    "path": "README.md",
+    "size": 16299,
+    "git_blob_sha1": "6624d91fc7a22836fc5b174476d3c25f4351598b",
+    "sha256": "6a1be84fdf0fd12c53d2fea7a09da90a2f8ede6275de422a9ca25a074c2b03ed"
+  },
+  {
+    "repository": "flexhack/kawasaki-can-tools",
+    "commit": "e25f25e0dd3f0eece87fa5c34576e9a3fcd897db",
+    "path": "ecu_info_dump.py",
+    "size": 4542,
+    "git_blob_sha1": "8ebcb03ab565e163090efebfa20bd9a03d90df54",
+    "sha256": "5702efc003f2573158478b280bdac9b8be6beae49279b3b997926ae1a2b4fe99"
+  },
+  {
+    "repository": "flexhack/kawasaki-can-tools",
+    "commit": "e25f25e0dd3f0eece87fa5c34576e9a3fcd897db",
+    "path": "ecu_safe_dump.py",
+    "size": 10152,
+    "git_blob_sha1": "c352aa4f572d83c08c48a8496140c2b1a3235202",
+    "sha256": "d04a1ac9b7f2445f6e829a943c999183efd35c5a5f53d4ca99eb65628136c3e6"
+  },
+  {
+    "repository": "pingywon/Ninja650Tune",
+    "commit": "f91898cde8cc6b0e743c8d4666dd0b2d0f40c112",
+    "path": "README.md",
+    "size": 6382,
+    "git_blob_sha1": "cc1ff897649a8d620f352e5e55200beca52ecc9d",
+    "sha256": "e9b9f1e550ab8dc01da60a2b4db3eb57d3dc1a6ccd714454cb7ba87e468f2bc6"
+  },
+  {
+    "repository": "pingywon/Ninja650Tune",
+    "commit": "f91898cde8cc6b0e743c8d4666dd0b2d0f40c112",
+    "path": "docs/BINARY_AUDIT.md",
+    "size": 9453,
+    "git_blob_sha1": "c2b51f0ef2dcc10d8a14a6baf725c839e9c4a7ef",
+    "sha256": "732a70e3e9f487930877dc5eaadd90b49620ac01151ab2e4cd0163e371eca2be"
+  },
+  {
+    "repository": "pingywon/Ninja650Tune",
+    "commit": "f91898cde8cc6b0e743c8d4666dd0b2d0f40c112",
+    "path": "docs/PROVENANCE.md",
+    "size": 3620,
+    "git_blob_sha1": "bc0f30d20d23f34a2709e556fcecb6672ce5f5e8",
+    "sha256": "e530a59b86454c5c6603c853d107a2a77eb699a72163a0117cceb35d40788c81"
+  },
+  {
+    "repository": "pingywon/Ninja650Tune",
+    "commit": "f91898cde8cc6b0e743c8d4666dd0b2d0f40c112",
+    "path": "tools/pcv.py",
+    "size": 10479,
+    "git_blob_sha1": "ce545f19fdf97e0c436f4e4cd4c456209b6b6ba7",
+    "sha256": "9889a60907f1d85e4f3881aa99ba2948d4033489e620257c62fced676b90f229"
+  },
+  {
+    "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+    "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+    "path": "README.md",
+    "size": 19206,
+    "git_blob_sha1": "21b2b2cc62f1a2a2803a0e3c23c09b1d4e083dbf",
+    "sha256": "11d512af163fe0616a1f4dcc8e140ff03372c1005a1007be8f173bb1b657fc43"
+  },
+  {
+    "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+    "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+    "path": "captures/coolant_calibration.csv",
+    "size": 284,
+    "git_blob_sha1": "37aa51a76899abc197c46d6829cecca49a283548",
+    "sha256": "5dd1438763c8a914e5dc2f41271f36196005fc7cc64d7af047061449bfff4b2d"
+  },
+  {
+    "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+    "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+    "path": "captures/session_2026-11-22.md",
+    "size": 11345,
+    "git_blob_sha1": "34dce0a91dcdc1720e01a5784ccf942cec1943a2",
+    "sha256": "7b39e4fd6d12a28cbad82dea6d41a3f022df2ccb000100093c8dd426d2c4ab25"
+  },
+  {
+    "repository": "crooked/SDSAVR",
+    "commit": "cfc9f24b5a5af8db5ab6ca428b6198989b423926",
+    "path": "README.md",
+    "size": 278,
+    "git_blob_sha1": "0fb83795db631f709d7edefda275c9a1caebc60c",
+    "sha256": "9fba5554554fa2658874f8d2805be810b08d994edb302e59dadf5d5b9ac48548"
+  },
+  {
+    "repository": "crooked/SDSAVR",
+    "commit": "cfc9f24b5a5af8db5ab6ca428b6198989b423926",
+    "path": "src/kwp.c",
+    "size": 3494,
+    "git_blob_sha1": "fc2cfedd000eec4bdde59c34deee9ea653dbb72d",
+    "sha256": "7692f3e64e06ffcfdee1a63106d0f6bb544b52544d6ae43ae200fc7750cb6b89"
+  },
+  {
+    "repository": "crooked/SDSAVR",
+    "commit": "cfc9f24b5a5af8db5ab6ca428b6198989b423926",
+    "path": "src/sds.c",
+    "size": 4383,
+    "git_blob_sha1": "0ec353896860a7c763fdb3430915ba896b4ff63d",
+    "sha256": "c7c0a1569c6b43ffe7d52eda21e4ff1870e671d3e5259c0c16e11295e76b4955"
+  },
+  {
+    "repository": "dr-tech-21/Yamaha-Ecu-Flash-Program-RL78",
+    "commit": "9e0a7d5e938e911ef6fb060980d60f5a21848c70",
+    "path": "README.md",
+    "size": 82,
+    "git_blob_sha1": "3f15cf8efcff0d1002e3cdc72b2b60009b66cf60",
+    "sha256": "e5fc1cf3690a2815c0852771631f16580e7a14709d6092f1a165d72ca9951d64"
+  },
+  {
+    "repository": "SultonNaswan/YAMAHA-RL78-FREEWARE",
+    "commit": "c703e8c1368ab5dca60e254b099b23a9b0981bc0",
+    "path": "README.md",
+    "size": 685,
+    "git_blob_sha1": "ee2bc9ffa2ea8f318af18c6c37de0906cce9b098",
+    "sha256": "871826ca7b2a9ac2c190c52ce18144d24c0927dbbbe70b65aee0f78018d10dc0"
+  },
+  {
+    "repository": "smiddelkoop/yamaha-kline-ubuntu",
+    "commit": "0f7fef82d1987923198b53ffa001d09ed1ceae4e",
+    "path": "README.md",
+    "size": 6742,
+    "git_blob_sha1": "e7dc8b059973d78e2daad3cf0b16c5df72ef8049",
+    "sha256": "6109b53a32433ce70118641344bdc24948508d7a566bf843e7f6eb3ed38c3cb6"
+  },
+  {
+    "repository": "smiddelkoop/yamaha-kline-ubuntu",
+    "commit": "0f7fef82d1987923198b53ffa001d09ed1ceae4e",
+    "path": "examples/ECU_Log_sample.txt",
+    "size": 1936,
+    "git_blob_sha1": "456cf80b9b2cc06cc2c71a999977def98acce354",
+    "sha256": "315340c79371103e671414f92710f16cffc53e8df2385ebee9db441cdbcdc3bd"
+  },
+  {
+    "repository": "smiddelkoop/yamaha-kline-ubuntu",
+    "commit": "0f7fef82d1987923198b53ffa001d09ed1ceae4e",
+    "path": "kline_protocol.py",
+    "size": 10473,
+    "git_blob_sha1": "51bd3d263a0d8688fe65e644df78c2bf13268ccd",
+    "sha256": "a5631b6a9e0a3371c1e4fab20e7f6036ec3af8ac568db7f6bd963c561e510aff"
+  },
+  {
+    "repository": "aster94/Keyword-Protocol-2000",
+    "commit": "94c4ff0675cc24d7b21c98da0fca2d14b892d5f3",
+    "path": "README.md",
+    "size": 3768,
+    "git_blob_sha1": "8c1cfcb2011110ca78fe992eab50fd84db25b224",
+    "sha256": "196f172a747590282cd82cdc0c367c2e699f689e9f7b3766bf9bb57e9f83e77c"
+  },
+  {
+    "repository": "aster94/Keyword-Protocol-2000",
+    "commit": "94c4ff0675cc24d7b21c98da0fca2d14b892d5f3",
+    "path": "protocol.md",
+    "size": 2201,
+    "git_blob_sha1": "81ff22b752d28e22e14fcbc02db6a5ffe4085065",
+    "sha256": "666b880b46efb81af118470d3f24e6675e559421e224ebbd38e40eaca1a4689d"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2006-2007/38770-MEL-A21.bin",
+    "size": 262144,
+    "git_blob_sha1": "74d0163e449f58293b495699cdcc0b0d7e928ba7",
+    "sha256": "e2e19d2538703c2a5a4686eccfa40375c2a17219f8a99baf8be8e39557a494f5"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2006-2007/38770-MEL-A22.bin",
+    "size": 262144,
+    "git_blob_sha1": "770ccb07af74d1b229676ec404ff06cb200b69ac",
+    "sha256": "d1edd38e143fccb6b48076c1b4570774b44cd2d732eefaf0e2a3de0675cb0b7b"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-671.bin",
+    "size": 262144,
+    "git_blob_sha1": "c35236631b6afbb840114c4cac684bc0bfd4e7dc",
+    "sha256": "afc08178db9ff56a839d6e3502a4ad1ce337f337d2f236e6a276802afbafc72d"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-773.bin",
+    "size": 262144,
+    "git_blob_sha1": "e8e4c94e9a5212c32ef4f5049418ce4e673e8aa4",
+    "sha256": "885d97266db1bd032c6491ea5f8b8ec1a388376c27fa72f7c3000aa61653105d"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-A21.bin",
+    "size": 262144,
+    "git_blob_sha1": "ffd2fa394843809ab70d98b68cba76bbcfd135d7",
+    "sha256": "8c455829548a7b181b1eb4d6efbbfbbcc76a6bcc7f9d2c62f750b9e874a88254"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2012-2013/38770-MGP-A01.bin",
+    "size": 262144,
+    "git_blob_sha1": "65568bd65972d9ce9083dc7a15ebeb92ecb2ebe9",
+    "sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2014-2016/38770-MGP-A92.bin",
+    "size": 262144,
+    "git_blob_sha1": "6ab61d1e6d24c7de021567febfa34c7f768c2f81",
+    "sha256": "c4b009ec8dbd44565f0738c3e0a8acc2df4113fd698d52857a3d89f980a265e4"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR1000RR/2014-2016/38770-MGP-D62.bin",
+    "size": 262144,
+    "git_blob_sha1": "99fcac39b28d6ff9d70e7f615485fe5e9b6ccc4e",
+    "sha256": "37afc2464d5be612f8320d0660e342215d090068df61ce1d6e3ff2584081f6e9"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR600RR/2007-2008/38770-MFJ-A02.bin",
+    "size": 262144,
+    "git_blob_sha1": "72b33a533c1504dad77bfc4e640e55976bcf4af9",
+    "sha256": "fed5b032b970be05556a94f3edea9ffd3679f47391830b98e23727c807c4b4ee"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "bins/stock/CBR600RR/2007-2008/38770-MFJ-D04.bin",
+    "size": 262144,
+    "git_blob_sha1": "4df21e4d9c1cb0c5df7c1e98734b73d67927d1e9",
+    "sha256": "a3e31da29608b87285297d6f10d2fb97db1bd635efb786a07b51badbd3a0e4ae"
+  },
+  {
+    "repository": "roccofz1/HondaECU",
+    "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+    "path": "definitions/xdf/CBR1000RR_2012_US.xdf",
+    "size": 63564,
+    "git_blob_sha1": "3e76ababb2e078677366863a63b69dffff23fd94",
+    "sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415"
+  },
+  {
+    "repository": "KOOD2003/honda-flasher",
+    "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+    "path": "honda_webusb_flasher.html",
+    "size": 24214,
+    "git_blob_sha1": "0c5806c5dafb22c3994c9ae8806f3badc9fdf5b2",
+    "sha256": "c69cd41ecc2f759ac5974fe061e7199fdf489c232c1fa6745121bd7029833945"
+  },
+  {
+    "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+    "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+    "path": "captures/tech56_7812_20s.bin",
+    "size": 452,
+    "git_blob_sha1": "455702b13193d21dd95cffff936aa0935321de45",
+    "sha256": "947873af79212534d4728ede0a9e4db50d416a35c41a750173e8310634e6faea"
+  },
+  {
+    "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+    "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+    "path": "captures/tech56_7812_dealer_30s.bin",
+    "size": 480,
+    "git_blob_sha1": "6a5e7a22d31450f10fe92643532bbf329e728784",
+    "sha256": "c26a5bbd975420245a20ba46473314603603607b769a1f60bc76e2bbecea7e51"
+  }
+]

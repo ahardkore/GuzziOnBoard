@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source_sha256": "5ef8e46f02c77a601f88cec26f3f4cc959fcd8f6dcaed91b192e12575fac9a10",
+  "scope": "selected pinned Python reader with in-memory reply stubs",
+  "cases": [
+    {
+      "case": "valid",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": true
+    },
+    {
+      "case": "bad_xor",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": false
+    },
+    {
+      "case": "bad_eot",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": false
+    },
+    {
+      "case": "wrong_destination",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": false
+    },
+    {
+      "case": "wrong_source",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": false
+    },
+    {
+      "case": "short_payload",
+      "pinned_reader_accepted": true,
+      "checked_parser_accepted": false
+    },
+    {
+      "case": "nack",
+      "pinned_reader_accepted": false,
+      "checked_parser_accepted": false
+    }
+  ],
+  "physical_behavior_proven": false,
+  "same_length_stale_ack_distinguishable": false,
+  "calibration_integrity_established": false,
+  "programming_authorized": false
+}

@@ -1,0 +1,1014 @@
+{
+  "schema_version": 1,
+  "mode": "static-only",
+  "scope": "files.xml selectors and referenced EEPROM page declarations, not physical geometry",
+  "input": {
+    "path": "EcmSpy_Mono_2.0-Setup.exe",
+    "size": 1035933,
+    "sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7"
+  },
+  "files_xml": {
+    "path": "data/{app}/files.xml",
+    "size": 7351,
+    "sha256": "d54fe882ce3d1dcd81f06ed4b100f5ea615b7aad184dc2b633951c091856097a"
+  },
+  "selectors": [
+    {
+      "raw": {
+        "name": "BUEIA",
+        "dbfile": "BUEIA",
+        "size": "1056",
+        "xsize": "1056"
+      },
+      "normal_size": 1056,
+      "extended_size": 1056,
+      "database_path": "data/{app}/BUEIA.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEKA",
+        "dbfile": "BUEKA",
+        "size": "1072",
+        "xsize": "1072"
+      },
+      "normal_size": 1072,
+      "extended_size": 1072,
+      "database_path": "data/{app}/BUEKA.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEJA",
+        "dbfile": "BUEKA",
+        "size": "1072",
+        "xsize": "1072"
+      },
+      "normal_size": 1072,
+      "extended_size": 1072,
+      "database_path": "data/{app}/BUEKA.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEGC",
+        "dbfile": "BUEGC",
+        "size": "1100",
+        "xsize": "1100"
+      },
+      "normal_size": 1100,
+      "extended_size": 1100,
+      "database_path": "data/{app}/BUEGC.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUECB",
+        "dbfile": "BUECB",
+        "size": "1138",
+        "xsize": "1138"
+      },
+      "normal_size": 1138,
+      "extended_size": 1138,
+      "database_path": "data/{app}/BUECB.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEGB",
+        "dbfile": "BUEGB",
+        "size": "1198",
+        "xsize": "1202"
+      },
+      "normal_size": 1198,
+      "extended_size": 1202,
+      "database_path": "data/{app}/BUEGB.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEIC",
+        "dbfile": "BUEIB",
+        "size": "1206",
+        "xsize": "1210"
+      },
+      "normal_size": 1206,
+      "extended_size": 1210,
+      "database_path": "data/{app}/BUEIB.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEIB",
+        "dbfile": "BUEIB",
+        "size": "1206",
+        "xsize": "1210"
+      },
+      "normal_size": 1206,
+      "extended_size": 1210,
+      "database_path": "data/{app}/BUEIB.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "B2RIB",
+        "dbfile": "BUEIB",
+        "size": "1206",
+        "xsize": "1210"
+      },
+      "normal_size": 1206,
+      "extended_size": 1210,
+      "database_path": "data/{app}/BUEIB.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEOD",
+        "dbfile": "BUEOD",
+        "size": "2788",
+        "xsize": "2820"
+      },
+      "normal_size": 2788,
+      "extended_size": 2820,
+      "database_path": "data/{app}/BUEOD.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEWD",
+        "dbfile": "BUEWD",
+        "size": "3116",
+        "xsize": "3156"
+      },
+      "normal_size": 3116,
+      "extended_size": 3156,
+      "database_path": "data/{app}/BUEWD.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEYD",
+        "dbfile": "BUEYD",
+        "size": "3232",
+        "xsize": "3272"
+      },
+      "normal_size": 3232,
+      "extended_size": 3272,
+      "database_path": "data/{app}/BUEYD.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUEZD",
+        "dbfile": "BUEZD",
+        "size": "3372",
+        "xsize": "3412"
+      },
+      "normal_size": 3372,
+      "extended_size": 3412,
+      "database_path": "data/{app}/BUEZD.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUE1D",
+        "dbfile": "BUE1D",
+        "size": "3404",
+        "xsize": "3444"
+      },
+      "normal_size": 3404,
+      "extended_size": 3444,
+      "database_path": "data/{app}/BUE1D.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "B3R1D",
+        "dbfile": "BUE1D",
+        "size": "3404",
+        "xsize": "3444"
+      },
+      "normal_size": 3404,
+      "extended_size": 3444,
+      "database_path": "data/{app}/BUE1D.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUE2D",
+        "dbfile": "BUE2D",
+        "size": "3756",
+        "xsize": "3796"
+      },
+      "normal_size": 3756,
+      "extended_size": 3796,
+      "database_path": "data/{app}/BUE2D.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "B3R2D",
+        "dbfile": "BUE2D",
+        "size": "3756",
+        "xsize": "3796"
+      },
+      "normal_size": 3756,
+      "extended_size": 3796,
+      "database_path": "data/{app}/BUE2D.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "BUE3D",
+        "dbfile": "BUE3D",
+        "size": "3884",
+        "xsize": "3924"
+      },
+      "normal_size": 3884,
+      "extended_size": 3924,
+      "database_path": "data/{app}/BUE3D.xml",
+      "issues": []
+    },
+    {
+      "raw": {
+        "name": "B3R3D",
+        "dbfile": "BUE3D",
+        "size": "3884",
+        "xsize": "3924"
+      },
+      "normal_size": 3884,
+      "extended_size": 3924,
+      "database_path": "data/{app}/BUE3D.xml",
+      "issues": []
+    }
+  ],
+  "databases": [
+    {
+      "path": "data/{app}/BUEIA.xml",
+      "size": 109778,
+      "sha256": "ddb1d8703068c01ae17d2a17ee80990afae8c48e4d0afe5c3229455a17952641",
+      "normal_page_count": 5,
+      "pages": [
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 32
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        }
+      ],
+      "normal_size": 1056,
+      "page_zero_size": 0
+    },
+    {
+      "path": "data/{app}/BUEKA.xml",
+      "size": 101442,
+      "sha256": "cd5b5214a24e8fdea965dec01901a16636b3b362a197a11ba4dc85ee8a13d972",
+      "normal_page_count": 5,
+      "pages": [
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 48
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        }
+      ],
+      "normal_size": 1072,
+      "page_zero_size": 0
+    },
+    {
+      "path": "data/{app}/BUEGC.xml",
+      "size": 79090,
+      "sha256": "c6a64107800f147498db823fcb0f017f880688b6f27ea8422ecc2916ad37850b",
+      "normal_page_count": 5,
+      "pages": [
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 76
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        }
+      ],
+      "normal_size": 1100,
+      "page_zero_size": 0
+    },
+    {
+      "path": "data/{app}/BUECB.xml",
+      "size": 133808,
+      "sha256": "38db0d669633b2eedd8b5e87237cad84e8aeb9d979ad6f771ed8eda709fb4893",
+      "normal_page_count": 6,
+      "pages": [
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 90
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 24
+        }
+      ],
+      "normal_size": 1138,
+      "page_zero_size": 0
+    },
+    {
+      "path": "data/{app}/BUEGB.xml",
+      "size": 149837,
+      "sha256": "397072f02f4c699adfeb62dc8b10f916c747ac3698d41acf5a0f04ba878b16d7",
+      "normal_page_count": 6,
+      "pages": [
+        {
+          "page": 0,
+          "size": 4
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 150
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 24
+        }
+      ],
+      "normal_size": 1198,
+      "page_zero_size": 4
+    },
+    {
+      "path": "data/{app}/BUEIB.xml",
+      "size": 152835,
+      "sha256": "d5186e5c1ded066780d0c32c7d7de7d65a375f699cf72f863b5b486db0280e05",
+      "normal_page_count": 6,
+      "pages": [
+        {
+          "page": 0,
+          "size": 4
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 158
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 24
+        }
+      ],
+      "normal_size": 1206,
+      "page_zero_size": 4
+    },
+    {
+      "path": "data/{app}/BUEOD.xml",
+      "size": 312424,
+      "sha256": "3761fb1fe9f7e8b8c3d16af9592272ab31735182f02559fc7e25c36186c4d4e5",
+      "normal_page_count": 11,
+      "pages": [
+        {
+          "page": 0,
+          "size": 32
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 228
+        }
+      ],
+      "normal_size": 2788,
+      "page_zero_size": 32
+    },
+    {
+      "path": "data/{app}/BUEWD.xml",
+      "size": 366786,
+      "sha256": "742f11000d1dd6a865811f225292e456383fd33ce2f616c5dd14626cea4c91f2",
+      "normal_page_count": 13,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 44
+        }
+      ],
+      "normal_size": 3116,
+      "page_zero_size": 40
+    },
+    {
+      "path": "data/{app}/BUEYD.xml",
+      "size": 374566,
+      "sha256": "dfc179dfca0100985a464939c9300adb62777be96d315b83d871023720395d6a",
+      "normal_page_count": 13,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 160
+        }
+      ],
+      "normal_size": 3232,
+      "page_zero_size": 40
+    },
+    {
+      "path": "data/{app}/BUEZD.xml",
+      "size": 376612,
+      "sha256": "37debf133bcf4520b737569cd7846725f4167aba6ec3be0256c4f1c3fd7e6549",
+      "normal_page_count": 14,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 256
+        },
+        {
+          "page": 14,
+          "size": 44
+        }
+      ],
+      "normal_size": 3372,
+      "page_zero_size": 40
+    },
+    {
+      "path": "data/{app}/BUE1D.xml",
+      "size": 374502,
+      "sha256": "3cd6a970d6b2590a734ae4fb5f029edbc0ea6e1df028ce8984ec33914f32d8f8",
+      "normal_page_count": 14,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 256
+        },
+        {
+          "page": 14,
+          "size": 76
+        }
+      ],
+      "normal_size": 3404,
+      "page_zero_size": 40
+    },
+    {
+      "path": "data/{app}/BUE2D.xml",
+      "size": 374108,
+      "sha256": "8eec163a1473ff294d194da2c30dc50c942442d3b9eea8cdededaf374d54c4fd",
+      "normal_page_count": 15,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 256
+        },
+        {
+          "page": 14,
+          "size": 256
+        },
+        {
+          "page": 15,
+          "size": 172
+        }
+      ],
+      "normal_size": 3756,
+      "page_zero_size": 40
+    },
+    {
+      "path": "data/{app}/BUE3D.xml",
+      "size": 418453,
+      "sha256": "52c26cda918516a451cfb75270fcd3107c802be931ff256bb059afbe2e1ea37e",
+      "normal_page_count": 16,
+      "pages": [
+        {
+          "page": 0,
+          "size": 40
+        },
+        {
+          "page": 1,
+          "size": 256
+        },
+        {
+          "page": 2,
+          "size": 256
+        },
+        {
+          "page": 3,
+          "size": 256
+        },
+        {
+          "page": 4,
+          "size": 256
+        },
+        {
+          "page": 5,
+          "size": 256
+        },
+        {
+          "page": 6,
+          "size": 256
+        },
+        {
+          "page": 7,
+          "size": 256
+        },
+        {
+          "page": 8,
+          "size": 256
+        },
+        {
+          "page": 9,
+          "size": 256
+        },
+        {
+          "page": 10,
+          "size": 256
+        },
+        {
+          "page": 11,
+          "size": 256
+        },
+        {
+          "page": 12,
+          "size": 256
+        },
+        {
+          "page": 13,
+          "size": 256
+        },
+        {
+          "page": 14,
+          "size": 256
+        },
+        {
+          "page": 15,
+          "size": 256
+        },
+        {
+          "page": 16,
+          "size": 44
+        }
+      ],
+      "normal_size": 3884,
+      "page_zero_size": 40
+    }
+  ],
+  "baseline": {
+    "source": {
+      "size": 13167,
+      "sha256": "ab89f41c2b8dc4d603246645e3d350aa2e6b6a0b27b780425fdf76f107e6f7d0"
+    },
+    "comparison": [
+      {
+        "selector": "BUEIA",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEKA",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEJA",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEGC",
+        "status": "equal"
+      },
+      {
+        "selector": "BUECB",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEGB",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEIC",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEIB",
+        "status": "equal"
+      },
+      {
+        "selector": "B2RIB",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEOD",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEWD",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEYD",
+        "status": "equal"
+      },
+      {
+        "selector": "BUEZD",
+        "status": "equal"
+      },
+      {
+        "selector": "BUE1D",
+        "status": "equal"
+      },
+      {
+        "selector": "B3R1D",
+        "status": "equal"
+      },
+      {
+        "selector": "BUE2D",
+        "status": "equal"
+      },
+      {
+        "selector": "B3R2D",
+        "status": "equal"
+      },
+      {
+        "selector": "BUE3D",
+        "status": "equal"
+      },
+      {
+        "selector": "B3R3D",
+        "status": "equal"
+      }
+    ],
+    "baseline_only_selectors": []
+  }
+}

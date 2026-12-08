@@ -1,0 +1,4632 @@
+{
+  "schema": 1,
+  "target": "Honda CBR1000RR 2012 US / repository A01 image",
+  "source_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "xdf_sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415",
+  "definition": {
+    "tables": 39,
+    "flags": 1,
+    "patches": 5,
+    "constants": 0,
+    "unsupported": 0,
+    "region_size": 262143,
+    "actual_image_size": 262144
+  },
+  "structural_validation": {
+    "fatal": 0,
+    "warnings": 481,
+    "findings_by_check": {
+      "axis-order": 66,
+      "calibration-checksum": 1,
+      "fitment": 1,
+      "format-version": 1,
+      "overlap": 477,
+      "unique-id": 1,
+      "write-equation": 105
+    },
+    "render_errors": []
+  },
+  "synthetic_cases": [
+    {
+      "id": "0x3A51",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "a63bdf07a9ba987009f1cb71a915d42e92d614feb29884eb31b4798e708d379e"
+    },
+    {
+      "id": "0x3A51",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "3849a501c14651812c4f116433a4bd4db4a200241cef1e42883df14227f0cd92"
+    },
+    {
+      "id": "0x3A51",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A51",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A51",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A51",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A52",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "cc03b679ada95c9e4257e3adc9ae36ea516d2fa773428b211807e8fea6ebd280"
+    },
+    {
+      "id": "0x3A52",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "25b0eb68c9d56e3b9a31f8895687b2145e745e5cb9237dccb1943a2ad44b81aa"
+    },
+    {
+      "id": "0x3A52",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A52",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A52",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A52",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A53",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "ead54bda26ac8eb3e0e3c05aad601863f7c41f2e2e25fa8071183867567af5b3"
+    },
+    {
+      "id": "0x3A53",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "f29221d81b5713a97667f9425fc5d24a2be21a10ad226c5227863672d29117fe"
+    },
+    {
+      "id": "0x3A53",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A53",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A53",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A53",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A54",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "04a966eecb194a66fd9d7f55ad57aa7f5da35e9fee9bd46c94f64cc3dd85c3ef"
+    },
+    {
+      "id": "0x3A54",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9de1a6202362c934b98f822a491458e5a46eeda20d3c1f9536f804e5a8109880"
+    },
+    {
+      "id": "0x3A54",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A54",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A54",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A54",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A55",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "65625eca3e6e3a04639019c45504bcae5d3713b0bc8fdbfebee0ec6a0150082f"
+    },
+    {
+      "id": "0x3A55",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "bc79999fa936046e52edcbce06ff6cd6bd34516526f1a32ee8826a16b17bc028"
+    },
+    {
+      "id": "0x3A55",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A55",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A55",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A55",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A56",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "8b3691984040a3c3268d77a0ad4f34bd32154450a7ed34e41b89419bcaa9c774"
+    },
+    {
+      "id": "0x3A56",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "50f8310268fe51d6a99a236e62ebe50312e905afee18a524ee9c4fbf8cfb8ac5"
+    },
+    {
+      "id": "0x3A56",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A56",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A56",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A56",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A57",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5b7a30bb05940a107185dafa0f4a077c1967458d79d3e099ea9e96ff67fec147"
+    },
+    {
+      "id": "0x3A57",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e356fd55aa40963f786f057458a3054489156b476397a01505e5cccb3e26bc7d"
+    },
+    {
+      "id": "0x3A57",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A57",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A57",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A57",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A58",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "f77afa27bc019d95069164c25e507a73a5b8a216b75a652c6bd00697e4582586"
+    },
+    {
+      "id": "0x3A58",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9e18e7024ceb2bef24a9722228f2b0122b740c7176a69ba909b7f75d7ccdb072"
+    },
+    {
+      "id": "0x3A58",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A58",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A58",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A58",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A59",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5f0da16e8663b6bd037d3a3c726ff65387e1adc1f3fc1ef6f78636b7a431a137"
+    },
+    {
+      "id": "0x3A59",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 2,
+        "unchanged_probe_steps": [
+          1
+        ]
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": false,
+        "different_bytes": 1
+      },
+      "output_sha256": "71b32b737f3df9694567b0c7f9a8b7432c307bc91dfe86868107b922fba7a034"
+    },
+    {
+      "id": "0x3A59",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A59",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A59",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A59",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "d89d714dcd014939c13d294ae64f6ffe0d181734c359089f61f5c31427565463"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 2,
+        "unchanged_probe_steps": [
+          1
+        ]
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": false,
+        "different_bytes": 1
+      },
+      "output_sha256": "2c80c31410caf0dbbafc55964e6b5ab5d6cf9e1dfb18bc1042f62e65e657787b"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5A",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9f030d9e780fc0bb85388730735d19ab516a1c8970d316e2637c364a217012dd"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 2,
+        "unchanged_probe_steps": [
+          1
+        ]
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": false,
+        "different_bytes": 1
+      },
+      "output_sha256": "12046d09d8dcfcb12c62cadb785de98dc8670228fb528e2890c3516a85aeb28f"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5B",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "8ad5ae3c0fcbbeba4ecf166cb22f62ea252e079287409bd89f0197c0e9de9955"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "79b47e0191f98fbfc182afd2cf291ed08d30945385499576743bb37a915274c6"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "3dccdd8b06dd9bf1e18f966c1978f0afc7065a6e6cf291cd34be7e59a94b5c4e"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "20877916ec86fbb88fa1990f7f43ffda49e9f2aafef935d06a180c1f5af0130d"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x6AEC",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x69C",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "4d4d734a46057a4327efcf31ee464963d25ed6f999f1828e68b04d7c22ae3a08"
+    },
+    {
+      "id": "0x69C",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "f88c68cc949ea417bfedd9bcacfa45bc204785a1da84f532354b31a7e45bd42b"
+    },
+    {
+      "id": "0x69C",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "3dc5035ba36c76720721dfc7f4b4c34c114c0b2af8734335c456749a034b559e"
+    },
+    {
+      "id": "0x69C",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0748aedc7719245d4f2c873491204913e32f47606382c1a22e6bfcc5aade0e27"
+    },
+    {
+      "id": "0x69C",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "a9f9b51e371055f4a8816734f12049f9024e7ba538456e0f8223849963a77bae"
+    },
+    {
+      "id": "0x69C",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "6925018345c02cd5341ab10ffd0f5407aa66abafae0fccbdce18d14563064b34"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "bd6c4e6c22d9dba5938a5a41ae27ad5c791b19e3cb47d04208e801bbad0fd61d"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "d81127aac96eccff985990152b06337c73c5f2f7abe96f971acf1e39db0cd3b2"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5C",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e9c8dcd7309bf27584b18af2e278b784a7f9e7bad9017058f4cb83976c8ae37e"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2781fd576549eb6f95baaa8c2ac06cb48d841eee2080977cd878c8660bfeb3f3"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5D",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "d8615da010632f3d1ffb0d67b0cfbb62e0b1f22215f150a53a2d9b7132bab240"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "d5dd917c675dbaa6310dd8792497effc9140a7ee09f7ed4cb6f3f598c40aa005"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5E",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "4f5660a2e1530445dd8b7d5db30f43641a44a1759d621252b79aa96b06771c4c"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "540018607f9e057c1b6c7607214ae8189463ebfd0490a4b3780b696f477a0810"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A5F",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A60",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "98b8e1b5ffcfec79011e81a6f928ba229d101d9280bfca963cd8c79836fe7a0e"
+    },
+    {
+      "id": "0x3A60",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "c13e0529ca63f012ad065209ecceb5c1f11647dab30da4a3159394fa778458eb"
+    },
+    {
+      "id": "0x3A60",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A60",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A60",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A60",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A61",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "99e88076e869210cd49c5656f0e65597bde060cecf8528367a275e180142c854"
+    },
+    {
+      "id": "0x3A61",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "965df3e06af6b1875a9891abebd05b1fabdc27ac82ba877e2b0201f8627b7b9a"
+    },
+    {
+      "id": "0x3A61",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A61",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A61",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A61",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A62",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "a6512c971ce58f37e653e82ae22a8bda843813eed64ee403eca789845a6fd4ed"
+    },
+    {
+      "id": "0x3A62",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e075e185d6395a42a006166f212eb6ffbbdb3c65baee902e1ae3df01839bb0ff"
+    },
+    {
+      "id": "0x3A62",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A62",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A62",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A62",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A63",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "7a9bd2d791f09a16e3fd5bae90cab257eb6e96a6525e134843c996531f112b67"
+    },
+    {
+      "id": "0x3A63",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "7352ee0f2c8be2c4561a532a5428a3c325b8ec26f3de5dd03b57077e21ecaa1c"
+    },
+    {
+      "id": "0x3A63",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A63",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A63",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A63",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x3A64",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "959ebf92d361bcb71a4eec814dd17ee14ffc8cbea03fb156674c28ed9bdff279"
+    },
+    {
+      "id": "0x3A64",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "7c157bc630d4198c7129f7c695d5b6807fde9084fdd058e849502f7966911306"
+    },
+    {
+      "id": "0x3A64",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x3A64",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x3A64",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x3A64",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x4618",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "c28b51324a0c7fc1df412b140b80da038656fbfd0df4d5d55f75af9d840ce2ee"
+    },
+    {
+      "id": "0x4618",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5ad5ec9063dbf771678eb83c229fdc42d8bda3dcd3333c557b11a20eed4958d4"
+    },
+    {
+      "id": "0x4618",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1f2e5414c463e860bd83591107696ac054ad9ba3d3806d9203ce2ce18aa7905d"
+    },
+    {
+      "id": "0x4618",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2933c230a889f1a53d76dfc5e55417a8a30b9806b1478a69dbf9dcae551592b5"
+    },
+    {
+      "id": "0x4618",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "e569e75b38739e8729bbaced5d33907dddad8bdc890399c86912ffe1200acb08"
+    },
+    {
+      "id": "0x4618",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5845944ea744f4beba0bb5da813f5a97b74a32491715df1f3954345d3afe27fc"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "108edc2e49d260482e39959bd43bacda16688dde97e18cee21031c6c7b8ec0e0"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "86ca0aadf7957bb01f4befc234009c7b71ccdebaad2bc136f973ea885ea55102"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6DF9",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6869",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "bcd2863342bcc646dfe199fbc452f276af5b0d2abcfb67debad87066e2e0e4ee"
+    },
+    {
+      "id": "0x6869",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "b14707217451fc86193e4b595023efc78edb147b7cd37b2970410df1e07d045e"
+    },
+    {
+      "id": "0x6869",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6869",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6869",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6869",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6643",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "3e11f470eb65453ac950b22db2a0b0e7d699be19cc595c3f78e524ca1c34b93f"
+    },
+    {
+      "id": "0x6643",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5a94ebfe949560ba4560359256ba9994f5a95d4f3938791c7518c14c5bb4d08a"
+    },
+    {
+      "id": "0x6643",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6643",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6643",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x6643",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x8B4",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 16,
+        "unchanged_probe_steps": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": false,
+        "different_bytes": 1
+      },
+      "output_sha256": "60da2f05c84edfa5bb88731a973eb4b286969f0bc9e20b81f56a3c55d3301241"
+    },
+    {
+      "id": "0x8B4",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 16,
+        "unchanged_probe_steps": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": false,
+        "different_bytes": 1
+      },
+      "output_sha256": "d1c144d7c507bd91648ff660164d75d8a29d338ae0d9371c4732cf73d4433bd5"
+    },
+    {
+      "id": "0x8B4",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x8B4",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x8B4",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x8B4",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x7237",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "7bbcf565b0bb3cbb3b83ff8287203cb03a6feb6d07a6bec943da63cbeeaf5fdc"
+    },
+    {
+      "id": "0x7237",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "7bbcf565b0bb3cbb3b83ff8287203cb03a6feb6d07a6bec943da63cbeeaf5fdc"
+    },
+    {
+      "id": "0x7237",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x7237",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x7237",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x7237",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x57E0",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5cfa80cfd51040fcc0468e4fdbe798e6230cde039e20802ad4091b7fb0b3cfcf"
+    },
+    {
+      "id": "0x57E0",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5cfa80cfd51040fcc0468e4fdbe798e6230cde039e20802ad4091b7fb0b3cfcf"
+    },
+    {
+      "id": "0x57E0",
+      "role": "x",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x57E0",
+      "role": "x",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x57E0",
+      "role": "y",
+      "endpoint": "first",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x57E0",
+      "role": "y",
+      "endpoint": "last",
+      "result": "static_axis_not_editable"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "6410b9658c63bc213991f6797dcae74d0892ac6ef5589add8010e70841d5bf8c"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "414b14b7d64dc979c59a125b81869942a741747dafcc000ae004ca666c248d3f"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3A6A2",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "007f6ae63aaf20b17e15179b7c657260c387d13f85eccd8ddefb28ffd10e5e30"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "26f117bb252dd889e3f1723474ffd3ecd5306974501c652de0c056ae2b97fb29"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3AE0E",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x28F7",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "5365459c8f993f0fb5ba6fb030f2c830bb99c29b31a4d8858dfcca8e1ce2ba71"
+    },
+    {
+      "id": "0x28F7",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "b31db3ef66da145f31210fd51a4837a1f1ce4b28e5e725cab9315b350b8f9597"
+    },
+    {
+      "id": "0x28F7",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "a4d939610c6064ad0e13d31734d070aacf42ada745db54abfa5b218e1f873876"
+    },
+    {
+      "id": "0x28F7",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "84aff930f3debbc811ed11c3576813dee0b16ee431b9bea60ae0b09545dfeab6"
+    },
+    {
+      "id": "0x28F7",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "ab61da0acef85a29c4dfdf40e9bb90f586a75638e9863147c7bae964c3eb7601"
+    },
+    {
+      "id": "0x28F7",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "a5f7e8c6484c55eadef06d195beddeabb3f33428c426545239a0d5a811cf42f1"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "41751a2bb63907b107a0def4ac0dde150a270fba0635affd572112094b09ba2b"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "66467c8d06537028f542aa97407a9ef2854cad77f20e45472621d4b52b5fdbaa"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3B57A",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9566d9177944a51fc576dda9ce1b056728df7cbd85ec22d9b165436c9bcd8170"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "b8837965b61b7fa8e77d9e3fa6c2ff60a88fbf3e3ca7feb3205d94e166cf60d6"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3BCE6",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "d9c9f73dd58cf70aeb289eabcd1a752de8a1e6830171f38bd391dba68845fc5f"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "ff69a67a8eac1a33a5b91824ed94d8606fa34f5962d833e1ef066d32795b0bde"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3C452",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "203d30a1f7dbaa53be5ba823aa2480432936da95c5128ef41e39efdc19bd2228"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "fc76e14a8295936390699e9b417efab0ba93853227909bfda5126a2336d03f23"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3CBBE",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "584277c28fc06c850cc6e61a1eeff829f2d0c5c322e971ec770151f3346e4f78"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0b7624e74d44f8bcc9602ebc31091079e7f528b850fff43478a0230a69eb2cc4"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3D32A",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "eb83d6935069e9486b63e209436be9ea35c64c4265d87550e19e66f58fa76aef"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "2feceedba615c1478761eb43bab61845e6007a3144468ab855d4ba7f52d1de8b"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "0072808f5207fd608eb883b81b51e8131874e0ee88dd25c68b1aff078fb705c1"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "12fc302fa69a527c61416b03efa91c5119d9a7545442a2c2ffd4a58473b7edb4"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x3268@0x3DA96",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x18F0",
+      "role": "data",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "993ec286fd755d0e4e695e70068d86092fe54342d24b7550744898db14e80c8e"
+    },
+    {
+      "id": "0x18F0",
+      "role": "data",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "1ae6877ce3e9302423d0b4f37838fff8a53f85226223cbb0faff9cb9f2af5d8b"
+    },
+    {
+      "id": "0x18F0",
+      "role": "x",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "ea0b10aed15a801292121bfdb0ca0b14fa2ce95fb4d3135593d3dee379b8fc12"
+    },
+    {
+      "id": "0x18F0",
+      "role": "x",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "eda102529e46aba4f3fa58bb274e41f03ff882c1bda72b8ee266a129bc4b8ae0"
+    },
+    {
+      "id": "0x18F0",
+      "role": "y",
+      "endpoint": "first",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "14645a3434e3e3fe6129d7e6e2c7bf41a0ebb5a125f04f4fd9a541b580fde28f"
+    },
+    {
+      "id": "0x18F0",
+      "role": "y",
+      "endpoint": "last",
+      "probe_selection": {
+        "raw_step": 1,
+        "unchanged_probe_steps": []
+      },
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "9db9dcf4fafac604bf91cf61e3f3840220e3e99f86e89000cf3aa596b856208d"
+    },
+    {
+      "id": "0x4F04",
+      "role": "flag",
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 2,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "b152b17f4fb50d2ef9b6b89c5b311110dfa4072024792515abb505148e77a217"
+    },
+    {
+      "id": "0x2440",
+      "role": "patch",
+      "source_state": "unapplied",
+      "has_basedata": true,
+      "revert_defined": false,
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 10,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "16c1d79794e6ce67f87fe5291b7d10db244b3e75d5acd902070203d3b2498e3a"
+    },
+    {
+      "id": "0x3F5D",
+      "role": "patch",
+      "source_state": "unapplied",
+      "has_basedata": true,
+      "revert_defined": false,
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 7,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "80943a62ae48aceec27f69fc8f7c8b0731f2cc8c6942c1e3b48b3145ef1ed368"
+    },
+    {
+      "id": "0x2415",
+      "role": "patch",
+      "source_state": "unapplied",
+      "has_basedata": true,
+      "revert_defined": false,
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 11,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "bb0a41765c88600a02e52aac1191a459024b7d60294a5d79f93d57ff198c6d55"
+    },
+    {
+      "id": "0x66FF",
+      "role": "patch",
+      "source_state": "unapplied",
+      "has_basedata": true,
+      "revert_defined": false,
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 7,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "ec14ff96e6664f225052038cb40b043f423a3b1887755141cd1062a25b1df5b7"
+    },
+    {
+      "id": "0x608A",
+      "role": "patch",
+      "source_state": "unapplied",
+      "has_basedata": true,
+      "revert_defined": false,
+      "result": "synthetic_in_memory_pass",
+      "changed_bytes": 73,
+      "checksum_valid": true,
+      "bounded_mutation": true,
+      "deterministic_plan": true,
+      "byte_exact_receipt_undo": true,
+      "prechecksum_reverse_edit": {
+        "byte_exact": true,
+        "different_bytes": 0
+      },
+      "output_sha256": "f61a86e5dc17579e61319f46fde5993c1ccc3ad43a61e3ea42b1439a7873a689"
+    }
+  ],
+  "case_results": {
+    "static_axis_not_editable": 24,
+    "synthetic_in_memory_pass": 216
+  },
+  "rejections": [
+    {
+      "case": "missing_provider",
+      "rejected": true,
+      "reason": "this XDF declares calibration checksum(s) (Honda Checksum); select an explicit compatible checksum provider plugin or no image will be produced"
+    },
+    {
+      "case": "wrong_base",
+      "rejected": true,
+      "reason": "Cyl1: source changed at (0, 0); expected raw 1353, found 100. Render the source again."
+    },
+    {
+      "case": "stale_raw",
+      "rejected": true,
+      "reason": "Cyl1: source changed at (0, 0); expected raw 1354, found 1353. Render the source again."
+    },
+    {
+      "case": "missing_raw",
+      "rejected": true,
+      "reason": "Cyl1: expected_raw is required so the source map can be verified"
+    },
+    {
+      "case": "duplicate_cell",
+      "rejected": true,
+      "reason": "Cyl1: cell (0, 0) is changed more than once"
+    },
+    {
+      "case": "out_of_range_cell",
+      "rejected": true,
+      "reason": "Cyl1: cell (9999, 0) is outside 38x25"
+    },
+    {
+      "case": "ambiguous_duplicate_id",
+      "rejected": true,
+      "reason": "'0x3268' is the declared id of 8 tables; use one of 0x3268@0x3A6A2, 0x3268@0x3AE0E, 0x3268@0x3B57A, 0x3268@0x3BCE6, 0x3268@0x3C452, 0x3268@0x3CBBE, 0x3268@0x3D32A, 0x3268@0x3DA96"
+    },
+    {
+      "case": "empty_changes",
+      "rejected": true,
+      "reason": "at least one map change is required"
+    },
+    {
+      "case": "unknown_item",
+      "rejected": true,
+      "reason": "no table with id or title 'not-an-item'"
+    },
+    {
+      "case": "nonfinite_value",
+      "rejected": true,
+      "reason": "value must be finite"
+    },
+    {
+      "case": "quantized_noop_0x3A59_last",
+      "rejected": true,
+      "reason": "Gear1: requested value leaves (37, 24) unchanged"
+    },
+    {
+      "case": "quantized_noop_0x3A5A_last",
+      "rejected": true,
+      "reason": "Gear2: requested value leaves (37, 24) unchanged"
+    },
+    {
+      "case": "quantized_noop_0x3A5B_last",
+      "rejected": true,
+      "reason": "Gear3: requested value leaves (37, 24) unchanged"
+    },
+    {
+      "case": "quantized_noop_0x8B4_first",
+      "rejected": true,
+      "reason": "Top Speed Limit: requested value leaves (0, 0) unchanged"
+    },
+    {
+      "case": "quantized_noop_0x8B4_last",
+      "rejected": true,
+      "reason": "Top Speed Limit: requested value leaves (0, 2) unchanged"
+    },
+    {
+      "case": "same_sum_foreign_source",
+      "rejected": true,
+      "reason": "checksum provider 'honda-cbr1000rr-2012-us-a01-v1' failed: Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_address_base",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_xdf_sha256",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_source_sha256",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_declared_checksums",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_size_0",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_size_262143",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_size_262145",
+      "rejected": true,
+      "reason": "Honda checksum is limited to the pinned 2012 US XDF and 38770-MGP-A01 source image, with a 256 KiB image and address base 0"
+    },
+    {
+      "case": "provider_rejects_checksum_overlap",
+      "rejected": true,
+      "reason": "calibration edits may not overlap the Honda checksum byte"
+    }
+  ],
+  "all_expected_rejections_observed": true,
+  "offline_audit_cases_complete": true,
+  "all_cells_exercised": false,
+  "calibration_semantics_verified": false,
+  "application_integration": false,
+  "tune_exported": false,
+  "hardware_identity_verified": false,
+  "programming_established": false,
+  "recovery_established": false,
+  "family_fully_closed": false
+}

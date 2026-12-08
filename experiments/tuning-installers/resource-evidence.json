@@ -1,0 +1,989 @@
+{
+  "schema_version": 1,
+  "mode": "static-only",
+  "scope": "all xtinno-emitted raw entries and PE CLR manifest resource spans; no recursive decoding",
+  "input": {
+    "path": "SetupRexxer-EVO-User.exe",
+    "size": 2556112,
+    "sha256": "0b1b33d5d8c760a10e29d6d45a6bf93d17cef62915e179ca5c5feb178bdd9c0e"
+  },
+  "summary": {
+    "entries": 39,
+    "installed_payloads": 28,
+    "embedded_clr_resources": 93,
+    "external_clr_resources": 0
+  },
+  "entries": [
+    {
+      "path": "data/{code:DestDirectory}/HidLibrary.dll",
+      "size": 32768,
+      "sha256": "d0c8e21af338a980df35c01ce62f248d3b99285460afb4a2e422e171b59c8567",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGChecksum.dll",
+      "size": 11776,
+      "sha256": "061ddf8e0f8df1f863e3daccdbecbc0bccae9d1cf00f1c5a9ce2375da8e00723",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGCommand.dll",
+      "size": 49664,
+      "sha256": "5daac867e02bf233a7b1b89bf945edbb30a151c033b4ac154414be90117a74b0",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGCommand.Properties.Errors.resources",
+          "storage": "embedded",
+          "size": 2994,
+          "sha256": "5ce771d1aeca661c77df5dbeaa799c786394b1c5ce64f866d92849e3b7b7a60a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGCommand.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 3078,
+          "sha256": "e1e1c17c97821119f7c4af049af95267d7f036fa155825ba8435d493e9a3f0c4",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGCommonResources.dll",
+      "size": 2004992,
+      "sha256": "b2b139a9f93831dabc5fa49f8b8f08062f386eb193e07632c7b87d24b2abb80e",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "CommonComponents.ButtonGridControl.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.InternetLinkControl.resources",
+          "storage": "embedded",
+          "size": 6165,
+          "sha256": "6057478dcaf94b817883e4435aa16a8f4d554edbf7c0d933af74ad462522aec3",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.PictureGridControl.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.ProgressControl.resources",
+          "storage": "embedded",
+          "size": 3894,
+          "sha256": "6c3b64c315aaef1ec29b55cb1ead7bb7c931099f5f8c1f93aa51943e09d1d9a1",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TranspControl.resources",
+          "storage": "embedded",
+          "size": 392,
+          "sha256": "3380dd1aadf48f7abcfdfe94b73828d546171edb028a06007e103cbfc7b9129a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TreeMenu.resources",
+          "storage": "embedded",
+          "size": 426,
+          "sha256": "ef573d550319e6aff3c18f642ec0f02c9d8d6ab5ef6dc6c1aa5864db802d736a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "HelpFileForm.HelpFileForm.resources",
+          "storage": "embedded",
+          "size": 6432,
+          "sha256": "35d81090f1889cf44ded0613a192b1c43e9cfd0844fa8c3fa6fc6b2458f3874a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.InputTextDlg.resources",
+          "storage": "embedded",
+          "size": 6275,
+          "sha256": "85d407157ca9be10d2d3f9f1183b61335a7d7aec692974c9cbd05cf0332b5fbf",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ProgressForm.resources",
+          "storage": "embedded",
+          "size": 6815,
+          "sha256": "418d361d60729091cc6b41e256a131c664c000d6d43e4dbb1bebb89e17c97af3",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ReleaseNoteForm.resources",
+          "storage": "embedded",
+          "size": 4301,
+          "sha256": "0a9c1356d85cd97de517f43f00d4eaecbb8017cf3ab08ff44c55a3d60f2fc580",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.SelectFromListDlg.resources",
+          "storage": "embedded",
+          "size": 6163,
+          "sha256": "4b9cfb20c437f749e85a70401e53eeb2a15ef91411f89367f3dc4a6a6668e863",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.WIPForm.resources",
+          "storage": "embedded",
+          "size": 9667,
+          "sha256": "fdde1dc4439ed18dc45b1101306ebd98df1b38c41bf536ab9ed94fbbaee7f8c8",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGCommonResources.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 1833185,
+          "sha256": "000f9c931bcfc965376ccf5176e9939e70f232362420b19c8f5b534e4a9270f8",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGResources.dll",
+      "size": 154624,
+      "sha256": "d52b8debda38edf7d168522192b14d2e8104accf91499da0a21ffdbcded6c536",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "AvailableVehiclesForm.AvailableVehiclesForm.resources",
+          "storage": "embedded",
+          "size": 30057,
+          "sha256": "44f4273e6fdbd5705708ce0924806e946fa35be91fcb343cab8a8f7dc3f129fe",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGResources.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 3143,
+          "sha256": "f5c029d56b32d3aee6a8c05dda09b061ec1895c590772403e8b34a9023c5aca2",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGService.XmlSerializers.dll",
+      "size": 112640,
+      "sha256": "0b7da30d0c36320d14b69e08bf21e01b9ec0ada1144100d79f0790536ad1edaf",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/PWGService.dll",
+      "size": 80896,
+      "sha256": "e87ab1de6fc54de5ad1c66db977a85bc3eb47f8cbcb9390db9ecab196e13724c",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGService.Properties.Errors.resources",
+          "storage": "embedded",
+          "size": 2481,
+          "sha256": "b2b9e171ef6393f0a6bb9977ea671e89ca59da178f91bd5832536762b0c6e17f",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGService.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 1466,
+          "sha256": "14cc698d0cb0f721d1c96ce398786a7aefe5e7cf94f32a5a7aef49076e3d8c3f",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Icons/rexxer_evo.ico",
+      "size": 9662,
+      "sha256": "91b19792162adde6979201282526806645692390388c298adb30c847b5edc60b",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/DLOG.DE1",
+      "size": 4323,
+      "sha256": "d3156d6068547187441d769197146a9e880d9da9871e5f1327c34ee8f5400c5a",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/DLOG.EN1",
+      "size": 4308,
+      "sha256": "32c0e85a3b3b368a6237c99cf01be0303d9be4ab5bcbff7874209b567711f45f",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/DLOG.IT1",
+      "size": 4324,
+      "sha256": "3044a705a12b1800892156fa43e3a5b03cb517ec878298cd0912f7a74f75186e",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/LANG.DE1",
+      "size": 9672,
+      "sha256": "650bfe1eacda5d32af92f08bd2a44f62380b1b49440ef6d6ba8e8646a8ef05c2",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/LANG.EN1",
+      "size": 9178,
+      "sha256": "9bc196bfdf7e2a224d541ec425bb871991abedbd065609bb1c1f0eb26df473ca",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/ProgramData/Language/LANG.IT1",
+      "size": 10080,
+      "sha256": "21be6777cb99392ea2c42eb8f2d1e93844b4b400fc411e10d44ac981d96f16a0",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/Rexxer EVO User.exe",
+      "size": 296448,
+      "sha256": "5513c50aaf33ab1197ef12db14c8ea3f867a89aabec7ae9b708466d35ab1851a",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGUser.DataLoggingForm.resources",
+          "storage": "embedded",
+          "size": 13519,
+          "sha256": "fc4c455e040e19b30038eb0f9ce8fc9f2cad72cc57072fed5f4832a2fb50ef3b",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DBDiffSync.resources",
+          "storage": "embedded",
+          "size": 28080,
+          "sha256": "5379136e25cea03fdc7b823f93f48f22825cb61bdc398de3ae46c4c94b5768e9",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadForm.resources",
+          "storage": "embedded",
+          "size": 8572,
+          "sha256": "6eaf43c74fcfa0c41022ec45de45f991d8195a6fb9b9b0726d04356306dbc2a6",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadLogForm.resources",
+          "storage": "embedded",
+          "size": 10663,
+          "sha256": "6744f35f428927261930c0ba3fc02b9abb1a2f67c4d35a67caaa8941d6814102",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.EraseForm.resources",
+          "storage": "embedded",
+          "size": 10145,
+          "sha256": "432cf363731d1724d92c6e36870f436125191a88430a1993d546656ab875f675",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.ExtraFileForm.resources",
+          "storage": "embedded",
+          "size": 12827,
+          "sha256": "ea12aa762dd8a6f78ae8f6cb7bca3cb164b91e422d6d319eb3c85a31a8e9b6f2",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.MainForm.resources",
+          "storage": "embedded",
+          "size": 12272,
+          "sha256": "9c12d46e6abd830e375b10e420df1b0fc3bfc7eac06fc2480921e645707e6b35",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.treeMenu.resources",
+          "storage": "embedded",
+          "size": 1135,
+          "sha256": "9fffc576dc24a389e5b9fde0d93d84fa1cdc0036922fa74595f1c72e16e1c2c1",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 29588,
+          "sha256": "ca89fd5ff73611192e33de21ba2fb49ff7d73368f74063c7a6bf7ecd9a1fb536",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.ribbonMenu.resources",
+          "storage": "embedded",
+          "size": 429,
+          "sha256": "e782840f18193e386958f39506a075a917172abe591e51e926d0fc8827b42bc5",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.SummaryForm.resources",
+          "storage": "embedded",
+          "size": 57707,
+          "sha256": "30ec6c5b0b6f8a03a9ec781c29b87c646fef8c1123be5b5d9e2ee990e5fe45ca",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UpgradeForm.resources",
+          "storage": "embedded",
+          "size": 13320,
+          "sha256": "bbf389d904d43bccae4343e4d0a162bea94629f6b3401e9e354204138a31a7a1",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UploadForm.resources",
+          "storage": "embedded",
+          "size": 9329,
+          "sha256": "c94ed2ea0b093c494427d012e2e3687f3e99bc2cf3d248b93dd8b4418db7e310",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/System.Windows.Forms.Ribbon35.dll",
+      "size": 296960,
+      "sha256": "e2edbd98506dec99a4218e2697d13bdb59bee9390732877125033d9236cc39ab",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "System.Windows.Forms.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "a3237a994521c1904b0367691fdafc8b4b309371b845157bd149f27b53849d76",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/Updater.exe",
+      "size": 12288,
+      "sha256": "98c38a82f3bbe0e290360da36b7b7819ce6da086d77b3b7ac4a28ab603d45129",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGUpdater.Properties.Resources.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "a3237a994521c1904b0367691fdafc8b4b309371b845157bd149f27b53849d76",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUpdater.MainForm.resources",
+          "storage": "embedded",
+          "size": 3648,
+          "sha256": "52be2c560691cb524538182a4f640339b6963ac18b903f0bd319078d94dc1c36",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/ZCompression.dll",
+      "size": 237056,
+      "sha256": "fc273c6b0ddb4d6a60ccd251001c4d36551174be2a4bbe7019bb7a89804e3d3d",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": []
+    },
+    {
+      "path": "data/{code:DestDirectory}/de-DE/PWGCommand.resources.dll",
+      "size": 9216,
+      "sha256": "91d4082d5b6a56f955bdab77624c0dff6798af0746ed2d04ef247148c5942624",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGCommand.Properties.Errors.de-DE.resources",
+          "storage": "embedded",
+          "size": 3004,
+          "sha256": "e2b012c86d3f9d56075618e1fece18e99d58249ed71303fc1e61e669b8879226",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGCommand.Properties.Resources.de-DE.resources",
+          "storage": "embedded",
+          "size": 2959,
+          "sha256": "8005ac4a3ee463c660ea6b53296b4e65d8eb25aae69931113332ab6cae076d94",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/de-DE/PWGCommonResources.resources.dll",
+      "size": 5632,
+      "sha256": "5179e9917e4f814ba7fc6a263efc249f18f922e9493806608977b5736f65439e",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "CommonComponents.InternetLinkControl.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.ProgressControl.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TranspControl.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TreeMenu.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "HelpFileForm.HelpFileForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.InputTextDlg.de-DE.resources",
+          "storage": "embedded",
+          "size": 238,
+          "sha256": "6ba4ece8c2621d44f53da09a3fd2a370ed34d51f3aa6ba005d1e77c004b4a95d",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ProgressForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ReleaseNoteForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.SelectFromListDlg.de-DE.resources",
+          "storage": "embedded",
+          "size": 238,
+          "sha256": "6ba4ece8c2621d44f53da09a3fd2a370ed34d51f3aa6ba005d1e77c004b4a95d",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.WIPForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/de-DE/PWGResources.resources.dll",
+      "size": 7680,
+      "sha256": "ebe4534a306566aa413cb7021efa68093da5ae8424d6261ffcf09dabe7fa76a9",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "AvailableVehiclesForm.AvailableVehiclesForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 2633,
+          "sha256": "7aa59a6be2233599569bbb0b31967ff1ca676e06202796d1f1d2655180888c40",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGResources.Properties.Resources.de-DE.resources",
+          "storage": "embedded",
+          "size": 1796,
+          "sha256": "da64cf1faa445f5dbcb96e3b65daf1210a3392a0b96eed2257b382b078c28c47",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/de-DE/PWGService.resources.dll",
+      "size": 7168,
+      "sha256": "8581aebbc9fd654ea1a74c43a76300efd1c205b226cc5b8f76936d15d62888dc",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGService.Properties.Errors.de-DE.resources",
+          "storage": "embedded",
+          "size": 2435,
+          "sha256": "0be8c3ace78fb467092f37aef70a07f68c5438d532580bcf0d965b3dca818cff",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGService.Properties.Resources.de-DE.resources",
+          "storage": "embedded",
+          "size": 1395,
+          "sha256": "c118ac7f7fcdc07b44918f4b5607c07dcfe08c8c90eb28a6fa798e6c3bf457e9",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/de-DE/PWGUser.resources.dll",
+      "size": 25600,
+      "sha256": "7eb5402140d8253579bc6116f8dbccc0df90b6f1b1fb1b0bc264a83d2ef3b885",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGUser.DataLoggingForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 614,
+          "sha256": "74b3ca4d5af1c0501bc171a7fdcbc0955494b484f6d3c8a4733cd5e577393d8a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DBDiffSync.de-DE.resources",
+          "storage": "embedded",
+          "size": 2992,
+          "sha256": "66386cf6101619d95e41302560fe2bcefd3db02825fa6693d29ee3b97008a2f1",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 422,
+          "sha256": "698e0034ad2902bed5ba672f85392d6f33919128c48bbce8dc48d7c1ac14142c",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadLogForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 517,
+          "sha256": "4561cb425a3d9ebabd4b1b977f3a0aab07e9d055e97fd90426ff30462c07e292",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.EraseForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 538,
+          "sha256": "97e1f0967ae34eb8a3ab5e0e504af410083bf0ba31802c210636a7bf76a87c65",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.ExtraFileForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 530,
+          "sha256": "d48306d60930e46b1192632ddcf2fc22eb9cb471ec05b269bac664469c712951",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.MainForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 2583,
+          "sha256": "2951a567fa1bdac647f0603608e12c2249df0c338e7bcb25e6468671561879b9",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.Resources.de-DE.resources",
+          "storage": "embedded",
+          "size": 7248,
+          "sha256": "a0084bbc2051fc900b5566a3f9e77c2ef2ea6396f8a55e2affc9237881216ff6",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.treeMenu.de-DE.resources",
+          "storage": "embedded",
+          "size": 1093,
+          "sha256": "908191232eb60395fa59eba5daa04cccf974e64e1b579c972e2330f67d14b5a4",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.ribbonMenu.de-DE.resources",
+          "storage": "embedded",
+          "size": 490,
+          "sha256": "e56a7d80c85da94bd24821e8b9a0128ec00c594c37849ab9ca0670eaadbeb664",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.SummaryForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 1788,
+          "sha256": "6d66d7907003fd2acf7e5c2acb63c2e20650924f901213a2a2a1210aaff53629",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UpgradeForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 562,
+          "sha256": "77bf08c4cce1225a2eeb2b7086dbfa6264b4fb31889451f2fb740e73cf0a242b",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UploadForm.de-DE.resources",
+          "storage": "embedded",
+          "size": 2283,
+          "sha256": "4ac8a3dfc93b396fd7e01d6a2b33b56e1307343ca8e13d8659a85246e67363c3",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/en-US/PWGCommand.resources.dll",
+      "size": 8704,
+      "sha256": "0fd2a8e14fd331c965604e3e1071f31283a79cbd154ab0cdc00d8f47b1a1ce88",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGCommand.Properties.Errors.en-US.resources",
+          "storage": "embedded",
+          "size": 2833,
+          "sha256": "12d41d87beb10efd5bbb580272d0f53e44d8c1391c0b2e8e22f92d6b6687ea53",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGCommand.Properties.Resources.en-US.resources",
+          "storage": "embedded",
+          "size": 2746,
+          "sha256": "732dd9864d1acb964bd1b42e6fa256fc37071c9e6391d6cde3c9a688cc5cb188",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/en-US/PWGCommonResources.resources.dll",
+      "size": 5632,
+      "sha256": "7c98115dfe9bc47cdce79d32d436ae99445359fcbd4245d4b78081cc19bf5c36",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "CommonComponents.InternetLinkControl.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.ProgressControl.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TranspControl.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonComponents.TreeMenu.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "HelpFileForm.HelpFileForm.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.InputTextDlg.en-US.resources",
+          "storage": "embedded",
+          "size": 235,
+          "sha256": "4186370e7c26e800e28b9184ddf22b4460759f24dad74c727a41aabeda8586df",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ProgressForm.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.ReleaseNoteForm.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.SelectFromListDlg.en-US.resources",
+          "storage": "embedded",
+          "size": 235,
+          "sha256": "4186370e7c26e800e28b9184ddf22b4460759f24dad74c727a41aabeda8586df",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "CommonResources.WIPForm.en-US.resources",
+          "storage": "embedded",
+          "size": 180,
+          "sha256": "e13ed2c59366d0eea74863fd71a81f0cb977cce1edfde304fc538690a4f6ac89",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/en-US/PWGResources.resources.dll",
+      "size": 7680,
+      "sha256": "73b149a9503ff38823f7c4ab9912716d1f6d1d01d1d8ccd6b89042b5a4d297fe",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "AvailableVehiclesForm.AvailableVehiclesForm.en-US.resources",
+          "storage": "embedded",
+          "size": 2590,
+          "sha256": "cb88324ba95f6a4290e058b0687a31296d168976030065a2a06043add83dad7d",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGResources.Properties.Resources.en-US.resources",
+          "storage": "embedded",
+          "size": 1591,
+          "sha256": "b295b96d15184cdfb3424744a678cb693dd8101ff5ab5c8ee724372ad3f7fba6",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/en-US/PWGService.resources.dll",
+      "size": 7168,
+      "sha256": "8422ccbc6eb17d8c73abdaf147bc138e37391f981b0fa51605fc2b50e586727a",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGService.Properties.Errors.en-US.resources",
+          "storage": "embedded",
+          "size": 2325,
+          "sha256": "342b4331369794ec82b37caba583755a96a641437003652a1d4add5f8e716bd7",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGService.Properties.Resources.en-US.resources",
+          "storage": "embedded",
+          "size": 1372,
+          "sha256": "e19de7ee74eea0452e2066eb436fcd4a3b47d7b9017b0192e38bb87f04f37c65",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "data/{code:DestDirectory}/en-US/PWGUser.resources.dll",
+      "size": 22528,
+      "sha256": "033ad021bf53d4f3a7e912e11053e2d0228710f27e37f172df861f6c9f69fe62",
+      "raw_pe_header_offsets": [
+        0
+      ],
+      "clr_resources": [
+        {
+          "name": "PWGUser.DataLoggingForm.en-US.resources",
+          "storage": "embedded",
+          "size": 697,
+          "sha256": "263b0f7b01f03887698b5a2c46da661eddeec63b3311d8a4216027ddf2d092b6",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DBDiffSync.en-US.resources",
+          "storage": "embedded",
+          "size": 2381,
+          "sha256": "81bb379dd66cb15fe51833d6e9f5e7e2b344bdf7378d9dd065634971f51654a2",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.ExtraFileForm.en-US.resources",
+          "storage": "embedded",
+          "size": 486,
+          "sha256": "81e5132d8ae325d457e30682357f73f1ed4412f8d0eb6620b9369b8e5a84962d",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.MainForm.en-US.resources",
+          "storage": "embedded",
+          "size": 2577,
+          "sha256": "57494c3048e881735deb9f9f23a0f5a39b7907a163fea2ae8390dadf90a9fd7a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.Resources.en-US.resources",
+          "storage": "embedded",
+          "size": 6741,
+          "sha256": "9db74b1ca5303c5f5743fa484f81da959383c2eccffb4192e5c89e7e0ccbfb6a",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.treeMenu.en-US.resources",
+          "storage": "embedded",
+          "size": 1054,
+          "sha256": "de012ae554ab8ffbec0194c0d0c2e41000ecbe1d53323c18f9d06399a9a89a1c",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.Properties.ribbonMenu.en-US.resources",
+          "storage": "embedded",
+          "size": 479,
+          "sha256": "befcc835b05ba6a4cc32c60287b914b7c44b0ba4800349ac97db608c6c756f58",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.SummaryForm.en-US.resources",
+          "storage": "embedded",
+          "size": 1787,
+          "sha256": "b1da47514ac4b565dd67704865ad7179be043bd6ff507543e79088740f7526a6",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UpgradeForm.en-US.resources",
+          "storage": "embedded",
+          "size": 532,
+          "sha256": "8569b99ed6001792c6fa2b265c512183e0b6fe7dbff641c5733c01052ab99e75",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.UploadForm.en-US.resources",
+          "storage": "embedded",
+          "size": 399,
+          "sha256": "1a963cdf583d8b0fc241b949f9cfc0a85642f230c0ce349c22957d7f42c88301",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadForm.en-US.resources",
+          "storage": "embedded",
+          "size": 416,
+          "sha256": "031c50b19d4e8f52f63c56c5ac863cf895a9d7959e2b6efd815173e4f0e69093",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.DownloadLogForm.en-US.resources",
+          "storage": "embedded",
+          "size": 513,
+          "sha256": "98dd96dd3e4fcfc2aa54bb9c326b043621405bfc93cb249aec5f58a9fd9a0183",
+          "raw_pe_header_offsets": []
+        },
+        {
+          "name": "PWGUser.EraseForm.en-US.resources",
+          "storage": "embedded",
+          "size": 480,
+          "sha256": "03ac920cecf00b01eaf3f03c157a51f8d834b5676f9b1724c92e99ab53ef2e12",
+          "raw_pe_header_offsets": []
+        }
+      ]
+    },
+    {
+      "path": "embedded/images/large1.bmp",
+      "size": 26494,
+      "sha256": "d148dc2569e9abc4b4da650b1920ef1ffdc10bbd6bc2e20a97ce44b1f9f78aea",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "embedded/images/small1.bmp",
+      "size": 1658,
+      "sha256": "a7e560d419e85daf80cce980baa124ef7c73197d0f51a59a19f1866ee8edfe8c",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "embedded/script.bin",
+      "size": 4555,
+      "sha256": "cf251e45bec443c8b183d1e153e7891747045192c9ee6a4e0b0541b340030b0d",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "embedded/script.ps",
+      "size": 19026,
+      "sha256": "944bad7e3de0a6c9572c13e0746ab12dd8d5223e97502cdc3d9bd4acff4619b8",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "embedded/uninstaller.exe",
+      "size": 704512,
+      "sha256": "131204378694528dddcb1a0c174fa6de097881a1d993077e466e39155bfb55bb",
+      "raw_pe_header_offsets": [
+        0,
+        655116,
+        661260,
+        665356
+      ],
+      "clr_resources": null
+    },
+    {
+      "path": "meta/files.bin",
+      "size": 2072,
+      "sha256": "483a546b724f2163bb94b89ed6ca346e8b24c568a91fd171a95a12a076efe416",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "meta/files.json",
+      "size": 18896,
+      "sha256": "43e5f32347636419bf5cd3b001b60e75be3c25e5b497727497a49eece45cad33",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "meta/files.template",
+      "size": 18896,
+      "sha256": "43e5f32347636419bf5cd3b001b60e75be3c25e5b497727497a49eece45cad33",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "meta/setup.bin",
+      "size": 48726,
+      "sha256": "d894302a16c25ecd2020b101f53a32fddfd3930ada2918cc6a1a9bf9e6cb2f17",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "meta/setup.json",
+      "size": 42390,
+      "sha256": "b5791b70eeb5cda1951380f4e3570dbe20e069c9a08faa28a02c73207ae224c8",
+      "raw_pe_header_offsets": []
+    },
+    {
+      "path": "meta/setup.template",
+      "size": 42352,
+      "sha256": "5fd386ef185342ae52d5d2dc882d597d10014c2eceabc9ab18c702055cd90f9e",
+      "raw_pe_header_offsets": []
+    }
+  ]
+}

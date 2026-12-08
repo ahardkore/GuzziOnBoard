@@ -71,3 +71,55 @@ into one of the guides above.
 
 [Capability parity](CAPABILITY_PARITY.md) is a live table rather than a
 snapshot: it is meant to be updated as capabilities move.
+
+## REA research snapshots and integration
+
+These are bounded research snapshots imported from the pinned REA evidence
+archive in [experiments/tuning-installers](../experiments/tuning-installers/README.md);
+the code and its tests are current, the snapshots are not. They record what was
+known on a date, do not authorize physical programming, and do not promote
+unknown MCU, integrity or recovery semantics.
+
+The one part that is application behaviour rather than a snapshot is the
+[REA Buell integration handoff](REA_BUELL_INTEGRATION.md): declared-dimension
+map decoding for B3R3D/BUE3D, explicit-vs-header import identity checks, and the
+shared Python/browser zero-decimal precision fix, each pinned by regressions.
+
+### Buell / Delphi DDFI
+
+- [Buell DDFI research](BUELL_DDFI_RESEARCH.md) — the Delphi-derived Buell path,
+  the frame and EEPROM layout the decoders implement.
+- [Capture repository search](BUELL_CAPTURE_REPOSITORY_SEARCH.md) — the public
+  same-bike EEPROM pair, its hashes, and the limits of third-party captures.
+- [Archive findings](TUNING_BUELL_ARCHIVE_FINDINGS.md) · [Archive readback](TUNING_BUELL_ARCHIVE_READBACK.md) — what the pinned installer's own archive path does.
+- [Definition findings](TUNING_BUELL_DEFINITION_FINDINGS.md) · [Layout findings](TUNING_BUELL_LAYOUT_FINDINGS.md) — the `eeoffsets` declarations and what they actually own.
+- [Map findings](TUNING_BUELL_MAP_FINDINGS.md) · [Axis resolution](TUNING_BUELL_AXIS_RESOLUTION.md) — map population, row padding and axis linkage.
+- [Import findings](TUNING_BUELL_IMPORT_FINDINGS.md) · [Compatibility](TUNING_BUELL_COMPATIBILITY.md) — import identity and cross-tool compatibility.
+- [Capture replay](TUNING_BUELL_CAPTURE_REPLAY.md) · [Runtime findings](TUNING_BUELL_RUNTIME_FINDINGS.md) — replaying captured reads without a device.
+- [Simulation findings](TUNING_BUELL_SIMULATION_FINDINGS.md) · [Database findings](TUNING_BUELL_DATABASE_FINDINGS.md) — burn diffs, and the shipped database XMLs.
+- [Deep search](TUNING_BUELL_DEEP_SEARCH.md) · [Repository gaps](TUNING_BUELL_REPOSITORY_GAPS.md) — what else was looked for, and what is still missing.
+- [Offline gate](TUNING_BUELL_OFFLINE_GATE.md) · [Completion status](TUNING_BUELL_COMPLETION_STATUS.md) — the reproducible checks and the current disposition.
+
+### Honda / Keihin A01
+
+- [Completion ledger](TUNING_A01_COMPLETION_STATUS.md) · [Offline gate](TUNING_HONDA_OFFLINE_GATE.md) — the pass criteria and how to rerun them.
+- [Tuner-session RE](TUNING_A01_TUNER_SESSION_RE.md) · [Target programming](TUNING_A01_TARGET_PROGRAMMING.md) — the writer/target byte streams recovered from the pinned tools.
+- [Stateful programming](TUNING_A01_STATEFUL_PROGRAMMING.md) · [Unified replay](TUNING_A01_UNIFIED_REPLAY.md) — continuous block, erase, readback and finalization runs.
+- [Programming RE](TUNING_A01_PROGRAMMING_RE.md) · [Startup RE](TUNING_A01_STARTUP_RE.md) — the recovered library, entry relocation and initialization.
+- [Relocated init](TUNING_A01_RELOCATED_INIT_RE.md) · [Search and prefix](TUNING_A01_SEARCH_AND_PREFIX_RE.md) — copied-RAM execution and the privileged prefix that stays unproven.
+- [Host transport RE](TUNING_A01_HOST_TRANSPORT_RE.md) — the host side of the session, with its drivers still outside the model.
+- [Workflow closure](TUNING_HONDA_A01_CLOSURE.md) · [Writer audit](TUNING_HONDA_WRITER_AUDIT.md) — the bounded target image slice and its reply boundaries.
+- [All-cell storage](TUNING_HONDA_ALL_CELL_STORAGE.md) · [Engineering cells](TUNING_HONDA_ENGINEERING_CELLS.md) — every declared cell against raw storage.
+- [Contract search](TUNING_HONDA_CONTRACT_SEARCH.md) · [Zero-precision fix](TUNING_HONDA_PRECISION_FIX.md) — attributable capture replay, and the decimals blocker that is now closed in a tested candidate.
+
+### Marelli
+
+- [Installer findings](TUNING_INSTALLER_FINDINGS.md) — every pinned installer and extracted payload, with method hashes and native windows.
+- [15M family findings](TUNING_15M_FAMILY_FINDINGS.md) — the IAW 15M investigation and the missing Rexxer native body.
+- [Offline continuation](TUNING_MARELLI_OFFLINE_CONTINUATION.md) — bounded family passes over the existing 15x checksum code.
+- [Repository search](TUNING_MARELLI_REPOSITORY_SEARCH.md) — seven pinned heads and twenty verified blobs of new evidence.
+
+### Cross-family and host tooling
+
+- [Multifamily research](TUNING_MULTIFAMILY_RESEARCH.md) — bounded Honda, Suzuki, Kawasaki and Yamaha evidence expansion; partial coverage, not four supported families.
+- [ID resolution findings](TUNING_ID_RESOLUTION_FINDINGS.md) — TunerPro ID registration and duplicate references, from the pinned `XDFEditor.dll` builds.

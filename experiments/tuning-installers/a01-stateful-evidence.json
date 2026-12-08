@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "instruction_fixture_sha256": "7fdacdaaf290f8f4deee757b2f61693a30d4fa64679b537d98697fc1a1b10137",
+  "evidence_kind": "target-instruction replay with explicitly scripted hardware",
+  "assumptions": [
+    "post-entry authenticated RAM; not derived from a complete reset",
+    "flash initially equals supplied stock image",
+    "atomic sector erase and NOR halfword programming",
+    "controller ready/program/poll/read services succeed",
+    "EEPROM words initially zero except indices 02/42 set to 0096",
+    "EEPROM words are immediate atomic persistent writes",
+    "TX completion explicitly scheduled; no electrical timing"
+  ],
+  "sector_erase_extents": [
+    [
+      24576,
+      32768
+    ],
+    [
+      32768,
+      65536
+    ],
+    [
+      65536,
+      131072
+    ],
+    [
+      131072,
+      196608
+    ],
+    [
+      196608,
+      262144
+    ]
+  ],
+  "writer_frames": 2048,
+  "writer_frame_stream_sha256": "1ea287024d807f801e5678daaa4d2083bc14d85ade2a8f43eb5dbf0b322d427e",
+  "block_status_counts": {
+    "0": 1,
+    "2": 2047
+  },
+  "page_cutpoints": {
+    "count": 928,
+    "first": 24832,
+    "last": 262144,
+    "stride": 256,
+    "prefix_equals_image_and_future_erased": true,
+    "markers_remain_69_69": true
+  },
+  "halfword_program_operations": 118784,
+  "page_read_operations": 2784,
+  "output_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "output_equals_input": true,
+  "markers_before_finalize": [
+    105,
+    105
+  ],
+  "boot_selector_before_finalize": "0x52cc",
+  "verify_status_sequence": [
+    18,
+    0,
+    1,
+    0
+  ],
+  "finalization_ack": 0,
+  "final_status_before_worker": 18,
+  "final_status_after_worker": 15,
+  "markers_after_finalize": [
+    150,
+    150
+  ],
+  "boot_selector_after_finalize_returns_to_startup": true,
+  "target_instruction_words_executed": 22592752,
+  "physical_validation": false,
+  "captured_programming_session": false,
+  "electrical_recovery_established": false,
+  "live_programming_enabled": false
+}

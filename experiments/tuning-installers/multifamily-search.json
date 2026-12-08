@@ -1,0 +1,665 @@
+{
+  "searches": [
+    {
+      "kind": "repositories",
+      "query": "Honda ECU flasher",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 3,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "KOOD2003/honda-flasher",
+          "description": "Honda ECU WebUSB flasher (HTML UI + ECM offsets CSV)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "KaracaPK/Honda-Ecu-Flasher",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "onbeebee2225-dev/Honda-ecu-flasher",
+          "description": null,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Honda Keihin checksum",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 1,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "NetworkDir/moto-ecu-checksum",
+          "description": "Verify and repair motorcycle ECU checksums: Bosch MSE6.0 / MSE8.0 / MG1, Yamaha MT, Honda Keihin, Dell'Orto and more. Python CLI + in-browser fixer.",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Kawasaki KDS ECU",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 2,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "aster94/Keyword-Protocol-2000",
+          "description": "The KWP2000 is a communications protocol used for on-board vehicle diagnostics systems (OBD) by Suzuki (SDS), Kawasaki (KDS), Yamaha (YDS), Honda (HDS) and possibly more. It is standardized by ISO 14230",
+          "default_branch": "master"
+        },
+        {
+          "repository": "gabrielerandazzo/iKawa",
+          "description": "iKawa is an ESP32-based auxiliary dashboard for Kawasaki motorcycles, functioning simultaneously as a vehicle telemetry monitor and a native iOS companion interface.",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Kawasaki ECU flash",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "Suzuki SDS ECU",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 3,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "aster94/Keyword-Protocol-2000",
+          "description": "The KWP2000 is a communications protocol used for on-board vehicle diagnostics systems (OBD) by Suzuki (SDS), Kawasaki (KDS), Yamaha (YDS), Honda (HDS) and possibly more. It is standardized by ISO 14230",
+          "default_branch": "master"
+        },
+        {
+          "repository": "uronour/suzuki-Kawasaki-ecu-tool",
+          "description": "Suzuki SDS ECU diagnostic tool for 2004 GSX-R1000 - custom TFT35 V3.0 firmware with KWP2000 K-Line, analog tachometer UI, Bluetooth streaming",
+          "default_branch": "master"
+        },
+        {
+          "repository": "crooked/SDSAVR",
+          "description": "Software to interface with Suzuki ECUs using an Atmel AVR microcontroller",
+          "default_branch": "master"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Suzuki ECU flash",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "Yamaha ECU flash",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 2,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "dr-tech-21/Yamaha-Ecu-Flash-Program-RL78",
+          "description": "ECU Flash Program Yamaha Khusus ber MCU Renesas RL78",
+          "default_branch": "main"
+        },
+        {
+          "repository": "LeeZayCT/YAMAHA_FLASH_TOOL_V6.2",
+          "description": "ECU READ ONLY",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Yamaha ECU checksum",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 4,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "NetworkDir/moto-ecu-checksum",
+          "description": "Verify and repair motorcycle ECU checksums: Bosch MSE6.0 / MSE8.0 / MG1, Yamaha MT, Honda Keihin, Dell'Orto and more. Python CLI + in-browser fixer.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "PhatDatPQ/CHECKSUM-APP-FOR-YAMAHA",
+          "description": "app checksum for file bin ECU Yamaha",
+          "default_branch": "main"
+        },
+        {
+          "repository": "smiddelkoop/yamaha-kline-ubuntu",
+          "description": "Live Yamaha K-line ECU reader voor Ubuntu/Linux (Python 3) via KKL 409.1 FTDI-kabel. Checksum-validatie en decodering. Getest op MT-03 660 (2010).",
+          "default_branch": "main"
+        },
+        {
+          "repository": "DavinciDeluxe/davinci-boats-marine-ecu-tuning",
+          "description": "DaVinci Deluxe Cloud Edition Boats \u2014 Automated Marine ECU tuning for Outboards, Inboards, Jet Skis / PWC & Yachts (Volvo Penta, Mercury, Yamaha, Sea-Doo, Yanmar, MTU, MAN).",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "motorcycle ECU recovery",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "MIUG4",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "Marelli 7SM",
+      "limit": 20,
+      "exit_code": 0,
+      "total_count": 1,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "matfroh/hypermotard_821_logger",
+          "description": "Leverage an ELM357 Bluetooth adapter to capture ECU data for virtual dyno and further analysis. Developed on the Magneti Marelli 7SM ECU of a hypermotard 821",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "HondaECU",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 14,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "roccofz1/HondaECU",
+          "description": "Reverse engineering Honda ECU k-line communications",
+          "default_branch": "master"
+        },
+        {
+          "repository": "AlexDev-TH/TunerPro-HondaECU",
+          "description": "\u0e1b\u0e25\u0e31\u0e4a\u0e01\u0e2d\u0e34\u0e19 TunerPro RT v6 \u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e21\u0e19\u0e39 Honda ECU \u0e2d\u0e48\u0e32\u0e19\u0e41\u0e25\u0e30\u0e40\u0e02\u0e35\u0e22\u0e19 ROM \u0e01\u0e31\u0e1a EEPROM \u0e1c\u0e48\u0e32\u0e19\u0e2a\u0e32\u0e22 FTDI, SM2 \u0e41\u0e25\u0e30 Tactrix",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Pr3ach/HondaECUWalker",
+          "description": "HondaECUWalker - Honda OBD1 ROM Walker",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Cyclegadget/HONDAECU_2.1",
+          "description": "Modernization to Python 3.8+",
+          "default_branch": "main"
+        },
+        {
+          "repository": "VIRUXE/moates-cli",
+          "description": "Moved into hondaecu-cli as 'hondaecu-cli moates' (VIRUXE/hondaecu-cli)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "VIRUXE/hondaecu-cli",
+          "description": "A high-performance OKI MSM66207 virtual CPU emulator and ROM testing suite in Rust for Honda OBD1 ECUs (P28, P30, P72, PR4)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "eydgv499-sketch/hondaecuflasher",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "norrisrahman/hondaecu",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "Raggii/HondaECUInterface",
+          "description": "C++ project to attempt to communicate with Honda OBD1 ECUs and information",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Pvitaly91/HondaEcu",
+          "description": null,
+          "default_branch": "codex/p28-304-editor-validation-m0"
+        },
+        {
+          "repository": "Cyclegadget/HondaECU1",
+          "description": null,
+          "default_branch": "master"
+        },
+        {
+          "repository": "Cyclegadget/HondaECU-1",
+          "description": "ECU Reading Tool - Fork",
+          "default_branch": "main"
+        },
+        {
+          "repository": "tiarazara/HondaEcuRemapAndroid",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "singgihsujiatmoko/Test-HONDAECU-V.3.3",
+          "description": "Draft Script Python untuk dikembangkan.",
+          "default_branch": "master"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Honda flash in:readme kline",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 40,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "moomdate/redline-gauge",
+          "description": "Motorsport-style digital dash for the ESP32 Cheap Yellow Display (CYD): themes, touch settings, simulator, OBD-II Bluetooth, custom sensors",
+          "default_branch": "main"
+        },
+        {
+          "repository": "AlexDev-TH/TunerPro-HondaECU",
+          "description": "\u0e1b\u0e25\u0e31\u0e4a\u0e01\u0e2d\u0e34\u0e19 TunerPro RT v6 \u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e21\u0e19\u0e39 Honda ECU \u0e2d\u0e48\u0e32\u0e19\u0e41\u0e25\u0e30\u0e40\u0e02\u0e35\u0e22\u0e19 ROM \u0e01\u0e31\u0e1a EEPROM \u0e1c\u0e48\u0e32\u0e19\u0e2a\u0e32\u0e22 FTDI, SM2 \u0e41\u0e25\u0e30 Tactrix",
+          "default_branch": "main"
+        },
+        {
+          "repository": "abyryn/remap-ecu-honda",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "quangvd917/ab125-kline",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "tn-nonthawat/thunder-gauge",
+          "description": "Thunder Gauge Lite: Honda Wave 110i K-Line phone gauge on ESP32-C3 (educational project)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Ldalvik/NinePfive",
+          "description": "Reverse engineering resources for Honda vehicles",
+          "default_branch": "main"
+        },
+        {
+          "repository": "MCU-Innovations/opta-j2534-rs",
+          "description": null,
+          "default_branch": "master"
+        },
+        {
+          "repository": "6711519163-hub/K-Gauge-Duo",
+          "description": "\u0e40\u0e01\u0e08\u0e27\u0e31\u0e14\u0e14\u0e34\u0e08\u0e34\u0e17\u0e31\u0e25\u0e44\u0e23\u0e49\u0e2a\u0e32\u0e22\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e23\u0e16\u0e08\u0e31\u0e01\u0e23\u0e22\u0e32\u0e19\u0e22\u0e19\u0e15\u0e4c \u0e23\u0e2d\u0e07\u0e23\u0e31\u0e1a\u0e01\u0e25\u0e48\u0e2d\u0e07 ECU \u0e17\u0e31\u0e49\u0e07 Honda \u0e41\u0e25\u0e30 Yamaha \u0e1c\u0e48\u0e32\u0e19\u0e1e\u0e2d\u0e23\u0e4c\u0e15 K-Line \u0e2a\u0e48\u0e07\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e2a\u0e39\u0e07\u0e14\u0e49\u0e27\u0e22 ESP-NOW \u0e2a\u0e39\u0e48\u0e08\u0e2d\u0e2a\u0e31\u0e21\u0e1c\u0e31\u0e2a 4.3 \u0e19\u0e34\u0e49\u0e27 \u0e41\u0e2a\u0e14\u0e07\u0e1c\u0e25\u0e04\u0e48\u0e32\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e22\u0e19\u0e15\u0e4c\u0e41\u0e1a\u0e1a\u0e40\u0e23\u0e35\u0e22\u0e25\u0e44\u0e17\u0e21\u0e4c 0ms \u0e2d\u0e48\u0e32\u0e19\u0e41\u0e25\u0e30\u0e25\u0e1a\u0e42\u0e04\u0e49\u0e14 DTC \u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e23\u0e30\u0e1a\u0e1a Auto-Tune \u0e27\u0e34\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c\u0e15\u0e32\u0e23\u0e32\u0e07 AFR 5\u00d75 \u0e44\u0e1f Shift Light \u0e41\u0e25\u0e30\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e40\u0e15\u0e37\u0e2d\u0e19\u0e23\u0e2d\u0e1a\u0e40\u0e01\u0e34\u0e19\u0e04\u0e23\u0e1a\u0e43\u0e19\u0e15\u0e31\u0e27\u0e40\u0e14\u0e35\u0e22\u0e27",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Kiems57garage/Honda-flash-tools",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "softr8/p30obd",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "fedelt01hub/honda-civic-scanner",
+          "description": "Esc\u00e1ner de diagn\u00f3stico y telemetr\u00eda en tiempo real por BLE y K-Line para Honda Civic 1999 (ESP32-C3 y L9637D)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Aiden-korbs/openport2-winarm-j2534",
+          "description": "This is an ARM focused J2534 library to allow more compatibilty for devices that aren't standard windows",
+          "default_branch": "main"
+        },
+        {
+          "repository": "facepot404/Honda-ECU-Logger",
+          "description": "Ride-and-review data logger for Honda/Keihin K-line ECUs. Hit record, ride, and analyze RPM, TPS, O2, ignition, injector and engine temp as timestamped graphs later. Built for road tuning when you can\u2019t look at a screen while riding.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Carusuin/tiny_ml_MCU",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "cozadizzle/esp32-car-tool",
+          "description": "Portable ESP32 vehicle diagnostic / reverse engineering tool (CAN + K-line + bench + host TUI client)",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Kawasaki flash in:readme checksum",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 16,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "description": "An open-source, multi-brand motorcycle diagnostics, calibration research and workshop workstation.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "camanit/motostudio.ctar.tech",
+          "description": "Kuasai Remap ECU Motor Didukung Kecerdasan Buatan AI Software tuning, diagnostik K-Line/CAN-Bus, dan dyno testing simulator terlengkap. Dilengkapi AI Smart Tune Preset Bank, FFT Adaptive Knock Detector, dan Closed-Loop Lambda Auto-Tuning yang dirancang untuk bengkel balap & harian Indonesia.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "flexhack/kawasaki-can-tools",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "pingywon/Ninja650Tune",
+          "description": "2020 Ninja 650 Power Commander V project archive: SmoothOperator, RiceCrispy, version history, map comparisons, and reproducible field archives.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "lab-vex/OBDojo",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "pangoleen/awesome-even-realities-g2",
+          "description": "Curated resources for building on the Even Realities G2 smart glasses.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "jbokser/rideology2gpx_2.0",
+          "description": "A simple command line program that convert Kawasaki Rideology CSV exports into GPX tracks, TXT and MD reports, and JPEG charts. Optional instrument videos require FFmpeg.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "phreakazone/CDI_STM32_Android_UI",
+          "description": "CDI Programable Android R8",
+          "default_branch": "main"
+        },
+        {
+          "repository": "zaderamsesholloway3/AdvancedHyperdimensional",
+          "description": "lololol",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Giap0910/Web_badminton",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "WithEnglishWeCan/generated-english-words-full-list",
+          "description": "[public][generated-english-words-full-list]",
+          "default_branch": "master"
+        },
+        {
+          "repository": "canmiwu/Emarker-Manufacturer",
+          "description": "USB-IF Manufacturer ID",
+          "default_branch": "main"
+        },
+        {
+          "repository": "enhansome/enhansome-even-realities-g2",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "JustLikeFrank3/DougMissionControl",
+          "description": "Voice-controlled boot orchestration for a dual-boot workstation: Alexa routines wake it via WOL, steer GRUB, and launch games with a spoken greeting. No cloud account or custom skill.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "tismalhas/sfgfssfgsdgf",
+          "description": null,
+          "default_branch": "master"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Suzuki flash in:readme checksum",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 29,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "jakka351/OpenJ2534",
+          "description": "Open (and Closed) Source J2534 Resources for Automotive Diagnostics, Reprogramming & Tuning ",
+          "default_branch": "main"
+        },
+        {
+          "repository": "shuka0158/ARF-Shuka-Edition",
+          "description": "Custom Flipper Zero firmware: Flipper-ARF protocols + custom UI. (The web flasher is not working and it has many bugs, will try to fix it in future but for now main focus is firmware itself.)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "FoxFW/flipperzero-firmware",
+          "description": "Fox Custom Firmware v2.0",
+          "default_branch": "master"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "description": "An open-source, multi-brand motorcycle diagnostics, calibration research and workshop workstation.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "NetworkDir/moto-ecu-checksum",
+          "description": "Verify and repair motorcycle ECU checksums: Bosch MSE6.0 / MSE8.0 / MG1, Yamaha MT, Honda Keihin, Dell'Orto and more. Python CLI + in-browser fixer.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "camanit/motostudio.ctar.tech",
+          "description": "Kuasai Remap ECU Motor Didukung Kecerdasan Buatan AI Software tuning, diagnostik K-Line/CAN-Bus, dan dyno testing simulator terlengkap. Dilengkapi AI Smart Tune Preset Bank, FFT Adaptive Knock Detector, dan Closed-Loop Lambda Auto-Tuning yang dirancang untuk bengkel balap & harian Indonesia.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "th4rv4/Zuki_Nav",
+          "description": "Google Maps turn-by-turn on the Suzuki Ride Connect dash, plus trips, mileage and range tracking. Unofficial, free and open source.",
+          "default_branch": "master"
+        },
+        {
+          "repository": "pushplekh/redline-suzuki-ride-connect-google-maps",
+          "description": "REDLINE: open-source Suzuki Ride Connect alternative for Android with Google Maps navigation. Shows turn-by-turn arrows, distance, ETA, calls and notifications on the Suzuki Access / Burgman Street Bluetooth cluster. No Mappls, no account, no cloud. Includes speed alerts, auto-reply SMS, ride stats and GPX export.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "AyemKaan/Suzuki-Grand-Vitara-1.9-DDiS-EDC16C3",
+          "description": "Suzuki Grand Vitara 1.9 DDiS (F9Q / Bosch EDC16C3-10.25, SW 1037382039P500_V50) Stage 1 / Stage 1+ / 4300 RPM Popcorn / A/C 950 RPM ECU Tuning Package & Dyno Report",
+          "default_branch": "main"
+        },
+        {
+          "repository": "kaivyy/kiviTuner",
+          "description": "Open-source cross-platform ECU binary calibration, structural map discovery, multi-OEM checksum workbench, and hardware flashing studio (Rust + Tauri + React).",
+          "default_branch": "main"
+        },
+        {
+          "repository": "phuctm012/ECU-Flashing-Tool",
+          "description": "ECU Flashing Tool",
+          "default_branch": "main"
+        },
+        {
+          "repository": "shymax777/los_sm8635_peridot_kernel",
+          "description": null,
+          "default_branch": "main"
+        },
+        {
+          "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+          "description": "Reverse engineering diagnostic protocols and serial communication on 2001-2002 Suzuki GSXR1000  ECM/ECU.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "0day0x0/ProtoPirate-add-untested",
+          "description": "flipperzero-protopriate   \u6dfb\u52a0\u4e86\u4e00\u4e9b\u65b0\u7684\u8f66\u94a5\u5319\u534f\u8bae\uff0c\u672a\u8fdb\u884c\u6d4b\u8bd5",
+          "default_branch": "main"
+        },
+        {
+          "repository": "suzukiplan/dewpoint-advance",
+          "description": "SDK for distributing custom Game Boy Advance games on Steam using mGBA.",
+          "default_branch": "master"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Yamaha RL78",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 3,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "dr-tech-21/Yamaha-Ecu-Flash-Program-RL78",
+          "description": "ECU Flash Program Yamaha Khusus ber MCU Renesas RL78",
+          "default_branch": "main"
+        },
+        {
+          "repository": "m44rif/FILE-BIN-YAMAHA-RL78-R5F10PLH",
+          "description": "File BIN ECU Yamaha MCU Renesas RL78 R5F10PLH",
+          "default_branch": "main"
+        },
+        {
+          "repository": "SultonNaswan/YAMAHA-RL78-FREEWARE",
+          "description": null,
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Honda Keihin ECU",
+      "limit": 15,
+      "exit_code": 0,
+      "total_count": 7,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "Sirawit45/josave-tuner",
+          "description": "? JOSAVE TUNER - Professional Honda Motorcycle ECU Studio (Keihin & Shindengen K-Line Flash Read/Write, Live Diag, Auto USB Detection, 265+ Models DB)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "NetworkDir/moto-ecu-checksum",
+          "description": "Verify and repair motorcycle ECU checksums: Bosch MSE6.0 / MSE8.0 / MG1, Yamaha MT, Honda Keihin, Dell'Orto and more. Python CLI + in-browser fixer.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "facepot404/Honda-ECU-Logger",
+          "description": "Ride-and-review data logger for Honda/Keihin K-line ECUs. Hit record, ride, and analyze RPM, TPS, O2, ignition, injector and engine temp as timestamped graphs later. Built for road tuning when you can\u2019t look at a screen while riding.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "marcelohpn/honda_keihin_fastinit",
+          "description": "Accord 2005 fast init to wake up the ECU",
+          "default_branch": "main"
+        },
+        {
+          "repository": "singgihsujiatmoko/Wake-Up-ECU-Honda",
+          "description": "Script c# untuk waking up ECU Honda type Keihin - Shindegen",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Pedrosin/hondash-br",
+          "description": "Painel digital para Honda OBD1: emulador da ECU (K-line Keihin), firmware ESP32 com BLE e painel de teste. Fase 0, sem valida\u00e7\u00e3o no carro ainda.",
+          "default_branch": "master"
+        },
+        {
+          "repository": "phduc775-png/Honda-Winner-150-2016---K-Line-ECU-Telemetry-Protocol",
+          "description": "T\u00e0i li\u1ec7u n\u00e0y t\u1ed5ng h\u1ee3p to\u00e0n b\u1ed9 giao th\u1ee9c (Protocol), c\u00e1ch \u0111\u00e1nh th\u1ee9c (Fast Init) v\u00e0 b\u1ea3n \u0111\u1ed3 gi\u1ea3i m\u00e3 d\u1eef li\u1ec7u (Data Map) c\u1ee7a ECU Keihin tr\u00ean Honda Winner 150 \u0111\u1eddi 2016 d\u1ef1a tr\u00ean k\u1ebft qu\u1ea3 \u0111\u00e3 reverse-engineering th\u00e0nh c\u00f4ng.",
+          "default_branch": "main"
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "roccofz1/HondaECU",
+      "commit": "dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109",
+      "tree_truncated": false,
+      "files": 28
+    },
+    {
+      "repository": "KOOD2003/honda-flasher",
+      "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+      "tree_truncated": false,
+      "files": 3
+    },
+    {
+      "repository": "quangvd917/ab125-kline",
+      "commit": "bc00b3a92dff7290e1ee00f6542ac7ba5badbf5e",
+      "tree_truncated": false,
+      "files": 64
+    },
+    {
+      "repository": "flexhack/kawasaki-can-tools",
+      "commit": "e25f25e0dd3f0eece87fa5c34576e9a3fcd897db",
+      "tree_truncated": false,
+      "files": 14
+    },
+    {
+      "repository": "pingywon/Ninja650Tune",
+      "commit": "f91898cde8cc6b0e743c8d4666dd0b2d0f40c112",
+      "tree_truncated": false,
+      "files": 70
+    },
+    {
+      "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+      "commit": "d0d5b9755f2bb5f2b840d5ba4c8035a8c181a0ad",
+      "tree_truncated": false,
+      "files": 35
+    },
+    {
+      "repository": "crooked/SDSAVR",
+      "commit": "cfc9f24b5a5af8db5ab6ca428b6198989b423926",
+      "tree_truncated": false,
+      "files": 20
+    },
+    {
+      "repository": "dr-tech-21/Yamaha-Ecu-Flash-Program-RL78",
+      "commit": "9e0a7d5e938e911ef6fb060980d60f5a21848c70",
+      "tree_truncated": false,
+      "files": 13
+    },
+    {
+      "repository": "SultonNaswan/YAMAHA-RL78-FREEWARE",
+      "commit": "c703e8c1368ab5dca60e254b099b23a9b0981bc0",
+      "tree_truncated": false,
+      "files": 2
+    },
+    {
+      "repository": "smiddelkoop/yamaha-kline-ubuntu",
+      "commit": "0f7fef82d1987923198b53ffa001d09ed1ceae4e",
+      "tree_truncated": false,
+      "files": 9
+    },
+    {
+      "repository": "aster94/Keyword-Protocol-2000",
+      "commit": "94c4ff0675cc24d7b21c98da0fca2d14b892d5f3",
+      "tree_truncated": false,
+      "files": 22
+    }
+  ],
+  "search_date": "2026-12-07",
+  "scope": "bounded repository discovery, not internet exhaustion"
+}

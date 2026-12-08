@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "mode": "actual-selected-AST-functions/scripted-raw-replies",
+  "strict_offline_envelope_reviews": [
+    {
+      "fixture": "nominal_fixture",
+      "review": {
+        "type_hex": "7e",
+        "length": 5,
+        "payload_hex": "0100",
+        "envelope_valid": true,
+        "positive_acknowledgment_established": false
+      }
+    },
+    {
+      "fixture": "wrong_type",
+      "rejected": true,
+      "reason": "unexpected response type"
+    },
+    {
+      "fixture": "length_mismatch",
+      "rejected": true,
+      "reason": "declared length differs from complete frame"
+    },
+    {
+      "fixture": "bad_checksum",
+      "rejected": true,
+      "reason": "frame checksum mismatch"
+    },
+    {
+      "fixture": "empty",
+      "rejected": true,
+      "reason": "frame extent outside one-byte length envelope"
+    }
+  ],
+  "source_sha256": "f3cc7d2d70cb7bb0d6b77f4d0ea576fd5d177f21c293f7d550cb00ca51838ddc",
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "reply_provenance": "invented adversarial fixtures, not ECU captures",
+  "normal_script": {
+    "outcome": "returned_none",
+    "block_commands": 2048,
+    "keepalive_commands": 1024,
+    "raw_reply_attempts": 3072,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 16376,
+    "terminal_next_address_zero": true
+  },
+  "all_block_bytes_match_independent_expression": true,
+  "wrong_type_and_status_same_length": {
+    "outcome": "returned_none",
+    "block_commands": 2048,
+    "keepalive_commands": 1024,
+    "raw_reply_attempts": 3072,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 16376,
+    "terminal_next_address_zero": true
+  },
+  "bad_reply_checksum": {
+    "outcome": "MaxRetriesException",
+    "block_commands": 1,
+    "keepalive_commands": 0,
+    "raw_reply_attempts": 10,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 0,
+    "terminal_next_address_zero": false
+  },
+  "timeout_on_third_block": {
+    "outcome": "MaxRetriesException",
+    "block_commands": 3,
+    "keepalive_commands": 1,
+    "raw_reply_attempts": 13,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 16,
+    "terminal_next_address_zero": false
+  },
+  "fresh_restart_after_timeout": {
+    "outcome": "returned_none",
+    "block_commands": 2048,
+    "keepalive_commands": 1024,
+    "raw_reply_attempts": 3072,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 16376,
+    "terminal_next_address_zero": true
+  },
+  "nonaligned_129_bytes": {
+    "outcome": "returned_none",
+    "block_commands": 2,
+    "keepalive_commands": 1,
+    "raw_reply_attempts": 3,
+    "payload_sizes": [
+      1,
+      128
+    ],
+    "first_address_units16": 0,
+    "last_address_units16": 8,
+    "terminal_next_address_zero": false
+  },
+  "empty_image": {
+    "outcome": "returned_none",
+    "block_commands": 0,
+    "keepalive_commands": 0,
+    "raw_reply_attempts": 0,
+    "payload_sizes": [],
+    "first_address_units16": null,
+    "last_address_units16": null,
+    "terminal_next_address_zero": null
+  },
+  "offset_at_end": {
+    "outcome": "returned_none",
+    "block_commands": 0,
+    "keepalive_commands": 0,
+    "raw_reply_attempts": 0,
+    "payload_sizes": [],
+    "first_address_units16": null,
+    "last_address_units16": null,
+    "terminal_next_address_zero": null
+  },
+  "negative_offset": {
+    "outcome": "error",
+    "block_commands": 0,
+    "keepalive_commands": 0,
+    "raw_reply_attempts": 0,
+    "payload_sizes": [],
+    "first_address_units16": null,
+    "last_address_units16": null,
+    "terminal_next_address_zero": null
+  },
+  "offset_one": {
+    "outcome": "returned_none",
+    "block_commands": 2047,
+    "keepalive_commands": 1024,
+    "raw_reply_attempts": 3071,
+    "payload_sizes": [
+      128
+    ],
+    "first_address_units16": 8,
+    "last_address_units16": 16376,
+    "terminal_next_address_zero": true
+  },
+  "parser_wrong_type": {
+    "outcome": "accepted",
+    "returned_type_hex": "99",
+    "declared_length": 5,
+    "payload_bytes": 2,
+    "reported_payload_length": 2,
+    "attempts": 1
+  },
+  "parser_length_mismatch": {
+    "outcome": "accepted",
+    "returned_type_hex": "7e",
+    "declared_length": 5,
+    "payload_bytes": 3,
+    "reported_payload_length": 2,
+    "attempts": 1
+  },
+  "parser_empty_raw_reply": {
+    "outcome": "IndexError",
+    "attempts": 1
+  },
+  "static_top_level_writer_call_count": 1,
+  "full_source_program_executed": false,
+  "serial_or_ecu_access": false,
+  "physical_timing_reproduced": false,
+  "programming_established": false,
+  "readback_verification_established": false,
+  "recovery_established": false
+}

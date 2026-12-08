@@ -7,7 +7,9 @@ line-length = 100
 # scripts are pinned byte-for-byte by their own verification runner
 # (reports/marelli-security/run_verification.py); they are preserved exactly as
 # delivered rather than reformatted, so they are outside this lint gate too.
-extend-exclude = ["vendor", "build", "dist", "web", "cloudflare", "reports"]
+# experiments/tuning-installers is the imported, hash-indexed REA evidence
+# archive; preserve its source bytes and validate it with its dedicated gate.
+extend-exclude = ["vendor", "build", "dist", "web", "cloudflare", "reports", "experiments/tuning-installers"]
 
 [lint]
 # Deliberately a correctness gate, not a style revolution: every rule selected

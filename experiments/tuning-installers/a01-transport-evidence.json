@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "fixture_sha256": "1f348334c46a1420952239734fb92f15a898b1ce7d2c3365ef688f0cf1f9d67e",
+  "evidence_kind": "target UART-register write sequence, explicit service events",
+  "exchanges": [
+    {
+      "request": "7e0501027a",
+      "reply_buffer": "0e0702001234a3",
+      "register_bytes": "0e0702001234a3",
+      "supplied_completion_events": 7,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    },
+    {
+      "request": "7e070103000077",
+      "reply_buffer": "0e050300ea",
+      "register_bytes": "0e050300ea",
+      "supplied_completion_events": 5,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    },
+    {
+      "request": "7e0b010b000000ffffff6e",
+      "reply_buffer": "0e050b00e2",
+      "register_bytes": "0e050b00e2",
+      "supplied_completion_events": 5,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    },
+    {
+      "request": "7e07010e0190db",
+      "reply_buffer": "0e040ee0",
+      "register_bytes": "0e040ee0",
+      "supplied_completion_events": 4,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    },
+    {
+      "request": "7e0601010179",
+      "reply_buffer": "0e06010000eb",
+      "register_bytes": "0e06010000eb",
+      "supplied_completion_events": 6,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    },
+    {
+      "request": "7e060104ff78",
+      "reply_buffer": "0e050400e9",
+      "register_bytes": "0e050400e9",
+      "supplied_completion_events": 5,
+      "tx_active": false,
+      "interframe_counter": 0,
+      "hardware_access": false
+    }
+  ],
+  "limitations": [
+    "explicit expired receive timers and service scheduling",
+    "no actual ISR/echo/timer/baud/electrical behavior",
+    "boot initialization remains supplied",
+    "not complete tuner session over physical UART"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "mode": "offline-repository-evidence-and-model",
+  "verified_source_artifacts": 26,
+  "repository_pins": [
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "files": 193,
+      "tree_truncated": false
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "files": 57,
+      "tree_truncated": false
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "files": 126,
+      "tree_truncated": false
+    },
+    {
+      "repository": "pierre-muth/mini-buell-ecm-spy",
+      "commit": "01df71895ce5938f9e7afe8f6eb88696d937c8ea",
+      "files": 4,
+      "tree_truncated": false
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "files": 175,
+      "tree_truncated": false
+    }
+  ],
+  "model_input": {
+    "repository": "kz6fittycent/XBTune",
+    "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+    "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+    "size": 1210,
+    "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+  },
+  "consistency_model": {
+    "mode": "source-derived-hypothetical-read-model",
+    "chunks": 80,
+    "all_chunks_confirmed": true,
+    "hybrid_differs_from_generation_a": true,
+    "hybrid_differs_from_generation_b": true,
+    "fresh_full_pass_against_b_would_differ": true,
+    "confirmed_chunk_rechecked_after_interruption": false,
+    "assumed_reconnect_version_equal": true,
+    "source_sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+    "hypothetical_generation_b_sha256": "3c57d7959658fa40d438002cc1d70098d2305dcaf936144216261f3c4a0e67c2",
+    "hybrid_sha256": "ad6267201793b5c96975451928e93291240d1089e2fce50367677c4016dd3e82",
+    "actual_second_capture": false,
+    "upstream_runtime_reproduced": false,
+    "physical_ecu_behavior_proven": false,
+    "programming_authorized": false
+  },
+  "selected_method_checks": {
+    "source_sha256": "5ef8e46f02c77a601f88cec26f3f4cc959fcd8f6dcaed91b192e12575fac9a10",
+    "execution_scope": "two_selected_python_methods_with_in_memory_transport_stubs",
+    "short_reply_returned_full_length": 1206,
+    "short_reply_zero_filled_bytes": 1,
+    "oversized_write_chunk_lengths": [
+      17
+    ],
+    "stated_chunk_limit": 16,
+    "outside_safe_zone_verified_true_without_full_image_equality": true,
+    "serial_or_ecu_access": false,
+    "upstream_application_executed": false,
+    "physical_behavior_reproduced": false
+  },
+  "layout_input_sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+  "downloaded_module_or_application_executed": false,
+  "selected_reviewed_python_methods_executed": true,
+  "calibration_checksum_recovered": false,
+  "authenticated_identity_established": false,
+  "recovery_established": false
+}

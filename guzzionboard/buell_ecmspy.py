@@ -12,8 +12,8 @@ Two independent decoders, both offline and both read-only:
   row that does not fit inside the frame *listed as missing* rather than
   guessed or truncated.
 * ``decode_eeprom`` — a flat EEPROM image against the dataset's
-  ``eeoffsets`` table: single values, table/array cells (or raw hex when
-  the declared element count does not divide the size), stored-error flag
+  ``eeoffsets`` table: single values, map cells from explicit dimensions/stride, array cells (or raw hex when
+  array boundaries cannot be derived), stored-error flag
   bytes with DTC texts, and strings. Offsets are in the flat image EcmSpy
   itself writes: normal pages ascending, page zero last. A negative offset
   counts from the end of the *full* image — the EcmDroid/XBTune lineage
@@ -335,6 +335,33 @@ def decode_eeprom(
                     if raw & (1 << (item["bit"] - 1)):
                         set_bits.append(item)
             entry["set_bits"] = set_bits
+        elif kind == "Map":
+            # Map dimensions/stride own cell boundaries, not the generic
+            # 'elements' field (BUE3D declares 1 for an entire 180/320-cell map).
+            # Preserve that declaration separately; never decode the whole map
+            # as a scalar or mistake row padding for cells.
+            rows = int(row.get("rows") or 0)
+            cols = int(row.get("cols") or 0)
+            width = int(row.get("elemsize") or 0)
+            skip = int(row.get("skip") or 0)
+            entry["raw_hex"] = raw_bytes.hex().upper()
+            if (rows <= 0 or cols <= 0 or width not in (1, 2, 4)
+                    or skip < 0 or rows * (cols + skip) * width != size):
+                entry["unavailable"] = "map_storage_declaration_conflict"
+            else:
+                stride = (cols + skip) * width
+                scale = _num(row, "scale", 1.0)
+                translate = _num(row, "translate", 0.0)
+                entry.update(rows=rows, cols=cols, element_bytes=width,
+                             row_stride_bytes=stride,
+                             declared_elements=elements,
+                             computed_cells=rows * cols,
+                             element_count_agrees=elements == rows * cols)
+                entry["values"] = [
+                    _scaled(_raw(raw_bytes, r * stride + c * width, width), scale, translate)
+                    for r in range(rows) for c in range(cols)
+                ]
+                entry["units"] = row.get("units") or ""
         elif elements > 1 and size % elements == 0:
             stride = size // elements
             scale = _num(row, "scale", 1.0)

@@ -1101,7 +1101,7 @@ class XdfTable:
             for c in range(self.embedded.cols):
                 eq = cell_eq_fn(r, c) if cell_eq_fn is not None else self.math
                 value = eval_math(eq, raw[r * self.embedded.cols + c])
-                row.append(round(value, self.decimalpl) if self.decimalpl else value)
+                row.append(round(value, self.decimalpl) if self.decimalpl is not None else value)
             rows.append(row)
         return rows
 
@@ -1626,7 +1626,7 @@ class XdfFile:
             x=axes.get("x") or Axis(ident="x"),
             y=axes.get("y") or Axis(ident="y"),
             embedded=z.embedded,
-            decimalpl=_int(z_node.findtext("decimalpl")) or None
+            decimalpl=_int(z_node.findtext("decimalpl"))
             if z_node is not None and z_node.findtext("decimalpl") else None,
             uniqueid=node.get("uniqueid") or "",
         )
@@ -1661,7 +1661,7 @@ class XdfFile:
                 size_default=xdf.default_size_bits,
             ),
             math=cls._check_math(node, title),
-            decimalpl=_int(node.findtext("decimalpl")) or None
+            decimalpl=_int(node.findtext("decimalpl"))
             if node.findtext("decimalpl") else None,
             uniqueid=node.get("uniqueid") or "",
         )
@@ -1877,7 +1877,7 @@ class XdfFile:
         labels = []
         for value in raw:
             value = eval_math(target.math, value)
-            if target.decimalpl:
+            if target.decimalpl is not None:
                 value = round(value, target.decimalpl)
             labels.append(_format_number(value))
         info["count"] = len(labels)

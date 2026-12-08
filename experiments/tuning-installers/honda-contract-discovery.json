@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-07",
+  "searches": [
+    {
+      "query": "HondaECU write log in:readme",
+      "total_count": 8,
+      "incomplete_results": false,
+      "repositories": [
+        "AlexDev-TH/TunerPro-HondaECU",
+        "VIRUXE/hondaecu-cli",
+        "VIRUXE/moates-cli",
+        "traeak/gromecu",
+        "neilson66/CBR250r-remap",
+        "facepot404/Honda-ECU-Logger",
+        "chakes007/Movies",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    },
+    {
+      "query": "Honda Keihin flash protocol in:readme",
+      "total_count": 16,
+      "incomplete_results": false,
+      "repositories": [
+        "bouletmarc/HondaReflashTool",
+        "Sirawit45/josave-tuner",
+        "abyryn/remap-ecu-honda",
+        "MCU-Innovations/opta-j2534-rs",
+        "Pakzartl/esp32-obd2",
+        "camanit/motostudio.ctar.tech",
+        "ahardkore/GuzziOnBoard",
+        "facepot404/Honda-ECU-Logger",
+        "otoy6661/Revcore-Project",
+        "Carusuin/tiny_ml_MCU",
+        "DEVSKB666/FALSH-TOOL",
+        "abyryn/AMQC-WRT-Diagnosis",
+        "kaivyy/kiviTuner",
+        "neilson66/CBR250r-remap",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    },
+    {
+      "query": "HondaECU recovery in:readme",
+      "total_count": 4,
+      "incomplete_results": false,
+      "repositories": [
+        "AlexDev-TH/TunerPro-HondaECU",
+        "traeak/gromecu",
+        "neilson66/CBR250r-remap",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    },
+    {
+      "query": "CBR1000RR Kline in:readme",
+      "total_count": 9,
+      "incomplete_results": false,
+      "repositories": [
+        "PoonLKB/Poon2",
+        "Cyclegadget/HONDAECU_2.1",
+        "WiseNoodle/honda-moto-ecu-suite",
+        "Roxxas21/HondaTestNew",
+        "H2M-369/honda-ecu-",
+        "skysy031/Honda",
+        "norrisrahman/ecu-diag",
+        "ardabil/WCU",
+        "preay25715-a11y/Jet_HONDA_APP"
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "AlexDev-TH/TunerPro-HondaECU",
+      "commit": "faecb891fd1f009b11fc0ce752cc173b5e41f096",
+      "tree_sha": "faecb891fd1f009b11fc0ce752cc173b5e41f096",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README.en.md",
+        "src/kline_worker.cpp",
+        "tools/gen_golden.py",
+        "tests/sim_ecu.h",
+        "tests/golden.inc"
+      ]
+    },
+    {
+      "repository": "traeak/gromecu",
+      "commit": "33c8fb26114a834ed0f874e40f66be79465b69a5",
+      "tree_sha": "33c8fb26114a834ed0f874e40f66be79465b69a5",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README.md",
+        "src/protocol.zig",
+        "src/ecu.zig",
+        "src/sim.zig"
+      ]
+    },
+    {
+      "repository": "WiseNoodle/honda-moto-ecu-suite",
+      "commit": "85431bd831b2c50a640fac35dccf36c09df20c07",
+      "tree_sha": "85431bd831b2c50a640fac35dccf36c09df20c07",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README.md",
+        "src/threads/kline.py",
+        "src/m32r.py"
+      ]
+    },
+    {
+      "repository": "Cyclegadget/HONDAECU_2.1",
+      "commit": "fccb310639daa48e9d0731d098087c7a92f9726e",
+      "tree_sha": "fccb310639daa48e9d0731d098087c7a92f9726e",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README_NEW.md",
+        "src/threads/kline.py"
+      ]
+    },
+    {
+      "repository": "Adeen117/HondaECU",
+      "commit": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+      "tree_sha": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+      "tree_truncated": false,
+      "selected_paths": [
+        "src/threads/kline.py",
+        "README.md"
+      ]
+    },
+    {
+      "repository": "AlexKovalevich/HondaECU",
+      "commit": "db0a6cb8e516aac2406a231380c93e258c722b7c",
+      "tree_sha": "db0a6cb8e516aac2406a231380c93e258c722b7c",
+      "tree_truncated": false,
+      "selected_paths": [
+        "src/threads/kline.py",
+        "README.md"
+      ]
+    },
+    {
+      "repository": "aeaphichart/HondaECU-1",
+      "commit": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+      "tree_sha": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+      "tree_truncated": false,
+      "selected_paths": [
+        "src/threads/kline.py"
+      ]
+    },
+    {
+      "repository": "neilson66/CBR250r-remap",
+      "commit": "6bd7f48c491fb72f5c41c61bf1dda5388412ce8a",
+      "tree_sha": "6bd7f48c491fb72f5c41c61bf1dda5388412ce8a",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README.md",
+        "pc/remap.py",
+        "pc/rom.py"
+      ]
+    },
+    {
+      "repository": "atoid/ECUemu",
+      "commit": "9d61d60600cd6c0cd634738586db91b9b41dfae4",
+      "tree_sha": "9d61d60600cd6c0cd634738586db91b9b41dfae4",
+      "tree_truncated": false,
+      "selected_paths": [
+        "README.md",
+        "ecu.c",
+        "logs/ECU-2018-04-18T04-31-52.txt",
+        "logs/ECU-2018-04-23T18-34-50.txt"
+      ]
+    }
+  ],
+  "lookup_errors": [
+    {
+      "repository": "RyanHope/HondaECU",
+      "result": "GitHub API HTTP 404 for repository metadata/tree/issues; cause unknown"
+    }
+  ],
+  "scope": "bounded source search, selected files only; not Internet exhaustion"
+}

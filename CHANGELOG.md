@@ -11,6 +11,34 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **Buell DDFI maps decode from the storage the definition declares.** The
+  EcmSpy `Map` rows used `elements` as the cell count, but B3R3D/BUE3D declare
+  `elements=1` for a whole map, so the entire table was decoded as one enormous
+  scalar and the decoder raised `OverflowError` instead of showing values. Cells
+  now come from `rows`, `cols`, `elemsize` and the row `skip`, row padding is
+  preserved rather than mistaken for cells, and a declaration that does not
+  describe the stored bytes is reported as
+  `map_storage_declaration_conflict` with the raw bytes retained. The output
+  keeps `declared_elements`, `computed_cells` and `element_count_agrees`, so an
+  element-count discrepancy stays visible instead of being silently repaired.
+  All 19 source layouts are covered by `tests/test_buell_rea_integration.py`.
+- **An import selector that contradicts the file is refused, and its provenance
+  is described correctly.** A text `.epr`/hex dump carrying its own ECM ID is no
+  longer overridden by an explicit `ecm_id`; the two must agree or the import is
+  rejected before anything is saved. A binary import selected explicitly now
+  says the layout came from the caller's selection, not from the byte count.
+- **Explicit `decimalpl=0` survives the shared map path.** `0` is a display
+  precision, not an absent one, but `maps.py` and `web/demo-lab.js` both
+  collapsed it to "no precision" and printed `0.25` as `0.2`/`0.3`. Zero is now
+  distinguished from omission for tables, constants and linked-axis labels, in
+  Python and in the browser parser, with parity regressions.
+- **The optional REA Buell research archive is included.** All 38
+  dependency-closure modules, JSON evidence, the synthetic capture fixture and a
+  pinned input-restore recipe live in `experiments/tuning-installers`; the
+  source distribution carries the archive, the wheel does not, and
+  `ruff.toml` keeps the hash-indexed bytes out of the lint gate. See
+  `docs/REA_BUELL_INTEGRATION.md`.
+
 - **Plug-in identity is a GUID, and the `flags` bits have no consumer.**
   Two corrections/additions from the host loader at `0x506740`:
 

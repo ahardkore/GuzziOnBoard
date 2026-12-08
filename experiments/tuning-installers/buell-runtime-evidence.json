@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "mode": "offline-declaration-and-capture-comparison",
+  "installer": {
+    "path": "EcmSpy_Mono_2.0-Setup.exe",
+    "size": 1035933,
+    "sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7"
+  },
+  "rtdata_xml": {
+    "size": 328211,
+    "sha256": "95d4df17427b51bacfaea59b46f700e66819a9ae8265adb09aed8b5da767846f"
+  },
+  "artifacts": [
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D_log.bin",
+      "size": 299272,
+      "sha256": "321dfad22e6dd5bec65dc4c77c231803067b5ce31fc6fd3bd6016f3029bd3cb4"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D_log.msl",
+      "size": 80106,
+      "sha256": "8cdc902872f25e96f0d3de8804eb051842882b46623c6295cea55180fd1f029a"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUEIB.eeprom",
+      "size": 1206,
+      "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D.eeprom",
+      "size": 3796,
+      "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+      "size": 1210,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+      "size": 1210,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+    }
+  ],
+  "images": [
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUEIB.eeprom",
+      "selector": "BUEIB",
+      "length": 1206,
+      "normal_bytes": 1206,
+      "declared_extra_bytes": 4,
+      "present_extra_bytes": 0,
+      "extra_region_missing": true,
+      "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025",
+      "full_firmware_proven": false
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUE2D.eeprom",
+      "selector": "BUE2D",
+      "length": 3796,
+      "normal_bytes": 3756,
+      "declared_extra_bytes": 40,
+      "present_extra_bytes": 40,
+      "extra_region_missing": false,
+      "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+      "full_firmware_proven": false
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+      "selector": "BUEIB",
+      "length": 1210,
+      "normal_bytes": 1206,
+      "declared_extra_bytes": 4,
+      "present_extra_bytes": 4,
+      "extra_region_missing": false,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+      "full_firmware_proven": false
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "path": "tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+      "selector": "BUEIB",
+      "length": 1210,
+      "normal_bytes": 1206,
+      "declared_extra_bytes": 4,
+      "present_extra_bytes": 4,
+      "extra_region_missing": false,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+      "full_firmware_proven": false
+    }
+  ],
+  "runtime_msl": {
+    "records_compared": 176,
+    "binary_clean_records": 2153,
+    "comparison": "MSL rows aligned to first valid binary frames; not independent acquisitions",
+    "msl_matching_ticks_per_second": [
+      1000
+    ],
+    "channels": {
+      "Load": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1811",
+        "frame_offset": 27
+      },
+      "Load1": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1798",
+        "frame_offset": 7
+      },
+      "RPM": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1801",
+        "frame_offset": 11
+      },
+      "Seconds": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1800",
+        "frame_offset": 9
+      },
+      "TPD": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": null,
+        "row_uniqueid": "1810",
+        "frame_offset": 25
+      },
+      "Batt. Voltg.": {
+        "mismatches": 0,
+        "maximum_absolute_error": "0",
+        "nearest_integer_half_up_mismatches_if_format_0": null,
+        "row_uniqueid": "1812",
+        "frame_offset": 28
+      },
+      "CLT": {
+        "mismatches": 69,
+        "maximum_absolute_error": "1",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1814",
+        "frame_offset": 30
+      },
+      "MAT": {
+        "mismatches": 115,
+        "maximum_absolute_error": "1",
+        "nearest_integer_half_up_mismatches_if_format_0": 0,
+        "row_uniqueid": "1816",
+        "frame_offset": 32
+      }
+    },
+    "numeric_tolerance": "0.001 after integer-format truncation",
+    "msl_precision_is_not_raw_byte_equivalence": true
+  },
+  "programming_authorized": false,
+  "hardware_validation_claimed": false
+}

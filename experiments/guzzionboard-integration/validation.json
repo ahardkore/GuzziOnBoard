@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "patch_sha256": "705f86fca1e6ccfab105a2cc76811c844d5913dfd77b49d78b562449c6182c98",
+  "target_base_commit": "250a7e7ae45c628d358191cd272e2bfa76615edc",
+  "patch_apply_check": "passed on fresh pinned source archive",
+  "patch_apply": "passed",
+  "all_after_file_hashes": "passed",
+  "clean_restoration": {
+    "entries_fetched": 147,
+    "entries_already_present": 0,
+    "all_hashes_verified": true,
+    "owner_fixtures": "explicit fetch, kept ignored"
+  },
+  "application_pytest": {
+    "tests": 2188,
+    "passed": 2187,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "wall_seconds": 240.158,
+    "skip_details": [
+      {
+        "test": "tests.test_http_hardening.test_binary_assets_are_served_uncompressed",
+        "reason": "no binary assets in web/shots"
+      }
+    ]
+  },
+  "freshly_applied_focused_pytest": {
+    "passed": 135,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 27.75
+  },
+  "freshly_applied_research_gate": {
+    "schema": 1,
+    "recorded_at_utc": "2026-12-08T05:37:41.059548+00:00",
+    "scope": "Buell DDFI offline research contracts, not device readiness",
+    "status": "passed_within_declared_model",
+    "counts": {
+      "planned": 182,
+      "run": 182,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "modules": [
+      "test_buell_archive",
+      "test_buell_archive_decode",
+      "test_buell_capture_audit",
+      "test_buell_capture_replay",
+      "test_buell_compatibility",
+      "test_buell_database_check",
+      "test_buell_definition_check",
+      "test_buell_image_read",
+      "test_buell_layout",
+      "test_buell_map_check",
+      "test_buell_offline_gate",
+      "test_buell_repo_check",
+      "test_buell_runtime",
+      "test_buell_snapshot",
+      "test_buell_text_import",
+      "test_buell_transaction_sim",
+      "test_buell_tuner_re",
+      "test_buell_wire_check"
+    ],
+    "evidence_file_sha256": {
+      "buell-capture-evidence.json": "e1c277691ec48e835aaac6660a421aadfabdbed84a3c5f7d1b84361cd2fc247e",
+      "buell-capture-search.json": "15146fb7238ad1ab961c90a9e9ebf0c74b484c84067d8833c53d40e2a0f534c6",
+      "buell-compatibility-evidence.json": "368487f5e2a239adb12c64c8f057244b3705cde730e75143b2ab385e0cfad506",
+      "buell-database-evidence.json": "548c70677683087a45317bf58079ac4ecb16da6e7407d286967ce440f354bde1",
+      "buell-db-inputs.json": "5c97feb3e8f0bf37cdbaff5e567b3b680807ac583cae2475c6aaabe6b6e44b21",
+      "buell-deep-evidence.json": "ed6a6b4c50bb8a7a53e1fd779d5d89b4bf1eaf9a14dec33b6856b6222f7c215c",
+      "buell-deep-inputs.json": "7a3f78761ef840fda71f196bfaed8350d7fb5cedc8118e768b3c89e89820b88d",
+      "buell-definition-evidence.json": "8822595e9bf53f38a0282e69be9b74599262b8d5b140df737f73de9ea6a9a86f",
+      "buell-handoff-inputs.json": "aa8fa8225fee5f8ac3e3865270a269c7521b5a0fc52fae43d70a15cec5aabf9e",
+      "buell-layout-evidence.json": "b9e5364c01254b064169b58d5405ae47936642f2c2b317456693759c1bc84611",
+      "buell-map-evidence.json": "0b27d23c5ab31a8e97353c3252cdb2706fdcf17b55537d44ab8e8827daae0aac",
+      "buell-repo-evidence.json": "3d1a506f20c49df901ae6f87a2bb630b6030f984f502ae5206301961b4f00246",
+      "buell-repo-inputs.json": "238222255d30f29f1f64a6b5006c450ec0563a3c04b0bde0e23bde2e177483e0",
+      "buell-runtime-evidence.json": "3d107ae0b5c2989027a41b3918381bd596aa4b77a8aa3c9a39db6e2a75188ba8",
+      "buell-tuner-functions.json": "4ca290fce5832e7f0367d38d6b6f4aaf3f60ad587fa163041df3151102732a60",
+      "buell-wire-evidence.json": "16846d68cdae00cb9a9984996e72cc26e63325189dcc9fb19ea7a0c0c1af848c"
+    },
+    "code_file_sha256": {
+      "buell_archive.py": "caa711b9f48e5ebcd72bd84b8d63c63a8a7eff1662e785e4bf7329f934a0be1c",
+      "buell_capture_audit.py": "f6e9b92e204df9b1dcf58f66982036e7b0103af279a71cb3df0e93c4adca6685",
+      "buell_capture_replay.py": "f9a2ec534c8e517b2077cd014b237978b029521d7a3d35706ae79042ea17b167",
+      "buell_compatibility.py": "3a279b492074157be19331083b7c309d79128853b3ce1c29afb2d4d9dedb596a",
+      "buell_database_check.py": "48933c75b2a009888563033ef1e790c661beb8f9b053050665f642750c2392dd",
+      "buell_deep_check.py": "8442725f22ceb4e6318e0b537b3f471a4ae5261a5f5ad25def336eb4841d3bf4",
+      "buell_definition_check.py": "1abf9578643024884cd2ab5c290db228693c31106f9052b42cba5b07d779b8b2",
+      "buell_image_read.py": "0819fdaa975e81952251cfd06405c0b119d29c0373f1680a6afd8bb64629e761",
+      "buell_layout.py": "fa9eb5331fb0f4ce3b3e1fad6197908118d273255bfd351eca1a268c3c4b2431",
+      "buell_map_check.py": "a20ac69b829f1a3fadfc2fb9e8651e1780bcca67b966496258569b1e93b87520",
+      "buell_offline_gate.py": "4d1736a0d6d6f867045c1500da3ffee57e47bc73d9d58eb003792dd013e7e96a",
+      "buell_repo_check.py": "434f12ef36e934f0315e8c44ea8cd31344b3c652334054eaf568c15821d97a14",
+      "buell_runtime.py": "8da36d7dfbf8262a017fccd63bfc4924171d455bcc678a7a70c1ce76fee699d6",
+      "buell_runtime_check.py": "ed691800eece693b8372483dd8db2d113917abe5b7feac71480441270c9035b0",
+      "buell_snapshot.py": "15fbc25ea3571ba077c83994649bfd0032b195b76d15dcca76c5ea20e5968b9d",
+      "buell_text_import.py": "9c368e4cea6d6d05754a58dd18d8ea57e87efe771cb1f937f8aa413bb6351c69",
+      "buell_transaction_sim.py": "5a6a4353060c5923ac8515485fdc6b9a00b0f1da067fba18308816a305a8bd26",
+      "buell_tuner_re.py": "2171b68d5479de666887ec441aa5399565934e50bbcede12dc2a24a4e82d9aff",
+      "buell_wire_check.py": "9941cb377671b503bd53e40976c3e53a2c3fe1b5d33c8d637ed0f6c3a2135587",
+      "test_buell_archive.py": "dab1f589ec3aafdf465e744190c5cbecdd2a2d43b2e841d7d179053424356b96",
+      "test_buell_archive_decode.py": "e357c03446e7183e99dfee97b88ef5334d75f6f1e5b36581fd1b1b791055f7ba",
+      "test_buell_capture_audit.py": "355dcf039d41c7b78d8c9345701260e0b3484cba92c5cb30ea6b6fcad410d40d",
+      "test_buell_capture_replay.py": "94db033b0db8f803c49e9e6c0198a87baf8422052708a4bceecc15ed08242101",
+      "test_buell_compatibility.py": "668b9e841e3ace939cdb00758c8e55f31275d6c939247621c5552a513d445b80",
+      "test_buell_database_check.py": "7b8c9d023d46bcc10903589f6e829830271417097148c12f200fc18124641841",
+      "test_buell_definition_check.py": "226b4a6ab3aa239314fcdcf3f765f2565c6a230ff5d3576513c6577a21431141",
+      "test_buell_image_read.py": "69c01269c416e5cf982b20f90e20d563a3d9ddee14e3c06d50eec17287591197",
+      "test_buell_layout.py": "8aa9e13da6feeae5278f653ce2a7ccffd4c0fcb13d1f3dbefa6fffb07922174b",
+      "test_buell_map_check.py": "671720f24fc182e03e8acb0e4167eb0d9af1d32fe5e24538df8bb4833b207768",
+      "test_buell_offline_gate.py": "0705b772e9eb9af53e15e504396681d2853e5a8d9bd69fa88444a6f183ce9465",
+      "test_buell_repo_check.py": "4eb0f20cc6276698d6847a68090b41742a3d87c75b82f2ba6b660eabf39bfdc7",
+      "test_buell_runtime.py": "464dec9b6d64da39a859a4812af56d38bef06b02ab8ab96565186208690ec6f0",
+      "test_buell_snapshot.py": "4f0bc20b1005cb5a093fc5be86706710e3a4f6465f488a93ce49ed47d7a3f300",
+      "test_buell_text_import.py": "90ceca39635bf74e7b1e857df562b22af91e548aa709298e24e1407257053a40",
+      "test_buell_transaction_sim.py": "90d2552a5ed5b0d074d25a4afd11694c0f1487084844d6fe445e7e093b03e680",
+      "test_buell_tuner_re.py": "6bb58178c8ef3b52bbf8640906c5ff21b137064ad63d8ca6363bdd0688d9cb75",
+      "test_buell_wire_check.py": "e446c3200d21cfbed638b8a551f8090d2f391d0f0b976e4435e776b19c530a02"
+    },
+    "elapsed_seconds": 11.305,
+    "self_cpu_seconds": 7.602,
+    "child_cpu_seconds": 3.794,
+    "self_peak_rss_kib_linux": 97020,
+    "child_peak_rss_kib_linux": 96492,
+    "failure_test_ids": [],
+    "skipped_test_ids": [],
+    "boundaries": {
+      "physical_ecu_behavior": "unknown",
+      "calibration_integrity_rule": "unknown",
+      "exact_full_version_applicability": "not established",
+      "ecu_interpolation_and_repeated_knots": "unknown",
+      "selected_upstream_python_methods": "executed with in-memory stubs",
+      "programming_authorized": false
+    },
+    "hardware_access": false
+  },
+  "ruff_full_target": "passed",
+  "packaging": {
+    "sdist_build": "passed",
+    "wheel_build": "passed",
+    "required_sdist_handoff_assets": "present",
+    "raw_vendor_binaries_and_owner_captures": "absent",
+    "wheel_install": "passed in clean isolated venv",
+    "installed_wheel_selftest": {
+      "passed": 32,
+      "failed": 0
+    },
+    "artifacts_sha256": {
+      "guzzionboard-0.4.2.tar.gz": "2ff594027cff7a0913cd8f9c656416787248c00f2c37fb4082a0e22d1e9bed37",
+      "guzzionboard-0.4.2-py3-none-any.whl": "1fedfd81dd974a28209b212de464c175f47bafa91a3aa20568a063553a4d0e27"
+    }
+  },
+  "not_executed": [
+    "Playwright end-to-end browser suite",
+    "physical ECU/adapter operations"
+  ],
+  "readiness": "offline application/research integration tested; human review required; not hardware readiness"
+}

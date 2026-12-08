@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "evidence_kind": "single-state application entry/startup/relocated programming/UART IRQ replay",
+  "fixture_sha256": "316521b53cbd06a6469d3c37d2680ecd476f9d2be6dc4336e4c3f793c6c9f929",
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "source_sha256": "f3cc7d2d70cb7bb0d6b77f4d0ea576fd5d177f21c293f7d550cb00ca51838ddc",
+  "exchanges": 3098,
+  "startup": {
+    "incoming_link": 26016,
+    "saved_link": 26016,
+    "spi": 8429564,
+    "spu": 8428544,
+    "timer_714_before_ticks": 102,
+    "handoff_mode": 1
+  },
+  "events": {
+    "worker_pass": 9280,
+    "timer": 2040,
+    "uart": 305386
+  },
+  "uart_register_writes": 15472,
+  "last_exchange": {
+    "request": "7e060101007a",
+    "reply": "0e05010fdd"
+  },
+  "markers_before_verify": [
+    150,
+    150
+  ],
+  "output_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "output_equals_input": true,
+  "machine_replaced": false,
+  "post_entry_ram_seeded": false,
+  "reset_ram_routine_executed": true,
+  "programming_rom_fallback": false,
+  "timer_expiry_directly_written": false,
+  "assumptions": [
+    "firmware RAM-test/clear executed; application peripheral entry state explicit, not full reset",
+    "explicit successful peripheral register-file and gate samples",
+    "external timer/UART events; no wall-clock or IRQ priority model",
+    "three actual main-loop service slices after each boot request",
+    "successful scripted flash controller and atomic EEPROM services"
+  ],
+  "hardware_access": false,
+  "electrical_recovery_established": false
+}

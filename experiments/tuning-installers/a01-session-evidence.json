@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "evidence_kind": "pinned source formatter/parser plus target-instruction byte replay",
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "session_fixture_sha256": "eeaf759281fce34153a3d0c19423f01bea606953678e141575ee54a711c00f85",
+  "source_sha256": "f3cc7d2d70cb7bb0d6b77f4d0ea576fd5d177f21c293f7d550cb00ca51838ddc",
+  "source_methods": [
+    "do_init_write",
+    "do_erase",
+    "do_write_flash",
+    "do_post_write"
+  ],
+  "exchanges": 3098,
+  "boot_command_counts": {
+    "1": 11,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "6": 2048,
+    "8": 1024,
+    "9": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1,
+    "13": 1,
+    "14": 1
+  },
+  "application_handoff_reached": true,
+  "nonbulk_exchanges": [
+    {
+      "request": "fe04728c",
+      "reply": "0e04727c",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7d0601010279",
+      "reply": "0d0701000000eb",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7d0601010378",
+      "reply": "0d09010000000000e9",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7d08010250474d94",
+      "reply": "0d050200ec",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7d0801032d4649bb",
+      "reply": "0d050300eb",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050100ec",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e0501027a",
+      "reply": "0e0702001234a3",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e070103000077",
+      "reply": "0e050300ea",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050110dc",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e0b010b000000ffffff6e",
+      "reply": "0e050b00e2",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050120cc",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e07010e0190db",
+      "reply": "0e040ee0",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e0601010179",
+      "reply": "0e06010000eb",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060104ff78",
+      "reply": "0e050400e9",
+      "markers_after_service": [
+        105,
+        105
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050130bc",
+      "markers_after_service": [
+        105,
+        105
+      ]
+    },
+    {
+      "request": "7e05010577",
+      "reply": "0e050500e8",
+      "markers_after_service": [
+        105,
+        105
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050130bc",
+      "markers_after_service": [
+        105,
+        105
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e050140ac",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e05010973",
+      "reply": "0e050900e4",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e0501509c",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e05010a72",
+      "reply": "0e050a00e3",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e0501509c",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e05010c70",
+      "reply": "0e050c00e1",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e05010fdd",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e05010d6f",
+      "reply": "0e050d0fd1",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    },
+    {
+      "request": "7e060101007a",
+      "reply": "0e05010fdd",
+      "markers_after_service": [
+        150,
+        150
+      ]
+    }
+  ],
+  "last_keepalive": {
+    "request": "7e05010874",
+    "reply": "0e050800e5",
+    "markers_after_service": [
+      150,
+      150
+    ]
+  },
+  "markers_after_writer_before_verify": [
+    150,
+    150
+  ],
+  "output_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "output_equals_input": true,
+  "assumptions": [
+    "selected RAM starts zero; FE72 wake executed; not complete reset",
+    "idle gaps and expired boot timers explicitly supplied",
+    "three worker passes after every boot request; not measured timing",
+    "scripted ready/program/poll/read/erase and atomic EEPROM word services",
+    "boot-entry initialization at 52CC not executed",
+    "complete target reply buffers used; UART electrical delivery not modeled"
+  ],
+  "hardware_access": false,
+  "captured_traffic": false,
+  "electrical_recovery_established": false
+}

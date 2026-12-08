@@ -40,3 +40,8 @@ cloudflare/wrangler.deploy.toml
 
 # Local, user-supplied reads and captures (never committed).
 usercontent/
+
+# Restored REA research inputs and local environments; never redistribute raw ECU data.
+/_reference/
+/.cache/
+/EcmSpy_Mono_2.0-Setup.exe

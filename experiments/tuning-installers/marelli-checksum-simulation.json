@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "mode": "synthetic-offline-python-model-checks",
+  "source": {
+    "repository": "ahardkore/GuzziOnBoard",
+    "commit": "250a7e7ae45c628d358191cd272e2bfa76615edc",
+    "path": "guzzionboard/ecu_image_checksums.py",
+    "sha256": "f8701cccf7b2c9b24de14aaa8ddb42e6c5fdb93d3a5c77602ac38a7223ae90e4"
+  },
+  "scenarios": [
+    {
+      "family": "15x",
+      "scenario": "fallback_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "fallback_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "fallback_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "fallback_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "fallback_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1000_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1000_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1000_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1000_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1000_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "107f_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "107f_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "107f_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "107f_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "107f_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1080_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1080_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1080_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1080_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1080_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "10ff_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "10ff_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "10ff_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "10ff_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "10ff_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1100_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1100_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1100_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1100_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "1100_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "3fff_bound",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "3fff_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "3fff_mutation_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "3fff_idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "3fff_covered_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "missing_marker_rejects_verification",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "repair_does_not_grant_admission",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "wrong_size_0",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "repair_wrong_size_0",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "wrong_size_65535",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "repair_wrong_size_65535",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "wrong_size_65537",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "15x",
+      "scenario": "repair_wrong_size_65537",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "40000_3fff_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "40000_4000_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "40000_3fffd_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "40000_3fffe_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "50000_3fff_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "50000_4000_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "50000_4fffd_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "50000_4fffe_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "5x",
+      "scenario": "wrong_size",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "checksum_and_file_gate",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "hardware_label_is_file_metadata",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "repair_scope",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "idempotent",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "5fff_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "6000_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "7fff_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "8000_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "17fff_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "18000_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "affff_checksum_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "complement_fault",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "gate_1_distinct_from_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "gate_20_distinct_from_sum",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "7sm",
+      "scenario": "wrong_size",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "miug3",
+      "scenario": "1ffff_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "miug3",
+      "scenario": "20000_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "miug3",
+      "scenario": "7ffff_boundary",
+      "result": "model_expectation_met"
+    },
+    {
+      "family": "miug3",
+      "scenario": "wrong_size",
+      "result": "model_expectation_met"
+    }
+  ],
+  "total": 71,
+  "real_capture_used": false,
+  "vendor_binary_executed": false,
+  "ecu_identity_verified": false,
+  "physical_validation_performed": false,
+  "programming_authorized": false,
+  "independent_algorithm_confirmation": false
+}

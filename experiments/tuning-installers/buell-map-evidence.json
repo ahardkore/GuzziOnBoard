@@ -1,0 +1,774 @@
+{
+  "schema_version": 2,
+  "mode": "offline-map-observation",
+  "installer": {
+    "path": "EcmSpy_Mono_2.0-Setup.exe",
+    "size": 1035933,
+    "sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7"
+  },
+  "scope": "caller-selected research XDF interpretation, not independent physical semantics",
+  "normalization_policy": "weakly monotonic display axes; X nondecreasing, Y nonincreasing; repeats retained; cells and offsets move together",
+  "images": [
+    {
+      "artifact": {
+        "repository": "ecmdroid/ecmdroid",
+        "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+        "path": "app/src/androidTest/resources/BUEIB.eeprom",
+        "size": 1206,
+        "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025"
+      },
+      "selected_extent": {
+        "selector": "BUEIB",
+        "length": 1206,
+        "normal_bytes": 1206,
+        "declared_extra_bytes": 4,
+        "present_extra_bytes": 0,
+        "extra_region_missing": true,
+        "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025",
+        "full_firmware_proven": false
+      },
+      "xdf": {
+        "path": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "definition_database": {
+        "path": "BUEIB.xml",
+        "size": 152835,
+        "sha256": "d5186e5c1ded066780d0c32c7d7de7d65a375f699cf72f863b5b486db0280e05"
+      },
+      "declaration_conflicts": [],
+      "maps": [
+        {
+          "title": "Tab_Spark_Front",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "280f509794ebc92d22169912e129fd4b92d8193c117f1a017ed1bfeea2177a3c"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "5bd5b61842805cdf86db0efce66293a9066165c0a9e06bc8a83e93c150cc6f7b",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "09c1b6b07bc0ad08dd32830d30fdc756fc6fa813d1babd62c609977ae3f98e00",
+            "cell_offsets_sha256": "475f81153c44115b6cd3ec7ce197ed21b8f2b41960215fa10482a8c81d7e94ee"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "280f509794ebc92d22169912e129fd4b92d8193c117f1a017ed1bfeea2177a3c"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "74e43fd44e271839e75a34a8d5d3942c042cb16f212240636cc9e23339c9a475",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "e7d17175790bfd12f5a918a84bf4501fa7787ba9c1375e03a301d380a94e0de1",
+            "cell_offsets_sha256": "2822d3494ae69593dd630a709b62ef54d9d67d9c208547bed67266387ec8bb25"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 0,
+              "maximum": 8000,
+              "zero_count": 1,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "c3e201ed895f1a34534d7a953376a85978f9988c0aa297f56da769be4df86a11"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 22,
+          "cell_maximum": 254,
+          "raw_order_cells_sha256": "3158f73c7e3cdeb7f8c7437cebc7c46be56b8d2cdd2f80af44649d27059982ee",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "bd5f55b3d358949f0b36224152af1f489ac96cec5f385b02e80b7cb7289aaef4",
+            "cell_offsets_sha256": "fffbb8df6be57cccea04ce96309714b4ee6e51f152be7b286e5a4d685f079e6d"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 0,
+              "maximum": 8000,
+              "zero_count": 1,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "c3e201ed895f1a34534d7a953376a85978f9988c0aa297f56da769be4df86a11"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 20,
+          "cell_maximum": 255,
+          "raw_order_cells_sha256": "28a5ae40a9f6a4ad582f61169303b7911e48c0b3b15efd82594aa5421c1cab1d",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "d67f62a8d18b6a6b8eb1f39413c08c884a920f1252385d98af3107213b5242b9",
+            "cell_offsets_sha256": "1623932d84324ade5dbd63f41ab87de75317f316e33ba4178f7e81528b8bb467"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        }
+      ]
+    },
+    {
+      "artifact": {
+        "repository": "ecmdroid/ecmdroid",
+        "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+        "path": "app/src/androidTest/resources/BUE2D.eeprom",
+        "size": 3796,
+        "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd"
+      },
+      "selected_extent": {
+        "selector": "BUE2D",
+        "length": 3796,
+        "normal_bytes": 3756,
+        "declared_extra_bytes": 40,
+        "present_extra_bytes": 40,
+        "extra_region_missing": false,
+        "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+        "full_firmware_proven": false
+      },
+      "xdf": {
+        "path": "B3R2D_source_research.xdf",
+        "size": 3779,
+        "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1"
+      },
+      "definition_database": {
+        "path": "BUE2D.xml",
+        "size": 374108,
+        "sha256": "8eec163a1473ff294d194da2c30dc50c942442d3b9eea8cdededaf374d54c4fd"
+      },
+      "declaration_conflicts": [],
+      "maps": [
+        {
+          "title": "Tab_Spark_Front",
+          "axes": {
+            "x": {
+              "count": 14,
+              "ordering": "nonincreasing",
+              "minimum": 0,
+              "maximum": 7700,
+              "zero_count": 4,
+              "equal_adjacent_pairs": 3,
+              "decoded_sequence_sha256": "5fedd7e20f8a35bd9c61855a31160f21cb626e66c8585e12677cd1c797cc6760"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 16,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "89c0f841fb7e0321700ec25d548d3b61a939d93006b7863a7f0c824ec19acceb"
+            }
+          },
+          "rows": 10,
+          "columns": 14,
+          "cell_count": 140,
+          "cell_minimum": 0.0,
+          "cell_maximum": 55.0,
+          "raw_order_cells_sha256": "9fc9696d594d05179aa4a760276d9faaad677b60dc7a14a15ee585607bf82967",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "1e91161d34d482f175f8564520604eefb889c871033770592b914034f7f6e7d0",
+            "cell_offsets_sha256": "760f3684b8800b8a86fa2c779e830f360a80fe31ffaa009e0006d584ca0dc2bc"
+          },
+          "strict_axis_interpolation_precondition": false,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "axes": {
+            "x": {
+              "count": 14,
+              "ordering": "nonincreasing",
+              "minimum": 0,
+              "maximum": 7700,
+              "zero_count": 4,
+              "equal_adjacent_pairs": 3,
+              "decoded_sequence_sha256": "5fedd7e20f8a35bd9c61855a31160f21cb626e66c8585e12677cd1c797cc6760"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 16,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "89c0f841fb7e0321700ec25d548d3b61a939d93006b7863a7f0c824ec19acceb"
+            }
+          },
+          "rows": 10,
+          "columns": 14,
+          "cell_count": 140,
+          "cell_minimum": 0.0,
+          "cell_maximum": 55.0,
+          "raw_order_cells_sha256": "0a3517cac0c668f0ee94e02eaefcd599d76caeaee2ff3fc98df9f2ab98b397cb",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "f4b37068e4d24ce4761af7e33ef422fc56d535f498bf8e61d4dd500549f20467",
+            "cell_offsets_sha256": "cce6cea61b13aa8d39ae0b56635033afac88ff1f180124b3d99271b1004fd89b"
+          },
+          "strict_axis_interpolation_precondition": false,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "axes": {
+            "x": {
+              "count": 20,
+              "ordering": "nonincreasing",
+              "minimum": 0,
+              "maximum": 8000,
+              "zero_count": 3,
+              "equal_adjacent_pairs": 2,
+              "decoded_sequence_sha256": "b3b3203d6a73b230fe84f1e852a72ec6de45c664525885ebcb2e43ad15c84760"
+            },
+            "y": {
+              "count": 16,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "f6b624284d9ae0b4dc9f2b915f467cdd84a3af79348417551329eda793d9ec63"
+            }
+          },
+          "rows": 16,
+          "columns": 20,
+          "cell_count": 320,
+          "cell_minimum": 0,
+          "cell_maximum": 215,
+          "raw_order_cells_sha256": "b792a0116c70ed2f6ad2489c4e3be953b7b3e3338950a0be8dc285c65be928ca",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "638ffc76093c5f965556f2f232cbc0c7ef74db6f9c73c562fae4b753886576e0",
+            "cell_offsets_sha256": "a0516f439817aa62b375e28acfeceb9f249f871df5435221b93c7cec030ae229"
+          },
+          "strict_axis_interpolation_precondition": false,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "axes": {
+            "x": {
+              "count": 20,
+              "ordering": "nonincreasing",
+              "minimum": 0,
+              "maximum": 8000,
+              "zero_count": 3,
+              "equal_adjacent_pairs": 2,
+              "decoded_sequence_sha256": "b3b3203d6a73b230fe84f1e852a72ec6de45c664525885ebcb2e43ad15c84760"
+            },
+            "y": {
+              "count": 16,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "f6b624284d9ae0b4dc9f2b915f467cdd84a3af79348417551329eda793d9ec63"
+            }
+          },
+          "rows": 16,
+          "columns": 20,
+          "cell_count": 320,
+          "cell_minimum": 0,
+          "cell_maximum": 198,
+          "raw_order_cells_sha256": "f76ce032f6279f25a6ffb2da488d6581c867b2e28aa0a52d3806bb6ba8c1998a",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "49e94cb999783dfc81cb342878c3dcdb59eb5e7720b4ff55ec4b6b6aed6b851d",
+            "cell_offsets_sha256": "50f2d7aa90c089276a590648cf7f3c81e427b2c51f423546e74352b140a74b10"
+          },
+          "strict_axis_interpolation_precondition": false,
+          "interpolation_authorized": false
+        }
+      ]
+    },
+    {
+      "artifact": {
+        "repository": "kz6fittycent/XBTune",
+        "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+        "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+        "size": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+      },
+      "selected_extent": {
+        "selector": "BUEIB",
+        "length": 1210,
+        "normal_bytes": 1206,
+        "declared_extra_bytes": 4,
+        "present_extra_bytes": 4,
+        "extra_region_missing": false,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+        "full_firmware_proven": false
+      },
+      "xdf": {
+        "path": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "definition_database": {
+        "path": "BUEIB.xml",
+        "size": 152835,
+        "sha256": "d5186e5c1ded066780d0c32c7d7de7d65a375f699cf72f863b5b486db0280e05"
+      },
+      "declaration_conflicts": [],
+      "maps": [
+        {
+          "title": "Tab_Spark_Front",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7700,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "58b67cb803d07879b0b4d1a77113f8ebfe18722727b37d42f58a587c136c7387"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "55031c433652447d0a0ae9d1a506b1575df88133a5e21c55afbdd9f0cdb975e8",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "7be0e14fef4aa1f2d5f34f8906d5511a2367772175bff2e05055b2ed6edbae2e",
+            "cell_offsets_sha256": "475f81153c44115b6cd3ec7ce197ed21b8f2b41960215fa10482a8c81d7e94ee"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7700,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "58b67cb803d07879b0b4d1a77113f8ebfe18722727b37d42f58a587c136c7387"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "f5f92a3451593f84305576be33fa23ec753a474bc59775e85e0aab39ea3dbaca",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "dcc4b6e47a6e5333f3fff9f703ad71bec064f065d3a839c6890168adc6a19d22",
+            "cell_offsets_sha256": "2822d3494ae69593dd630a709b62ef54d9d67d9c208547bed67266387ec8bb25"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 8000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "83593f8b08585bd6277982b79fc7a5705d6bf346ca3d5b544d87c57c2855e918"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 20,
+          "cell_maximum": 210,
+          "raw_order_cells_sha256": "32d6c1d7cd3144ac7cfe602e15853a5e52411f7c127a75e2860f8c185d0221f7",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "cec24c0bcc1970f510ec10be229aaa873b9ccf0321e3047eba1048e677edd0c3",
+            "cell_offsets_sha256": "fffbb8df6be57cccea04ce96309714b4ee6e51f152be7b286e5a4d685f079e6d"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 8000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "83593f8b08585bd6277982b79fc7a5705d6bf346ca3d5b544d87c57c2855e918"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 17,
+          "cell_maximum": 205,
+          "raw_order_cells_sha256": "beaf28269fc71c1cbee8565bbcbd05493d0b728ad32c966c8322aa6a90020ad6",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "edb62d628ca0659d1daf161891027852373fb2d16b0155d4b2e49fcc7bcf4d40",
+            "cell_offsets_sha256": "1623932d84324ade5dbd63f41ab87de75317f316e33ba4178f7e81528b8bb467"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        }
+      ]
+    },
+    {
+      "artifact": {
+        "repository": "kz6fittycent/XBTune",
+        "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+        "path": "tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+        "size": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+      },
+      "selected_extent": {
+        "selector": "BUEIB",
+        "length": 1210,
+        "normal_bytes": 1206,
+        "declared_extra_bytes": 4,
+        "present_extra_bytes": 4,
+        "extra_region_missing": false,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+        "full_firmware_proven": false
+      },
+      "xdf": {
+        "path": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "definition_database": {
+        "path": "BUEIB.xml",
+        "size": 152835,
+        "sha256": "d5186e5c1ded066780d0c32c7d7de7d65a375f699cf72f863b5b486db0280e05"
+      },
+      "declaration_conflicts": [],
+      "maps": [
+        {
+          "title": "Tab_Spark_Front",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7700,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "58b67cb803d07879b0b4d1a77113f8ebfe18722727b37d42f58a587c136c7387"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "55031c433652447d0a0ae9d1a506b1575df88133a5e21c55afbdd9f0cdb975e8",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "7be0e14fef4aa1f2d5f34f8906d5511a2367772175bff2e05055b2ed6edbae2e",
+            "cell_offsets_sha256": "475f81153c44115b6cd3ec7ce197ed21b8f2b41960215fa10482a8c81d7e94ee"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "axes": {
+            "x": {
+              "count": 10,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 7700,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "58b67cb803d07879b0b4d1a77113f8ebfe18722727b37d42f58a587c136c7387"
+            },
+            "y": {
+              "count": 10,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "fff864c2b93c3c9831834bd52ac9c74129855805440f7c5afb99b9533a8ff426"
+            }
+          },
+          "rows": 10,
+          "columns": 10,
+          "cell_count": 100,
+          "cell_minimum": 0.0,
+          "cell_maximum": 45.0,
+          "raw_order_cells_sha256": "f5f92a3451593f84305576be33fa23ec753a474bc59775e85e0aab39ea3dbaca",
+          "padding_bytes": 0,
+          "padding_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "dcc4b6e47a6e5333f3fff9f703ad71bec064f065d3a839c6890168adc6a19d22",
+            "cell_offsets_sha256": "2822d3494ae69593dd630a709b62ef54d9d67d9c208547bed67266387ec8bb25"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 8000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "83593f8b08585bd6277982b79fc7a5705d6bf346ca3d5b544d87c57c2855e918"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 20,
+          "cell_maximum": 210,
+          "raw_order_cells_sha256": "32d6c1d7cd3144ac7cfe602e15853a5e52411f7c127a75e2860f8c185d0221f7",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "cec24c0bcc1970f510ec10be229aaa873b9ccf0321e3047eba1048e677edd0c3",
+            "cell_offsets_sha256": "fffbb8df6be57cccea04ce96309714b4ee6e51f152be7b286e5a4d685f079e6d"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "axes": {
+            "x": {
+              "count": 13,
+              "ordering": "strictly_decreasing",
+              "minimum": 800,
+              "maximum": 8000,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "83593f8b08585bd6277982b79fc7a5705d6bf346ca3d5b544d87c57c2855e918"
+            },
+            "y": {
+              "count": 12,
+              "ordering": "strictly_increasing",
+              "minimum": 10,
+              "maximum": 255,
+              "zero_count": 0,
+              "equal_adjacent_pairs": 0,
+              "decoded_sequence_sha256": "019b70c3e0364469fc753d788bd3aeed45283519ee1b8d0902027f013c2c1159"
+            }
+          },
+          "rows": 12,
+          "columns": 13,
+          "cell_count": 156,
+          "cell_minimum": 17,
+          "cell_maximum": 205,
+          "raw_order_cells_sha256": "beaf28269fc71c1cbee8565bbcbd05493d0b728ad32c966c8322aa6a90020ad6",
+          "padding_bytes": 12,
+          "padding_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+          "normalization": {
+            "status": "available_under_reference_policy",
+            "scope": "lossless_display_only",
+            "cells_sha256": "edb62d628ca0659d1daf161891027852373fb2d16b0155d4b2e49fcc7bcf4d40",
+            "cell_offsets_sha256": "1623932d84324ade5dbd63f41ab87de75317f316e33ba4178f7e81528b8bb467"
+          },
+          "strict_axis_interpolation_precondition": true,
+          "interpolation_authorized": false
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "images": 4,
+    "maps": 16,
+    "mixed_order_maps": 0,
+    "duplicate_axis_maps": 4
+  },
+  "identity_authenticated": false,
+  "calibration_integrity_verified": false,
+  "programming_authorized": false
+}

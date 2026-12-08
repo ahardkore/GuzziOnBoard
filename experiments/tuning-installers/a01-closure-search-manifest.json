@@ -1,0 +1,44 @@
+[
+  {
+    "repository": "KOOD2003/honda-flasher",
+    "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+    "path": "README.md",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "url": "https://github.com/KOOD2003/honda-flasher/blob/8bc4c9f5c989ca15246d482c632371ba505173f4/README.md"
+  },
+  {
+    "repository": "KOOD2003/honda-flasher",
+    "commit": "8bc4c9f5c989ca15246d482c632371ba505173f4",
+    "path": "honda_webusb_flasher.html",
+    "sha256": "c69cd41ecc2f759ac5974fe061e7199fdf489c232c1fa6745121bd7029833945",
+    "url": "https://github.com/KOOD2003/honda-flasher/blob/8bc4c9f5c989ca15246d482c632371ba505173f4/honda_webusb_flasher.html"
+  },
+  {
+    "repository": "onbeebee2225-dev/Honda-ecu-flasher",
+    "commit": "b05b6d5e7d1ece6c3c0508b4e7ac199c1e1a2a9e",
+    "path": "app/src/main/java/com/example/hondaecuflasher/HondaEcuProtocol.kt",
+    "sha256": "16aa3432c32a39dbcfeed0ded3162f5ce79d5795b70b47164872056f942f9cdf",
+    "url": "https://github.com/onbeebee2225-dev/Honda-ecu-flasher/blob/b05b6d5e7d1ece6c3c0508b4e7ac199c1e1a2a9e/app/src/main/java/com/example/hondaecuflasher/HondaEcuProtocol.kt"
+  },
+  {
+    "repository": "Bazs07/ff35-ipma-re",
+    "commit": "c99abbc3f74b240759320c030b8e79c56483981c",
+    "path": "emulator/m32r_emu/src/cpu.rs",
+    "sha256": "fe0f0c747c524d559fdbf1ecde9adadac61e886034c279f6b164499ca02c8556",
+    "url": "https://github.com/Bazs07/ff35-ipma-re/blob/c99abbc3f74b240759320c030b8e79c56483981c/emulator/m32r_emu/src/cpu.rs"
+  },
+  {
+    "repository": "RTEMS/sourceware-mirror-binutils-gdb",
+    "commit": "a78af05bc140b84fd2a84bf5c5430f475a7eebf3",
+    "path": "sim/m32r/m32r.c",
+    "sha256": "2f87894b869f3496cfbe2bd3318ee304d33cb9fa024c40eeff9fc3df7c79b327",
+    "url": "https://github.com/RTEMS/sourceware-mirror-binutils-gdb/blob/a78af05bc140b84fd2a84bf5c5430f475a7eebf3/sim/m32r/m32r.c"
+  },
+  {
+    "repository": "RTEMS/sourceware-mirror-binutils-gdb",
+    "commit": "a78af05bc140b84fd2a84bf5c5430f475a7eebf3",
+    "path": "sim/m32r/cpu.h",
+    "sha256": "8bd3ef7de6c38ab2b3a2e52f095888c56cbd02e7fdeebf49f96b72fb590bf659",
+    "url": "https://github.com/RTEMS/sourceware-mirror-binutils-gdb/blob/a78af05bc140b84fd2a84bf5c5430f475a7eebf3/sim/m32r/cpu.h"
+  }
+]

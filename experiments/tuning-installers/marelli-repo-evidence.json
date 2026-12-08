@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "mode": "pinned-repository-blob-and-log-consistency",
+  "verified_artifacts": 20,
+  "artifacts_by_repository": {
+    "NetworkDir/moto-ecu-checksum": 1,
+    "PcmHammer/PcmHammer": 1,
+    "Vasiy/onboard-logger": 10,
+    "XMCesari/guzzidiag-nix": 1,
+    "denandz/5am_util": 2,
+    "emanuelemerlo/marelli-iaw-ecu-studio": 1,
+    "matfroh/hypermotard_821_logger": 4
+  },
+  "log": {
+    "records": 16554,
+    "first_time_s": "0.302",
+    "last_time_s": "1091.419",
+    "backwards_timestamp_steps": 0,
+    "matching_identifier_echoes": 16554,
+    "request_service": "0x21",
+    "positive_reply_service": "0x61",
+    "request_payload_bytes": 2,
+    "reply_payload_bytes": 4,
+    "channels": {
+      "0x30": {
+        "records": 3278,
+        "minimum_raw_be16": 0,
+        "maximum_raw_be16": 7342
+      },
+      "0x34": {
+        "records": 82,
+        "minimum_raw_be16": 43,
+        "maximum_raw_be16": 126
+      },
+      "0x38": {
+        "records": 82,
+        "minimum_raw_be16": 104,
+        "maximum_raw_be16": 969
+      },
+      "0x3B": {
+        "records": 547,
+        "minimum_raw_be16": 0,
+        "maximum_raw_be16": 1000
+      },
+      "0x3C": {
+        "records": 3278,
+        "minimum_raw_be16": 106,
+        "maximum_raw_be16": 742
+      },
+      "0x44": {
+        "records": 547,
+        "minimum_raw_be16": 395,
+        "maximum_raw_be16": 968
+      },
+      "0x57": {
+        "records": 546,
+        "minimum_raw_be16": 14,
+        "maximum_raw_be16": 3321
+      },
+      "0x58": {
+        "records": 546,
+        "minimum_raw_be16": 13,
+        "maximum_raw_be16": 3324
+      },
+      "0x59": {
+        "records": 546,
+        "minimum_raw_be16": 33087,
+        "maximum_raw_be16": 44507
+      },
+      "0x5A": {
+        "records": 546,
+        "minimum_raw_be16": 32480,
+        "maximum_raw_be16": 43398
+      },
+      "0x79": {
+        "records": 3278,
+        "minimum_raw_be16": 0,
+        "maximum_raw_be16": 118
+      },
+      "0x7A": {
+        "records": 1639,
+        "minimum_raw_be16": 502,
+        "maximum_raw_be16": 3687
+      },
+      "0x7B": {
+        "records": 1639,
+        "minimum_raw_be16": 506,
+        "maximum_raw_be16": 953
+      }
+    },
+    "scope": "declared single-frame lengths and echo consistency in adapter text",
+    "bus_identifiers_present": false,
+    "ecu_identity_authenticated": false,
+    "channel_scalings_verified": false,
+    "memory_or_recovery_evidence": false
+  },
+  "downloaded_code_executed": false,
+  "ecu_access_performed": false,
+  "programming_authorized": false
+}

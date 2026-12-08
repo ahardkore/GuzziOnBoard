@@ -1,0 +1,60 @@
+{
+  "searches": [
+    {
+      "query": "tunerpro xdf parser",
+      "total_count": 2,
+      "incomplete_results": false,
+      "repositories": [
+        "willemml/xdftuneparser-rs",
+        "whalenlg/xdf_parser"
+      ]
+    },
+    {
+      "query": "xdf decimalpl",
+      "total_count": 0,
+      "incomplete_results": false,
+      "repositories": []
+    },
+    {
+      "query": "tunerpro xdf specification",
+      "total_count": 0,
+      "incomplete_results": false,
+      "repositories": []
+    }
+  ],
+  "artifacts": [
+    {
+      "repository": "willemml/xdftuneparser-rs",
+      "commit": "3b0e76a966a4d7e55f26a4bbda8470d6a3836d41",
+      "path": "src/data_types.rs",
+      "size": 12981,
+      "git_blob_sha1": "a4b57763a10a71f9c662082327e094af0822f7cb",
+      "sha256": "6754ca1c2dadf14dd8b73ecfe3e938d4fd32f36c8a09444a13b82bb34460c6a6"
+    },
+    {
+      "repository": "willemml/xdftuneparser-rs",
+      "commit": "3b0e76a966a4d7e55f26a4bbda8470d6a3836d41",
+      "path": "src/parser.rs",
+      "size": 14268,
+      "git_blob_sha1": "b51408b5b4db30ef37538dfa044f1a262e2a7d45",
+      "sha256": "846485e266ba0946fbefe177492983f38d8b692573252a65ec407ff9b646c0b1"
+    },
+    {
+      "repository": "whalenlg/xdf_parser",
+      "commit": "e6e770baf1fa51eb8c9a6bfa1d6e9c0ac76deb2a",
+      "path": "xdf_merge.py",
+      "size": 40095,
+      "git_blob_sha1": "f59734341dc041904551ef566902052ea10649b2",
+      "sha256": "1cf86c28c6965fd177a9c0006e708848ff29ebb8e05a1fae8dca693961be7394"
+    },
+    {
+      "repository": "whalenlg/xdf_parser",
+      "commit": "e6e770baf1fa51eb8c9a6bfa1d6e9c0ac76deb2a",
+      "path": "README.md",
+      "size": 1683,
+      "git_blob_sha1": "30af3cbaf79377531c4c67e52c59805f83a91101",
+      "sha256": "a8b4d3bb5ddef670f81d89b7dd67f7eb9bb38e6b0a30e57bb773a0de351cc6f5"
+    }
+  ],
+  "date": "2026-12-07"
+}

@@ -1,0 +1,155 @@
+{
+  "mode": "historical-capture-software-replay",
+  "independent_acquisitions": false,
+  "results": [
+    {
+      "artifact": {
+        "repository": "ecmdroid/ecmdroid",
+        "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+        "path": "app/src/androidTest/resources/BUE2D.eeprom",
+        "size": 3796,
+        "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd"
+      },
+      "result": {
+        "schema_version": 1,
+        "mode": "historical-capture-software-replay",
+        "version_label": "BUE2D REPLAY",
+        "version_authority": "caller_simulation_label",
+        "length": 3796,
+        "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+        "layout_input_sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+        "round_trip": "exact_read_snapshot_temporary_publication_archive_decode_equal",
+        "faults": [
+          {
+            "scenario": "second_pass_bit_flip",
+            "rejection": "repeat_mismatch"
+          },
+          {
+            "scenario": "short_page",
+            "rejection": "page_length_mismatch"
+          },
+          {
+            "scenario": "cancelled_pass",
+            "rejection": "incomplete_capture"
+          },
+          {
+            "scenario": "version_disagreement",
+            "rejection": "identity_mismatch"
+          }
+        ],
+        "consistent_forgery_accepted": true,
+        "fresh_acquisition": false,
+        "repeat_acquisitions_verified": false,
+        "identity_authenticated": false,
+        "calibration_integrity_verified": false,
+        "full_firmware_proven": false,
+        "programming_authorized": false,
+        "physical_recovery_verified": false
+      }
+    },
+    {
+      "artifact": {
+        "repository": "ecmdroid/ecmdroid",
+        "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+        "path": "app/src/androidTest/resources/BUEIB.eeprom",
+        "size": 1206,
+        "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025"
+      },
+      "result": {
+        "status": "rejected",
+        "code": "premature_eof",
+        "observed_bytes": 1206
+      }
+    },
+    {
+      "artifact": {
+        "repository": "kz6fittycent/XBTune",
+        "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+        "path": "tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+        "size": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+      },
+      "result": {
+        "schema_version": 1,
+        "mode": "historical-capture-software-replay",
+        "version_label": "BUEIB REPLAY",
+        "version_authority": "caller_simulation_label",
+        "length": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+        "layout_input_sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+        "round_trip": "exact_read_snapshot_temporary_publication_archive_decode_equal",
+        "faults": [
+          {
+            "scenario": "second_pass_bit_flip",
+            "rejection": "repeat_mismatch"
+          },
+          {
+            "scenario": "short_page",
+            "rejection": "page_length_mismatch"
+          },
+          {
+            "scenario": "cancelled_pass",
+            "rejection": "incomplete_capture"
+          },
+          {
+            "scenario": "version_disagreement",
+            "rejection": "identity_mismatch"
+          }
+        ],
+        "consistent_forgery_accepted": true,
+        "fresh_acquisition": false,
+        "repeat_acquisitions_verified": false,
+        "identity_authenticated": false,
+        "calibration_integrity_verified": false,
+        "full_firmware_proven": false,
+        "programming_authorized": false,
+        "physical_recovery_verified": false
+      }
+    },
+    {
+      "artifact": {
+        "repository": "kz6fittycent/XBTune",
+        "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+        "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+        "size": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f"
+      },
+      "result": {
+        "schema_version": 1,
+        "mode": "historical-capture-software-replay",
+        "version_label": "BUEIB REPLAY",
+        "version_authority": "caller_simulation_label",
+        "length": 1210,
+        "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+        "layout_input_sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+        "round_trip": "exact_read_snapshot_temporary_publication_archive_decode_equal",
+        "faults": [
+          {
+            "scenario": "second_pass_bit_flip",
+            "rejection": "repeat_mismatch"
+          },
+          {
+            "scenario": "short_page",
+            "rejection": "page_length_mismatch"
+          },
+          {
+            "scenario": "cancelled_pass",
+            "rejection": "incomplete_capture"
+          },
+          {
+            "scenario": "version_disagreement",
+            "rejection": "identity_mismatch"
+          }
+        ],
+        "consistent_forgery_accepted": true,
+        "fresh_acquisition": false,
+        "repeat_acquisitions_verified": false,
+        "identity_authenticated": false,
+        "calibration_integrity_verified": false,
+        "full_firmware_proven": false,
+        "programming_authorized": false,
+        "physical_recovery_verified": false
+      }
+    }
+  ]
+}

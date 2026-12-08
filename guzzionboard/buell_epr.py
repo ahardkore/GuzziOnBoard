@@ -250,7 +250,10 @@ def load_read(path: str | Path, ecm_id: str | None = None) -> ImportedRead:
         raise BuellImportError('The EEPROM read exceeds the import size limit.')
     text = _read_text(data)
     if text is not None:
-        return parse_hex_dump(text)
+        read = parse_hex_dump(text)
+        if ecm_id and ecm_id.strip().upper() != read.ecm_id:
+            raise BuellImportError('The explicit ECM ID disagrees with the text header; no import saved.')
+        return read
     if ecm_id:
         ecm_id = ecm_id.strip().upper()
         if len(ecm_id) != 5:
@@ -278,7 +281,8 @@ def describe(read: ImportedRead, *, saved_path: str | None = None) -> dict:
             'A binary .epr carries no ECM ID. The layout was chosen from '
             + ('the filename, not the contents; '
                if read.identification == 'filename'
-               else 'the byte count alone; ')
+               else 'the explicit caller selection, not the contents; '
+               if read.identification == 'explicit' else 'the byte count alone; ')
             + 'confirm the actual ECM before trusting the tables.'
         )
     return {

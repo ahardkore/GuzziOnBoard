@@ -1,0 +1,377 @@
+{
+  "schema": 1,
+  "evidence_kind": "instruction replay from explicit startup-tail boundary",
+  "cases": [
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 21780,
+      "inputs": {
+        "gate_7e0": 0,
+        "gate_708": 0,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 8416584,
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 0,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 21780,
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 64,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 21780,
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 128,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 21780,
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 192,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 21780,
+      "inputs": {
+        "gate_7e0": 2,
+        "gate_708": 0,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "efb73564c768b4758605014410a4cb969e534ff564d9a7b75a88287a47971d19",
+      "start_pc": 21644,
+      "endpoint": 8416584,
+      "inputs": {
+        "gate_7e0": 255,
+        "gate_708": 63,
+        "watchdog": 0,
+        "ram_fill": 165
+      },
+      "copies": [
+        {
+          "source": 6464,
+          "destination": 8404996,
+          "length": 14528,
+          "matches_image": true,
+          "sha256": "8ef0606375a0ac15894351d9de60e11b82f9630c5d530286ef825eba1221b5e0"
+        },
+        {
+          "source": 20996,
+          "destination": 8421632,
+          "length": 200,
+          "matches_image": true,
+          "sha256": "a0433687ac25af3bdde8b91e1c40bb1945a92934426ea215dc0293ef7e81dc7d"
+        },
+        {
+          "source": 20992,
+          "destination": 8404992,
+          "length": 4,
+          "matches_image": true,
+          "sha256": "6ebd35ba5712403ebbd8ca1864aa848058c09ed7ebf6a97d9bb0a67ede718982"
+        }
+      ],
+      "watchdog_writes": [
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "boot_mode_preserved": true,
+      "peripheral_setup_executed": false,
+      "relocated_code_executed": false,
+      "hardware_access": false
+    }
+  ],
+  "logical_initializers": [
+    {
+      "inherited_1c8": 0,
+      "endpoint": 18432,
+      "logical_rom_addresses": true,
+      "ram": {
+        "0x6": 189,
+        "0x8": 1,
+        "0x34f": 1,
+        "0x350": 1,
+        "0x66e": 1,
+        "0x6fc": 1,
+        "0x714": 102,
+        "0x718": 55,
+        "0x1e9": 0,
+        "0x346": 0
+      }
+    },
+    {
+      "inherited_1c8": 1,
+      "endpoint": 18432,
+      "logical_rom_addresses": true,
+      "ram": {
+        "0x6": 189,
+        "0x8": 1,
+        "0x34f": 1,
+        "0x350": 1,
+        "0x66e": 1,
+        "0x6fc": 1,
+        "0x714": 102,
+        "0x718": 55,
+        "0x1e9": 1,
+        "0x346": 1
+      }
+    }
+  ],
+  "limitations": [
+    "52CC..5488 not executed",
+    "explicit peripheral samples",
+    "relocated instructions not executed",
+    "not full reset or electrical proof"
+  ]
+}

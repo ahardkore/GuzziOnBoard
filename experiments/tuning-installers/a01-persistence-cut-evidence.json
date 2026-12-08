@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "evidence_kind": "injected persistence cuts, target worker and boot selector",
+  "cases": [
+    {
+      "requested": 105,
+      "cut_write": 1,
+      "applied_mask": 0,
+      "persistent_pair": [
+        150,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 1,
+      "applied_mask": 65535,
+      "persistent_pair": [
+        105,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 1,
+      "applied_mask": 15,
+      "persistent_pair": [
+        153,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 1,
+      "applied_mask": 240,
+      "persistent_pair": [
+        102,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 2,
+      "applied_mask": 0,
+      "persistent_pair": [
+        105,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 2,
+      "applied_mask": 65535,
+      "persistent_pair": [
+        105,
+        105
+      ],
+      "forced_programming": true,
+      "marker_error_flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 2,
+      "applied_mask": 15,
+      "persistent_pair": [
+        105,
+        153
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        1
+      ]
+    },
+    {
+      "requested": 105,
+      "cut_write": 2,
+      "applied_mask": 240,
+      "persistent_pair": [
+        105,
+        102
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 1,
+      "applied_mask": 0,
+      "persistent_pair": [
+        105,
+        105
+      ],
+      "forced_programming": true,
+      "marker_error_flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 1,
+      "applied_mask": 65535,
+      "persistent_pair": [
+        150,
+        105
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 1,
+      "applied_mask": 15,
+      "persistent_pair": [
+        102,
+        105
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 1,
+      "applied_mask": 240,
+      "persistent_pair": [
+        153,
+        105
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        1,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 2,
+      "applied_mask": 0,
+      "persistent_pair": [
+        150,
+        105
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 2,
+      "applied_mask": 65535,
+      "persistent_pair": [
+        150,
+        150
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        0
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 2,
+      "applied_mask": 15,
+      "persistent_pair": [
+        150,
+        102
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        1
+      ]
+    },
+    {
+      "requested": 150,
+      "cut_write": 2,
+      "applied_mask": 240,
+      "persistent_pair": [
+        150,
+        153
+      ],
+      "forced_programming": false,
+      "marker_error_flags": [
+        0,
+        1
+      ]
+    }
+  ],
+  "assumptions": [
+    "injected write outcome masks, not measured EEPROM behavior",
+    "fresh reset-selector machine with retained storage",
+    "does not establish reachability through complete reset startup"
+  ],
+  "hardware_access": false
+}

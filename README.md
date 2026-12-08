@@ -167,6 +167,15 @@ See [XDF library and Honda limitations](docs/XDF_LIBRARY.md),
 [checksum providers](docs/CHECKSUM_PLUGINS.md), and
 [programming gates](docs/PROGRAMMING.md).
 
+Buell DDFI EEPROM tables decode from the definition's declared rows, columns,
+element width and row stride, so a padded map is neither truncated into a scalar
+nor given cells it does not own; an import selector that contradicts the file's
+own header is refused rather than saved. The [REA Buell integration
+handoff](docs/REA_BUELL_INTEGRATION.md) records those fixes, the shared
+Python/browser zero-decimal correction and the optional offline evidence
+reproduction; none of it authorizes programming or resolves unknown ECU
+semantics.
+
 ## Safety and privacy
 
 - Do not operate diagnostic or tuning controls while riding. Use suitable
@@ -222,6 +231,7 @@ The full index is [docs/README.md](docs/README.md). The most-used guides:
 | Workshop utilities and multi-brand sources | [Workshop tools](docs/WORKSHOP_REFERENCE_TOOLS.md) · [External research](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) · [Source review](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) |
 | Candidate tools, brand and general | [Tool expansion research](docs/TOOL_EXPANSION_RESEARCH.md) |
 | Checksum and decoder evidence, with sources and pins | [Checksum & decoder evidence](docs/CHECKSUM_AND_DECODER_EVIDENCE.md) |
+| Buell DDFI decode, import identity and the REA research archive | [REA Buell integration](docs/REA_BUELL_INTEGRATION.md) |
 | Offline analysis tools (checksums, ROM map, XDF finder, wideband, frames) | [Offline toolkit](docs/OFFLINE_TOOLKIT.md) |
 | Log, database, OBD-II and tune-file formats | [Format tools](docs/FORMAT_TOOLS.md) |
 | Brand frame decoders (Kawasaki, Suzuki, Triumph, BMW, Ducati, Indian) and IAW image layout | [Brand tools](docs/BRAND_TOOLS.md) |

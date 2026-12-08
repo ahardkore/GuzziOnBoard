@@ -1,0 +1,2942 @@
+{
+  "schema_version": 1,
+  "scope": "static tuner IL, selected interpreted host method, historical headers and bytes",
+  "verified_selected_artifacts": 48,
+  "imports": [
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2003/2003 XB9 Race.txt",
+        "sha256": "f9fca927cd398565ac41362202e0f24738b9883b1af690ffbea1f5cca9b5ee51"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUECB060",
+      "declared_date": "05-22-02",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1138,
+        "sha256": "1f24ea33ef57056e3398557b68a4f5831fb82f2d5412f3f5b410f848e3329d81"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          90
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUECB_source_research.xdf",
+        "size": 3769,
+        "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2003/2003 XB9 Stock.txt",
+        "sha256": "934316a1508a331cdc19b095fc67d045295f740ad51e34fbbb655c53f11ae086"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUECB050",
+      "declared_date": "09-17-01",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1138,
+        "sha256": "cdfdf19ebeaa9967117da67317634576589a39f24c2b38a9d618bf69aad6b07e"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          90
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUECB_source_research.xdf",
+        "size": 3769,
+        "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2004/2004 XB12 Race.txt",
+        "sha256": "652a53964bae0c1286d4801842043ac582bd074d3637be5a9258ee6bd60a6f7f"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "a8f1de833c01278ab2d7ea4b8956bd12edfdf94a447c491b893646c5230e449d"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2004/2004 XB9 Race.txt",
+        "sha256": "b34c222e4affa4b23733bf84a2a0235835709f33d963f1e55ca9f1c26f68c0de"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "d4c1b66317e87c4d89ed48a7345dbb62ea9e04bee02f923360c6d4a59f8a7c7a"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2004/2004 XB9 Stock.txt",
+        "sha256": "598eb32b72a2cac0563a0f665d5d22a029e023da82c84e22f0bc338174b616f3"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "17b37c0a8107ee4633993b0587184df502c67f3852c8bb9b4996ebefe08be5da"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2005/2005 XB12 Custom.txt",
+        "sha256": "a0d953de91cabe4427b1bf1385d68f034aa6cb7c27262a7db40e72d007e7dd75"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "12-11-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "169e59c42f65137e4f8f79463a8960447c74c6acd359bacf5317c62d4124ba34"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2005/2005 XB12 Stock.txt",
+        "sha256": "a247af7651af488a755e4b15da1b5a3c6994b7378b90e8a0fef25dd3280864e1"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "12-11-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "8faaf2fe8d9e0f17b785d6a8c7ea77d19660bbe16644c4f66fb884dce85a3609"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2005/2005 XB9 Race.txt",
+        "sha256": "b34c222e4affa4b23733bf84a2a0235835709f33d963f1e55ca9f1c26f68c0de"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "d4c1b66317e87c4d89ed48a7345dbb62ea9e04bee02f923360c6d4a59f8a7c7a"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2005/2005 XB9 Stock.txt",
+        "sha256": "dfae265970236e9910bb73798670f3f6c08a5388907e3cd654e4196135cf6b9b"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "00-00-00",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "8bfeab16e44489f93260c8ad6039d8528034e59ea800fad658957fc307abf972"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2006/2006 XB12 Race.txt",
+        "sha256": "09e6fb1641b48bdf43988563d0950c4e9fb0001e3661a862a90dcd115aed5122"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "00-00-00",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "cfe258433a3d8a7e6671c6affba5eadec1da01044d38bcda1c13f6227fbef5bd"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2006/2006 XB12 Stock.txt",
+        "sha256": "efcdc8ee39ba3698a94dd42b9b8e1709a97101c483c26e83f6065c960bcc8cea"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "00-00-00",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "dd0c43455aadb657a211b72a747595d589a3b82202271c5f035895e6fdc63402"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2006/2006 XB9 Race.txt",
+        "sha256": "b34c222e4affa4b23733bf84a2a0235835709f33d963f1e55ca9f1c26f68c0de"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "d4c1b66317e87c4d89ed48a7345dbb62ea9e04bee02f923360c6d4a59f8a7c7a"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2006/2006 XB9 Stock.txt",
+        "sha256": "e20c6f05d44eb9f9f73600acc69707c925c12aec62ffdaba0cc8dfe0f9d3d33c"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "12-11-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "d098c5a3554302a429b6e2d075b9b034acaae35e96e6d85e311d674a6d38cf79"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2007/2007 XB12 Race.txt",
+        "sha256": "69b86f7202b46507452698a5d1506dc96118c4dccee7f8c0d6ebe88406a6e9a5"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "7e6bed888bb9e892d91ba478af16777cdaf9135d574adb3398e4a1fb00f3d125"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2007/2007 XB9 Race.txt",
+        "sha256": "b34c222e4affa4b23733bf84a2a0235835709f33d963f1e55ca9f1c26f68c0de"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "d4c1b66317e87c4d89ed48a7345dbb62ea9e04bee02f923360c6d4a59f8a7c7a"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2007/2007 XB9 Stock.txt",
+        "sha256": "898b5214f718247d223065d90d3f7356c906ed687b7fadd9feff4994d8bb2989"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEIB310",
+      "declared_date": "12-11-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1206,
+        "sha256": "6890d87ac4579b3c6f4617d0e4f53953257545eda0b4ce3271f5ef8e938f53ff"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          158
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEIB_source_research.xdf",
+        "size": 3785,
+        "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2008/2008 XB12 Custom.txt",
+        "sha256": "2c3bcd57c683bca08cafafeba0c1fb078caa130ece5595dff06cd9a6cb60648d"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEOD0CB",
+      "declared_date": "06-04-07",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 2788,
+        "sha256": "e30c0194cc8c4bdaf9d487c7b26e916e3fe0a8277fd1cb98fd63924d5ef23733"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          256
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          256
+        ],
+        [
+          7,
+          256
+        ],
+        [
+          8,
+          256
+        ],
+        [
+          9,
+          256
+        ],
+        [
+          10,
+          256
+        ],
+        [
+          11,
+          228
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEOD_source_research.xdf",
+        "size": 3771,
+        "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2008/2008 XB12 Stock.txt",
+        "sha256": "1ecc1cecd5a23a93e2bf3d1dd9278cb9503cafb61209c768b640b9a9bab88c1c"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEOD0CB",
+      "declared_date": "06-04-07",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 2788,
+        "sha256": "a5fa8394005fea78acc4b3fa161bbd5efb3af76dc8976af5fb1ef1fd4637e52c"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          256
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          256
+        ],
+        [
+          7,
+          256
+        ],
+        [
+          8,
+          256
+        ],
+        [
+          9,
+          256
+        ],
+        [
+          10,
+          256
+        ],
+        [
+          11,
+          228
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEOD_source_research.xdf",
+        "size": 3771,
+        "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2009/2009 XB12 Custom.txt",
+        "sha256": "38cfc9eaca05eaa1e99d2bcca39f03cff6843efcdf02eeaad483f0179581495b"
+      },
+      "status": "rejected",
+      "code": "dump_encoding"
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "2009/2009 XB12 Stock.txt",
+        "sha256": "a1c44ec5a733cc74647389d0fa336875ab55677443af53b1b459a5d12d0e9e37"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEYD0L4",
+      "declared_date": "03-20-08",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 3232,
+        "sha256": "615cb3af4612d43d97085eb2c98189649f5cff9c47de61b77902eeb2ba96a827"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          256
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          256
+        ],
+        [
+          7,
+          256
+        ],
+        [
+          8,
+          256
+        ],
+        [
+          9,
+          256
+        ],
+        [
+          10,
+          256
+        ],
+        [
+          11,
+          256
+        ],
+        [
+          12,
+          256
+        ],
+        [
+          13,
+          160
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEYD_source_research.xdf",
+        "size": 3771,
+        "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 14,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 20,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 16,
+          "probes": 18,
+          "outcomes": {
+            "returned_finite_weight": 18
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "Ulysses/Ulysses Race.txt",
+        "sha256": "e34eb7fbe4adcd2bd671a70eff6e78a159e670c4217a3ef506702bcae9d97764"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEGB231",
+      "declared_date": "04-02-03",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1198,
+        "sha256": "cb65a2814c338ae8485faabb813eae160952ee04cd9f532a9478f176e1603901"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          150
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ],
+        [
+          6,
+          24
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEGB_source_research.xdf",
+        "size": 3769,
+        "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    },
+    {
+      "artifact": {
+        "repository": "fvct5/buell-fuel-maps",
+        "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+        "path": "X1/2000 X1.txt",
+        "sha256": "ec820b6ca37c57b9fa54564321c37f32bd588e1a7615601fc1f93448dc377129"
+      },
+      "status": "complete_declared_normal_pages",
+      "declared_version": "BUEKA210",
+      "declared_date": "01-21-00",
+      "version_authority": "unverified_historical_text_header",
+      "image": {
+        "size": 1072,
+        "sha256": "9bd2750afadaeca5b63d1445906fa62748abb8c1efb131186ea6b032d4721c43"
+      },
+      "pages": [
+        [
+          1,
+          256
+        ],
+        [
+          2,
+          256
+        ],
+        [
+          3,
+          48
+        ],
+        [
+          4,
+          256
+        ],
+        [
+          5,
+          256
+        ]
+      ],
+      "includes_page_zero": false,
+      "xdf": {
+        "name": "BUEJA_source_research.xdf",
+        "size": 3777,
+        "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef"
+      },
+      "selected_maps_decoded": 4,
+      "tuner_axis_probes": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "knot_count": 10,
+          "probes": 12,
+          "outcomes": {
+            "returned_finite_weight": 12
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "knot_count": 13,
+          "probes": 15,
+          "outcomes": {
+            "returned_finite_weight": 15
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "knot_count": 12,
+          "probes": 14,
+          "outcomes": {
+            "returned_finite_weight": 14
+          }
+        }
+      ],
+      "calibration_integrity_verified": false,
+      "programming_authorized": false
+    }
+  ],
+  "totals": {
+    "dump_inputs": 22,
+    "accepted_normal_dumps": 21,
+    "rejected_dumps": 1,
+    "declared_full_versions": [
+      "BUECB050",
+      "BUECB060",
+      "BUEGB231",
+      "BUEIB310",
+      "BUEKA210",
+      "BUEOD0CB",
+      "BUEYD0L4"
+    ],
+    "decoded_maps": 84,
+    "tuner_axis_probes": 2286
+  },
+  "historical_xdf_comparisons": [
+    {
+      "repository": "Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat",
+      "path": "Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+      "size": 118801,
+      "sha256": "97c6d98a8df60ed24ed53213be45fa51a9d9a1d3d5d19f9a456efe47b92f5e08",
+      "status": "rejected_malformed_xml",
+      "error_position": [
+        1790,
+        22
+      ],
+      "identity_established": false
+    },
+    {
+      "repository": "kaivyy/ApexECUVault",
+      "path": "01_MOTORCYCLES/BUELL/BUELL_BUEIA_ECU/BUEIA_V5.xdf",
+      "size": 118801,
+      "sha256": "97c6d98a8df60ed24ed53213be45fa51a9d9a1d3d5d19f9a456efe47b92f5e08",
+      "status": "rejected_malformed_xml",
+      "error_position": [
+        1790,
+        22
+      ],
+      "identity_established": false
+    },
+    {
+      "repository": "sostisoft/ecu-definitions",
+      "path": "Motos/Buell/BUEIA_V5.xdf",
+      "size": 118801,
+      "sha256": "97c6d98a8df60ed24ed53213be45fa51a9d9a1d3d5d19f9a456efe47b92f5e08",
+      "status": "rejected_malformed_xml",
+      "error_position": [
+        1790,
+        22
+      ],
+      "identity_established": false
+    }
+  ],
+  "historical_x1_binary_text_pair": {
+    "declared_version": "BUEKA210",
+    "binary": {
+      "size": 1072,
+      "sha256": "9bd2750afadaeca5b63d1445906fa62748abb8c1efb131186ea6b032d4721c43"
+    },
+    "text_image_equal": true,
+    "physical_origin_authenticated": false
+  },
+  "selected_host_call_summaries": [
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "SetTableValue",
+      "token": "0x600011f",
+      "body_sha256": "a74feb8e230d98d842d73168b464ff91a1521c3e5bd40a3d1e1fa46555a00441",
+      "calls": [
+        "Compare",
+        "Copy",
+        "Format",
+        "GetValue",
+        "Log",
+        "MessageBox",
+        "Parse",
+        "Select",
+        "ShowError",
+        "ToString",
+        "get_Data",
+        "get_Eeprom",
+        "get_Item",
+        "get_Tables",
+        "get_XData",
+        "set_IsDirty",
+        "set_NeedsSave"
+      ]
+    },
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "SetValue",
+      "token": "0x6000120",
+      "body_sha256": "8faaaf4e44857db74cb09ca478e119c35a653518dbb9bb23fb7fdf65babe691f",
+      "calls": [
+        "Copy",
+        "Format",
+        "GetValue",
+        "Log",
+        "Parse",
+        "Select",
+        "ToString",
+        "get_Data",
+        "get_Eeprom",
+        "get_Item",
+        "get_Tables",
+        "get_XData",
+        "set_IsDirty",
+        "set_NeedsSave"
+      ]
+    },
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "BurnByte",
+      "token": "0x6000122",
+      "body_sha256": "dc848d7a0c3aedb2bbe9772e5c5364c5fa9ee009087127c10bb0014a3c2bc226",
+      "calls": [
+        "BurnByte",
+        "Log",
+        "get_Data"
+      ]
+    },
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "BurnByte",
+      "token": "0x6000123",
+      "body_sha256": "7a28847edfbd4e168326827ff403f13281d65a53452ad2f0aafb85653b009f0e",
+      "calls": [
+        "CalcPageOffset",
+        "Log",
+        "SendBytes",
+        "ShowError",
+        "ToString",
+        "get_DataBuffer",
+        "get_IsOpen",
+        "set_BytesToSend"
+      ]
+    },
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "BurnDiffs",
+      "token": "0x6000124",
+      "body_sha256": "4e4f67e876838a2a93537495d13caeda68f7b0e3d17c018cbe943e1567ff8c63",
+      "calls": [
+        "BurnByte",
+        "Concat",
+        "FetchByte",
+        "Log",
+        "MessageBox",
+        "ShowError",
+        "Sleep",
+        "ToString",
+        "UpdateActivityDialog",
+        "get_Data",
+        "get_DataRead",
+        "get_IsOpen",
+        "get_Message",
+        "get_Size",
+        "get_XData",
+        "get_XDataRead",
+        "get_XSize"
+      ]
+    },
+    {
+      "assembly": "Eeprom.dll",
+      "owner": "Ecm",
+      "name": "BurnEeprom",
+      "token": "0x6000125",
+      "body_sha256": "50e6a2acce2bdbb57f1e40e5e25b36ec71f11e38bcd364f912756f34e315e6b1",
+      "calls": [
+        "CalcPageOffset",
+        "Compare",
+        "Concat",
+        "Copy",
+        "Format",
+        "Log",
+        "MessageBox",
+        "Parse",
+        "Select",
+        "SendBytes",
+        "ShowError",
+        "ToString",
+        "UpdateActivityDialog",
+        "UpdateGui",
+        "get_Data",
+        "get_DataBuffer",
+        "get_DataRead",
+        "get_IsOpen",
+        "get_Item",
+        "get_Message",
+        "get_Size",
+        "get_Tables",
+        "get_XData",
+        "get_XDataRead",
+        "set_BytesToSend",
+        "set_EeOffset"
+      ]
+    },
+    {
+      "assembly": "SerialLibrary.dll",
+      "owner": "SerialLink",
+      "name": "SendBytes",
+      "token": "0x6000031",
+      "body_sha256": "3516bb907f55b9fde9ef44e9d91b132bf68d6b1b5793b6bd82015cb139e7146b",
+      "calls": [
+        "Log",
+        "SendBytes"
+      ]
+    },
+    {
+      "assembly": "SerialLibrary.dll",
+      "owner": "SerialLink",
+      "name": "SendBytes",
+      "token": "0x6000032",
+      "body_sha256": "707d2a4f1a24b92088f033920b06e7e2cdc099f6aa09b60a46ed6dc914f466a2",
+      "calls": [
+        "Concat",
+        "Copy",
+        "InitializeArray",
+        "Log",
+        "SendRequest",
+        "ToString",
+        "get_Message"
+      ]
+    }
+  ],
+  "ecu_firmware_recovered": false,
+  "ecu_interpolation_established": false,
+  "controller_calibration_integrity_established": false,
+  "physical_applicability_established": false,
+  "programming_authorized": false
+}

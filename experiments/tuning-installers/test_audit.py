@@ -4,8 +4,10 @@ from pathlib import Path
 
 from audit import audit, require_coverage
 from native_axis import inspect_axis
+from vendor_artifacts import reason
 
 
+@unittest.skipUnless(not reason(), reason() or 'vendor installers present')
 class InstallerEvidenceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

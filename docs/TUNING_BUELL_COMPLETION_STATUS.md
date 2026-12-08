@@ -2,7 +2,11 @@
 
 **Latest disposition:** [deep source search and tuner reverse engineering](TUNING_BUELL_DEEP_SEARCH.md)
 now accompany the [strict offline gate](TUNING_BUELL_OFFLINE_GATE.md):
-**182 tests in 18 modules**, zero failures/errors/skips.
+**188 tests in 19 modules**, zero failures/errors, and one declared deferral for
+the vendor assemblies the proprietary installer contains. The layout, definition,
+database, map, compatibility, text-import and snapshot checks run without that
+installer on a labelled synthetic payload rebuilt from pinned declarations.
+See [the gate document](TUNING_BUELL_OFFLINE_GATE.md#proprietary-installer-stand-in).
 Nineteen selected EcmSpy methods (5,642 IL instructions) are indexed; the
 879-instruction host lookup is interpreted in a bounded model. 2,880 synthetic
 formula comparisons and 2,286 probes over historical decoded axes pass.
@@ -29,7 +33,7 @@ complete, and no programming authorization is emitted.
 now includes actual target decoder/import fixes, the completed shared Python/browser
 zero-decimal correction, all Buell research dependencies/fixtures and a verified
 147-input restoration recipe. Freshly applied target: 135 focused tests and the
-182-test research gate pass. Full target suite: 2,187 pass, one existing missing
+188-test research gate pass (one declared vendor deferral). Full target suite: 2,187 pass, one existing missing
 web-asset skip. Wheel/sdist build and 32 installed-wheel self-tests pass. This is
 software handoff readiness pending human review, not physical programming readiness.
 

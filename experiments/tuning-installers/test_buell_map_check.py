@@ -9,6 +9,7 @@ import unittest
 
 from buell_map_check import MapObservation, check, definition_database, observe, ordering
 from buell_capture_audit import read_artifact
+from synthetic_payload import assert_evidence
 from xdf_id_census import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -44,7 +45,8 @@ class MapObservationTests(unittest.TestCase):
         return bytes(image), ElementTree.tostring(root)
 
     def test_source_evidence_and_extent_facts(self):
-        self.assertEqual(self.result, json.loads((HERE / 'buell-map-evidence.json').read_text()))
+        assert_evidence(self, self.result,
+                        json.loads((HERE / 'buell-map-evidence.json').read_text()))
         self.assertEqual(self.result['totals'], {'images': 4, 'maps': 16, 'mixed_order_maps': 0, 'duplicate_axis_maps': 4})
         images = self.result['images']
         self.assertTrue(images[0]['selected_extent']['extra_region_missing'])

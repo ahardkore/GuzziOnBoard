@@ -1,0 +1,75 @@
+{
+  "files": {
+    "databases/BUE1D.xml": {
+      "sha256": "549b5cd9d123ab42fba9d30600a25fb3a5352527ff125b84341acfb5f317f280",
+      "size": 3266
+    },
+    "databases/BUE2D.xml": {
+      "sha256": "a9135a3e38b034cab578014664cb6b6beccc38d7c4ef4e04128344297b075928",
+      "size": 3314
+    },
+    "databases/BUE3D.xml": {
+      "sha256": "7363ec8c281817d8eebf8e30909f0d64a392223b4f811bc2f3a2eff09e0a68af",
+      "size": 3329
+    },
+    "databases/BUECB.xml": {
+      "sha256": "2c408f01c91605d1955520e9b4416adaf65a2c9485d5d273248d63c16f5fc112",
+      "size": 2839
+    },
+    "databases/BUEGB.xml": {
+      "sha256": "0f6a953101fc77f05b4a6c41b251839094e4448e937c9b5bed5d15e105a86493",
+      "size": 2869
+    },
+    "databases/BUEGC.xml": {
+      "sha256": "48711d03ba5e0086f005b68778f6afc9c5794638dbaa5b0f0aaa71d6da00a071",
+      "size": 2782
+    },
+    "databases/BUEIA.xml": {
+      "sha256": "6169ee6bf9d90d327246fda6f83457dc6f2a2274c4d662df9a77205c4715cb27",
+      "size": 2770
+    },
+    "databases/BUEIB.xml": {
+      "sha256": "13434c7a03af6e53581cd935dc31bd42b3377829f2d631ccacc39aee68244ed6",
+      "size": 2869
+    },
+    "databases/BUEKA.xml": {
+      "sha256": "0a63273c8f7784c5d54f3ae0f095440e8beb4c1a3fb45af88b80b10af9bc9ded",
+      "size": 2786
+    },
+    "databases/BUEOD.xml": {
+      "sha256": "0462605cd835c150e36906716bcbac4ddae1df457ed6a0bac39787fc87635c50",
+      "size": 3135
+    },
+    "databases/BUEWD.xml": {
+      "sha256": "2f8c172f8889be967f9a211999c9d39cdbbed9cca4ec83ff2f90bcc231b23aca",
+      "size": 3228
+    },
+    "databases/BUEYD.xml": {
+      "sha256": "d4a6a8518793fdaacc948fc7b49d442d1f7243f22583930f683c9cad5a5a1674",
+      "size": 3221
+    },
+    "databases/BUEZD.xml": {
+      "sha256": "a24a6d10e863918155ea9c99a4bc7460b2b0f047f3becc5cf0502237bba1d255",
+      "size": 3235
+    },
+    "files.xml": {
+      "sha256": "c1e7115846dc489927357315a738218630300126f5705058b828e1dd13b14472",
+      "size": 1689
+    }
+  },
+  "mode": "synthetic-payload",
+  "provenance": "declarations rebuilt from pinned archive evidence; no vendor bytes copied",
+  "schema_version": 1,
+  "scope": "selectors, page geometry and the four primary map/axis rows only",
+  "sources": [
+    "buell-layout-evidence.json",
+    "buell-definition-evidence.json",
+    "buell-database-evidence.json"
+  ],
+  "vendor_installer_recorded": {
+    "path": "EcmSpy_Mono_2.0-Setup.exe",
+    "sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+    "size": 1035933,
+    "verified": false
+  }
+}

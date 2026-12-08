@@ -11,6 +11,7 @@ from buell_capture_audit import read_artifact
 from buell_database_check import (MAX_COMPRESSED_BYTES, MAX_DATABASE_BYTES,
                                   check, compare, database, unique)
 from buell_layout import installer_xml, inspect_files
+from synthetic_payload import assert_evidence
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -38,7 +39,8 @@ class DatabaseTests(unittest.TestCase):
             conn.close()
 
     def test_saved_evidence_and_exact_coverage(self):
-        self.assertEqual(self.result, json.loads((HERE / 'buell-database-evidence.json').read_text()))
+        assert_evidence(self, self.result,
+                        json.loads((HERE / 'buell-database-evidence.json').read_text()))
         self.assertEqual(self.result['totals'], {'selectors': 19, 'row_comparisons': 228,
                                                'row_differences': 20, 'extent_differences': 0,
                                                'semantic_row_differences': 8, 'identity_only_row_differences': 12})

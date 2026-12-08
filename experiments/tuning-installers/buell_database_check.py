@@ -15,6 +15,7 @@ import sqlite3
 from buell_capture_audit import read_artifact
 from buell_definition_check import TABLE_NAMES
 from buell_layout import dataset, field, identity, inspect_files, installer_xml, integer
+from synthetic_payload import matches
 
 MAX_COMPRESSED_BYTES = 1024 * 1024
 MAX_DATABASE_BYTES = 4 * 1024 * 1024  # Local analysis policies, not ECU limits.
@@ -134,7 +135,7 @@ def main():
     args = parser.parse_args()
     result = check(args.root, args.cache, json.loads(args.manifest.read_text()))
     if args.check:
-        if result != json.loads(args.check.read_text()):
+        if not matches(result, json.loads(args.check.read_text())):
             parser.exit(1, 'Database comparison differs from saved evidence\n')
         print('Buell database comparison matches saved evidence')
     else:

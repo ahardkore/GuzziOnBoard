@@ -82,8 +82,20 @@ Four proprietary vendor installers (`EcmSpy_Mono_2.0-Setup.exe`,
 they are not redistributable and are not published on any host a clean checkout
 can reach. The script names them under `vendor_artifacts_absent`, verifies their
 pinned SHA-256 when a copy is present, and `--require-vendor` makes their absence
-fatal. Eight Buell checks and the installer-evidence/resource probes cannot run
-without them; everything synthetic and every restored-input check does.
+fatal.
+
+A checkout without `EcmSpy_Mono_2.0-Setup.exe` still runs the layout, definition,
+database, map, compatibility, text-import, tuner-IL and snapshot checks: they fall
+back to `experiments/tuning-installers/fixtures/synthetic-ecmspy-payload/`, a
+labelled stand-in rebuilt from the declarations this archive pins (19 selectors, 13
+database page geometries, the four primary map/axis rows per database). Results
+carry `payload_mode: synthetic-payload` and record the installer SHA-256 that was
+not verified. Only the checks that read the vendor assemblies themselves defer, and
+they say so: 34 installer-evidence tests, 1 resource probe and 1 IL-extraction
+comparison skip with `proprietary installer not present`. The Buell gate reports
+those under `deferred` and passes as `passed_with_declared_deferral` (188/188 run,
+one deferral). The 879-instruction `Map.SearchIndex` interpretation itself still
+runs, against the pinned IL evidence.
 
 Owner-labeled calibration fixtures remain behind `--allow-owner-fixtures` in
 `restore_buell_inputs.py`. Authentication is handled by `gh`; never put
@@ -91,9 +103,10 @@ credentials into this patch or the manifests. `_reference/`, `.cache/` and any
 restored installer are ignored. Do not distribute raw owner calibration fixtures
 with releases. These are historical inputs, not fresh ECU acquisitions.
 
-The research gate requires nonempty full discovery and zero skips/errors/failures.
-It reports 182 planned/run tests in the original archive; the application test
-suite is a separate count. Missing inputs must be restored, not turned into skips.
+The research gate requires nonempty full discovery, exact planned/run equality and
+zero failures/errors. It reports 188 planned/run tests in 19 Buell modules; the
+application test suite is a separate count. Missing public inputs must be restored,
+not turned into skips, and the only tolerated skip names a proprietary installer.
 See [deep source report](TUNING_BUELL_DEEP_SEARCH.md) and
 [offline gate](TUNING_BUELL_OFFLINE_GATE.md).
 

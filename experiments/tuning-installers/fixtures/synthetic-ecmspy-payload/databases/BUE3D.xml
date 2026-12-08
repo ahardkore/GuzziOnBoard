@@ -1,0 +1,28 @@
+<dataSet xmlns="BUE3D">
+<eeprom><pages>16</pages></eeprom>
+<pages><page>0</page><size>40</size></pages>
+<pages><page>1</page><size>256</size></pages>
+<pages><page>2</page><size>256</size></pages>
+<pages><page>3</page><size>256</size></pages>
+<pages><page>4</page><size>256</size></pages>
+<pages><page>5</page><size>256</size></pages>
+<pages><page>6</page><size>256</size></pages>
+<pages><page>7</page><size>256</size></pages>
+<pages><page>8</page><size>256</size></pages>
+<pages><page>9</page><size>256</size></pages>
+<pages><page>10</page><size>256</size></pages>
+<pages><page>11</page><size>256</size></pages>
+<pages><page>12</page><size>256</size></pages>
+<pages><page>13</page><size>256</size></pages>
+<pages><page>14</page><size>256</size></pages>
+<pages><page>15</page><size>256</size></pages>
+<pages><page>16</page><size>44</size></pages>
+<eeoffsets><name>Timing Table Front</name><offset>2048</offset><size>180</size><elements>1</elements><elemsize>1</elemsize><rows>10</rows><cols>18</cols><skip>0</skip><scale>0.250000</scale><translate>0.000000</translate><uniqueid>4250</uniqueid><type>Map</type><xaxis>Timing Table RPM Axis</xaxis><yaxis>Timing Table Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Timing Table RPM Axis</name><offset>1872</offset><size>36</size><elements>18</elements><elemsize>2</elemsize><rows>18</rows><cols>1</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4324</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Timing Table Load Axis</name><offset>1862</offset><size>10</size><elements>10</elements><elemsize>1</elemsize><rows>10</rows><cols>1</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4322</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Timing Table Rear</name><offset>2228</offset><size>180</size><elements>1</elements><elemsize>1</elemsize><rows>10</rows><cols>18</cols><skip>0</skip><scale>0.250000</scale><translate>0.000000</translate><uniqueid>4251</uniqueid><type>Map</type><xaxis>Timing Table RPM Axis</xaxis><yaxis>Timing Table Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Fuel Map Front</name><offset>2408</offset><size>320</size><elements>1</elements><elemsize>1</elemsize><rows>16</rows><cols>20</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4252</uniqueid><type>Map</type><xaxis>Fuel Map RPM Axis</xaxis><yaxis>Fuel Map Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Fuel Map RPM Axis</name><offset>1924</offset><size>40</size><elements>20</elements><elemsize>2</elemsize><rows>20</rows><cols>1</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4326</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Fuel Map Load Axis</name><offset>1908</offset><size>16</size><elements>16</elements><elemsize>1</elemsize><rows>16</rows><cols>1</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4325</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Fuel Map Rear</name><offset>2728</offset><size>320</size><elements>1</elements><elemsize>1</elemsize><rows>16</rows><cols>20</cols><skip>0</skip><scale>1.000000</scale><translate>0.000000</translate><uniqueid>4253</uniqueid><type>Map</type><xaxis>Fuel Map RPM Axis</xaxis><yaxis>Fuel Map Load Axis</yaxis></eeoffsets>
+</dataSet>

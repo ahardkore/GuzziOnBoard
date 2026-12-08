@@ -4,6 +4,7 @@ import struct
 import unittest
 
 from resource_probe import pe_headers, probe
+from vendor_artifacts import reason
 
 
 class SignatureTests(unittest.TestCase):
@@ -26,6 +27,7 @@ class SignatureTests(unittest.TestCase):
         self.assertEqual(pe_headers(data), [])
 
 
+@unittest.skipUnless(not reason(), reason() or 'vendor installers present')
 class RealResourceTests(unittest.TestCase):
     def test_all_emitted_entries_and_clr_spans_are_accounted_for(self):
         evidence = probe(Path(__file__).resolve().parents[2])

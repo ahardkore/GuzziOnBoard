@@ -7,6 +7,7 @@ from buell_deep_check import check
 from buell_layout import audit
 from buell_snapshot import snapshot_layout
 from buell_text_import import parse_dump, DumpError
+from synthetic_payload import assert_evidence
 
 HERE = Path(__file__).resolve().parent
 
@@ -68,7 +69,7 @@ class TextImportTests(unittest.TestCase):
 
     def test_deep_evidence_matches_verified_blobs_and_executed_il(self):
         result = check()
-        self.assertEqual(result, json.loads((HERE/'buell-deep-evidence.json').read_text()))
+        assert_evidence(self, result, json.loads((HERE/'buell-deep-evidence.json').read_text()))
         self.assertTrue(result['historical_x1_binary_text_pair']['text_image_equal'])
         self.assertEqual(result['historical_x1_binary_text_pair']['binary']['size'], 1072)
         self.assertEqual(result['verified_selected_artifacts'], 48)

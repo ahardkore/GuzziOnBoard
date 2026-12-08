@@ -1,12 +1,3 @@
-# Changelog
-
-Notable changes, newest first. This project does not tag every change; a minor
-version bump is a behaviour change worth reading before you connect a bike.
-
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and versions follow [semantic versioning](https://semver.org/). Pre-1.0, a
-minor bump may include a breaking change; it is always called out here.
-
 ## [Unreleased]
 
 ### Added
@@ -900,6 +891,37 @@ minor bump may include a breaking change; it is always called out here.
   contains it. See [TunerPro gaps](docs/TUNERPRO_GAPS.md) §11. Nothing imports
   the module yet: it is inspection groundwork, not a checksum provider, and it
   makes no image flashable.
+
+### Added — synthetic EcmSpy payload so the Buell archive runs without the vendor installer
+
+- `experiments/tuning-installers/synthetic_payload.py` rebuilds only the
+  declarations the readers consume (`files.xml`, 13 database XMLs, four primary
+  map/axis rows per database) from `buell-layout-evidence.json`,
+  `buell-definition-evidence.json` and `buell-database-evidence.json`, into
+  `fixtures/synthetic-ecmspy-payload/`. `--check` fails on drift.
+- `buell_layout.installer_xml()` falls back to that labelled payload when
+  `EcmSpy_Mono_2.0-Setup.exe` is absent; every result carries
+  `payload_mode: synthetic-payload` and the unverified installer SHA-256.
+- Layout, definition (52 tables / 156 axes / 4 failed checks), database (228 row
+  comparisons, 20 differences), map (4 images / 16 maps), compatibility, deep-check
+  and text-import evidence all reproduce exactly, comparing with only payload
+  sizes/hashes masked.
+- `buell_tuner_re.inventory()` interprets the pinned 879-instruction
+  `Map.SearchIndex` IL when the vendor assemblies are absent, labelled
+  `pinned-il-evidence`.
+- `vendor_artifacts.py` names the four absent installers; the 36 checks that read
+  vendor PE/CLR data skip with `proprietary installer not present` and
+  `buell_offline_gate.py` reports them under `deferred`
+  (`passed_with_declared_deferral`, 188/188 run, 1 deferral).
+
+# Changelog
+
+Notable changes, newest first. This project does not tag every change; a minor
+version bump is a behaviour change worth reading before you connect a bike.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [semantic versioning](https://semver.org/). Pre-1.0, a
+minor bump may include a breaking change; it is always called out here.
 
 ### Security
 

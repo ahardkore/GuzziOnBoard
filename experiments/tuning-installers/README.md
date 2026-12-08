@@ -594,7 +594,7 @@ No live flashing capability is exposed.
 
 Run `python3 experiments/tuning-installers/buell_offline_gate.py` from the repository
 root with pinned requirements/reference inputs restored. The current result is
-182 tests, no non-success outcomes. Missing inputs are errors. See
+188 tests, no non-success outcomes apart from one declared vendor deferral. Missing public inputs are errors. See
 [scope, reproduction, and remaining semantic unknowns](../../docs/TUNING_BUELL_OFFLINE_GATE.md).
 `buell_wire_check.py` executes only two hash-bound selected upstream AST functions
 against synthetic replies and tests an independent checked reply parser; it is
@@ -620,5 +620,5 @@ include application fixes, Python/browser precision parity, every Buell research
 module/fixture/manifest, dependency restoration, licensing and packaging. Tested
 against GuzziOnBoard `250a7e7ae45c628d358191cd272e2bfa76615edc`: 2,187 application
 tests pass with one existing missing-web-asset skip, 135 applied-tree focused tests
-pass, the 182-test research gate passes, and installed-wheel self-test passes all
+pass, the 188-test research gate passes, and installed-wheel self-test passes all
 32 checks. This does not claim Playwright or physical ECU verification.

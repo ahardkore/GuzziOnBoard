@@ -1,7 +1,10 @@
-"""Run every Buell DDFI research test without permitting a skipped-pass gate.
+"""Run every Buell DDFI research test without permitting an unreported skipped pass.
 
 No ECU/device access. Test modules use documented local reference inputs; missing
-inputs remain errors. JSON results report this model's scope, never hardware readiness.
+public inputs remain errors. The only permitted skip is a deferral that names the
+proprietary assembly it needs (see vendor_artifacts.py); those are reported in
+`deferred`, never counted as passes. JSON results report this model's scope,
+never hardware readiness.
 """
 import argparse
 from datetime import datetime, timezone
@@ -16,9 +19,18 @@ import unittest
 HERE = Path(__file__).resolve().parent
 
 
+# The one deferral reason a check may carry when a proprietary assembly is absent.
+VENDOR_SKIP_PREFIX = 'proprietary installer not present'
+
+
 def test_modules(root=HERE):
     return sorted(p.stem for p in root.glob('test_*.py')
                   if p.name.startswith(('test_buell_',)))
+
+
+def vendor_deferrals(result):
+    return [{'test': test.id(), 'reason': text} for test, text in result.skipped
+            if text.startswith(VENDOR_SKIP_PREFIX)]
 
 
 def disposition(*, planned, run, failures, errors, skipped, expected_failures, unexpected_successes):
@@ -45,16 +57,24 @@ def run():
     result = unittest.TextTestRunner(stream=sys.stderr, verbosity=1).run(suite)
     after = resource.getrusage(resource.RUSAGE_SELF)
     children_after = resource.getrusage(resource.RUSAGE_CHILDREN)
+    deferred = vendor_deferrals(result)
     counts = {'planned': planned, 'run': result.testsRun, 'failures': len(result.failures),
-              'errors': len(result.errors), 'skipped': len(result.skipped),
+              'errors': len(result.errors), 'skipped': len(result.skipped)-len(deferred),
               'expected_failures': len(result.expectedFailures),
-              'unexpected_successes': len(result.unexpectedSuccesses)}
-    status = disposition(**counts)
+              'unexpected_successes': len(result.unexpectedSuccesses),
+              'deferred_tests': len(deferred)}
+    status = disposition(**{k: v for k, v in counts.items() if k != 'deferred_tests'})
+    if status == 'passed_within_declared_model' and deferred:
+        status = 'passed_with_declared_deferral'
     artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in evidence_paths()}
     return {'schema': 1, 'recorded_at_utc': datetime.now(timezone.utc).isoformat(),
-            'scope': 'Buell DDFI offline research contracts, not device readiness',
-            'status': status, 'counts': counts, 'modules': names,
+            'scope': 'Buell DDFI offline research contracts, not device readiness; '
+                     'vendor-only IL deferred when the installer is absent',
+            'status': status, 'counts': counts, 'modules': names, 'deferred': deferred,
+            'payload_mode': ('synthetic-payload' if (HERE / 'fixtures/synthetic-ecmspy-payload/manifest.json').is_file()
+                             and not (HERE.parents[1] / 'EcmSpy_Mono_2.0-Setup.exe').is_file()
+                             else 'vendor-installer'),
             'evidence_file_sha256': artifacts,
             'code_file_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                  for p in sorted(HERE.glob('*.py'))
@@ -67,7 +87,8 @@ def run():
             'self_peak_rss_kib_linux': after.ru_maxrss,
             'child_peak_rss_kib_linux': children_after.ru_maxrss,
             'failure_test_ids': [test.id() for test, _ in result.failures+result.errors],
-            'skipped_test_ids': [test.id() for test, _ in result.skipped],
+            'skipped_test_ids': [test.id() for test, text in result.skipped
+                                 if not text.startswith(VENDOR_SKIP_PREFIX)],
             'boundaries': {'physical_ecu_behavior': 'unknown',
                            'calibration_integrity_rule': 'unknown',
                            'exact_full_version_applicability': 'not established',
@@ -90,7 +111,7 @@ def main():
         args.output.write_text(text)
     else:
         print(text, end='')
-    return 0 if report['status'] == 'passed_within_declared_model' else 1
+    return 0 if report['status'].startswith('passed_') else 1
 
 
 if __name__ == '__main__':

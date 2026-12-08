@@ -11,7 +11,8 @@ from buell_capture_audit import read_artifact
 from buell_layout import installer_xml, inspect_files, identity
 from buell_map_check import definition_database, observe
 from buell_text_import import parse_dump, DumpError
-from buell_tuner_re import extract, search_index
+from buell_tuner_re import inventory as tuner_inventory, search_index
+from synthetic_payload import matches
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -27,7 +28,7 @@ def check(root=ROOT, cache=CACHE, xdfs=XDFS):
     source, files = installer_xml(root)
     inventory = {'input': source, **inspect_files(files)}
     selectors = {s['raw']['name']: s for s in inventory['selectors']}
-    method_inventory = extract(root)
+    method_inventory = tuner_inventory(root)
     search, = [m for m in method_inventory['methods'] if m['name'] == 'SearchIndex']
     imports = []
     for entry in manifest['artifacts']:
@@ -126,6 +127,7 @@ def check(root=ROOT, cache=CACHE, xdfs=XDFS):
                        'tuner_axis_probes': sum(a['probes'] for r in accepted for a in r['tuner_axis_probes'])},
             'historical_xdf_comparisons': xdf_results, 'historical_x1_binary_text_pair': x1_pair,
             'selected_host_call_summaries': call_summaries,
+            'payload_mode': method_inventory['payload_mode'],
             'ecu_firmware_recovered': False, 'ecu_interpolation_established': False,
             'controller_calibration_integrity_established': False,
             'physical_applicability_established': False, 'programming_authorized': False}
@@ -137,7 +139,7 @@ def main():
     args = parser.parse_args()
     result = check()
     if args.check:
-        if result != json.loads(args.check.read_text()):
+        if not matches(result, json.loads(args.check.read_text())):
             parser.exit(1, 'Deep-search evidence differs\n')
         print('Buell deep-search evidence matches')
     else:

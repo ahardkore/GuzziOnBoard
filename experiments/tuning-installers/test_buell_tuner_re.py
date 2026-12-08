@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
-from buell_tuner_re import extract, search_index
+from buell_tuner_re import extract, inventory, search_index
+from vendor_artifacts import reason
 
 HERE = Path(__file__).resolve().parent
 
@@ -13,11 +14,19 @@ HERE = Path(__file__).resolve().parent
 class TunerReTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.extracted = extract()
-        cls.method, = [r for r in cls.extracted['methods'] if r['name'] == 'SearchIndex']
+        cls.inventory = inventory()
+        cls.method, = [r for r in cls.inventory['methods'] if r['name'] == 'SearchIndex']
 
+    def test_inventory_declares_whether_the_vendor_assemblies_were_read(self):
+        mode = self.inventory['payload_mode']
+        self.assertIn(mode, ('vendor-installer', 'pinned-il-evidence'))
+        self.assertEqual(mode == 'vendor-installer', not reason())
+        if mode == 'pinned-il-evidence':
+            self.assertEqual(self.inventory['deferral']['vendor'], 'EcmSpy_Mono_2.0-Setup.exe')
+
+    @unittest.skipUnless(not reason(), reason() or 'vendor installers present')
     def test_all_pinned_il_matches_static_evidence(self):
-        self.assertEqual(self.extracted, json.loads((HERE/'buell-tuner-functions.json').read_text()))
+        self.assertEqual(extract(), json.loads((HERE/'buell-tuner-functions.json').read_text()))
         self.assertEqual(len(self.method['instructions']), 879)
 
     def test_strict_axes_all_initial_indices_against_independent_formula(self):

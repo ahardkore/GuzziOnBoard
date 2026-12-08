@@ -15,7 +15,8 @@ from dncil.cil.body.reader import CilMethodBodyReaderBytes
 from dncil.clr.token import Token, StringToken
 from refinery.units.formats.archive.xtinno import xtinno
 
-ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 INSTALLER_SHA256 = '3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7'
 SELECTION = {
     'Eeprom.dll': {'SearchIndex', 'SearchIndexes', 'GetCellValue', 'SetTableValue',
@@ -74,6 +75,21 @@ def extract(root=ROOT):
             raise ValueError('Missing method')
     return {'schema_version': 1, 'installer_sha256': INSTALLER_SHA256,
             'assembly_sha256': payloads, 'methods': methods}
+
+
+def inventory(root=ROOT):
+    """Method inventory: vendor extraction, or the pinned IL evidence when absent.
+
+    The pinned `buell-tuner-functions.json` is the reviewed IL this archive already
+    asserts against extraction, so interpreting it is the same subject without the
+    proprietary assemblies. It is labelled and never described as extraction.
+    """
+    from vendor_artifacts import missing, reason
+    if not missing(root):
+        return {**extract(root), 'payload_mode': 'vendor-installer'}
+    evidence = json.loads((HERE/'buell-tuner-functions.json').read_text())
+    return {**evidence, 'payload_mode': 'pinned-il-evidence',
+            'deferral': {'vendor': 'EcmSpy_Mono_2.0-Setup.exe', 'reason': reason(root)}}
 
 
 def f32(value):

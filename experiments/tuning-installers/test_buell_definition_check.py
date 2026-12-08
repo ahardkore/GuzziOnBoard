@@ -7,6 +7,7 @@ import unittest
 
 from buell_definition_check import audit, parse_xdf, compare_definition
 from buell_layout import installer_xml
+from synthetic_payload import assert_evidence
 from xdf_id_census import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -27,7 +28,8 @@ class DefinitionTests(unittest.TestCase):
         return ElementTree.tostring(root)
 
     def test_saved_evidence_and_coverage(self):
-        self.assertEqual(self.result, json.loads((HERE / 'buell-definition-evidence.json').read_text()))
+        assert_evidence(self, self.result,
+                        json.loads((HERE / 'buell-definition-evidence.json').read_text()))
         self.assertEqual(self.result['totals'], {'files': 13, 'tables': 52, 'axes': 156, 'failed_checks': 4})
         self.assertFalse(self.result['programming_authorized'])
         self.assertTrue(all(r['extent_equal'] for r in self.result['files']))

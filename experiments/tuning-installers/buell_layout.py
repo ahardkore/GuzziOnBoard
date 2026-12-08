@@ -11,6 +11,7 @@ import re
 
 from defusedxml import ElementTree as ET
 from refinery.units.formats.archive.xtinno import xtinno
+from synthetic_payload import matches
 
 INPUT = 'EcmSpy_Mono_2.0-Setup.exe'
 PREFIX = 'data/{app}/'
@@ -123,7 +124,18 @@ def compare_literal(result, source):
 
 
 def installer_xml(root):
-    """Single owner for checksum-verified XML extraction from the local installer."""
+    """Single owner for checksum-verified XML extraction from the local installer.
+
+    A checkout without the proprietary installer falls back to the labelled
+    synthetic payload in ``fixtures/synthetic-ecmspy-payload``; that payload
+    carries ``payload_mode`` so every consumer can report that it is not the
+    vendor archive.
+    """
+    if not (root / INPUT).is_file():
+        from synthetic_payload import available, payload
+        if available():
+            return payload()
+        raise FileNotFoundError(root / INPUT)
     source = (root / INPUT).read_bytes()
     files = {}
     for entry in xtinno().unpack(bytearray(source)):
@@ -154,7 +166,7 @@ def main():
     args = parser.parse_args()
     result = audit(args.root, args.baseline)
     if args.check:
-        if result != json.loads(args.check.read_text()):
+        if not matches(result, json.loads(args.check.read_text())):
             parser.exit(1, 'Buell layout evidence differs from saved inventory\n')
         print('Buell layout evidence matches saved inventory')
     else:

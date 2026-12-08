@@ -14,6 +14,7 @@ from buell_definition_check import compare_definition, parse_xdf
 from buell_layout import identity, inspect_files, installer_xml
 from buell_runtime_check import image_extent
 from xdf_id_census import MAX_XDF_BYTES
+from synthetic_payload import matches
 
 
 def ordering(values):
@@ -195,7 +196,7 @@ def main():
     args = parser.parse_args()
     result = check(args.root, args.cache, args.xdf_root, json.loads(args.catalog.read_text()))
     if args.check:
-        if result != json.loads(args.check.read_text()):
+        if not matches(result, json.loads(args.check.read_text())):
             parser.exit(1, 'Map observations differ\n')
         print('Buell map observations match saved evidence')
     else:

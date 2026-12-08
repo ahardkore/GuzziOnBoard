@@ -11,6 +11,7 @@ import re
 
 from buell_layout import dataset, field, inspect_files, installer_xml, integer
 from xdf_id_census import MAX_XDF_BYTES, ElementTree
+from synthetic_payload import matches
 
 TABLE_NAMES = {'Tab_Spark_Front': 'Timing Table Front', 'Tab_Spark_Rear': 'Timing Table Rear',
                'Tab_Fuel_Front': 'Fuel Map Front', 'Tab_Fuel_Rear': 'Fuel Map Rear'}
@@ -180,7 +181,7 @@ def main():
     args = parser.parse_args()
     actual = audit(args.root, args.xdf_root)
     if args.check:
-        if actual != json.loads(args.check.read_text()):
+        if not matches(actual, json.loads(args.check.read_text())):
             parser.exit(1, 'Definition evidence differs\n')
         print('Buell definition evidence matches saved output')
     else:

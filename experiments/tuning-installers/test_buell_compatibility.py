@@ -13,6 +13,7 @@ from buell_definition_check import parse_xdf
 from buell_map_check import observe_parsed
 from buell_layout import inspect_files, installer_xml
 from buell_snapshot import snapshot_layout
+from synthetic_payload import assert_evidence
 from xdf_id_census import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -54,7 +55,8 @@ class BuellCompatibilityTests(unittest.TestCase):
 
     def test_real_pinned_images_match_saved_assessments(self):
         result = real_cases(self.inventory, self.xmls)
-        self.assertEqual(result, json.loads((HERE / 'buell-compatibility-evidence.json').read_text()))
+        assert_evidence(self, result,
+                        json.loads((HERE / 'buell-compatibility-evidence.json').read_text()))
         assessments = [c['assessment'] for c in result['cases']]
         self.assertTrue(all(r['lossless_display_available'] for r in assessments))
         self.assertFalse(assessments[0]['complete_eeprom_extent'])

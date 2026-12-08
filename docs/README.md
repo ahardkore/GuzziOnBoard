@@ -100,6 +100,7 @@ shared Python/browser zero-decimal precision fix, each pinned by regressions.
 - [Simulation findings](TUNING_BUELL_SIMULATION_FINDINGS.md) · [Database findings](TUNING_BUELL_DATABASE_FINDINGS.md) — burn diffs, and the shipped database XMLs.
 - [Deep search](TUNING_BUELL_DEEP_SEARCH.md) · [Repository gaps](TUNING_BUELL_REPOSITORY_GAPS.md) — what else was looked for, and what is still missing.
 - [Offline gate](TUNING_BUELL_OFFLINE_GATE.md) · [Completion status](TUNING_BUELL_COMPLETION_STATUS.md) — the reproducible checks and the current disposition.
+- [Synthetic-offline approval](TUNING_SYNTHETIC_APPROVAL.md) — Buell, Honda/A01 and Marelli are approved for offline use only, with the disclaimer and the write refusal beside them.
 
 ### Honda / Keihin A01
 

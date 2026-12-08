@@ -941,6 +941,20 @@ minor bump may include a breaking change; it is always called out here.
   12 `type="1"` of which eight also name a legend, two `type="3"` links, 78 with
   no selector), closing the documented "not integrated" ID-resolution gap.
 
+### Added — explicit synthetic-offline tuning approval for Buell, Honda/A01 and Marelli
+
+- `guzzionboard/catalog/synthetic_approvals.json` records the approval per family
+  (offline surface, grounds, what was never tested) with a binding disclaimer and
+  `write_authorization: refused`; `guzzionboard/research_approvals.py` validates it
+  and is reachable as `python -m guzzionboard.research_approvals` (no web route:
+  the hosted demo would need a second copy of the disclaimer).
+- The loader refuses any document that claims another kind, offers a write
+  authorization, drops the disclaimer, or names a profile/module that does not
+  exist; the physical-validation registry still admits only `real-ecu`/`dyno`
+  manifests, so a synthetic approval has no route to hardware.
+- `docs/TUNING_SYNTHETIC_APPROVAL.md` states the scope, the grounds and what would
+  upgrade it.
+
 ### Security
 
 - **The console server binds loopback by default.** `serve()` used `0.0.0.0`,

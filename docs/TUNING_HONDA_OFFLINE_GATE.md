@@ -10,6 +10,8 @@ unexpected successes.** Status: `passed_within_declared_model`.
 This is a defined software-validation result, not an assertion that all Honda
 models, every device behavior, or physical programming/recovery are resolved.
 The gate explicitly records its unexecuted/unknown external boundaries.
+The family's approval status, disclaimer included, is
+[synthetic-offline only](TUNING_SYNTHETIC_APPROVAL.md).
 
 ## One command
 

@@ -226,6 +226,11 @@ open for each named definition family.
 closed for Buell, Honda/A01 and Marelli; what remains for them is bench and
 bench-only work, which this project does not claim.
 
+The three families carry an explicit **synthetic-offline approval** with its
+disclaimer: see [synthetic approval](TUNING_SYNTHETIC_APPROVAL.md). It covers
+offline paths only; ECU write authorization stays refused for every profile it
+names.
+
 | Family | Closed offline | Still open, and why it is not offline work |
 | --- | --- | --- |
 | Buell DDFI | The research archive ([strict gate](TUNING_BUELL_OFFLINE_GATE.md)) now runs on a labelled synthetic payload instead of the proprietary installer: 188/188 tests, one declared deferral for the vendor assemblies. The read archive round-trip is in the application: `guzzionboard/buell_archive.py` plus two offline API actions. | Physical applicability of a version label, complete-read authentication, recovery after interruption and calibration integrity need an authorized ECU/bench. |

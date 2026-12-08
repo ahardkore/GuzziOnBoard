@@ -7,6 +7,8 @@ the vendor assemblies the proprietary installer contains. The layout, definition
 database, map, compatibility, text-import and snapshot checks run without that
 installer on a labelled synthetic payload rebuilt from pinned declarations.
 See [the gate document](TUNING_BUELL_OFFLINE_GATE.md#proprietary-installer-stand-in).
+The family's approval status, disclaimer included, is
+[synthetic-offline only](TUNING_SYNTHETIC_APPROVAL.md).
 Nineteen selected EcmSpy methods (5,642 IL instructions) are indexed; the
 879-instruction host lookup is interpreted in a bounded model. 2,880 synthetic
 formula comparisons and 2,286 probes over historical decoded axes pass.

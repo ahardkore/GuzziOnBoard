@@ -1,0 +1,624 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "scope": "Selected GitHub indexed queries, seven pinned default-branch trees and 20 selected blobs; not exhaustive",
+  "limitations": [
+    "Repository descriptions and source comments are claims, not physical verification",
+    "Search results capped at 30; noisy queries are not exhausted",
+    "No arbitrary history, fork, release or non-GitHub search coverage",
+    "No downloaded source execution or binary/image redistribution"
+  ],
+  "searches": [
+    {
+      "kind": "repositories",
+      "query": "GuzziDiag",
+      "exit_code": 0,
+      "total_count": 1,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "XMCesari/guzzidiag-nix",
+          "description": "A nix package for the GuzziDiag",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "MIUG4",
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "IAW reader",
+      "exit_code": 0,
+      "total_count": 1,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "stdg3/logReaderIAW",
+          "description": null,
+          "default_branch": "master"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "Marelli ECU",
+      "exit_code": 0,
+      "total_count": 14,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "Fido666/MagnetiMarelli1AVDisassembler",
+          "description": "Disassembler for Magneti Marelli 1AV ECU used in Skoda Felicia 1.6MPi (and propably also others)",
+          "default_branch": "master"
+        },
+        {
+          "repository": "v-arapidis/openremap-core",
+          "description": "Identify any ECU. Find calibration maps without prior knowledge. Diff binaries into portable .remap recipes. Apply tunes with fail-safe patching. Offline. Open-source. The free alternative to the identification, map-discovery, and binary-diff workflows locked inside WinOLS and ECM Titanium.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "rtaverah/uSquirt_EcuMarelli",
+          "description": "Mainboard Microsquirt module / Ecu Marelli 55 voies 3 broches",
+          "default_branch": "master"
+        },
+        {
+          "repository": "emanuelemerlo/marelli-iaw-ecu-studio",
+          "description": "Advanced ECU Diagnostics & Scan for Fiat-Lancia-Alfa Heritage Cars",
+          "default_branch": "main"
+        },
+        {
+          "repository": "lozziboy/IAW_4AF_keylock_remover",
+          "description": "keylock remover for ECU Magneti Marelli IAW_4AF",
+          "default_branch": "main"
+        },
+        {
+          "repository": "augustcaio/magneti-marelli-iaw4cfr-virtual",
+          "description": "ECU virtual Magneti Marelli IAW 4CFR (Ford Fiesta Rocam 1.0 Flex 2011) em Python",
+          "default_branch": "main"
+        },
+        {
+          "repository": "DavinciDeluxe/magneti-marelli-tuning-software",
+          "description": "Magneti Marelli (MJD / 8F3 / 9DF / MM) ECU tuning & calibration software \u2014 DPF Off, EGR Off, AdBlue Off, DTC Off & Stage 1/2 in DaVinci Deluxe Cloud Edition (v1.0.45).",
+          "default_branch": "main"
+        },
+        {
+          "repository": "DavinciDeluxe/bosch-ecu-sw-number-database",
+          "description": "69,186+ Verified OEM Bosch (1037xxxxxx / 10SWxxxxxx), Continental, Delphi, Denso & Marelli ECU Software ID (SW) Coverage Index | DaVinci Deluxe Cloud Edition (v1.0.45)",
+          "default_branch": "main"
+        },
+        {
+          "repository": "trainer400/IAW5AF_EEPROM",
+          "description": "A guide to read/write the Magneti Marelli IAW5AF ECU without the use of particular programmers/softwares ",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Vasiy/onboard-logger",
+          "description": "On-board K-Line diagnostic logger for a Magneti Marelli IAW 5AM ECU, running on a NanoPi NEO3",
+          "default_branch": "main"
+        },
+        {
+          "repository": "intilinux-eng/iaw-scan-3",
+          "description": "Diagnostics and data logging for 1990s Fiat, Lancia and Alfa Romeo engines (Marelli IAW ECUs, FIAT CODE immobiliser) over a K-line cable, for Windows 11. Linux: work in progress. Fork of IAW Scan 2.",
+          "default_branch": "master"
+        },
+        {
+          "repository": "matfroh/hypermotard_821_logger",
+          "description": "Leverage an ELM357 Bluetooth adapter to capture ECU data for virtual dyno and further analysis. Developed on the Magneti Marelli 7SM ECU of a hypermotard 821",
+          "default_branch": "main"
+        },
+        {
+          "repository": "Paflis/Polo-6N2-Magneti-Marelli-IAW4LV-M95080-EEPROM-Repair",
+          "description": "Step-by-step repair guide and Python EEPROM (ST M95080) patcher for Magneti Marelli IAW 4LV.L (036906034D) ECU immobilizer faults on VW Polo 6N2 1.4 16V.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "ryancoxrbc/car-whisperer",
+          "description": "Reverse engineering a non-EOBD Fiat Grande Punto ECU (Marelli IAW 5SF9) with an ELM327 BLE adapter: read-only UDS over 29-bit CAN, notes, tools and an agent skill",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"STP 33\"",
+      "exit_code": 0,
+      "total_count": 358,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "AstexUK/ESP_DNN",
+          "path": "esp_dnn/ext/pli/pdbdict/cif/ST/STP.cif",
+          "sha": "3edefd0336f334e7ca1d636b71bf6fc8b71ebe71"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2019-1-2/conversion_log-2019-Jan-16_08-40.txt",
+          "sha": "6fc1aea5bf6dea5967ce90a49457ee9f040cc254"
+        },
+        {
+          "repository": "PcmHammer/PcmHammer",
+          "path": "Apps/PcmLibrary/Devices/ScanToolDeviceImplementation.cs",
+          "sha": "de903d6caed797dd0e371ca7efe0abcbfce99bf3"
+        },
+        {
+          "repository": "robko01/robko01_retrofit_mb",
+          "path": "docs/pinmap.md",
+          "sha": "b1ccf5f4c5512257518031824bcfaca2132a8d5f"
+        },
+        {
+          "repository": "ohgeeceee/beemuu",
+          "path": "docs/v0.14.0_plan.md",
+          "sha": "97cc8b1d25511668db2257af5a7eb3fbabd05b24"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2021-12-1/conversion_log-2021-Dec-1_18-48.md",
+          "sha": "5909f8b99c11a53e79083f068a155b926519b198"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2022-2-18/conversion_log-2022-Feb-18_13-29.md",
+          "sha": "c05deec32484c36c8e52a2192717ce6747c2f068"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2022-5-30/conversion_log-2022-May-30_09-20.md",
+          "sha": "d1b7317fba50cfa2203fd45029cd0369065605f6"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2026-6-23/conversion_log-2026-Jun-23_15-09.md",
+          "sha": "5f42e415210c08b824dc659440f729f429b26ce3"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2021-12-1/conversion_log-2022-Feb-18_09-19.md",
+          "sha": "9309cb93db2985e01e1dff7a369eb156c1653401"
+        },
+        {
+          "repository": "trandi/esp32-self_balancing_robot",
+          "path": "arduino/SelfBalancingRobot4_ESP32/SelfBalancingRobot4_ESP32.ino",
+          "sha": "de11f459b13ba773ee1ecbf26c8978149a730244"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2023-11-17/conversion_log-2023-Nov-29_10-40.md",
+          "sha": "8c00dcc8b4e273af5b64c81c1cd13adbb1f2f1ec"
+        },
+        {
+          "repository": "NatLabRockies/SAM",
+          "path": "samples/CEC Module and Inverter Libraries/CEC Inverters/CEC Inverters 2024-11-18/conversion_log-2024-Nov-18_14-23.md",
+          "sha": "d5b880dd9a268f9413ec2516d633b7402257b381"
+        },
+        {
+          "repository": "ondrasalek/obd-studio",
+          "path": "docs/OBDLINK_EX.md",
+          "sha": "96bb0ca95ccc9d48403c8d443f37e569e9be0377"
+        },
+        {
+          "repository": "SenseiIssei/Caruspex",
+          "path": "PLAN.md",
+          "sha": "5128e0c8daaca80d9c574dc5cdca06dd1bcc437d"
+        },
+        {
+          "repository": "LCAD-UFES/carmen_lcad",
+          "path": "sharedlib/OpenJAUS/ojWheeltec/arm_horizontal_control_and_steering_angle_reading/main/stepperESP.cpp",
+          "sha": "a6ae40d9fb82683e7ad0693f322784595196fde7"
+        },
+        {
+          "repository": "T-WRX-YT/ESP32_OBDLink_Emulator",
+          "path": "README.md",
+          "sha": "bccb26d13a82331bfbad83908e7d88206153fdf2"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "CHANGELOG.md",
+          "sha": "7fea361036b89388da73709a22711ae2202e178c"
+        },
+        {
+          "repository": "jdvincent88/forscan-mac-port",
+          "path": "docs/ADAPTERS.md",
+          "sha": "95d53f6e1824cbac9cc6d99fb31ccbf42288e98b"
+        },
+        {
+          "repository": "ricott/sma.modbus",
+          "path": "lib/modbus/decodeData.js",
+          "sha": "8eeece5ad27f18a7596f5ab8f00105e6c751b50a"
+        },
+        {
+          "repository": "rhuitl/uClinux",
+          "path": "user/nmap/libpcap/tokdefs.h",
+          "sha": "9cd7280d6594130652d709534d086d1b7596b2ac"
+        },
+        {
+          "repository": "philock/RobotArmHardwareDriver",
+          "path": "include/pinConfig.h",
+          "sha": "608d247fbbceb2acae3ceb7a00090a924968b20a"
+        },
+        {
+          "repository": "jdvincent88/forscan-mac-port",
+          "path": "README.md",
+          "sha": "d7fa1be4b55a7e374712d35662aae3d61b4a8013"
+        },
+        {
+          "repository": "w-shackleton/android-netspoof",
+          "path": "androidnetspoof/src/main/jni/libpcap/tokdefs.h",
+          "sha": "3ef6c55531c4fe08f7b0bcf56efd6b10eff80805"
+        },
+        {
+          "repository": "FlorianSong/BagPype",
+          "path": "src/bagpype/dependencies/mmcif/STP.cif",
+          "sha": "7b96f905bba1f3fa3919778e90e619e795c7c588"
+        },
+        {
+          "repository": "RachitSMane/SE-Mini-Project-Team-11",
+          "path": "docs/testing-reports/README.md",
+          "sha": "0487d89276a609429a6e9a4a7eed77969612d21c"
+        },
+        {
+          "repository": "Asuswrt-Merlin/asuswrt-merlin.ng",
+          "path": "release/src-rt-5.02axhnd/bcmdrivers/broadcom/net/wl/impl51/main/components/opensource/libpcap_winpcap/tokdefs.h",
+          "sha": "4a69526725fb8a22ccbcf9955337d95d46d3f4cd"
+        },
+        {
+          "repository": "LCAD-UFES/carmen_lcad",
+          "path": "sharedlib/OpenJAUS/ojHercules/arm_horizontal_control_and_steering_angle_reading_no_calibration/main/stepperESP_old.cpp",
+          "sha": "451bdc804cff4f2f541635f4e89c089e3285cbcd"
+        },
+        {
+          "repository": "LCAD-UFES/carmen_lcad",
+          "path": "sharedlib/OpenJAUS/ojWheeltec/arm_horizontal_control_and_steering_angle_reading_no_calibration/main/stepperESP_old.cpp",
+          "sha": "451bdc804cff4f2f541635f4e89c089e3285cbcd"
+        },
+        {
+          "repository": "ehsanasgari/dimotif",
+          "path": "ELM_evaluation/MOD_CDK_1/ppe_freq.txt",
+          "sha": "4c890165faf0c5fec544e0a51f23f03af4d0ff62"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"_11MP_StoredData.bin\"",
+      "exit_code": 0,
+      "total_count": 11,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "CHANGELOG.md",
+          "sha": "7fea361036b89388da73709a22711ae2202e178c"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "reports/marelli-security/MIUG4-11MP-storeddata.md",
+          "sha": "457383b1d6c0db3d0d6810e654dcdeb30d7435d3"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/GUZZIDIAG_BINARY_ANALYSIS.md",
+          "sha": "0e49a9f1f3bc1917c9eab036b96adf1e230d966a"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "experiments/marelli/PUSH-BLOCKED.md",
+          "sha": "24a55292d0794a8b3e342054f8d697379e00f9b2"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "reports/marelli-security/COVERAGE.md",
+          "sha": "c7c0b29b90fb66585085cab4beee0de30a4437b6"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "reports/marelli-security/ARTIFACT-COMPLETION.md",
+          "sha": "6fcdf665c4badb088236109770050de7181354a2"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/re/guzzidiag/GUZZIDIAG_BINARY_ANALYSIS.md",
+          "sha": "aa77d540e176fb80b96dda846e79ee86fb74aa16"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "reports/marelli-security/verify_miug4_storeddata_path.py",
+          "sha": "47710bf14566513c9f428030cc733a3972264100"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/catalog/ecus/11mp.json",
+          "sha": "f5447a41c92c2c6c2395e22898fd53df4114f38f"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "reports/marelli-security/miug4-storeddata-path-results.json",
+          "sha": "1419e8a6345f99a2242b6c08dbf333e2dc3ae2cb"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/re/guzzidiag/patch/0001-guzzionboard-marelli-checksums.patch",
+          "sha": "769cf4837b43f924b37a9deffd3757d2f78948c9"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"get_marelli_iaw15M\"",
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "moto ecu checksum",
+      "exit_code": 0,
+      "total_count": 2,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "NetworkDir/moto-ecu-checksum",
+          "description": "Verify and repair motorcycle ECU checksums: Bosch MSE6.0 / MSE8.0 / MG1, Yamaha MT, Honda Keihin, Dell'Orto and more. Python CLI + in-browser fixer.",
+          "default_branch": "main"
+        },
+        {
+          "repository": "dhanushanand-dev/LIN-Based-Automotive-Body-Control-Module-Prototype-for-Smart-Window-Motors",
+          "description": "STM32 LIN-master Body Control Module (BCM) prototype that controls automotive smart-window motor ECUs. The LIN protocol was reverse-engineered without an OEM LDF and includes diagnostic auto-detection, checksums, safety interlocks and fault handling.",
+          "default_branch": "main"
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "PcmHammer/PcmHammer",
+      "commit": "742cdceaa4f68cd5b8bcd6da3f0bc1d045d63550",
+      "tree_truncated": false,
+      "files": 964
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "tree_truncated": false,
+      "files": 154
+    },
+    {
+      "repository": "matfroh/hypermotard_821_logger",
+      "commit": "5625deb1e88bed8f0ffbed67fd825f92c2b5603e",
+      "tree_truncated": false,
+      "files": 29
+    },
+    {
+      "repository": "NetworkDir/moto-ecu-checksum",
+      "commit": "0849357fbdee09779a8b1a910ee3cc29e03325e3",
+      "tree_truncated": false,
+      "files": 17
+    },
+    {
+      "repository": "XMCesari/guzzidiag-nix",
+      "commit": "064c3b0e932df6560f16666d837fbae305e6b726",
+      "tree_truncated": false,
+      "files": 6
+    },
+    {
+      "repository": "emanuelemerlo/marelli-iaw-ecu-studio",
+      "commit": "07f91b0105c9746a58d9fecabc3866008887efee",
+      "tree_truncated": false,
+      "files": 235
+    },
+    {
+      "repository": "denandz/5am_util",
+      "commit": "73ba179513bf750004e9e06e6262d94d6c300260",
+      "tree_truncated": false,
+      "files": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "repository": "PcmHammer/PcmHammer",
+      "commit": "742cdceaa4f68cd5b8bcd6da3f0bc1d045d63550",
+      "path": "Apps/PcmLibrary/Devices/ScanToolDeviceImplementation.cs",
+      "size": 29032,
+      "git_blob_sha1": "de903d6caed797dd0e371ca7efe0abcbfce99bf3",
+      "sha256": "77567e81c3240978fe2875902022a8298f5809d91b6476047fb1fc8141783b11"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "README.md",
+      "size": 15783,
+      "git_blob_sha1": "aab6a7b7a43d505aedcf50d81c2eb61f86138745",
+      "sha256": "63c37925a66309dd2d653559f23ec1ddad24318bdeff4208f5a885129cbfbc60"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "config/ecu_id.json",
+      "size": 706,
+      "git_blob_sha1": "506f675cb4f3ce2bb47a03cab9da581cd43411a4",
+      "sha256": "b9f1631051bd9bf153e9ddf6b50532c769e184abd7f96c776cf5e85180aa8a92"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "config/fw_catalog.json",
+      "size": 78123,
+      "git_blob_sha1": "1818ed1710b31e2f4b794b89e2e59a3b30f37c05",
+      "sha256": "de8d24cb7f612d2c43a64fc0bae4444ae1efa85288f8d8093fe2606798ab7183"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "config/fw_layout.json",
+      "size": 1116,
+      "git_blob_sha1": "c94c0b4445f6c6f0deb66bbc2f02de33622dba08",
+      "sha256": "f807b59fd10e007a5a8dcbae7a5575641632a2fc2c55800b2e0c8ba5cd2aa73c"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "docs/PROTOCOL.md",
+      "size": 18550,
+      "git_blob_sha1": "8bb00b2336138b94fd7446d6cd7f8405f882e19d",
+      "sha256": "2df8f3f61240f7c6802e279851b25c75cfa4259c1fb942b105cff0282c51f236"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "patches/5am_util-first-wait.patch",
+      "size": 937,
+      "git_blob_sha1": "128e6c05d9e417456fa087a37777557a28e3a020",
+      "sha256": "644adef222f4ad1e9158e3e100cc3db349c403cfadc83fa402bf70a8b8d3dd53"
+    },
+    {
+      "repository": "matfroh/hypermotard_821_logger",
+      "commit": "5625deb1e88bed8f0ffbed67fd825f92c2b5603e",
+      "path": "README.md",
+      "size": 3378,
+      "git_blob_sha1": "e3414fc2a9a670b4f6865e151ae4ca87964a6ead",
+      "sha256": "68e051327f097b4bf7b42eb0da45faccdc8f867c7b25f45487d68bbb8e7ce4fc"
+    },
+    {
+      "repository": "NetworkDir/moto-ecu-checksum",
+      "commit": "0849357fbdee09779a8b1a910ee3cc29e03325e3",
+      "path": "README.md",
+      "size": 13802,
+      "git_blob_sha1": "0a4583c5ae2c7170bbfbf4edf2d889ed56653fd4",
+      "sha256": "94907f8b0178446c1a28ad66953efadaabecc1f5cd45735fac72d5665c39ccae"
+    },
+    {
+      "repository": "XMCesari/guzzidiag-nix",
+      "commit": "064c3b0e932df6560f16666d837fbae305e6b726",
+      "path": "README.md",
+      "size": 3980,
+      "git_blob_sha1": "790dfee781be9d1bf0fe112e64d76df1b7684f65",
+      "sha256": "a8ad995a1c38195c4da0078c99d79a30883d0902291ffac92f81f84fe8d06dc5"
+    },
+    {
+      "repository": "emanuelemerlo/marelli-iaw-ecu-studio",
+      "commit": "07f91b0105c9746a58d9fecabc3866008887efee",
+      "path": "README.md",
+      "size": 9559,
+      "git_blob_sha1": "17c46bfbb0c3a549004e0a264a37652437dfddaa",
+      "sha256": "b17a931b8f55516a7884ee96c798402815114332ccaa02233c2f24b27196c7ab"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "app/kline/flasher.py",
+      "size": 10044,
+      "git_blob_sha1": "55a2af7c33352e4083c253b8fbcf9dddf688e93f",
+      "sha256": "3ece71fe665e03c8e62f96abeb9b1344e5cb30e739b2d11f104427df55c5557a"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "app/kline/fw_codec.py",
+      "size": 2400,
+      "git_blob_sha1": "65eb9481309f53273a85ad5bc90bd6836a09444d",
+      "sha256": "5aad16e4cd441f5ae0330fc5e59ba4fcd7234cb12efbe81cc8b64336ccaccbe7"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "tests/test_flasher.py",
+      "size": 14902,
+      "git_blob_sha1": "4091d9546783b06a2a3a04b4f0708a6cbf9892e2",
+      "sha256": "0a302c0a6ae34b2d62399bcd2b3dc6b325b52f7e12421e7d090240ea2678af4f"
+    },
+    {
+      "repository": "Vasiy/onboard-logger",
+      "commit": "7caf4e59ae2ef83b94fa50fa11de1cdde89c8494",
+      "path": "tests/test_fw_codec.py",
+      "size": 2001,
+      "git_blob_sha1": "1fc7005ae633fe8343005e2d2b1a22d916866cd4",
+      "sha256": "c495e52c2401986fe4e594ab163da7e517154beecef5443196c93c25c4770b91"
+    },
+    {
+      "repository": "matfroh/hypermotard_821_logger",
+      "commit": "5625deb1e88bed8f0ffbed67fd825f92c2b5603e",
+      "path": "CSVs/hypermotard_fastlog_20261201_080710_raw.csv",
+      "size": 572379,
+      "git_blob_sha1": "01a7f9ddd1d287869dc96de3326ecf5b687f2899",
+      "sha256": "9d2c4e47b66313d0c7516963053b543738073ecacb81d14bef23dde2c1ae97cb"
+    },
+    {
+      "repository": "matfroh/hypermotard_821_logger",
+      "commit": "5625deb1e88bed8f0ffbed67fd825f92c2b5603e",
+      "path": "Ducati_Hypermotard_821_OBD2_KWP2000_Tuning_Guide.md",
+      "size": 39637,
+      "git_blob_sha1": "6699fcbe0f2075e1f80b0b30f5c7fd151d71de6f",
+      "sha256": "f639539ff1afeabc4bea7ed7c3bb14317685faa7c91064fb6cdcb05d299c6a76"
+    },
+    {
+      "repository": "matfroh/hypermotard_821_logger",
+      "commit": "5625deb1e88bed8f0ffbed67fd825f92c2b5603e",
+      "path": "python_scripts/DucatiFastLoggerApp.py",
+      "size": 7326,
+      "git_blob_sha1": "7fb13b9a595851a486bef14e5141d55f58a3032b",
+      "sha256": "bb2a8dc65c1dc1904472559a5897f6ae8d3824d0d5a47fe3d0055e66dec7f6b5"
+    },
+    {
+      "repository": "denandz/5am_util",
+      "commit": "73ba179513bf750004e9e06e6262d94d6c300260",
+      "path": "README.md",
+      "size": 5882,
+      "git_blob_sha1": "3b2d246d248a59bf9031626f3bf9dadf5e88d090",
+      "sha256": "dd31e5567d27c2f429d0e98a0b7fc2a7a739ff8a537126910d058537026e754c"
+    },
+    {
+      "repository": "denandz/5am_util",
+      "commit": "73ba179513bf750004e9e06e6262d94d6c300260",
+      "path": "main.c",
+      "size": 17400,
+      "git_blob_sha1": "734424a12d95c50dddc6bf49a1034d0f47dc9026",
+      "sha256": "a8c4f36a2ee2193b817a0124e85d20be5d2845559cd12ff5c9d65710b35c812f"
+    }
+  ],
+  "additional_search_summaries": [
+    {
+      "kind": "repositories",
+      "query": "GuzziCanDiag",
+      "total_count": 0,
+      "inspected_results": 0
+    },
+    {
+      "kind": "repositories",
+      "query": "IAW15x",
+      "total_count": 0,
+      "inspected_results": 0
+    },
+    {
+      "kind": "repositories",
+      "query": "Marelli checksum",
+      "total_count": 2,
+      "inspected_results": 2
+    },
+    {
+      "kind": "code",
+      "query": "\"STP33\"",
+      "total_count": 7328,
+      "inspected_results": 20,
+      "note": "noisy; not exhausted"
+    },
+    {
+      "kind": "repositories",
+      "query": "11MP ECU",
+      "total_count": 0,
+      "inspected_results": 0
+    },
+    {
+      "kind": "code",
+      "query": "\"ATP2 33\"",
+      "total_count": 6,
+      "inspected_results": 6,
+      "note": "All metadata hits in ahardkore/GuzziOnBoard; not independent"
+    }
+  ]
+}

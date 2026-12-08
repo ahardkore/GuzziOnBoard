@@ -1,0 +1,5505 @@
+{
+  "schema_version": 1,
+  "mode": "static-only",
+  "installer": {
+    "path": "EcmSpy_Mono_2.0-Setup.exe",
+    "size": 1035933,
+    "sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7"
+  },
+  "scope": "narrow research XDF storage and affine declarations versus installer XML; not physical semantics",
+  "files": [
+    {
+      "path": "B3R1D_source_research.xdf",
+      "size": 3779,
+      "sha256": "0cb59ea569e6f1cecaead7590314a82120bff3a67234f061dd665f4fa4b1e913",
+      "selector": "B3R1D",
+      "database": "BUE1D.xml",
+      "database_sha256": "3cd6a970d6b2590a734ae4fb5f029edbc0ea6e1df028ce8984ec33914f32d8f8",
+      "extent_equal": true,
+      "extent": 3444,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1616,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1644,
+              "storage_end": 1644,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1606,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1616,
+              "storage_end": 1616,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1792,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1932,
+              "storage_end": 1932,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1616,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1644,
+              "storage_end": 1644,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1606,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1616,
+              "storage_end": 1616,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1932,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 2072,
+              "storage_end": 2072,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1660,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1700,
+              "storage_end": 1700,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1644,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1660,
+              "storage_end": 1660,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2072,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2392,
+              "storage_end": 2392,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1660,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1700,
+              "storage_end": 1700,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1644,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1660,
+              "storage_end": 1660,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2392,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2712,
+              "storage_end": 2712,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1616,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1606,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 1792,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1616,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1606,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 1932,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.2500000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1660,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1644,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 2072,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1660,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1644,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2392,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "B3R2D_source_research.xdf",
+      "size": 3779,
+      "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1",
+      "selector": "B3R2D",
+      "database": "BUE2D.xml",
+      "database_sha256": "8eec163a1473ff294d194da2c30dc50c942442d3b9eea8cdededaf374d54c4fd",
+      "extent_equal": true,
+      "extent": 3796,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1872,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1900,
+              "storage_end": 1900,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1862,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1872,
+              "storage_end": 1872,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2048,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 2188,
+              "storage_end": 2188,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1872,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1900,
+              "storage_end": 1900,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1862,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1872,
+              "storage_end": 1872,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2188,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 2328,
+              "storage_end": 2328,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1916,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1956,
+              "storage_end": 1956,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1900,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1916,
+              "storage_end": 1916,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2328,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2648,
+              "storage_end": 2648,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1916,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1956,
+              "storage_end": 1956,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1900,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1916,
+              "storage_end": 1916,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2648,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2968,
+              "storage_end": 2968,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1872,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1862,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 2048,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1872,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1862,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 2188,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.2500000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1916,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1900,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 2328,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1916,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1900,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2648,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "B3R3D_source_research.xdf",
+      "size": 3779,
+      "sha256": "53e13f881cc580e4b4acac308afb00f2f7b4cb9a28789540ae9252a2b133554e",
+      "selector": "B3R3D",
+      "database": "BUE3D.xml",
+      "database_sha256": "52c26cda918516a451cfb75270fcd3107c802be931ff256bb059afbe2e1ea37e",
+      "extent_equal": true,
+      "extent": 3924,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1872,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 18,
+              "row_stride_bytes": 36,
+              "last_cell_end": 1908,
+              "storage_end": 1908,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1862,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1872,
+              "storage_end": 1872,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2048,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 18,
+              "row_stride_bytes": 18,
+              "last_cell_end": 2228,
+              "storage_end": 2228,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1872,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 18,
+              "row_stride_bytes": 36,
+              "last_cell_end": 1908,
+              "storage_end": 1908,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1862,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1872,
+              "storage_end": 1872,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2228,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 18,
+              "row_stride_bytes": 18,
+              "last_cell_end": 2408,
+              "storage_end": 2408,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1924,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1964,
+              "storage_end": 1964,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1908,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1924,
+              "storage_end": 1924,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2408,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2728,
+              "storage_end": 2728,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1924,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1964,
+              "storage_end": 1964,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1908,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1924,
+              "storage_end": 1924,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2728,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 3048,
+              "storage_end": 3048,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1872,
+            "size": 36,
+            "element_bytes": 2,
+            "elements": 18,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1862,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 2048,
+            "size": 180,
+            "element_bytes": 1,
+            "elements": 1,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": false,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1872,
+            "size": 36,
+            "element_bytes": 2,
+            "elements": 18,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1862,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 2228,
+            "size": 180,
+            "element_bytes": 1,
+            "elements": 1,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": false,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1924,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1908,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 2408,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 1,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": false,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1924,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1908,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2728,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 1,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": false,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUECB_source_research.xdf",
+      "size": 3769,
+      "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2",
+      "selector": "BUECB",
+      "database": "BUECB.xml",
+      "database_sha256": "38db0d669633b2eedd8b5e87237cad84e8aeb9d979ad6f771ed8eda709fb4893",
+      "extent_equal": true,
+      "extent": 1138,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 544,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 564,
+              "storage_end": 564,
+              "equation": "X"
+            },
+            "y": {
+              "address": 534,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 544,
+              "storage_end": 544,
+              "equation": "X"
+            },
+            "z": {
+              "address": 602,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 702,
+              "storage_end": 702,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 544,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 564,
+              "storage_end": 564,
+              "equation": "X"
+            },
+            "y": {
+              "address": 534,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 544,
+              "storage_end": 544,
+              "equation": "X"
+            },
+            "z": {
+              "address": 702,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 802,
+              "storage_end": 802,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 576,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 602,
+              "storage_end": 602,
+              "equation": "X"
+            },
+            "y": {
+              "address": 564,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 576,
+              "storage_end": 576,
+              "equation": "X"
+            },
+            "z": {
+              "address": 802,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 969,
+              "storage_end": 970,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 576,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 602,
+              "storage_end": 602,
+              "equation": "X"
+            },
+            "y": {
+              "address": 564,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 576,
+              "storage_end": 576,
+              "equation": "X"
+            },
+            "z": {
+              "address": 970,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1137,
+              "storage_end": 1138,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 544,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 534,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 602,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 544,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 534,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 702,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 576,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 564,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 802,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 576,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 564,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 970,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEGB_source_research.xdf",
+      "size": 3769,
+      "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1",
+      "selector": "BUEGB",
+      "database": "BUEGB.xml",
+      "database_sha256": "397072f02f4c699adfeb62dc8b10f916c747ac3698d41acf5a0f04ba878b16d7",
+      "extent_equal": true,
+      "extent": 1202,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 604,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 624,
+              "storage_end": 624,
+              "equation": "X"
+            },
+            "y": {
+              "address": 594,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 604,
+              "storage_end": 604,
+              "equation": "X"
+            },
+            "z": {
+              "address": 662,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 762,
+              "storage_end": 762,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 604,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 624,
+              "storage_end": 624,
+              "equation": "X"
+            },
+            "y": {
+              "address": 594,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 604,
+              "storage_end": 604,
+              "equation": "X"
+            },
+            "z": {
+              "address": 762,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 862,
+              "storage_end": 862,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 636,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 662,
+              "storage_end": 662,
+              "equation": "X"
+            },
+            "y": {
+              "address": 624,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 636,
+              "storage_end": 636,
+              "equation": "X"
+            },
+            "z": {
+              "address": 862,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1029,
+              "storage_end": 1030,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 636,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 662,
+              "storage_end": 662,
+              "equation": "X"
+            },
+            "y": {
+              "address": 624,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 636,
+              "storage_end": 636,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1030,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1197,
+              "storage_end": 1198,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 604,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 594,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 662,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 604,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 594,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 762,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 636,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 624,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 862,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 636,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 624,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 1030,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEGC_source_research.xdf",
+      "size": 3769,
+      "sha256": "b417b91afa7566f3aac242864017c54f8b25357f96f065088d50fcf43c11170a",
+      "selector": "BUEGC",
+      "database": "BUEGC.xml",
+      "database_sha256": "c6a64107800f147498db823fcb0f017f880688b6f27ea8422ecc2916ad37850b",
+      "extent_equal": true,
+      "extent": 1100,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 530,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 550,
+              "storage_end": 550,
+              "equation": "X"
+            },
+            "y": {
+              "address": 520,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 530,
+              "storage_end": 530,
+              "equation": "X"
+            },
+            "z": {
+              "address": 588,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 688,
+              "storage_end": 688,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 530,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 550,
+              "storage_end": 550,
+              "equation": "X"
+            },
+            "y": {
+              "address": 520,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 530,
+              "storage_end": 530,
+              "equation": "X"
+            },
+            "z": {
+              "address": 688,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 788,
+              "storage_end": 788,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 562,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 588,
+              "storage_end": 588,
+              "equation": "X"
+            },
+            "y": {
+              "address": 550,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 562,
+              "storage_end": 562,
+              "equation": "X"
+            },
+            "z": {
+              "address": 788,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 944,
+              "storage_end": 944,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 562,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 588,
+              "storage_end": 588,
+              "equation": "X"
+            },
+            "y": {
+              "address": 550,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 562,
+              "storage_end": 562,
+              "equation": "X"
+            },
+            "z": {
+              "address": 944,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 1100,
+              "storage_end": 1100,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 530,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 520,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 588,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 530,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 520,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 688,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 562,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 550,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 788,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 562,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 550,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 944,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEIA_source_research.xdf",
+      "size": 3769,
+      "sha256": "be63b340ce06195f08a573689bef92b6f4de6654b107d9cb28aac69cbe2688a2",
+      "selector": "BUEIA",
+      "database": "BUEIA.xml",
+      "database_sha256": "ddb1d8703068c01ae17d2a17ee80990afae8c48e4d0afe5c3229455a17952641",
+      "extent_equal": true,
+      "extent": 1056,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 486,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 506,
+              "storage_end": 506,
+              "equation": "X"
+            },
+            "y": {
+              "address": 476,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 486,
+              "storage_end": 486,
+              "equation": "X"
+            },
+            "z": {
+              "address": 544,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 644,
+              "storage_end": 644,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 486,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 506,
+              "storage_end": 506,
+              "equation": "X"
+            },
+            "y": {
+              "address": 476,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 486,
+              "storage_end": 486,
+              "equation": "X"
+            },
+            "z": {
+              "address": 644,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 744,
+              "storage_end": 744,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 518,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 544,
+              "storage_end": 544,
+              "equation": "X"
+            },
+            "y": {
+              "address": 506,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 518,
+              "storage_end": 518,
+              "equation": "X"
+            },
+            "z": {
+              "address": 744,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 900,
+              "storage_end": 900,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 518,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 544,
+              "storage_end": 544,
+              "equation": "X"
+            },
+            "y": {
+              "address": 506,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 518,
+              "storage_end": 518,
+              "equation": "X"
+            },
+            "z": {
+              "address": 900,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 1056,
+              "storage_end": 1056,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 486,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 476,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 544,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 486,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 476,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 644,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 518,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 506,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 744,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 518,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 506,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 900,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEIB_source_research.xdf",
+      "size": 3785,
+      "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13",
+      "selector": "BUEIB",
+      "database": "BUEIB.xml",
+      "database_sha256": "d5186e5c1ded066780d0c32c7d7de7d65a375f699cf72f863b5b486db0280e05",
+      "extent_equal": true,
+      "extent": 1210,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 612,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 632,
+              "storage_end": 632,
+              "equation": "X"
+            },
+            "y": {
+              "address": 602,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 612,
+              "storage_end": 612,
+              "equation": "X"
+            },
+            "z": {
+              "address": 670,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 770,
+              "storage_end": 770,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 612,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 632,
+              "storage_end": 632,
+              "equation": "X"
+            },
+            "y": {
+              "address": 602,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 612,
+              "storage_end": 612,
+              "equation": "X"
+            },
+            "z": {
+              "address": 770,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 870,
+              "storage_end": 870,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 644,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 670,
+              "storage_end": 670,
+              "equation": "X"
+            },
+            "y": {
+              "address": 632,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 644,
+              "storage_end": 644,
+              "equation": "X"
+            },
+            "z": {
+              "address": 870,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1037,
+              "storage_end": 1038,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 644,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 670,
+              "storage_end": 670,
+              "equation": "X"
+            },
+            "y": {
+              "address": 632,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 644,
+              "storage_end": 644,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1038,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1205,
+              "storage_end": 1206,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 612,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 602,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 670,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 612,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 602,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 770,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 644,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 632,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 870,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 644,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 632,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 1038,
+            "size": 168,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEJA_source_research.xdf",
+      "size": 3777,
+      "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef",
+      "selector": "BUEJA",
+      "database": "BUEKA.xml",
+      "database_sha256": "cd5b5214a24e8fdea965dec01901a16636b3b362a197a11ba4dc85ee8a13d972",
+      "extent_equal": true,
+      "extent": 1072,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 502,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 522,
+              "storage_end": 522,
+              "equation": "X"
+            },
+            "y": {
+              "address": 492,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 502,
+              "storage_end": 502,
+              "equation": "X"
+            },
+            "z": {
+              "address": 560,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 660,
+              "storage_end": 660,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 502,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 20,
+              "last_cell_end": 522,
+              "storage_end": 522,
+              "equation": "X"
+            },
+            "y": {
+              "address": 492,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 502,
+              "storage_end": 502,
+              "equation": "X"
+            },
+            "z": {
+              "address": 660,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 760,
+              "storage_end": 760,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 534,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 560,
+              "storage_end": 560,
+              "equation": "X"
+            },
+            "y": {
+              "address": 522,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 534,
+              "storage_end": 534,
+              "equation": "X"
+            },
+            "z": {
+              "address": 760,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 916,
+              "storage_end": 916,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 534,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 13,
+              "row_stride_bytes": 26,
+              "last_cell_end": 560,
+              "storage_end": 560,
+              "equation": "X"
+            },
+            "y": {
+              "address": 522,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 12,
+              "row_stride_bytes": 12,
+              "last_cell_end": 534,
+              "storage_end": 534,
+              "equation": "X"
+            },
+            "z": {
+              "address": 916,
+              "element_bytes": 1,
+              "rows": 12,
+              "cols": 13,
+              "row_stride_bytes": 13,
+              "last_cell_end": 1072,
+              "storage_end": 1072,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 502,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 492,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 560,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 502,
+            "size": 20,
+            "element_bytes": 2,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 492,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 660,
+            "size": 100,
+            "element_bytes": 1,
+            "elements": 100,
+            "scale": "0.2500000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 534,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 522,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 760,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 534,
+            "size": 26,
+            "element_bytes": 2,
+            "elements": 13,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 522,
+            "size": 12,
+            "element_bytes": 1,
+            "elements": 12,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 916,
+            "size": 156,
+            "element_bytes": 1,
+            "elements": 156,
+            "scale": "1.0000000",
+            "translate": "0E-7"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEOD_source_research.xdf",
+      "size": 3771,
+      "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948",
+      "selector": "BUEOD",
+      "database": "BUEOD.xml",
+      "database_sha256": "3761fb1fe9f7e8b8c3d16af9592272ab31735182f02559fc7e25c36186c4d4e5",
+      "extent_equal": true,
+      "extent": 2820,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1192,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1220,
+              "storage_end": 1220,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1182,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1192,
+              "storage_end": 1192,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1308,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1448,
+              "storage_end": 1448,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1192,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1220,
+              "storage_end": 1220,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1182,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1192,
+              "storage_end": 1192,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1536,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1676,
+              "storage_end": 1676,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1236,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1276,
+              "storage_end": 1276,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1220,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1236,
+              "storage_end": 1236,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1816,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2136,
+              "storage_end": 2136,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1236,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1276,
+              "storage_end": 1276,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1220,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1236,
+              "storage_end": 1236,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2136,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2456,
+              "storage_end": 2456,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1192,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1182,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 1308,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1192,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1182,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 1536,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1236,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1220,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 1816,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1236,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1220,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2136,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEWD_source_research.xdf",
+      "size": 3771,
+      "sha256": "ee7f058de44f71a7f782affea117af6379da4d0cdb86de5e6511e73c7f6c9b8c",
+      "selector": "BUEWD",
+      "database": "BUEWD.xml",
+      "database_sha256": "742f11000d1dd6a865811f225292e456383fd33ce2f616c5dd14626cea4c91f2",
+      "extent_equal": true,
+      "extent": 3156,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1376,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1404,
+              "storage_end": 1404,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1366,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1376,
+              "storage_end": 1376,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1492,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1632,
+              "storage_end": 1632,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1376,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1404,
+              "storage_end": 1404,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1366,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1376,
+              "storage_end": 1376,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1632,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1772,
+              "storage_end": 1772,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1420,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1460,
+              "storage_end": 1460,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1404,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1420,
+              "storage_end": 1420,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1816,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2136,
+              "storage_end": 2136,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1420,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1460,
+              "storage_end": 1460,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1404,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1420,
+              "storage_end": 1420,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2136,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2456,
+              "storage_end": 2456,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1376,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1366,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 1492,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1376,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1366,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 1632,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1420,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1404,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 1816,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1420,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1404,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2136,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEYD_source_research.xdf",
+      "size": 3771,
+      "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac",
+      "selector": "BUEYD",
+      "database": "BUEYD.xml",
+      "database_sha256": "dfc179dfca0100985a464939c9300adb62777be96d315b83d871023720395d6a",
+      "extent_equal": true,
+      "extent": 3272,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1392,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1420,
+              "storage_end": 1420,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1382,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1392,
+              "storage_end": 1392,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1536,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1676,
+              "storage_end": 1676,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1392,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1420,
+              "storage_end": 1420,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1382,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1392,
+              "storage_end": 1392,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1676,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1816,
+              "storage_end": 1816,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1436,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1476,
+              "storage_end": 1476,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1420,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1436,
+              "storage_end": 1436,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1816,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2136,
+              "storage_end": 2136,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1436,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1476,
+              "storage_end": 1476,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1420,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1436,
+              "storage_end": 1436,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2136,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2456,
+              "storage_end": 2456,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1392,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1382,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 1536,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1392,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1382,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 1676,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.25000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1436,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1420,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 1816,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1436,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1420,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2136,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.00000000",
+            "translate": "0E-8"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    },
+    {
+      "path": "BUEZD_source_research.xdf",
+      "size": 3771,
+      "sha256": "b0f228b84a559179122bb623302b2aab95abafa00fa9b9bed8b31cf25e4a4e64",
+      "selector": "BUEZD",
+      "database": "BUEZD.xml",
+      "database_sha256": "37debf133bcf4520b737569cd7846725f4167aba6ec3be0256c4f1c3fd7e6549",
+      "extent_equal": true,
+      "extent": 3412,
+      "tables": [
+        {
+          "title": "Tab_Spark_Front",
+          "uniqueid": 1,
+          "axes": {
+            "x": {
+              "address": 1552,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1580,
+              "storage_end": 1580,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1542,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1552,
+              "storage_end": 1552,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1792,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 1932,
+              "storage_end": 1932,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Spark_Rear",
+          "uniqueid": 2,
+          "axes": {
+            "x": {
+              "address": 1552,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 14,
+              "row_stride_bytes": 28,
+              "last_cell_end": 1580,
+              "storage_end": 1580,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1542,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 10,
+              "row_stride_bytes": 10,
+              "last_cell_end": 1552,
+              "storage_end": 1552,
+              "equation": "X"
+            },
+            "z": {
+              "address": 1932,
+              "element_bytes": 1,
+              "rows": 10,
+              "cols": 14,
+              "row_stride_bytes": 14,
+              "last_cell_end": 2072,
+              "storage_end": 2072,
+              "equation": "X*0.25"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Front",
+          "uniqueid": 3,
+          "axes": {
+            "x": {
+              "address": 1596,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1636,
+              "storage_end": 1636,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1580,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1596,
+              "storage_end": 1596,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2072,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2392,
+              "storage_end": 2392,
+              "equation": "X"
+            }
+          }
+        },
+        {
+          "title": "Tab_Fuel_Rear",
+          "uniqueid": 4,
+          "axes": {
+            "x": {
+              "address": 1596,
+              "element_bytes": 2,
+              "rows": 1,
+              "cols": 20,
+              "row_stride_bytes": 40,
+              "last_cell_end": 1636,
+              "storage_end": 1636,
+              "equation": "X"
+            },
+            "y": {
+              "address": 1580,
+              "element_bytes": 1,
+              "rows": 1,
+              "cols": 16,
+              "row_stride_bytes": 16,
+              "last_cell_end": 1596,
+              "storage_end": 1596,
+              "equation": "X"
+            },
+            "z": {
+              "address": 2392,
+              "element_bytes": 1,
+              "rows": 16,
+              "cols": 20,
+              "row_stride_bytes": 20,
+              "last_cell_end": 2712,
+              "storage_end": 2712,
+              "equation": "X"
+            }
+          }
+        }
+      ],
+      "comparisons": [
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1552,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1542,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Front",
+          "axis": "z",
+          "source_name": "Timing Table Front",
+          "source": {
+            "offset": 1792,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "x",
+          "source_name": "Timing Table RPM Axis",
+          "source": {
+            "offset": 1552,
+            "size": 28,
+            "element_bytes": 2,
+            "elements": 14,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "y",
+          "source_name": "Timing Table Load Axis",
+          "source": {
+            "offset": 1542,
+            "size": 10,
+            "element_bytes": 1,
+            "elements": 10,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Spark_Rear",
+          "axis": "z",
+          "source_name": "Timing Table Rear",
+          "source": {
+            "offset": 1932,
+            "size": 140,
+            "element_bytes": 1,
+            "elements": 140,
+            "scale": "0.250000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1596,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1580,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Front",
+          "axis": "z",
+          "source_name": "Fuel Map Front",
+          "source": {
+            "offset": 2072,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "x",
+          "source_name": "Fuel Map RPM Axis",
+          "source": {
+            "offset": 1596,
+            "size": 40,
+            "element_bytes": 2,
+            "elements": 20,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "y",
+          "source_name": "Fuel Map Load Axis",
+          "source": {
+            "offset": 1580,
+            "size": 16,
+            "element_bytes": 1,
+            "elements": 16,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "affine_math": true
+          }
+        },
+        {
+          "table": "Tab_Fuel_Rear",
+          "axis": "z",
+          "source_name": "Fuel Map Rear",
+          "source": {
+            "offset": 2392,
+            "size": 320,
+            "element_bytes": 1,
+            "elements": 320,
+            "scale": "1.000000",
+            "translate": "0.000000"
+          },
+          "checks": {
+            "address": true,
+            "width": true,
+            "elements": true,
+            "storage_size": true,
+            "normal_region": true,
+            "rows": true,
+            "cols": true,
+            "stride": true,
+            "affine_math": true
+          }
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "files": 13,
+    "tables": 52,
+    "axes": 156,
+    "failed_checks": 4
+  },
+  "programming_authorized": false
+}

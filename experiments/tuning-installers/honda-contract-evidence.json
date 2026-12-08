@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "verified_artifacts": 26,
+  "pinned_repositories": {
+    "Adeen117/HondaECU": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+    "AlexDev-TH/TunerPro-HondaECU": "faecb891fd1f009b11fc0ce752cc173b5e41f096",
+    "AlexKovalevich/HondaECU": "db0a6cb8e516aac2406a231380c93e258c722b7c",
+    "Cyclegadget/HONDAECU_2.1": "fccb310639daa48e9d0731d098087c7a92f9726e",
+    "WiseNoodle/honda-moto-ecu-suite": "85431bd831b2c50a640fac35dccf36c09df20c07",
+    "aeaphichart/HondaECU-1": "b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+    "atoid/ECUemu": "9d61d60600cd6c0cd634738586db91b9b41dfae4",
+    "neilson66/CBR250r-remap": "6bd7f48c491fb72f5c41c61bf1dda5388412ce8a",
+    "traeak/gromecu": "33c8fb26114a834ed0f874e40f66be79465b69a5"
+  },
+  "identical_blob_groups": [
+    [
+      {
+        "repository": "Cyclegadget/HONDAECU_2.1",
+        "path": "src/threads/kline.py"
+      },
+      {
+        "repository": "Adeen117/HondaECU",
+        "path": "src/threads/kline.py"
+      },
+      {
+        "repository": "aeaphichart/HondaECU-1",
+        "path": "src/threads/kline.py"
+      }
+    ]
+  ],
+  "captures": [
+    {
+      "repository": "atoid/ECUemu",
+      "commit": "9d61d60600cd6c0cd634738586db91b9b41dfae4",
+      "path": "logs/ECU-2018-04-18T04-31-52.txt",
+      "sha256": "8b4d4273a8af91662f5da094bdb4b6aa808f1687d9e2f87d37d5a2ca421333de",
+      "source_attribution": "ECUemu README: running CB500F, year/ECU part unspecified",
+      "observations": {
+        "lines": 760,
+        "blank_lines": 0,
+        "timestamped_records": 760,
+        "valid_type02_envelopes": 760,
+        "types_observed": {
+          "02": 760
+        },
+        "table71_ids": {
+          "11": 380,
+          "d1": 380
+        },
+        "rejected_records": [],
+        "first_timestamp_text": "04:31:53.0164",
+        "last_timestamp_text": "04:47:39.0989",
+        "lexical_timestamp_backsteps": 0,
+        "timestamp_units_interpreted": false,
+        "type7e_or_0e_candidates": 0,
+        "complete_request_response_pairs_established": false,
+        "a01_programming_evidence": false
+      }
+    },
+    {
+      "repository": "atoid/ECUemu",
+      "commit": "9d61d60600cd6c0cd634738586db91b9b41dfae4",
+      "path": "logs/ECU-2018-04-23T18-34-50.txt",
+      "sha256": "ab6cf91267b943d7f0513901574ad64ea5edee48dcab460e6b3bdcd3b6ae6359",
+      "source_attribution": "ECUemu README: running CB500F, year/ECU part unspecified",
+      "observations": {
+        "lines": 1382,
+        "blank_lines": 0,
+        "timestamped_records": 1382,
+        "valid_type02_envelopes": 1382,
+        "types_observed": {
+          "02": 1382
+        },
+        "table71_ids": {
+          "11": 691,
+          "d1": 691
+        },
+        "rejected_records": [],
+        "first_timestamp_text": "18:34:52.0889",
+        "last_timestamp_text": "19:03:38.0146",
+        "lexical_timestamp_backsteps": 0,
+        "timestamp_units_interpreted": false,
+        "type7e_or_0e_candidates": 0,
+        "complete_request_response_pairs_established": false,
+        "a01_programming_evidence": false
+      }
+    }
+  ],
+  "downloaded_code_executed": false,
+  "serial_or_ecu_access": false,
+  "a01_programming_contract_closed": false,
+  "a01_recovery_contract_closed": false,
+  "absence_means_global_nonexistence": false
+}

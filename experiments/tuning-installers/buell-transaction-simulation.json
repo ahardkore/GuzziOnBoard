@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "mode": "simulation-only",
+  "scope": "synthetic 32-byte EEPROM state and three changed bytes, not physical behavior",
+  "source_relation": "host acceptance design motivated by pinned EcmSpy verification paths; not an emulator",
+  "cases": [
+    {
+      "fault": "timeout_before_write",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "timeout_before_write",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": true,
+      "model_oracle_sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "timeout_before_write",
+      "at_changed_byte": 1,
+      "host_status": "unverified",
+      "reason": "timeout_before_write",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "timeout_before_write",
+      "at_changed_byte": 2,
+      "host_status": "unverified",
+      "reason": "timeout_before_write",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "timeout_after_write",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "timeout_after_write",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "timeout_after_write",
+      "at_changed_byte": 1,
+      "host_status": "unverified",
+      "reason": "timeout_after_write",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "timeout_after_write",
+      "at_changed_byte": 2,
+      "host_status": "unverified",
+      "reason": "timeout_after_write",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "power_cut_after_write",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "power_cut_after_write",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "power_cut_after_write",
+      "at_changed_byte": 1,
+      "host_status": "unverified",
+      "reason": "power_cut_after_write",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "power_cut_after_write",
+      "at_changed_byte": 2,
+      "host_status": "unverified",
+      "reason": "power_cut_after_write",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "drop_write",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": true,
+      "model_oracle_sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "drop_write",
+      "at_changed_byte": 1,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "drop_write",
+      "at_changed_byte": 2,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "wrong_readback",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "wrong_readback",
+      "at_changed_byte": 1,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "wrong_readback",
+      "at_changed_byte": 2,
+      "host_status": "unverified",
+      "reason": "byte_readback_mismatch",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "cancel_before_write",
+      "at_changed_byte": 0,
+      "host_status": "cancelled",
+      "reason": "cancelled_before_next_write",
+      "attempted_offsets": [],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": true,
+      "model_oracle_sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "cancel_before_write",
+      "at_changed_byte": 1,
+      "host_status": "cancelled",
+      "reason": "cancelled_before_next_write",
+      "attempted_offsets": [
+        2
+      ],
+      "confirmed_offsets": [
+        2
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "eb1a1bbb616a864ef3a49a2b1dd8ebd7b18ec2a6c234ff7b9ff48dfd743d3622",
+      "observational_gap": false
+    },
+    {
+      "fault": "cancel_before_write",
+      "at_changed_byte": 2,
+      "host_status": "cancelled",
+      "reason": "cancelled_before_next_write",
+      "attempted_offsets": [
+        2,
+        7
+      ],
+      "confirmed_offsets": [
+        2,
+        7
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "c0411d747a1ad28bec0a05a671114c3db375e30d34054a272c31232b92bb2341",
+      "observational_gap": false
+    },
+    {
+      "fault": "none",
+      "at_changed_byte": 0,
+      "host_status": "verified_in_model",
+      "reason": "all_modeled_observations_equal",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7,
+        13
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "preimage_changed",
+      "at_changed_byte": 0,
+      "host_status": "rejected",
+      "reason": "preimage_mismatch",
+      "attempted_offsets": [],
+      "confirmed_offsets": [],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "bede29f96937e63f4f92f40e25f5bd20e43d84d60d21642f3ca9250534e990cb",
+      "observational_gap": false
+    },
+    {
+      "fault": "cancel_before_final_check",
+      "at_changed_byte": 0,
+      "host_status": "cancelled",
+      "reason": "cancelled_before_final_check",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7,
+        13
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "final_read_error",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "final_read_unavailable",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7,
+        13
+      ],
+      "model_oracle_target_equal": true,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "94282d3d39fde12bc89a733c9da0fd905e72ede3757bb1bc4d3eb8b0f73698dd",
+      "observational_gap": false
+    },
+    {
+      "fault": "late_external_change",
+      "at_changed_byte": 0,
+      "host_status": "unverified",
+      "reason": "full_readback_mismatch",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7,
+        13
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": false,
+      "model_oracle_sha256": "72a10d439b30a8c998cb59334f44bb36274649d81e5a437d4d72d70c733c3923",
+      "observational_gap": false
+    },
+    {
+      "fault": "forged_reads",
+      "at_changed_byte": 0,
+      "host_status": "verified_in_model",
+      "reason": "all_modeled_observations_equal",
+      "attempted_offsets": [
+        2,
+        7,
+        13
+      ],
+      "confirmed_offsets": [
+        2,
+        7,
+        13
+      ],
+      "model_oracle_target_equal": false,
+      "model_oracle_original_equal": true,
+      "model_oracle_sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "observational_gap": true
+    }
+  ],
+  "case_count": 24,
+  "observational_gaps": 1,
+  "automatic_retries": false,
+  "automatic_rollback": false,
+  "hardware_validation_claimed": false,
+  "programming_authorized": false
+}

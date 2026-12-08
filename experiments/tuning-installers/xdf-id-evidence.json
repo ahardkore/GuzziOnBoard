@@ -1,0 +1,6417 @@
+{
+  "schema_version": 3,
+  "scope": "declared IDs, axis selectors/references and raw EMBEDDEDDATA attribute census only",
+  "storage_descriptor_count": 16023,
+  "storage_attributes": {
+    "mmedtypeflags": [
+      {
+        "raw_value": null,
+        "count": 6300
+      },
+      {
+        "raw_value": "0x01",
+        "count": 134
+      },
+      {
+        "raw_value": "0x02",
+        "count": 6700
+      },
+      {
+        "raw_value": "0x03",
+        "count": 2802
+      },
+      {
+        "raw_value": "0x04",
+        "count": 58
+      },
+      {
+        "raw_value": "0x06",
+        "count": 29
+      }
+    ],
+    "mmedelementsizebits": [
+      {
+        "raw_value": "16",
+        "count": 10736
+      },
+      {
+        "raw_value": "32",
+        "count": 56
+      },
+      {
+        "raw_value": "8",
+        "count": 5231
+      }
+    ],
+    "mmedstartbit": [
+      {
+        "raw_value": null,
+        "count": 16023
+      }
+    ]
+  },
+  "axis_selectors": [
+    {
+      "type": "1",
+      "axes": 292,
+      "link_attribute_present": 8,
+      "link_attribute_nonempty": 8,
+      "own_address_attribute_present": 291,
+      "link_and_own_address_present": 8
+    },
+    {
+      "type": "3",
+      "axes": 2926,
+      "link_attribute_present": 2855,
+      "link_attribute_nonempty": 2855,
+      "own_address_attribute_present": 172,
+      "link_and_own_address_present": 172
+    }
+  ],
+  "normalisation": "GuzziOnBoard maps.py _normalise_id at documented baseline",
+  "totals": {
+    "files": 128,
+    "files_with_duplicate_ids": 1,
+    "duplicate_id_groups": 1,
+    "ambiguous_axis_links": 0
+  },
+  "files": [
+    {
+      "path": "aprilia/15P_1P0Z_V1.02.xdf",
+      "size": 59154,
+      "sha256": "dd63d9379b0f4bccb48226e8dbc73a4f926983b68a00e93582a689e6d08c268d",
+      "object_id_count": 34,
+      "axis_link_count": 10,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 98,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 98
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 11
+          },
+          {
+            "raw_value": "8",
+            "count": 87
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 98
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 10,
+          "link_attribute_present": 10,
+          "link_attribute_nonempty": 10,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/5AM_Aprilia_GP850_V1.00.xdf",
+      "size": 106954,
+      "sha256": "5faa1272cf6b8f70a9811b26dcc2460db3bb967385e0808d0a60e6434fcf2e2d",
+      "object_id_count": 66,
+      "axis_link_count": 45,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 176,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 39
+          },
+          {
+            "raw_value": "0x02",
+            "count": 113
+          },
+          {
+            "raw_value": "0x03",
+            "count": 24
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 130
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 176
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 45,
+          "link_attribute_present": 45,
+          "link_attribute_nonempty": 45,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/5AM_Aprilia_Mana_V1.38.xdf",
+      "size": 685461,
+      "sha256": "188fd543b639a7e7260245773466598dce5261c641e4333581abdb4ba17ab82c",
+      "object_id_count": 790,
+      "axis_link_count": 172,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 1200,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 93
+          },
+          {
+            "raw_value": "0x02",
+            "count": 916
+          },
+          {
+            "raw_value": "0x03",
+            "count": 191
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 1001
+          },
+          {
+            "raw_value": "32",
+            "count": 12
+          },
+          {
+            "raw_value": "8",
+            "count": 187
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 1200
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 174,
+          "link_attribute_present": 172,
+          "link_attribute_nonempty": 172,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/5AM_Aprilia_SRV850_V1.00.xdf",
+      "size": 110923,
+      "sha256": "05a5611cc3cf0146f495c45a237cba205ae7bf4412726500bc1e6e06275eb28b",
+      "object_id_count": 69,
+      "axis_link_count": 48,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 183,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 46
+          },
+          {
+            "raw_value": "0x02",
+            "count": 114
+          },
+          {
+            "raw_value": "0x03",
+            "count": 23
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 130
+          },
+          {
+            "raw_value": "8",
+            "count": 53
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 183
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 48,
+          "link_attribute_present": 48,
+          "link_attribute_nonempty": 48,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_Caponord_1200_1050Fxxx.xdf",
+      "size": 60891,
+      "sha256": "41fb9c0820c75d132040c6649939cd9435f605ecd2e0463952ec992296f28937",
+      "object_id_count": 35,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 97,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 93
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 88
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 97
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
+      "size": 62407,
+      "sha256": "f9fda80b3ca9f86cf9925f248574f2006e811250de3938511a049253d4a82468",
+      "object_id_count": 36,
+      "axis_link_count": 20,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 100,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 96
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 91
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 100
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 20,
+          "link_attribute_present": 20,
+          "link_attribute_nonempty": 20,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_1037AH01_V1.03.xdf",
+      "size": 109830,
+      "sha256": "fadec499563171e09b524d19af3d4ba37359b8c98229c0ba41b36d5ad52898b3",
+      "object_id_count": 66,
+      "axis_link_count": 37,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 184,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x02",
+            "count": 2
+          },
+          {
+            "raw_value": "0x03",
+            "count": 178
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 172
+          },
+          {
+            "raw_value": "32",
+            "count": 1
+          },
+          {
+            "raw_value": "8",
+            "count": 11
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 184
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 39,
+          "link_attribute_present": 37,
+          "link_attribute_nonempty": 37,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_1338XXxx_V0.14.xdf",
+      "size": 62393,
+      "sha256": "2af2607b10aa75bb8397c5e187112f341d9f8390ae53332594d08da604eb90ae",
+      "object_id_count": 36,
+      "axis_link_count": 20,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 100,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 96
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 91
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 100
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 20,
+          "link_attribute_present": 20,
+          "link_attribute_nonempty": 20,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_13A9XXxx_V0.15.xdf",
+      "size": 77971,
+      "sha256": "87bf77a4e0afce9c7dc6948ea9837e8283a70bd6d7ba9cd1455a08e68410f1da",
+      "object_id_count": 46,
+      "axis_link_count": 24,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 126,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 5
+          },
+          {
+            "raw_value": "0x03",
+            "count": 121
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 116
+          },
+          {
+            "raw_value": "8",
+            "count": 10
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 126
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 24,
+          "link_attribute_present": 24,
+          "link_attribute_nonempty": 24,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_40xxXXxx_V0.12.xdf",
+      "size": 60812,
+      "sha256": "7de8f76cf1c401183a206d1ca26ecab259414ed1a6cc123569d4352f7d17c266",
+      "object_id_count": 35,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 97,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 93
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 88
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 97
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_6403XXxx_V0.13.xdf",
+      "size": 60846,
+      "sha256": "4fb3bd314bdf15121591c2726fdab2767f277d1c9bc4e409f5619da6b682556a",
+      "object_id_count": 35,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 97,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 93
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 88
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 97
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_6404XXxx_V0.15.xdf",
+      "size": 60326,
+      "sha256": "1635544a8b43ac677c9c406d50b889b6cca1d1f06d9596988996c890bdacdac6",
+      "object_id_count": 36,
+      "axis_link_count": 24,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 100,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 96
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 91
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 100
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 24,
+          "link_attribute_present": 24,
+          "link_attribute_nonempty": 24,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_7614XXxx_V0.15.xdf",
+      "size": 62147,
+      "sha256": "b652d4e52866d1d36baad16d0d01e8ce41e838e95828c420002f0e3ea1983e8b",
+      "object_id_count": 37,
+      "axis_link_count": 24,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 103,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 99
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 94
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 103
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 24,
+          "link_attribute_present": 24,
+          "link_attribute_nonempty": 24,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/7SM_RSV4_7617XXxx_V0.15.xdf",
+      "size": 123729,
+      "sha256": "7b1beaa6ae174d7ad303ac8279a9d197c9b8cf88cec0f9cd0836f38986e497ca",
+      "object_id_count": 61,
+      "axis_link_count": 24,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 183,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 179
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 178
+          },
+          {
+            "raw_value": "8",
+            "count": 5
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 183
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 1,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        },
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 24,
+          "link_attribute_nonempty": 24,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
+      "size": 45537,
+      "sha256": "6ac6b4b2fa63a52a538ab0c9e4c520b4161c03ab0b94636cf1e59e8be9211cf1",
+      "object_id_count": 22,
+      "axis_link_count": 6,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 66,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 49
+          },
+          {
+            "raw_value": "0x02",
+            "count": 14
+          },
+          {
+            "raw_value": "0x03",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 17
+          },
+          {
+            "raw_value": "8",
+            "count": 49
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 66
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 6,
+          "link_attribute_present": 6,
+          "link_attribute_nonempty": 6,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
+      "size": 113526,
+      "sha256": "10a4678a87dda463222f16fe0d4b9cfc0e7ac24034bf9ddb09bcbdedf0872ed1",
+      "object_id_count": 62,
+      "axis_link_count": 34,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 180,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 45
+          },
+          {
+            "raw_value": "0x02",
+            "count": 131
+          },
+          {
+            "raw_value": "0x03",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 135
+          },
+          {
+            "raw_value": "8",
+            "count": 45
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 180
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 34,
+          "link_attribute_present": 34,
+          "link_attribute_nonempty": 34,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
+      "size": 114807,
+      "sha256": "a8911c57248dbfde58a921855b38ee3de6f2da2e968e9f00741b58f43ed72643",
+      "object_id_count": 60,
+      "axis_link_count": 34,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 180,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 45
+          },
+          {
+            "raw_value": "0x02",
+            "count": 133
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 135
+          },
+          {
+            "raw_value": "8",
+            "count": 45
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 180
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 34,
+          "link_attribute_present": 34,
+          "link_attribute_nonempty": 34,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "aprilia/MIUG3_Aprilia_SX125_464EA105_V1.00.xdf",
+      "size": 194306,
+      "sha256": "62493d3f683701ab2b8928a8e06a23447cacca444588daab841c064b2238b2e1",
+      "object_id_count": 121,
+      "axis_link_count": 45,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 299,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 77
+          },
+          {
+            "raw_value": "0x02",
+            "count": 131
+          },
+          {
+            "raw_value": "0x03",
+            "count": 91
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 220
+          },
+          {
+            "raw_value": "8",
+            "count": 79
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 299
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 45,
+          "link_attribute_present": 45,
+          "link_attribute_nonempty": 45,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "bmw/MBC1_BMW_C600_V1.01.xdf",
+      "size": 66758,
+      "sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb",
+      "object_id_count": 38,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 106,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 44
+          },
+          {
+            "raw_value": "0x02",
+            "count": 54
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 60
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 106
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 21,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "buell/B3R1D_source_research.xdf",
+      "size": 3779,
+      "sha256": "0cb59ea569e6f1cecaead7590314a82120bff3a67234f061dd665f4fa4b1e913",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/B3R2D_source_research.xdf",
+      "size": 3779,
+      "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/B3R3D_source_research.xdf",
+      "size": 3779,
+      "sha256": "53e13f881cc580e4b4acac308afb00f2f7b4cb9a28789540ae9252a2b133554e",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUECB_source_research.xdf",
+      "size": 3769,
+      "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEGB_source_research.xdf",
+      "size": 3769,
+      "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEGC_source_research.xdf",
+      "size": 3769,
+      "sha256": "b417b91afa7566f3aac242864017c54f8b25357f96f065088d50fcf43c11170a",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEIA_source_research.xdf",
+      "size": 3769,
+      "sha256": "be63b340ce06195f08a573689bef92b6f4de6654b107d9cb28aac69cbe2688a2",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEIB_source_research.xdf",
+      "size": 3785,
+      "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEJA_source_research.xdf",
+      "size": 3777,
+      "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEOD_source_research.xdf",
+      "size": 3771,
+      "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEWD_source_research.xdf",
+      "size": 3771,
+      "sha256": "ee7f058de44f71a7f782affea117af6379da4d0cdb86de5e6511e73c7f6c9b8c",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEYD_source_research.xdf",
+      "size": 3771,
+      "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "buell/BUEZD_source_research.xdf",
+      "size": 3771,
+      "sha256": "b0f228b84a559179122bb623302b2aab95abafa00fa9b9bed8b31cf25e4a4e64",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 12,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 4
+          },
+          {
+            "raw_value": "8",
+            "count": 8
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 12
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "ducati/15M_Ducati_750SS_V2.28.xdf",
+      "size": 48913,
+      "sha256": "3558a069117c27fb3a620901e911d6f5e0dcb537c0d299a885a5f87cbccd56e6",
+      "object_id_count": 27,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 77,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 72
+          },
+          {
+            "raw_value": "0x04",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 27
+          },
+          {
+            "raw_value": "8",
+            "count": 50
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 77
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 14,
+          "link_and_own_address_present": 14
+        }
+      ]
+    },
+    {
+      "path": "ducati/15M_Ducati_M900_V1.0.xdf",
+      "size": 64172,
+      "sha256": "413b4cac8c62bc9dfef3a8416e42cee239c4f3a54273a932d6024dfef06c5dcc",
+      "object_id_count": 38,
+      "axis_link_count": 25,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 106,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 100
+          },
+          {
+            "raw_value": "0x01",
+            "count": 1
+          },
+          {
+            "raw_value": "0x04",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 31
+          },
+          {
+            "raw_value": "8",
+            "count": 75
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 106
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 25,
+          "link_attribute_nonempty": 25,
+          "own_address_attribute_present": 14,
+          "link_and_own_address_present": 14
+        }
+      ]
+    },
+    {
+      "path": "ducati/16M_Duc748_916S_64k_V1.1.xdf",
+      "size": 39264,
+      "sha256": "6d455f36e53a81f15ba8a1e3e97ca6bd5bbfab00a2e19370a5d83b7bede2246c",
+      "object_id_count": 23,
+      "axis_link_count": 14,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 65,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 60
+          },
+          {
+            "raw_value": "0x04",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 19
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 65
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 14,
+          "link_attribute_present": 14,
+          "link_attribute_nonempty": 14,
+          "own_address_attribute_present": 9,
+          "link_and_own_address_present": 9
+        }
+      ]
+    },
+    {
+      "path": "ducati/59M_Ducati_1000SS_V1.28.xdf",
+      "size": 58223,
+      "sha256": "303894198e527d837699fc7cf5f57d4fdefaf4d64a9a41fec9170543ab7641d8",
+      "object_id_count": 30,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 88,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 34
+          },
+          {
+            "raw_value": "0x01",
+            "count": 3
+          },
+          {
+            "raw_value": "0x02",
+            "count": 50
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 70
+          },
+          {
+            "raw_value": "8",
+            "count": 18
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 88
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 21,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/59M_Ducati_ST4S_2003_1.01.xdf",
+      "size": 352453,
+      "sha256": "efb73aba4841e1720ce6c24a5ddc941c184416e8d4e2fbdd425116ad1667841d",
+      "object_id_count": 415,
+      "axis_link_count": 60,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 603,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 391
+          },
+          {
+            "raw_value": "0x01",
+            "count": 66
+          },
+          {
+            "raw_value": "0x02",
+            "count": 144
+          },
+          {
+            "raw_value": "0x04",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 531
+          },
+          {
+            "raw_value": "32",
+            "count": 5
+          },
+          {
+            "raw_value": "8",
+            "count": 67
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 603
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 60,
+          "link_attribute_present": 60,
+          "link_attribute_nonempty": 60,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/59M_Monster S4_2002_96508702B_V1.28.xdf",
+      "size": 62311,
+      "sha256": "d1a66314a102dccb0d501e1de6e2cedf8b72112ff11c68fe62b3faa6793f082b",
+      "object_id_count": 32,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 92,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 36
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          },
+          {
+            "raw_value": "0x02",
+            "count": 51
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 73
+          },
+          {
+            "raw_value": "8",
+            "count": 19
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 92
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 21,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/59M_Monster S4_28640191B_V1.30.xdf",
+      "size": 63219,
+      "sha256": "d7232abe727eb4352e39ff1607db51905802a9fc1c9c4144a842576f732716e9",
+      "object_id_count": 35,
+      "axis_link_count": 15,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 95,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 42
+          },
+          {
+            "raw_value": "0x01",
+            "count": 5
+          },
+          {
+            "raw_value": "0x02",
+            "count": 47
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 77
+          },
+          {
+            "raw_value": "8",
+            "count": 18
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 95
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 15,
+          "link_attribute_nonempty": 15,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/59M_SS-800_28640671A_V1.28.xdf",
+      "size": 62264,
+      "sha256": "a425ffe343add8f4a93b4d41559c32c0dd8a09745eb0a716094ad0119f1a10b2",
+      "object_id_count": 32,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 92,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 36
+          },
+          {
+            "raw_value": "0x01",
+            "count": 3
+          },
+          {
+            "raw_value": "0x02",
+            "count": 52
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 73
+          },
+          {
+            "raw_value": "8",
+            "count": 19
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 92
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 21,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_1198SP_96520411B_2.2.xdf",
+      "size": 77676,
+      "sha256": "29fdf7c3afa80a92c221ba74c369b9c73db9b31048ee6762af96b7f4d36ea3f8",
+      "object_id_count": 56,
+      "axis_link_count": 41,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 140,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 45
+          },
+          {
+            "raw_value": "0x02",
+            "count": 88
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 91
+          },
+          {
+            "raw_value": "8",
+            "count": 49
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 140
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 41,
+          "link_attribute_present": 41,
+          "link_attribute_nonempty": 41,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_1098R_22C3_013_V1.28.xdf",
+      "size": 78178,
+      "sha256": "0133ec9f61f3ba490f78fa22e7537d9ae47fd4e0acff31ef6d2c741af8d42d48",
+      "object_id_count": 54,
+      "axis_link_count": 46,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 144,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 60
+          },
+          {
+            "raw_value": "0x02",
+            "count": 76
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 78
+          },
+          {
+            "raw_value": "8",
+            "count": 66
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 144
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 46,
+          "link_attribute_present": 46,
+          "link_attribute_nonempty": 46,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_1098_S_DP_V1.1.xdf",
+      "size": 50180,
+      "sha256": "9626ea8ec72e7449cdec6863ecc82d4093be6962549f42d949fadf877e02a347",
+      "object_id_count": 34,
+      "axis_link_count": 20,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 82,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 32
+          },
+          {
+            "raw_value": "0x02",
+            "count": 45
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 50
+          },
+          {
+            "raw_value": "8",
+            "count": 32
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 82
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 20,
+          "link_attribute_present": 20,
+          "link_attribute_nonempty": 20,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
+      "size": 58801,
+      "sha256": "78b8e0f77742498991bb2c52f3902a49691ab2a8f589669ac13825051a237778",
+      "object_id_count": 40,
+      "axis_link_count": 28,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 106,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 26
+          },
+          {
+            "raw_value": "0x02",
+            "count": 74
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 77
+          },
+          {
+            "raw_value": "8",
+            "count": 29
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 106
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 28,
+          "link_attribute_present": 28,
+          "link_attribute_nonempty": 28,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_1198_328641831D_V1.27.xdf",
+      "size": 49602,
+      "sha256": "76f7845bc7e8efc5abbe5faff153c7b163df032fa7c13d57d8ab799b4d873451",
+      "object_id_count": 31,
+      "axis_link_count": 26,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 87,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 22
+          },
+          {
+            "raw_value": "0x02",
+            "count": 61
+          },
+          {
+            "raw_value": "0x03",
+            "count": 3
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 63
+          },
+          {
+            "raw_value": "8",
+            "count": 24
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 87
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 27,
+          "link_attribute_present": 26,
+          "link_attribute_nonempty": 26,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_1198_DP_V1.27.xdf",
+      "size": 59655,
+      "sha256": "b7d32dd2505374be1497bca37c8edbf7eda12b7722e523f4139ac60524450fa9",
+      "object_id_count": 40,
+      "axis_link_count": 28,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 106,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 25
+          },
+          {
+            "raw_value": "0x02",
+            "count": 75
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 78
+          },
+          {
+            "raw_value": "8",
+            "count": 28
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 106
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 28,
+          "link_attribute_present": 28,
+          "link_attribute_nonempty": 28,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
+      "size": 47903,
+      "sha256": "33deb1a9b3efa9ca8eb2f6b2b5e21dc7cac7e402842cbf688c08e4d677cfac60",
+      "object_id_count": 32,
+      "axis_link_count": 23,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 80,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 30
+          },
+          {
+            "raw_value": "0x02",
+            "count": 45
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 50
+          },
+          {
+            "raw_value": "8",
+            "count": 30
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 80
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 23,
+          "link_attribute_present": 23,
+          "link_attribute_nonempty": 23,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
+      "size": 46459,
+      "sha256": "901c599ddf525d19b5b7603ef5a7e45df73798d76581ff1e6da64e1b8a047c01",
+      "object_id_count": 31,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 75,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 27
+          },
+          {
+            "raw_value": "0x02",
+            "count": 43
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 48
+          },
+          {
+            "raw_value": "8",
+            "count": 27
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 75
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_848_V1.0.xdf",
+      "size": 16611,
+      "sha256": "ac6e7c95e83e41b42ffa3c8ffadc18f1e59547937a1401e42d1f885693282eea",
+      "object_id_count": 16,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 30,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 8
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 10
+          },
+          {
+            "raw_value": "8",
+            "count": 20
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 30
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_Hypermotard_1100_V1.0.xdf",
+      "size": 16944,
+      "sha256": "78e106977ef2b25c76e1fba31f98d2a12d184bdc2ca4ac592f9d2bbafb06bcf4",
+      "object_id_count": 17,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 31,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 21
+          },
+          {
+            "raw_value": "0x02",
+            "count": 8
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 10
+          },
+          {
+            "raw_value": "8",
+            "count": 21
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 31
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_MTS1000_HW103_V1.0.xdf",
+      "size": 13355,
+      "sha256": "32d839df1db637fca1eefbd5e131e725cdbdf967b070fcbf6d74206e702f2007",
+      "object_id_count": 14,
+      "axis_link_count": 6,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 24,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 15
+          },
+          {
+            "raw_value": "0x02",
+            "count": 8
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 9
+          },
+          {
+            "raw_value": "8",
+            "count": 15
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 24
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 6,
+          "link_attribute_present": 6,
+          "link_attribute_nonempty": 6,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_MTS1000_HW610_V1.0.xdf",
+      "size": 14737,
+      "sha256": "6fd3de622c0f465d5031bc7eb9c5952e92ccc2115aaffec19a4e1acb6636914a",
+      "object_id_count": 15,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 27,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 17
+          },
+          {
+            "raw_value": "0x02",
+            "count": 8
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 10
+          },
+          {
+            "raw_value": "8",
+            "count": 17
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 27
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_Multistrada_1100_V1.28.xdf",
+      "size": 68540,
+      "sha256": "d338d500fe096131660c0793efd5e9e146f5a806e93ab8c18b6eb32b72735fea",
+      "object_id_count": 38,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 110,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 80
+          },
+          {
+            "raw_value": "0x03",
+            "count": 10
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 89
+          },
+          {
+            "raw_value": "8",
+            "count": 21
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 110
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_S2_1000R_DP_V1.28.xdf",
+      "size": 68495,
+      "sha256": "35cac57f7bd1ad5e64d14fce42471bc1853323f713013ff6131a0082a9769527",
+      "object_id_count": 38,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 110,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 80
+          },
+          {
+            "raw_value": "0x03",
+            "count": 10
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 89
+          },
+          {
+            "raw_value": "8",
+            "count": 21
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 110
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_S2_800R_V1.28.xdf",
+      "size": 68499,
+      "sha256": "aa314426b9af61844853302274b5d869da60f1ee54fd517e13d70781eae3adc3",
+      "object_id_count": 38,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 110,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 80
+          },
+          {
+            "raw_value": "0x03",
+            "count": 10
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 89
+          },
+          {
+            "raw_value": "8",
+            "count": 21
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 110
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
+      "size": 14732,
+      "sha256": "f2d2957266f934dee9e1ab7437aeb8d77699854ce4e5613707fc2b35535a7e54",
+      "object_id_count": 15,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 27,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 17
+          },
+          {
+            "raw_value": "0x02",
+            "count": 8
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 10
+          },
+          {
+            "raw_value": "8",
+            "count": 17
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 27
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf",
+      "size": 86561,
+      "sha256": "c1ff0fd526ed43024291ef9fd346a676c291dfcbf19ab40ac18adbef6526edce",
+      "object_id_count": 49,
+      "axis_link_count": 25,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 133,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 33
+          },
+          {
+            "raw_value": "0x02",
+            "count": 87
+          },
+          {
+            "raw_value": "0x03",
+            "count": 13
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 95
+          },
+          {
+            "raw_value": "8",
+            "count": 38
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 133
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 29,
+          "link_attribute_present": 25,
+          "link_attribute_nonempty": 25,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf",
+      "size": 85223,
+      "sha256": "5af35df92a19c4d5a390c8ab3c3273dedd05e9a12c09099a4ac62e9e51ad8c85",
+      "object_id_count": 46,
+      "axis_link_count": 25,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 130,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 30
+          },
+          {
+            "raw_value": "0x02",
+            "count": 87
+          },
+          {
+            "raw_value": "0x03",
+            "count": 13
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 95
+          },
+          {
+            "raw_value": "8",
+            "count": 35
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 130
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 29,
+          "link_attribute_present": 25,
+          "link_attribute_nonempty": 25,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf",
+      "size": 85601,
+      "sha256": "a0ef34eb75e691f9035cbe24267af69099b3060a1e1f160f545a58abcc7c17ac",
+      "object_id_count": 47,
+      "axis_link_count": 25,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 131,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 31
+          },
+          {
+            "raw_value": "0x02",
+            "count": 87
+          },
+          {
+            "raw_value": "0x03",
+            "count": 13
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 95
+          },
+          {
+            "raw_value": "8",
+            "count": 36
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 131
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 29,
+          "link_attribute_present": 25,
+          "link_attribute_nonempty": 25,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_SF_Serie_V1.28.xdf",
+      "size": 54896,
+      "sha256": "88beac656b4a274140d69d5768a530c686c6b91a524607a046769b90b23b32eb",
+      "object_id_count": 34,
+      "axis_link_count": 25,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 94,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 21
+          },
+          {
+            "raw_value": "0x02",
+            "count": 67
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 71
+          },
+          {
+            "raw_value": "8",
+            "count": 23
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 94
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 27,
+          "link_attribute_present": 25,
+          "link_attribute_nonempty": 25,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf",
+      "size": 47875,
+      "sha256": "aa7f5fe591b4cfffa3026d854164db9ec52cadb8db1d9d7af7d512c70162931c",
+      "object_id_count": 29,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 83,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 19
+          },
+          {
+            "raw_value": "0x02",
+            "count": 58
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 64
+          },
+          {
+            "raw_value": "8",
+            "count": 19
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 83
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 25,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "gasgas/15P_00_GasGas450_V1.02.xdf",
+      "size": 79141,
+      "sha256": "0cb0657b5796ef8a2301a5ca7846daaff8c0fa1209b338d9cbd74f623e8db64f",
+      "object_id_count": 46,
+      "axis_link_count": 10,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 132,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 128
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 18
+          },
+          {
+            "raw_value": "8",
+            "count": 114
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 132
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 10,
+          "link_attribute_present": 10,
+          "link_attribute_nonempty": 10,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "gasgas/15P_00_GasGasFSR450_V1.02.xdf",
+      "size": 79141,
+      "sha256": "34b2572f263db467ab5bedbdc8b7817bcd70cad38ec43b9fe80b41d526322396",
+      "object_id_count": 46,
+      "axis_link_count": 10,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 132,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 128
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 18
+          },
+          {
+            "raw_value": "8",
+            "count": 114
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 132
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 10,
+          "link_attribute_present": 10,
+          "link_attribute_nonempty": 10,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "gasgas/15P_GasGasFE400_V1.00.xdf",
+      "size": 107699,
+      "sha256": "bf7c3e973e73e714348800684d136da97d5e47cecae8edbef96e871770328d9e",
+      "object_id_count": 60,
+      "axis_link_count": 2,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 174,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 174
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 16
+          },
+          {
+            "raw_value": "8",
+            "count": 158
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 174
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 2,
+          "link_attribute_present": 2,
+          "link_attribute_nonempty": 2,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "gilera/15P_1P10_V1.03.xdf",
+      "size": 58416,
+      "sha256": "a33ca048e09b62a3ee5c038490e856a29478eb736f91eebc8930135abbc59497",
+      "object_id_count": 37,
+      "axis_link_count": 18,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 97,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 96
+          },
+          {
+            "raw_value": "0x04",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 16
+          },
+          {
+            "raw_value": "8",
+            "count": 81
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 97
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 18,
+          "link_attribute_present": 18,
+          "link_attribute_nonempty": 18,
+          "own_address_attribute_present": 12,
+          "link_and_own_address_present": 12
+        }
+      ]
+    },
+    {
+      "path": "gilera/5AM_Gilera_GP800_V1.05.xdf",
+      "size": 55705,
+      "sha256": "5e683b3ce16ce1b4039b5ed23c15dc5fef0f063e34623eb721acf3c3982bde54",
+      "object_id_count": 36,
+      "axis_link_count": 11,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 88,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 50
+          },
+          {
+            "raw_value": "0x02",
+            "count": 15
+          },
+          {
+            "raw_value": "0x03",
+            "count": 23
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 38
+          },
+          {
+            "raw_value": "8",
+            "count": 50
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 88
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 11,
+          "link_attribute_present": 11,
+          "link_attribute_nonempty": 11,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-K0F-A01.xdf",
+      "size": 15911,
+      "sha256": "6213d2281f9e519d12a71fedc397ed478f9e74cc72afce6eeef60dd7ba6864b1",
+      "object_id_count": 13,
+      "axis_link_count": 12,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 31,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 25
+          },
+          {
+            "raw_value": "0x02",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 6
+          },
+          {
+            "raw_value": "8",
+            "count": 25
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 31
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 12,
+          "link_attribute_present": 12,
+          "link_attribute_nonempty": 12,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-K26-911.xdf",
+      "size": 14097,
+      "sha256": "92bafa58e80e86092aac05e1849c0a478fc7ab96406de20dbd686462443590ee",
+      "object_id_count": 12,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 28,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 22
+          },
+          {
+            "raw_value": "0x02",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 6
+          },
+          {
+            "raw_value": "8",
+            "count": 22
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 28
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-K26-B13.xdf",
+      "size": 12770,
+      "sha256": "0843dfa6f65ee9756bd5a860405fce48ed784a99e5502d4398911e518f4df95d",
+      "object_id_count": 11,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 25,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 5
+          },
+          {
+            "raw_value": "8",
+            "count": 20
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 25
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-K26-C31.xdf",
+      "size": 24483,
+      "sha256": "c9f20897170bfe1bd5638e9c3e77d3c0e4f50ff25f368d115c683b744fcce6a6",
+      "object_id_count": 24,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 52,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 37
+          },
+          {
+            "raw_value": "0x02",
+            "count": 13
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 15
+          },
+          {
+            "raw_value": "8",
+            "count": 37
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 52
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 3,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 3,
+          "link_and_own_address_present": 0
+        },
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-KYK-D12.xdf",
+      "size": 18666,
+      "sha256": "0849ebc1173d206dc55ca1ed6ec614e7eb8477cdb9c6b899aa4316c059ac384d",
+      "object_id_count": 11,
+      "axis_link_count": 14,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 33,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 13
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 9
+          },
+          {
+            "raw_value": "8",
+            "count": 24
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 33
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 14,
+          "link_attribute_present": 14,
+          "link_attribute_nonempty": 14,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-MEL.xdf",
+      "size": 105258,
+      "sha256": "7a0a9acd5e721d534f79a44e4796bb1fe42441fbe1e16a5ee948e1718e4dfedf",
+      "object_id_count": 67,
+      "axis_link_count": 92,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 199,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 199
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 170
+          },
+          {
+            "raw_value": "8",
+            "count": 29
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 199
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 92,
+          "link_attribute_present": 92,
+          "link_attribute_nonempty": 92,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-MGZ.xdf",
+      "size": 27593,
+      "sha256": "9679717ea6fd44a8fda99e1bf161976a9a24d2f1dd5c30d8ee35cc9285329364",
+      "object_id_count": 18,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 52,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 48
+          },
+          {
+            "raw_value": "0x02",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 24
+          },
+          {
+            "raw_value": "8",
+            "count": 28
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 52
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 22,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-MJW.xdf",
+      "size": 73399,
+      "sha256": "c47afb4a22038150d9f9b04c285e5702b20116bccda74636c87f55a5bb16814d",
+      "object_id_count": 91,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 161,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 161
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 77
+          },
+          {
+            "raw_value": "8",
+            "count": 84
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 161
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 22,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/38770-MKE-DataSettings.xdf",
+      "size": 23570,
+      "sha256": "9c26e69f09bfbec507736c8e9b65b0e81fcab3beaedfb38a0c1f9916103590d6",
+      "object_id_count": 14,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 42,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 36
+          },
+          {
+            "raw_value": "0x01",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "8",
+            "count": 42
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 42
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "honda/CB500_MGZ_A03_gob.xdf",
+      "size": 27943,
+      "sha256": "8a40a493f0766bab53dfa74d4a34d4a473e126011eb770553ece598d88f61426",
+      "object_id_count": 19,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 52,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 48
+          },
+          {
+            "raw_value": "0x02",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 24
+          },
+          {
+            "raw_value": "8",
+            "count": 28
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 52
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 22,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/CB500_MJW_gob.xdf",
+      "size": 71800,
+      "sha256": "05ff5586cd5af3ac70ff6edd9ba64d201f64d05d9c71cdbaff0d4c99ae1fcc54",
+      "object_id_count": 92,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 161,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 161
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 77
+          },
+          {
+            "raw_value": "8",
+            "count": 84
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 161
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 22,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/CBR1000RR_2012_US.xdf",
+      "size": 63564,
+      "sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415",
+      "object_id_count": 46,
+      "axis_link_count": 0,
+      "duplicate_ids": [
+        {
+          "normalised_id": "0x3268",
+          "declarations": [
+            {
+              "ordinal": 37,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl1"
+            },
+            {
+              "ordinal": 38,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl2"
+            },
+            {
+              "ordinal": 40,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl3"
+            },
+            {
+              "ordinal": 41,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl4"
+            },
+            {
+              "ordinal": 42,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl1"
+            },
+            {
+              "ordinal": 43,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl2"
+            },
+            {
+              "ordinal": 44,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl3"
+            },
+            {
+              "ordinal": 45,
+              "kind": "XDFTABLE",
+              "raw_id": "0x3268",
+              "title": "Cyl4"
+            }
+          ]
+        }
+      ],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 118,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 118
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 101
+          },
+          {
+            "raw_value": "8",
+            "count": 17
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 118
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 66,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 66,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/CBR1000RR_MEL_gob.xdf",
+      "size": 102753,
+      "sha256": "6e9a948646094ae3041374023dfebf8169059bfd25ea7b702366c7a2e6e20cd8",
+      "object_id_count": 68,
+      "axis_link_count": 92,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 199,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 199
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 170
+          },
+          {
+            "raw_value": "8",
+            "count": 29
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 199
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 92,
+          "link_attribute_present": 92,
+          "link_attribute_nonempty": 92,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/CRF110F_KYK_D12_gob.xdf",
+      "size": 18526,
+      "sha256": "134c58736f713d283cbe8f496ace6a60ecd9ac90cc848b5a9c41824ed5511033",
+      "object_id_count": 12,
+      "axis_link_count": 14,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 33,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 13
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 9
+          },
+          {
+            "raw_value": "8",
+            "count": 24
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 33
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 14,
+          "link_attribute_present": 14,
+          "link_attribute_nonempty": 14,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/HONDA_VFR1200F_MGE_701.xdf",
+      "size": 70723,
+      "sha256": "e96e3c5727416417970d35838d5dd581aa3e87d388e2ecc2f332b11222e7eb7a",
+      "object_id_count": 48,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 140,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 135
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          },
+          {
+            "raw_value": "0x04",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 84
+          },
+          {
+            "raw_value": "8",
+            "count": 56
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 140
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 67,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 67,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/HONDA_VFR1200F_MGE_773.xdf",
+      "size": 68805,
+      "sha256": "34c115c5989d38a8caf61b19212301e79cc2bed149efca59565ab1c750dde19a",
+      "object_id_count": 47,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 137,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 132
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          },
+          {
+            "raw_value": "0x04",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 83
+          },
+          {
+            "raw_value": "8",
+            "count": 54
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 137
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 67,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 67,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/HONDA_VFR1200F_MGE_D41.xdf",
+      "size": 68844,
+      "sha256": "890d5d6408ad58abe2db95bed856ab6b05f3f353bd110d9ecc9f2fb9ec33bf57",
+      "object_id_count": 47,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 137,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 132
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          },
+          {
+            "raw_value": "0x04",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 83
+          },
+          {
+            "raw_value": "8",
+            "count": 54
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 137
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 67,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 67,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/MSX125_K26_911_gob.xdf",
+      "size": 14474,
+      "sha256": "3753460641a6aa64b2b2d0114a1efb81c68ce8a6324746b8a082e4dcbd6206ba",
+      "object_id_count": 13,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 28,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 22
+          },
+          {
+            "raw_value": "0x02",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 6
+          },
+          {
+            "raw_value": "8",
+            "count": 22
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 28
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/MSX125_K26_B13_gob.xdf",
+      "size": 13145,
+      "sha256": "7de3a66dc09c071cc5f59afcce3b2982066c5453ff8291f9826517db638b0752",
+      "object_id_count": 12,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 25,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 20
+          },
+          {
+            "raw_value": "0x02",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 5
+          },
+          {
+            "raw_value": "8",
+            "count": 20
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 25
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/MSX125_K26_C31_gob.xdf",
+      "size": 24858,
+      "sha256": "bea344590ea70b1eb9c051c03a5c3dfec9a97a6bbf59fcdde0dc69dddb248310",
+      "object_id_count": 25,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 52,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 37
+          },
+          {
+            "raw_value": "0x02",
+            "count": 13
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 15
+          },
+          {
+            "raw_value": "8",
+            "count": 37
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 52
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 3,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 3,
+          "link_and_own_address_present": 0
+        },
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "honda/Z125M_K0F_A01_gob.xdf",
+      "size": 15866,
+      "sha256": "ae9d8f7a9d107a19a478a04f339976759dcbe2e54d526d5e46c8e0cc04281946",
+      "object_id_count": 14,
+      "axis_link_count": 12,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 31,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 25
+          },
+          {
+            "raw_value": "0x02",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 6
+          },
+          {
+            "raw_value": "8",
+            "count": 25
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 31
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 12,
+          "link_attribute_present": 12,
+          "link_attribute_nonempty": 12,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "husqvarna/MBC1_Nuda_900_V1.00.xdf",
+      "size": 67038,
+      "sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf",
+      "object_id_count": 38,
+      "axis_link_count": 21,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 106,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 44
+          },
+          {
+            "raw_value": "0x02",
+            "count": 54
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 60
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 106
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 21,
+          "link_attribute_present": 21,
+          "link_attribute_nonempty": 21,
+          "own_address_attribute_present": 7,
+          "link_and_own_address_present": 7
+        }
+      ]
+    },
+    {
+      "path": "malaguti/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf",
+      "size": 77219,
+      "sha256": "4b9d610e8f422eef6ddf701ff818cf84a394f3525ebf7b4c6e687d3bcda917dc",
+      "object_id_count": 49,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 129,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 47
+          },
+          {
+            "raw_value": "0x02",
+            "count": 82
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 54
+          },
+          {
+            "raw_value": "8",
+            "count": 75
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 129
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 22,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "morini/5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
+      "size": 69650,
+      "sha256": "378c0351bc4578cc49016530d629553c07443954f54a6f2742c239cb3667848f",
+      "object_id_count": 44,
+      "axis_link_count": 33,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 116,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 24
+          },
+          {
+            "raw_value": "0x02",
+            "count": 85
+          },
+          {
+            "raw_value": "0x03",
+            "count": 6
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 87
+          },
+          {
+            "raw_value": "8",
+            "count": 29
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 116
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 33,
+          "link_attribute_present": 33,
+          "link_attribute_nonempty": 33,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "morini/5AM_Morini_Corsaro_V1.25.xdf",
+      "size": 114313,
+      "sha256": "31874e90f98e80c18ee5ac7dfade0255dca6578eb7d72ec869fb465e45c194b9",
+      "object_id_count": 81,
+      "axis_link_count": 39,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 189,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 35
+          },
+          {
+            "raw_value": "0x02",
+            "count": 132
+          },
+          {
+            "raw_value": "0x03",
+            "count": 19
+          },
+          {
+            "raw_value": "0x06",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 145
+          },
+          {
+            "raw_value": "8",
+            "count": 44
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 189
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 44,
+          "link_attribute_present": 39,
+          "link_attribute_nonempty": 39,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "morini/5AM_Morini_GP_2_Lambda_V1.22.xdf",
+      "size": 39783,
+      "sha256": "c850ff147a77869235f769dbbd17629b373e84548b93fadf55023ba86f43a9b0",
+      "object_id_count": 27,
+      "axis_link_count": 22,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 71,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 21
+          },
+          {
+            "raw_value": "0x02",
+            "count": 44
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 45
+          },
+          {
+            "raw_value": "8",
+            "count": 26
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 71
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 24,
+          "link_attribute_present": 22,
+          "link_attribute_nonempty": 22,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "morini/5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf",
+      "size": 114316,
+      "sha256": "b629ae6ce0ff499176ecc43b69b4ec281cb0afd64f4e7b9d09c67167691b5703",
+      "object_id_count": 81,
+      "axis_link_count": 39,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 189,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 35
+          },
+          {
+            "raw_value": "0x02",
+            "count": 132
+          },
+          {
+            "raw_value": "0x03",
+            "count": 19
+          },
+          {
+            "raw_value": "0x06",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 145
+          },
+          {
+            "raw_value": "8",
+            "count": 44
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 189
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 44,
+          "link_attribute_present": 39,
+          "link_attribute_nonempty": 39,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/15M_428_00_GuzziDiag_V2.28.xdf",
+      "size": 49352,
+      "sha256": "5f408a78e0cfd0b0bec7b60d6edcc75b07dbda83fab12dd52e993b5d5ecd1f3b",
+      "object_id_count": 28,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 78,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 73
+          },
+          {
+            "raw_value": "0x04",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 28
+          },
+          {
+            "raw_value": "8",
+            "count": 50
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 78
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 14,
+          "link_and_own_address_present": 14
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/15M_61600.381.00_Cali_V2.52.xdf",
+      "size": 80590,
+      "sha256": "ba93207e4b633043d92dfc084a54511b1f9e6d4d56bf17ff5a21531d0c09e8c0",
+      "object_id_count": 51,
+      "axis_link_count": 35,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 127,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 117
+          },
+          {
+            "raw_value": "0x01",
+            "count": 5
+          },
+          {
+            "raw_value": "0x04",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 33
+          },
+          {
+            "raw_value": "8",
+            "count": 94
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 127
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 35,
+          "link_attribute_present": 35,
+          "link_attribute_nonempty": 35,
+          "own_address_attribute_present": 14,
+          "link_and_own_address_present": 14
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/15M_EEPROM_V1.01.xdf",
+      "size": 2859,
+      "sha256": "6590f27fd01b6b3a764fb2d5700bd47f5e5f0f5788a6e8139e09d1736e0678c7",
+      "object_id_count": 3,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 5,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "8",
+            "count": 5
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 5
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "moto_guzzi/15M_GuzziDiag_V2.32.xdf",
+      "size": 84667,
+      "sha256": "29e5c2e9502d5f973ad25b2a509b5f02f1097a85d230210156901a0a92917806",
+      "object_id_count": 49,
+      "axis_link_count": 42,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 137,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 127
+          },
+          {
+            "raw_value": "0x01",
+            "count": 4
+          },
+          {
+            "raw_value": "0x04",
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 42
+          },
+          {
+            "raw_value": "8",
+            "count": 95
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 137
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 42,
+          "link_attribute_present": 42,
+          "link_attribute_nonempty": 42,
+          "own_address_attribute_present": 20,
+          "link_and_own_address_present": 20
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/15RC_EEPROM_V1.01.xdf",
+      "size": 3272,
+      "sha256": "dee03d8b446f6a1d5c17317ef9faac9cdb1b3dcff2d11098fd049467572d899c",
+      "object_id_count": 4,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 6,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 6
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "8",
+            "count": 6
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 6
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "moto_guzzi/15RC_GuzziDiag_1100_V2.17.xdf",
+      "size": 102210,
+      "sha256": "197a374ba2f3f374f418fe63bd35096f6d041a4b6a4211bce7af75ceb084e6e2",
+      "object_id_count": 54,
+      "axis_link_count": 17,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 154,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 143
+          },
+          {
+            "raw_value": "0x01",
+            "count": 8
+          },
+          {
+            "raw_value": "0x04",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 29
+          },
+          {
+            "raw_value": "8",
+            "count": 125
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 154
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 17,
+          "link_attribute_present": 17,
+          "link_attribute_nonempty": 17,
+          "own_address_attribute_present": 15,
+          "link_and_own_address_present": 15
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/15RC_GuzziDiag_V7_V2.17.xdf",
+      "size": 102232,
+      "sha256": "900221f3f0f5810994d758c609dbdfd4bd3b66d545eb85d341f36d6dbdca7902",
+      "object_id_count": 54,
+      "axis_link_count": 17,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 154,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 142
+          },
+          {
+            "raw_value": "0x01",
+            "count": 9
+          },
+          {
+            "raw_value": "0x04",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 29
+          },
+          {
+            "raw_value": "8",
+            "count": 125
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 154
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 17,
+          "link_attribute_present": 17,
+          "link_attribute_nonempty": 17,
+          "own_address_attribute_present": 15,
+          "link_and_own_address_present": 15
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf",
+      "size": 34851,
+      "sha256": "ffece2061a2dbf3a162a7af2d96b8937ea228070de4133d673d69bbc6e9a6e42",
+      "object_id_count": 23,
+      "axis_link_count": 12,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 60,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 56
+          },
+          {
+            "raw_value": "0x04",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 19
+          },
+          {
+            "raw_value": "8",
+            "count": 41
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 60
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 12,
+          "link_attribute_present": 12,
+          "link_attribute_nonempty": 12,
+          "own_address_attribute_present": 9,
+          "link_and_own_address_present": 9
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
+      "size": 33754,
+      "sha256": "9de7a2101771ec50489ee3cc7af8f5ee7dd0d2496114832ab4152a7c4a195c15",
+      "object_id_count": 20,
+      "axis_link_count": 12,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 58,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 54
+          },
+          {
+            "raw_value": "0x04",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 19
+          },
+          {
+            "raw_value": "8",
+            "count": 39
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 58
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 12,
+          "link_attribute_present": 12,
+          "link_attribute_nonempty": 12,
+          "own_address_attribute_present": 9,
+          "link_and_own_address_present": 9
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/16M_GuzziDiag_64k_V1.23.xdf",
+      "size": 34767,
+      "sha256": "cc17d9edd4d0aa4f620afb6a2b4715f04b8f1d836266f3ed58f3c0a7de963d7f",
+      "object_id_count": 23,
+      "axis_link_count": 12,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 60,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 56
+          },
+          {
+            "raw_value": "0x04",
+            "count": 4
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 19
+          },
+          {
+            "raw_value": "8",
+            "count": 41
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 60
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 12,
+          "link_attribute_present": 12,
+          "link_attribute_nonempty": 12,
+          "own_address_attribute_present": 9,
+          "link_and_own_address_present": 9
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/5AM_EEPROM_V1.01.xdf",
+      "size": 18997,
+      "sha256": "6983f0d884bb2f327af2936e3b86666076241a281b32e762eb0eecfcb9bb21e7",
+      "object_id_count": 14,
+      "axis_link_count": 0,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 34,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 28
+          },
+          {
+            "raw_value": "0x02",
+            "count": 3
+          },
+          {
+            "raw_value": "0x03",
+            "count": 3
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 6
+          },
+          {
+            "raw_value": "8",
+            "count": 28
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 34
+          }
+        ]
+      },
+      "axis_selectors": []
+    },
+    {
+      "path": "moto_guzzi/5AM_GuzziDiag_One_Lambda_V1.41.xdf",
+      "size": 464670,
+      "sha256": "a53f2a3cf772d61ebc5a071909363b449d96dbed69b3036f3b253080a173bac0",
+      "object_id_count": 533,
+      "axis_link_count": 121,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 801,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 61
+          },
+          {
+            "raw_value": "0x02",
+            "count": 645
+          },
+          {
+            "raw_value": "0x03",
+            "count": 94
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 689
+          },
+          {
+            "raw_value": "32",
+            "count": 16
+          },
+          {
+            "raw_value": "8",
+            "count": 96
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 801
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 121,
+          "link_attribute_present": 121,
+          "link_attribute_nonempty": 121,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
+      "size": 832210,
+      "sha256": "988369cc3db349043a91f014ccc1229224e4a71a5963a21c0726247c13047e6f",
+      "object_id_count": 932,
+      "axis_link_count": 204,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 1454,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 43
+          },
+          {
+            "raw_value": "0x02",
+            "count": 1285
+          },
+          {
+            "raw_value": "0x03",
+            "count": 125
+          },
+          {
+            "raw_value": "0x06",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 1288
+          },
+          {
+            "raw_value": "32",
+            "count": 22
+          },
+          {
+            "raw_value": "8",
+            "count": 144
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 1454
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 206,
+          "link_attribute_present": 204,
+          "link_attribute_nonempty": 204,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
+      "size": 107343,
+      "sha256": "c8eff6fd398959fda111a8282abcff0f9aa7175cc8ff5aafc34da2cf0fbc75ab",
+      "object_id_count": 65,
+      "axis_link_count": 43,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 181,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x02",
+            "count": 3
+          },
+          {
+            "raw_value": "0x03",
+            "count": 174
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 170
+          },
+          {
+            "raw_value": "8",
+            "count": 11
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 181
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 43,
+          "link_attribute_present": 43,
+          "link_attribute_nonempty": 43,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
+      "size": 104734,
+      "sha256": "fb00ca5699a4487b5c08965e734a4c53d6984ddd08801f19ee947434f0f2e507",
+      "object_id_count": 63,
+      "axis_link_count": 41,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 175,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x02",
+            "count": 3
+          },
+          {
+            "raw_value": "0x03",
+            "count": 168
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 164
+          },
+          {
+            "raw_value": "8",
+            "count": 11
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 175
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 41,
+          "link_attribute_present": 41,
+          "link_attribute_nonempty": 41,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
+      "size": 59130,
+      "sha256": "a53110225e0297fc8cc0d3b36c96ffd9e69e129e67343cedd30a9a2feeef9b2b",
+      "object_id_count": 34,
+      "axis_link_count": 19,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 94,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 4
+          },
+          {
+            "raw_value": "0x03",
+            "count": 90
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 85
+          },
+          {
+            "raw_value": "8",
+            "count": 9
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 94
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 19,
+          "link_attribute_present": 19,
+          "link_attribute_nonempty": 19,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf",
+      "size": 106052,
+      "sha256": "ef3511291144681f3bad700d5513690f4f10c41e85fbe7b74f73fe3e4b231630",
+      "object_id_count": 69,
+      "axis_link_count": 38,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 177,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 5
+          },
+          {
+            "raw_value": "0x02",
+            "count": 9
+          },
+          {
+            "raw_value": "0x03",
+            "count": 163
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 166
+          },
+          {
+            "raw_value": "8",
+            "count": 11
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 177
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 38,
+          "link_attribute_present": 38,
+          "link_attribute_nonempty": 38,
+          "own_address_attribute_present": 11,
+          "link_and_own_address_present": 11
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/MIUG3_MotoGuzzi_V7III_V1.15.xdf",
+      "size": 95056,
+      "sha256": "27f7ab55a5655389e0457f9eba699d2c04f5ef58a13f1d1e77b022164e5c0f03",
+      "object_id_count": 62,
+      "axis_link_count": 37,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 156,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 55
+          },
+          {
+            "raw_value": "0x02",
+            "count": 67
+          },
+          {
+            "raw_value": "0x03",
+            "count": 32
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 99
+          },
+          {
+            "raw_value": "8",
+            "count": 57
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 156
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 37,
+          "link_attribute_present": 37,
+          "link_attribute_nonempty": 37,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/MIUG3_MotoGuzzi_V7II_V1.15.xdf",
+      "size": 83708,
+      "sha256": "fbdbd06ad782b7aed667fb120f642e1865bd187edb0b63541d05012616299fe4",
+      "object_id_count": 54,
+      "axis_link_count": 27,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 136,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 55
+          },
+          {
+            "raw_value": "0x02",
+            "count": 62
+          },
+          {
+            "raw_value": "0x03",
+            "count": 17
+          },
+          {
+            "raw_value": "0x06",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 79
+          },
+          {
+            "raw_value": "8",
+            "count": 57
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 136
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 27,
+          "link_attribute_present": 27,
+          "link_attribute_nonempty": 27,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/MIUG3_MotoGuzzi_V7_V1.10.xdf",
+      "size": 131682,
+      "sha256": "6c64bf986dd8e44c1c7fd5ad87edffd79acc4ef966bb1f8212f68831b19b6d5b",
+      "object_id_count": 94,
+      "axis_link_count": 34,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 218,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 76
+          },
+          {
+            "raw_value": "0x02",
+            "count": 137
+          },
+          {
+            "raw_value": "0x03",
+            "count": 5
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 141
+          },
+          {
+            "raw_value": "8",
+            "count": 77
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 218
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 34,
+          "link_attribute_present": 34,
+          "link_attribute_nonempty": 34,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
+      "size": 169007,
+      "sha256": "7e33bc2c719d06283f9cb06bd381fd6f2c389f86511029c9be0267e016e10e0c",
+      "object_id_count": 84,
+      "axis_link_count": 30,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 244,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 48
+          },
+          {
+            "raw_value": "0x02",
+            "count": 114
+          },
+          {
+            "raw_value": "0x03",
+            "count": 82
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 194
+          },
+          {
+            "raw_value": "8",
+            "count": 50
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 244
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 35,
+          "link_attribute_present": 30,
+          "link_attribute_nonempty": 30,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf",
+      "size": 193316,
+      "sha256": "80cefabf65f17f4448a18aeffcbfc3a5788baa6c5b4375734d79907acfafeb8a",
+      "object_id_count": 95,
+      "axis_link_count": 27,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 277,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 50
+          },
+          {
+            "raw_value": "0x02",
+            "count": 112
+          },
+          {
+            "raw_value": "0x03",
+            "count": 115
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 225
+          },
+          {
+            "raw_value": "8",
+            "count": 52
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 277
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 31,
+          "link_attribute_present": 27,
+          "link_attribute_nonempty": 27,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf",
+      "size": 36401,
+      "sha256": "bd51e7d279ecad4d538dfa226bb200888cb27ebf90c8fd657f6e3fb0a51506d1",
+      "object_id_count": 20,
+      "axis_link_count": 2,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 60,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 59
+          },
+          {
+            "raw_value": "0x04",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 17
+          },
+          {
+            "raw_value": "8",
+            "count": 43
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 60
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 6,
+          "link_attribute_present": 0,
+          "link_attribute_nonempty": 0,
+          "own_address_attribute_present": 6,
+          "link_and_own_address_present": 0
+        },
+        {
+          "type": "3",
+          "axes": 2,
+          "link_attribute_present": 2,
+          "link_attribute_nonempty": 2,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf",
+      "size": 87473,
+      "sha256": "1957f3bb020b486be2d00db5fb1e20622a804322a95d21abfe21930c9734694b",
+      "object_id_count": 49,
+      "axis_link_count": 10,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 143,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 141
+          },
+          {
+            "raw_value": "0x04",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 25
+          },
+          {
+            "raw_value": "8",
+            "count": 118
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 143
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "1",
+          "axes": 12,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 12,
+          "link_and_own_address_present": 8
+        },
+        {
+          "type": "3",
+          "axes": 2,
+          "link_attribute_present": 2,
+          "link_attribute_nonempty": 2,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/15P_1P0P_V1.03.xdf",
+      "size": 56725,
+      "sha256": "3852ef3111fea96590062a960a11d392422f072c08eb11b442bf06853e2b0801",
+      "object_id_count": 33,
+      "axis_link_count": 8,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 93,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 93
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 13
+          },
+          {
+            "raw_value": "8",
+            "count": 80
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 93
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 8,
+          "link_attribute_present": 8,
+          "link_attribute_nonempty": 8,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/15P_1P0T_V1.02.xdf",
+      "size": 49945,
+      "sha256": "03974e8cdd62533bdbdc16209ba9242c1836988d5e752a7514834561a07ba912",
+      "object_id_count": 28,
+      "axis_link_count": 6,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 80,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 80
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 9
+          },
+          {
+            "raw_value": "8",
+            "count": 71
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 80
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 6,
+          "link_attribute_present": 6,
+          "link_attribute_nonempty": 6,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIU1_CM081701_22A3GS14_V0.03.xdf",
+      "size": 54928,
+      "sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0",
+      "object_id_count": 38,
+      "axis_link_count": 32,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 104,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 70
+          },
+          {
+            "raw_value": "0x02",
+            "count": 2
+          },
+          {
+            "raw_value": "0x03",
+            "count": 32
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 33
+          },
+          {
+            "raw_value": "8",
+            "count": 71
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 104
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 32,
+          "link_attribute_present": 32,
+          "link_attribute_nonempty": 32,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_34B9BU42_V1.00.xdf",
+      "size": 34245,
+      "sha256": "b5621bbbdd9a2acca15fde59136b4415a30596ca261a9dcf2f408d2a26b9013f",
+      "object_id_count": 17,
+      "axis_link_count": 6,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 51,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 39
+          },
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 12
+          },
+          {
+            "raw_value": "8",
+            "count": 39
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 51
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 6,
+          "link_attribute_present": 6,
+          "link_attribute_nonempty": 6,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_4528BU53_V1.00.xdf",
+      "size": 48637,
+      "sha256": "8ff0dad8befc19cc3e2d2d0501d265546fe5e448e482edda61e10358fd55975f",
+      "object_id_count": 27,
+      "axis_link_count": 16,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 81,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 44
+          },
+          {
+            "raw_value": "0x02",
+            "count": 36
+          },
+          {
+            "raw_value": "0x03",
+            "count": 1
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 37
+          },
+          {
+            "raw_value": "8",
+            "count": 44
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 81
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 18,
+          "link_attribute_present": 16,
+          "link_attribute_nonempty": 16,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+      "size": 50239,
+      "sha256": "cb30675ee31c3b90662083e9232eea271ad3180465dd2163f88147e2dee4064d",
+      "object_id_count": 29,
+      "axis_link_count": 16,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 83,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 46
+          },
+          {
+            "raw_value": "0x02",
+            "count": 37
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 37
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 83
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 16,
+          "link_attribute_present": 16,
+          "link_attribute_nonempty": 16,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+      "size": 49445,
+      "sha256": "55efa7f44aeed8b2f1bc1dabea759913b999c1b53fe80c41fb848e62a70c9c61",
+      "object_id_count": 29,
+      "axis_link_count": 18,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 83,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 46
+          },
+          {
+            "raw_value": "0x02",
+            "count": 37
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 37
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 83
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 18,
+          "link_attribute_present": 18,
+          "link_attribute_nonempty": 18,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_Fly_3V_V1.01.xdf",
+      "size": 34236,
+      "sha256": "aeba3bc30860b0e3e92ff9fb8b12e9b3a9ebeb0216674758ebabf51e1c852ddf",
+      "object_id_count": 17,
+      "axis_link_count": 6,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 51,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 39
+          },
+          {
+            "raw_value": "0x02",
+            "count": 12
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 12
+          },
+          {
+            "raw_value": "8",
+            "count": 39
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 51
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 6,
+          "link_attribute_present": 6,
+          "link_attribute_nonempty": 6,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+      "size": 49757,
+      "sha256": "fbab3ef70b8d72d4c7e1d04c06e2e15abcf282ea499b607dece2a91be8127aba",
+      "object_id_count": 30,
+      "axis_link_count": 20,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 84,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 47
+          },
+          {
+            "raw_value": "0x02",
+            "count": 37
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 37
+          },
+          {
+            "raw_value": "8",
+            "count": 47
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 84
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 20,
+          "link_attribute_present": 20,
+          "link_attribute_nonempty": 20,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+      "size": 48932,
+      "sha256": "c953deca62585edefb229f02140bc09cb2df1e306357eafcbd554c0e8fda1407",
+      "object_id_count": 27,
+      "axis_link_count": 18,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 81,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 44
+          },
+          {
+            "raw_value": "0x02",
+            "count": 37
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 37
+          },
+          {
+            "raw_value": "8",
+            "count": 44
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 81
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 18,
+          "link_attribute_present": 18,
+          "link_attribute_nonempty": 18,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    },
+    {
+      "path": "scomadi/MIUG3_Scomadi_200_V0.02.xdf",
+      "size": 111968,
+      "sha256": "9551a6210691c7fa8c60e02216c9e307aad676e86f03c44788117e8564815470",
+      "object_id_count": 59,
+      "axis_link_count": 31,
+      "duplicate_ids": [],
+      "ambiguous_axis_links": [],
+      "storage_descriptor_count": 175,
+      "storage_attributes": {
+        "mmedtypeflags": [
+          {
+            "raw_value": null,
+            "count": 46
+          },
+          {
+            "raw_value": "0x02",
+            "count": 127
+          },
+          {
+            "raw_value": "0x03",
+            "count": 2
+          }
+        ],
+        "mmedelementsizebits": [
+          {
+            "raw_value": "16",
+            "count": 129
+          },
+          {
+            "raw_value": "8",
+            "count": 46
+          }
+        ],
+        "mmedstartbit": [
+          {
+            "raw_value": null,
+            "count": 175
+          }
+        ]
+      },
+      "axis_selectors": [
+        {
+          "type": "3",
+          "axes": 31,
+          "link_attribute_present": 31,
+          "link_attribute_nonempty": 31,
+          "own_address_attribute_present": 0,
+          "link_and_own_address_present": 0
+        }
+      ]
+    }
+  ]
+}

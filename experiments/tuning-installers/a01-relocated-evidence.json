@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "evidence_kind": "copied-byte-bound RAM initializer execution with scripted EEPROM",
+  "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "relocation_delta": 8398532,
+  "entry": 8416584,
+  "worker_loop": 8416964,
+  "cases": [
+    {
+      "inherited_mode": 0,
+      "ram_fill": 0,
+      "ram_equal": true,
+      "runs": [
+        {
+          "relocated": false,
+          "endpoint": 18432,
+          "initializer_instruction_words": 3142,
+          "calls": [
+            18072,
+            16672,
+            16672,
+            16672,
+            18412,
+            18296,
+            18432
+          ],
+          "ram_sha256": "04501029db0bdeab4b2e186c1525217cc049f0be241ed32c26d1bb609e3a4edd",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 0,
+            "0x346": 0
+          }
+        },
+        {
+          "relocated": true,
+          "endpoint": 8416964,
+          "initializer_instruction_words": 3142,
+          "calls": [
+            8416604,
+            8415204,
+            8415204,
+            8415204,
+            8416944,
+            8416828,
+            8416964
+          ],
+          "ram_sha256": "04501029db0bdeab4b2e186c1525217cc049f0be241ed32c26d1bb609e3a4edd",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 0,
+            "0x346": 0
+          }
+        }
+      ]
+    },
+    {
+      "inherited_mode": 0,
+      "ram_fill": 165,
+      "ram_equal": true,
+      "runs": [
+        {
+          "relocated": false,
+          "endpoint": 18432,
+          "initializer_instruction_words": 3142,
+          "calls": [
+            18072,
+            16672,
+            16672,
+            16672,
+            18412,
+            18296,
+            18432
+          ],
+          "ram_sha256": "a853e4da81f4bfac5c2d70bf0e779bf26e23e1f6ec444de721a3b70089fc2c46",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 165,
+            "0x346": 165
+          }
+        },
+        {
+          "relocated": true,
+          "endpoint": 8416964,
+          "initializer_instruction_words": 3142,
+          "calls": [
+            8416604,
+            8415204,
+            8415204,
+            8415204,
+            8416944,
+            8416828,
+            8416964
+          ],
+          "ram_sha256": "a853e4da81f4bfac5c2d70bf0e779bf26e23e1f6ec444de721a3b70089fc2c46",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 165,
+            "0x346": 165
+          }
+        }
+      ]
+    },
+    {
+      "inherited_mode": 1,
+      "ram_fill": 0,
+      "ram_equal": true,
+      "runs": [
+        {
+          "relocated": false,
+          "endpoint": 18432,
+          "initializer_instruction_words": 3145,
+          "calls": [
+            18072,
+            16672,
+            16672,
+            16672,
+            18412,
+            18296,
+            18432
+          ],
+          "ram_sha256": "e7785a5703b39106d065a597cddbcb8eef12308c0bd99d1a2d285f854d181e50",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 1,
+            "0x346": 1
+          }
+        },
+        {
+          "relocated": true,
+          "endpoint": 8416964,
+          "initializer_instruction_words": 3145,
+          "calls": [
+            8416604,
+            8415204,
+            8415204,
+            8415204,
+            8416944,
+            8416828,
+            8416964
+          ],
+          "ram_sha256": "e7785a5703b39106d065a597cddbcb8eef12308c0bd99d1a2d285f854d181e50",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 1,
+            "0x346": 1
+          }
+        }
+      ]
+    },
+    {
+      "inherited_mode": 1,
+      "ram_fill": 165,
+      "ram_equal": true,
+      "runs": [
+        {
+          "relocated": false,
+          "endpoint": 18432,
+          "initializer_instruction_words": 3145,
+          "calls": [
+            18072,
+            16672,
+            16672,
+            16672,
+            18412,
+            18296,
+            18432
+          ],
+          "ram_sha256": "35e1729d2372b7098b13640d07557fd410040cb38c1c289abe5ef73a24e8bf6d",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 1,
+            "0x346": 1
+          }
+        },
+        {
+          "relocated": true,
+          "endpoint": 8416964,
+          "initializer_instruction_words": 3145,
+          "calls": [
+            8416604,
+            8415204,
+            8415204,
+            8415204,
+            8416944,
+            8416828,
+            8416964
+          ],
+          "ram_sha256": "35e1729d2372b7098b13640d07557fd410040cb38c1c289abe5ef73a24e8bf6d",
+          "state": {
+            "0x6": 189,
+            "0x8": 1,
+            "0x34f": 1,
+            "0x350": 1,
+            "0x66e": 1,
+            "0x6fc": 1,
+            "0x714": 102,
+            "0x718": 55,
+            "0x1e9": 1,
+            "0x346": 1
+          }
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "explicit successful startup-tail gate samples",
+    "explicit inherited RAM and mode",
+    "EEPROM BD/BE/BF reads are scripted zero",
+    "stack is the preexisting explicit interpreter stack"
+  ],
+  "not_executed": [
+    "52CC..5488 privileged/peripheral setup",
+    "worker loop and real interrupts",
+    "UART delivery and electrical recovery"
+  ],
+  "hardware_access": false
+}

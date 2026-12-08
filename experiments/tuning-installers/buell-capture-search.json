@@ -1,0 +1,1229 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "scope": "GitHub indexed search, 34 pinned default-branch trees, fork/release metadata and 58 selected downloaded blobs",
+  "limitations": [
+    "Not all refs, history, issues/comments or arbitrary archives were inspected",
+    "Searches capped at 100 hits; saturated/noisy queries are not exhaustive",
+    "Legacy gh search code unavailable; REST used instead",
+    "One REST code query was rate-limited; it is recorded as error, not absence",
+    "No external forum, Bluetooth attachment or restricted-host acquisition",
+    "No raw third-party capture bytes redistributed; cached inputs remain in ignored _reference"
+  ],
+  "searches": [
+    {
+      "service": "repository search",
+      "query": "buell",
+      "returned": 100,
+      "total": null,
+      "status": "success",
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "ecmspy",
+      "returned": 1,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "ecmdroid",
+      "returned": 4,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "DDFI",
+      "returned": 100,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "BUEGB",
+      "returned": 1,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "BUEIB",
+      "returned": 1,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "BUE2D",
+      "returned": 0,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "buell eeprom",
+      "returned": 0,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "buell logs",
+      "returned": 0,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "buell ecu",
+      "returned": 0,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "buell maps",
+      "returned": 0,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "XBTune",
+      "returned": 1,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "buell telemetry",
+      "returned": 1,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "BUEGB",
+      "total": 6376,
+      "returned": 100,
+      "incomplete_results": false,
+      "status": "success",
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"BUEGB\" \"ECM\"",
+      "total": 4096,
+      "returned": 100,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"BUEIB\" \"Buell\"",
+      "total": 88,
+      "returned": 88,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"B3R1D\"",
+      "total": 2064,
+      "returned": 100,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"BUE2D\"",
+      "total": 3376,
+      "returned": 100,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"BUEIA\" extension:xpr",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"Buell\" extension:msl",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"Buell\" extension:epr",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"ecmspy\" \"capture\"",
+      "total": 12,
+      "returned": 12,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"ecmdroid\" \"dump\"",
+      "total": 59,
+      "returned": 59,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "REST code search",
+      "query": "\"buell\" \"pcap\"",
+      "total": null,
+      "returned": 0,
+      "incomplete_results": null,
+      "status": "error",
+      "error": "gh: API rate limit exceeded for user ID 292411412. If you reach out to GitHub Support for help, please include the request ID E9CA:78693:685A8:A59EE:6B16DAA9 and timestamp 2026-12-07 16:11:21 UTC. For more on scraping GitHub and how it may affect your rights, please review our Terms of Service (https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) (HTTP 403)",
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "ecmspy in:readme",
+      "total": 4,
+      "returned": 4,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "ecmdroid in:readme",
+      "total": 5,
+      "returned": 5,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "\"Buell\" \"capture\" in:readme",
+      "total": 33,
+      "returned": 33,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "\"Buell\" \"btsnoop\"",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "\"Buell\" \"EEPROM\" in:readme",
+      "total": 7,
+      "returned": 7,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "repository search",
+      "query": "\"Buell\" \"datalog\" in:readme",
+      "total": 1,
+      "returned": 1,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "issue search",
+      "query": "is:issue repo:ecmdroid/ecmdroid \"btsnoop\"",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "issue search",
+      "query": "is:issue repo:ecmdroid/ecmdroid \"capture\"",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "issue search",
+      "query": "is:issue repo:ecmdroid/ecmdroid \"log\"",
+      "total": 5,
+      "returned": 5,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "issue search",
+      "query": "is:issue repo:kz6fittycent/XBTune \"capture\"",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    },
+    {
+      "service": "issue search",
+      "query": "is:issue repo:fvct5/buell-fuel-maps \"eeprom\"",
+      "total": 0,
+      "returned": 0,
+      "incomplete_results": false,
+      "status": "success",
+      "error": null,
+      "limit": 100
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "AnubisKB/ecmdroid",
+      "commit": "fae47d5664fd786f66aa55f2ed5cf6d0b0d35b78",
+      "tree_truncated": false,
+      "tree_entries": 173,
+      "blob_entries": 135
+    },
+    {
+      "repository": "BoyStot/ecmdroid",
+      "commit": "4568ece69a979cc61aa5cb0edd38374e77b000b3",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 126
+    },
+    {
+      "repository": "Cahoe93/ecmdroid",
+      "commit": "d68cec19076d01c0b6d85f839c1e62276dc4e688",
+      "tree_truncated": false,
+      "tree_entries": 163,
+      "blob_entries": 128
+    },
+    {
+      "repository": "DoM-stack/ecmdroid",
+      "commit": "d68cec19076d01c0b6d85f839c1e62276dc4e688",
+      "tree_truncated": false,
+      "tree_entries": 163,
+      "blob_entries": 128
+    },
+    {
+      "repository": "PaulMEdwards/ecmdroid",
+      "commit": "a0c6fc269b7e8044b39bb35411eba742105546c2",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 127
+    },
+    {
+      "repository": "Robert-Sharp-7/ecmdroid",
+      "commit": "a0c6fc269b7e8044b39bb35411eba742105546c2",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 127
+    },
+    {
+      "repository": "bkp123/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 126
+    },
+    {
+      "repository": "broettge/ecmdroid",
+      "commit": "fae47d5664fd786f66aa55f2ed5cf6d0b0d35b78",
+      "tree_truncated": false,
+      "tree_entries": 173,
+      "blob_entries": 135
+    },
+    {
+      "repository": "calfabco/ecmdroid",
+      "commit": "a0c6fc269b7e8044b39bb35411eba742105546c2",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 127
+    },
+    {
+      "repository": "derjones64/ecmdroid",
+      "commit": "fae47d5664fd786f66aa55f2ed5cf6d0b0d35b78",
+      "tree_truncated": false,
+      "tree_entries": 173,
+      "blob_entries": 135
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 126
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "tree_truncated": false,
+      "tree_entries": 30,
+      "blob_entries": 19
+    },
+    {
+      "repository": "feb027/ECUSniff",
+      "commit": "3496e8070d9ae3e27be2166c0bcff782999322ff",
+      "tree_truncated": false,
+      "tree_entries": 295,
+      "blob_entries": 234
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "tree_truncated": false,
+      "tree_entries": 33,
+      "blob_entries": 24
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "tree_truncated": false,
+      "tree_entries": 74,
+      "blob_entries": 57
+    },
+    {
+      "repository": "gkostolny/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "tree_truncated": false,
+      "tree_entries": 30,
+      "blob_entries": 19
+    },
+    {
+      "repository": "gubbin/ecmdroid",
+      "commit": "1f617e77a13be1d270dc0613d3b79a6bd2b005e5",
+      "tree_truncated": false,
+      "tree_entries": 163,
+      "blob_entries": 128
+    },
+    {
+      "repository": "icclab/ecmdroid",
+      "commit": "431bd19ddc98d7f13cf9586653f2155ffad9ef9b",
+      "tree_truncated": false,
+      "tree_entries": 178,
+      "blob_entries": 138
+    },
+    {
+      "repository": "jortgon72/Buell-Telemetry",
+      "commit": "e41a2c124dc385da340d962831b61702411b2e94",
+      "tree_truncated": false,
+      "tree_entries": 18,
+      "blob_entries": 8
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "tree_truncated": false,
+      "tree_entries": 238,
+      "blob_entries": 193
+    },
+    {
+      "repository": "logicminds/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 126
+    },
+    {
+      "repository": "mbaynes90/buellchat",
+      "commit": "bc3b82435700018dcf5f769c0dde70d13a0dc85a",
+      "tree_truncated": false,
+      "tree_entries": 1,
+      "blob_entries": 1
+    },
+    {
+      "repository": "mbaynes90/buelldocs",
+      "commit": "c51b0fe0ef1934074137b35765996fe0fd25354b",
+      "tree_truncated": false,
+      "tree_entries": 1562,
+      "blob_entries": 1283
+    },
+    {
+      "repository": "mizbit/ecmdroid",
+      "commit": "d68cec19076d01c0b6d85f839c1e62276dc4e688",
+      "tree_truncated": false,
+      "tree_entries": 163,
+      "blob_entries": 128
+    },
+    {
+      "repository": "monscub/ecmdroid",
+      "commit": "431bd19ddc98d7f13cf9586653f2155ffad9ef9b",
+      "tree_truncated": false,
+      "tree_entries": 178,
+      "blob_entries": 138
+    },
+    {
+      "repository": "mtds-alfa/ecmdroid",
+      "commit": "d68cec19076d01c0b6d85f839c1e62276dc4e688",
+      "tree_truncated": false,
+      "tree_entries": 163,
+      "blob_entries": 128
+    },
+    {
+      "repository": "nijine/buell-logger",
+      "commit": "fe3597dbe35bff73555f75a210cd3a7fb4d00376",
+      "tree_truncated": false,
+      "tree_entries": 7,
+      "blob_entries": 5
+    },
+    {
+      "repository": "nijine/buell-temp-controller",
+      "commit": "7f1c4a0e67bc3efd01e5967e621ed2bfa7274239",
+      "tree_truncated": false,
+      "tree_entries": 3,
+      "blob_entries": 3
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "tree_truncated": false,
+      "tree_entries": 192,
+      "blob_entries": 175
+    },
+    {
+      "repository": "sadam21/ecmdroid",
+      "commit": "9552534c872917b4dbe22ebed409d16730961cd3",
+      "tree_truncated": false,
+      "tree_entries": 161,
+      "blob_entries": 125
+    },
+    {
+      "repository": "stoat/ecmspy-mono",
+      "commit": "1a949a5fba694a239b49de2ede5c6ccb9315449d",
+      "tree_truncated": false,
+      "tree_entries": 15,
+      "blob_entries": 13
+    },
+    {
+      "repository": "strykeroz/SmartyKAT",
+      "commit": "a4cf245d8d5ec611e16ddf5618b51c979d0708e0",
+      "tree_truncated": false,
+      "tree_entries": 25,
+      "blob_entries": 18
+    },
+    {
+      "repository": "tmbohnert/ecmdroid",
+      "commit": "a0c6fc269b7e8044b39bb35411eba742105546c2",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 127
+    },
+    {
+      "repository": "wolfwolker/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "tree_truncated": false,
+      "tree_entries": 162,
+      "blob_entries": 126
+    }
+  ],
+  "fork_trees_inspected": 19,
+  "release_repositories_inspected": [
+    "ecmdroid/ecmdroid",
+    "ecmdroid/ecmsim",
+    "fvct5/buell-fuel-maps",
+    "pacdavid1/buell-xb12x-logger",
+    "kz6fittycent/XBTune"
+  ],
+  "artifacts": [
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "README.db",
+      "git_blob_sha1": "c6cd066bd443c52d59bd1b58b4f2236cc6dda3f3",
+      "size": 757,
+      "sha256": "dfcb4d9165f9f54710ad4e2e4d1a53d70bf744a2fb29a90e94dac7fcc3f16f09",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/README.db",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "README.md",
+      "git_blob_sha1": "a7d53f4f52d1ecd4c44c6e69621ea86fec29c1c0",
+      "size": 1401,
+      "sha256": "d89df2512c5217c2c3964c1d3c6fe51cf8964ffe0c470c37c46f4c756105e5dd",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/java/org/ecmdroid/TestBin2Msl.java",
+      "git_blob_sha1": "6b76089604249acb159f6893097f76a664a46a89",
+      "size": 1365,
+      "sha256": "be746514d195e375b4078be10568282341ae1422847ba4522d0a55b361013a03",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/java/org/ecmdroid/TestBin2Msl.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/java/org/ecmdroid/TestEEPROM.java",
+      "git_blob_sha1": "b940b6f79bc7b23c7b3227d1d82a281b8c36c862",
+      "size": 1656,
+      "sha256": "2721019743856c06d2957ed985fa3e238e62d6d82497f5c748e2ad867dc37a49",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/java/org/ecmdroid/TestEEPROM.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/java/org/ecmdroid/TestUtils.java",
+      "git_blob_sha1": "5becd8f3ee03259429732f95fe129e1e9eb72e34",
+      "size": 1547,
+      "sha256": "4ad4649ad0fa1e6a0ffbe18897f6aeb9177ba7a5b8ca1e476383d10d404357b4",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/java/org/ecmdroid/TestUtils.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D.eeprom",
+      "git_blob_sha1": "74d220bec5b369db15f50d5583c886e24d07e0f3",
+      "size": 3796,
+      "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUE2D.eeprom",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D_log.bin",
+      "git_blob_sha1": "d24510b082c0ec3cb3a5f7e97d2f283fc3336995",
+      "size": 299272,
+      "sha256": "321dfad22e6dd5bec65dc4c77c231803067b5ce31fc6fd3bd6016f3029bd3cb4",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUE2D_log.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUE2D_log.msl",
+      "git_blob_sha1": "291e89d6a89dbee71d4e3e5770ba6f36ab6d839c",
+      "size": 80106,
+      "sha256": "8cdc902872f25e96f0d3de8804eb051842882b46623c6295cea55180fd1f029a",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUE2D_log.msl",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUEIB.bin",
+      "git_blob_sha1": "1c33912a2d106f601519952e8c5eea0fa3bb4f13",
+      "size": 107,
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUEIB.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUEIB.eeprom",
+      "git_blob_sha1": "472944c2cb07c8e715725705ccec4d678bd6b186",
+      "size": 1206,
+      "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUEIB.eeprom",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/BUEIB_log.bin",
+      "git_blob_sha1": "f5506dbf1ace6944c5f8f1ed1d1778b942b6cc90",
+      "size": 1552007,
+      "sha256": "854acfe4f523c7f9c01ab57afbc2d3e6d5f1e29657eba5fab4d1eaba149256bc",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/BUEIB_log.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/RT_BUEIB.bin",
+      "git_blob_sha1": "1c33912a2d106f601519952e8c5eea0fa3bb4f13",
+      "size": 107,
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/RT_BUEIB.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/androidTest/resources/RT_BUEIB242.bin",
+      "git_blob_sha1": "1c33912a2d106f601519952e8c5eea0fa3bb4f13",
+      "size": 107,
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/androidTest/resources/RT_BUEIB242.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/java/org/ecmdroid/EEPROM.java",
+      "git_blob_sha1": "76a0c67efa8b9fe94e5452b5786cb02887d91f15",
+      "size": 7001,
+      "sha256": "953b296373537919ce4e4f78a6b34d5132e5eeee35f91128bcabaf4af758fd7e",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/main/java/org/ecmdroid/EEPROM.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/java/org/ecmdroid/util/Bin2MslConverter.java",
+      "git_blob_sha1": "f1ea15d06eb84478dcb08c7ee904c4bd0ea24e97",
+      "size": 13628,
+      "sha256": "eb24b7a8a7ebcffe3b287ad73ae284a65bc841347dbab3a611fad669f64fc9bb",
+      "url": "https://github.com/ecmdroid/ecmdroid/blob/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e/app/src/main/java/org/ecmdroid/util/Bin2MslConverter.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "README.md",
+      "git_blob_sha1": "8db4e22de4a72edf0a8c48016a50195c30831cd2",
+      "size": 606,
+      "sha256": "c435d478b7b0eec985ce2c69286762d673f5e9577e8a1ac2c38804d4c2b76a63",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "src/main/java/org/ecmdroid/sim/Main.java",
+      "git_blob_sha1": "3645e83108ccc1e9030158cf20745e35b1ef157b",
+      "size": 10143,
+      "sha256": "f63a80fd87f3bba0ed7efcce3dcfc4f06afd71cb7b893b8501aef4cfa90b1cff",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/src/main/java/org/ecmdroid/sim/Main.java",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "src/main/resources/eeproms/README.md",
+      "git_blob_sha1": "8e6dfb224c8b78f795b02dd5f2465458b7dc3cd8",
+      "size": 99,
+      "sha256": "d3622b196a2a67418ce5bc348f074fd5cec58d02ecfcb349dac6022a8dc039f0",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/src/main/resources/eeproms/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "src/main/resources/logs/BUE2D.bin",
+      "git_blob_sha1": "d24510b082c0ec3cb3a5f7e97d2f283fc3336995",
+      "size": 299272,
+      "sha256": "321dfad22e6dd5bec65dc4c77c231803067b5ce31fc6fd3bd6016f3029bd3cb4",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/src/main/resources/logs/BUE2D.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "src/main/resources/logs/BUEIB.bin",
+      "git_blob_sha1": "7307d244910d99d9fab961c7a05dfd6f3a467b61",
+      "size": 307364,
+      "sha256": "ec5787fb7db6396ebd8b1f26b6b5a9dd65f276cd79edd4a6c346c50a93aa00e4",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/src/main/resources/logs/BUEIB.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "commit": "949444bd63e946882d14d3a9f59b43e5c3b6779e",
+      "path": "src/main/resources/logs/README.md",
+      "git_blob_sha1": "e2931512f5943bceba495020efa5e94f2715458b",
+      "size": 105,
+      "sha256": "a4e4182978586d320f1cf71f9840f52d74b197d8ffb0de1febe4502529aa4346",
+      "url": "https://github.com/ecmdroid/ecmsim/blob/949444bd63e946882d14d3a9f59b43e5c3b6779e/src/main/resources/logs/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "path": "2008/2008 XB12 Stock.txt",
+      "git_blob_sha1": "39d6b2a899377af56c952348e61509717c114f41",
+      "size": 8850,
+      "sha256": "1ecc1cecd5a23a93e2bf3d1dd9278cb9503cafb61209c768b640b9a9bab88c1c",
+      "url": "https://github.com/fvct5/buell-fuel-maps/blob/03e6f0c0b59d7064585534249085e2ba05c15ea3/2008/2008%20XB12%20Stock.txt",
+      "classification": "unverified community calibration"
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "path": "2009/2009 XB12 Stock.txt",
+      "git_blob_sha1": "23da447a307002b6c0ec1af5be9eeaa2fb8ad070",
+      "size": 10253,
+      "sha256": "a1c44ec5a733cc74647389d0fa336875ab55677443af53b1b459a5d12d0e9e37",
+      "url": "https://github.com/fvct5/buell-fuel-maps/blob/03e6f0c0b59d7064585534249085e2ba05c15ea3/2009/2009%20XB12%20Stock.txt",
+      "classification": "unverified community calibration"
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "path": "README.md",
+      "git_blob_sha1": "8da2700af26bf460840ba592b8353688b3bd6f11",
+      "size": 626,
+      "sha256": "3d8c7183cf2f471aa95201dcd37b9d85c6727203e537f6f065c1086ae79d9618",
+      "url": "https://github.com/fvct5/buell-fuel-maps/blob/03e6f0c0b59d7064585534249085e2ba05c15ea3/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "path": "X1/2000 X1.epr",
+      "git_blob_sha1": "7898b9297a81f37a34a16b0033bc4a946120a211",
+      "size": 1072,
+      "sha256": "9bd2750afadaeca5b63d1445906fa62748abb8c1efb131186ea6b032d4721c43",
+      "url": "https://github.com/fvct5/buell-fuel-maps/blob/03e6f0c0b59d7064585534249085e2ba05c15ea3/X1/2000%20X1.epr",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "commit": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+      "path": "X1/2000 X1.txt",
+      "git_blob_sha1": "29d5a840a6e8c597e3f9b431072798ba9a13cd85",
+      "size": 3419,
+      "sha256": "ec820b6ca37c57b9fa54564321c37f32bd588e1a7615601fc1f93448dc377129",
+      "url": "https://github.com/fvct5/buell-fuel-maps/blob/03e6f0c0b59d7064585534249085e2ba05c15ea3/X1/2000%20X1.txt",
+      "classification": "unverified community calibration"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "README.md",
+      "git_blob_sha1": "a30958b408399ff85e7641ed2fbdd83a609f5e03",
+      "size": 3105,
+      "sha256": "7c12dfe5bc5efa37a4076ccefe776b8ba1fceb5212483b584551d309e018d66a",
+      "url": "https://github.com/gkostolny/ecmdroid-ios/blob/8bdf53090f417be5c74b0761438a0f497f99cea0/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "Tests/IntegrationTests.swift",
+      "git_blob_sha1": "07b94b4290445eca1f4507570435c88719905c20",
+      "size": 11550,
+      "sha256": "13a5f97af53e936cfd64a0ea158709df2ef3c93426faef71cf6decbff2294d85",
+      "url": "https://github.com/gkostolny/ecmdroid-ios/blob/8bdf53090f417be5c74b0761438a0f497f99cea0/Tests/IntegrationTests.swift",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "Tests/TestSupport.swift",
+      "git_blob_sha1": "233dad3b527809d91456bf1a6ea14afb56557736",
+      "size": 4108,
+      "sha256": "f4c19667b23725fa7355be00b96974f93ef12bfb34c93dfbf5643970da0cf432",
+      "url": "https://github.com/gkostolny/ecmdroid-ios/blob/8bdf53090f417be5c74b0761438a0f497f99cea0/Tests/TestSupport.swift",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "icclab/ecmdroid",
+      "commit": "431bd19ddc98d7f13cf9586653f2155ffad9ef9b",
+      "path": "ecmsim/src/org/ecmdroid/sim/BUE2D.xpr",
+      "git_blob_sha1": "adea763b669109122ebb04eb4ab4756bf71e9234",
+      "size": 3796,
+      "sha256": "b457784f4408f857207b6c60e184b9da5f01590df14b55120bc6c01df3edf5df",
+      "url": "https://github.com/icclab/ecmdroid/blob/431bd19ddc98d7f13cf9586653f2155ffad9ef9b/ecmsim/src/org/ecmdroid/sim/BUE2D.xpr",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "icclab/ecmdroid",
+      "commit": "431bd19ddc98d7f13cf9586653f2155ffad9ef9b",
+      "path": "ecmsim/src/org/ecmdroid/sim/BUEIB.xpr",
+      "git_blob_sha1": "9b91be7995eaf637816a1edc2f1cab3e32bce7ee",
+      "size": 1210,
+      "sha256": "e63a4f7234f4fe7557f5bde5f662c38a6e1eb9443923ae379c4afea7000ad0d3",
+      "url": "https://github.com/icclab/ecmdroid/blob/431bd19ddc98d7f13cf9586653f2155ffad9ef9b/ecmsim/src/org/ecmdroid/sim/BUEIB.xpr",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "LICENSE",
+      "git_blob_sha1": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "size": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/LICENSE",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/logformats.rs",
+      "git_blob_sha1": "1bb8caf25f731c6bc2c10e467c770ba949c8b238",
+      "size": 17285,
+      "sha256": "acbf37b26e1e04d163c260bab3cc9e8514ed7a9f02f77eedd6ab9bdc547bd0ec",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/crates/xbtune-core/src/logformats.rs",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/tests/owner_golden.rs",
+      "git_blob_sha1": "b5830d1474946fd6f6d7777350883f51aee4befb",
+      "size": 8704,
+      "sha256": "07b49673edf969088d24dc15755dd709b16c2d1a0c0fd278e0f3b4375f178eee",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/crates/xbtune-core/tests/owner_golden.rs",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "docs/FILE_FORMATS.md",
+      "git_blob_sha1": "5055e423c33c1ad7fd7c16b88a709912a67b6209",
+      "size": 7500,
+      "sha256": "7ad4034eec9a8032e990324824ff200c3c52c01ed69f58d8faabf928b3d6017c",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/docs/FILE_FORMATS.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "docs/PROVENANCE.md",
+      "git_blob_sha1": "7a2b8bcc588572f7746837ab0170be0b640e684b",
+      "size": 26524,
+      "sha256": "a9c8b5bb3d0a87675ee989e36ac0255205f3318fa8bf60d6ec81e20e85328776",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/docs/PROVENANCE.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/BUE2D.eeprom",
+      "git_blob_sha1": "74d220bec5b369db15f50d5583c886e24d07e0f3",
+      "size": 3796,
+      "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/BUE2D.eeprom",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/BUEIB.eeprom",
+      "git_blob_sha1": "472944c2cb07c8e715725705ccec4d678bd6b186",
+      "size": 1206,
+      "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/BUEIB.eeprom",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/RT_BUEIB.bin",
+      "git_blob_sha1": "1c33912a2d106f601519952e8c5eea0fa3bb4f13",
+      "size": 107,
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/RT_BUEIB.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/RT_BUEIB242.bin",
+      "git_blob_sha1": "1c33912a2d106f601519952e8c5eea0fa3bb4f13",
+      "size": 107,
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/RT_BUEIB242.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/ecmdroid/BUE2D_log.bin",
+      "git_blob_sha1": "d24510b082c0ec3cb3a5f7e97d2f283fc3336995",
+      "size": 299272,
+      "sha256": "321dfad22e6dd5bec65dc4c77c231803067b5ce31fc6fd3bd6016f3029bd3cb4",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/ecmdroid/BUE2D_log.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/ecmdroid/BUE2D_log.msl",
+      "git_blob_sha1": "291e89d6a89dbee71d4e3e5770ba6f36ab6d839c",
+      "size": 80106,
+      "sha256": "8cdc902872f25e96f0d3de8804eb051842882b46623c6295cea55180fd1f029a",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/ecmdroid/BUE2D_log.msl",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/ecmdroid/BUEIB_log_2000.bin",
+      "git_blob_sha1": "fdfe244aa2bcfd1a8f153227c57c89ab9d49badb",
+      "size": 222005,
+      "sha256": "674d164bab2c5b10c4c0e12d50a808231f6c9932e7873ac6f35f1502b784881d",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/ecmdroid/BUEIB_log_2000.bin",
+      "classification": "historical test/simulator fixture"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+      "git_blob_sha1": "2cb4246807dcdbfdda40c31f5f1892e89f78b92a",
+      "size": 1210,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+      "classification": "owner-reported capture",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_20261014-231006.csv",
+      "git_blob_sha1": "b455edbf039f30924cf90432184c086252ccbe16",
+      "size": 508472,
+      "sha256": "fa3357c7b1ff6f2391d091a51183dbb0fef9d16adb0d09ad9bb6ddcc67c3570c",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/BUEIB_20261014-231006.csv",
+      "classification": "owner-reported capture",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_20261015-200748.csv",
+      "git_blob_sha1": "a49792bfd58edd56bef7b1428277484ab6a0c671",
+      "size": 353641,
+      "sha256": "80fa9688185aadf9745e8d24286f58566718f9b523ad9c147576959ceb8f94b4",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/BUEIB_20261015-200748.csv",
+      "classification": "owner-reported capture",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+      "git_blob_sha1": "2cb4246807dcdbfdda40c31f5f1892e89f78b92a",
+      "size": 1210,
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/BUEIB_xbtune.xpr",
+      "classification": "owner-reported capture",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/README.md",
+      "git_blob_sha1": "5f76b57e6b3e10dd63f56e9031b8b00365200672",
+      "size": 1108,
+      "sha256": "e55e8bf012630c88934d4ad439fc2605f71c5333728baf19155d5707655f216e",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/README.md",
+      "classification": "owner provenance/decoder reference",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/ecmdroid_values.toml",
+      "git_blob_sha1": "a65cda8a05a382fad1ddf44d359e14989c066594",
+      "size": 1578,
+      "sha256": "ecc74b6f50322e7c7e11d9455f6c9869ec5ee386d59035bd490f478277abb620",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/ecmdroid_values.toml",
+      "classification": "owner provenance/decoder reference",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "tests/fixtures/owner/idle.csv",
+      "git_blob_sha1": "e3a50be3f9889c78edaa58a9721842836ee749ce",
+      "size": 110253,
+      "sha256": "c5f4e3957a56cbcb8a7545ddd9453b4a0b8e2f9941e78b4dc10780befe51911a",
+      "url": "https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/tests/fixtures/owner/idle.csv",
+      "classification": "owner-reported capture",
+      "reuse_caution": "README labels calibration private; public retrieval is not permission to redistribute"
+    },
+    {
+      "repository": "nijine/buell-logger",
+      "commit": "fe3597dbe35bff73555f75a210cd3a7fb4d00376",
+      "path": "README.md",
+      "git_blob_sha1": "b7311d3e781e1d6d927ea8320b52d149864956f7",
+      "size": 900,
+      "sha256": "9f9d0ca07a86f3f3801872e00535a02adc319811c1365233e5820bba5fa26920",
+      "url": "https://github.com/nijine/buell-logger/blob/fe3597dbe35bff73555f75a210cd3a7fb4d00376/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": ".gitignore",
+      "git_blob_sha1": "a2ada452312217a8611dde1c0a77628fc6d1481c",
+      "size": 879,
+      "sha256": "079fa216756203a20999d79c2c9e6842253799b149861cd1e643c7b57b9506ff",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/.gitignore",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "BACKLOG_DATASET_INSIGHTS.md",
+      "git_blob_sha1": "2b5c1aed9a7074a61e31a758361011f38d570cd6",
+      "size": 13525,
+      "sha256": "9b5c8fc333b546e58f2e4c901b5224f48be297206f1066dc332839790594cb99",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/BACKLOG_DATASET_INSIGHTS.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "README.md",
+      "git_blob_sha1": "13bc3cc5d8d2689248c37230b4bbafa00f299ccb",
+      "size": 14279,
+      "sha256": "19a6abd9997ef54f786ed96608ebdc9c2e97f4ee77c67e82e1116152edaeb3f2",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/README.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "archive/BACKLOG_EEPROM_READ_LOGIC.md",
+      "git_blob_sha1": "d1a2cb71e31090eb173ddac165f7049a4a0e2281",
+      "size": 11944,
+      "sha256": "3aae254d1a7fc5043df5d5b86cda6273ebf6f3442870e01d6babad67b4ee4f12",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/archive/BACKLOG_EEPROM_READ_LOGIC.md",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "tools/build_xpr_viewer.py",
+      "git_blob_sha1": "c8c8e9e3489d72034a51ceeb3c5a76527695bff0",
+      "size": 3127,
+      "sha256": "f1df7f37c029d20adea2eba39fb9af07c9748099f999183355dd4f69f91feea6",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/tools/build_xpr_viewer.py",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "tools/xpr_viewer.html",
+      "git_blob_sha1": "4021b28429bcc9de687829a64cf6706464c1ffa8",
+      "size": 7265007,
+      "sha256": "0ba7c31d84ed8954c8b60b33ec61e8dcba3d7bfe5f6c94dd1aff4f222f39ba0c",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/tools/xpr_viewer.html",
+      "classification": "source/provenance context"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "tools/xpr_viewer_template.html",
+      "git_blob_sha1": "e79a76e6852e2b848fb39493512e93c36fcb161d",
+      "size": 34521,
+      "sha256": "8f5e80b4ea003505c8c4e6dbfc94ca8b37547dfd66a87a67e09fb85c0cd199f0",
+      "url": "https://github.com/pacdavid1/buell-xb12x-logger/blob/45a762442fb3018500f9dcc789725d4383de4332/tools/xpr_viewer_template.html",
+      "classification": "source/provenance context"
+    }
+  ],
+  "selected_path_history": [
+    {
+      "repository": "kz6fittycent/XBTune",
+      "path": "tests/fixtures/owner/BUEIB_xbtune.xpr",
+      "exit_code": 0,
+      "error": "",
+      "commits": [
+        {
+          "sha": "83953c61bac6082208dc1ac6586926f9c628564d",
+          "date": "2026-10-14T21:47:46Z",
+          "subject": "Owner golden data: bike dump and EcmDroid save of the same BUEIB"
+        }
+      ]
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUEIB_log.bin",
+      "exit_code": 0,
+      "error": "",
+      "commits": [
+        {
+          "sha": "9ee0a5e1cd7a2d25b48f8144d0d4aa9e8a1da530",
+          "date": "2016-10-24T20:56:23Z",
+          "subject": "Switch to gradle & android-studio, revamp UI"
+        }
+      ]
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUE2D.eeprom",
+      "exit_code": 0,
+      "error": "",
+      "commits": [
+        {
+          "sha": "9ee0a5e1cd7a2d25b48f8144d0d4aa9e8a1da530",
+          "date": "2016-10-24T20:56:23Z",
+          "subject": "Switch to gradle & android-studio, revamp UI"
+        }
+      ]
+    },
+    {
+      "repository": "fvct5/buell-fuel-maps",
+      "path": "X1/2000 X1.epr",
+      "exit_code": 0,
+      "error": "",
+      "commits": [
+        {
+          "sha": "03e6f0c0b59d7064585534249085e2ba05c15ea3",
+          "date": "2025-05-03T04:19:16Z",
+          "subject": "Adding files"
+        }
+      ]
+    }
+  ]
+}

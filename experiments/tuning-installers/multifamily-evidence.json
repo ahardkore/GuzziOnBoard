@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "verified_artifacts": 41,
+  "observations": [
+    {
+      "repository": "quangvd917/ab125-kline",
+      "path": "docs/sample-logs/kline_20261015_195751.txt",
+      "sha256": "3d2fc08ce4426765e61bb3fad8387b4cf70515b4f8301cc70f2b7b80804772fc",
+      "observation": {
+        "explicit_full_frames": 10,
+        "full_frame_length_failures": 0,
+        "full_frame_checksum_failures": 0,
+        "table17_logged_payloads": 438,
+        "payload_length_failures": 0,
+        "payload_rpm_disagreements": 0,
+        "echo_mismatch_lines": 1,
+        "init_failure_lines": 1,
+        "payload_checksum_checked": false,
+        "rpm_semantics_independently_calibrated": false
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2006-2007/38770-MEL-A21.bin",
+      "sha256": "e2e19d2538703c2a5a4686eccfa40375c2a17219f8a99baf8be8e39557a494f5",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 251,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2006-2007/38770-MEL-A22.bin",
+      "sha256": "d1edd38e143fccb6b48076c1b4570774b44cd2d732eefaf0e2a3de0675cb0b7b",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 151,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-671.bin",
+      "sha256": "afc08178db9ff56a839d6e3502a4ad1ce337f337d2f236e6a276802afbafc72d",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 30,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-773.bin",
+      "sha256": "885d97266db1bd032c6491ea5f8b8ec1a388376c27fa72f7c3000aa61653105d",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 182,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2008-2011/38770-MFL-A21.bin",
+      "sha256": "8c455829548a7b181b1eb4d6efbbfbbcc76a6bcc7f9d2c62f750b9e874a88254",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 149,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2012-2013/38770-MGP-A01.bin",
+      "sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 239,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2014-2016/38770-MGP-A92.bin",
+      "sha256": "c4b009ec8dbd44565f0738c3e0a8acc2df4113fd698d52857a3d89f980a265e4",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 171,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR1000RR/2014-2016/38770-MGP-D62.bin",
+      "sha256": "37afc2464d5be612f8320d0660e342215d090068df61ce1d6e3ff2584081f6e9",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 72,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR600RR/2007-2008/38770-MFJ-A02.bin",
+      "sha256": "fed5b032b970be05556a94f3edea9ffd3679f47391830b98e23727c807c4b4ee",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 195,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "roccofz1/HondaECU",
+      "path": "bins/stock/CBR600RR/2007-2008/38770-MFJ-D04.bin",
+      "sha256": "a3e31da29608b87285297d6f10d2fb97db1bd635efb786a07b51badbd3a0e4ae",
+      "observation": {
+        "size": 262144,
+        "whole_image_sum8": 0,
+        "checksum_slot_observation": 175,
+        "synthetic_single_byte_mutation_sum8": 255,
+        "definition_applicability": "not established by checksum",
+        "checksum_slot_correctness": "not established by whole-image sum"
+      }
+    },
+    {
+      "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+      "path": "captures/tech56_7812_20s.bin",
+      "sha256": "947873af79212534d4728ede0a9e4db50d416a35c41a750173e8310634e6faea",
+      "observation": {
+        "bytes": 452,
+        "phases": [
+          {
+            "phase": 0,
+            "complete_blocks": 56,
+            "sum8_zero_blocks": 55,
+            "all_zero_blocks": 16,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 0,
+            "trailing_bytes": 4
+          },
+          {
+            "phase": 1,
+            "complete_blocks": 56,
+            "sum8_zero_blocks": 55,
+            "all_zero_blocks": 16,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 1,
+            "trailing_bytes": 3
+          },
+          {
+            "phase": 2,
+            "complete_blocks": 56,
+            "sum8_zero_blocks": 55,
+            "all_zero_blocks": 16,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 2,
+            "trailing_bytes": 2
+          },
+          {
+            "phase": 3,
+            "complete_blocks": 56,
+            "sum8_zero_blocks": 55,
+            "all_zero_blocks": 16,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 3,
+            "trailing_bytes": 1
+          },
+          {
+            "phase": 4,
+            "complete_blocks": 56,
+            "sum8_zero_blocks": 56,
+            "all_zero_blocks": 16,
+            "nonzero_sum8_zero_blocks": 40,
+            "leading_bytes_not_examined": 4,
+            "trailing_bytes": 0
+          },
+          {
+            "phase": 5,
+            "complete_blocks": 55,
+            "sum8_zero_blocks": 54,
+            "all_zero_blocks": 15,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 5,
+            "trailing_bytes": 7
+          },
+          {
+            "phase": 6,
+            "complete_blocks": 55,
+            "sum8_zero_blocks": 54,
+            "all_zero_blocks": 15,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 6,
+            "trailing_bytes": 6
+          },
+          {
+            "phase": 7,
+            "complete_blocks": 55,
+            "sum8_zero_blocks": 54,
+            "all_zero_blocks": 15,
+            "nonzero_sum8_zero_blocks": 39,
+            "leading_bytes_not_examined": 7,
+            "trailing_bytes": 5
+          }
+        ],
+        "selected_phase": null,
+        "framing_established": false,
+        "physical_timing_reproduced": false
+      }
+    },
+    {
+      "repository": "tendai98/GSXR1000-K1-K2-ECU-Experiment",
+      "path": "captures/tech56_7812_dealer_30s.bin",
+      "sha256": "c26a5bbd975420245a20ba46473314603603607b769a1f60bc76e2bbecea7e51",
+      "observation": {
+        "bytes": 480,
+        "phases": [
+          {
+            "phase": 0,
+            "complete_blocks": 60,
+            "sum8_zero_blocks": 60,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 60,
+            "leading_bytes_not_examined": 0,
+            "trailing_bytes": 0
+          },
+          {
+            "phase": 1,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 1,
+            "trailing_bytes": 7
+          },
+          {
+            "phase": 2,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 2,
+            "trailing_bytes": 6
+          },
+          {
+            "phase": 3,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 3,
+            "trailing_bytes": 5
+          },
+          {
+            "phase": 4,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 4,
+            "trailing_bytes": 4
+          },
+          {
+            "phase": 5,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 5,
+            "trailing_bytes": 3
+          },
+          {
+            "phase": 6,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 6,
+            "trailing_bytes": 2
+          },
+          {
+            "phase": 7,
+            "complete_blocks": 59,
+            "sum8_zero_blocks": 59,
+            "all_zero_blocks": 0,
+            "nonzero_sum8_zero_blocks": 59,
+            "leading_bytes_not_examined": 7,
+            "trailing_bytes": 1
+          }
+        ],
+        "selected_phase": null,
+        "framing_established": false,
+        "physical_timing_reproduced": false
+      }
+    }
+  ],
+  "upstream_code_executed": false,
+  "serial_or_can_access": false,
+  "programming_established": false,
+  "recovery_established": false,
+  "all_family_gaps_closed": false
+}

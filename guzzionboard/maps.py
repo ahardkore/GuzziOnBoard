@@ -802,6 +802,14 @@ class Axis:
     embedded: Embedded | None = None
     math: str = "X"
     link_id: str = ""             # <embedinfo linkobjid>, "" when there is none
+    # <embedinfo> declarations exactly as written: the type attribute is None
+    # when it is omitted, "" when present-but-empty, and otherwise verbatim;
+    # ``link_declared`` records whether linkobjid was written at all. Keeping
+    # omission, emptiness and unknown types distinct is what lets one owner
+    # (``selector_mode``) answer how the source selects this axis' data.
+    selector_type: str | None = None
+    link_declared: bool = False
+    selector_attributes: tuple[tuple[str, str], ...] = ()
     target: "XdfTable | None" = field(default=None, repr=False, compare=False)
 
     @classmethod
@@ -828,6 +836,9 @@ class Axis:
 
         info = node.find("embedinfo")
         link_id = (info.get("linkobjid") or "").strip() if info is not None else ""
+        selector_type = info.get("type") if info is not None else None
+        link_declared = info is not None and "linkobjid" in info.attrib
+        attributes = tuple(sorted(info.attrib.items())) if info is not None else ()
 
         return cls(
             ident=node.get("id") or "?",
@@ -837,7 +848,40 @@ class Axis:
             embedded=embedded,
             math=math,
             link_id=link_id,
+            selector_type=selector_type,
+            link_declared=link_declared,
+            selector_attributes=attributes,
         )
+
+    #: ``<embedinfo type>`` values this library interprets. Everything else is
+    #: preserved and reported as unknown rather than assumed.
+    SELECTOR_MODES = ("native", "link", "link_without_id", "empty", "unknown",
+                      "undeclared")
+
+    @property
+    def selector_mode(self) -> str:
+        """The single owner of how this axis declares its source selection.
+
+        * ``native``          - ``type="1"``: values embedded in the image.
+        * ``link``            - a ``type="3"`` legend reference with an id.
+        * ``link_without_id`` - ``type="3"`` but no id: a dangling declaration.
+        * ``empty``           - a ``type`` attribute present but empty.
+        * ``unknown``         - a declared type this library does not interpret.
+        * ``undeclared``      - no ``<embedinfo>`` type attribute at all.
+
+        Native selection and a declared link are distinct source modes and are
+        never conflated: an axis may carry both (TunerPro writes ``type="1"``
+        with a leftover id), and rendering keeps its own breakpoints for it.
+        """
+        if self.selector_type is None:
+            return "undeclared"
+        if self.selector_type == "":
+            return "empty"
+        if self.selector_type == "1":
+            return "native"
+        if self.selector_type == "3":
+            return "link" if self.link_id else "link_without_id"
+        return "unknown"
 
     def header(self, image: bytes, offset: int, *, little_endian: bool) -> list[str]:
         """Axis labels, either the static ones or scaled embedded values."""
@@ -1101,7 +1145,7 @@ class XdfTable:
             for c in range(self.embedded.cols):
                 eq = cell_eq_fn(r, c) if cell_eq_fn is not None else self.math
                 value = eval_math(eq, raw[r * self.embedded.cols + c])
-                row.append(round(value, self.decimalpl) if self.decimalpl else value)
+                row.append(round(value, self.decimalpl) if self.decimalpl is not None else value)
             rows.append(row)
         return rows
 
@@ -1440,6 +1484,31 @@ class XdfFile:
                 if seen[ident] > 1:
                     item.id_suffix += f"#{seen[ident]}"
 
+    def selector_provenance(self) -> list[dict]:
+        """Every table axis' source-selection declaration, verbatim.
+
+        ``Axis.selector_mode`` says which branch the declaration names; this is
+        the producing boundary that keeps it, so an omitted type, an empty
+        type, an uninterpreted type and a link without an id stay different
+        things instead of collapsing into "has a link id or not".
+        """
+        rows = []
+        for table in self.tables:
+            for ident, axis in (("x", table.x), ("y", table.y)):
+                rows.append({
+                    "table": table.title,
+                    "uniqueid": table.uniqueid,
+                    "axis": ident,
+                    "mode": axis.selector_mode,
+                    "type": axis.selector_type,
+                    "type_declared": axis.selector_type is not None,
+                    "link_declared": axis.link_declared,
+                    "link_id": axis.link_id,
+                    "link_resolved": axis.target is not None,
+                    "attributes": dict(axis.selector_attributes),
+                })
+        return rows
+
     def resolve_links(self) -> None:
         """Point every ``<embedinfo linkobjid>`` axis and ``THAT(...)`` ref at its target."""
         by_id: dict[str, XdfTable] = {}
@@ -1626,7 +1695,7 @@ class XdfFile:
             x=axes.get("x") or Axis(ident="x"),
             y=axes.get("y") or Axis(ident="y"),
             embedded=z.embedded,
-            decimalpl=_int(z_node.findtext("decimalpl")) or None
+            decimalpl=_int(z_node.findtext("decimalpl"))
             if z_node is not None and z_node.findtext("decimalpl") else None,
             uniqueid=node.get("uniqueid") or "",
         )
@@ -1661,7 +1730,7 @@ class XdfFile:
                 size_default=xdf.default_size_bits,
             ),
             math=cls._check_math(node, title),
-            decimalpl=_int(node.findtext("decimalpl")) or None
+            decimalpl=_int(node.findtext("decimalpl"))
             if node.findtext("decimalpl") else None,
             uniqueid=node.get("uniqueid") or "",
         )
@@ -1877,7 +1946,7 @@ class XdfFile:
         labels = []
         for value in raw:
             value = eval_math(target.math, value)
-            if target.decimalpl:
+            if target.decimalpl is not None:
                 value = round(value, target.decimalpl)
             labels.append(_format_number(value))
         info["count"] = len(labels)

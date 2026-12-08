@@ -1,0 +1,186 @@
+[
+  {
+    "repository": "brstic/honda-diag",
+    "commit": "ba827f6efcefe45a464470b1ed70933dfee0038d",
+    "path": "README.md",
+    "size": 12743,
+    "git_blob_sha1": "5694ca61aa280b9da1a22d0566fab0e6d58c9477",
+    "sha256": "9d863742ece68cf9d3903c2a78527ebce90051c9767eca6020480a1dafd96580"
+  },
+  {
+    "repository": "brstic/honda-diag",
+    "commit": "ba827f6efcefe45a464470b1ed70933dfee0038d",
+    "path": "app/src/main/java/com/hondadiag/honda/EcuDef.kt",
+    "size": 38110,
+    "git_blob_sha1": "5a82cc317282f5b90aa0bd5d0cba5da19a208442",
+    "sha256": "56b53d3f0d930fdf1635dd44d5e58ac5e1610b2c26d213ff6a506c67d7d6477d"
+  },
+  {
+    "repository": "AlexDev-TH/ECU-ArchID",
+    "commit": "0cdf6e296f075e5996e0dab149687e853457f9dd",
+    "path": "README.md",
+    "size": 24549,
+    "git_blob_sha1": "5bdff3e35c5349d9f8e953599694825b3a3d501e",
+    "sha256": "0cd078e5e607cab28b8aa6069a6d76d104742a7a93fd26f176d15d93105b2f14"
+  },
+  {
+    "repository": "AlexDev-TH/ECU-ArchID",
+    "commit": "0cdf6e296f075e5996e0dab149687e853457f9dd",
+    "path": "src/EcuArchId.Core/CallDecoders.cs",
+    "size": 5665,
+    "git_blob_sha1": "d32203620b642b68f1d101a8587d41ca3f03b758",
+    "sha256": "ff250724d753a207c32999e5d7b75a225f96f002ac7fbedee3c63afd995d6f7c"
+  },
+  {
+    "repository": "AlexDev-TH/ECU-ArchID",
+    "commit": "0cdf6e296f075e5996e0dab149687e853457f9dd",
+    "path": "src/EcuArchId.Core/Signatures/signatures.json",
+    "size": 44316,
+    "git_blob_sha1": "7d95eeaf4ee20a395fe8f07a64c14540254af13e",
+    "sha256": "3d1f37abd0886dd8086efca2cdd8d79aac821c32c992129e5f538b6c22a8c131"
+  },
+  {
+    "repository": "bouletmarc/HondaReflashTool",
+    "commit": "fff1713cb56f06b976cc3a8e487f2aeeecef5979",
+    "path": "README.md",
+    "size": 6177,
+    "git_blob_sha1": "517ec0e23c5c36ec3132e93b7407fcb8bc7e2789",
+    "sha256": "cff4b5e07f6f2e2cc512ad580ff9d1284519ccf343eb5447250d37e2e19d6e1c"
+  },
+  {
+    "repository": "abyryn/AMQC-WRT-Diagnosis",
+    "commit": "fe58e63e15d8941de5b0a4ccdad6808bd542874d",
+    "path": "README.md",
+    "size": 42143,
+    "git_blob_sha1": "3929a8a67e0d1120b36d84799f9c19c31c4b6731",
+    "sha256": "1d1a67af1124a3a78232a341c78f1460efd33502d2fc73b5da89f5d756c5a03d"
+  },
+  {
+    "repository": "abyryn/AMQC-WRT-Diagnosis",
+    "commit": "fe58e63e15d8941de5b0a4ccdad6808bd542874d",
+    "path": "wrt-ecu-tester/README.md",
+    "size": 4265,
+    "git_blob_sha1": "4e10245b043e75c2729ad0d502a6b86676bbcecb",
+    "sha256": "5b8a9d69de26ee2b5630e96eadd9d013e276e77590451547477a8cea59c2d09b"
+  },
+  {
+    "repository": "abyryn/AMQC-WRT-Diagnosis",
+    "commit": "fe58e63e15d8941de5b0a4ccdad6808bd542874d",
+    "path": "wrt-firmware/ecu_manager.cpp",
+    "size": 11574,
+    "git_blob_sha1": "2bee3bfaf95bab28d205f07b6f2655b22f6518d4",
+    "sha256": "9b7494b87bb8d1c8d19c1da6d77535487c2f468ba716f0eeeb38b8f7543e774b"
+  },
+  {
+    "repository": "WiseNoodle/honda-moto-ecu-suite",
+    "commit": "85431bd831b2c50a640fac35dccf36c09df20c07",
+    "path": "src/m32r.py",
+    "size": 2822,
+    "git_blob_sha1": "468d59012bd6ecccb4d4505047a2906047386491",
+    "sha256": "fc23800bc0e28b685554d40e590cc922e46478783e2ebb3602f2e996217180b0"
+  },
+  {
+    "repository": "Pongmi04/eculib",
+    "commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff",
+    "path": "eculib/honda.py",
+    "size": 8191,
+    "git_blob_sha1": "6811e05c0fe422dcf2ea6bbdea88a517536aa851",
+    "sha256": "dacdc8a80c4571e357b10986c2897b8d7b3495fc657813930a21d5a866ed20c5"
+  },
+  {
+    "repository": "Pongmi04/eculib",
+    "commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff",
+    "path": "eculib/base.py",
+    "size": 717,
+    "git_blob_sha1": "ea3357554234c6acf81989c46bc0495e1b1ee29a",
+    "sha256": "c68b8e86c63b9f1bc10e2516eb128a7a371fa912d1dd7d13f07bd66c728fa3fd"
+  },
+  {
+    "repository": "Pongmi04/eculib",
+    "commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff",
+    "path": "setup.py",
+    "size": 455,
+    "git_blob_sha1": "f40389e6b0256bbb07f378f732aa32441f42c9cb",
+    "sha256": "fbc5aa54f3634879dabfc55b3fb0af3b89d56835d6a41d5fb551b8fa3ffb2090"
+  },
+  {
+    "repository": "we711111/eculib",
+    "commit": "ae8987957ddf906642eea53821bd183577157bb4",
+    "path": "eculib/honda.py",
+    "size": 8752,
+    "git_blob_sha1": "3415db50ba42112b6e2c2626a18ff42e8267acb5",
+    "sha256": "e0e21e5ec5ee2ca17911365d4b12d1d39d818365f60f587ce29bf81952b0e46b"
+  },
+  {
+    "repository": "we711111/eculib",
+    "commit": "ae8987957ddf906642eea53821bd183577157bb4",
+    "path": "eculib/base.py",
+    "size": 1402,
+    "git_blob_sha1": "7bc314b63c77a05ca2849b1522ce2eaa5d694e3c",
+    "sha256": "53dd8bebcded9f2915e0011c13cfebe2a7919971b01d883ef55e84357404ccda"
+  },
+  {
+    "repository": "we711111/eculib",
+    "commit": "ae8987957ddf906642eea53821bd183577157bb4",
+    "path": "setup.py",
+    "size": 449,
+    "git_blob_sha1": "41104f177283b269ed66c83bf6071be8865dac65",
+    "sha256": "c949010cf4a801f13ff30c6f04372d94a3c888d901523c42f0f819a6f4baf732"
+  },
+  {
+    "repository": "PhatDatPQ/eculib",
+    "commit": "7921cc46551fd26d487ec778e8822ace4777899e",
+    "path": "eculib/honda.py",
+    "size": 16714,
+    "git_blob_sha1": "cdb43bdeb888fef5d113c06002bf3183aaff48b1",
+    "sha256": "3048274f9e89983f822891f4988caa265bd163d4a65a4c88a66d56013744058d"
+  },
+  {
+    "repository": "PhatDatPQ/eculib",
+    "commit": "7921cc46551fd26d487ec778e8822ace4777899e",
+    "path": "eculib/base.py",
+    "size": 2494,
+    "git_blob_sha1": "403edf526d86348d3f6ec70e9b7a3bf276ea54b2",
+    "sha256": "a820200e0d43be8f823b67119690ca07eea83b8fc027394f1444ac1c6c4cbd28"
+  },
+  {
+    "repository": "PhatDatPQ/eculib",
+    "commit": "7921cc46551fd26d487ec778e8822ace4777899e",
+    "path": "setup.py",
+    "size": 409,
+    "git_blob_sha1": "c20b00a6ba654bfd37b5d9c1e1da03b142633e71",
+    "sha256": "38e26b389df4a25f5b050cca30512e733eaecba8bf63b71a3de742981b020c84"
+  },
+  {
+    "repository": "RTEMS/sourceware-mirror-binutils-gdb",
+    "commit": "36d26e1210fd37d328188a7732b113dce0ba73d3",
+    "path": "opcodes/m32r-opc.c",
+    "size": 47477,
+    "git_blob_sha1": "06dbb202c7736313947a08756a6f3a6b8d0406d2",
+    "sha256": "e58335e732315dd6bb72f7e364052447843035a81b52705a40383924a673d58d"
+  },
+  {
+    "repository": "RTEMS/sourceware-mirror-binutils-gdb",
+    "commit": "36d26e1210fd37d328188a7732b113dce0ba73d3",
+    "path": "cpu/m32r.cpu",
+    "size": 65858,
+    "git_blob_sha1": "e85b640ea5e97ee1f2317734883375e7eeffd17c",
+    "sha256": "7a74ec48e8fee9f049e1c611290f503bbeb919354a16d670b552f318b44fa6e4"
+  },
+  {
+    "repository": "RTEMS/sourceware-mirror-binutils-gdb",
+    "commit": "36d26e1210fd37d328188a7732b113dce0ba73d3",
+    "path": "opcodes/m32r-desc.c",
+    "size": 48704,
+    "git_blob_sha1": "4150d4041bda3bea7e7cd1f530ce32573411be0e",
+    "sha256": "79358153b24a2eca331c91655e57212d62283f4461592f1c7058ca0e5b6c3a0c"
+  },
+  {
+    "repository": "AlexDev-TH/TunerPro-HondaECU",
+    "commit": "faecb891fd1f009b11fc0ce752cc173b5e41f096",
+    "path": "src/ecmids.inc",
+    "size": 4979,
+    "git_blob_sha1": "305889cdf98af1c10397c45fdc308f39f591f5ce",
+    "sha256": "999e3cc9234261db420695cdb5f37dff9b4c7a406bb04c709ac17b1310d75d47"
+  }
+]

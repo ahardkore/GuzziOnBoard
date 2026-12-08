@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "source_image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "decoder_commit": "36d26e1210fd37d328188a7732b113dce0ba73d3",
+  "functions": {
+    "boot_tx": {
+      "start": 6756,
+      "end": 6912,
+      "instructions": [
+        {
+          "pc": 6756,
+          "hex": "a19c01d7",
+          "asm": "ldub r1,@(471,r12)"
+        },
+        {
+          "pc": 6760,
+          "hex": "a09c01d0",
+          "asm": "ldub r0,@(464,r12)"
+        },
+        {
+          "pc": 6764,
+          "hex": "01407d09",
+          "asm": "cmp r1,r0 -> bnc 0x1a90"
+        },
+        {
+          "pc": 6768,
+          "hex": "82ac01d7",
+          "asm": "add3 r2,r12,#471"
+        },
+        {
+          "pc": 6772,
+          "hex": "2192f000",
+          "asm": "ldub r1,@r2 || nop"
+        },
+        {
+          "pc": 6776,
+          "hex": "80ac065b",
+          "asm": "add3 r0,r12,#1627"
+        },
+        {
+          "pc": 6780,
+          "hex": "01a02191",
+          "asm": "add r1,r0 -> ldub r1,@r1"
+        },
+        {
+          "pc": 6784,
+          "hex": "e0800132",
+          "asm": "ld24 r0,0x800132"
+        },
+        {
+          "pc": 6788,
+          "hex": "21202092",
+          "asm": "sth r1,@r0 -> ldub r0,@r2"
+        },
+        {
+          "pc": 6792,
+          "hex": "40012002",
+          "asm": "addi r0,#1 -> stb r0,@r2"
+        },
+        {
+          "pc": 6796,
+          "hex": "1fcef000",
+          "asm": "jmp lr || nop"
+        },
+        {
+          "pc": 6800,
+          "hex": "6000f000",
+          "asm": "ldi r0,#0 || nop"
+        },
+        {
+          "pc": 6804,
+          "hex": "a00c01d8",
+          "asm": "stb r0,@(472,r12)"
+        },
+        {
+          "pc": 6808,
+          "hex": "a00c071c",
+          "asm": "stb r0,@(1820,r12)"
+        },
+        {
+          "pc": 6812,
+          "hex": "a08c01da",
+          "asm": "ldb r0,@(474,r12)"
+        },
+        {
+          "pc": 6816,
+          "hex": "b0800007",
+          "asm": "beqz r0,0x1abc"
+        },
+        {
+          "pc": 6820,
+          "hex": "6000f000",
+          "asm": "ldi r0,#0 || nop"
+        },
+        {
+          "pc": 6824,
+          "hex": "a00c01da",
+          "asm": "stb r0,@(474,r12)"
+        },
+        {
+          "pc": 6828,
+          "hex": "a09c01d3",
+          "asm": "ldub r0,@(467,r12)"
+        },
+        {
+          "pc": 6832,
+          "hex": "b0800003",
+          "asm": "beqz r0,0x1abc"
+        },
+        {
+          "pc": 6836,
+          "hex": "6001f000",
+          "asm": "ldi r0,#1 || nop"
+        },
+        {
+          "pc": 6840,
+          "hex": "a00c01cc",
+          "asm": "stb r0,@(460,r12)"
+        },
+        {
+          "pc": 6844,
+          "hex": "a08c06fc",
+          "asm": "ldb r0,@(1788,r12)"
+        },
+        {
+          "pc": 6848,
+          "hex": "b0900010",
+          "asm": "bnez r0,0x1b00"
+        },
+        {
+          "pc": 6852,
+          "hex": "a08c01e1",
+          "asm": "ldb r0,@(481,r12)"
+        },
+        {
+          "pc": 6856,
+          "hex": "b0800005",
+          "asm": "beqz r0,0x1adc"
+        },
+        {
+          "pc": 6860,
+          "hex": "6000f000",
+          "asm": "ldi r0,#0 || nop"
+        },
+        {
+          "pc": 6864,
+          "hex": "a00c01e1",
+          "asm": "stb r0,@(481,r12)"
+        },
+        {
+          "pc": 6868,
+          "hex": "a00c070c",
+          "asm": "stb r0,@(1804,r12)"
+        },
+        {
+          "pc": 6872,
+          "hex": "7f0af000",
+          "asm": "bra 0x1b00 || nop"
+        },
+        {
+          "pc": 6876,
+          "hex": "a08c0659",
+          "asm": "ldb r0,@(1625,r12)"
+        },
+        {
+          "pc": 6880,
+          "hex": "b0800006",
+          "asm": "beqz r0,0x1af8"
+        },
+        {
+          "pc": 6884,
+          "hex": "60cdf000",
+          "asm": "ldi r0,#-51 || nop"
+        },
+        {
+          "pc": 6888,
+          "hex": "a00c070c",
+          "asm": "stb r0,@(1804,r12)"
+        },
+        {
+          "pc": 6892,
+          "hex": "6000f000",
+          "asm": "ldi r0,#0 || nop"
+        },
+        {
+          "pc": 6896,
+          "hex": "a00c0659",
+          "asm": "stb r0,@(1625,r12)"
+        },
+        {
+          "pc": 6900,
+          "hex": "7f03f000",
+          "asm": "bra 0x1b00 || nop"
+        },
+        {
+          "pc": 6904,
+          "hex": "6037f000",
+          "asm": "ldi r0,#55 || nop"
+        },
+        {
+          "pc": 6908,
+          "hex": "a00c070c",
+          "asm": "stb r0,@(1804,r12)"
+        }
+      ]
+    },
+    "boot_reply_send": {
+      "start": 18680,
+      "end": 18736,
+      "instructions": [
+        {
+          "pc": 18680,
+          "hex": "287f2e7f",
+          "asm": "push r8 -> push lr"
+        },
+        {
+          "pc": 18684,
+          "hex": "6000f000",
+          "asm": "ldi r0,#0 || nop"
+        },
+        {
+          "pc": 18688,
+          "hex": "88ac066f",
+          "asm": "add3 r8,r12,#1647"
+        },
+        {
+          "pc": 18692,
+          "hex": "20087e0b",
+          "asm": "stb r0,@r8 -> bl 0x4930"
+        },
+        {
+          "pc": 18696,
+          "hex": "2888f000",
+          "asm": "ldb r8,@r8 || nop"
+        },
+        {
+          "pc": 18700,
+          "hex": "b0980007",
+          "asm": "bnez r8,0x4928"
+        },
+        {
+          "pc": 18704,
+          "hex": "6001f000",
+          "asm": "ldi r0,#1 || nop"
+        },
+        {
+          "pc": 18708,
+          "hex": "a00c01d7",
+          "asm": "stb r0,@(471,r12)"
+        },
+        {
+          "pc": 18712,
+          "hex": "a00c01d8",
+          "asm": "stb r0,@(472,r12)"
+        },
+        {
+          "pc": 18716,
+          "hex": "a19c065b",
+          "asm": "ldub r1,@(1627,r12)"
+        },
+        {
+          "pc": 18720,
+          "hex": "e0800132",
+          "asm": "ld24 r0,0x800132"
+        },
+        {
+          "pc": 18724,
+          "hex": "2120f000",
+          "asm": "sth r1,@r0 || nop"
+        },
+        {
+          "pc": 18728,
+          "hex": "2eef28ef",
+          "asm": "pop lr -> pop r8"
+        },
+        {
+          "pc": 18732,
+          "hex": "1fcef000",
+          "asm": "jmp lr || nop"
+        }
+      ]
+    }
+  }
+}

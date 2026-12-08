@@ -1,0 +1,25 @@
+<dataSet xmlns="BUEYD">
+<eeprom><pages>13</pages></eeprom>
+<pages><page>0</page><size>40</size></pages>
+<pages><page>1</page><size>256</size></pages>
+<pages><page>2</page><size>256</size></pages>
+<pages><page>3</page><size>256</size></pages>
+<pages><page>4</page><size>256</size></pages>
+<pages><page>5</page><size>256</size></pages>
+<pages><page>6</page><size>256</size></pages>
+<pages><page>7</page><size>256</size></pages>
+<pages><page>8</page><size>256</size></pages>
+<pages><page>9</page><size>256</size></pages>
+<pages><page>10</page><size>256</size></pages>
+<pages><page>11</page><size>256</size></pages>
+<pages><page>12</page><size>256</size></pages>
+<pages><page>13</page><size>160</size></pages>
+<eeoffsets><name>Timing Table Front</name><offset>1536</offset><size>140</size><elements>140</elements><elemsize>1</elemsize><rows>10</rows><cols>14</cols><skip>0</skip><scale>0.25000000</scale><translate>0.00000000</translate><uniqueid>580</uniqueid><type>Map</type><xaxis>Timing Table RPM Axis</xaxis><yaxis>Timing Table Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Timing Table RPM Axis</name><offset>1392</offset><size>28</size><elements>14</elements><elemsize>2</elemsize><rows>14</rows><cols>1</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>207</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Timing Table Load Axis</name><offset>1382</offset><size>10</size><elements>10</elements><elemsize>1</elemsize><rows>10</rows><cols>1</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>200</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Timing Table Rear</name><offset>1676</offset><size>140</size><elements>140</elements><elemsize>1</elemsize><rows>10</rows><cols>14</cols><skip>0</skip><scale>0.25000000</scale><translate>0.00000000</translate><uniqueid>587</uniqueid><type>Map</type><xaxis>Timing Table RPM Axis</xaxis><yaxis>Timing Table Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Fuel Map Front</name><offset>1816</offset><size>320</size><elements>320</elements><elemsize>1</elemsize><rows>16</rows><cols>20</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>538</uniqueid><type>Map</type><xaxis>Fuel Map RPM Axis</xaxis><yaxis>Fuel Map Load Axis</yaxis></eeoffsets>
+<eeoffsets><name>Fuel Map RPM Axis</name><offset>1436</offset><size>40</size><elements>20</elements><elemsize>2</elemsize><rows>20</rows><cols>1</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>165</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Fuel Map Load Axis</name><offset>1420</offset><size>16</size><elements>16</elements><elemsize>1</elemsize><rows>16</rows><cols>1</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>158</uniqueid><type>Axis</type></eeoffsets>
+<eeoffsets><name>Fuel Map Rear</name><offset>2136</offset><size>320</size><elements>320</elements><elemsize>1</elemsize><rows>16</rows><cols>20</cols><skip>0</skip><scale>1.00000000</scale><translate>0.00000000</translate><uniqueid>545</uniqueid><type>Map</type><xaxis>Fuel Map RPM Axis</xaxis><yaxis>Fuel Map Load Axis</yaxis></eeoffsets>
+</dataSet>

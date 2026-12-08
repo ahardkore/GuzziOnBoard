@@ -1,0 +1,51 @@
+{
+  "status": "offline-consistency-only",
+  "version": "BUEGB TEST",
+  "capture_ids": [
+    "synthetic-first",
+    "synthetic-second"
+  ],
+  "length": 1202,
+  "sha256": "3d9f9e0a08fd07c957667a5c846d577be05ee98c96438955db36f379daeae6fb",
+  "regions": [
+    {
+      "page": 1,
+      "file_offset": 0,
+      "length": 256
+    },
+    {
+      "page": 2,
+      "file_offset": 256,
+      "length": 256
+    },
+    {
+      "page": 3,
+      "file_offset": 512,
+      "length": 150
+    },
+    {
+      "page": 4,
+      "file_offset": 662,
+      "length": 256
+    },
+    {
+      "page": 5,
+      "file_offset": 918,
+      "length": 256
+    },
+    {
+      "page": 6,
+      "file_offset": 1174,
+      "length": 24
+    },
+    {
+      "page": 0,
+      "file_offset": 1198,
+      "length": 4
+    }
+  ],
+  "layout_input_sha256": "3c44f9435bcdbf5e4e69326c0a063fb64328db09fc9a793858154b57769f66b7",
+  "identity_authenticated": false,
+  "full_firmware_proven": false,
+  "programming_authorized": false
+}

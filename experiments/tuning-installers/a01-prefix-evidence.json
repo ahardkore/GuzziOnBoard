@@ -1,0 +1,1106 @@
+{
+  "schema": 1,
+  "evidence_kind": "startup prefix and copied initializer with explicit MMIO",
+  "cases": [
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "a8b6d89ddba52590d6449b08e5ec5c6da950885f7809cc92c300c104739f3599",
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 0,
+        "initial_psw": 0
+      },
+      "entry_endpoint": 8416584,
+      "endpoint": 8416964,
+      "stack_at_ram_entry": 8429568,
+      "stack_at_endpoint": 8429564,
+      "psw": 0,
+      "spi": 8429564,
+      "spu": 8428544,
+      "mmio_writes": [
+        {
+          "address": 8388735,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388734,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388733,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388732,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388731,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388729,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388728,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388727,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388726,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388725,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388724,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388723,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388722,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388721,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388720,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388719,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388718,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388717,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388716,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388713,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388712,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388711,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388704,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8389372,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389374,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389372,
+          "value": 2047,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389566,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 1023,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389158,
+          "value": 31679,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 65535,
+          "width": 2
+        },
+        {
+          "address": 8389161,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389163,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389161,
+          "value": 31,
+          "width": 1
+        },
+        {
+          "address": 8390401,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390402,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390403,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390404,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390407,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390409,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390410,
+          "value": 223,
+          "width": 1
+        },
+        {
+          "address": 8390411,
+          "value": 252,
+          "width": 1
+        },
+        {
+          "address": 8390412,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390413,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390422,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390474,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390475,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "handoff_mode": 1,
+      "timer_714": 102,
+      "mmio_model": "explicit zero register file plus two gate samples; no side effects",
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "a8b6d89ddba52590d6449b08e5ec5c6da950885f7809cc92c300c104739f3599",
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 0,
+        "initial_psw": 128
+      },
+      "entry_endpoint": 8416584,
+      "endpoint": 8416964,
+      "stack_at_ram_entry": 8429568,
+      "stack_at_endpoint": 8429564,
+      "psw": 0,
+      "spi": 8429564,
+      "spu": 8428544,
+      "mmio_writes": [
+        {
+          "address": 8388735,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388734,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388733,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388732,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388731,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388729,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388728,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388727,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388726,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388725,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388724,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388723,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388722,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388721,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388720,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388719,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388718,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388717,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388716,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388713,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388712,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388711,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388704,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8389372,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389374,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389372,
+          "value": 2047,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389566,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 1023,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389158,
+          "value": 31679,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 65535,
+          "width": 2
+        },
+        {
+          "address": 8389161,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389163,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389161,
+          "value": 31,
+          "width": 1
+        },
+        {
+          "address": 8390401,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390402,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390403,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390404,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390407,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390409,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390410,
+          "value": 223,
+          "width": 1
+        },
+        {
+          "address": 8390411,
+          "value": 252,
+          "width": 1
+        },
+        {
+          "address": 8390412,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390413,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390422,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390474,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390475,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "handoff_mode": 1,
+      "timer_714": 102,
+      "mmio_model": "explicit zero register file plus two gate samples; no side effects",
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "a8b6d89ddba52590d6449b08e5ec5c6da950885f7809cc92c300c104739f3599",
+      "inputs": {
+        "gate_7e0": 0,
+        "gate_708": 0,
+        "initial_psw": 0
+      },
+      "entry_endpoint": 21780,
+      "endpoint": 21780,
+      "stack_at_ram_entry": 8429568,
+      "stack_at_endpoint": 8429568,
+      "psw": 0,
+      "spi": 8429568,
+      "spu": 8428544,
+      "mmio_writes": [
+        {
+          "address": 8388735,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388734,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388733,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388732,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388731,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388729,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388728,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388727,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388726,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388725,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388724,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388723,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388722,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388721,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388720,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388719,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388718,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388717,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388716,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388713,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388712,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388711,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388704,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8389372,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389374,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389372,
+          "value": 2047,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389566,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 1023,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389158,
+          "value": 31679,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 65535,
+          "width": 2
+        },
+        {
+          "address": 8389161,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389163,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389161,
+          "value": 31,
+          "width": 1
+        },
+        {
+          "address": 8390401,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390402,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390403,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390404,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390407,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390409,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390410,
+          "value": 223,
+          "width": 1
+        },
+        {
+          "address": 8390411,
+          "value": 252,
+          "width": 1
+        },
+        {
+          "address": 8390412,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390413,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390422,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390474,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390475,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "handoff_mode": 1,
+      "timer_714": 0,
+      "mmio_model": "explicit zero register file plus two gate samples; no side effects",
+      "hardware_access": false
+    },
+    {
+      "schema": 1,
+      "image_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "fixture_sha256": "a8b6d89ddba52590d6449b08e5ec5c6da950885f7809cc92c300c104739f3599",
+      "inputs": {
+        "gate_7e0": 1,
+        "gate_708": 64,
+        "initial_psw": 0
+      },
+      "entry_endpoint": 21780,
+      "endpoint": 21780,
+      "stack_at_ram_entry": 8429568,
+      "stack_at_endpoint": 8429568,
+      "psw": 0,
+      "spi": 8429568,
+      "spu": 8428544,
+      "mmio_writes": [
+        {
+          "address": 8388735,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388734,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388733,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388732,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388731,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388729,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388728,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388727,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388726,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388725,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388724,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388723,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388722,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388721,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388720,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388719,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388718,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388717,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388716,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388713,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388712,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388711,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8388704,
+          "value": 7,
+          "width": 1
+        },
+        {
+          "address": 8389372,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389374,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389372,
+          "value": 2047,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389566,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389564,
+          "value": 1023,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 0,
+          "width": 2
+        },
+        {
+          "address": 8389158,
+          "value": 31679,
+          "width": 2
+        },
+        {
+          "address": 8389156,
+          "value": 65535,
+          "width": 2
+        },
+        {
+          "address": 8389161,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389163,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8389161,
+          "value": 31,
+          "width": 1
+        },
+        {
+          "address": 8390401,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390402,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390403,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390404,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390407,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390409,
+          "value": 16,
+          "width": 1
+        },
+        {
+          "address": 8390410,
+          "value": 223,
+          "width": 1
+        },
+        {
+          "address": 8390411,
+          "value": 252,
+          "width": 1
+        },
+        {
+          "address": 8390412,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390413,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390422,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390474,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390475,
+          "value": 0,
+          "width": 1
+        },
+        {
+          "address": 8390406,
+          "value": 16,
+          "width": 1
+        }
+      ],
+      "handoff_mode": 1,
+      "timer_714": 0,
+      "mmio_model": "explicit zero register file plus two gate samples; no side effects",
+      "hardware_access": false
+    }
+  ],
+  "limitations": [
+    "peripheral side effects not modeled",
+    "inherited RAM explicit zero",
+    "handoff flag supplied from separate experiment",
+    "EEPROM scripted zero",
+    "worker loop/IRQ/UART not executed here",
+    "not full reset-to-wire or electrical recovery"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "supplementary pinned definition database, not a captured ECU image",
+  "artifacts": [
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/assets/ecmdroid.db.gz",
+      "size": 262074,
+      "sha256": "d6a44c0437157ae59acb271a8334025b614683dcf9a65b865bdd0a9bbe302b5d",
+      "git_blob_sha1": "c160548b23e5a4b2fdfd9204acfca681d1265671"
+    }
+  ]
+}

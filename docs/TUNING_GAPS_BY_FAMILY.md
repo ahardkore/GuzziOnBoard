@@ -220,6 +220,24 @@ open for each named definition family.
   and [external research](EXTERNAL_MOTORCYCLE_RESEARCH.md). Other motorcycles,
   including those absent from the catalog, remain unknown rather than supported.
 
+## Offline closure status for the four researched families
+
+2026-12-08. The offline gaps that were still open — not the physical ones — are
+closed for Buell, Honda/A01 and Marelli; what remains for them is bench and
+bench-only work, which this project does not claim.
+
+The three families carry an explicit **synthetic-offline approval** with its
+disclaimer: see [synthetic approval](TUNING_SYNTHETIC_APPROVAL.md). It covers
+offline paths only; ECU write authorization stays refused for every profile it
+names.
+
+| Family | Closed offline | Still open, and why it is not offline work |
+| --- | --- | --- |
+| Buell DDFI | The research archive ([strict gate](TUNING_BUELL_OFFLINE_GATE.md)) now runs on a labelled synthetic payload instead of the proprietary installer: 188/188 tests, one declared deferral for the vendor assemblies. The read archive round-trip is in the application: `guzzionboard/buell_archive.py` plus two offline API actions. | Physical applicability of a version label, complete-read authentication, recovery after interruption and calibration integrity need an authorized ECU/bench. |
+| Honda / A01 | Zero-precision declarations stay distinct from omitted ones in the application parser and browser bundle ([precision fix](TUNING_HONDA_PRECISION_FIX.md)); Honda offline checksum providers and the 175/175 [Honda gate](TUNING_HONDA_OFFLINE_GATE.md) stay green. | The checked host candidate has no live transport, sequence IDs or bench-confirmed admission; programming and recovery are untested. |
+| Marelli | 15x/5x/7SM/MIUG3/MIUG4 checksum models and the [23-scenario simulator](TUNING_MARELLI_OFFLINE_CONTINUATION.md) are integrated; the XDF selector declarations that the 11MP/59M/7SM definitions depend on are now preserved verbatim on the axis model (`Axis.selector_mode`, `XdfFile.selector_provenance()`). | Physical memory access, per-variant geometry and the complete session are not implemented; no bench-confirmed key unlock or recovery path exists. |
+| All four | XDF admission, map decoding, checksums and offline import run on pinned evidence with hashes. | Wideband/dyno validation, write authorization and physical recovery remain outside every offline result by construction. |
+
 ## Keeping this inventory honest
 
 Profile IDs and XDF label counts are pinned by `tests/test_tuning_gap_inventory.py`;

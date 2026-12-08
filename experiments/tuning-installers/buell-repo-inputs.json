@@ -1,0 +1,922 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "scope": "Five pinned repository trees, selected source-only comparison; no exhaustive family claim",
+  "limitations": [
+    "Previously inventoried heads re-used; source analysis is new, repositories are not new discoveries",
+    "Code searches capped at 30 and noisy broad queries not exhausted",
+    "No new real acquisition or ECU authentication",
+    "No downloaded code execution or calibration redistribution"
+  ],
+  "searches": [
+    {
+      "kind": "repositories",
+      "query": "buell checksum",
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "repositories",
+      "query": "ecmspy",
+      "exit_code": 0,
+      "total_count": 1,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "stoat/ecmspy-mono",
+          "description": "Containerised version of ECMSPy",
+          "default_branch": "main"
+        }
+      ]
+    },
+    {
+      "kind": "repositories",
+      "query": "buell recovery",
+      "exit_code": 0,
+      "total_count": 0,
+      "incomplete_results": false,
+      "items": []
+    },
+    {
+      "kind": "code",
+      "query": "\"BUEIB\" \"checksum\"",
+      "exit_code": 0,
+      "total_count": 56,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_ddfi2_serial.py",
+          "git_blob_sha1": "b4e92bebe3cdb07f2e01a844c9da0ad0e94758d6"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-sim/src/lib.rs",
+          "git_blob_sha1": "a476032c7e4d0aed5c496d821e49379ca0db45c4"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-proto/src/pdu.rs",
+          "git_blob_sha1": "40956fc04c37ca9893b43378f85a86ce7c75f4d3"
+        },
+        {
+          "repository": "ecmdroid/ecmdroid",
+          "path": "app/src/main/java/org/ecmdroid/util/Bin2MslConverter.java",
+          "git_blob_sha1": "f1ea15d06eb84478dcb08c7ee904c4bd0ea24e97"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/BUELL_DDFI_RESEARCH.md",
+          "git_blob_sha1": "1cb7e0368446934de3612c8a63669fd72248c146"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/FILE_FORMATS.md",
+          "git_blob_sha1": "5055e423c33c1ad7fd7c16b88a709912a67b6209"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/TUNING_GAPS_BY_FAMILY.md",
+          "git_blob_sha1": "b69552263de83647beb04e86268ba8e27386cd1d"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/PROVENANCE.md",
+          "git_blob_sha1": "7a2b8bcc588572f7746837ab0170be0b640e684b"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_burn.py",
+          "git_blob_sha1": "988f80dd5efe5f4b21279d8a36b950f830304c54"
+        },
+        {
+          "repository": "icclab/ecmdroid",
+          "path": "ecmsim/src/org/ecmdroid/sim/Main.java",
+          "git_blob_sha1": "a49b26fa99c5f26ba79c9b7fd57039748a9e4333"
+        },
+        {
+          "repository": "nkanaev/yarr",
+          "path": "etc/fever-api.mhtml",
+          "git_blob_sha1": "296e478263e42df44481c50a5fce71a3b6beda0b"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-sim/src/engine.rs",
+          "git_blob_sha1": "3f3e956b8de42e24958f3ba0cd818616c9d00c32"
+        },
+        {
+          "repository": "icclab/ecmdroid",
+          "path": "src/org/ecmdroid/util/Bin2MslConverter.java",
+          "git_blob_sha1": "0e92cdc8e5828b3b25b277c89b3e2dd0d09493e2"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-sim/src/bin/xbtune-sim.rs",
+          "git_blob_sha1": "61e22c0b747632c6c619fa1b797b8b8b94322f36"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/CAPTURE_SEARCH_2026-11-03.md",
+          "git_blob_sha1": "824923bd7662f21cc73d0e43a179227d419811bd"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_epr.py",
+          "git_blob_sha1": "f39c2ea6fe52a8f51e1215b7800a52d037f173c0"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-core/src/image.rs",
+          "git_blob_sha1": "caeebe4a347ae98e9387d7b8b46569e110389acf"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-core/src/read.rs",
+          "git_blob_sha1": "b3415f0b4ed8135fca90ef359f53e0d018c0cc71"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "CLAUDE.md",
+          "git_blob_sha1": "b76deb828670579800ddef41508067fdefe984de"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/SOURCE_CODE_REAUDIT.md",
+          "git_blob_sha1": "a784ea2a4f40f30dbd84405c4ed23566eabf2ddf"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-core/src/logfile.rs",
+          "git_blob_sha1": "88ed1a20d19cafbfa2cd6821a9a2fa76d7b3de7b"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-core/src/logformats.rs",
+          "git_blob_sha1": "1bb8caf25f731c6bc2c10e467c770ba949c8b238"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/EXTERNAL_MOTORCYCLE_RESEARCH.md",
+          "git_blob_sha1": "ec28eb6a65bc4af085c0da4ebed642cde78a7f18"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_ddfi.py",
+          "git_blob_sha1": "34db80d66bb7fc34e9d3da74836271f721503cb5"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_ecmspy.py",
+          "git_blob_sha1": "df847003efa0f221a9e1898279c8d0efa80f2107"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-cli/src/main.rs",
+          "git_blob_sha1": "7b6b60ed5a1917d88e7784ff1fbe8be8ebbc91c0"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "web/index.html",
+          "git_blob_sha1": "47799c7e088aff1947fdd1d181a1586a1abf5b45"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/xdfs/PROVENANCE.json",
+          "git_blob_sha1": "fd221ddb19f099c730367ec388e64cae1e0aa983"
+        },
+        {
+          "repository": "ecmdroid/ecmsim",
+          "path": "src/main/java/org/ecmdroid/sim/Main.java",
+          "git_blob_sha1": "3645e83108ccc1e9030158cf20745e35b1ef157b"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-proto/src/decoder.rs",
+          "git_blob_sha1": "4e84fa5b9660e726c57997fd4b964fd6c0630594"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"BUE2D\" \"checksum\"",
+      "exit_code": 0,
+      "total_count": 97,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "ecmdroid/ecmdroid",
+          "path": "app/src/main/java/org/ecmdroid/util/Bin2MslConverter.java",
+          "git_blob_sha1": "f1ea15d06eb84478dcb08c7ee904c4bd0ea24e97"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/PROVENANCE.md",
+          "git_blob_sha1": "7a2b8bcc588572f7746837ab0170be0b640e684b"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/FILE_FORMATS.md",
+          "git_blob_sha1": "5055e423c33c1ad7fd7c16b88a709912a67b6209"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/BUELL_DDFI_RESEARCH.md",
+          "git_blob_sha1": "1cb7e0368446934de3612c8a63669fd72248c146"
+        },
+        {
+          "repository": "icclab/ecmdroid",
+          "path": "ecmsim/src/org/ecmdroid/sim/Main.java",
+          "git_blob_sha1": "a49b26fa99c5f26ba79c9b7fd57039748a9e4333"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_burn.py",
+          "git_blob_sha1": "988f80dd5efe5f4b21279d8a36b950f830304c54"
+        },
+        {
+          "repository": "icclab/ecmdroid",
+          "path": "src/org/ecmdroid/util/Bin2MslConverter.java",
+          "git_blob_sha1": "0e92cdc8e5828b3b25b277c89b3e2dd0d09493e2"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-sim/src/bin/xbtune-sim.rs",
+          "git_blob_sha1": "61e22c0b747632c6c619fa1b797b8b8b94322f36"
+        },
+        {
+          "repository": "lf-edge/eve",
+          "path": "docs/EVE-IMAGE-SOURCES.md",
+          "git_blob_sha1": "8d28071b333c325c58192621c72749a584b6b940"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "crates/xbtune-core/src/logformats.rs",
+          "git_blob_sha1": "1bb8caf25f731c6bc2c10e467c770ba949c8b238"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/buell_ddfi.py",
+          "git_blob_sha1": "34db80d66bb7fc34e9d3da74836271f721503cb5"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "guzzionboard/xdfs/PROVENANCE.json",
+          "git_blob_sha1": "fd221ddb19f099c730367ec388e64cae1e0aa983"
+        },
+        {
+          "repository": "rf-peixoto/phishing_pot",
+          "path": "email/sample-6937.eml",
+          "git_blob_sha1": "04c0ae4312886a4d9ad1068eedae3c7195bf486b"
+        },
+        {
+          "repository": "rf-peixoto/phishing_pot",
+          "path": "email/sample-8517.eml",
+          "git_blob_sha1": "a3de02690e021a29b1148a54b8b2a274facf33a6"
+        },
+        {
+          "repository": "danielmarschall/oidplus_updates",
+          "path": "changescript_2.0.0.49.txt",
+          "git_blob_sha1": "62cb98601539facd702161f8f26e85ec872d8287"
+        },
+        {
+          "repository": "diodeinc/pcb",
+          "path": "lib/std/kicad-footprints/Connector_PinHeader_2.54mm.pretty/PinHeader_1x17_P2.54mm_Vertical_SMD_Pin1Left.kicad_mod",
+          "git_blob_sha1": "d0939d395cba426268b4ac82eb358d6d6d94aeb8"
+        },
+        {
+          "repository": "ahmadchen/files-projector",
+          "path": "php-scripts-for-Defacement/all_dir_mass_defacer.txt",
+          "git_blob_sha1": "067c8eaf12e8db1340b3da494c57aebc5f310e8a"
+        },
+        {
+          "repository": "rolland-dev/dwwm-Laon",
+          "path": "STAGE CARECASERVICES/Adobe After Effects CC 2019 16.0.0 (x64) + UPDATED v2 Crack (FIXED) [CracksNow]/Setup/Setup/packages/ADC/Core/Core.sig",
+          "git_blob_sha1": "0469a279d01ec7b81f18f2f19250fd45a71e5fb1"
+        },
+        {
+          "repository": "stackticio/strimzi_basic_setup",
+          "path": "k8s/deploy/base/apisix/apisix.yaml",
+          "git_blob_sha1": "ab737f1935074d3c435cd05ffaf24659042de02c"
+        },
+        {
+          "repository": "saherafr/PromptIQ",
+          "path": "package/botocore-1.38.27.dist-info/RECORD",
+          "git_blob_sha1": "e13a453c23041b6e2368e380f63b74ec642e0e78"
+        },
+        {
+          "repository": "saherafr/PromptIQ",
+          "path": "package/botocore-1.38.27 2.dist-info/RECORD",
+          "git_blob_sha1": "e13a453c23041b6e2368e380f63b74ec642e0e78"
+        },
+        {
+          "repository": "ViktorNfa/CAN-HBC-S3",
+          "path": "HW/CAN-HBC-S3_Motor_controller.pretty/WQFN (40).kicad_mod",
+          "git_blob_sha1": "f4c3b6c066d670d051060a6c3c18833ba8c78778"
+        },
+        {
+          "repository": "ShivaPrakashGurram/digital-library-db",
+          "path": "Lib/site-packages/botocore-1.38.27.dist-info/RECORD",
+          "git_blob_sha1": "1246e35bc76fd61d42ed29c1e9adbebfc70c82a2"
+        },
+        {
+          "repository": "Reno0213/capstone",
+          "path": "email/sample-5245.eml",
+          "git_blob_sha1": "04c0ae4312886a4d9ad1068eedae3c7195bf486b"
+        },
+        {
+          "repository": "DoctorStrange0Mad/header-detective",
+          "path": "samples/sample-5197.eml",
+          "git_blob_sha1": "04c0ae4312886a4d9ad1068eedae3c7195bf486b"
+        },
+        {
+          "repository": "ParisaAg/BookShelves",
+          "path": "venv/Lib/site-packages/botocore-1.38.27.dist-info/RECORD",
+          "git_blob_sha1": "f159490ab07700fc296e0a19cc76736002c73873"
+        },
+        {
+          "repository": "cmorris2945/multi-transformer-serve-aws",
+          "path": "venv/Lib/site-packages/botocore-1.38.27.dist-info/RECORD",
+          "git_blob_sha1": "36f296add77fb13af865f71000dc622ea7eccaf2"
+        },
+        {
+          "repository": "Crng38/TP_MISTRE",
+          "path": "TP_FPGA/TP2/FIR5_timings_vivado_2020_2/FIR5_timings_vivado_2020_2.sim/sim_1/impl/timing/xsim/tst_FIR5_time_impl.v",
+          "git_blob_sha1": "74a9da4ba22fc63680668c3042465de96eca53d2"
+        },
+        {
+          "repository": "vatsalsapovadiya/phishing-triage-tool",
+          "path": "phishing-samples/email/sample-5197.eml",
+          "git_blob_sha1": "04c0ae4312886a4d9ad1068eedae3c7195bf486b"
+        },
+        {
+          "repository": "SeverinThoresen-per/phishingPreventation",
+          "path": "phishingEmails/sample-5245.eml",
+          "git_blob_sha1": "04c0ae4312886a4d9ad1068eedae3c7195bf486b"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"Buell\" \"recovery\"",
+      "exit_code": 0,
+      "total_count": 14240,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "zim-desktop-wiki/zim-desktop-wiki",
+          "path": "CHANGELOG.md",
+          "git_blob_sha1": "f0ea38c403b3360150e5d49ff1021cc47099a49f"
+        },
+        {
+          "repository": "manticoresoftware/manticoresearch",
+          "path": "README.md",
+          "git_blob_sha1": "565a6b6f9424732e26f22fc9833e780fbb6d3102"
+        },
+        {
+          "repository": "underlines/awesome-ml",
+          "path": "llm-tools.md",
+          "git_blob_sha1": "d7d85834ca14980ba04527b8aebeeeb8d8fcc4c2"
+        },
+        {
+          "repository": "knmnyn/ParsCit",
+          "path": "doc/flux-cim-med.txt",
+          "git_blob_sha1": "753be49195b547056145a57d8e18d7ff28f6e4eb"
+        },
+        {
+          "repository": "JoeBidenWhatAreYouHiding/kx",
+          "path": "events/Liberia.txt",
+          "git_blob_sha1": "c22c27b98dbbd3fec88b8a4e20ef61f8d887e5df"
+        },
+        {
+          "repository": "esc0rtd3w/firestick-loader",
+          "path": "README.md",
+          "git_blob_sha1": "4f7f7d9be09cdde01bb9e3ea427598f4524185a3"
+        },
+        {
+          "repository": "duoergun0729/1book",
+          "path": "data/US_Cities.txt",
+          "git_blob_sha1": "53e003e80990c568343428ec8cfb8da49b2737c8"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/KICKOFF.md",
+          "git_blob_sha1": "fbeacdff2db5e61a369b39dd736c7b6113aad23d"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2024",
+          "path": "03/30/47",
+          "git_blob_sha1": "b9bc3f151080adda0205729774e2a93f8f82f9f8"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2015",
+          "path": "12/30/07",
+          "git_blob_sha1": "6f6fca95c036c3b6ebd35d140671ea6d743bb566"
+        },
+        {
+          "repository": "VictorCV-DAM/ha-oukitel",
+          "path": "README.md",
+          "git_blob_sha1": "33f7ad7b0c7a95229ebe287bf2ebcef50a11e544"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2024",
+          "path": "10/08/42",
+          "git_blob_sha1": "a4ee69a5fe16568b1387a887a601ce246baa57ca"
+        },
+        {
+          "repository": "zydou/high-frequency-words",
+          "path": "40k.txt",
+          "git_blob_sha1": "0597fa444312e05f31760285008b73d13a8c97db"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2015",
+          "path": "11/03/08",
+          "git_blob_sha1": "9893c6dcfb4d1d7e3c9ad30ec78b211e9e431e86"
+        },
+        {
+          "repository": "Delitants/firetv-bueller-toolkit",
+          "path": "README.md",
+          "git_blob_sha1": "35a93b31f681f7a2371f106dabf306bb44be33ce"
+        },
+        {
+          "repository": "ahardkore/GuzziOnBoard",
+          "path": "docs/HARLEY_TUNING.md",
+          "git_blob_sha1": "99b486f2ff4725d5028fe4903ce801f28dd7a1d5"
+        },
+        {
+          "repository": "rix4uni/BugBountyData",
+          "path": "data/unycom.us.txt",
+          "git_blob_sha1": "f62229ad187c0e376104cafbf38eb9bf5e239c7e"
+        },
+        {
+          "repository": "JackonYang/personalization-vocabulary",
+          "path": "doc/voa_tf_13888.txt",
+          "git_blob_sha1": "df39c3ab4fab327ce50edcf471f3e9495d1cb05a"
+        },
+        {
+          "repository": "contenox/harness",
+          "path": "TODO.md",
+          "git_blob_sha1": "e76fed1f357e1b9653b00d0d56c82eeea6b0ee71"
+        },
+        {
+          "repository": "tirthajyoti/pydbgen",
+          "path": "pydbgen/US_Cities.txt",
+          "git_blob_sha1": "53e003e80990c568343428ec8cfb8da49b2737c8"
+        },
+        {
+          "repository": "andre-fuchs/kerning-pairs",
+          "path": "text/en/grouped-145.txt",
+          "git_blob_sha1": "bb6d94187cc1f47ec213e4c14507beb4a63836fc"
+        },
+        {
+          "repository": "AndrejAngelovski/deep_seek_hackathon",
+          "path": "papers/PMC6370938.txt",
+          "git_blob_sha1": "691aba51152c533efdc3968090ce73ac8a23d035"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2020",
+          "path": "02/04/62",
+          "git_blob_sha1": "5f9422ea32562a2c8e19a379961adc01105997fd"
+        },
+        {
+          "repository": "deepgram/deepgram-dotnet-sdk",
+          "path": "README.md",
+          "git_blob_sha1": "54514a59113e49c05bfef41920c295d6e9bd481b"
+        },
+        {
+          "repository": "etesh100/Scripts",
+          "path": "Drama/titanic.txt",
+          "git_blob_sha1": "5008bd19fb99a3dee2c0e7217cb209a864767b1c"
+        },
+        {
+          "repository": "rosstpark/oootraooleadfrbyk",
+          "path": "kata/453.txt",
+          "git_blob_sha1": "859c5b082786dd5be3eede14cf087f69918d4940"
+        },
+        {
+          "repository": "pratyakshs/Movie-script-parser",
+          "path": "t.txt",
+          "git_blob_sha1": "acfae03ffadd3f9e2ae113484f0ffbf14fb572e5"
+        },
+        {
+          "repository": "cirosantilli/expired-domain-names-by-day-2013",
+          "path": "11/20/06",
+          "git_blob_sha1": "6c8e2dc02d53023fcf97ac77fd0e14de8f45048d"
+        },
+        {
+          "repository": "manexagirrezabal/palindrome-generator",
+          "path": "wsj1grams.txt",
+          "git_blob_sha1": "4f90d480514b99ba38a7989c5d1104053f07431f"
+        },
+        {
+          "repository": "SimengSun/CIS530-project",
+          "path": "data/vocab.txt",
+          "git_blob_sha1": "f3382a04c7b25f9ed30034d1f7b20f6e98cd7aec"
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "query": "\"Buell\" \"Burn\"",
+      "exit_code": 0,
+      "total_count": 98944,
+      "incomplete_results": false,
+      "items": [
+        {
+          "repository": "insidetrust/statistically-likely-usernames",
+          "path": "smith.txt",
+          "git_blob_sha1": "cdb7b0afb76a97b690970fd4118575b300fe11a7"
+        },
+        {
+          "repository": "revalo/pishot",
+          "path": "names.txt",
+          "git_blob_sha1": "17cd56a5f7dca69702cf0b20c9514bd905d80178"
+        },
+        {
+          "repository": "s0md3v/dump",
+          "path": "squint/db/5.txt",
+          "git_blob_sha1": "0ef5297a391d91f41a7317eaa3b5568812a386e1"
+        },
+        {
+          "repository": "robbiebarrat/rapping-neural-network",
+          "path": "neural_rap.txt",
+          "git_blob_sha1": "17ea29311d63dad1a08694f7fdfb4580b8219ca3"
+        },
+        {
+          "repository": "tsankesara/Instagram-Mass-Account_Generator",
+          "path": "Lnames.txt",
+          "git_blob_sha1": "9a39fd78ff920e08d84dd476f1130f76facc92cd"
+        },
+        {
+          "repository": "vektort13/antiOS_batch",
+          "path": "user.txt",
+          "git_blob_sha1": "0f8b65a0aed053f09a1b7569f2985b0825d7e6ef"
+        },
+        {
+          "repository": "robbiebarrat/rapping-neural-network",
+          "path": "lyrics.txt",
+          "git_blob_sha1": "ddec9d70cebac30f220c685700df43c0be89b8ce"
+        },
+        {
+          "repository": "richard512/Little-Big-Data",
+          "path": "cities.txt",
+          "git_blob_sha1": "a77bf691e860a2feaba9d15cb1507f5440af43e9"
+        },
+        {
+          "repository": "berandal666/Passwords",
+          "path": "myspace.txt",
+          "git_blob_sha1": "2eb1c556ed1421ec86e5d396158f9243d73d1dc3"
+        },
+        {
+          "repository": "mptre/pick",
+          "path": "CHANGELOG.md",
+          "git_blob_sha1": "8f7fabcf4719174d356e729c8a22ffa758ea7501"
+        },
+        {
+          "repository": "moonmilk/explanations",
+          "path": "topwords.txt",
+          "git_blob_sha1": "05a0e35f3ff6bdc9ee62e607f269f5c578ceb84e"
+        },
+        {
+          "repository": "dannyking2/trolling-scammers",
+          "path": "lnames.txt",
+          "git_blob_sha1": "cea7826ba0428aa383686d91bd43faeac3c80756"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "README.md",
+          "git_blob_sha1": "30cf3da682a78eb6b6e26dd6d4231bc6e6c69472"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/STORE.md",
+          "git_blob_sha1": "0633736d6c3ce70ab7fa28d92d9e5e342e7e104c"
+        },
+        {
+          "repository": "zydou/high-frequency-words",
+          "path": "40k.txt",
+          "git_blob_sha1": "0597fa444312e05f31760285008b73d13a8c97db"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "docs/KICKOFF.md",
+          "git_blob_sha1": "fbeacdff2db5e61a369b39dd736c7b6113aad23d"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1896.txt",
+          "git_blob_sha1": "43dafdde265a8b35508bea2d58973af2279a7517"
+        },
+        {
+          "repository": "H20CalibreYT/RobloxAccountCreator",
+          "path": "firstnames.txt",
+          "git_blob_sha1": "1b455d61699bb5ef2afc86de756eddf97eb23308"
+        },
+        {
+          "repository": "JEF1056/clean-discord",
+          "path": "src/names.txt",
+          "git_blob_sha1": "ade07ca1a5c1758047b7b0b4fb7f15831b60f56a"
+        },
+        {
+          "repository": "H20CalibreYT/RobloxAccountCreator",
+          "path": "lastnames.txt",
+          "git_blob_sha1": "efe586e9a254dcea3ca2952aba738b3668c45f20"
+        },
+        {
+          "repository": "3xploitGuy/mailmultiply",
+          "path": "alias",
+          "git_blob_sha1": "74135d03b2374e18c81e3a5e089406233131ff49"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1945.txt",
+          "git_blob_sha1": "595dfbf095cf20c068936e0305d203e54ce44117"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1930.txt",
+          "git_blob_sha1": "3b1f37757b7ef98e5a35ce5bfc1730b5c578fadf"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1919.txt",
+          "git_blob_sha1": "639015a4996a22ab96f180cf062a9c8c383466ca"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1918.txt",
+          "git_blob_sha1": "3084df2c8d5999cfa0bf2a95fe0e968e5459230c"
+        },
+        {
+          "repository": "LouiseAllen192/ForeverLove",
+          "path": "lastNames.txt",
+          "git_blob_sha1": "befe8234bef5eff57733d36200afd954f4ec61b9"
+        },
+        {
+          "repository": "kz6fittycent/XBTune",
+          "path": "CLAUDE.md",
+          "git_blob_sha1": "b76deb828670579800ddef41508067fdefe984de"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1937.txt",
+          "git_blob_sha1": "4e182e6f01ebf0eb1fe3fcc76f79fb4930d65c60"
+        },
+        {
+          "repository": "cadence-workflow/shard-manager",
+          "path": "MAINTAINERS.md",
+          "git_blob_sha1": "2111d57811b310a53796189d49b2a14696d505f1"
+        },
+        {
+          "repository": "dxdc/babynames",
+          "path": "raw/yob1932.txt",
+          "git_blob_sha1": "40fcf72bd2a790c9447263b7d5696b51cbcf7881"
+        }
+      ]
+    }
+  ],
+  "repositories": [
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "files": 193,
+      "tree_truncated": false
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "files": 57,
+      "tree_truncated": false
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "files": 126,
+      "tree_truncated": false
+    },
+    {
+      "repository": "pierre-muth/mini-buell-ecm-spy",
+      "commit": "01df71895ce5938f9e7afe8f6eb88696d937c8ea",
+      "files": 4,
+      "tree_truncated": false
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "files": 175,
+      "tree_truncated": false
+    }
+  ],
+  "artifacts": [
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/burn.rs",
+      "size": 19082,
+      "git_blob_sha1": "10aa4d93a25b3d861daad8932492b5dc0a47fcdb",
+      "sha256": "b91a17264309aca5f81c19f0ebe53678ece6876aa172ffbff7c2b509bca63d00"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/burn/tests.rs",
+      "size": 12840,
+      "git_blob_sha1": "2298ca4235dddca1feff849d743eac12c8ac3c97",
+      "sha256": "9632495190431d856cdc8cf8c9acd0dfd9b0f92e64370863c4cff23df9a4f7ef"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/image.rs",
+      "size": 17034,
+      "git_blob_sha1": "caeebe4a347ae98e9387d7b8b46569e110389acf",
+      "sha256": "4dfeae0ebfb9933e0462caaadab7bf775c376d7a844e31467b77b61936d6e919"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/read.rs",
+      "size": 9290,
+      "git_blob_sha1": "b3415f0b4ed8135fca90ef359f53e0d018c0cc71",
+      "sha256": "bd4c566d2ea1d57600fbdabf70aa82cf814541bce80b4d6889e33d9ddb62d4eb"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-proto/src/eeprom.rs",
+      "size": 10007,
+      "git_blob_sha1": "cd3087a7baef15c9f3d6666387612429379ba035",
+      "sha256": "7acc01a42456aafbe083206fc20560794a458871b214b5b2268e54e423852adc"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "docs/FILE_FORMATS.md",
+      "size": 7500,
+      "git_blob_sha1": "5055e423c33c1ad7fd7c16b88a709912a67b6209",
+      "sha256": "7ad4034eec9a8032e990324824ff200c3c52c01ed69f58d8faabf928b3d6017c"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "docs/PROVENANCE.md",
+      "size": 26524,
+      "git_blob_sha1": "7a2b8bcc588572f7746837ab0170be0b640e684b",
+      "sha256": "a9c8b5bb3d0a87675ee989e36ac0255205f3318fa8bf60d6ec81e20e85328776"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "ECMDroid/Model/ECM+EEPROMEditing.swift",
+      "size": 5710,
+      "git_blob_sha1": "44ff7baeeebd3f220840aa319e4af3f9aa8e30b9",
+      "sha256": "9da93878f61b13cbd9dc13ddc05263c93afb865e944c3672ceb67533e5b79215"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "ECMDroid/Model/EEPROM.swift",
+      "size": 1599,
+      "git_blob_sha1": "152fa0748230c7959265ec79720525e37a79ddf8",
+      "sha256": "ffb906b613a1f558fd9d7f718e45c3e4a5e444ee062ea32db7a26b1e4eb31a0b"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "ECMDroid/Model/EEPROMBackup.swift",
+      "size": 4514,
+      "git_blob_sha1": "8ada5d7edc62d99c7419a5b6975c79ba584712c7",
+      "sha256": "fa634497d9743eadc0d807626154a20f604367b07393baaab5ff23f0b12523d4"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/java/org/ecmdroid/EEPROM.java",
+      "size": 7001,
+      "git_blob_sha1": "76a0c67efa8b9fe94e5452b5786cb02887d91f15",
+      "sha256": "953b296373537919ce4e4f78a6b34d5132e5eeee35f91128bcabaf4af758fd7e"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/java/org/ecmdroid/task/BurnTask.java",
+      "size": 3808,
+      "git_blob_sha1": "b0e99cc97c76bfd7ec941801ef108b4a26c5f561",
+      "sha256": "46c37f7dee33ff40b12893622c60c55847c97196266b6fed5dc49b54ee89071f"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "archive/BACKLOG_EEPROM_READ_LOGIC.md",
+      "size": 11944,
+      "git_blob_sha1": "d1a2cb71e31090eb173ddac165f7049a4a0e2281",
+      "sha256": "3aae254d1a7fc5043df5d5b86cda6273ebf6f3442870e01d6babad67b4ee4f12"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "ecu/eeprom.py",
+      "size": 5600,
+      "git_blob_sha1": "7defe992f2f9786961382775d28babbfae2b85ca",
+      "sha256": "da0b134d9a00fb1595e06cd93fe04afb7d110587c4d2948092dce95aa9038691"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "web/burn_ledger.py",
+      "size": 7802,
+      "git_blob_sha1": "b5eb24ea8c82fee1517dcab09b30bfb630c908d9",
+      "sha256": "dca09cf93fc362dbc12692ce10624414b6de8f35860e09019910724517eb708a"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "web/handlers/eeprom.py",
+      "size": 28832,
+      "git_blob_sha1": "1b49a6515d868f2407e74ce8c8d5be974a57404c",
+      "sha256": "69a51144440a6f750b97508dbaba67cb03d875eed7db9a34537554a5feabf7e2"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "ECMDroid/Model/ECM.swift",
+      "size": 18604,
+      "git_blob_sha1": "7fa225e1cbc3887d6d2135e1313bd1e132f75665",
+      "sha256": "48e856cd028c7e76c55a6e651bf0b6e076353d3b17ed015bc369110ea9d3aec2"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "commit": "2f17d29f5b08f67fb357ee8f2ec21e7ae930343e",
+      "path": "app/src/main/java/org/ecmdroid/ECM.java",
+      "size": 22904,
+      "git_blob_sha1": "9efa30e09f5c09866361a1e0f9ecb19711b7f32c",
+      "sha256": "ee60c79c1981ec7c4a2998fd31b97bbdf99fb83b53d029f3f4d24648566aa02d"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-cli/src/burn.rs",
+      "size": 11871,
+      "git_blob_sha1": "d258f2bedb289f13805f49bc850d146770f13d93",
+      "sha256": "e507b96c9be895736e035f7da0c6d42538cb64a073fb0758632aac036ea5df4f"
+    },
+    {
+      "repository": "kz6fittycent/XBTune",
+      "commit": "dee79084c93b2a310df9e82d44df42a93983c5a9",
+      "path": "crates/xbtune-core/src/session.rs",
+      "size": 60296,
+      "git_blob_sha1": "25ae7842977604019eaa345a7e2231819c149e51",
+      "sha256": "e61aeea89c370e11769510f7f6558242a1e8e318b2f05c9e719d9654e7ba1d58"
+    },
+    {
+      "repository": "gkostolny/ecmdroid-ios",
+      "commit": "8bdf53090f417be5c74b0761438a0f497f99cea0",
+      "path": "ECMDroid/Protocol/ECMCommand.swift",
+      "size": 7526,
+      "git_blob_sha1": "0b111db1eaa4dc77b7e03f7b7a72579434e463e8",
+      "sha256": "f0a79dbc303f8e20539213c978f270967cbd11fd97471b7dee31908d6b979aec"
+    },
+    {
+      "repository": "pierre-muth/mini-buell-ecm-spy",
+      "commit": "01df71895ce5938f9e7afe8f6eb88696d937c8ea",
+      "path": "uOLED-128-G1/BuellECM_raw.4dg",
+      "size": 2985,
+      "git_blob_sha1": "52ab58e981206e458943597a83dc8804a9c3427f",
+      "sha256": "678aa007fa77ed8163d04c96a31da23a64a2ac994d3ada4f04c7933abbb5085d"
+    },
+    {
+      "repository": "pierre-muth/mini-buell-ecm-spy",
+      "commit": "01df71895ce5938f9e7afe8f6eb88696d937c8ea",
+      "path": "uOLED-128-G1/buell_07.4dg",
+      "size": 9091,
+      "git_blob_sha1": "34768ae16b8292dda74ebe8d26c291ff2739dc70",
+      "sha256": "23e023bbb809537ff172dee90ad4ba695f4c17c13af7c680d4fbc963f442374d"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "ecu/logger_process.py",
+      "size": 25899,
+      "git_blob_sha1": "79d7c751765929f56f7fd3697a7d1400b0927b36",
+      "sha256": "bb28766cbeee05418c4b6ea84750cc81bd2d69332eb7b4cb68953bb0cacdc505"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "ecu/protocol.py",
+      "size": 16193,
+      "git_blob_sha1": "f1816e46661ffdf07e5fc4f7fb1596e77a41fa5f",
+      "sha256": "a5b667ee63e8b93dd8d132c5d420c86ee12b5e70e76b83ab81a574a81a5efac9"
+    },
+    {
+      "repository": "pacdavid1/buell-xb12x-logger",
+      "commit": "45a762442fb3018500f9dcc789725d4383de4332",
+      "path": "ecu/connection.py",
+      "size": 16585,
+      "git_blob_sha1": "bee7504d9ec94f0d6aa8ea66006902508e32dc54",
+      "sha256": "5ef8e46f02c77a601f88cec26f3f4cc959fcd8f6dcaed91b192e12575fac9a10"
+    }
+  ],
+  "execution_scope": "No vendor binaries, source modules or applications executed. Two hash-pinned reviewed Python methods run with in-memory stubs only."
+}

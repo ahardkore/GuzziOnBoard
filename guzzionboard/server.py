@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlparse
 from . import adapter as adapter_mod
 from . import (
     bikestudio,
+    buell_archive,
     buell_burn,
     buell_ddfi,
     buell_epr,
@@ -2410,6 +2411,17 @@ class Api:
 
     def post_tools_buell_ddfi(self, body: dict) -> tuple[int, dict]:
         """Explicit TTL serial Buell version, runtime or bounded EEPROM GET."""
+        if body.get("action") in ("archive-publish", "archive-restore"):
+            # Local JSON archive round-trip: no port, no confirmation, no ECU.
+            try:
+                if body.get("action") == "archive-publish":
+                    read = buell_epr.load_read(body.get("path"), body.get("ecm_id") or None)
+                    saved = buell_archive.publish(read, note=body.get("note") or "")
+                    return 200, buell_archive.describe(buell_archive.restore(saved),
+                                                       saved_path=saved)
+                return 200, buell_archive.describe(buell_archive.restore(body.get("path")))
+            except (OSError, ValueError) as exc:
+                return 400, {"error": str(exc)}
         if body.get("action") == "import":
             # Offline file import: no port, no confirmation, no ECU contact.
             try:

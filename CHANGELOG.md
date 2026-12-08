@@ -1,15 +1,50 @@
-# Changelog
-
-Notable changes, newest first. This project does not tag every change; a minor
-version bump is a behaviour change worth reading before you connect a bike.
-
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and versions follow [semantic versioning](https://semver.org/). Pre-1.0, a
-minor bump may include a breaking change; it is always called out here.
-
 ## [Unreleased]
 
 ### Added
+
+- **One command restores every pinned research input, and the Honda/A01 gate is
+  green from a clean checkout.** `experiments/tuning-installers/restore_research_inputs.py`
+  verifies — or, with `--fetch`, downloads through `gh` — all 349 pinned public
+  blobs behind the A01/Honda, Marelli, multifamily, ELM and Buell offline checks,
+  plus the 13 pinned research XDFs and the reviewed checksum/ELM sources. Every
+  byte is checked against its size, SHA-256 and Git blob identity; nothing
+  restored is executed or opened as a device. `honda_offline_gate.py` now reports
+  **175 planned, 175 run, zero failures/errors/skips**, and the archive's full
+  discovery run goes from 37 errors to the ten checks that need a proprietary
+  installer. Four vendor installers (`EcmSpy_Mono_2.0-Setup.exe`,
+  `SetupRexxer-EVO-User.exe`, `SetupTunerProFree_v6_0_540.exe`,
+  `SetupTunerProRT_v6_0_540.exe`) have no public host, so the restorer names them
+  as absent (verifying their pinned hashes when a copy exists, and failing on
+  `--require-vendor`) rather than substituting a synthetic payload for
+  vendor-pinned evidence. See `docs/REA_BUELL_INTEGRATION.md`.
+
+- **Buell DDFI maps decode from the storage the definition declares.** The
+  EcmSpy `Map` rows used `elements` as the cell count, but B3R3D/BUE3D declare
+  `elements=1` for a whole map, so the entire table was decoded as one enormous
+  scalar and the decoder raised `OverflowError` instead of showing values. Cells
+  now come from `rows`, `cols`, `elemsize` and the row `skip`, row padding is
+  preserved rather than mistaken for cells, and a declaration that does not
+  describe the stored bytes is reported as
+  `map_storage_declaration_conflict` with the raw bytes retained. The output
+  keeps `declared_elements`, `computed_cells` and `element_count_agrees`, so an
+  element-count discrepancy stays visible instead of being silently repaired.
+  All 19 source layouts are covered by `tests/test_buell_rea_integration.py`.
+- **An import selector that contradicts the file is refused, and its provenance
+  is described correctly.** A text `.epr`/hex dump carrying its own ECM ID is no
+  longer overridden by an explicit `ecm_id`; the two must agree or the import is
+  rejected before anything is saved. A binary import selected explicitly now
+  says the layout came from the caller's selection, not from the byte count.
+- **Explicit `decimalpl=0` survives the shared map path.** `0` is a display
+  precision, not an absent one, but `maps.py` and `web/demo-lab.js` both
+  collapsed it to "no precision" and printed `0.25` as `0.2`/`0.3`. Zero is now
+  distinguished from omission for tables, constants and linked-axis labels, in
+  Python and in the browser parser, with parity regressions.
+- **The optional REA Buell research archive is included.** All 38
+  dependency-closure modules, JSON evidence, the synthetic capture fixture and a
+  pinned input-restore recipe live in `experiments/tuning-installers`; the
+  source distribution carries the archive, the wheel does not, and
+  `ruff.toml` keeps the hash-indexed bytes out of the lint gate. See
+  `docs/REA_BUELL_INTEGRATION.md`.
 
 - **Plug-in identity is a GUID, and the `flags` bits have no consumer.**
   Two corrections/additions from the host loader at `0x506740`:
@@ -856,6 +891,69 @@ minor bump may include a breaking change; it is always called out here.
   contains it. See [TunerPro gaps](docs/TUNERPRO_GAPS.md) §11. Nothing imports
   the module yet: it is inspection groundwork, not a checksum provider, and it
   makes no image flashable.
+
+### Added — synthetic EcmSpy payload so the Buell archive runs without the vendor installer
+
+- `experiments/tuning-installers/synthetic_payload.py` rebuilds only the
+  declarations the readers consume (`files.xml`, 13 database XMLs, four primary
+  map/axis rows per database) from `buell-layout-evidence.json`,
+  `buell-definition-evidence.json` and `buell-database-evidence.json`, into
+  `fixtures/synthetic-ecmspy-payload/`. `--check` fails on drift.
+- `buell_layout.installer_xml()` falls back to that labelled payload when
+  `EcmSpy_Mono_2.0-Setup.exe` is absent; every result carries
+  `payload_mode: synthetic-payload` and the unverified installer SHA-256.
+- Layout, definition (52 tables / 156 axes / 4 failed checks), database (228 row
+  comparisons, 20 differences), map (4 images / 16 maps), compatibility, deep-check
+  and text-import evidence all reproduce exactly, comparing with only payload
+  sizes/hashes masked.
+- `buell_tuner_re.inventory()` interprets the pinned 879-instruction
+  `Map.SearchIndex` IL when the vendor assemblies are absent, labelled
+  `pinned-il-evidence`.
+- `vendor_artifacts.py` names the four absent installers; the 36 checks that read
+  vendor PE/CLR data skip with `proprietary installer not present` and
+  `buell_offline_gate.py` reports them under `deferred`
+  (`passed_with_declared_deferral`, 188/188 run, 1 deferral).
+
+# Changelog
+
+Notable changes, newest first. This project does not tag every change; a minor
+version bump is a behaviour change worth reading before you connect a bike.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and versions follow [semantic versioning](https://semver.org/). Pre-1.0, a
+minor bump may include a breaking change; it is always called out here.
+
+### Added — Buell read archives and XDF axis selector provenance in the application
+
+- `guzzionboard/buell_archive.py` gives an imported Buell read a local JSON
+  archive round-trip: `encode`/`decode`/`publish`/`restore`, the CLI
+  `python -m guzzionboard.buell_archive publish|restore`, and the offline
+  `archive-publish`/`archive-restore` actions of `POST /api/tools/buell-ddfi`.
+  Archives are bounded, strictly keyed, mode 0600, and verified by image SHA-256
+  and page geometry on restore; every summary reports `fresh_acquisition`,
+  `identity_authenticated` and `programming_authorized` as false.
+- `Axis` in `guzzionboard/maps.py` now preserves each axis's `<embedinfo>`
+  declaration verbatim (`selector_type`, omitted-vs-empty, `link_declared`, raw
+  attributes) and `Axis.selector_mode` is the single interpretation owner:
+  `native`, `link`, `link_without_id`, `empty`, `unknown` or `undeclared`.
+  `XdfFile.selector_provenance()` exposes it per axis; the rendered payload's
+  legend keys are unchanged. Pinned against the bundled P8 definition (92 axes,
+  12 `type="1"` of which eight also name a legend, two `type="3"` links, 78 with
+  no selector), closing the documented "not integrated" ID-resolution gap.
+
+### Added — explicit synthetic-offline tuning approval for Buell, Honda/A01 and Marelli
+
+- `guzzionboard/catalog/synthetic_approvals.json` records the approval per family
+  (offline surface, grounds, what was never tested) with a binding disclaimer and
+  `write_authorization: refused`; `guzzionboard/research_approvals.py` validates it
+  and is reachable as `python -m guzzionboard.research_approvals` (no web route:
+  the hosted demo would need a second copy of the disclaimer).
+- The loader refuses any document that claims another kind, offers a write
+  authorization, drops the disclaimer, or names a profile/module that does not
+  exist; the physical-validation registry still admits only `real-ecu`/`dyno`
+  manifests, so a synthetic approval has no route to hardware.
+- `docs/TUNING_SYNTHETIC_APPROVAL.md` states the scope, the grounds and what would
+  upgrade it.
 
 ### Security
 

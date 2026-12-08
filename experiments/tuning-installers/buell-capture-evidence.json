@@ -1,0 +1,212 @@
+{
+  "schema_version": 2,
+  "mode": "offline-artifact-verification",
+  "artifacts_verified": 58,
+  "owner_pair": {
+    "equal": true,
+    "size": 1210,
+    "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+    "crc32": "3b54974e",
+    "provenance": "source-reported same-ECM captures, not independently witnessed",
+    "redistribution": "owner README labels calibration private; raw bytes not vendored"
+  },
+  "runtime_logs": [
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUEIB_log.bin",
+      "prefix": "BUEIB",
+      "frame_bytes": 107,
+      "timestamp_bytes": 4,
+      "complete_records": 13982,
+      "trailing_bytes": 0,
+      "clean_reply_frames": 13982,
+      "frame_error_counts": {
+        "header_address": 0,
+        "declared_length": 0,
+        "delimiters": 0,
+        "status": 0,
+        "xor": 0
+      },
+      "timestamps": {
+        "signed_big_endian_ticks": true,
+        "current_converter_ticks_per_second": 100,
+        "first": 17,
+        "last": 250598,
+        "minimum": 17,
+        "maximum": 250598,
+        "negative_count": 0,
+        "backwards_count": 1,
+        "backwards_examples": [
+          {
+            "record": 11637,
+            "previous_ticks": 208538,
+            "ticks": 208503
+          }
+        ]
+      },
+      "scope": "complete ECU runtime reply frames, without corresponding requests"
+    },
+    {
+      "repository": "ecmdroid/ecmdroid",
+      "path": "app/src/androidTest/resources/BUE2D_log.bin",
+      "prefix": "BUE2D",
+      "frame_bytes": 135,
+      "timestamp_bytes": 4,
+      "complete_records": 2153,
+      "trailing_bytes": 0,
+      "clean_reply_frames": 2153,
+      "frame_error_counts": {
+        "header_address": 0,
+        "declared_length": 0,
+        "delimiters": 0,
+        "status": 0,
+        "xor": 0
+      },
+      "timestamps": {
+        "signed_big_endian_ticks": true,
+        "current_converter_ticks_per_second": 100,
+        "first": 24,
+        "last": 46721,
+        "minimum": 24,
+        "maximum": 46721,
+        "negative_count": 0,
+        "backwards_count": 0,
+        "backwards_examples": []
+      },
+      "scope": "complete ECU runtime reply frames, without corresponding requests"
+    },
+    {
+      "repository": "ecmdroid/ecmsim",
+      "path": "src/main/resources/logs/BUEIB.bin",
+      "prefix": "BUEIB",
+      "frame_bytes": 107,
+      "timestamp_bytes": 4,
+      "complete_records": 2769,
+      "trailing_bytes": 0,
+      "clean_reply_frames": 2769,
+      "frame_error_counts": {
+        "header_address": 0,
+        "declared_length": 0,
+        "delimiters": 0,
+        "status": 0,
+        "xor": 0
+      },
+      "timestamps": {
+        "signed_big_endian_ticks": true,
+        "current_converter_ticks_per_second": 100,
+        "first": 1,
+        "last": 13933,
+        "minimum": 1,
+        "maximum": 13933,
+        "negative_count": 0,
+        "backwards_count": 0,
+        "backwards_examples": []
+      },
+      "scope": "complete ECU runtime reply frames, without corresponding requests"
+    }
+  ],
+  "owner_csv_logs": [
+    {
+      "path": "tests/fixtures/owner/BUEIB_20261014-231006.csv",
+      "columns": 72,
+      "records": 1043,
+      "wrong_width_rows": 0
+    },
+    {
+      "path": "tests/fixtures/owner/BUEIB_20261015-200748.csv",
+      "columns": 72,
+      "records": 691,
+      "wrong_width_rows": 0
+    },
+    {
+      "path": "tests/fixtures/owner/idle.csv",
+      "columns": 72,
+      "records": 221,
+      "wrong_width_rows": 0
+    }
+  ],
+  "trimmed_bueib_log_is_source_prefix": true,
+  "trimmed_bueib_extent": {
+    "prefix": "BUEIB",
+    "frame_bytes": 107,
+    "timestamp_bytes": 4,
+    "complete_records": 2000,
+    "trailing_bytes": 0,
+    "clean_reply_frames": 2000,
+    "frame_error_counts": {
+      "header_address": 0,
+      "declared_length": 0,
+      "delimiters": 0,
+      "status": 0,
+      "xor": 0
+    },
+    "timestamps": {
+      "signed_big_endian_ticks": true,
+      "current_converter_ticks_per_second": 100,
+      "first": 17,
+      "last": 35240,
+      "minimum": 17,
+      "maximum": 35240,
+      "negative_count": 0,
+      "backwards_count": 0,
+      "backwards_examples": []
+    },
+    "scope": "complete ECU runtime reply frames, without corresponding requests"
+  },
+  "identical_artifact_groups": [
+    {
+      "sha256": "281fe6c27011a28d8e47ef9828255c5d46e93b25d6cf5c159718c1f87757393c",
+      "artifacts": [
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/BUEIB.bin",
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/RT_BUEIB.bin",
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/RT_BUEIB242.bin",
+        "kz6fittycent/XBTune/tests/fixtures/RT_BUEIB.bin",
+        "kz6fittycent/XBTune/tests/fixtures/RT_BUEIB242.bin"
+      ]
+    },
+    {
+      "sha256": "321dfad22e6dd5bec65dc4c77c231803067b5ce31fc6fd3bd6016f3029bd3cb4",
+      "artifacts": [
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/BUE2D_log.bin",
+        "ecmdroid/ecmsim/src/main/resources/logs/BUE2D.bin",
+        "kz6fittycent/XBTune/tests/fixtures/ecmdroid/BUE2D_log.bin"
+      ]
+    },
+    {
+      "sha256": "8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025",
+      "artifacts": [
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/BUEIB.eeprom",
+        "kz6fittycent/XBTune/tests/fixtures/BUEIB.eeprom"
+      ]
+    },
+    {
+      "sha256": "8cdc902872f25e96f0d3de8804eb051842882b46623c6295cea55180fd1f029a",
+      "artifacts": [
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/BUE2D_log.msl",
+        "kz6fittycent/XBTune/tests/fixtures/ecmdroid/BUE2D_log.msl"
+      ]
+    },
+    {
+      "sha256": "9893eedaf637109c9ff6d69d7f6d266c8ab39ae1208f7a0147ffcd0d4359bd0f",
+      "artifacts": [
+        "kz6fittycent/XBTune/tests/fixtures/owner/BUEIB_20261014-162837.xpr",
+        "kz6fittycent/XBTune/tests/fixtures/owner/BUEIB_xbtune.xpr"
+      ]
+    },
+    {
+      "sha256": "fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd",
+      "artifacts": [
+        "ecmdroid/ecmdroid/app/src/androidTest/resources/BUE2D.eeprom",
+        "kz6fittycent/XBTune/tests/fixtures/BUE2D.eeprom"
+      ]
+    }
+  ],
+  "firmware_completeness_proven": false,
+  "recovery_validated": false,
+  "bundled_viewer": {
+    "repository": "pacdavid1/buell-xb12x-logger",
+    "exact_template_plus_definition_json": true,
+    "selector_records": 19,
+    "xml_definition_files": 14
+  }
+}

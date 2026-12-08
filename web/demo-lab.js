@@ -1062,7 +1062,7 @@
     var fn = compileMath(target.math);
     var labels = raw.map(function (value) {
       var engineered = fn(value);
-      if (target.decimalpl) engineered = round(engineered, target.decimalpl);
+      if (target.decimalpl !== null) engineered = round(engineered, target.decimalpl);
       return formatNumber(engineered);
     });
     info.count = labels.length;
@@ -1322,7 +1322,7 @@
           embedded: z.embedded,
           math: mathStr,
           that_refs: /\bTHAT\s*\(/i.test(mathStr) ? extractThatRefs(mathStr) : [],
-          decimalpl: decimals ? (intOf(decimals, 0) || null) : null,
+          decimalpl: decimals ? intOf(decimals, 0) : null,
           uniqueid: node.attrs.uniqueid || '',
         };
         kids(node, 'XDFAXIS').forEach(function (axisNode) {
@@ -1353,7 +1353,7 @@
           embedded: parseEmbedded(dataNode, xdf.signed_default,
             xdf.float_default, xdf.default_size_bits),
           math: checkMath(node, title, false),
-          decimalpl: decimals ? (intOf(decimals, 0) || null) : null,
+          decimalpl: decimals ? intOf(decimals, 0) : null,
           uniqueid: node.attrs.uniqueid || '',
         });
       } catch (exc) {

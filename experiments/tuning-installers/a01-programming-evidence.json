@@ -1,0 +1,592 @@
+{
+  "schema": 1,
+  "verified_artifacts": 23,
+  "repositories": [
+    "AlexDev-TH/ECU-ArchID",
+    "AlexDev-TH/TunerPro-HondaECU",
+    "PhatDatPQ/eculib",
+    "Pongmi04/eculib",
+    "RTEMS/sourceware-mirror-binutils-gdb",
+    "WiseNoodle/honda-moto-ecu-suite",
+    "abyryn/AMQC-WRT-Diagnosis",
+    "bouletmarc/HondaReflashTool",
+    "brstic/honda-diag",
+    "we711111/eculib"
+  ],
+  "source_link": {
+    "parent_repository": "WiseNoodle/honda-moto-ecu-suite",
+    "parent_commit": "85431bd831b2c50a640fac35dccf36c09df20c07",
+    "gitlink_path": "eculib-source",
+    "gitlink_commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff",
+    "resolved_repository": "Pongmi04/eculib",
+    "resolved_commit": "de0a28a85cd483f05dbba85585378ec4ab7210ff"
+  },
+  "firmware_sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+  "firmware": {
+    "bytes": 262144,
+    "whole_image_sum8": 0,
+    "marker": "MGPA107",
+    "marker_offsets": [
+      262110
+    ],
+    "initial_word": "ff000048",
+    "first_256_byte_branch_patterns": [
+      {
+        "mnemonic": "bra.l",
+        "pc": 0,
+        "target": 288,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 16,
+        "target": 24660,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 32,
+        "target": 24680,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 48,
+        "target": 24700,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 64,
+        "target": 24720,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 68,
+        "target": 24740,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 72,
+        "target": 24760,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 76,
+        "target": 24780,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 80,
+        "target": 24800,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 84,
+        "target": 24820,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 88,
+        "target": 24840,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 92,
+        "target": 24860,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 96,
+        "target": 24880,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 100,
+        "target": 24900,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 104,
+        "target": 24920,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 108,
+        "target": 24940,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 112,
+        "target": 24960,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 116,
+        "target": 24980,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 120,
+        "target": 25000,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 124,
+        "target": 25020,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 128,
+        "target": 25040,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 132,
+        "target": 128,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 136,
+        "target": 132,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 140,
+        "target": 136,
+        "target_inside_image": true
+      },
+      {
+        "mnemonic": "bra.l",
+        "pc": 144,
+        "target": 140,
+        "target_inside_image": true
+      }
+    ],
+    "interpretation": "conditional on M32R big-endian decode; patterns are not a recovered protocol handler",
+    "programming_dispatch_recovered": false,
+    "bootloader_execution_emulated": false
+  },
+  "source_table_a01_binding": {
+    "ecmid_hex": "0100f30401",
+    "firmware_occurrences": [
+      168073
+    ],
+    "hardware_identity_proven": false
+  },
+  "actual_selected_method_replays": {
+    "do_init_write_missing_replies": {
+      "outcome": "returned",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7d",
+          "payload_hex": "010101",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7d",
+          "payload_hex": "010102",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7d",
+          "payload_hex": "010103",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7d",
+          "payload_hex": "010250474d",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7d",
+          "payload_hex": "01032d4649",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": true,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "do_init_recover_missing_replies": {
+      "outcome": "returned",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7b",
+          "payload_hex": "000101",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7b",
+          "payload_hex": "000102",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7b",
+          "payload_hex": "000103",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7b",
+          "payload_hex": "0002760317",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7b",
+          "payload_hex": "0003750513",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": true,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "do_erase_missing_replies": {
+      "outcome": "returned",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0102",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "01030000",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010b000000ffffff",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010e0190",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010101",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0104ff",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": true,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "erase_wait_status_0x0": {
+      "outcome": "returned",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010100",
+          "requested_delay": null
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "erase_wait_status_0x1": {
+      "outcome": "harness_budget_exhausted",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        }
+      ],
+      "fixture_status": 1,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "erase_wait_status_0xfa": {
+      "outcome": "harness_budget_exhausted",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        }
+      ],
+      "fixture_status": 250,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "erase_wait_missing": {
+      "outcome": "harness_budget_exhausted",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "0105",
+          "requested_delay": null
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": true,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "post_write_status_0x0": {
+      "outcome": "returned",
+      "return_value": false,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0109",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010a",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010c",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010d",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "post_write_status_0xf": {
+      "outcome": "returned",
+      "return_value": true,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0109",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010a",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010c",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010d",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 15,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "post_write_status_0xfa": {
+      "outcome": "returned",
+      "return_value": false,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0109",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010a",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010c",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010d",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 250,
+      "fixture_missing": false,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    },
+    "post_write_missing": {
+      "outcome": "returned",
+      "return_value": null,
+      "commands": [
+        {
+          "type_hex": "7e",
+          "payload_hex": "0109",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010a",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010c",
+          "requested_delay": 0.5
+        },
+        {
+          "type_hex": "7e",
+          "payload_hex": "010d",
+          "requested_delay": 0.5
+        }
+      ],
+      "fixture_status": 0,
+      "fixture_missing": true,
+      "reply_provenance": "synthetic parsed tuple, not an ECU capture"
+    }
+  },
+  "observed_reply_capture_count": 0,
+  "full_source_applications_executed": false,
+  "hardware_access": false,
+  "a01_programming_closed": false,
+  "a01_recovery_closed": false
+}

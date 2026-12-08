@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "mode": "static-protocol-metadata-comparison",
+  "reference": {
+    "repository": "brendan-w/python-OBD",
+    "commit": "a378bdd81d58c67d08050e4244173a9a7dbda73d",
+    "path": "obd/elm327.py",
+    "sha256": "3345448e90124a5bcd6b062e48db7fc7f37d5671c87f1585e36d5e0504911d5e"
+  },
+  "profile_commit": "250a7e7ae45c628d358191cd272e2bfa76615edc",
+  "profiles": [
+    {
+      "profile": "11mp",
+      "sha256": "d616bd42d31cd12d57034f1d0b9686c99413195fc9e99307df289dd69b9fa9af",
+      "command": "ATSP 6",
+      "pinned_description": "ELM protocol 6 described as ISO 9141-2",
+      "reference_protocol_6": "ISO_15765_4_11bit_500k",
+      "reference_protocol_3": "ISO_9141_2",
+      "disposition": "documentation_contradiction",
+      "actual_ecu_transport": "unverified",
+      "dialect_commands": {
+        "STN": "STP 33",
+        "Vgate": "ATP2 33"
+      },
+      "physical_supported": false,
+      "read_supported": false,
+      "write_supported": false
+    },
+    {
+      "profile": "miug4",
+      "sha256": "e769a32180b4cb38f5e8a1c5399dab40937045fa8663bdf9f297d7b17cdf9636",
+      "command": "ATSP 6",
+      "pinned_description": "ELM protocol 6 described as ISO 9141-2",
+      "reference_protocol_6": "ISO_15765_4_11bit_500k",
+      "reference_protocol_3": "ISO_9141_2",
+      "disposition": "documentation_contradiction",
+      "actual_ecu_transport": "unverified",
+      "dialect_commands": {
+        "STN": "STP 33",
+        "Vgate": "ATP2 33"
+      },
+      "physical_supported": false,
+      "read_supported": false,
+      "write_supported": false
+    }
+  ],
+  "ecu_or_adapter_executed": false,
+  "application_protocol_established": false,
+  "programming_authorized": false
+}

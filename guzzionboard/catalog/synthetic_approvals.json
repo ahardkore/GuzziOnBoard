@@ -1,0 +1,53 @@
+{
+  "schema": "guzzionboard.synthetic-approvals/v1",
+  "kind": "synthetic-offline",
+  "approved_at": "2026-12-08",
+  "scope": "offline research and map editing only: file import, definition decoding, checksum preview, archive round-trip, simulator runs. No ECU communication and no programming.",
+  "disclaimer": "APPROVED FOR SYNTHETIC-OFFLINE USE ONLY. These families have been treated only with synthetic and pinned-offline evidence: no real ECU, bench or motorcycle was contacted, no read was authenticated, and no write was attempted or verified. The approval covers the software paths named here, not fitment, calibration integrity or flash safety. ECU write authorization remains refused for every profile listed, and a physical-validation record (kind real-ecu or dyno) is still required before any programming path could be considered.",
+  "write_authorization": "refused",
+  "families": [
+    {
+      "family": "buell-ddfi",
+      "label": "Buell DDFI (EcmSpy Mono)",
+      "profiles": [],
+      "modules": ["buell_ddfi", "buell_ecmspy", "buell_epr", "buell_archive", "buell_burn"],
+      "offline_evidence": {
+        "gate": "experiments/tuning-installers/buell_offline_gate.py",
+        "result": "188 planned / 188 run, 0 failures, 1 declared deferral for the absent vendor assemblies",
+        "declared_deferral": "IL extraction from Eeprom.dll/SerialLibrary.dll needs EcmSpy_Mono_2.0-Setup.exe",
+        "reproduced_evidence": ["buell-layout-evidence.json", "buell-definition-evidence.json", "buell-database-evidence.json", "buell-map-evidence.json", "buell-compatibility-evidence.json"],
+        "read_archive": "guzzionboard/buell_archive.py round-trips a local archive; restores verify SHA-256 and page geometry"
+      },
+      "treated_with": ["labelled synthetic EcmSpy payload", "pinned installer evidence", "synthetic capture fixture"],
+      "not_tested": ["real ECU read", "complete-read authentication", "physical version applicability", "calibration integrity", "recovery after interruption", "any ECU write"]
+    },
+    {
+      "family": "honda-a01",
+      "label": "Honda A01 / Keihin PGM-FI (offline)",
+      "profiles": ["honda_cb500_mgz_a03", "honda_cb500_mjw", "honda_cb500f_dashble", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel", "honda_cbr600rr_2005", "honda_crf110f_kyk", "honda_ctx700_minidash", "honda_msx125_k26_911", "honda_msx125_k26_sf", "honda_pgmfi_flash_research", "honda_pgmfi_research", "honda_z125m_k0f"],
+      "modules": ["honda_keihin_offline", "honda_checksum_research", "honda_tuning", "honda_mgz"],
+      "offline_evidence": {
+        "gate": "experiments/tuning-installers/honda_offline_gate.py",
+        "result": "175 planned / 175 run, 0 failures, 0 skips",
+        "candidate": "checked host-boundary candidate replays 3,098 exchanges in an in-memory byte pipe",
+        "precision": "declared <decimalpl>0</decimalpl> stays distinct from an omitted precision in the parser, renderers and browser bundle"
+      },
+      "treated_with": ["pinned GPL source selection", "in-memory byte pipe", "synthetic images and checksum vectors"],
+      "not_tested": ["live host transport", "sequence-ID correlation on a device", "ECU admission", "readback", "recovery after interruption", "any ECU write"]
+    },
+    {
+      "family": "marelli",
+      "label": "Magneti Marelli IAW / MIU (offline)",
+      "profiles": ["11mp", "15m", "15p", "15rc", "16m", "59m", "5am", "7sm", "mbc1", "miu1", "miug3", "miug4", "p7", "p8"],
+      "modules": ["checksums", "maps", "iaw_5am_write"],
+      "offline_evidence": {
+        "gate": "experiments/tuning-installers/multifamily_check.py",
+        "result": "43 x 15x, 9 x 5x, 15 x 7SM and 4 x MIUG3 synthetic checksum/admission scenarios",
+        "identity": "11MP/MIUG4 reach a static transport-metadata contradiction only",
+        "xdf": "axis selector declarations are preserved verbatim (Axis.selector_mode, XdfFile.selector_provenance())"
+      },
+      "treated_with": ["synthetic checksum/admission scenarios", "pinned open-source checksum code", "bundled XDF corpus"],
+      "not_tested": ["physical memory access", "per-variant geometry", "bench-confirmed key unlock", "complete session", "recovery after interruption", "any ECU write"]
+    }
+  ]
+}

@@ -131,9 +131,17 @@ pinned inputs:
   -s experiments/tuning-installers -q
 ```
 
-There is still no archive publication or restoration CLI; using the module's
-publisher explicitly writes local JSON archives as documented previously. The
-new decoder itself only consumes a caller-provided byte buffer.
+The application now has an archive round-trip: ``guzzionboard/buell_archive.py``
+turns one imported read into a bounded local JSON archive and restores it,
+verifying the image's SHA-256 and its page geometry against the bundled source
+layout on the way back in. It is reachable three ways — library functions
+(``encode``/``decode``/``publish``/``restore``), the CLI
+``python -m guzzionboard.buell_archive publish|restore``, and the
+``archive-publish``/``archive-restore`` actions of ``POST /api/tools/buell-ddfi``
+(offline file actions: no port, no confirmation, no ECU). Every summary reports
+``fresh_acquisition: false``, ``identity_authenticated: false`` and
+``programming_authorized: false``: reopening an archive proves the bytes did not
+change, not that they came from this ECM.
 
 ## Cost and remaining scope
 
@@ -157,4 +165,5 @@ metadata admission and separation of historical bytes from new acquisitions.
 Still unresolved: authenticated observations, calibration checksum/signature
 algorithms, full-version physical applicability, firmware completeness, actual
 power-loss recovery and validated calibration quality. Existing capability gates
-remain closed. This module is not integrated into REA or GuzziOnBoard.
+remain closed. The archive round-trip is integrated into GuzziOnBoard; the
+research reference module remains the frozen evidence owner.

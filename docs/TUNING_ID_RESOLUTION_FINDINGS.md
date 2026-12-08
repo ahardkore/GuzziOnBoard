@@ -208,8 +208,20 @@ attributes on the axis model before resolving references. Type-specific
 interpretation should then have one owner, shared by rendering, provenance,
 validation and edits. Do not simply switch all selectors to link-first; do not
 copy the native accessor's unknown-value fall-through as supported behavior.
-This recommendation is documented, **not integrated into GuzziOnBoard** on
-this REA branch. The local census has been corrected to keep those distinctions.
+This recommendation is **now implemented in GuzziOnBoard**: ``Axis`` keeps the
+``<embedinfo>`` declaration verbatim (``selector_type`` is ``None`` when the
+attribute is omitted, ``""`` when empty, otherwise as written; ``link_declared``
+records whether ``linkobjid`` appeared at all; ``selector_attributes`` keeps the
+raw pairs), and ``Axis.selector_mode`` is the single owner that reads it:
+``native`` (``type="1"``), ``link`` (``type="3"`` with an id),
+``link_without_id``, ``empty``, ``unknown`` or ``undeclared``.
+``XdfFile.selector_provenance()`` exposes the declaration per table axis. The
+rendered payload's legend keys are unchanged, so a definition that carries both
+native data and a legend still keeps its own breakpoints. Tests in
+``tests/test_axis_selector_modes.py`` pin the six modes and the bundled P8
+corpus: 92 axes, 12 ``type="1"`` (eight of them also naming a legend), two
+``type="3"`` links and 78 with no selector at all. The local census keeps its
+corrected distinctions.
 
 **Closed sub-question:** which numeric source-selection branch handles type 1,
 and how many corpus declarations actually have link IDs. **Still open:** full

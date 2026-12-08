@@ -18,8 +18,10 @@ synthetic-tested against all 19 source layouts, normal and extended.
 The restored baseline was 159 tests; prior 171/176/203 counts describe earlier
 scopes, not current discovery. No tests were removed by these continuations.
 The pinned reader malformed-frame findings and independent offline parser remain.
-[Archive round-trip](TUNING_BUELL_ARCHIVE_READBACK.md) and
-[local publication](TUNING_BUELL_ARCHIVE_FINDINGS.md) remain non-integrated.
+[Archive round-trip](TUNING_BUELL_ARCHIVE_READBACK.md) is integrated:
+`guzzionboard/buell_archive.py` publishes and restores a local JSON archive
+through the library, a CLI and two offline API actions, verifying the image
+digest and page geometry and refusing every claim of a fresh acquisition.
 
 This recovers actual tuner-side identity selection, setters, write framing and
 lookup behavior. It does **not** recover executable ECU firmware: actual ECU

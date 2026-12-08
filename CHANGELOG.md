@@ -923,6 +923,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [semantic versioning](https://semver.org/). Pre-1.0, a
 minor bump may include a breaking change; it is always called out here.
 
+### Added — Buell read archives and XDF axis selector provenance in the application
+
+- `guzzionboard/buell_archive.py` gives an imported Buell read a local JSON
+  archive round-trip: `encode`/`decode`/`publish`/`restore`, the CLI
+  `python -m guzzionboard.buell_archive publish|restore`, and the offline
+  `archive-publish`/`archive-restore` actions of `POST /api/tools/buell-ddfi`.
+  Archives are bounded, strictly keyed, mode 0600, and verified by image SHA-256
+  and page geometry on restore; every summary reports `fresh_acquisition`,
+  `identity_authenticated` and `programming_authorized` as false.
+- `Axis` in `guzzionboard/maps.py` now preserves each axis's `<embedinfo>`
+  declaration verbatim (`selector_type`, omitted-vs-empty, `link_declared`, raw
+  attributes) and `Axis.selector_mode` is the single interpretation owner:
+  `native`, `link`, `link_without_id`, `empty`, `unknown` or `undeclared`.
+  `XdfFile.selector_provenance()` exposes it per axis; the rendered payload's
+  legend keys are unchanged. Pinned against the bundled P8 definition (92 axes,
+  12 `type="1"` of which eight also name a legend, two `type="3"` links, 78 with
+  no selector), closing the documented "not integrated" ID-resolution gap.
+
 ### Security
 
 - **The console server binds loopback by default.** `serve()` used `0.0.0.0`,

@@ -72,8 +72,12 @@ The original XDF and A01 image retain their exact identities from the
 [ten-input manifest](../experiments/tuning-installers/honda-closure-inputs.json).
 The outer report records the candidate code identity explicitly; it must travel
 with the nested audit output. An XDF hash alone cannot distinguish two parser
-interpretations. The candidate was not integrated into REA or pushed to the
-upstream GuzziOnBoard repository.
+interpretations. The candidate was not integrated into REA. Its application-side half is in
+GuzziOnBoard: ``guzzionboard/maps.py`` keeps a declared ``<decimalpl>0</decimalpl>``
+distinct from an omitted one (``_int`` only runs when the element's text is
+nonempty), and the constant and table renderers, editors and the browser bundle
+use ``is not None``. What was not carried upstream is the REA branch's own copy of
+the parser, not this repository's fix.
 
 ## Executed closure evidence
 

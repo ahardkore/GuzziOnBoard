@@ -78,7 +78,8 @@ def run():
             'evidence_file_sha256': artifacts,
             'code_file_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                  for p in sorted(HERE.glob('*.py'))
-                                 if p.name.startswith(('buell_', 'test_buell_'))},
+                                 if p.name.startswith(('buell_', 'test_buell_'))
+                                 or p.name in ('synthetic_payload.py', 'vendor_artifacts.py')},
             'elapsed_seconds': round(time.perf_counter()-start, 3),
             'self_cpu_seconds': round(after.ru_utime+after.ru_stime-
                                       cpu_before.ru_utime-cpu_before.ru_stime, 3),

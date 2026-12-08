@@ -3,7 +3,11 @@
 2026-12-07. Static installer analysis plus an isolated offline stream reference.
 No vendor method, installer, ECU transport or downloaded program was executed.
 The reference opens only the caller-selected local input read-only, reports JSON
-to stdout and does not modify images. It is not integrated into REA or GuzziOnBoard.
+to stdout and does not modify images. The application independently enforces the
+same admission rule at its own import boundary: ``guzzionboard/buell_epr.load_read``
+refuses an image whose byte count does not match a declared page geometry (and a
+text dump whose pages are short, duplicated or out of range) instead of accepting
+a short read, so nothing is padded or silently truncated.
 
 ## 1. Binary import discards the actual read count
 

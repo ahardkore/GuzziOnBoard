@@ -15,9 +15,11 @@ input evidence or Python source. See [gate policy](../../docs/TUNING_HONDA_OFFLI
 
 Research companion to [the findings](../../docs/TUNING_INSTALLER_FINDINGS.md).
 
-**Explicit local-write exception:** `buell_archive.py` is a separate, non-integrated
-POSIX archive reference with no CLI. An explicit function call writes a validated
-snapshot JSON archive into a caller-selected existing directory. Its tests use
+**Explicit local-write exception:** `buell_archive.py` is the POSIX archive
+reference (no CLI) behind the application's implementation,
+`guzzionboard/buell_archive.py`, which adds `encode`/`decode`/`publish`/`restore`,
+a CLI and offline API actions with the same bounds. An explicit function call
+writes a validated snapshot JSON archive into a caller-selected existing directory. Its tests use
 only synthetic captures and temporary directories. It does not write an ECU or
 export a raw programming binary. See the [archive boundaries](../../docs/TUNING_BUELL_ARCHIVE_FINDINGS.md)
 before using it. Other analyzer read-only claims below remain scoped to those

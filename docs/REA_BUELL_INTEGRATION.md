@@ -59,23 +59,37 @@ Optional full research reproduction:
 
 ```sh
 .venv/bin/python -m pip install -r experiments/tuning-installers/requirements.txt
-# Default is verify-only: no network, and missing inputs produce nonzero exit.
-.venv/bin/python experiments/tuning-installers/restore_buell_inputs.py
-# Explicitly fetch exact GitHub blob IDs through an already authenticated gh.
-# Review owner fixture/privacy notices first; keep all restored inputs ignored.
-.venv/bin/python experiments/tuning-installers/restore_buell_inputs.py \
-  --fetch --allow-owner-fixtures
+# Default is verify-only: no network, and missing inputs produce a nonzero exit.
+.venv/bin/python experiments/tuning-installers/restore_research_inputs.py
+# Explicitly fetch the exact pinned GitHub blobs through an authenticated gh.
+.venv/bin/python experiments/tuning-installers/restore_research_inputs.py --fetch
 .venv/bin/python experiments/tuning-installers/buell_offline_gate.py
+.venv/bin/python experiments/tuning-installers/honda_offline_gate.py
 ```
 
-The restorer supplies every required installer/reference/XDF input, checks byte
-count, SHA256 and Git blob SHA1, rejects unsafe/duplicate destinations, and never
-executes downloads or overwrites mismatching existing files. Owner-labeled
-calibration fixtures require the separate explicit flag. Authentication is
-handled by `gh`; never put credentials into this patch or the manifest.
-`_reference/`, `.cache/` and the restored installer are ignored. Do not distribute
-raw owner calibration fixtures with releases. These are historical inputs, not
-fresh ECU acquisitions.
+`restore_research_inputs.py` is the single restore command for the whole archive:
+the A01/Honda, Marelli, multifamily, ELM and Buell caches, plus the 13 pinned
+research XDFs and the reviewed checksum/ELM sources, 349 blobs in total. It checks
+byte count, SHA256 and Git blob SHA1 for every one, rejects unsafe or duplicate
+destinations, never executes a download, and never overwrites mismatching bytes.
+It reports its counts as JSON and exits nonzero only when a *public* input is
+missing. The individual analysis modules keep their own `--fetch` flags and
+`restore_buell_inputs.py` still restores the Buell set alone.
+
+Four proprietary vendor installers (`EcmSpy_Mono_2.0-Setup.exe`,
+`SetupRexxer-EVO-User.exe`, `SetupTunerProFree_v6_0_540.exe`,
+`SetupTunerProRT_v6_0_540.exe`) are intentionally not part of any restore recipe:
+they are not redistributable and are not published on any host a clean checkout
+can reach. The script names them under `vendor_artifacts_absent`, verifies their
+pinned SHA-256 when a copy is present, and `--require-vendor` makes their absence
+fatal. Eight Buell checks and the installer-evidence/resource probes cannot run
+without them; everything synthetic and every restored-input check does.
+
+Owner-labeled calibration fixtures remain behind `--allow-owner-fixtures` in
+`restore_buell_inputs.py`. Authentication is handled by `gh`; never put
+credentials into this patch or the manifests. `_reference/`, `.cache/` and any
+restored installer are ignored. Do not distribute raw owner calibration fixtures
+with releases. These are historical inputs, not fresh ECU acquisitions.
 
 The research gate requires nonempty full discovery and zero skips/errors/failures.
 It reports 182 planned/run tests in the original archive; the application test

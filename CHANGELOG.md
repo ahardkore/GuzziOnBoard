@@ -11,6 +11,22 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Added
 
+- **One command restores every pinned research input, and the Honda/A01 gate is
+  green from a clean checkout.** `experiments/tuning-installers/restore_research_inputs.py`
+  verifies — or, with `--fetch`, downloads through `gh` — all 349 pinned public
+  blobs behind the A01/Honda, Marelli, multifamily, ELM and Buell offline checks,
+  plus the 13 pinned research XDFs and the reviewed checksum/ELM sources. Every
+  byte is checked against its size, SHA-256 and Git blob identity; nothing
+  restored is executed or opened as a device. `honda_offline_gate.py` now reports
+  **175 planned, 175 run, zero failures/errors/skips**, and the archive's full
+  discovery run goes from 37 errors to the ten checks that need a proprietary
+  installer. Four vendor installers (`EcmSpy_Mono_2.0-Setup.exe`,
+  `SetupRexxer-EVO-User.exe`, `SetupTunerProFree_v6_0_540.exe`,
+  `SetupTunerProRT_v6_0_540.exe`) have no public host, so the restorer names them
+  as absent (verifying their pinned hashes when a copy exists, and failing on
+  `--require-vendor`) rather than substituting a synthetic payload for
+  vendor-pinned evidence. See `docs/REA_BUELL_INTEGRATION.md`.
+
 - **Buell DDFI maps decode from the storage the definition declares.** The
   EcmSpy `Map` rows used `elements` as the cell count, but B3R3D/BUE3D declare
   `elements=1` for a whole map, so the entire table was decoded as one enormous

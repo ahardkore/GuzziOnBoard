@@ -1,6 +1,7 @@
 # Documentation index
 
-GuzziOnBoard's docs fall into four groups. Start with the first one.
+GuzziOnBoard's docs fall into five groups. Start with the first one; the
+last holds the imported REA research snapshots.
 
 ## 1. Start here
 

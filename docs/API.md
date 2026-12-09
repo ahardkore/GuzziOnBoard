@@ -125,7 +125,7 @@ Each is gated by the safety layer described in
 | `POST /api/tune/source` | `post_tune_source` | Load and hash the image, with the resolved address base; answers `source`, `definition_matches_size`, `status`. |
 | `POST /api/tune/log-suggestions` | `post_tune_log_suggestions` | Bin an offline wideband log against one table of the session's pinned definition; answers `cells`, `candidates`, `not_representable`. Stages no edit. |
 | `POST /api/tune/edits` | `post_tune_edits` | Validate explicit edits and return the reviewed plan hash; nothing is written. |
-| `POST /api/tune/finalize` | `post_tune_finalize` | Build the tune file through the ordinary tuning gate; answers `path`, `manifest`, `checksum`, `repaired`. |
+| `POST /api/tune/finalize` | `post_tune_finalize` | Build the tune file through the ordinary tuning gate; answers `path`, `manifest`, `checksum`, `repaired`, `checklist`, `checklist_files`. Accepts `measured` (operator statement) and never a field that could tick source identity, fitment, programming or recovery. |
 | `POST /api/tune/definitions/screen` | `post_tune_screen` | List the regions of a dump a definition could claim - never a table name. |
 | `POST /api/tune/definitions/build` | `post_tune_definition_build` | Write an authored, unreviewed definition under the user data directory; refused without per-table provenance. |
 | `POST /api/maps/build` | `post_maps_build` | Create a new, provenance-carrying image from explicit XDF edits.; answers `error`, `source_sha256`, `output_sha256`, `output_path`, `xdf`, `changes`, `base_map_source`, `recommendation`, … |

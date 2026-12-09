@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import tune_readiness
+from . import tune_readiness, tune_review
 from .firmware import FirmwareImage
 from .maps import XdfError, XdfFile, fitment, read_xdf_bytes
 from .tuning import (
@@ -137,6 +137,8 @@ class TuneSession:
             "built": (
                 {
                     "path": self.built["path"],
+                    "review_open": (self.built.get("checklist") or {}).get(
+                        "summary", {}).get("open"),
                     "output_sha256": self.built["manifest"]["output_sha256"],
                     "plan_sha256": self.built["manifest"]["plan_sha256"],
                 } if self.built else None
@@ -389,7 +391,11 @@ class TuneWorkflow:
                  recommendation: dict, expected_plan_sha256: str,
                  accept_non_base_source: bool = True,
                  output_dir: str | None = None,
-                 apply_checksum_repair: bool = False) -> dict:
+                 apply_checksum_repair: bool = False,
+                 measured: bool = False,
+                 reviewed_diff: bool = True,
+                 source_identity: dict | None = None,
+                 definition_fitment: dict | None = None) -> dict:
         """Build the tune file through the ordinary gate, then check its checksum.
 
         Two routes reach the checksum, and which one applies is a fact about the
@@ -452,6 +458,67 @@ class TuneWorkflow:
                 checksum["repaired_output_sha256"] = repaired["sha256"]
                 session._record("checksum_repair", path=repaired["path"],
                                 sha256=repaired["sha256"])
+        # The manifest proves the arithmetic; the checklist says what is still
+        # unfinished. It is written next to the package, never inside it, so it
+        # can be regenerated without touching the tune it describes.
+        recommendation_record = (built["manifest"] or {}).get("recommendation") or {}
+        # "Inspectable" is not "present": a title with no URL, no hash and no
+        # authored rationale is a label, not something a reviewer can open.
+        inspects = bool(
+            recommendation_record.get("title")
+            and (recommendation_record.get("url")
+                 or recommendation_record.get("sha256")
+                 or recommendation_record.get("mode") in {"operator", "dyno", "afr-log"})
+        )
+        checksum_ok = {
+            "ok": checksum["status"] == "verified",
+            "note": (
+                "Verified on the repaired copy."
+                if repaired and checksum["status"] == "verified" else
+                "Verified on the built file."
+                if checksum["status"] == "verified" else
+                f"Checksum status is {checksum['status']}."
+            ),
+        }
+        checklist = tune_review.build_checklist({
+            "manifest": built["manifest"],
+            "checksum": checksum,
+            "repaired": repaired,
+            "checksum_ok": checksum_ok,
+            # The readiness view is the authority on the last two: it reads the
+            # catalog's own write gate, so the checklist cannot claim a flash
+            # path the rest of the application refuses.
+            "programming_path": {
+                "ok": False,
+                "note": _write_gate_note(session.profile),
+            },
+            "recovery": {
+                "ok": False,
+                "note": "no recovery sequence, bench-confirmed admission or "
+                        "power-loss test is recorded for this family",
+            },
+            "source_identity": source_identity,
+            "definition_fitment": definition_fitment,
+            "reviewed_diff": reviewed_diff,
+            "evidence_traceable": inspects,
+            # The operator saying "I measured this" is a statement about their
+            # own work. It is recorded as theirs, never as evidence this build
+            # produced, and the checklist item says which it is.
+            "measured": (
+                {"ok": True,
+                 "note": "The operator states this change was measured on the machine; "
+                         "no measurement file is attached to the build."}
+                if measured else None
+            ),
+        })
+        files = tune_review.write_checklist(
+            Path(built["path"]).parent, checklist,
+            prefix=Path(built["path"]).stem,
+        )
+        # The status carries the summary so the page can say "4 of 8 open"
+        # without re-reading the file it just wrote.
+        session.built = {**built, "checklist": checklist, "checklist_files": files}
+        session._record("review_checklist", **files)
         return {
             "path": built["path"],
             "manifest": built["manifest"],
@@ -460,8 +527,24 @@ class TuneWorkflow:
             "checksum_provider": provider.as_dict() if provider is not None else None,
             "checksum": checksum,
             "repaired": repaired,
+            "checklist": checklist,
+            "checklist_files": files,
             "status": session.status(),
         }
+
+
+def _write_gate_note(profile: str) -> str:
+    """The catalog's own reason the flash gate is closed, quoted."""
+    try:
+        stages = tune_readiness.profile_readiness(profile)["stages"]
+    except (KeyError, ValueError):
+        # An unknown profile is refused by `start` long before this; the
+        # checklist still has to render, so say what is known rather than raise.
+        stages = []
+    flash = next((s for s in stages if s["stage"] == "flash"), None)
+    if flash is None or flash.get("status") == "open":
+        return "the catalog reports no closed write gate for this family"
+    return flash.get("reason") or "the catalog's write gate is closed for this family"
 
 
 def _raw_quantum(xdf: XdfFile | None, item_id: str) -> float | None:

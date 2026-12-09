@@ -8009,6 +8009,8 @@ const tuneFlow = (() => {
     chosen: { definition: '', image: '', make: '', profile: '', table: '' },
     accepted: [],
     lastChecksum: null,
+    lastChecklist: null,
+    lastChecklistFiles: null,
   };
 
   const out = (id) => document.getElementById(id);
@@ -8323,6 +8325,8 @@ const tuneFlow = (() => {
       + '<div class="toolbar"><input type="text" id="tuneAck" placeholder="type it">'
       + '<label class="inline"><input type="checkbox" id="tuneRepair"> also write the '
       + 'checksum-repaired copy</label>'
+      + '<label class="inline"><input type="checkbox" id="tuneMeasured"> I measured this '
+      + 'change on the machine</label>'
       + '<button type="button" class="btn primary" id="tuneBuildBtn">Build the tune file</button>'
       + '</div>';
     drawReview(status);
@@ -8341,6 +8345,7 @@ const tuneFlow = (() => {
               acknowledgement: typed,
               expected_plan_sha256: (status.review || {}).plan_sha256,
               apply_checksum_repair: Boolean((out('tuneRepair') || {}).checked),
+              measured: Boolean((out('tuneMeasured') || {}).checked),
               recommendation: {
                 mode: flow.suggestions ? 'afr-log' : 'operator',
                 title: flow.suggestions ? 'Offline wideband log' : 'Operator edit',
@@ -8351,6 +8356,8 @@ const tuneFlow = (() => {
             },
           });
           flow.lastChecksum = result.checksum || null;
+          flow.lastChecklist = result.checklist || null;
+          flow.lastChecklistFiles = result.checklist_files || null;
           await refresh(result.status);
           toast(`Built ${result.path}`, 'ok');
         } catch (err) { host.insertAdjacentHTML('beforeend', fail(err)); }
@@ -8372,6 +8379,7 @@ const tuneFlow = (() => {
       + '<p class="muted small">Nothing was written to a motorcycle. Verify this file fits your '
       + 'ECU and configuration independently; a checksum that matches is a fact about the file, '
       + 'not the ECU\'s acceptance, a signature, or permission to flash.</p>'
+      + checklistBlock(flow.lastChecklist)
       + '<div class="toolbar"><button type="button" class="btn" id="tuneAnotherBtn">'
       + 'Start another session</button></div>';
     const again = out('tuneAnotherBtn');
@@ -8381,9 +8389,33 @@ const tuneFlow = (() => {
         flow.suggestions = null;
         flow.accepted = [];
         flow.lastChecksum = null;
+        flow.lastChecklist = null;
+        flow.lastChecklistFiles = null;
         draw(null);
       };
     }
+  }
+
+  /** The checklist that was written beside the package, item by item. */
+  function checklistBlock(checklist) {
+    if (!checklist || !Array.isArray(checklist.items)) return '';
+    const summary = checklist.summary || {};
+    const files = flow.lastChecklistFiles || {};
+    return '<h4>Review checklist</h4>'
+      + `<p class="small">${esc(String(summary.verified ?? 0))} of `
+      + `${esc(String(summary.total ?? checklist.items.length))} verified. Written beside the `
+      + `tune as <code>${esc(String(files.json || '').split('/').pop())}</code> and `
+      + `<code>${esc(String(files.markdown || '').split('/').pop())}</code>.</p>`
+      + '<table><thead><tr><th></th><th>Item</th><th>Note</th></tr></thead><tbody>'
+      + checklist.items.map((item) => (
+        // Words, not check glyphs: the packaged browser fonts carry "·" and
+        // "→" but not U+2713/U+2610, and a mark that renders as nothing makes a
+        // verified row look identical to an open one.
+        `<tr><td class="tune-mark ${item.status === 'verified' ? 'ok' : 'open'}">`
+        + `${item.status === 'verified' ? 'OK' : 'open'}</td>`
+        + `<td>${esc(item.ask)}</td><td>${esc(item.note || '')}</td></tr>`
+      )).join('')
+      + '</tbody></table>';
   }
 
   function draw(status) {

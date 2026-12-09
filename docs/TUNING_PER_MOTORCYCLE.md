@@ -146,6 +146,31 @@ is a constant the writer compares against, never a value it sets) and
 `continental_m3c` (the CRC-16 word). An edit *inside* a checksum field is still
 refused, so a repair can never paper over an operator's change to the checksum.
 
+## The review checklist in the package
+
+A build is a **package**, not a file: the tune, its manifest, the checksum-repaired
+copy when one was requested, and a review checklist written beside them as
+`<name>-review-checklist.json` and `.md`. The manifest proves the arithmetic -
+source, definition, plan and output hashes. The checklist answers the other
+question, what is still unfinished, and its items are facts about *that* build:
+
+| Item | Verified when | Why it can stay open |
+| --- | --- | --- |
+| reviewed diff | the plan was previewed | a hash is not a reading |
+| evidence | the manifest carries an inspectable recommendation | traceable is not endorsed |
+| checksum | the built file (or the repaired copy) verifies | arithmetic is not fitment |
+| measurement | the operator explicitly states they measured it — recorded as their statement, with no measurement file attached | an unmeasured correction is a hypothesis |
+| source identity | never, by a build | which ECU a dump came from is an identity claim |
+| definition fitment | never, by a build | a definition matches family and size, not software |
+| programming path | never, in this build | the catalog's write gate is closed; the item quotes the catalog's own reason |
+| recovery | never | no recovery sequence or bench-confirmed admission exists |
+
+Only items the build actually proves are ticked. `finalize` takes `measured` (the
+operator's statement) and `reviewed_diff`, and nothing else: there is no request
+field that can tick source identity, fitment, the programming path or recovery.
+The scratch number is in `status.built.review_open`, so the page can say
+"5 of 8 open" without re-reading the file.
+
 ## The workstation panel
 
 The same five steps are a card in **Firmware → Maps**: *Guided tune workflow*.

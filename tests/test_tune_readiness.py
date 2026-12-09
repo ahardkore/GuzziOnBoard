@@ -659,3 +659,145 @@ def test_the_bench_suggests_then_builds_only_the_accepted_cell(tmp_path, capsys)
     assert built["writes_ecu"] is False and built["flash_ready"] is False
     assert built["checksum"]["status"] == "verified"
     assert Path(built["path"]).is_file()
+
+
+# -- the review checklist that ships in the package -------------------------
+
+def test_a_built_tune_ships_a_checklist_next_to_it(api, build_dir):
+    """The manifest proves arithmetic; the checklist says what is unfinished."""
+    status, body = api.post_tune_session({"make": "Moto Guzzi", "profile": "7sm"})
+    session_id = body["status"]["session_id"]
+    review = _walk_to_review(api, session_id)
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": review["plan_sha256"],
+        "apply_checksum_repair": True,
+    })
+    assert status == 201, built
+
+    checklist = built["checklist"]
+    files = built["checklist_files"]
+    assert checklist["schema"] == "guzzionboard.tune-review/v1"
+    # Written beside the package, never inside it.
+    assert Path(files["json"]).parent == Path(built["path"]).parent
+    assert Path(files["json"]).is_file() and Path(files["markdown"]).is_file()
+    assert json.loads(Path(files["json"]).read_text())["schema"] == checklist["schema"]
+    # Bound to the artifact it describes.
+    assert checklist["package"]["output_sha256"] == built["manifest"]["output_sha256"]
+    assert checklist["package"]["plan_sha256"] == review["plan_sha256"]
+    assert checklist["package"]["writes_ecu"] is False
+    assert checklist["package"]["flash_ready"] is False
+
+
+def test_the_checklist_never_ticks_a_claim_the_build_cannot_prove(api, build_dir):
+    status, body = api.post_tune_session({"make": "Moto Guzzi", "profile": "7sm"})
+    session_id = body["status"]["session_id"]
+    review = _walk_to_review(api, session_id)
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": review["plan_sha256"],
+        "apply_checksum_repair": True,
+    })
+    assert status == 201, built
+    items = {item["id"]: item for item in built["checklist"]["items"]}
+
+    # Verified, because this build really did these.
+    assert items["reviewed-diff"]["status"] == "verified"
+    assert items["checksum"]["status"] == "verified"
+    assert "repaired copy" in items["checksum"]["note"]
+
+    # Open, with a reason rather than a shrug.
+    for item_id in ("source-identity", "definition-fitment",
+                    "programming-path", "recovery"):
+        assert items[item_id]["status"] == "open", item_id
+        assert items[item_id]["note"], item_id
+    # The flash item quotes the catalog's own gate.
+    assert "Source-tool analysis" in items["programming-path"]["note"]
+    # ... and measurement is open because nobody said they measured.
+    assert items["measurement"]["status"] == "open"
+
+
+def test_a_failed_checksum_is_an_open_item_naming_the_problem(api, build_dir):
+    status, body = api.post_tune_session({"make": "Moto Guzzi", "profile": "7sm"})
+    session_id = body["status"]["session_id"]
+    review = _walk_to_review(api, session_id)
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": review["plan_sha256"],
+        "apply_checksum_repair": False,
+    })
+    assert status == 201, built
+    items = {item["id"]: item for item in built["checklist"]["items"]}
+    assert items["checksum"]["status"] == "open"
+    assert "mismatch" in items["checksum"]["note"]
+    assert built["checklist"]["summary"]["open"] >= 5
+
+
+def test_an_operator_measurement_claim_is_recorded_as_theirs(api, build_dir):
+    status, body = api.post_tune_session({"make": "Moto Guzzi", "profile": "7sm"})
+    session_id = body["status"]["session_id"]
+    review = _walk_to_review(api, session_id)
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": review["plan_sha256"],
+        "apply_checksum_repair": True,
+        "measured": True,
+    })
+    assert status == 201, built
+    items = {item["id"]: item for item in built["checklist"]["items"]}
+    assert items["measurement"]["status"] == "verified"
+    # Ticked, but attributed: no measurement file is attached to the build.
+    assert "operator states" in items["measurement"]["note"]
+    assert "no measurement file" in items["measurement"]["note"]
+
+
+def test_the_built_status_carries_the_open_count(api, build_dir):
+    status, body = api.post_tune_session({"make": "Moto Guzzi", "profile": "7sm"})
+    session_id = body["status"]["session_id"]
+    review = _walk_to_review(api, session_id)
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": review["plan_sha256"],
+        "apply_checksum_repair": True,
+    })
+    assert status == 201, built
+    assert built["status"]["built"]["review_open"] == built["checklist"]["summary"]["open"]
+    assert built["status"]["writes_ecu"] is False
+
+
+def test_the_checklist_markdown_ticks_only_verified_items():
+    from guzzionboard import tune_review
+
+    checklist = tune_review.build_checklist({
+        "manifest": {"output_path": "/tmp/x.bin", "output_sha256": "a" * 64,
+                     "plan_sha256": "b" * 64,
+                     "source": {"sha256": "c" * 64}, "xdf": {"sha256": "d" * 64}},
+        "checksum": {"status": "verified", "families": [{"family": "marelli_7sm", "ok": True}]},
+        "checksum_ok": {"ok": True, "note": "Verified on the built file."},
+        "reviewed_diff": True,
+        "evidence_traceable": True,
+    })
+    text = tune_review.render_markdown(checklist)
+    assert "/tmp/x.bin" in text and "a" * 64 in text
+    assert "| [x] |" in text and "| [ ] |" in text
+    # Every unchecked row must also appear in the "why" section.
+    open_items = [item for item in checklist["items"] if item["status"] != "verified"]
+    assert open_items
+    for item in open_items:
+        assert item["ask"] in text.split("## Why the open items are open")[1]
+    assert "Nothing in it authorizes programming an ECU" in text

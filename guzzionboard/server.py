@@ -2173,6 +2173,12 @@ class Api:
                 expected_plan_sha256=str(body.get("expected_plan_sha256") or ""),
                 accept_non_base_source=bool(body.get("accept_non_base_source", True)),
                 apply_checksum_repair=bool(body.get("apply_checksum_repair")),
+                # The operator's own statements. Each one can only *open* a
+                # checklist item that the build cannot settle - "measured" is
+                # the operator saying a wideband/dyno run backed this change,
+                # and it is recorded as their statement, not as evidence.
+                measured=body.get("measured") is True,
+                reviewed_diff=body.get("reviewed_diff") is not False,
             )
         except (tune_workflow.WorkflowError, TuningError, XdfError, OSError) as exc:
             return 400, tune_workflow.error_payload(exc)

@@ -70,3 +70,14 @@ test('the panel says plainly that a build is a file, not a motorcycle', async ({
   const blurb = card.locator('p').first();
   await expect(blurb).toContainText('Nothing here writes to a motorcycle');
 });
+
+test('the checklist marks are words, not glyphs the bundled font lacks', async ({ page }) => {
+  // Chromium in this repo ships fonts with "·" and "→" but no U+2713/U+2610, so
+  // a check-mark cell rendered as nothing and a verified row looked identical
+  // to an open one. The panel says the status instead.
+  const card = await openPanel(page);
+  // Scope to the tuning card: other panels legitimately use those glyphs.
+  const markup = await card.evaluate((node) => node.innerHTML);
+  expect(markup).not.toContain('\u2713');
+  expect(markup).not.toContain('\u2610');
+});

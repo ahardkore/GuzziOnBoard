@@ -38,6 +38,9 @@ Usage::
     python3 scripts/tune_bench.py build --plan plan.json \\
         --from-suggestions suggestions.json --accept 3:5,4:6 --yes
 
+Every build also writes a review checklist beside the tune - what the build
+proves, and every claim still open - as matching .json and .md files.
+
 Exit codes: 0 on success, 1 when a step refused (the reason is printed), 2 on a
 usage or input error.
 """
@@ -213,16 +216,36 @@ def cmd_build(args) -> int:
             accept_non_base_source=bool(plan.get("accept_non_base_source", True)),
             output_dir=args.out,
             apply_checksum_repair=bool(plan.get("apply_checksum_repair", True)),
+            measured=bool(plan.get("measured", False)),
         )
     except (tune_workflow.WorkflowError, TuningError, XdfError, OSError) as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 1
+    # The human summary goes to stderr so stdout stays one JSON document: this
+    # command is meant to be piped into something, and a prefix of prose makes
+    # that impossible.
+    checklist = built["checklist"]
+    summary = checklist["summary"]
+    note = sys.stderr.write
+    note(f"{built['path']}\n")
+    note(f"  checksum   {built['checksum']['status']}\n")
+    if built["repaired"]:
+        note(f"  repaired   {built['repaired']['path']}\n")
+    note(f"  review     {summary['verified']} of {summary['total']} verified, "
+         f"{summary['open']} open\n")
+    for item in checklist["items"]:
+        if item["status"] != "verified":
+            note(f"    [ ] {item['ask']}\n")
+            note(f"        {(item.get('note') or item['why'])[:110]}\n")
+    note(f"  checklist  {built['checklist_files']['markdown']}\n")
     _dump({
         "path": built["path"],
         "plan_sha256": built["manifest"]["plan_sha256"],
         "output_sha256": built["manifest"]["output_sha256"],
         "checksum": built["checksum"],
         "repaired": built["repaired"],
+        "checklist": built["checklist_files"],
+        "review_open": summary["open"],
         "flash_ready": False,
         "writes_ecu": False,
     })

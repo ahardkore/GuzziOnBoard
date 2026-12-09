@@ -3266,7 +3266,7 @@ html[data-theme="light"] .back-to-top { box-shadow: 0 4px 14px rgba(20, 40, 60, 
 .tune-step[data-state="current"] { border-left-color: var(--cyan); background: var(--panel-3); }
 .tune-step[data-state="done"] { border-left-color: var(--accent); }
 .tune-step[data-state="locked"] { opacity: .62; }
-.tune-step[data-state="done"] b::after { content: " \2713"; color: var(--accent); }
+.tune-step[data-state="done"] { border-left-width: 4px; }
 .tune-workflow .tune-suggest-row { cursor: pointer; }
 .tune-workflow .tune-suggest-row td { font-variant-numeric: tabular-nums; }
 .tune-workflow .tune-suggest-row.declined { opacity: .55; }
@@ -3280,3 +3280,7 @@ html[data-theme="light"] .back-to-top { box-shadow: 0 4px 14px rgba(20, 40, 60, 
 .tune-notes { margin-top: 10px; }
 .tune-notes p { margin: 4px 0; font-size: .76rem; color: var(--muted); }
 .tune-notes p.built { color: var(--accent); }
+.tune-workflow td.tune-mark { font-size: .72rem; width: 3.2em; text-align: left;
+  font-variant: small-caps; letter-spacing: .04em; }
+.tune-workflow td.tune-mark.ok { color: var(--accent); }
+.tune-workflow td.tune-mark.open { color: var(--muted); }

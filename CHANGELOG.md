@@ -53,6 +53,17 @@
   acknowledgement is compared before the request; and a finished session says in
   the card that nothing was written to a motorcycle. Pinned by 13
   browser-free rules and a Chromium spec.
+- **A build writes a review checklist, not just a tune file.** The manifest proves
+  the hashes; `guzzionboard/tune_review.py` writes the other half beside the
+  package (`.json` and `.md`): eight items, of which only the four a build can
+  actually settle are ever ticked - the reviewed diff, inspectable evidence, the
+  checksum, and measurement *when the operator states it*, attributed to them
+  because no measurement file is attached. Source identity, definition fitment,
+  the programming path and recovery stay open by construction, and the
+  programming item quotes the catalog's own closed write-gate reason instead of a
+  generic line. `web/tune-workflow.js`'s panel shows the table after a build and
+  `tune_bench.py build` prints the open items, so neither can present a verified
+  checksum as a finished job.
 - **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
   `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
   for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`

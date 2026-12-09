@@ -61,9 +61,47 @@ Five steps, each carrying the previous one's hashes, over `POST /api/tune/*` or 
 POST /api/tune/sessions     {make, profile}          -> session_id
 POST /api/tune/definition   {session_id, definition} -> exact XDF bytes + SHA-256
 POST /api/tune/source       {session_id, path}       -> image SHA-256, address base
+POST /api/tune/log-suggestions {session_id, table, rows, channels} -> proposals
 POST /api/tune/edits        {session_id, changes}    -> reviewed plan SHA-256
 POST /api/tune/finalize     {session_id, ...}        -> tune file + manifest
 ```
+
+### Starting from a log instead of intuition
+
+`POST /api/tune/log-suggestions` bins an offline wideband log against **one table
+of the session's own pinned definition**, rendered against the session's own hashed
+image. It returns the cells it binned, the samples it skipped and why, and a
+candidate edit per cell whose measured/target AFR ratio is outside the raw step
+the calibration can actually store.
+
+It stages nothing. `session.changes` stays empty, the plan hash does not move, and
+the response says `review_only: true`, `writes_file: false`, `accepted: 0`. The
+candidate becomes an edit only when a person names `row:col` and sends those cells
+to `/api/tune/edits` - after which the plan is the ordinary plan, reviewed and
+hashed exactly like a hand-typed change. There is no "accept all".
+
+A correction smaller than one raw step is reported but not offered
+(`offerable: false` with `offer_note`): applying it would either round back to the
+stored value and be refused as unchanged, or land somewhere the reviewer was never
+shown. On the bundled 7SM fuel table the step is 1 raw unit per 0.1 displayed, so
+a 0.05% AFR error is simply below what the calibration stores.
+
+The same code path answers `scripts/tune_bench.py suggest`, which reads a JSON
+array or a headed CSV export:
+
+```bash
+python3 scripts/tune_bench.py suggest --plan plan.json --table "Ignition Main" \
+    --log run.csv --x rpm --y map --measured wideband --target target \
+    --time time --wideband-delay-ms 120 --max-correction 6 \
+    --out suggestions.json
+python3 scripts/tune_bench.py build --plan plan.json \
+    --from-suggestions suggestions.json --accept 1:2,1:3 --yes
+```
+
+`--accept` is required and each cell must exist in the suggestions file; anything
+else is refused by name with the cells that were offered. The recommendation
+evidence is then recorded as `mode: afr-log` with the accepted-versus-declined
+counts in the rationale, so the manifest says where the numbers came from.
 
 What each step refuses, and why it matters:
 
@@ -120,8 +158,10 @@ python3 scripts/tune_bench.py build --plan plan.json             # prints the re
 python3 scripts/tune_bench.py build --plan plan.json --yes       # writes the tune file
 ```
 
-`build` without `--yes` is a dry run: it prints the plan hash, the source hash, the
-output hash and the acknowledgement, and writes nothing. `--yes` is the confirmation
+`suggest` turns a log into review-only proposals; `build --from-suggestions
+--accept` builds only the cells a reviewer named. `build` without `--yes` is a dry
+run: it prints the plan hash, the source hash, the output hash and the
+acknowledgement, and writes nothing. `--yes` is the confirmation
 step, not a bypass - the acknowledgement still has to match exactly in the code path
 that builds.
 
@@ -149,7 +189,8 @@ tools for closing that gap and deliberately not the third:
 
 Covered by `tests/test_tune_readiness.py`, including the refusals: an unattributed
 table, a two-word "source", a definition with no provenance, an expired session, a
-stale plan hash and a missing acknowledgement.
+stale plan hash, a missing acknowledgement, a log analysed before an image is
+loaded, and a cell accepted that the log never proposed.
 
 ## What is still missing
 

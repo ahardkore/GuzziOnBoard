@@ -30,6 +30,17 @@
   declares no checksum, so the provider is only passed when the definition
   declares one; otherwise the build runs unmodified and the result is verified
   afterwards, which is what the gate actually permits.
+- **A tune can start from a log, and stops at the review.** `POST
+  /api/tune/log-suggestions` bins an offline wideband log against one table of the
+  session's own pinned definition and hashed image, and returns review-only
+  proposals plus the cells it skipped. It stages nothing - no change, no plan hash
+  move - and there is no "accept all": a person names `row:col`, those become the
+  ordinary edits, and the plan is reviewed and hashed like any other. A
+  correction smaller than one raw step is reported as `offerable: false` instead
+  of producing an edit that would round back to the value already stored.
+  `scripts/tune_bench.py suggest` reads a JSON or CSV log, and `build
+  --from-suggestions --accept 1:2,1:3` builds exactly the accepted cells, with the
+  evidence recorded as `mode: afr-log`.
 - **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
   `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
   for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`

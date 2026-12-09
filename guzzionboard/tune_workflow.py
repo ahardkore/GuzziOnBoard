@@ -11,6 +11,12 @@ hashes the operator reviewed, and the checksum provider is bound to the family
 the readiness view reported - so a definition from the wrong ECU family cannot be
 applied to an image that merely happens to be the right size.
 
+Edits can start from a log instead of from intuition: :meth:`TuneWorkflow.suggest_edits`
+runs the offline log analysis against one rendered table and stages nothing.  Its
+review-only proposals become edits only when the operator names the cells and
+says which proposal rows they accept, and the resulting plan is the ordinary
+plan - same hashes, same preview, same gate.
+
 Nothing here writes to an ECU.  ``finalize`` produces a local tune image plus the
 ordinary tuning manifest through :func:`guzzionboard.tuning.build_tune`, which
 keeps its own liability acknowledgement, evidence requirement and non-base-source
@@ -287,6 +293,97 @@ class TuneWorkflow:
                         plan_sha256=preview["plan_sha256"])
         return {"review": preview, "status": session.status()}
 
+    # -- step 3a: log-derived edits ---------------------------------------
+    def suggest_edits(self, session: TuneSession, table_ref: str,
+                      rows: list[dict], **analysis: Any) -> dict:
+        """Bin an offline log against one rendered table.  Stages nothing.
+
+        A wideband log proposes a bounded fuel change per cell; accepting all of
+        them is exactly how a tune goes wrong, so this returns the report and a
+        *candidate* edit list that ``set_edits`` would accept, with the table
+        and its plan left alone.  The operator has to pick cells (``include``)
+        and pass them back as ordinary edits.
+        """
+        from .map_analysis import LogAnalysisError, analyze_fuel_log
+
+        if session.image is None or session.xdf is None:
+            raise WorkflowError("load a definition and a source image before analysing a log")
+        rendered = session.xdf.render(session.image, address_base=session.address_base)
+        matches = [t for t in rendered["tables"]
+                   if t.get("id") == table_ref or t.get("title") == table_ref]
+        if len(matches) != 1:
+            raise WorkflowError(
+                f"no unique rendered table matches {table_ref!r} in this definition"
+            )
+        table = matches[0]
+        try:
+            report = analyze_fuel_log(table, rows, **analysis)
+        except LogAnalysisError as exc:
+            raise WorkflowError(str(exc)) from exc
+        # A corrected value finer than one raw step cannot become a change: the
+        # build would either round to the value already stored (and be refused
+        # as "unchanged") or land somewhere the reviewer was not shown.  The
+        # proposal is still reported as a cell, with the reason it is not
+        # offered as a candidate.
+        quantum = _raw_quantum(session.xdf, table["id"])
+        cells = []
+        for proposal in report["cells"]:
+            resulting = proposal.get("proposed_value")
+            offered = resulting is not None and quantum is not None and (
+                abs(resulting - proposal["before"]) >= quantum / 2
+            )
+            cells.append({
+                **proposal,
+                "raw_step": quantum,
+                "offerable": bool(offered),
+                "offer_note": (
+                    "" if offered else
+                    "the corrected value is inside one raw step, so no edit can "
+                    "represent it; measure this cell with more operating-point "
+                    "separation (or leave it as it is)"
+                ),
+            })
+        candidates = [
+            {
+                "kind": "table",
+                "id": proposal["id"],
+                "row": proposal["row"],
+                "col": proposal["col"],
+                "expected_raw": proposal["expected_raw"],
+                "value": round(proposal["proposed_value"], 6),
+                "_cell": f"{proposal['row']}:{proposal['col']}",
+                "_x": proposal["x"],
+                "_y": proposal["y"],
+                "_correction_percent": proposal["correction_percent"],
+                "_samples": proposal["samples"],
+            }
+            for proposal in report["proposals"]
+            if abs(proposal["proposed_value"] - proposal["before"]) >= (quantum or 0) / 2
+        ]
+        session._record("log_analysis", table=table_ref,
+                        rows=len(rows), candidates=len(candidates))
+        return {
+            "table": report["table"],
+            "analysis_contract": report["analysis_contract"],
+            "rows_received": report["rows_received"],
+            "rows_used": report["rows_used"],
+            "skipped": report["skipped"],
+            "time_alignment": report["time_alignment"],
+            "cells": cells,
+            "candidates": candidates,
+            "not_representable": len(report["proposals"]) - len(candidates),
+            "accepted": 0,
+            "warnings": list(report.get("warnings", [])),
+            "review_only": True,
+            "writes_file": False,
+            "note": (
+                "These are log-derived proposals, not edits. Name the cells you "
+                "accept and send them to /api/tune/edits with this table id; the "
+                "plan you then review is the ordinary one."
+            ),
+            "status": session.status(),
+        }
+
     # -- step 4/5: finalize ----------------------------------------------
     def finalize(self, session: TuneSession, *, acknowledgement: str,
                  recommendation: dict, expected_plan_sha256: str,
@@ -365,6 +462,30 @@ class TuneWorkflow:
             "repaired": repaired,
             "status": session.status(),
         }
+
+
+def _raw_quantum(xdf: XdfFile | None, item_id: str) -> float | None:
+    """The engineering step between adjacent raw values, if it is constant.
+
+    Only meaningful for an affine equation, which is what the bundled fuel and
+    ignition tables use; anything else returns ``None`` so a proposal is never
+    filtered on a quantum that does not exist.
+    """
+    if xdf is None:
+        return None
+    from .maps import eval_math
+
+    table = next((t for t in xdf.tables if t.item_id == item_id), None)
+    if table is None:
+        return None
+    try:
+        low, high = eval_math(table.math, 0), eval_math(table.math, 1)
+    except XdfError:  # an exotic equation simply has no quantum
+        return None
+    except (TypeError, ValueError):
+        return None
+    step = abs(high - low)
+    return step if step > 0 else None
 
 
 def _implemented_families(profile: str) -> list[str]:

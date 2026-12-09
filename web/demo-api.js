@@ -1672,6 +1672,7 @@
     '/api/tune/definition': 'Guided tuning workflow',
     '/api/tune/source': 'Guided tuning workflow',
     '/api/tune/edits': 'Guided tuning workflow',
+    '/api/tune/log-suggestions': 'Guided tuning workflow',
     '/api/tune/finalize': 'Guided tuning workflow',
     '/api/tune/definitions/screen': 'Definition authoring',
     '/api/tune/definitions/build': 'Definition authoring',

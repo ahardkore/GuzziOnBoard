@@ -29,6 +29,15 @@ Usage::
     python3 scripts/tune_bench.py example --make "Moto Guzzi" --profile 7sm \\
         --definition 7SM_MotoGuzzi_1400_EURO4_V1.04.xdf --image stock.bin
 
+    # log-derived, review-only proposals for one table
+    python3 scripts/tune_bench.py suggest --plan plan.json --table "Fuel Main" \\
+        --log run.csv --x rpm --y tps --measured wideband --target target \\
+        --out suggestions.json
+
+    # build only the cells a reviewer accepted from that log
+    python3 scripts/tune_bench.py build --plan plan.json \\
+        --from-suggestions suggestions.json --accept 3:5,4:6 --yes
+
 Exit codes: 0 on success, 1 when a step refused (the reason is printed), 2 on a
 usage or input error.
 """
@@ -124,6 +133,20 @@ def cmd_steps(args) -> int:
 
 # -- a complete build -------------------------------------------------------
 
+def _read_plan(path: str) -> dict:
+    plan_path = Path(path).expanduser()
+    try:
+        plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"cannot read plan: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+    for key in ("make", "profile", "definition", "image", "recommendation"):
+        if not plan.get(key):
+            print(f"plan is missing {key!r}", file=sys.stderr)
+            raise SystemExit(2)
+    return plan
+
+
 def _plan_change(render: dict, item_id: str, row: int, col: int, new_value: float) -> dict:
     table = next((t for t in render["tables"] if t["id"] == item_id), None)
     if table is None:
@@ -136,16 +159,36 @@ def _plan_change(render: dict, item_id: str, row: int, col: int, new_value: floa
 
 
 def cmd_build(args) -> int:
-    plan_path = Path(args.plan).expanduser()
-    try:
-        plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"cannot read plan: {exc}", file=sys.stderr)
-        return 2
-    for key in ("make", "profile", "definition", "image", "changes", "recommendation"):
-        if not plan.get(key):
-            print(f"plan is missing {key!r}", file=sys.stderr)
+    plan = _read_plan(args.plan)
+    if args.from_suggestions:
+        try:
+            document = json.loads(
+                Path(args.from_suggestions).expanduser().read_text(encoding="utf-8")
+            )
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"cannot read suggestions: {exc}", file=sys.stderr)
             return 2
+        if not args.accept:
+            print("--from-suggestions also needs --accept row:col[,row:col]", file=sys.stderr)
+            return 2
+        try:
+            plan["changes"] = _accepted_changes(document, args.accept)
+        except SystemExit as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        plan["recommendation"] = {
+            **(plan.get("recommendation") or {}),
+            "mode": "afr-log",
+            "title": str(plan.get("recommendation", {}).get("title") or "Offline AFR log"),
+            "rationale": (
+                f"{len(plan['changes'])} cell(s) accepted from the reviewed log "
+                f"proposals for {document.get('table', '')} against "
+                f"{document.get('image', '')}; remaining proposals were declined."
+            ),
+        }
+    if not plan.get("changes"):
+        print("plan is missing 'changes' (or pass --from-suggestions)", file=sys.stderr)
+        return 2
     workflow = tune_workflow.TuneWorkflow()
     try:
         session = workflow.start(plan["make"], plan["profile"])
@@ -227,6 +270,107 @@ def cmd_example(args) -> int:
     return 0
 
 
+# -- log-derived edit suggestions -------------------------------------------
+
+def _load_log(path: str) -> list[dict]:
+    """Read a JSON array or a headed CSV export; anything else is refused."""
+    text = Path(path).expanduser().read_text(encoding="utf-8-sig")
+    stripped = text.lstrip()
+    if stripped.startswith("["):
+        rows = json.loads(text)
+        if not isinstance(rows, list):
+            raise SystemExit("log JSON must be a list of row objects")
+        return rows
+    import csv
+    import io
+
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def cmd_suggest(args) -> int:
+    plan = _read_plan(args.plan)
+    try:
+        rows = _load_log(args.log)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"cannot read log: {exc}", file=sys.stderr)
+        return 2
+    workflow = tune_workflow.TuneWorkflow()
+    try:
+        session = workflow.start(plan["make"], plan["profile"])
+        workflow.choose_definition(session, plan["definition"])
+        workflow.choose_source(session, str(Path(plan["image"]).expanduser()))
+        report = workflow.suggest_edits(
+            session, args.table, rows,
+            x_channel=args.x, y_channel=args.y,
+            measured_afr_channel=args.measured,
+            target_afr_channel=args.target or "",
+            target_afr_constant=args.target_afr_constant,
+            min_samples=args.min_samples,
+            max_correction_percent=args.max_correction,
+            max_afr_stddev=args.max_stddev,
+            time_channel=args.time or "",
+            timestamp_unit=args.timestamp_unit,
+            wideband_delay_ms=args.wideband_delay_ms,
+        )
+    except (tune_workflow.WorkflowError, TuningError, XdfError, OSError, KeyError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    document = {
+        "_note": (
+            "Review-only proposals. Accept cells with build --from-suggestions "
+            "--accept row:col[,row:col] - nothing is written by this step."
+        ),
+        "make": plan["make"],
+        "profile": plan["profile"],
+        "definition": plan["definition"],
+        "image": plan["image"],
+        "table": args.table,
+        "summary": {
+            "rows_received": report["rows_received"],
+            "rows_used": report["rows_used"],
+            "candidates": len(report["candidates"]),
+            "skipped": report["skipped"],
+        },
+        "candidates": report["candidates"],
+        "cells": report["cells"],
+    }
+    if args.out:
+        Path(args.out).expanduser().write_text(
+            json.dumps(document, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"{len(report['candidates'])} candidate cell(s) written to {args.out}")
+        for candidate in report["candidates"]:
+            print(f"  {candidate['_cell']:<8} x={candidate['_x']} y={candidate['_y']} "
+                  f"{candidate['_correction_percent']:+.2f}% "
+                  f"value {candidate['value']} ({candidate['_samples']} samples)")
+        return 0
+    _dump(document)
+    return 0
+
+
+def _accepted_changes(document: dict, accept: str) -> list[dict]:
+    """The candidate edits a reviewer named explicitly, in their own order."""
+    wanted = [token.strip() for token in accept.split(",") if token.strip()]
+    if not wanted:
+        raise SystemExit("--accept needs at least one row:col")
+    by_cell = {candidate["_cell"]: candidate for candidate in document.get("candidates", [])}
+    changes = []
+    for cell in wanted:
+        candidate = by_cell.get(cell)
+        if candidate is None:
+            offered = ", ".join(sorted(by_cell)) or "none"
+            raise SystemExit(f"{cell!r} is not a proposed cell (offered: {offered})")
+        changes.append({
+            "kind": candidate["kind"],
+            "id": candidate["id"],
+            "row": candidate["row"],
+            "col": candidate["col"],
+            "expected_raw": candidate["expected_raw"],
+            "value": candidate["value"],
+        })
+    return changes
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Tune an image offline, or list what can be tuned.",
@@ -253,9 +397,31 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("build", help="build a tune file from a JSON plan")
     p.add_argument("--plan", required=True)
     p.add_argument("--out")
+    p.add_argument("--from-suggestions",
+                   help="suggestions.json from `suggest`; only --accept cells are used")
+    p.add_argument("--accept",
+                   help="row:col[,row:col] cells to accept from the suggestions file")
     p.add_argument("--yes", action="store_true",
                    help="build; without it the reviewed plan is printed and no file is written")
     p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("suggest", help="log-derived, review-only edit proposals")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--table", required=True, help="table id or title in the definition")
+    p.add_argument("--log", required=True, help="JSON array or headed CSV export")
+    p.add_argument("--x", required=True)
+    p.add_argument("--y", required=True)
+    p.add_argument("--measured", required=True, help="wideband AFR channel")
+    p.add_argument("--target", help="target AFR channel")
+    p.add_argument("--target-afr-constant", type=float)
+    p.add_argument("--time")
+    p.add_argument("--timestamp-unit", default="seconds", choices=("seconds", "milliseconds"))
+    p.add_argument("--wideband-delay-ms", type=float, default=0.0)
+    p.add_argument("--min-samples", type=int, default=3)
+    p.add_argument("--max-correction", type=float, default=10.0)
+    p.add_argument("--max-stddev", type=float, default=0.5)
+    p.add_argument("--out", help="write the proposals here instead of stdout")
+    p.set_defaults(func=cmd_suggest)
 
     p = sub.add_parser("example", help="print a plan skeleton for one image")
     p.add_argument("--make", required=True)

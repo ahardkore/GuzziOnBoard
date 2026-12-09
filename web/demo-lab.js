@@ -3760,7 +3760,8 @@
    * name rather than faked - a fabricated plan hash would be worse than a
    * clear refusal. */
   ['/api/tune/sessions', '/api/tune/definition', '/api/tune/source',
-   '/api/tune/edits', '/api/tune/finalize', '/api/tune/definitions/screen',
+   '/api/tune/edits', '/api/tune/finalize',
+      '/api/tune/log-suggestions', '/api/tune/definitions/screen',
    '/api/tune/definitions/build'].forEach(function (route) {
     D.register('POST', route, function () {
       throw bad('The guided tuning workflow writes images to disk, so it runs in '

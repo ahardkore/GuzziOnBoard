@@ -2123,6 +2123,45 @@ class Api:
             return 400, tune_workflow.error_payload(exc)
         return 200, result
 
+    def post_tune_log_suggestions(self, body: dict) -> tuple[int, dict]:
+        """Bin an offline wideband log against one table.  Stages no edit.
+
+        The analysis is the same :func:`guzzionboard.map_analysis.analyze_fuel_log`
+        that ``/api/maps/analyze-log`` runs, but scoped to the live session: it
+        renders the session's own pinned definition against the session's own
+        hashed image, so a suggestion cannot be produced from a different pair
+        of files than the one the built tune will use.
+        """
+        try:
+            session = self._tune.session(str(body.get("session_id") or ""))
+            rows = body.get("rows")
+            if isinstance(rows, str):
+                rows = json.loads(rows)
+            result = self._tune.suggest_edits(
+                session,
+                str(body.get("table") or ""),
+                rows,
+                x_channel=str(body.get("x_channel") or ""),
+                y_channel=str(body.get("y_channel") or ""),
+                measured_afr_channel=str(body.get("measured_afr_channel") or ""),
+                target_afr_channel=str(body.get("target_afr_channel") or ""),
+                target_afr_constant=body.get("target_afr_constant"),
+                min_samples=body.get("min_samples", 3),
+                max_correction_percent=body.get("max_correction_percent", 10),
+                max_afr_stddev=body.get("max_afr_stddev", 0.5),
+                time_channel=str(body.get("time_channel") or ""),
+                timestamp_unit=str(body.get("timestamp_unit") or "seconds"),
+                wideband_delay_ms=body.get("wideband_delay_ms", 0),
+                settle_time_ms=body.get("settle_time_ms", 500),
+                max_time_gap_ms=body.get("max_time_gap_ms", 250),
+                min_cell_duration_ms=body.get("min_cell_duration_ms", 1000),
+                max_x_rate_per_s=body.get("max_x_rate_per_s"),
+                max_y_rate_per_s=body.get("max_y_rate_per_s"),
+            )
+        except (tune_workflow.WorkflowError, XdfError, OSError, ValueError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        return 200, result
+
     def post_tune_finalize(self, body: dict) -> tuple[int, dict]:
         """Build the tune file, through the same gate as /api/maps/build."""
         try:
@@ -3118,6 +3157,7 @@ ROUTES_POST = {
     "/api/tune/definition": "post_tune_definition",
     "/api/tune/source": "post_tune_source",
     "/api/tune/edits": "post_tune_edits",
+    "/api/tune/log-suggestions": "post_tune_log_suggestions",
     "/api/tune/finalize": "post_tune_finalize",
     "/api/tune/definitions/screen": "post_tune_screen",
     "/api/tune/definitions/build": "post_tune_definition_build",

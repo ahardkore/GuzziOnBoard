@@ -123,6 +123,7 @@ Each is gated by the safety layer described in
 | `POST /api/tune/sessions` | `post_tune_session` | Open a guided tuning session for a make/profile the readiness view offers; answers `step`, `status`. |
 | `POST /api/tune/definition` | `post_tune_definition` | Pin one bundled definition and hash its exact bytes; answers `definition`, `status`. |
 | `POST /api/tune/source` | `post_tune_source` | Load and hash the image, with the resolved address base; answers `source`, `definition_matches_size`, `status`. |
+| `POST /api/tune/log-suggestions` | `post_tune_log_suggestions` | Bin an offline wideband log against one table of the session's pinned definition; answers `cells`, `candidates`, `not_representable`. Stages no edit. |
 | `POST /api/tune/edits` | `post_tune_edits` | Validate explicit edits and return the reviewed plan hash; nothing is written. |
 | `POST /api/tune/finalize` | `post_tune_finalize` | Build the tune file through the ordinary tuning gate; answers `path`, `manifest`, `checksum`, `repaired`. |
 | `POST /api/tune/definitions/screen` | `post_tune_screen` | List the regions of a dump a definition could claim - never a table name. |

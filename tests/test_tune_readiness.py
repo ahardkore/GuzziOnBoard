@@ -45,24 +45,29 @@ def api():
     return Api(Workstation())
 
 
+#: Captured once, before any fixture can patch it: a fixture that captures the
+#: *current* name re-wraps its own replacement on the next test and recurses.
+_ORIGINAL_BUILD = tune_workflow.build_tune
+
+
 @pytest.fixture()
 def build_dir(tmp_path, monkeypatch):
-    """Keep every built file inside the test, never in the user's home."""
-    monkeypatch.setattr(tune_workflow, "build_tune", tune_workflow.build_tune)
+    """Keep every built file inside the test, never in the user's home.
+
+    ``build_tune`` writes its output *and* the checksum-repaired copy next to it,
+    and the workflow reads the tune back to verify the checksum. Redirecting
+    ``FirmwareImage.save`` alone would leave the readback pointing at a path
+    that was never written, so the output directory is what moves.
+    """
     directory = tmp_path / "images"
     directory.mkdir()
-    monkeypatch.setattr(FirmwareImage, "save", _save_into(directory))
+
+    def build_at(*args, **kwargs):
+        kwargs.setdefault("output_dir", directory)
+        return _ORIGINAL_BUILD(*args, **kwargs)
+
+    monkeypatch.setattr(tune_workflow, "build_tune", build_at)
     return directory
-
-
-def _save_into(directory: Path):
-    original = FirmwareImage.save
-
-    def save(self, path=None):
-        target = Path(path) if path else directory / f"image-{self.sha256[:8]}.bin"
-        return original(self, target)
-
-    return save
 
 
 # -- readiness -------------------------------------------------------------
@@ -488,3 +493,169 @@ def test_the_bench_refuses_a_make_with_no_definition(capsys):
     ])
     assert code == 1
     assert "refused" in capsys.readouterr().err
+
+
+# -- from a log to a reviewed plan ------------------------------------------
+
+#: A table with distinct axes and a 0.1 step, so a correction is representable.
+LOG_TABLE = "0x6768"
+
+
+def _started_session(workflow):
+    session = workflow.start("Moto Guzzi", "7sm")
+    workflow.choose_definition(session, STOCK_7SM_DEFINITION)
+    workflow.choose_source(session, str(STOCK_7SM))
+    return session
+
+
+def _log_rows(lean_afr: float, target_afr: float = 13.0, samples: int = 40) -> list[dict]:
+    """Steady samples for cells (1,1) and (1,2), and nothing else."""
+    rows = []
+    for x, y, afr in ((450, 10000, lean_afr), (500, 10000, lean_afr),
+                      (450, 10500, target_afr), (500, 10500, target_afr)):
+        rows.extend({"x": x, "y": y, "wideband": afr, "target": target_afr}
+                    for _ in range(samples))
+    return rows
+
+
+def _suggest(workflow, session, rows, **extra):
+    return workflow.suggest_edits(
+        session, LOG_TABLE, rows,
+        x_channel="x", y_channel="y",
+        measured_afr_channel="wideband", target_afr_channel="target",
+        max_correction_percent=6.0, min_samples=10, **extra
+    )
+
+
+def test_a_log_suggests_edits_without_staging_any():
+    workflow = tune_workflow.TuneWorkflow()
+    session = _started_session(workflow)
+    report = _suggest(workflow, session, _log_rows(14.2))
+
+    assert report["review_only"] is True
+    assert report["writes_file"] is False
+    assert report["accepted"] == 0
+    # Reporting a proposal is not editing: the session still has no changes.
+    assert session.changes == [] and session.review is None
+    assert "edits" not in session.completed
+    assert report["candidates"], "a lean cell should produce a candidate"
+    for candidate in report["candidates"]:
+        # A lean reading proposes more fuel; the sign carries through so a
+        # negative ignition/fuel value moves the same way, not toward zero.
+        assert candidate["_correction_percent"] > 0
+        before = candidate["expected_raw"] / 10
+        assert abs(candidate["value"]) > abs(before)
+        assert (candidate["value"] > before) == (before > 0)
+
+
+def test_only_the_accepted_cells_become_the_reviewed_plan():
+    workflow = tune_workflow.TuneWorkflow()
+    session = _started_session(workflow)
+    report = _suggest(workflow, session, _log_rows(14.2))
+    accepted = report["candidates"][0]
+    edits = [{
+        "kind": "table", "id": accepted["id"],
+        "row": accepted["row"], "col": accepted["col"],
+        "expected_raw": accepted["expected_raw"], "value": accepted["value"],
+    }]
+    preview = workflow.set_edits(session, edits)["review"]
+
+    assert len(preview["changes"]) == 1
+    change = preview["changes"][0]
+    assert (change["row"], change["col"]) == (accepted["row"], accepted["col"])
+    # The stored value is quantised to the definition's own decimal place, so
+    # the accepted proposal and the reviewed change agree to that step, not to
+    # the log's arithmetic precision.
+    assert change["after"] == pytest.approx(accepted["value"], abs=0.05)
+    # The plan the reviewer sees is the ordinary hash, not a log-specific one.
+    assert preview["plan_sha256"] == session.review["plan_sha256"]
+
+
+def test_a_correction_smaller_than_one_raw_step_is_reported_but_not_offered():
+    """A log can ask for less resolution than the calibration stores.
+
+    Offering it would produce an edit that either rounds back to the stored
+    value (refused as unchanged) or lands somewhere the reviewer never saw, so
+    the cell is reported with the reason instead.
+    """
+    workflow = tune_workflow.TuneWorkflow()
+    session = _started_session(workflow)
+    # 13.001 vs 13.0 is 0.008%, far inside a 0.1 step on an X/10 table.
+    report = _suggest(workflow, session, _log_rows(13.001, samples=20))
+    offered = {(c["row"], c["col"]) for c in report["candidates"]}
+    refused = [c for c in report["cells"]
+               if not c["offerable"] and "raw step" in c["offer_note"]]
+    assert refused, "the tiny correction should be reported as unrepresentable"
+    for cell in refused:
+        assert (cell["row"], cell["col"]) not in offered
+        assert "raw step" in cell["offer_note"]
+        assert cell["raw_step"] == pytest.approx(0.1)
+
+
+def test_log_suggestions_are_refused_before_an_image_is_loaded():
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start("Moto Guzzi", "7sm")
+    workflow.choose_definition(session, STOCK_7SM_DEFINITION)
+    with pytest.raises(tune_workflow.WorkflowError, match="before analysing a log"):
+        _suggest(workflow, session, _log_rows(14.2))
+
+
+def test_the_demo_refuses_the_log_route_rather_than_inventing_samples():
+    demo = (ROOT / "web" / "demo-api.js").read_text(encoding="utf-8")
+    lab = (ROOT / "web" / "demo-lab.js").read_text(encoding="utf-8")
+    assert "'/api/tune/log-suggestions'" in demo + lab
+
+
+def test_the_bench_suggests_then_builds_only_the_accepted_cell(tmp_path, capsys):
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import tune_bench
+
+    plan_path = tmp_path / "plan.json"
+    assert tune_bench.main([
+        "example", "--make", "Moto Guzzi", "--profile", "7sm",
+        "--definition", STOCK_7SM_DEFINITION, "--image", str(STOCK_7SM),
+    ]) == 0
+    plan_path.write_text(capsys.readouterr().out, encoding="utf-8")
+
+    log_path = tmp_path / "run.csv"
+    log_path.write_text(
+        "x,y,wideband,target\n"
+        + "".join(f"{r['x']},{r['y']},{r['wideband']},{r['target']}\n"
+                  for r in _log_rows(14.2)),
+        encoding="utf-8",
+    )
+    suggestions = tmp_path / "suggestions.json"
+    assert tune_bench.main([
+        "suggest", "--plan", str(plan_path), "--table", LOG_TABLE,
+        "--log", str(log_path), "--x", "x", "--y", "y",
+        "--measured", "wideband", "--target", "target",
+        "--max-correction", "6", "--min-samples", "10",
+        "--out", str(suggestions),
+    ]) == 0
+    document = json.loads(suggestions.read_text(encoding="utf-8"))
+    assert document["summary"]["candidates"] >= 1
+    cell = document["candidates"][0]["_cell"]
+
+    # Dry run: nothing is written until the acknowledgement is repeated.
+    assert tune_bench.main([
+        "build", "--plan", str(plan_path), "--from-suggestions", str(suggestions),
+        "--accept", cell, "--out", str(tmp_path / "out"),
+    ]) == 0
+    assert "repeat exactly" in capsys.readouterr().out
+    assert not (tmp_path / "out").exists()
+
+    # A cell nobody proposed is refused by name, not silently ignored.
+    assert tune_bench.main([
+        "build", "--plan", str(plan_path), "--from-suggestions", str(suggestions),
+        "--accept", "99:99", "--out", str(tmp_path / "out"),
+    ]) == 2
+    assert "not a proposed cell" in capsys.readouterr().err
+
+    assert tune_bench.main([
+        "build", "--plan", str(plan_path), "--from-suggestions", str(suggestions),
+        "--accept", cell, "--out", str(tmp_path / "out"), "--yes",
+    ]) == 0
+    built = json.loads(capsys.readouterr().out)
+    assert built["writes_ecu"] is False and built["flash_ready"] is False
+    assert built["checksum"]["status"] == "verified"
+    assert Path(built["path"]).is_file()

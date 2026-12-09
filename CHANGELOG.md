@@ -41,6 +41,18 @@
   `scripts/tune_bench.py suggest` reads a JSON or CSV log, and `build
   --from-suggestions --accept 1:2,1:3` builds exactly the accepted cells, with the
   evidence recorded as `mode: afr-log`.
+- **The guided workflow is a panel, not just an API.** *Firmware → Maps → Guided
+  tune workflow* walks definition → image → edits (including accepted log
+  proposals) → review → build in the workstation, and states the readiness
+  numbers before you start so an untunable bike is a fact on the first line
+  instead of a dead end after three steps. The stepper's rules live in
+  `web/tune-workflow.js`: a step is only `current` when every earlier step is
+  complete in the payload the page received, so a stale `status` cannot unlock a
+  button the server would refuse; the build view shows the named diff with each
+  cell's before and after value and whether it was quantised; the liability
+  acknowledgement is compared before the request; and a finished session says in
+  the card that nothing was written to a motorcycle. Pinned by 13
+  browser-free rules and a Chromium spec.
 - **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
   `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
   for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`

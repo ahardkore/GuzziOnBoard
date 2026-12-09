@@ -146,6 +146,32 @@ is a constant the writer compares against, never a value it sets) and
 `continental_m3c` (the CRC-16 word). An edit *inside* a checksum field is still
 refused, so a repair can never paper over an operator's change to the checksum.
 
+## The workstation panel
+
+The same five steps are a card in **Firmware → Maps**: *Guided tune workflow*.
+It opens by stating the readiness numbers, then shows the stepper. The stepper's
+rules live in `web/tune-workflow.js`, not in the DOM, so the page and the tests
+read the same answer:
+
+- exactly one step is `current`, and only when every earlier step is complete in
+  the payload the page actually received - a stale or hand-edited `status` cannot
+  light up a button the server would refuse;
+- the build view carries the review: every changed cell with its before and after
+  value, the plan hash, and whether the value was quantised to the step the
+  definition can store;
+- the acknowledgement is compared locally before the request, because a near-miss
+  is the most likely wasted click in the flow;
+- a finished session shows the file, its hashes and the checksum verdict, and
+  says in that card that nothing was written to a motorcycle.
+
+The log step takes a CSV or JSON file chosen with a file picker - the browser
+cannot read a path on its own, and the panel does not pretend it can. Ticked
+proposals are staged through `/api/tune/edits` exactly as typed ones are.
+
+Pinned by `tests/test_tune_workflow_ui.py` (13 rules, no browser needed) and
+`tests/browser/tune-workflow.spec.mjs` (the panel in Chromium against the hosted
+demo, where the workflow routes are refused by design).
+
 ## The scriptable bench
 
 ```bash

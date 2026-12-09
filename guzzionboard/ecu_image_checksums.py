@@ -875,6 +875,16 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
             spans.append((rec['checksum_offset'], 2))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
+        elif algorithm == 'marelli_7sm':
+            # The summed pair the writer stamps: LE16 sum plus its complement.
+            spans.append((rec['checksum_offset'], 2))
+            spans.append((rec['complement_offset'], 2))
+        elif algorithm == 'marelli_15x':
+            # Only the correction word is rewritten; the target at 0xBFFC is a
+            # constant the writer compares against, never a value it sets.
+            spans.append((rec['checksum_offset'], 2))
+        elif algorithm == 'continental_m3c':
+            spans.append((rec['checksum_offset'], 4))
     return spans
 
 

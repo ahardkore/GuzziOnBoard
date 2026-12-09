@@ -238,6 +238,74 @@ names.
 | Marelli | 15x/5x/7SM/MIUG3/MIUG4 checksum models and the [23-scenario simulator](TUNING_MARELLI_OFFLINE_CONTINUATION.md) are integrated; the XDF selector declarations that the 11MP/59M/7SM definitions depend on are now preserved verbatim on the axis model (`Axis.selector_mode`, `XdfFile.selector_provenance()`). | Physical memory access, per-variant geometry and the complete session are not implemented; no bench-confirmed key unlock or recovery path exists. |
 | All four | XDF admission, map decoding, checksums and offline import run on pinned evidence with hashes. | Wideband/dyno validation, write authorization and physical recovery remain outside every offline result by construction. |
 
+## Where each brand stands in the tuning workflow
+
+2026-12-09. `GET /api/tune/readiness` (or `scripts/tune_bench.py readiness`) is
+now the machine-readable form of this document's first table. It joins the
+catalog, the bundled XDFs, the checksum repairers and the map-build gate, then
+reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum`,
+`flash` — and names the first one that blocks. Read it before claiming any bike
+is tunable; it is the single place the join is maintained and it is tested
+against the demo snapshot, so a change in either direction shows up as a test.
+
+Current shape: **19 makes, 39 make↔profile routes, 16 distinct ECU profiles
+carrying a definition, 12 makes with at least one definition, `flash_open: 0`.**
+The per-make counts below sum higher than 16 because a family is shared: 5AM
+alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
+
+| Make | Profiles | With a definition | Models | Where the workflow stops |
+| --- | ---: | ---: | ---: | --- |
+| Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
+| BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
+| Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
+| GasGas | 1 | 1 | 3 | **flash** — `15p` |
+| Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
+| Honda | 4 | 4 | 96 | `edit` — `honda_pgmfi_research`, `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel` |
+| Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
+| Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
+| Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
+| Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
+| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`<br>`edit` — `miu1` |
+| Scomadi | 1 | 1 | 1 | **flash** — `miug3` |
+| Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
+| Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
+| Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
+| Suzuki | 7 | 0 | 13 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research` |
+| Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
+| Vespa | 1 | 0 | 6 | `definition` — `miug3` |
+| Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
+
+No route anywhere passes `flash`: the stage is reported so the gap is named,
+and it is `blocked` for every one of the 39 routes. `tune_bench.py readiness`
+prints the same table from the same function, so this document cannot drift
+from the code without a test noticing.
+
+Notes that keep the table honest:
+
+- **Buell is an orphan on purpose.** Its 13 research definitions have no
+  catalog vehicle behind them, so they are counted under
+  `orphan_definitions()` rather than inflating a make row. Promoting them to a
+  fitment claim would need identity evidence this project does not have.
+- **A definition is not a tune.** A definition means an image can be named and
+  rendered; the `edit` stage additionally needs a checksum path, which is why
+  MBC1, 16M, P8, P7, MIU1 and the Honda profiles stop there even though they
+  have definitions. Nothing about either stage permits a flash.
+- **Checksum repair has two routes, and only one writes.** When an XDF declares
+  its checksum, the ordinary build gate requires a provider and the provider
+  fills the slot. Every bundled XDF here declares nothing, so the built file is
+  *verified*, and `apply_checksum_repair` (bench `--apply-checksum-repair`,
+  `POST /api/tune/finalize`) writes the repaired bytes as a separate recorded
+  output. Selecting a provider for an undeclared checksum remains the refused
+  "unscoped plugin write".
+- **Authoring a definition is a reviewed act.** `POST /api/tune/definitions/screen`
+  lists the regions an image could yield, and `/definitions/build` writes a
+  review-pending XDF to `authored-xdfs/` with `status: authored-not-reviewed`
+  and per-table provenance. Nothing authored this way is bundled, counted in
+  the 128 cataloged definitions, or treated as an endorsement.
+- **The 7SM reference image is not a base map.** The bundled example dump is
+  byte-identical in shape to a base map but has no ECU ID, so the workflow
+  requires `accept_non_base_source` rather than assuming it.
+
 ## Keeping this inventory honest
 
 Profile IDs and XDF label counts are pinned by `tests/test_tuning_gap_inventory.py`;

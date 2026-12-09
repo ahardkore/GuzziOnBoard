@@ -44037,5 +44037,5345 @@
    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Scomadi_200_V0.02.zip",
    "url": "../guzzionboard/xdfs/scomadi/MIUG3_Scomadi_200_V0.02.xdf"
   }
- ]
+ ],
+ "tune_readiness": {
+  "schema": "guzzionboard.tune-readiness/v1",
+  "makes": [
+   {
+    "make": "Aprilia",
+    "brand": "aprilia",
+    "models": [
+     "Atlantic 500",
+     "Caponord 1200",
+     "Dorsoduro 1200",
+     "ETV Caponord 1000",
+     "Mana 850",
+     "RS4 125",
+     "RST Futura 1000",
+     "RSV Mille",
+     "RSV Mille R",
+     "RSV4 Factory",
+     "RSV4 R",
+     "RSV4 RF",
+     "RSV4 RR",
+     "SL Falco 1000",
+     "SR Max 300",
+     "SRV 850",
+     "SX 125",
+     "Tuono 1000",
+     "Tuono V4 1000 APRC",
+     "Tuono V4 1100 Factory",
+     "Tuono V4 1100 RR"
+    ],
+    "model_count": 21,
+    "profiles": [
+     {
+      "profile": "5am",
+      "family": "IAW 5AM",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "transport": "kline",
+      "confidence": "verified-capture",
+      "definitions": [
+       {
+        "zip_filename": "5AM_Aprilia_GP850_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_GP850_V1.00.zip",
+        "brand": "aprilia",
+        "family": "5AM",
+        "label": "Aprilia GP 850 V1.00",
+        "xdf_filename": "5AM_Aprilia_GP850_V1.00.xdf",
+        "vendor_path": "aprilia/5AM_Aprilia_GP850_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia GP 850 V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Aprilia_Mana_V1.38.ZIP",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_Mana_V1.38.ZIP",
+        "brand": "aprilia",
+        "family": "5AM",
+        "label": "Aprilia Mana V1.38",
+        "xdf_filename": "5AM_Aprilia_Mana_V1.38.xdf",
+        "vendor_path": "aprilia/5AM_Aprilia_Mana_V1.38.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia Mana V1.38"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Aprilia_SRV850_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_SRV850_V1.00.zip",
+        "brand": "aprilia",
+        "family": "5AM",
+        "label": "Aprilia SRV 850 V1.00",
+        "xdf_filename": "5AM_Aprilia_SRV850_V1.00.xdf",
+        "vendor_path": "aprilia/5AM_Aprilia_SRV850_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia SRV 850 V1.00"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 3,
+        "files": [
+         "5AM_Aprilia_GP850_V1.00.xdf",
+         "5AM_Aprilia_Mana_V1.38.xdf",
+         "5AM_Aprilia_SRV850_V1.00.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "read",
+        "read_supported": true,
+        "reason": "the catalog admits a memory read for this profile"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+      }
+     },
+     {
+      "profile": "7sm",
+      "family": "IAW 7SM",
+      "display_name": "Magneti Marelli IAW 7SM",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "7SM_Caponord_1200_1050Fxxx.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Caponord_1200_1050Fxxx.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia Caponord 1200 1050Fxxx",
+        "xdf_filename": "7SM_Caponord_1200_1050Fxxx.xdf",
+        "vendor_path": "aprilia/7SM_Caponord_1200_1050Fxxx.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia Caponord 1200 1050Fxxx"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia Dorsoduro 1200 1338XXxx V0.14",
+        "xdf_filename": "7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
+        "vendor_path": "aprilia/7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia Dorsoduro 1200 1338XXxx V0.14"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_1037AH01_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1037AH01_V1.03.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 1037XXxx V1.03",
+        "xdf_filename": "7SM_RSV4_1037AH01_V1.03.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_1037AH01_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 1037XXxx V1.03"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_1338XXxx_V0.14.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1338XXxx_V0.14.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 1338XXxx V0.14",
+        "xdf_filename": "7SM_RSV4_1338XXxx_V0.14.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_1338XXxx_V0.14.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 1338XXxx V0.14"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_13A9XXxx_V0.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_13A9XXxx_V0.15.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 13A9XXxx V0.15",
+        "xdf_filename": "7SM_RSV4_13A9XXxx_V0.15.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_13A9XXxx_V0.15.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 13A9XXxx V0.15"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_40xxXXxx_V0.12.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_40xxXXxx_V0.12.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 40xxXXxx V0.12",
+        "xdf_filename": "7SM_RSV4_40xxXXxx_V0.12.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_40xxXXxx_V0.12.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 40xxXXxx V0.12"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_6403XXxx_V0.13.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6403XXxx_V0.13.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 6403XXxx V0.13",
+        "xdf_filename": "7SM_RSV4_6403XXxx_V0.13.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_6403XXxx_V0.13.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 6403XXxx V0.13"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_6404XXxx_V0.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6404XXxx_V0.15.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 6404XXxx V0.15",
+        "xdf_filename": "7SM_RSV4_6404XXxx_V0.15.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_6404XXxx_V0.15.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 6404XXxx V0.15"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_7614XXxx_V0.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7614XXxx_V0.15.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 7614XXxx V0.15",
+        "xdf_filename": "7SM_RSV4_7614XXxx_V0.15.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_7614XXxx_V0.15.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 7614XXxx V0.15"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_RSV4_7617XXxx_V0.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7617XXxx_V0.15.zip",
+        "brand": "aprilia",
+        "family": "7SM",
+        "label": "Aprilia RSV4 7617XXxx V0.15",
+        "xdf_filename": "7SM_RSV4_7617XXxx_V0.15.xdf",
+        "vendor_path": "aprilia/7SM_RSV4_7617XXxx_V0.15.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RSV4 7617XXxx V0.15"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 10,
+        "files": [
+         "7SM_Caponord_1200_1050Fxxx.xdf",
+         "7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
+         "7SM_RSV4_1037AH01_V1.03.xdf",
+         "7SM_RSV4_1338XXxx_V0.14.xdf",
+         "7SM_RSV4_13A9XXxx_V0.15.xdf",
+         "7SM_RSV4_40xxXXxx_V0.12.xdf",
+         "7SM_RSV4_6403XXxx_V0.13.xdf",
+         "7SM_RSV4_6404XXxx_V0.15.xdf",
+         "7SM_RSV4_7614XXxx_V0.15.xdf",
+         "7SM_RSV4_7617XXxx_V0.15.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_7sm"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
+        "brand": "aprilia",
+        "family": "MIUG3",
+        "label": "Aprilia RS4 125 CM088115 V1.02",
+        "xdf_filename": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
+        "vendor_path": "aprilia/MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RS4 125 CM088115 V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
+        "brand": "aprilia",
+        "family": "MIUG3",
+        "label": "Aprilia RS4 125 CM227201 V1.02",
+        "xdf_filename": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
+        "vendor_path": "aprilia/MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia RS4 125 CM227201 V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
+        "brand": "aprilia",
+        "family": "MIUG3",
+        "label": "Aprilia SR MAX 300ie V1.02",
+        "xdf_filename": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
+        "vendor_path": "aprilia/MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia SR MAX 300ie V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
+        "brand": "aprilia",
+        "family": "MIUG3",
+        "label": "Aprilia SX125 464EA105 V1.00",
+        "xdf_filename": "MIUG3_Aprilia_SX125_464EA105_V1.00.xdf",
+        "vendor_path": "aprilia/MIUG3_Aprilia_SX125_464EA105_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia SX125 464EA105 V1.00"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
+         "MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
+         "MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
+         "MIUG3_Aprilia_SX125_464EA105_V1.00.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "15p",
+      "family": "Magneti Marelli IAW 15P",
+      "display_name": "Magneti Marelli IAW 15P",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "15P_1P0Z_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0Z_V1.02.zip",
+        "brand": "aprilia",
+        "family": "15P",
+        "label": "Aprilia Atlantic 500ie (1P0Z) V1.02",
+        "xdf_filename": "15P_1P0Z_V1.02.xdf",
+        "vendor_path": "aprilia/15P_1P0Z_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia Atlantic 500ie (1P0Z) V1.02"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly X9 500ie (1P0Z) V1.02"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly 500ie (1P0Z) V1.02"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "15P_1P0Z_V1.02.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "IAW 5AM",
+     "IAW 7SM",
+     "Marelli MIU G3",
+     "Magneti Marelli IAW 15P"
+    ]
+   },
+   {
+    "make": "BMW Motorrad",
+    "brand": "bmw_motorrad",
+    "models": [
+     "C 600 Sport",
+     "C 650 GT",
+     "F 850 GS",
+     "F 900 XR",
+     "G 310 R",
+     "R 1250 GS",
+     "R 1300 GS",
+     "R nineT",
+     "S 1000 RR",
+     "S 1000 XR"
+    ],
+    "model_count": 10,
+    "profiles": [
+     {
+      "profile": "mbc1",
+      "family": "Magneti Marelli MBC1",
+      "display_name": "Magneti Marelli MBC1 (rotary / trial)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "MBC1_BMW_C600_V1.01.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_BMW_C600_V1.01.zip",
+        "brand": "bmw",
+        "family": "MBC1",
+        "label": "BMW C600 V1.01",
+        "xdf_filename": "MBC1_BMW_C600_V1.01.xdf",
+        "vendor_path": "bmw/MBC1_BMW_C600_V1.01.xdf",
+        "used_by": [
+         {
+          "brand": "bmw",
+          "label": "BMW C600 V1.01"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MBC1_BMW_C600_V1.01.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Magneti Marelli MBC1"
+    ]
+   },
+   {
+    "make": "Ducati",
+    "brand": "ducati",
+    "models": [
+     "1000 SS",
+     "748",
+     "749",
+     "749 (IAW 5AM)",
+     "750 SS",
+     "888",
+     "900 SS",
+     "916",
+     "996",
+     "998",
+     "999",
+     "999 (IAW 5AM)",
+     "GT 1000",
+     "Hypermotard 1100",
+     "Hypermotard 796",
+     "Monster 1000",
+     "Monster 1000 S",
+     "Monster 400",
+     "Monster 600",
+     "Monster 620",
+     "Monster 695",
+     "Monster 750",
+     "Monster 800",
+     "Monster 900",
+     "Monster S2R",
+     "Monster S2R 1000",
+     "Monster S2R 800",
+     "Monster S4R",
+     "Monster S4RS",
+     "Multistrada 1000 DS",
+     "Multistrada 1100",
+     "Multistrada 620",
+     "Paul Smart 1000 LE",
+     "ST2",
+     "ST3",
+     "ST4",
+     "ST4 S",
+     "ST4 S (IAW 5AM)",
+     "Sport 1000",
+     "Streetfighter",
+     "Streetfighter 848",
+     "Superbike 1098",
+     "Superbike 1098R",
+     "Superbike 1198",
+     "Superbike 749R",
+     "Superbike 848",
+     "Superbike 848 EVO",
+     "Superbike 999R",
+     "Superbike 999S"
+    ],
+    "model_count": 49,
+    "profiles": [
+     {
+      "profile": "5am",
+      "family": "IAW 5AM",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "transport": "kline",
+      "confidence": "verified-capture",
+      "definitions": [
+       {
+        "zip_filename": "5AM_1198SP_96520411B_2.2.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_1198SP_96520411B_2.2.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1198 SP 96520411B V2.2",
+        "xdf_filename": "5AM_1198SP_96520411B_2.2.xdf",
+        "vendor_path": "ducati/5AM_1198SP_96520411B_2.2.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1198 SP 96520411B V2.2"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_1098R_22C3_013_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098R_22C3_013_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1098R 22C3 V1.28",
+        "xdf_filename": "5AM_Ducati_1098R_22C3_013_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_1098R_22C3_013_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1098R 22C3 V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_1098_S_DP_V1.1.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098_S_DP_V1.1.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1098 S DP V1.1",
+        "xdf_filename": "5AM_Ducati_1098_S_DP_V1.1.xdf",
+        "vendor_path": "ducati/5AM_Ducati_1098_S_DP_V1.1.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1098 S DP V1.1"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1198 3213 PQ58 V1.27",
+        "xdf_filename": "5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
+        "vendor_path": "ducati/5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1198 3213 PQ58 V1.27"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_1198_328641831D_V1.27.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_328641831D_V1.27.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1198 328641831D V1.27",
+        "xdf_filename": "5AM_Ducati_1198_328641831D_V1.27.xdf",
+        "vendor_path": "ducati/5AM_Ducati_1198_328641831D_V1.27.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1198 328641831D V1.27"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_1198_DP_V1.27.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_DP_V1.27.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 1198 DP 96520311B V1.27",
+        "xdf_filename": "5AM_Ducati_1198_DP_V1.27.xdf",
+        "vendor_path": "ducati/5AM_Ducati_1198_DP_V1.27.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1198 DP 96520311B V1.27"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 848 28641571A V1.1",
+        "xdf_filename": "5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
+        "vendor_path": "ducati/5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 848 28641571A V1.1"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 848 96519408B V1.0",
+        "xdf_filename": "5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 848 96519408B V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_848_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati 848 V1.0",
+        "xdf_filename": "5AM_Ducati_848_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_848_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 848 V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_Hypermotard_1100_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Hypermotard_1100_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati Hypermotard 1100 V1.0",
+        "xdf_filename": "5AM_Ducati_Hypermotard_1100_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_Hypermotard_1100_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati Hypermotard 1100 V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_MTS1000_HW103_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW103_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati MTS1000 HW103 V1.0",
+        "xdf_filename": "5AM_Ducati_MTS1000_HW103_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_MTS1000_HW103_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati MTS1000 HW103 V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_MTS1000_HW610_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW610_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati MTS1000 HW610 V1.0",
+        "xdf_filename": "5AM_Ducati_MTS1000_HW610_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_MTS1000_HW610_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati MTS1000 HW610 V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_Multistrada_1100_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Multistrada_1100_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati Multistrada 1100 V1.28",
+        "xdf_filename": "5AM_Ducati_Multistrada_1100_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_Multistrada_1100_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati Multistrada 1100 V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_S2_1000R_DP_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_1000R_DP_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati S2-1000R DP V1.28",
+        "xdf_filename": "5AM_Ducati_S2_1000R_DP_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_S2_1000R_DP_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati S2-1000R DP V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_S2_800R_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_800R_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati S2-800R V1.28",
+        "xdf_filename": "5AM_Ducati_S2_800R_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_S2_800R_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati S2-800R V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati S4R 996 Monster V1.0",
+        "xdf_filename": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
+        "vendor_path": "ducati/5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati S4R 996 Monster V1.0"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati SC1000 Biposto (Stock&DP) S4RS V1.35",
+        "xdf_filename": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf",
+        "vendor_path": "ducati/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati SC1000 Biposto (Stock&DP) S4RS V1.35"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati SC1000 Monoposto (DP) V1.35",
+        "xdf_filename": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf",
+        "vendor_path": "ducati/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati SC1000 Monoposto (DP) V1.35"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati SC1000 Monoposto (Stock) PaulSmart V1.35",
+        "xdf_filename": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf",
+        "vendor_path": "ducati/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati SC1000 Monoposto (Stock) PaulSmart V1.35"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_SF_Serie_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SF_Serie_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati Streetfighter V1.28",
+        "xdf_filename": "5AM_Ducati_SF_Serie_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_SF_Serie_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati Streetfighter V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
+        "brand": "ducati",
+        "family": "5AM",
+        "label": "Ducati ST3 S ABS 96517506B V1.28",
+        "xdf_filename": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf",
+        "vendor_path": "ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati ST3 S ABS 96517506B V1.28"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 21,
+        "files": [
+         "5AM_1198SP_96520411B_2.2.xdf",
+         "5AM_Ducati_1098R_22C3_013_V1.28.xdf",
+         "5AM_Ducati_1098_S_DP_V1.1.xdf",
+         "5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
+         "5AM_Ducati_1198_328641831D_V1.27.xdf",
+         "5AM_Ducati_1198_DP_V1.27.xdf",
+         "5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
+         "5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
+         "5AM_Ducati_848_V1.0.xdf",
+         "5AM_Ducati_Hypermotard_1100_V1.0.xdf",
+         "5AM_Ducati_MTS1000_HW103_V1.0.xdf",
+         "5AM_Ducati_MTS1000_HW610_V1.0.xdf",
+         "5AM_Ducati_Multistrada_1100_V1.28.xdf",
+         "5AM_Ducati_S2_1000R_DP_V1.28.xdf",
+         "5AM_Ducati_S2_800R_V1.28.xdf",
+         "5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
+         "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf",
+         "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf",
+         "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf",
+         "5AM_Ducati_SF_Serie_V1.28.xdf",
+         "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "read",
+        "read_supported": true,
+        "reason": "the catalog admits a memory read for this profile"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+      }
+     },
+     {
+      "profile": "59m",
+      "family": "Magneti Marelli IAW 59M",
+      "display_name": "Magneti Marelli IAW 59M",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "59M_Ducati_1000SS_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_1000SS_V1.28.zip",
+        "brand": "ducati",
+        "family": "59M",
+        "label": "Ducati 1000SS V1.28",
+        "xdf_filename": "59M_Ducati_1000SS_V1.28.xdf",
+        "vendor_path": "ducati/59M_Ducati_1000SS_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 1000SS V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "59M_Ducati_ST4S_2003_1.01.xdf.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_ST4S_2003_1.01.xdf.zip",
+        "brand": "ducati",
+        "family": "59M",
+        "label": "Ducati ST4S 2003 V1.01",
+        "xdf_filename": "59M_Ducati_ST4S_2003_1.01.xdf",
+        "vendor_path": "ducati/59M_Ducati_ST4S_2003_1.01.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati ST4S 2003 V1.01"
+         }
+        ]
+       },
+       {
+        "zip_filename": "59M_Monster S4_2002_96508702B_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_2002_96508702B_V1.28.zip",
+        "brand": "ducati",
+        "family": "59M",
+        "label": "Ducati Monster S4 2002 96508702B V1.28",
+        "xdf_filename": "59M_Monster S4_2002_96508702B_V1.28.xdf",
+        "vendor_path": "ducati/59M_Monster S4_2002_96508702B_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati Monster S4 2002 96508702B V1.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "59M_Monster S4_28640191B_V1.30.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_28640191B_V1.30.zip",
+        "brand": "ducati",
+        "family": "59M",
+        "label": "Ducati Monster S4 28640191B V1.30",
+        "xdf_filename": "59M_Monster S4_28640191B_V1.30.xdf",
+        "vendor_path": "ducati/59M_Monster S4_28640191B_V1.30.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati Monster S4 28640191B V1.30"
+         }
+        ]
+       },
+       {
+        "zip_filename": "59M_SS-800_28640671A_V1.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_SS-800_28640671A_V1.28.zip",
+        "brand": "ducati",
+        "family": "59M",
+        "label": "Ducati SS-800 28640671A V1.28",
+        "xdf_filename": "59M_SS-800_28640671A_V1.28.xdf",
+        "vendor_path": "ducati/59M_SS-800_28640671A_V1.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati SS-800 28640671A V1.28"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 5,
+        "files": [
+         "59M_Ducati_1000SS_V1.28.xdf",
+         "59M_Ducati_ST4S_2003_1.01.xdf",
+         "59M_Monster S4_2002_96508702B_V1.28.xdf",
+         "59M_Monster S4_28640191B_V1.30.xdf",
+         "59M_SS-800_28640671A_V1.28.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "15m",
+      "family": "IAW 15M",
+      "display_name": "Magneti Marelli IAW 15M",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "15M_Ducati_750SS_V2.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_750SS_V2.28.zip",
+        "brand": "ducati",
+        "family": "15M",
+        "label": "Ducati 750SS V2.28",
+        "xdf_filename": "15M_Ducati_750SS_V2.28.xdf",
+        "vendor_path": "ducati/15M_Ducati_750SS_V2.28.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 750SS V2.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15M_Ducati_M900_V1.0.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_M900_V1.0.zip",
+        "brand": "ducati",
+        "family": "15M",
+        "label": "Ducati M900 V1.0",
+        "xdf_filename": "15M_Ducati_M900_V1.0.xdf",
+        "vendor_path": "ducati/15M_Ducati_M900_V1.0.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati M900 V1.0"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 2,
+        "files": [
+         "15M_Ducati_750SS_V2.28.xdf",
+         "15M_Ducati_M900_V1.0.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "16m",
+      "family": "IAW 16M",
+      "display_name": "Magneti Marelli IAW 16M",
+      "transport": "kline",
+      "confidence": "documented",
+      "definitions": [
+       {
+        "zip_filename": "16M_Duc748_916S_64k_V1.1.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_Duc748_916S_64k_V1.1.zip",
+        "brand": "ducati",
+        "family": "16M",
+        "label": "Ducati 748/916S V1.10",
+        "xdf_filename": "16M_Duc748_916S_64k_V1.1.xdf",
+        "vendor_path": "ducati/16M_Duc748_916S_64k_V1.1.xdf",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 748/916S V1.10"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "16M_Duc748_916S_64k_V1.1.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "IAW 5AM",
+     "Magneti Marelli IAW 59M",
+     "IAW 15M",
+     "IAW 16M"
+    ]
+   },
+   {
+    "make": "GasGas",
+    "brand": "gasgas",
+    "models": [
+     "FSE 400 / 450",
+     "FSR 450 / EC 450",
+     "Pampera 450"
+    ],
+    "model_count": 3,
+    "profiles": [
+     {
+      "profile": "15p",
+      "family": "Magneti Marelli IAW 15P",
+      "display_name": "Magneti Marelli IAW 15P",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "15P_00_GasGas450_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGas450_V1.02.zip",
+        "brand": "gasgas",
+        "family": "15P",
+        "label": "GasGas 450FSE V1.02",
+        "xdf_filename": "15P_00_GasGas450_V1.02.xdf",
+        "vendor_path": "gasgas/15P_00_GasGas450_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "gasgas",
+          "label": "GasGas 450FSE V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15P_00_GasGasFSR450_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGasFSR450_V1.02.zip",
+        "brand": "gasgas",
+        "family": "15P",
+        "label": "GasGas 450FSR V1.02",
+        "xdf_filename": "15P_00_GasGasFSR450_V1.02.xdf",
+        "vendor_path": "gasgas/15P_00_GasGasFSR450_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "gasgas",
+          "label": "GasGas 450FSR V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15P_GasGasFE400_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_GasGasFE400_V1.00.zip",
+        "brand": "gasgas",
+        "family": "15P",
+        "label": "GasGas 400FSE V1.00",
+        "xdf_filename": "15P_GasGasFE400_V1.00.xdf",
+        "vendor_path": "gasgas/15P_GasGasFE400_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "gasgas",
+          "label": "GasGas 400FSE V1.00"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 3,
+        "files": [
+         "15P_00_GasGas450_V1.02.xdf",
+         "15P_00_GasGasFSR450_V1.02.xdf",
+         "15P_GasGasFE400_V1.00.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Magneti Marelli IAW 15P"
+    ]
+   },
+   {
+    "make": "Gilera",
+    "brand": "gilera",
+    "models": [
+     "Fuoco 500",
+     "GP 800",
+     "Nexus 250 / 300",
+     "Nexus 500",
+     "Runner ST / VX 125-200"
+    ],
+    "model_count": 5,
+    "profiles": [
+     {
+      "profile": "5am",
+      "family": "IAW 5AM",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "transport": "kline",
+      "confidence": "verified-capture",
+      "definitions": [
+       {
+        "zip_filename": "5AM_Gilera_GP800_V1.05.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Gilera_GP800_V1.05.zip",
+        "brand": "gilera",
+        "family": "5AM",
+        "label": "Gilera GP800 V1.05",
+        "xdf_filename": "5AM_Gilera_GP800_V1.05.xdf",
+        "vendor_path": "gilera/5AM_Gilera_GP800_V1.05.xdf",
+        "used_by": [
+         {
+          "brand": "gilera",
+          "label": "Gilera GP800 V1.05"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "5AM_Gilera_GP800_V1.05.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "read",
+        "read_supported": true,
+        "reason": "the catalog admits a memory read for this profile"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+      }
+     },
+     {
+      "profile": "15p",
+      "family": "Magneti Marelli IAW 15P",
+      "display_name": "Magneti Marelli IAW 15P",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "15P_1P10_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P10_V1.03.zip",
+        "brand": "gilera",
+        "family": "15P",
+        "label": "Gilera Nexus 500ie (1P10) V1.03",
+        "xdf_filename": "15P_1P10_V1.03.xdf",
+        "vendor_path": "gilera/15P_1P10_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "gilera",
+          "label": "Gilera Nexus 500ie (1P10) V1.03"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly X8 400ie (1P10) V1.03"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "15P_1P10_V1.03.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "IAW 5AM",
+     "Magneti Marelli IAW 15P"
+    ]
+   },
+   {
+    "make": "Harley-Davidson",
+    "brand": "harley_davidson",
+    "models": [
+     "FLD Switchback",
+     "FLDE Deluxe 107",
+     "FLFB Fat Boy 107",
+     "FLFBS Fat Boy 114",
+     "FLHC Heritage Classic 107",
+     "FLHCS Heritage Classic 114",
+     "FLHR Road King",
+     "FLHRC Road King Classic",
+     "FLHRCI Road King Classic",
+     "FLHRI Road King",
+     "FLHRS Road King Custom",
+     "FLHRSE3 Screamin Eagle Road King",
+     "FLHRSE4 Screamin Eagle Road King",
+     "FLHRSE5 CVO Road King",
+     "FLHRSE6 CVO Road King",
+     "FLHRSEI Screamin Eagle Road King",
+     "FLHRSEI2 Screamin Eagle Road King 2",
+     "FLHRSI Road King Custom",
+     "FLHRXS Road King Special",
+     "FLHT Electra Glide Standard",
+     "FLHTC Electra Glide Classic",
+     "FLHTCI Electra Glide Classic",
+     "FLHTCSE Screamin Eagle Electra Glide",
+     "FLHTCSE2 Screamin Eagle Electra Glide 2",
+     "FLHTCU Electra Glide Ultra Classic",
+     "FLHTCUI Electra Glide Ultra Classic",
+     "FLHTCUL Electra Glide Ultra Classic Low",
+     "FLHTCUSE Screamin Eagle Ultra Classic Electra Glide",
+     "FLHTCUSE2 Screamin Eagle Ultra Classic Electra Glide",
+     "FLHTCUSE3 Screamin Eagle Ultra Classic Electra Glide",
+     "FLHTCUSE4 CVO Ultra Classic Electra Glide",
+     "FLHTCUSE5 CVO Ultra Classic Electra Glide",
+     "FLHTCUSE6 CVO Ultra Classic Electra Glide",
+     "FLHTCUSE7 CVO Ultra Classic Electra Glide",
+     "FLHTCUSE8 CVO Ultra Classic Electra Glide",
+     "FLHTCUTG Tri Glide Ultra",
+     "FLHTCUTG Tri Glide Ultra Classic",
+     "FLHTCUTGSE CVO Tri Glide",
+     "FLHTI Electra Glide Standard",
+     "FLHTK Electra Glide Ultra Limited",
+     "FLHTK Ultra Limited",
+     "FLHTKL Ultra Limited Low",
+     "FLHTKSE CVO Limited",
+     "FLHX Street Glide",
+     "FLHXI Street Glide",
+     "FLHXS Street Glide Special",
+     "FLHXSE CVO Street Glide",
+     "FLHXSE2 CVO Street Glide",
+     "FLHXSE3 CVO Street Glide",
+     "FLHXXX Street Glide Trike",
+     "FLRT Freewheeler",
+     "FLS Softail Slim",
+     "FLSB Sport Glide 107",
+     "FLSL Softail Slim 107",
+     "FLSS Softail Slim S",
+     "FLST Heritage Softail",
+     "FLSTC Heritage Softail Classic",
+     "FLSTCI Heritage Softail Classic",
+     "FLSTF Fat Boy",
+     "FLSTFB Fat Boy Lo",
+     "FLSTFBS Fat Boy S",
+     "FLSTFI Fat Boy",
+     "FLSTFSE Screamin Eagle Fat Boy",
+     "FLSTI Heritage Softail",
+     "FLSTN Softail Deluxe",
+     "FLSTNI Softail Deluxe",
+     "FLSTNSE CVO Softail Deluxe",
+     "FLSTS Heritage Springer",
+     "FLSTSB Cross Bones",
+     "FLSTSC Softail Springer Classic",
+     "FLSTSCI Softail Springer Classic",
+     "FLSTSE CVO Softail Convertible",
+     "FLSTSE2 CVO Softail Convertible",
+     "FLSTSE3 CVO Softail Convertible",
+     "FLSTSI Heritage Springer",
+     "FLTR Road Glide",
+     "FLTRI Road Glide",
+     "FLTRK Road Glide Limited",
+     "FLTRSE3 CVO Road Glide",
+     "FLTRU Road Glide Ultra",
+     "FLTRUSE CVO Road Glide Ultra",
+     "FLTRX Road Glide",
+     "FLTRX Road Glide Custom",
+     "FLTRXS Road Glide Special",
+     "FLTRXSE CVO Road Glide",
+     "FLTRXSE2 CVO Road Glide Custom",
+     "FXBB Street Bob 107",
+     "FXBR Breakout 107",
+     "FXBRS Breakout 114",
+     "FXCW Rocker",
+     "FXCWC Rocker C",
+     "FXD Dyna Super Glide",
+     "FXDB Street Bob",
+     "FXDBI Street Bob",
+     "FXDC Super Glide Custom",
+     "FXDCI Super Glide Custom",
+     "FXDF Fat Bob",
+     "FXDFSE CVO Dyna Fat Bob",
+     "FXDFSE2 CVO Dyna Fat Bob",
+     "FXDI Dyna Super Glide",
+     "FXDI35 Dyna 35th Anniversary Super Glide",
+     "FXDL Dyna Low Rider",
+     "FXDL Low Rider",
+     "FXDLI Dyna Low Rider",
+     "FXDLS Low Rider S",
+     "FXDRS FXDR 114",
+     "FXDSE Screamin Eagle Dyna",
+     "FXDSE2 Screamin Eagle Dyna",
+     "FXDWG Dyna Wide Glide",
+     "FXDWGI Dyna Wide Glide",
+     "FXDX Dyna Super Glide Sport",
+     "FXDXI Dyna Super Glide Sport",
+     "FXFB Fat Bob 107",
+     "FXFBS Fat Bob 114",
+     "FXLR Low Rider 107",
+     "FXLRS Low Rider S 114",
+     "FXS Blackline",
+     "FXSB Breakout",
+     "FXSBSE CVO Breakout",
+     "FXSE CVO Pro Street Breakout",
+     "FXST Softail Standard",
+     "FXST Softail Standard 107",
+     "FXSTB Night Train",
+     "FXSTBI Night Train",
+     "FXSTC Softail Custom",
+     "FXSTD Softail Deuce",
+     "FXSTDI Softail Deuce",
+     "FXSTDSE Screamin Eagle Softail Deuce",
+     "FXSTDSE2 Screamin Eagle Softail Deuce 2",
+     "FXSTI Softail Standard",
+     "FXSTS Springer Softail",
+     "FXSTSI Springer Softail",
+     "FXSTSSE Screamin Eagle Softail Springer",
+     "FXSTSSE2 Screamin Eagle Softail Springer",
+     "FXSTSSE3 CVO Softail Springer",
+     "VRSCA V-Rod",
+     "VRSCAW V-Rod",
+     "VRSCB V-Rod",
+     "VRSCD Night Rod",
+     "VRSCDX ANN V-Rod Anniversary Edition",
+     "VRSCDX Night Rod Special",
+     "VRSCF V-Rod Muscle",
+     "VRSCR Street Rod",
+     "VRSCSE Screamin Eagle V-Rod",
+     "VRSCSE2 Screamin Eagle V-Rod 2",
+     "VRSCX Screamin Eagle V-Rod",
+     "VRXSE Screamin Eagle Destroyer",
+     "XG500 Street 500",
+     "XG750 Street 750",
+     "XG750A Street Rod",
+     "XL1200C Sportster 1200 Custom",
+     "XL1200CX Roadster",
+     "XL1200L Sportster 1200 Low",
+     "XL1200N Sportster 1200 Nightster",
+     "XL1200NS Iron 1200",
+     "XL1200R Sportster 1200 Roadster",
+     "XL1200T SuperLow 1200T",
+     "XL1200V Seventy-Two",
+     "XL1200X Forty-Eight",
+     "XL1200XS Forty-Eight Special",
+     "XL50 50th Anniversary Sportster",
+     "XL883 Sportster",
+     "XL883C Sportster 883 Custom",
+     "XL883L Sportster 883 Low",
+     "XL883L SuperLow",
+     "XL883N Iron 883",
+     "XL883R Sportster 883 Roadster",
+     "XLH883",
+     "XR1200",
+     "XR1200X"
+    ],
+    "model_count": 170,
+    "profiles": [
+     {
+      "profile": "harley_delphi_can_uds",
+      "family": "Harley Delphi CAN identity (research)",
+      "display_name": "Harley Delphi CAN (identity research, read-only)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source memory access needs a vehicle-specific opaque download payload and identity/fitment are unresolved."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "harley_j1850_harleydroid",
+      "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
+      "display_name": "Harley J1850 / HarleyDroid (read-only research)",
+      "transport": "elm_j1850",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "HarleyDroid diagnostic queries do not implement ECU calibration reading or programming."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Honda",
+    "brand": "honda",
+    "models": [
+     "ADV 150",
+     "ADV 160",
+     "BeAT 110",
+     "CB 300",
+     "CB1000R",
+     "CB1100EX",
+     "CB1300SF",
+     "CB150R StreetFire",
+     "CB300",
+     "CB400SF",
+     "CB500F",
+     "CB500F (MJW)",
+     "CB500X",
+     "CB500X (MJW)",
+     "CB600F",
+     "CB600F/R",
+     "CB650F",
+     "CB650R",
+     "CBF1000",
+     "CBF600",
+     "CBR 125 R",
+     "CBR 125 RB",
+     "CBR 150 R",
+     "CBR 250 R",
+     "CBR1000RR",
+     "CBR1000RR (MEL)",
+     "CBR1000RR (US)",
+     "CBR1000RR HRC",
+     "CBR125R",
+     "CBR150R FI",
+     "CBR250R",
+     "CBR250R HRC",
+     "CBR250RR",
+     "CBR250RR HRC",
+     "CBR300R",
+     "CBR300R HRC",
+     "CBR500R",
+     "CBR500R (MJW)",
+     "CBR600RR",
+     "CBR600RR HRC",
+     "CBR650F",
+     "CBR650R",
+     "CRF 110 F",
+     "CRF 125 F",
+     "CRF 450 L",
+     "CRF 450 RX Enduro",
+     "CRF1000 AFRICA TWIN",
+     "CRF110F",
+     "CRF110F (KYK-D12)",
+     "CRF250L",
+     "CRF250R",
+     "CRF250RX",
+     "CRF300L",
+     "CRF450R",
+     "CRF450RL",
+     "CT 125",
+     "GL1800",
+     "Goldwing 1800",
+     "Grom / MSX 125",
+     "LEAD 110",
+     "LEAD 125A",
+     "MSX125",
+     "MSX125 / Grom (K26-911)",
+     "MSX125 / Grom SF (K26-B13/C31)",
+     "MSX125 GROM",
+     "Monkey / Z 125",
+     "Monkey 125 / Z125M (K0F-A01)",
+     "NC700X",
+     "NC700XD",
+     "NC750 / NC750X",
+     "NSF250R",
+     "PCX 160",
+     "PCX-150",
+     "RS 150",
+     "SH 300",
+     "SH300",
+     "Shadow 750",
+     "Shadow Aero 750",
+     "Sonic 150",
+     "Super Cub 110",
+     "Supra GTR 150",
+     "Supra X 125 Helm-In",
+     "Transalp700",
+     "VFR1200F",
+     "VFR1200FD",
+     "VFR1200X CROSSTOURER",
+     "VFR800",
+     "VTR250",
+     "Vario 125 Techno FI",
+     "Vision 110",
+     "Wave 110",
+     "Wave 125",
+     "Winner 150",
+     "X-ADV 750",
+     "XRE 300",
+     "Z125M"
+    ],
+    "model_count": 96,
+    "profiles": [
+     {
+      "profile": "honda_pgmfi_research",
+      "family": "Honda Keihin PGM-FI K-Line (research)",
+      "display_name": "Honda Keihin PGM-FI (raw diagnostic tables, read-only)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/Z125M_K0F_2019/38770-K0F-A01.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda Z125M K0F 2019 / 38770-K0F-A01 (research only)",
+        "xdf_filename": "38770-K0F-A01.xdf",
+        "vendor_path": "honda/38770-K0F-A01.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda Z125M K0F 2019 / 38770-K0F-A01 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2013-2016/38770-K26-911.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda MSX125 K26 2013-2016 / 38770-K26-911 (research only)",
+        "xdf_filename": "38770-K26-911.xdf",
+        "vendor_path": "honda/38770-K26-911.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda MSX125 K26 2013-2016 / 38770-K26-911 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-B13.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda MSX125 K26 2016-2019 / 38770-K26-B13 (research only)",
+        "xdf_filename": "38770-K26-B13.xdf",
+        "vendor_path": "honda/38770-K26-B13.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda MSX125 K26 2016-2019 / 38770-K26-B13 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-C31.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda MSX125 K26 2016-2019 / 38770-K26-C31 (research only)",
+        "xdf_filename": "38770-K26-C31.xdf",
+        "vendor_path": "honda/38770-K26-C31.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda MSX125 K26 2016-2019 / 38770-K26-C31 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF110F_KYK_2019/38770-KYK-D12.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda CRF110F KYK 2019 / 38770-KYK-D12 (research only)",
+        "xdf_filename": "38770-KYK-D12.xdf",
+        "vendor_path": "honda/38770-KYK-D12.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CRF110F KYK 2019 / 38770-KYK-D12 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR1000RR_MEL_2006-2007/38770-MEL.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda CBR1000RR MEL 2006-2007 / 38770-MEL (research only)",
+        "xdf_filename": "38770-MEL.xdf",
+        "vendor_path": "honda/38770-MEL.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CBR1000RR MEL 2006-2007 / 38770-MEL (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MGZ_2013-2016/38770-MGZ.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda CBR500R MGZ 2013-2016 / 38770-MGZ (research only) · default endian conflicts with A03",
+        "xdf_filename": "38770-MGZ.xdf",
+        "vendor_path": "honda/38770-MGZ.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CBR500R MGZ 2013-2016 / 38770-MGZ (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MJW_2017-2018/38770-MJW.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda CBR500R MJW 2017-2018 / 38770-MJW (research only)",
+        "xdf_filename": "38770-MJW.xdf",
+        "vendor_path": "honda/38770-MJW.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CBR500R MJW 2017-2018 / 38770-MJW (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF450R_MKE_2017-2019/38770-MKE-DataSettings.xdf",
+        "brand": "honda",
+        "family": "HONDA-RESEARCH",
+        "label": "Honda CRF450R MKE 2017-2019 / 38770-MKE-DataSettings (research only)",
+        "xdf_filename": "38770-MKE-DataSettings.xdf",
+        "vendor_path": "honda/38770-MKE-DataSettings.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CRF450R MKE 2017-2019 / 38770-MKE-DataSettings (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-701.xdf",
+        "brand": "honda",
+        "family": "Honda Keihin VFR MGE-701",
+        "label": "Honda VFR1200F MGE-701 filename (title says MGE-773; verify before use) (research only)",
+        "xdf_filename": "HONDA_VFR1200F_MGE_701.xdf",
+        "vendor_path": "honda/HONDA_VFR1200F_MGE_701.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda VFR1200F MGE-701 filename (title says MGE-773; verify before use) (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-773.xdf",
+        "brand": "honda",
+        "family": "Honda Keihin VFR MGE-773",
+        "label": "Honda VFR1200F 2010 NA MGE-773 (research only)",
+        "xdf_filename": "HONDA_VFR1200F_MGE_773.xdf",
+        "vendor_path": "honda/HONDA_VFR1200F_MGE_773.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda VFR1200F 2010 NA 38770-MGE-773 (research only)"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-D41.xdf",
+        "brand": "honda",
+        "family": "Honda Keihin VFR MGE-D41",
+        "label": "Honda VFR1200F 2013 German MGE-D41 (research only)",
+        "xdf_filename": "HONDA_VFR1200F_MGE_D41.xdf",
+        "vendor_path": "honda/HONDA_VFR1200F_MGE_D41.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda VFR1200F 2013 German MGE-D41 (research only)"
+         }
+        ],
+        "research_only": true
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 12,
+        "files": [
+         "38770-K0F-A01.xdf",
+         "38770-K26-911.xdf",
+         "38770-K26-B13.xdf",
+         "38770-K26-C31.xdf",
+         "38770-KYK-D12.xdf",
+         "38770-MEL.xdf",
+         "38770-MGZ.xdf",
+         "38770-MJW.xdf",
+         "38770-MKE-DataSettings.xdf",
+         "HONDA_VFR1200F_MGE_701.xdf",
+         "HONDA_VFR1200F_MGE_773.xdf",
+         "HONDA_VFR1200F_MGE_D41.xdf"
+        ],
+        "research_only": 12
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No ECU memory read or write in this profile."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "honda_cb500_mgz_a03",
+      "family": "CB500-MGZ-A03",
+      "display_name": "Honda CB500 / CBR500 MGZ-A03 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CB500-MGZ-A03",
+        "label": "Honda CB500F / CBR500R 2013–2016 MGZ-A03 (scoped offline adaptation)",
+        "xdf_filename": "CB500_MGZ_A03_gob.xdf",
+        "vendor_path": "honda/CB500_MGZ_A03_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CB500F / CBR500R 2013–2016, 38770-MGZ-A03 only"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CB500_MGZ_A03_gob.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "honda_cbr1000rr_2012_us",
+      "family": "CBR1000RR-2012-US",
+      "display_name": "Honda CBR1000RR 2012 US (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CBR1000RR_2012_US.xdf",
+        "source_url": "https://github.com/roccofz1/HondaECU/blob/dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109/definitions/xdf/CBR1000RR_2012_US.xdf",
+        "brand": "honda",
+        "family": "CBR1000RR-2012-US",
+        "label": "Honda CBR1000RR 2012 US (HondaECU)",
+        "xdf_filename": "CBR1000RR_2012_US.xdf",
+        "vendor_path": "honda/CBR1000RR_2012_US.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Honda CBR1000RR 2012 US"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CBR1000RR_2012_US.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "honda_cbr1000rr_mel",
+      "family": "CBR1000RR-MEL",
+      "display_name": "Honda CBR1000RR 2006-2007 Keihin MEL (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CBR1000RR_MEL_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CBR1000RR-MEL",
+        "label": "Honda CBR1000RR 2006–2007 MEL (scoped offline adaptation)",
+        "xdf_filename": "CBR1000RR_MEL_gob.xdf",
+        "vendor_path": "honda/CBR1000RR_MEL_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CBR1000RR 2006–2007, 38770-MEL-A21/A22/D21/F21/L22"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CBR1000RR_MEL_gob.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Honda Keihin PGM-FI K-Line (research)",
+     "CB500-MGZ-A03",
+     "CBR1000RR-2012-US",
+     "CBR1000RR-MEL"
+    ]
+   },
+   {
+    "make": "Husqvarna",
+    "brand": "husqvarna",
+    "models": [
+     "TE / TC / SMR 250-510 (MBC1)"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "mbc1",
+      "family": "Magneti Marelli MBC1",
+      "display_name": "Magneti Marelli MBC1 (rotary / trial)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "MBC1_Nuda_900_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_Nuda_900_V1.00.zip",
+        "brand": "husqvarna",
+        "family": "MBC1",
+        "label": "Husqvarna Nuda 900 V1.00",
+        "xdf_filename": "MBC1_Nuda_900_V1.00.xdf",
+        "vendor_path": "husqvarna/MBC1_Nuda_900_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "husqvarna",
+          "label": "Husqvarna Nuda 900 V1.00"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MBC1_Nuda_900_V1.00.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Magneti Marelli MBC1"
+    ]
+   },
+   {
+    "make": "Kawasaki",
+    "brand": "kawasaki",
+    "models": [
+     "D-Tracker 125",
+     "ER-6f",
+     "ER-6n",
+     "KLE650",
+     "KLX125",
+     "KLX250",
+     "KX250F",
+     "KX450F",
+     "Ninja 1000",
+     "Ninja 250L/RR",
+     "Ninja 250R FI",
+     "Ninja 300",
+     "Ninja 400",
+     "Ninja 650",
+     "Ninja 650 / EX650",
+     "Ninja 650R",
+     "Ninja 7 Hybrid",
+     "Ninja ZX-6R (636)",
+     "VN2000",
+     "VN900",
+     "Versys",
+     "Versys 1000",
+     "Versys 650",
+     "Vulcan 1500",
+     "Vulcan 1600",
+     "Vulcan 2000",
+     "Vulcan 900",
+     "W800",
+     "Z1000",
+     "Z1000SX",
+     "Z250",
+     "Z250SL",
+     "Z400",
+     "Z650",
+     "Z750",
+     "Z750R",
+     "Z800",
+     "Z900",
+     "ZRX1200",
+     "ZX-10R Ninja",
+     "ZX-12R Ninja",
+     "ZX-14",
+     "ZX-14R Ninja",
+     "ZX-6R Ninja",
+     "ZX-6RR Ninja",
+     "ZZR1400"
+    ],
+    "model_count": 46,
+    "profiles": [
+     {
+      "profile": "kawasaki_versys650_2012",
+      "family": "Kawasaki Versys 650 2012 (source-reported KDS)",
+      "display_name": "Kawasaki Versys 650 2012 (read-only KDS)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No source-specific ECU memory access, checksums or programming implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_er6n_2006",
+      "family": "2006 Kawasaki ER-6n KDS (source-reported)",
+      "display_name": "Kawasaki ER-6n 2006 (read-only KDS)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Research-only profile; programming and checksum verification are not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_kds3_can_research",
+      "family": "Kawasaki KDS3-era CAN broadcast (research)",
+      "display_name": "Kawasaki KDS3 CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Broadcast only; no ECU memory access."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_kds_generic_research",
+      "family": "Kawasaki KDS K-Line (ECU-only research)",
+      "display_name": "Kawasaki KDS (ECU-only raw attempt)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No source-specific ECU memory access, checksums or programming implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_ninja650_2023_2026",
+      "family": "Kawasaki Ninja 650 / EX650 research (2023–2026)",
+      "display_name": "Kawasaki Ninja 650 / EX650 2023–2026 (research only)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_ninja7_hybrid",
+      "family": "Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported)",
+      "display_name": "Kawasaki Ninja 7 Hybrid (read-only CAN)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No source-established ECU programming, checksum, recovery or security access."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_z650_2023_2026",
+      "family": "Kawasaki Z650 research (2023–2026)",
+      "display_name": "Kawasaki Z650 2023–2026 (research only)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_zx6r_636_2024_2026",
+      "family": "Kawasaki Ninja ZX-6R (636) research (2024–2026)",
+      "display_name": "Kawasaki Ninja ZX-6R (636) 2024–2026 (research only)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Malaguti",
+    "brand": "malaguti",
+    "models": [
+     "Spidermax GT / RS 500"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
+        "brand": "malaguti",
+        "family": "MIUG3",
+        "label": "Malaguti XTM 125 4643AFC1 V1.02",
+        "xdf_filename": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf",
+        "vendor_path": "malaguti/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "malaguti",
+          "label": "Malaguti XTM 125 4643AFC1 V1.02"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Marelli MIU G3"
+    ]
+   },
+   {
+    "make": "Moto Guzzi",
+    "brand": "moto_guzzi",
+    "models": [
+     "1000 S i.e.",
+     "1200 Sport",
+     "1200 Sport 8V",
+     "Audace 1400",
+     "Bellagio 940",
+     "Breva 1100",
+     "Breva 1100 ABS",
+     "Breva 1200 Sport",
+     "Breva 750 i.e.",
+     "Breva 850",
+     "California 1100 i.e.",
+     "California 1400 Custom",
+     "California 1400 Touring",
+     "California Aluminium",
+     "California Classic",
+     "California EV",
+     "California EV Touring",
+     "California III i.e.",
+     "California Jackal",
+     "California Special",
+     "California Special Sport",
+     "California Stone",
+     "California Stone Metal",
+     "California Titanium",
+     "California Vintage",
+     "Daytona 1000",
+     "Daytona RS",
+     "Eldorado 1400",
+     "Griso 1100",
+     "Griso 1200 8V",
+     "Griso 850",
+     "MGX-21",
+     "Nevada Anniversario 750",
+     "Nevada Classic 750",
+     "Norge 1200",
+     "Norge 1200 GT 8V",
+     "Norge 1200 GTL",
+     "Norge 850",
+     "Quota 1000",
+     "Quota 1100 ES",
+     "Sport 1100 i.e.",
+     "Stelvio 1200",
+     "Stelvio 1200 (2024)",
+     "Stelvio 1200 8V NTX",
+     "V10 Centauro",
+     "V100 Mandello",
+     "V100 Mandello S",
+     "V11 Ballabio",
+     "V11 Cafe Sport",
+     "V11 Coppa Italia",
+     "V11 Le Mans",
+     "V11 Le Mans Tenni",
+     "V11 Sport",
+     "V11 Sport Naked",
+     "V7 850 Special",
+     "V7 850 Stone",
+     "V7 Cafe Classic",
+     "V7 Classic",
+     "V7 II Racer",
+     "V7 II Special",
+     "V7 II Stone",
+     "V7 II Stornello",
+     "V7 III (MIU G3)",
+     "V7 III Carbon",
+     "V7 III Racer",
+     "V7 III Special",
+     "V7 III Stone",
+     "V7 Racer",
+     "V7 Special",
+     "V7 Stone",
+     "V85 Strada",
+     "V85 TT",
+     "V85 TT Travel",
+     "V9 Bobber",
+     "V9 Bobber Centenario",
+     "V9 Roamer"
+    ],
+    "model_count": 76,
+    "profiles": [
+     {
+      "profile": "5am",
+      "family": "IAW 5AM",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "transport": "kline",
+      "confidence": "verified-capture",
+      "definitions": [
+       {
+        "zip_filename": "5AM_EEPROM_V1.01.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_EEPROM_V1.01.zip",
+        "brand": "moto_guzzi",
+        "family": "5AM",
+        "label": "Moto Guzzi 5AM - EEPROM V1.01",
+        "xdf_filename": "5AM_EEPROM_V1.01.xdf",
+        "vendor_path": "moto_guzzi/5AM_EEPROM_V1.01.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 5AM - EEPROM V1.01"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_GuzziDiag_One_Lambda_V1.41.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_One_Lambda_V1.41.zip",
+        "brand": "moto_guzzi",
+        "family": "5AM",
+        "label": "Moto Guzzi 5AM - One Lambda V1.41",
+        "xdf_filename": "5AM_GuzziDiag_One_Lambda_V1.41.xdf",
+        "vendor_path": "moto_guzzi/5AM_GuzziDiag_One_Lambda_V1.41.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 5AM - One Lambda V1.41"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_GuzziDiag_Two_Lambda_V1.40.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_Two_Lambda_V1.40.zip",
+        "brand": "moto_guzzi",
+        "family": "5AM",
+        "label": "Moto Guzzi 5AM - Two Lambda V1.40",
+        "xdf_filename": "5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
+        "vendor_path": "moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 5AM - Two Lambda V1.40"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 3,
+        "files": [
+         "5AM_EEPROM_V1.01.xdf",
+         "5AM_GuzziDiag_One_Lambda_V1.41.xdf",
+         "5AM_GuzziDiag_Two_Lambda_V1.40.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "read",
+        "read_supported": true,
+        "reason": "the catalog admits a memory read for this profile"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+      }
+     },
+     {
+      "profile": "7sm",
+      "family": "IAW 7SM",
+      "display_name": "Magneti Marelli IAW 7SM",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
+        "brand": "moto_guzzi",
+        "family": "7SM",
+        "label": "Moto Guzzi 7SM - 1400/1050 EURO3 V1.04",
+        "xdf_filename": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
+        "vendor_path": "moto_guzzi/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 7SM - 1400/1050 EURO3 V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
+        "brand": "moto_guzzi",
+        "family": "7SM",
+        "label": "Moto Guzzi 7SM - 1400 EURO4 V1.04",
+        "xdf_filename": "7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
+        "vendor_path": "moto_guzzi/7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 7SM - 1400 EURO4 V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
+        "brand": "moto_guzzi",
+        "family": "7SM",
+        "label": "Moto Guzzi 7SM - 1400 MGX21 V0.14",
+        "xdf_filename": "7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
+        "vendor_path": "moto_guzzi/7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 7SM - 1400 MGX21 V0.14"
+         }
+        ]
+       },
+       {
+        "zip_filename": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
+        "brand": "moto_guzzi",
+        "family": "7SM",
+        "label": "Moto Guzzi 7SM - V85TT 7621XXxx V1.07",
+        "xdf_filename": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf",
+        "vendor_path": "moto_guzzi/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 7SM - V85TT 7621XXxx V1.07"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
+         "7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
+         "7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
+         "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_7sm"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_MotoGuzzi_V7III_V1.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7III_V1.15.zip",
+        "brand": "moto_guzzi",
+        "family": "MIUG3",
+        "label": "Moto Guzzi MIU G3 - V7 III V1.15",
+        "xdf_filename": "MIUG3_MotoGuzzi_V7III_V1.15.xdf",
+        "vendor_path": "moto_guzzi/MIUG3_MotoGuzzi_V7III_V1.15.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi MIU G3 - V7 III V1.15"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_MotoGuzzi_V7II_V1.15.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7II_V1.15.zip",
+        "brand": "moto_guzzi",
+        "family": "MIUG3",
+        "label": "Moto Guzzi MIU G3 - V7 II V1.15",
+        "xdf_filename": "MIUG3_MotoGuzzi_V7II_V1.15.xdf",
+        "vendor_path": "moto_guzzi/MIUG3_MotoGuzzi_V7II_V1.15.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi MIU G3 - V7 II V1.15"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_MotoGuzzi_V7_V1.10.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7_V1.10.zip",
+        "brand": "moto_guzzi",
+        "family": "MIUG3",
+        "label": "Moto Guzzi MIU G3 - V7 V1.10",
+        "xdf_filename": "MIUG3_MotoGuzzi_V7_V1.10.xdf",
+        "vendor_path": "moto_guzzi/MIUG3_MotoGuzzi_V7_V1.10.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi MIU G3 - V7 V1.10"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
+        "brand": "moto_guzzi",
+        "family": "MIUG3",
+        "label": "Moto Guzzi MIU G3 - V9 4640xxxx V1.09",
+        "xdf_filename": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
+        "vendor_path": "moto_guzzi/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi MIU G3 - V9 4640xxxx V1.09"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
+        "brand": "moto_guzzi",
+        "family": "MIUG3",
+        "label": "Moto Guzzi MIU G3 - V9 464DVCAO V1.09",
+        "xdf_filename": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf",
+        "vendor_path": "moto_guzzi/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi MIU G3 - V9 464DVCAO V1.09"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 5,
+        "files": [
+         "MIUG3_MotoGuzzi_V7III_V1.15.xdf",
+         "MIUG3_MotoGuzzi_V7II_V1.15.xdf",
+         "MIUG3_MotoGuzzi_V7_V1.10.xdf",
+         "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
+         "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "15rc",
+      "family": "IAW 15RC",
+      "display_name": "Magneti Marelli IAW 15RC",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "15RC_EEPROM_V1.01.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_EEPROM_V1.01.zip",
+        "brand": "moto_guzzi",
+        "family": "15RC",
+        "label": "Moto Guzzi 15RC - EEPROM V1.01",
+        "xdf_filename": "15RC_EEPROM_V1.01.xdf",
+        "vendor_path": "moto_guzzi/15RC_EEPROM_V1.01.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15RC - EEPROM V1.01"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15RC_GuzziDiag_1100_V2.17.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_1100_V2.17.zip",
+        "brand": "moto_guzzi",
+        "family": "15RC",
+        "label": "Moto Guzzi 15RC - V11/Cali V2.17",
+        "xdf_filename": "15RC_GuzziDiag_1100_V2.17.xdf",
+        "vendor_path": "moto_guzzi/15RC_GuzziDiag_1100_V2.17.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15RC - V11/Cali V2.17"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15RC_GuzziDiag_V7_V2.17.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_V7_V2.17.zip",
+        "brand": "moto_guzzi",
+        "family": "15RC",
+        "label": "Moto Guzzi 15RC - V7 V2.17",
+        "xdf_filename": "15RC_GuzziDiag_V7_V2.17.xdf",
+        "vendor_path": "moto_guzzi/15RC_GuzziDiag_V7_V2.17.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15RC - V7 V2.17"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 3,
+        "files": [
+         "15RC_EEPROM_V1.01.xdf",
+         "15RC_GuzziDiag_1100_V2.17.xdf",
+         "15RC_GuzziDiag_V7_V2.17.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "15m",
+      "family": "IAW 15M",
+      "display_name": "Magneti Marelli IAW 15M",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "15M_428_00_GuzziDiag_V2.28.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_428_00_GuzziDiag_V2.28.zip",
+        "brand": "moto_guzzi",
+        "family": "15M",
+        "label": "Moto Guzzi 15M - Old Quota V2.28",
+        "xdf_filename": "15M_428_00_GuzziDiag_V2.28.xdf",
+        "vendor_path": "moto_guzzi/15M_428_00_GuzziDiag_V2.28.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15M - Old Quota V2.28"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15M_61600.381.00_Cali_V2.52.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_61600.381.00_Cali_V2.52.zip",
+        "brand": "moto_guzzi",
+        "family": "15M",
+        "label": "Moto Guzzi 15M - Cali 61600.381.00 V2.52",
+        "xdf_filename": "15M_61600.381.00_Cali_V2.52.xdf",
+        "vendor_path": "moto_guzzi/15M_61600.381.00_Cali_V2.52.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15M - Cali 61600.381.00 V2.52"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15M_EEPROM_V1.01.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_EEPROM_V1.01.zip",
+        "brand": "moto_guzzi",
+        "family": "15M",
+        "label": "Moto Guzzi 15M - EEPROM V1.01",
+        "xdf_filename": "15M_EEPROM_V1.01.xdf",
+        "vendor_path": "moto_guzzi/15M_EEPROM_V1.01.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15M - EEPROM V1.01"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15M_GuzziDiag_V2.32.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_GuzziDiag_V2.32.zip",
+        "brand": "moto_guzzi",
+        "family": "15M",
+        "label": "Moto Guzzi 15M V2.32",
+        "xdf_filename": "15M_GuzziDiag_V2.32.xdf",
+        "vendor_path": "moto_guzzi/15M_GuzziDiag_V2.32.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 15M V2.32"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "15M_428_00_GuzziDiag_V2.28.xdf",
+         "15M_61600.381.00_Cali_V2.52.xdf",
+         "15M_EEPROM_V1.01.xdf",
+         "15M_GuzziDiag_V2.32.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "16m",
+      "family": "IAW 16M",
+      "display_name": "Magneti Marelli IAW 16M",
+      "transport": "kline",
+      "confidence": "documented",
+      "definitions": [
+       {
+        "zip_filename": "16M_GuzziDiag_32k_V1.23.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_32k_V1.23.zip",
+        "brand": "moto_guzzi",
+        "family": "16M",
+        "label": "Moto Guzzi 16M - 32k EPROM V1.23",
+        "xdf_filename": "16M_GuzziDiag_32k_V1.23.xdf",
+        "vendor_path": "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 16M - 32k EPROM V1.23"
+         }
+        ]
+       },
+       {
+        "zip_filename": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
+        "brand": "moto_guzzi",
+        "family": "16M",
+        "label": "Moto Guzzi 16M - 64k Daytona RS Kit V1.21",
+        "xdf_filename": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
+        "vendor_path": "moto_guzzi/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 16M - 64k Daytona RS Kit V1.21"
+         }
+        ]
+       },
+       {
+        "zip_filename": "16M_GuzziDiag_64k_V1.23.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.23.zip",
+        "brand": "moto_guzzi",
+        "family": "16M",
+        "label": "Moto Guzzi 16M - 64k EPROM V1.23",
+        "xdf_filename": "16M_GuzziDiag_64k_V1.23.xdf",
+        "vendor_path": "moto_guzzi/16M_GuzziDiag_64k_V1.23.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi 16M - 64k EPROM V1.23"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 3,
+        "files": [
+         "16M_GuzziDiag_32k_V1.23.xdf",
+         "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
+         "16M_GuzziDiag_64k_V1.23.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "p8",
+      "family": "Magneti Marelli P8",
+      "display_name": "Magneti Marelli IAW P8",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "P8_GuzziDiag_32k_V1.30.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P8_GuzziDiag_32k_V1.30.zip",
+        "brand": "moto_guzzi",
+        "family": "P8",
+        "label": "Moto Guzzi P8 - 32k EPROM V1.30",
+        "xdf_filename": "P8_GuzziDiag_32k_V1.30.xdf",
+        "vendor_path": "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi P8 - 32k EPROM V1.30"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "P8_GuzziDiag_32k_V1.30.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "p7",
+      "family": "Magneti Marelli P7",
+      "display_name": "Magneti Marelli Weber-Marelli IAW P7",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "P7_GuzziDiag_16k_V1.26.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_GuzziDiag_16k_V1.26.zip",
+        "brand": "moto_guzzi",
+        "family": "P7",
+        "label": "Moto Guzzi P7 - 16k EPROM V1.26",
+        "xdf_filename": "P7_GuzziDiag_16k_V1.26.xdf",
+        "vendor_path": "moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf",
+        "used_by": [
+         {
+          "brand": "moto_guzzi",
+          "label": "Moto Guzzi P7 - 16k EPROM V1.26"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "P7_GuzziDiag_16k_V1.26.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     },
+     {
+      "profile": "11mp",
+      "family": "Marelli 11MP",
+      "display_name": "Magneti Marelli 11MP (CAN)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "IAW 5AM",
+     "IAW 7SM",
+     "Marelli MIU G3",
+     "IAW 15RC",
+     "IAW 15M",
+     "IAW 16M",
+     "Magneti Marelli P8",
+     "Magneti Marelli P7"
+    ]
+   },
+   {
+    "make": "Moto Morini",
+    "brand": "moto_morini",
+    "models": [
+     "1200 Sport",
+     "9 1/2",
+     "Corsaro 1200",
+     "Corsaro 1200 (IAW 15P)",
+     "Granpasso 1200",
+     "Scrambler 1200"
+    ],
+    "model_count": 6,
+    "profiles": [
+     {
+      "profile": "5am",
+      "family": "IAW 5AM",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "transport": "kline",
+      "confidence": "verified-capture",
+      "definitions": [
+       {
+        "zip_filename": "5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
+        "brand": "morini",
+        "family": "5AM",
+        "label": "Morini Corsaro Two Lambda V1.34",
+        "xdf_filename": "5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
+        "vendor_path": "morini/5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
+        "used_by": [
+         {
+          "brand": "morini",
+          "label": "Morini Corsaro Two Lambda V1.34"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Morini_Corsaro_V1.25.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_V1.25.zip",
+        "brand": "morini",
+        "family": "5AM",
+        "label": "Morini Corsaro V1.25",
+        "xdf_filename": "5AM_Morini_Corsaro_V1.25.xdf",
+        "vendor_path": "morini/5AM_Morini_Corsaro_V1.25.xdf",
+        "used_by": [
+         {
+          "brand": "morini",
+          "label": "Morini Corsaro V1.25"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Morini_GP_2_Lambda_V1.22.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_GP_2_Lambda_V1.22.zip",
+        "brand": "morini",
+        "family": "5AM",
+        "label": "Morini GP 2 Lambda V1.22",
+        "xdf_filename": "5AM_Morini_GP_2_Lambda_V1.22.xdf",
+        "vendor_path": "morini/5AM_Morini_GP_2_Lambda_V1.22.xdf",
+        "used_by": [
+         {
+          "brand": "morini",
+          "label": "Morini GP 2 Lambda V1.22"
+         }
+        ]
+       },
+       {
+        "zip_filename": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
+        "brand": "morini",
+        "family": "5AM",
+        "label": "Morini Sport GP 95 Scrambler V1.25",
+        "xdf_filename": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf",
+        "vendor_path": "morini/5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf",
+        "used_by": [
+         {
+          "brand": "morini",
+          "label": "Morini Sport GP 95 Scrambler V1.25"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
+         "5AM_Morini_Corsaro_V1.25.xdf",
+         "5AM_Morini_GP_2_Lambda_V1.22.xdf",
+         "5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "read",
+        "read_supported": true,
+        "reason": "the catalog admits a memory read for this profile"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_5x"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "IAW 5AM"
+    ]
+   },
+   {
+    "make": "Piaggio",
+    "brand": "piaggio",
+    "models": [
+     "Beverly 250 / 300 / 400 (MIU1)",
+     "Beverly 300 / 350 (MIU G3)",
+     "Beverly 500",
+     "Carnaby 250 / 300",
+     "Fly / Liberty 125-150 3V",
+     "MP3 250 / 300 / 400 (MIU1)",
+     "MP3 300 / 500 (MIU G3)",
+     "X10 350 / 500",
+     "X7 / X8 / X Evo 250-400",
+     "X9 500"
+    ],
+    "model_count": 10,
+    "profiles": [
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Piaggio_34B9BU42_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_34B9BU42_V1.00.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio Beverly CM085204 34B9BU42 V1.00",
+        "xdf_filename": "MIUG3_Piaggio_34B9BU42_V1.00.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_34B9BU42_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio Beverly CM085204 34B9BU42 V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_4528BU53_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4528BU53_V1.00.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio Beverly CM085209 4528BU53 V1.00",
+        "xdf_filename": "MIUG3_Piaggio_4528BU53_V1.00.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_4528BU53_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio Beverly CM085209 4528BU53 V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 4530xxxx V1.04",
+        "xdf_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 4530xxxx V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 464CDABL V1.04",
+        "xdf_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 464CDABL V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_Fly_3V_V1.01.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_Fly_3V_V1.01.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio Fly 3V V1.01",
+        "xdf_filename": "MIUG3_Piaggio_Fly_3V_V1.01.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_Fly_3V_V1.01.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio Fly 3V V1.01"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 3417BN15 V1.00",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 3417BN15 V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 V1.03",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 V1.03"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 7,
+        "files": [
+         "MIUG3_Piaggio_34B9BU42_V1.00.xdf",
+         "MIUG3_Piaggio_4528BU53_V1.00.xdf",
+         "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_Fly_3V_V1.01.xdf",
+         "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+         "MIUG3_Piaggio_GTS300_V2_V1.03.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "15p",
+      "family": "Magneti Marelli IAW 15P",
+      "display_name": "Magneti Marelli IAW 15P",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "15P_1P0Z_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0Z_V1.02.zip",
+        "brand": "aprilia",
+        "family": "15P",
+        "label": "Aprilia Atlantic 500ie (1P0Z) V1.02",
+        "xdf_filename": "15P_1P0Z_V1.02.xdf",
+        "vendor_path": "aprilia/15P_1P0Z_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "aprilia",
+          "label": "Aprilia Atlantic 500ie (1P0Z) V1.02"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly X9 500ie (1P0Z) V1.02"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly 500ie (1P0Z) V1.02"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15P_1P10_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P10_V1.03.zip",
+        "brand": "gilera",
+        "family": "15P",
+        "label": "Gilera Nexus 500ie (1P10) V1.03",
+        "xdf_filename": "15P_1P10_V1.03.xdf",
+        "vendor_path": "gilera/15P_1P10_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "gilera",
+          "label": "Gilera Nexus 500ie (1P10) V1.03"
+         },
+         {
+          "brand": "piaggio",
+          "label": "Beverly X8 400ie (1P10) V1.03"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15P_1P0P_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0P_V1.03.zip",
+        "brand": "piaggio",
+        "family": "15P",
+        "label": "Piaggio X9 500 (1P0P) V1.03",
+        "xdf_filename": "15P_1P0P_V1.03.xdf",
+        "vendor_path": "piaggio/15P_1P0P_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio X9 500 (1P0P) V1.03"
+         }
+        ]
+       },
+       {
+        "zip_filename": "15P_1P0T_V1.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0T_V1.02.zip",
+        "brand": "piaggio",
+        "family": "15P",
+        "label": "Piaggio Beverly 500ie (1P0T) V1.02",
+        "xdf_filename": "15P_1P0T_V1.02.xdf",
+        "vendor_path": "piaggio/15P_1P0T_V1.02.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio Beverly 500ie (1P0T) V1.02"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "15P_1P0P_V1.03.xdf",
+         "15P_1P0T_V1.02.xdf",
+         "15P_1P0Z_V1.02.xdf",
+         "15P_1P10_V1.03.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "families": [
+         "marelli_15x"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miu1",
+      "family": "Magneti Marelli MIU1",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [
+       {
+        "zip_filename": "MIU1_CM081701_22A3GS14_V0.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIU1_CM081701_22A3GS14_V0.03.zip",
+        "brand": "piaggio",
+        "family": "MIU1",
+        "label": "Piaggio GTS300 MIU1 V0.03",
+        "xdf_filename": "MIU1_CM081701_22A3GS14_V0.03.xdf",
+        "vendor_path": "piaggio/MIU1_CM081701_22A3GS14_V0.03.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 MIU1 V0.03"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MIU1_CM081701_22A3GS14_V0.03.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "no checksum path exists, so an edited image could not be certified"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "edit",
+       "status": "unavailable",
+       "reason": "no checksum path exists, so an edited image could not be certified"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Marelli MIU G3",
+     "Magneti Marelli IAW 15P",
+     "Magneti Marelli MIU1"
+    ]
+   },
+   {
+    "make": "Royal Enfield",
+    "brand": "royal_enfield",
+    "models": [
+     "Continental GT 650",
+     "Interceptor 650",
+     "Super Meteor 650"
+    ],
+    "model_count": 3,
+    "profiles": [
+     {
+      "profile": "generic_obd_can_11bit",
+      "family": "Generic OBD-II 11-bit CAN (opt-in)",
+      "display_name": "Generic OBD-II 11-bit CAN (read-only, ECU-only)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Standard OBD live PIDs and DTCs do not provide ECU memory or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Scomadi",
+    "brand": "scomadi",
+    "models": [
+     "Turismo Leggera TL200"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Scomadi_200_V0.02.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Scomadi_200_V0.02.zip",
+        "brand": "scomadi",
+        "family": "MIUG3",
+        "label": "Scomadi 200 V0.02",
+        "xdf_filename": "MIUG3_Scomadi_200_V0.02.xdf",
+        "vendor_path": "scomadi/MIUG3_Scomadi_200_V0.02.xdf",
+        "used_by": [
+         {
+          "brand": "scomadi",
+          "label": "Scomadi 200 V0.02"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MIUG3_Scomadi_200_V0.02.xdf"
+        ],
+        "research_only": 0
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "editable_families": [
+     "Marelli MIU G3"
+    ]
+   },
+   {
+    "make": "Suzuki",
+    "brand": "suzuki",
+    "models": [
+     "Bandit 1250",
+     "Bandit 650",
+     "GSX-R1000",
+     "GSX-R1300 Hayabusa",
+     "GSX-R600",
+     "GSX-R750",
+     "GSX-S1000",
+     "GSX-S750",
+     "SV650",
+     "SV650AK7",
+     "V-Strom DL1000",
+     "V-Strom DL650",
+     "V-Strom DL650XAL7"
+    ],
+    "model_count": 13,
+    "profiles": [
+     {
+      "profile": "suzuki_gsxr1000_2004",
+      "family": "Suzuki GSX-R1000 2004 (source-reported SDS)",
+      "display_name": "Suzuki GSX-R1000 2004 (raw SDS snapshot)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No memory or programming operations."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_sv650_2003",
+      "family": "Suzuki SV650 2003–2005 (source-reported SDS)",
+      "display_name": "Suzuki SV650 2003–2005 (raw SDS snapshot)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No memory or programming operations."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_sv650ak7_2007",
+      "family": "2007 Suzuki SV650AK7 SDS (source-reported)",
+      "display_name": "Suzuki SV650AK7 2007 (read-only SDS)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Research-only profile; programming and checksum verification are not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_dl650_2017_research",
+      "family": "Suzuki V-Strom DL650XAL7 2017 (SDS research)",
+      "display_name": "Suzuki V-Strom DL650XAL7 2017 (raw SDS attempt)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No memory or programming operations."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_gsxr600_2011",
+      "family": "Suzuki GSX-R600 2011 (source-reported SDS)",
+      "display_name": "Suzuki GSX-R600 2011 (read-only SDS)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No source-specific ECU memory access, checksums or programming implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_sds_generic_research",
+      "family": "Suzuki SDS K-Line (ECU-only research)",
+      "display_name": "Suzuki SDS (ECU-only raw attempt)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No memory or programming operations."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_sds_gsxr_research",
+      "family": "Suzuki GSX-R / Hayabusa SDS (research)",
+      "display_name": "Suzuki GSX-R / Hayabusa (raw SDS attempt)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No memory or programming operations."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Triumph",
+    "brand": "triumph",
+    "models": [
+     "Bonneville 865 EFI",
+     "Daytona 675"
+    ],
+    "model_count": 2,
+    "profiles": [
+     {
+      "profile": "triumph_bonneville_865_2009",
+      "family": "2009 Triumph Bonneville 865 EFI (source-reported)",
+      "display_name": "Triumph Bonneville 865 EFI 2009 (read-only OBD)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Research-only profile; programming and checksum verification are not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "triumph_can_research",
+      "family": "Triumph CAN broadcast (research)",
+      "display_name": "Triumph CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Broadcast only; no ECU memory access."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "triumph_daytona_675_2012",
+      "family": "2012 Triumph Daytona 675 Keihin (source-reported)",
+      "display_name": "Triumph Daytona 675 2012 (read-only OBD)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Research-only profile; programming and checksum verification are not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Vespa",
+    "brand": "vespa",
+    "models": [
+     "946 125 3V",
+     "GTS 250 / 300 (MIU1)",
+     "GTS 300 (MIU G3)",
+     "GTV 250 / 300",
+     "LX / S 125-150 i.e.",
+     "Primavera / Sprint 125-150 3V"
+    ],
+    "model_count": 6,
+    "profiles": [
+     {
+      "profile": "miug3",
+      "family": "Marelli MIU G3",
+      "display_name": "Magneti Marelli MIU G3",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   },
+   {
+    "make": "Yamaha",
+    "brand": "yamaha",
+    "models": [
+     "AEROX 155",
+     "AEROX NEW",
+     "MT-03",
+     "MT-07",
+     "MT-09",
+     "MT-10",
+     "MT-125",
+     "MT15",
+     "Mio M3",
+     "NMAX 155",
+     "NMAX NEW",
+     "Tracer 700",
+     "Tracer 900 GT",
+     "WR 155",
+     "XMAX",
+     "XSR 155",
+     "XSR700",
+     "XSR900",
+     "YZF-R1",
+     "YZF-R15",
+     "YZF-R6"
+    ],
+    "model_count": 21,
+    "profiles": [
+     {
+      "profile": "yamaha_kline_research",
+      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
+      "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
+       }
+      ],
+      "tunable_now": false,
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "editable_families": []
+   }
+  ],
+  "summary": {
+   "makes": 19,
+   "tunable_offline": 12,
+   "tunable_makes": [
+    "Aprilia",
+    "BMW Motorrad",
+    "Ducati",
+    "GasGas",
+    "Gilera",
+    "Honda",
+    "Husqvarna",
+    "Malaguti",
+    "Moto Guzzi",
+    "Moto Morini",
+    "Piaggio",
+    "Scomadi"
+   ],
+   "profiles": 39,
+   "with_definitions": 16,
+   "flash_open": 0,
+   "unrouted_makes": [],
+   "orphan_definitions": [
+    {
+     "label": "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)",
+     "families": [
+      "B3R1D",
+      "B3R2D",
+      "B3R3D",
+      "BUECB",
+      "BUEGB",
+      "BUEGC",
+      "BUEIA",
+      "BUEIB",
+      "BUEJA",
+      "BUEOD",
+      "BUEWD",
+      "BUEYD",
+      "BUEZD"
+     ],
+     "definitions": 13,
+     "files": [
+      "B3R1D_source_research.xdf",
+      "B3R2D_source_research.xdf",
+      "B3R3D_source_research.xdf",
+      "BUECB_source_research.xdf",
+      "BUEGB_source_research.xdf",
+      "BUEGC_source_research.xdf",
+      "BUEIA_source_research.xdf",
+      "BUEIB_source_research.xdf",
+      "BUEJA_source_research.xdf",
+      "BUEOD_source_research.xdf",
+      "BUEWD_source_research.xdf",
+      "BUEYD_source_research.xdf",
+      "BUEZD_source_research.xdf"
+     ],
+     "reason": "these definitions ship and their tool chain is implemented, but no vehicle mapping ties this make to an ECU profile, so there is no catalog read/write gate to report against"
+    }
+   ]
+  },
+  "stages": [
+   "definition",
+   "image",
+   "edit",
+   "checksum",
+   "flash"
+  ],
+  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+ }
 }

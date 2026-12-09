@@ -2,6 +2,45 @@
 
 ### Added
 
+- **Tuning readiness is now a per-motorcycle answer instead of a 13-brand
+  library.** `/api/tune/readiness` joins the catalog, the bundled definitions and
+  the shipped checksum implementations into five ordered stages per profile, and
+  reports the first stage that blocks: `definition`, `image`, `edit`, `checksum`,
+  `flash`. It states the two facts a library view hid - `flash_open: 0` for every
+  family, taken from the catalog's own write gate, and thirteen Buell `BUExxD`
+  research definitions that ship with **no** vehicle mapping in the catalog, now
+  reported as orphans rather than filed under another make. Seven makes
+  (Harley-Davidson, Kawasaki, Yamaha, Suzuki, Vespa, Royal Enfield, Triumph) are
+  reported as having profiles and no definition, which is what the 2026-12-08
+  audits found. Definitions are scoped by the archive's `used_by` list, so a
+  make's count no longer includes another brand's files. See
+  `docs/TUNING_PER_MOTORCYCLE.md`.
+- **A guided offline workflow that cannot skip a step.** `POST /api/tune/sessions`
+  then `definition`, `source`, `edits`, `finalize` carries the reviewed hashes
+  between steps: it refuses a profile the make is not routed to, a definition
+  from another make, edits before an image, a build before a review, a stale plan
+  hash, and a build without the exact liability acknowledgement. `finalize` goes
+  through the existing `build_tune()`, so the evidence gate and the
+  non-base-source opt-in are unchanged, and nothing in it writes to a motorcycle.
+- **Checksum certification for the families that store one.** `marelli_7sm`,
+  `marelli_15x` and `continental_m3c` now declare their checksum spans, so an
+  edited 7SM image is verified and - only on an explicit
+  `apply_checksum_repair` - repaired into a **separate** file with both hashes
+  recorded. An edit inside a checksum field is still refused. Every bundled XDF
+  declares no checksum, so the provider is only passed when the definition
+  declares one; otherwise the build runs unmodified and the result is verified
+  afterwards, which is what the gate actually permits.
+- **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
+  `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
+  for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`
+  documents the five steps and their refusals.
+- **Definition authoring with a provenance gate, and no invented addresses.**
+  `definition_authoring.screen_image` lists regions with table-like entropy and
+  the shapes that fit them, and names no table; `build_definition` writes a valid
+  XDF 1.60 only when every table carries an address, a shape and a source, and the
+  definition carries a provenance statement - and it writes to the user data
+  directory as `authored-not-reviewed`, never into the bundled library.
+
 - **Four offline auditors and six standalone analyzers now ship with the tree,
   with the dated reports they produced.** The catalog gap auditor
   (`scripts/audit_guzzionboard_catalog.py`) validates profile ids, required

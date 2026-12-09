@@ -1,0 +1,162 @@
+# Tuning, per motorcycle: what is editable, what blocks the flash, and how to build a tune
+
+GuzziOnBoard can edit a calibration image offline for twelve of the nineteen makes
+its catalog maps - 128 bundled definitions, 4,430 tables, a complete render/edit/
+diff/build stack - and it can prove the resulting file's checksum for the families
+whose checksum lives *in* the image. It cannot program any of those ECUs, and this
+document exists mainly to keep those two sentences from being read as one.
+
+The 2026-12-08 public-research audits
+([index](../README.md#brand-public-research-audits-dated-2026-12-08-research-only))
+examined the brands this project had no definitions for. For each - Harley-Davidson,
+Kawasaki, Yamaha, Suzuki, Triumph - they found diagnostic protocols, passive
+telemetry and identity, and concluded the public record does **not** establish a map
+layout or a certifiable checksum. So there is no Harley fuel table here, and this
+document says that on the first page rather than on the eleventh.
+
+## The readiness view
+
+`GET /api/tune/readiness` (or `python3 scripts/tune_bench.py readiness --verbose`)
+joins three things that had no single join before:
+
+| Join | Source | Answers |
+| --- | --- | --- |
+| make → ECU profiles | `catalog/vehicles.json`, `catalog/ecus/*.json` | which family a bike is |
+| profile → definition | `xdfs/catalog.json` (`family`, `used_by`) | which tables can be named |
+| profile → checksum | `guzzionboard/ecu_image_checksums.py` | which edited images can be certified |
+
+Each profile is reported as five ordered stages, and the first stage that is not
+`satisfied` is the answer to "why can't I tune this one":
+
+| Stage | `available`/`open` means | Otherwise |
+| --- | --- | --- |
+| `definition` | the family has bundled tables | `missing`: no definition ships |
+| `image` | a memory read is admitted (`read`) or a file is used (`file-only`) | never blocked; provenance is weaker without a read |
+| `edit` | named tables can be rendered, edited and diffed | `unavailable`: nothing to name a table with |
+| `checksum` | stored in the image and implemented (`available`), or program-frame only (`report-only`) | `unavailable` |
+| `flash` | the catalog's write gate is open (**currently never**) | `blocked`, with the catalog's own reason |
+
+Two facts the report states out loud:
+
+- **`flash_open: 0`.** Every family's `memory.write_supported` is `false`, and the
+  endpoint reports that from the catalog rather than from a hardcoded constant -
+  if a family's gate is ever opened, this table changes by itself.
+- **Thirteen definitions are orphans.** The Buell `BUExxD`/`B3RxD` research
+  adaptations ship and their DDFI tool chain is implemented, but
+  `catalog/vehicles.json` maps no Buell vehicle, so there is no profile to attach a
+  read or write gate to. They are reported under `orphan_definitions` rather than
+  filed under another make.
+
+Definitions are scoped by the archive's own `used_by` list: one 5AM layout is
+published for Ducati, Aprilia, Moto Guzzi, Gilera and Moto Morini, so a make-by-make
+view that ignored `used_by` would say "Moto Guzzi: 32 definitions" and count Ducati
+files.
+
+## The guided workflow
+
+Five steps, each carrying the previous one's hashes, over `POST /api/tune/*` or the
+`tune_bench.py` commands below. The order is enforced by the server, not by the UI:
+
+```text
+POST /api/tune/sessions     {make, profile}          -> session_id
+POST /api/tune/definition   {session_id, definition} -> exact XDF bytes + SHA-256
+POST /api/tune/source       {session_id, path}       -> image SHA-256, address base
+POST /api/tune/edits        {session_id, changes}    -> reviewed plan SHA-256
+POST /api/tune/finalize     {session_id, ...}        -> tune file + manifest
+```
+
+What each step refuses, and why it matters:
+
+- a `profile` the readiness view does not route that make to (a Kawasaki profile
+  under Moto Guzzi), or a make with no definition at all, with the blocker quoted;
+- a definition from another make that happens to share the ECU family - the case
+  where a wrong chooser silently relabels every table in a dump;
+- edits before a source image, a source before a definition, a build before a
+  review (`"review the edits before building"`);
+- a build whose `expected_plan_sha256` no longer matches, i.e. a plan reviewed
+  against different bytes;
+- a build without the exact liability acknowledgement, which is still
+  `TUNING_ACKNOWLEDGEMENT` in `guzzionboard/tuning.py` - the workflow never
+  replaces or weakens it.
+
+Nothing in the session writes to a motorcycle. `finalize` calls the same
+`build_tune()` the map builder uses, so it inherits the evidence requirement, the
+non-base-source opt-in and the "source is never overwritten" rule.
+
+## Checksums: two routes, because the definitions declare nothing
+
+`prepare_tune()` refuses a checksum provider when the XDF declares no checksum, and
+requires one when it does. Every bundled XDF declares nothing, while the 7SM and 15x
+families visibly store a checksum word in the image. Rather than bypass the gate,
+the workflow does what the definition's own facts support:
+
+1. **Declared checksum.** The shipped implementation is passed as an ordinary
+   `ChecksumProvider` (`builtin-ecu-image-checksum`), so the build gate is
+   satisfied by the supported path.
+2. **Undeclared checksum.** The provider slot stays empty. The built file is then
+   *verified*; a mismatch is reported with `repair_available: true`, and only an
+   explicit `apply_checksum_repair` writes the repaired bytes - as a separate file,
+   with both hashes recorded.
+
+A checksum that verifies is a fact about a local file. It is not an ECU's
+acceptance, a signature, or permission to flash; every payload says so.
+
+To make route 2 possible the checksum spans in
+`guzzionboard/ecu_image_checksums.py` now cover the families that store their value:
+`marelli_7sm` (sum + complement pair), `marelli_15x` (the correction word; the target
+is a constant the writer compares against, never a value it sets) and
+`continental_m3c` (the CRC-16 word). An edit *inside* a checksum field is still
+refused, so a repair can never paper over an operator's change to the checksum.
+
+## The scriptable bench
+
+```bash
+python3 scripts/tune_bench.py readiness --verbose        # what can be tuned, and why not
+python3 scripts/tune_bench.py gaps                       # makes with no definition
+python3 scripts/tune_bench.py steps --make "Moto Guzzi" --profile 7sm
+python3 scripts/tune_bench.py example --make "Moto Guzzi" --profile 7sm \
+    --definition 7SM_MotoGuzzi_1400_EURO4_V1.04.xdf --image stock.bin > plan.json
+python3 scripts/tune_bench.py build --plan plan.json             # prints the reviewed plan
+python3 scripts/tune_bench.py build --plan plan.json --yes       # writes the tune file
+```
+
+`build` without `--yes` is a dry run: it prints the plan hash, the source hash, the
+output hash and the acknowledgement, and writes nothing. `--yes` is the confirmation
+step, not a bypass - the acknowledgement still has to match exactly in the code path
+that builds.
+
+## Authoring a definition for a make that has none
+
+Seven makes have profiles and vehicle mappings but no definition:
+Harley-Davidson (170 models), Kawasaki (46), Yamaha (21), Suzuki (13), Vespa (6),
+Royal Enfield (3) and Triumph (2). `definition_authoring` provides the two honest
+tools for closing that gap and deliberately not the third:
+
+- **`screen_image()` / `POST /api/tune/definitions/screen`** lists the regions of a
+  dump with table-like entropy and the shapes that would fit them. It reports
+  `start`, `end`, `entropy` and candidate `(rows, cols, element_bytes)` - and never
+  a title. A region is consistency evidence, not a table identity, and no auditor
+  found one.
+- **`build_definition()` / `POST /api/tune/definitions/build`** writes a valid
+  XDF 1.60 file - but only when every table carries an `address`, `rows`, `cols`,
+  `element_bytes` and a `source` of at least a sentence, plus a definition-level
+  provenance statement. The output is written to `~/.guzzionboard/authored-xdfs`,
+  labelled `authored-not-reviewed`, and is never added to the bundled library by
+  the API.
+- **It does not invent addresses.** That is the third thing, and it is absent on
+  purpose: a fabricated address renders plausible numbers from whatever bytes sit
+  there, which is worse than an empty library.
+
+Covered by `tests/test_tune_readiness.py`, including the refusals: an unattributed
+table, a two-word "source", a definition with no provenance, an expired session, a
+stale plan hash and a missing acknowledgement.
+
+## What is still missing
+
+| Gap | Consequence |
+| --- | --- |
+| No definition for 7 makes | no tables to edit, whatever the protocol supports |
+| 13 Buell definitions with no vehicle mapping | edit path exists, no catalog gate to report against |
+| No read for most families | an image must come from elsewhere and carries no workspace provenance |
+| No in-image checksum implementation for 5AM/59M/MIU G3 | the value travels in the 31 01 frame; a tune file cannot be certified here |
+| Write gate closed everywhere | nothing here flashes; see [programming](PROGRAMMING.md) and [physical validation](PHYSICAL_VALIDATION.md) |

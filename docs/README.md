@@ -43,6 +43,7 @@ snapshots at the end. Start with the first group.
 | --- | --- |
 | [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [TunerPro RE agent prompt](TUNERPRO_RE_PROMPT.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, the remaining TunerPro questions with an execution prompt, and the plugin contract |
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
+| [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
 | [Recommendation packages](RECOMMENDATION_PACKAGES.md) | The evidence format a map change must carry |
 | [Protocol updates](PROTOCOL_UPDATES.md) · [Hosted read sharing](HOSTED_READ_SHARING.md) · [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) | The signed-update and opt-in sharing paths |
 | [Offline toolkit](OFFLINE_TOOLKIT.md) · [Format tools](FORMAT_TOOLS.md) · [Bench calculators](BENCH_CALCULATORS.md) | Tools that never touch a motorcycle |
@@ -145,6 +146,10 @@ Bounded, static reviews of what public sources support per brand, each with the
 receipts, the offline analyzers that implement the mechanics, and an explicit
 list of what is *not* established. Nothing here enables a physical read, write
 or recovery path.
+
+What this means for editing is summarised in
+[tuning per motorcycle](TUNING_PER_MOTORCYCLE.md); the audits are the reason seven
+makes still have no definition.
 
 - [Harley Delphi](audits/2026-12-08-harley-delphi-public-research.md) · [REA Harley reference analysis](audits/2026-12-08-rea-harley-reference-analysis.md) — with `scripts/inspect_harley_delphi.py`, the passive `scripts/analyze_harley_j1850.py` log analyzer, `scripts/analyze_harley_uds_capture.py` and `scripts/build_harley_evidence_manifest.py`.
 - [Kawasaki](audits/2026-12-08-kawasaki-public-research.md) — with the invented-fixture lab in `scripts/synthetic_kawasaki_lab.py` and the read-only `scripts/analyze_kawasaki_capture.py`.

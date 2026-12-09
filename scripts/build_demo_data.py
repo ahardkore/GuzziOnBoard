@@ -35,6 +35,7 @@ from guzzionboard import tools as tools_mod
 from guzzionboard.catalog import CATALOG_DIR, ECU_DIR, load_catalog
 from guzzionboard.derived import CHANNELS as DERIVED_CHANNELS
 from guzzionboard.maps import BUNDLED_XDF_DIR, library_payload, load_bundled_xdfs
+from guzzionboard.tune_readiness import readiness_report
 from guzzionboard.transports.simulator import FAULTS as SIM_FAULTS
 from guzzionboard.transports.simulator import SimulatedEcu
 from guzzionboard.workstation import Workstation
@@ -194,6 +195,10 @@ def build() -> dict:
             for name, w in sorted(rpmsignal.PRESETS.items())
         },
         "xdfs": _xdf_index(),
+        # What can be tuned per make, and which stage blocks the rest. Derived
+        # from the catalog and the definition library, so the hosted view cannot
+        # claim an edit path the desktop build does not have.
+        "tune_readiness": readiness_report(),
     }
 
 

@@ -1666,6 +1666,15 @@
     '/api/maps/analyze-log': 'Offline map log overlay',
     '/api/maps/preview': 'Map build preview',
     '/api/maps/build': 'Evidence-backed map builder',
+    /* The guided tuning workflow reads and writes files on the operator's
+     * disk; the readiness and gap views are answered in demo-lab.js instead. */
+    '/api/tune/sessions': 'Guided tuning workflow',
+    '/api/tune/definition': 'Guided tuning workflow',
+    '/api/tune/source': 'Guided tuning workflow',
+    '/api/tune/edits': 'Guided tuning workflow',
+    '/api/tune/finalize': 'Guided tuning workflow',
+    '/api/tune/definitions/screen': 'Definition authoring',
+    '/api/tune/definitions/build': 'Definition authoring',
     '/api/report': 'Report export',
     '/api/sessions/events': 'Session events',
     '/api/sessions/replay': 'Session replay',

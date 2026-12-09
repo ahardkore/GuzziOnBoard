@@ -36,6 +36,7 @@ from . import (
     buell_ddfi,
     buell_epr,
     canlog,
+    definition_authoring,
     ecu_image_checksums,
     harley_hdlan_listen,
     harley_memory,
@@ -55,6 +56,8 @@ from . import (
     rusefi_tune,
     sessiondiff,
     tools,
+    tune_readiness,
+    tune_workflow,
     tunerpro,
     yamaha_mt03_listen,
 )
@@ -394,6 +397,12 @@ class Api:
     def __init__(self, workstation: Workstation, *, desktop=None):
         self.ws = workstation
         self.desktop = desktop
+        #: The guided tuning workflow's sessions. Kept on the Api rather than on
+        #: the workstation because a half-finished editing pass is request
+        #: state: it has a loaded image, a passed liability acknowledgement and
+        #: a reviewed plan hash, none of which belong in the connection state or
+        #: in a saved session file.
+        self._tune = tune_workflow.TuneWorkflow()
         #: Guards the per-request state below. ``ThreadingHTTPServer`` runs
         #: every request on its own thread, and the page overlaps requests by
         #: design (ribbon buttons, keyboard shortcuts, a status poll every five
@@ -2045,6 +2054,121 @@ class Api:
             })
         return 201, result
 
+    # -- guided tuning: readiness, then one step at a time ---------------
+    def get_tune_readiness(self, query: dict) -> tuple[int, dict]:
+        """What each make in the catalog can edit today, and what blocks a flash.
+
+        Read-only and image-free: it joins the catalog, the bundled definition
+        library and the shipped checksum implementations. It never opens a
+        transport, so it is safe to call before anything is connected - that is
+        the point, since the answer decides whether connecting is worth it.
+        """
+        return 200, tune_readiness.readiness_report()
+
+    def get_tune_definitions(self, query: dict) -> tuple[int, dict]:
+        """The definition-coverage gap, make by make, and how to close one."""
+        return 200, {
+            "gaps": definition_authoring.coverage_gap(),
+            "screen_help": (
+                "POST an image path to /api/tune/definitions/screen to list the "
+                "regions a definition could claim. A region is consistency "
+                "evidence, not a table identity."
+            ),
+            "build_help": (
+                "POST /api/tune/definitions/build with per-table provenance to "
+                "write an unreviewed .xdf under the user data directory. It is "
+                "never added to the bundled library by this API."
+            ),
+        }
+
+    def post_tune_session(self, body: dict) -> tuple[int, dict]:
+        """Open a guided session for one make/profile the readiness view offers."""
+        try:
+            session = self._tune.start(
+                str(body.get("make") or ""), str(body.get("profile") or "")
+            )
+        except (tune_workflow.WorkflowError, CatalogError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        return 201, {"step": "start", "status": session.status()}
+
+    def post_tune_definition(self, body: dict) -> tuple[int, dict]:
+        try:
+            session = self._tune.session(str(body.get("session_id") or ""))
+            result = self._tune.choose_definition(
+                session, str(body.get("definition") or "")
+            )
+        except (tune_workflow.WorkflowError, XdfError, OSError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        return 200, result
+
+    def post_tune_source(self, body: dict) -> tuple[int, dict]:
+        try:
+            session = self._tune.session(str(body.get("session_id") or ""))
+            base = body.get("address_base")
+            if base is not None and (isinstance(base, bool) or not isinstance(base, int)):
+                raise tune_workflow.WorkflowError("address_base must be an integer")
+            result = self._tune.choose_source(
+                session, str(body.get("path") or ""), address_base=base
+            )
+        except (tune_workflow.WorkflowError, OSError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        return 200, result
+
+    def post_tune_edits(self, body: dict) -> tuple[int, dict]:
+        """Validate edits against the loaded image; nothing is written here."""
+        try:
+            session = self._tune.session(str(body.get("session_id") or ""))
+            result = self._tune.set_edits(session, body.get("changes"))
+        except (tune_workflow.WorkflowError, TuningError, XdfError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        return 200, result
+
+    def post_tune_finalize(self, body: dict) -> tuple[int, dict]:
+        """Build the tune file, through the same gate as /api/maps/build."""
+        try:
+            session = self._tune.session(str(body.get("session_id") or ""))
+            result = self._tune.finalize(
+                session,
+                acknowledgement=str(body.get("acknowledgement") or ""),
+                recommendation=body.get("recommendation"),
+                expected_plan_sha256=str(body.get("expected_plan_sha256") or ""),
+                accept_non_base_source=bool(body.get("accept_non_base_source", True)),
+                apply_checksum_repair=bool(body.get("apply_checksum_repair")),
+            )
+        except (tune_workflow.WorkflowError, TuningError, XdfError, OSError) as exc:
+            return 400, tune_workflow.error_payload(exc)
+        if self.ws.log is not None:
+            self.ws.log.action("tune_workflow_finalize", {
+                "make": session.make,
+                "profile": session.profile,
+                "source_sha256": session.source_sha256,
+                "output_sha256": result["manifest"]["output_sha256"],
+                "output_path": result["path"],
+                "xdf": session.definition,
+                "changes": len(result["changes"]),
+                "liability_acknowledged": True,
+                "writes_ecu": False,
+            })
+        return 201, result
+
+    def post_tune_screen(self, body: dict) -> tuple[int, dict]:
+        """List the regions of a dump that a definition could claim."""
+        path = body.get("path")
+        if not path:
+            return 400, {"error": "an image 'path' is required"}
+        try:
+            return 200, definition_authoring.screen_image(str(path))
+        except (definition_authoring.DefinitionError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tune_definition_build(self, body: dict) -> tuple[int, dict]:
+        """Write an authored, unreviewed definition; never into the library."""
+        try:
+            result = definition_authoring.build_definition(body.get("definition"))
+        except definition_authoring.DefinitionError as exc:
+            return 400, {"error": str(exc)}
+        return 201, result
+
     def post_programming_enable(self, body: dict) -> tuple[int, dict]:
         self.ws.gate.enable_programming(body.get("acknowledgement", ""))
         if body.get("allow_unverified_keys"):
@@ -2943,6 +3067,8 @@ ROUTES_GET = {
     "/api/report": "get_report",
     "/api/maps": "get_maps",
     "/api/maps/library": "get_map_library",
+    "/api/tune/readiness": "get_tune_readiness",
+    "/api/tune/definitions": "get_tune_definitions",
     "/api/checksum-providers": "get_checksum_providers",
     "/api/recommendations": "get_recommendation_packages",
     "/api/physical-validation": "get_physical_validation",
@@ -2988,6 +3114,13 @@ ROUTES_POST = {
     "/api/maps/harley-research-export": "post_maps_harley_research_export",
     "/api/maps/research-export": "post_maps_research_export",
     "/api/maps/build": "post_maps_build",
+    "/api/tune/sessions": "post_tune_session",
+    "/api/tune/definition": "post_tune_definition",
+    "/api/tune/source": "post_tune_source",
+    "/api/tune/edits": "post_tune_edits",
+    "/api/tune/finalize": "post_tune_finalize",
+    "/api/tune/definitions/screen": "post_tune_screen",
+    "/api/tune/definitions/build": "post_tune_definition_build",
     "/api/recommendations/validate": "post_recommendation_validate",
     "/api/physical-validation/validate": "post_physical_validation_validate",
     "/api/protocol-updates/check": "post_protocol_updates_check",

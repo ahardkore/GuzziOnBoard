@@ -226,6 +226,7 @@ The full index is [docs/README.md](docs/README.md). The most-used guides:
 | ECU coverage, evidence and protocols | [Protocol notes](docs/PROTOCOL_NOTES.md) · [Physical validation](docs/PHYSICAL_VALIDATION.md) · [Hosted read sharing](docs/HOSTED_READ_SHARING.md) · [Cloudflare deployment](docs/CLOUDFLARE_DEPLOYMENT.md) |
 | XDFs, maps and checksum providers | [XDF library](docs/XDF_LIBRARY.md) · [Checksum plugins](docs/CHECKSUM_PLUGINS.md) |
 | ECU number, vehicle research and tuning gaps | [ECU number research](docs/ECU_NUMBER_RESEARCH.md) · [Tuning gaps by family](docs/TUNING_GAPS_BY_FAMILY.md) |
+| What can be tuned per make, and what blocks a flash | [Tuning per motorcycle](docs/TUNING_PER_MOTORCYCLE.md) |
 | Harley diagnostics and Delphi research | [Harley tuning](docs/HARLEY_TUNING.md) |
 | Programming and recovery boundaries | [Programming](docs/PROGRAMMING.md) |
 | Workshop utilities and multi-brand sources | [Workshop tools](docs/WORKSHOP_REFERENCE_TOOLS.md) · [External research](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) · [Source review](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) |

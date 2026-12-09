@@ -125,3 +125,36 @@ shared Python/browser zero-decimal precision fix, each pinned by regressions.
 
 - [Multifamily research](TUNING_MULTIFAMILY_RESEARCH.md) — bounded Honda, Suzuki, Kawasaki and Yamaha evidence expansion; partial coverage, not four supported families.
 - [ID resolution findings](TUNING_ID_RESOLUTION_FINDINGS.md) — TunerPro ID registration and duplicate references, from the pinned `XDFEditor.dll` builds.
+
+## Static audits (dated 2026-12-08, read-only)
+
+These are the recorded output of the offline auditors in `scripts/` that this
+project now ships, not application behaviour. Each dated document has a
+machine-readable report beside it, and each report names the commit and
+tracked-tree digest it was produced from. A clean report means the catalog and
+source are coherent under those checks; it never means an ECU, adapter or
+vehicle was validated.
+
+- [Catalog gap closure](audits/2026-12-08-guzzionboard-catalog-gap-closure.md) · [protocol dispatch](audits/2026-12-08-guzzionboard-protocol-dispatch-audit.md) — `scripts/audit_guzzionboard_catalog.py` and `scripts/audit_guzzionboard_protocol_dispatch.py`: catalog integrity, declared-vs-dispatch protocol references.
+- [Source and catalog reconciliation](audits/2026-12-08-guzzionboard-source-catalog-reconciliation.md) — `scripts/reverse_engineer_guzzionboard_sources.py` and `scripts/reconcile_guzzionboard_source_catalog.py`: an AST-only source ledger reconciled against the catalog audit.
+- [Motorcycle installer inventory](audits/2026-12-08-motorcycle-installer-inventory.md) — the Inno Setup 5 reader in `scripts/extract_inno5_installer.py`, alongside the existing Inno Setup 7 reader.
+
+## Brand public-research audits (dated 2026-12-08, research-only)
+
+Bounded, static reviews of what public sources support per brand, each with the
+receipts, the offline analyzers that implement the mechanics, and an explicit
+list of what is *not* established. Nothing here enables a physical read, write
+or recovery path.
+
+- [Harley Delphi](audits/2026-12-08-harley-delphi-public-research.md) · [REA Harley reference analysis](audits/2026-12-08-rea-harley-reference-analysis.md) — with `scripts/inspect_harley_delphi.py`, the passive `scripts/analyze_harley_j1850.py` log analyzer, `scripts/analyze_harley_uds_capture.py` and `scripts/build_harley_evidence_manifest.py`.
+- [Kawasaki](audits/2026-12-08-kawasaki-public-research.md) — with the invented-fixture lab in `scripts/synthetic_kawasaki_lab.py` and the read-only `scripts/analyze_kawasaki_capture.py`.
+- [Buell DDFI/EBR](audits/2026-12-08-buell-ddfi-public-research.md) · [Ducati](audits/2026-12-08-ducati-public-research.md) · [Yamaha](audits/2026-12-08-yamaha-public-research.md) · [Moto Guzzi / Magneti Marelli](audits/2026-12-08-moto-guzzi-marelli-public-research.md) — source review only; these add no new protocol lane.
+
+## Proposals (open, not implemented)
+
+- [Harley Delphi target-evidence intake](proposals/harley-delphi-target-intake.md) — the provenance form a Harley submission must carry before it is evaluated.
+- [Harley Delphi J1850 research draft](proposals/harley-delphi-j1850-research.md) — the draft that the dated Harley audit above supersedes; kept as a proposal because it is not enabled in the product.
+
+The `scripts/test_*.py` modules beside the auditors are their standard-library
+regression suite; `python3 -m unittest discover -s scripts -p 'test_*.py'` runs
+them, and CI runs the same command.

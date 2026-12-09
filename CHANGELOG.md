@@ -2,6 +2,39 @@
 
 ### Added
 
+- **Four offline auditors and six standalone analyzers now ship with the tree,
+  with the dated reports they produced.** The catalog gap auditor
+  (`scripts/audit_guzzionboard_catalog.py`) validates profile ids, required
+  objects, write/identity gates, vehicle references and XDF coverage across all
+  60 profiles and 637 vehicle mappings; the protocol-dispatch auditor
+  (`scripts/audit_guzzionboard_protocol_dispatch.py`) compares catalog
+  `session.protocol` values against literal references and session constructors
+  in `diagnostics.py`; the AST-only source ledger
+  (`scripts/reverse_engineer_guzzionboard_sources.py`) and its reconciler
+  (`scripts/reconcile_guzzionboard_source_catalog.py`) cross-check source and
+  catalog receipts. All four refuse to overwrite a report, refuse an output
+  inside the inspected checkout, and record the commit plus tracked-tree digest
+  they ran against. Reports live under `docs/audits/` with their dated
+  narratives, indexed from `docs/README.md`.
+- **Passive capture analyzers that never open a transport.** `analyze_harley_j1850.py`
+  reads saved J1850 text logs, `analyze_harley_uds_capture.py` checks Harley
+  CAN/ISO-TP structure and sequence numbers while reporting payload hashes
+  rather than bytes, `inspect_harley_delphi.py` and
+  `build_harley_evidence_manifest.py` produce privacy-conscious image
+  inspections and manifests, `synthetic_kawasaki_lab.py` generates and verifies
+  an explicitly invented Kawasaki-shaped fixture, and
+  `analyze_kawasaki_capture.py` scores a capture against one named source lane.
+  A structurally valid capture or a finished analysis is not ECU fitment,
+  authorization, write success or recovery, and every output says so.
+- **`scripts/extract_inno5_installer.py` reads the legacy Inno Setup 5
+  installers** the Inno Setup 7 reader could not, without executing them:
+  LZMA setup blocks, method-dispatched file chunks and SHA-1 verification of
+  every extracted file.
+- **The auditor test suite runs in CI.** The ten `scripts/test_*.py` modules
+  (82 standard-library tests) are run by a new `static` step, so an auditor that
+  stops matching its committed report or its contract fails the build instead
+  of quietly rotting. See `docs/README.md`.
+
 - **One command restores every pinned research input, and the Honda/A01 gate is
   green from a clean checkout.** `experiments/tuning-installers/restore_research_inputs.py`
   verifies — or, with `--fetch`, downloads through `gh` — all 349 pinned public

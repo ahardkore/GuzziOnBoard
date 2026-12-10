@@ -1,0 +1,2842 @@
+{
+  "brands": [
+    {
+      "make": "Aprilia",
+      "memory_read_profile_count": 1,
+      "physical_profile_count": 3,
+      "profile_count": 5,
+      "profile_ids": [
+        "15p",
+        "16m",
+        "5am",
+        "7sm",
+        "miu1"
+      ],
+      "vehicle_count": 21,
+      "xdf_count": 18
+    },
+    {
+      "make": "BMW Motorrad",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 1,
+      "profile_count": 2,
+      "profile_ids": [
+        "7sm",
+        "bmw_can_research"
+      ],
+      "vehicle_count": 10,
+      "xdf_count": 1
+    },
+    {
+      "make": "Ducati",
+      "memory_read_profile_count": 1,
+      "physical_profile_count": 2,
+      "profile_count": 5,
+      "profile_ids": [
+        "15m",
+        "16m",
+        "59m",
+        "5am",
+        "p8"
+      ],
+      "vehicle_count": 52,
+      "xdf_count": 29
+    },
+    {
+      "make": "GasGas",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 1,
+      "profile_ids": [
+        "mbc1"
+      ],
+      "vehicle_count": 3,
+      "xdf_count": 3
+    },
+    {
+      "make": "Gilera",
+      "memory_read_profile_count": 1,
+      "physical_profile_count": 1,
+      "profile_count": 3,
+      "profile_ids": [
+        "15p",
+        "5am",
+        "miu1"
+      ],
+      "vehicle_count": 5,
+      "xdf_count": 2
+    },
+    {
+      "make": "Harley-Davidson",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 2,
+      "profile_count": 2,
+      "profile_ids": [
+        "harley_delphi_can_uds",
+        "harley_j1850_harleydroid"
+      ],
+      "vehicle_count": 207,
+      "xdf_count": 0
+    },
+    {
+      "make": "Honda",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 2,
+      "profile_count": 11,
+      "profile_ids": [
+        "bikestudio_reference_only",
+        "honda_cb500_mgz_a03",
+        "honda_cb500_mjw",
+        "honda_cbr1000rr_2012_us",
+        "honda_cbr1000rr_mel",
+        "honda_cbr600rr_2005",
+        "honda_crf110f_kyk",
+        "honda_msx125_k26_911",
+        "honda_msx125_k26_sf",
+        "honda_pgmfi_research",
+        "honda_z125m_k0f"
+      ],
+      "vehicle_count": 129,
+      "xdf_count": 21
+    },
+    {
+      "make": "Husqvarna",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 1,
+      "profile_ids": [
+        "mbc1"
+      ],
+      "vehicle_count": 1,
+      "xdf_count": 1
+    },
+    {
+      "make": "Kawasaki",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 4,
+      "profile_count": 7,
+      "profile_ids": [
+        "kawasaki_er6n_2006",
+        "kawasaki_kds_research",
+        "kawasaki_ninja650_2023_2026",
+        "kawasaki_ninja7_hybrid",
+        "kawasaki_versys650_2012",
+        "kawasaki_z650_2023_2026",
+        "kawasaki_zx6r_636_2024_2026"
+      ],
+      "vehicle_count": 55,
+      "xdf_count": 0
+    },
+    {
+      "make": "Malaguti",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 1,
+      "profile_ids": [
+        "15p"
+      ],
+      "vehicle_count": 1,
+      "xdf_count": 1
+    },
+    {
+      "make": "Moto Guzzi",
+      "memory_read_profile_count": 1,
+      "physical_profile_count": 3,
+      "profile_count": 10,
+      "profile_ids": [
+        "11mp",
+        "15m",
+        "15rc",
+        "16m",
+        "5am",
+        "7sm",
+        "miug3",
+        "miug4",
+        "p7",
+        "p8"
+      ],
+      "vehicle_count": 84,
+      "xdf_count": 24
+    },
+    {
+      "make": "Moto Morini",
+      "memory_read_profile_count": 1,
+      "physical_profile_count": 1,
+      "profile_count": 2,
+      "profile_ids": [
+        "15p",
+        "5am"
+      ],
+      "vehicle_count": 6,
+      "xdf_count": 4
+    },
+    {
+      "make": "Piaggio",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 3,
+      "profile_ids": [
+        "15p",
+        "miu1",
+        "miug3"
+      ],
+      "vehicle_count": 10,
+      "xdf_count": 10
+    },
+    {
+      "make": "Royal Enfield",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 1,
+      "profile_count": 1,
+      "profile_ids": [
+        "generic_obd_can_11bit"
+      ],
+      "vehicle_count": 3,
+      "xdf_count": 0
+    },
+    {
+      "make": "Scomadi",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 1,
+      "profile_ids": [
+        "miu1"
+      ],
+      "vehicle_count": 1,
+      "xdf_count": 1
+    },
+    {
+      "make": "Suzuki",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 7,
+      "profile_count": 7,
+      "profile_ids": [
+        "suzuki_dl650_2017_research",
+        "suzuki_gsxr1000_2004",
+        "suzuki_gsxr600_2011",
+        "suzuki_sds_generic_research",
+        "suzuki_sds_gsxr_research",
+        "suzuki_sv650_2003",
+        "suzuki_sv650ak7_2007"
+      ],
+      "vehicle_count": 20,
+      "xdf_count": 0
+    },
+    {
+      "make": "Triumph",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 2,
+      "profile_count": 2,
+      "profile_ids": [
+        "triumph_bonneville_865_2009",
+        "triumph_daytona_675_2012"
+      ],
+      "vehicle_count": 2,
+      "xdf_count": 0
+    },
+    {
+      "make": "Vespa",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 2,
+      "profile_ids": [
+        "miu1",
+        "miug3"
+      ],
+      "vehicle_count": 6,
+      "xdf_count": 10
+    },
+    {
+      "make": "Yamaha",
+      "memory_read_profile_count": 0,
+      "physical_profile_count": 0,
+      "profile_count": 2,
+      "profile_ids": [
+        "bikestudio_reference_only",
+        "yamaha_kline_research"
+      ],
+      "vehicle_count": 21,
+      "xdf_count": 0
+    }
+  ],
+  "counts": {
+    "brands": 19,
+    "profile_gap_codes": {
+      "authenticated_identity_not_admitted": 39,
+      "complete_read_not_independently_verified": 3,
+      "live_capability_without_physical_support": 6,
+      "memory_geometry_incomplete": 2,
+      "memory_read_without_declared_capability": 2,
+      "memory_read_not_admitted": 57,
+      "missing_explicit_identity_gate": 10,
+      "missing_explicit_simulator_gate": 13,
+      "no_bundled_xdf_for_mapped_brand": 20,
+      "no_enabled_diagnostic_capability": 26,
+      "no_vehicle_mapping": 14
+    },
+    "profiles": 60,
+    "vehicle_mappings": 637,
+    "xdf_files": 128
+  },
+  "errors": [],
+  "file_receipts": {
+    "guzzionboard/catalog/dtc_manufacturer.json": {
+      "bytes": 5405,
+      "sha256": "2b5164c93abe2f3e7d89a21febb8cd5ffc1fe05e500e3dcc38942d978293dd8e"
+    },
+    "guzzionboard/catalog/dtc_sae.json": {
+      "bytes": 4038,
+      "sha256": "d09a8c7a9886aac1db3ae6b7b13a286a67b3de1447638c5120d5e09845dfbc13"
+    },
+    "guzzionboard/catalog/ecmspy_buell.json": {
+      "bytes": 2328126,
+      "sha256": "1021d81bc38e5573f97ef273b82c71098e1d1ac49c6be21e2a84d41f29306088"
+    },
+    "guzzionboard/catalog/ecus/11mp.json": {
+      "bytes": 2696,
+      "sha256": "d616bd42d31cd12d57034f1d0b9686c99413195fc9e99307df289dd69b9fa9af"
+    },
+    "guzzionboard/catalog/ecus/15m.json": {
+      "bytes": 1886,
+      "sha256": "1c5e151a746344d1d0e439f08b00165006c242a427d3391d27ce51500a4e9ab5"
+    },
+    "guzzionboard/catalog/ecus/15p.json": {
+      "bytes": 1563,
+      "sha256": "ea13e5e6da0d169129d0c36dc25290a944f8676b811e40c24e3df2e106218ca2"
+    },
+    "guzzionboard/catalog/ecus/15rc.json": {
+      "bytes": 1798,
+      "sha256": "d5cf068fc7b9c43105307de4f8ec2b2c4f256baeb656ad41e2c7a78a2d668393"
+    },
+    "guzzionboard/catalog/ecus/16m.json": {
+      "bytes": 5144,
+      "sha256": "b2ac98b614df4cad933fae63d92e24705272f55f9727a2b16a9233649d788f0f"
+    },
+    "guzzionboard/catalog/ecus/59m.json": {
+      "bytes": 2311,
+      "sha256": "b39f1fbe067e5055f239bacfe05089cfdae397d3c379bf94742605a78ccbbe8c"
+    },
+    "guzzionboard/catalog/ecus/5am.json": {
+      "bytes": 29550,
+      "sha256": "4f5f087c92dd9cfb0501b627ad8f5253fead79f12e4f323a882c4c910900337f"
+    },
+    "guzzionboard/catalog/ecus/7sm.json": {
+      "bytes": 2693,
+      "sha256": "84aa438fd9f23ba250c24fcaa932bc702ba45b6317d832a9a5a7a905ace58844"
+    },
+    "guzzionboard/catalog/ecus/bikestudio_reference_only.json": {
+      "bytes": 1147,
+      "sha256": "e6ffa24558c91c8f6ef6b5385c90f5db775188627212e422e373910642255cc1"
+    },
+    "guzzionboard/catalog/ecus/bmw_can_research.json": {
+      "bytes": 2081,
+      "sha256": "e02df1697dd1ae7c5dce822c6b88b3f70a3e280e67641cd5617f8120877ca01e"
+    },
+    "guzzionboard/catalog/ecus/delphi_mt05_kline_research.json": {
+      "bytes": 1479,
+      "sha256": "24f21f0e7c38935323bc425f8afd4d7705c60febb8b0b063ae7469237023700a"
+    },
+    "guzzionboard/catalog/ecus/generic_kwp2000_kline.json": {
+      "bytes": 2138,
+      "sha256": "a4d030965eb884ce707c9f4dd3cd364f50721a31c4da74b067f41fd8f28a0a0e"
+    },
+    "guzzionboard/catalog/ecus/generic_obd_can_11bit.json": {
+      "bytes": 5682,
+      "sha256": "2bb5c7031d5bc7c98cf7b6b046d070ac41b9ee879c4c8dd386ffa711fd12c63c"
+    },
+    "guzzionboard/catalog/ecus/generic_obd_iso9141_kline.json": {
+      "bytes": 5757,
+      "sha256": "ce6a0938fbf87d69e8ef9687a313317751b0854d362ce6c3ad193e8b16449aca"
+    },
+    "guzzionboard/catalog/ecus/generic_uds_can_11bit.json": {
+      "bytes": 2084,
+      "sha256": "615bab0b48faf92447e196cc540407205e5dc1057b68f52fe040d73d7402156a"
+    },
+    "guzzionboard/catalog/ecus/harley_delphi_can_uds.json": {
+      "bytes": 2945,
+      "sha256": "c84ba59e92d32eb895a4ff27a0c661581102928f38ce2e48b17ca4b26a8be60d"
+    },
+    "guzzionboard/catalog/ecus/harley_j1850_harleydroid.json": {
+      "bytes": 2275,
+      "sha256": "25be57ba8bff26291c3210e39a0c50902e780bae738399127e41b4e43aa091c3"
+    },
+    "guzzionboard/catalog/ecus/honda_cb500_mgz_a03.json": {
+      "bytes": 1733,
+      "sha256": "091a3e6effe2a928c3d150cdde6d793b0213f5c41832e96769685f29e99bc5db"
+    },
+    "guzzionboard/catalog/ecus/honda_cb500_mjw.json": {
+      "bytes": 1806,
+      "sha256": "cddd5c4c7fc1b604a0f42003980311b7f88973591c4531aa14d466d994b3405f"
+    },
+    "guzzionboard/catalog/ecus/honda_cb500f_dashble.json": {
+      "bytes": 5392,
+      "sha256": "e799d0178c10b453ea8954ad7eb447c331f2e66e8fde1ca6a3af86ff3738f114"
+    },
+    "guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json": {
+      "bytes": 2952,
+      "sha256": "ec7c44338c0962aa6f359a215151e70862113ed17945041651c7a4c1a3901d67"
+    },
+    "guzzionboard/catalog/ecus/honda_cbr1000rr_mel.json": {
+      "bytes": 1795,
+      "sha256": "5a869458198a678d0cd4fcde642f58aaec155a9b38dd2e8a0c7883ea2fc001df"
+    },
+    "guzzionboard/catalog/ecus/honda_cbr600rr_2005.json": {
+      "bytes": 4377,
+      "sha256": "51d230f7f719dda03fcfb44abf5505f4c8978b13dc64dfd9b9b91d04d723d3ac"
+    },
+    "guzzionboard/catalog/ecus/honda_crf110f_kyk.json": {
+      "bytes": 1778,
+      "sha256": "b6bf790c4c52bd77f2f13acc3d30e587c6f3fd358a1dcbdf3da015bcf37c597c"
+    },
+    "guzzionboard/catalog/ecus/honda_ctx700_minidash.json": {
+      "bytes": 4451,
+      "sha256": "46f4543e1f145c005a17909a1066639c45d38b3c5c1dadd5cd2dbc69deff5884"
+    },
+    "guzzionboard/catalog/ecus/honda_msx125_k26_911.json": {
+      "bytes": 1836,
+      "sha256": "6738caf5df4b61697b73e89a493008726bd17b1bba4193f3714702be52e33f01"
+    },
+    "guzzionboard/catalog/ecus/honda_msx125_k26_sf.json": {
+      "bytes": 1852,
+      "sha256": "e9743426a611e953eb59f0fad2ad576782803d91520a39dc7e5625ac7bdc34f4"
+    },
+    "guzzionboard/catalog/ecus/honda_pgmfi_flash_research.json": {
+      "bytes": 4712,
+      "sha256": "e9f951351a5ccf083f6b00686c93f99d5f8c5e25be5366b00d1f3d7c1df39614"
+    },
+    "guzzionboard/catalog/ecus/honda_pgmfi_research.json": {
+      "bytes": 7817,
+      "sha256": "9fc75ed4faf042460a275ecd63e37c5ffcb7473f9e6d77a8eecaec88436d4461"
+    },
+    "guzzionboard/catalog/ecus/honda_z125m_k0f.json": {
+      "bytes": 1790,
+      "sha256": "17107abc690e986c9a5b191b353653a73e814e5693e0822de2b708234d9d13c0"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_er6n_2006.json": {
+      "bytes": 3957,
+      "sha256": "add4335bbda6ebbd0c23c6ab350d47f4cfdb2a83aa2cba1a04c2e301d25f15ab"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_kds3_can_research.json": {
+      "bytes": 1277,
+      "sha256": "9c8f84a82a80eca42188ab1a9bde702d53097a2ab1b48a2ee3a565c92a0d6e70"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_kds_generic_research.json": {
+      "bytes": 3780,
+      "sha256": "450249c2fd5d54becbe104165a37ac76ed37982d63506b527e54e72b3a029734"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_kds_research.json": {
+      "bytes": 2965,
+      "sha256": "52d1749481f5054f27ff40118b5cff34500d761df9b7a0eeead689c41fe50643"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_ninja650_2023_2026.json": {
+      "bytes": 1272,
+      "sha256": "7569f35c4ab4cce58ce9f101f2eb9bdcbe685ff3fe2cb4f97b4803c6e75021e7"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_ninja7_hybrid.json": {
+      "bytes": 3636,
+      "sha256": "2410e4c25de8f0a40ae3dd6f56e88844ca1781a91139361683b3c2114fcf027f"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_versys650_2012.json": {
+      "bytes": 2852,
+      "sha256": "80899ff74d1ca4af31a1edf1185d4b864cf6fafb16966ea951e5fd54b1e249b5"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_z650_2023_2026.json": {
+      "bytes": 1332,
+      "sha256": "f384ac24d90f2835de55be4c62bb8a7b76088ed2977e6ec86a552c6bf794c3e8"
+    },
+    "guzzionboard/catalog/ecus/kawasaki_zx6r_636_2024_2026.json": {
+      "bytes": 1258,
+      "sha256": "0073ac972ecfdc382ca8484796cf3872fadfb942515d93af84b9c06a5cc6e5a2"
+    },
+    "guzzionboard/catalog/ecus/kmsk16_kline_research.json": {
+      "bytes": 1588,
+      "sha256": "87091e8e3d1729fcaf684f78b38385c45fbf193371c7cd73013ba5298817fe80"
+    },
+    "guzzionboard/catalog/ecus/ktm_690_can_research.json": {
+      "bytes": 1439,
+      "sha256": "f8799855d8d02e529fc22c8d643175645ba63f7182e7eb1c340d8f811c906969"
+    },
+    "guzzionboard/catalog/ecus/mana_tcu.json": {
+      "bytes": 2886,
+      "sha256": "d94ea388ec9b5523e48f4a0eb53aff2625923936e82c597e86ef185673e2dea1"
+    },
+    "guzzionboard/catalog/ecus/mbc1.json": {
+      "bytes": 1464,
+      "sha256": "b55ebf03f9bb0ae51babeb42d1fc7f51117fd976ae3a5a52b592097cd2be8dda"
+    },
+    "guzzionboard/catalog/ecus/miu1.json": {
+      "bytes": 1572,
+      "sha256": "76dc227275b3ff5559b902778c90072bc4c0adf998e8ebfe2ee72ba46676add7"
+    },
+    "guzzionboard/catalog/ecus/miug3.json": {
+      "bytes": 7205,
+      "sha256": "ef122ae1d2fdad6959886c98850a0a63c4c88dfcafb2160b8953377d6e744ff2"
+    },
+    "guzzionboard/catalog/ecus/miug4.json": {
+      "bytes": 3807,
+      "sha256": "e769a32180b4cb38f5e8a1c5399dab40937045fa8663bdf9f297d7b17cdf9636"
+    },
+    "guzzionboard/catalog/ecus/p7.json": {
+      "bytes": 1313,
+      "sha256": "15df93cc08acf73d49f6da2c2f311488871259c2af8b08120ec41cc51cf0cca8"
+    },
+    "guzzionboard/catalog/ecus/p8.json": {
+      "bytes": 2396,
+      "sha256": "fde1cd79b757108bf32b4ebceafedd55a80110419f32af7a233f3cbdd30c5357"
+    },
+    "guzzionboard/catalog/ecus/suzuki_dl650_2017_research.json": {
+      "bytes": 1981,
+      "sha256": "742df59bb19e269a34f72c524d14dd3efe867f7e67ae550972ae907c97373030"
+    },
+    "guzzionboard/catalog/ecus/suzuki_gsxr1000_2004.json": {
+      "bytes": 1896,
+      "sha256": "2d6684db9d87d2a784e31be8e4e487ba7d1e0fe5d4dd95abc84440a5c4db470f"
+    },
+    "guzzionboard/catalog/ecus/suzuki_gsxr600_2011.json": {
+      "bytes": 3443,
+      "sha256": "9e39030c99e45fd443abe33a8b1c5fd9deb2b5c4682474a946ed9da301d1d3ac"
+    },
+    "guzzionboard/catalog/ecus/suzuki_sds_generic_research.json": {
+      "bytes": 2872,
+      "sha256": "a621f4ff8f114fdcdb16ac4f24c03a386da29364614d684489b60334fab53ea5"
+    },
+    "guzzionboard/catalog/ecus/suzuki_sds_gsxr_research.json": {
+      "bytes": 2674,
+      "sha256": "df49510758255e01bfafa146dde91f43a3e98e2e80f89573f3d0797051dcd3bc"
+    },
+    "guzzionboard/catalog/ecus/suzuki_sv650_2003.json": {
+      "bytes": 2293,
+      "sha256": "c6cc9d6ab65d24e4477584878ca5a3ed1d608fd051310fb8596c363d5a224f0e"
+    },
+    "guzzionboard/catalog/ecus/suzuki_sv650ak7_2007.json": {
+      "bytes": 3065,
+      "sha256": "b93564d8e581bf5abc387312043ce7b6312d37bb870585f9ad85b8b78b598a04"
+    },
+    "guzzionboard/catalog/ecus/triumph_bonneville_865_2009.json": {
+      "bytes": 4427,
+      "sha256": "f8ca15bc879ed4c4a3b7e03fe6f469d40d1737082d36805284d41a249e780f68"
+    },
+    "guzzionboard/catalog/ecus/triumph_can_research.json": {
+      "bytes": 1709,
+      "sha256": "4c6dd7abdd9ea3b9c69b7cc6d7960a52ac41f2984dfc62a7d25236844c781765"
+    },
+    "guzzionboard/catalog/ecus/triumph_daytona_675_2012.json": {
+      "bytes": 3814,
+      "sha256": "4b76dd8df540b780ba8d0f3cf1a274a9f51fa501689db68ec1d9eeedbdc73b02"
+    },
+    "guzzionboard/catalog/ecus/yamaha_kline_research.json": {
+      "bytes": 4739,
+      "sha256": "e4c113aa244ae07e02c73bcd20dcdd9acf86fd09e9e701a02c128f5c2bcccd5f"
+    },
+    "guzzionboard/catalog/ecus/zero_sr_battery_can_research.json": {
+      "bytes": 1518,
+      "sha256": "083e975faf0f45e1e0b14c7b9bb6cbe5e81e9b91a61ff5485c97a65edcb98949"
+    },
+    "guzzionboard/catalog/protocol_keys.json": {
+      "bytes": 356,
+      "sha256": "f6b5aa75052a867a2def0c380d7d4020e17d935eeac400932840ac5116a8e414"
+    },
+    "guzzionboard/catalog/synthetic_approvals.json": {
+      "bytes": 4251,
+      "sha256": "a236b66c454c9316c6f9b8044d6be2fe2578fc2f4484f8d33582fe4bc9382ff4"
+    },
+    "guzzionboard/catalog/vehicles.json": {
+      "bytes": 267069,
+      "sha256": "5a712fd60da428c13c9aecdd89935833bf3134c2c3a940e2c7c55e751ce7736e"
+    },
+    "guzzionboard/xdfs/PROVENANCE.json": {
+      "bytes": 65287,
+      "sha256": "f2bc59e0f00433b05418b9b00fb66b489f58a82ac61b72663d0264726cd2efd1"
+    },
+    "guzzionboard/xdfs/aprilia/15P_1P0Z_V1.02.xdf": {
+      "bytes": 59154,
+      "sha256": "dd63d9379b0f4bccb48226e8dbc73a4f926983b68a00e93582a689e6d08c268d"
+    },
+    "guzzionboard/xdfs/aprilia/5AM_Aprilia_GP850_V1.00.xdf": {
+      "bytes": 106954,
+      "sha256": "5faa1272cf6b8f70a9811b26dcc2460db3bb967385e0808d0a60e6434fcf2e2d"
+    },
+    "guzzionboard/xdfs/aprilia/5AM_Aprilia_Mana_V1.38.xdf": {
+      "bytes": 685461,
+      "sha256": "188fd543b639a7e7260245773466598dce5261c641e4333581abdb4ba17ab82c"
+    },
+    "guzzionboard/xdfs/aprilia/5AM_Aprilia_SRV850_V1.00.xdf": {
+      "bytes": 110923,
+      "sha256": "05a5611cc3cf0146f495c45a237cba205ae7bf4412726500bc1e6e06275eb28b"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_Caponord_1200_1050Fxxx.xdf": {
+      "bytes": 60891,
+      "sha256": "41fb9c0820c75d132040c6649939cd9435f605ecd2e0463952ec992296f28937"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf": {
+      "bytes": 62407,
+      "sha256": "f9fda80b3ca9f86cf9925f248574f2006e811250de3938511a049253d4a82468"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_1037AH01_V1.03.xdf": {
+      "bytes": 109830,
+      "sha256": "fadec499563171e09b524d19af3d4ba37359b8c98229c0ba41b36d5ad52898b3"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_1338XXxx_V0.14.xdf": {
+      "bytes": 62393,
+      "sha256": "2af2607b10aa75bb8397c5e187112f341d9f8390ae53332594d08da604eb90ae"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_13A9XXxx_V0.15.xdf": {
+      "bytes": 77971,
+      "sha256": "87bf77a4e0afce9c7dc6948ea9837e8283a70bd6d7ba9cd1455a08e68410f1da"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_40xxXXxx_V0.12.xdf": {
+      "bytes": 60812,
+      "sha256": "7de8f76cf1c401183a206d1ca26ecab259414ed1a6cc123569d4352f7d17c266"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_6403XXxx_V0.13.xdf": {
+      "bytes": 60846,
+      "sha256": "4fb3bd314bdf15121591c2726fdab2767f277d1c9bc4e409f5619da6b682556a"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_6404XXxx_V0.15.xdf": {
+      "bytes": 60326,
+      "sha256": "1635544a8b43ac677c9c406d50b889b6cca1d1f06d9596988996c890bdacdac6"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_7614XXxx_V0.15.xdf": {
+      "bytes": 62147,
+      "sha256": "b652d4e52866d1d36baad16d0d01e8ce41e838e95828c420002f0e3ea1983e8b"
+    },
+    "guzzionboard/xdfs/aprilia/7SM_RSV4_7617XXxx_V0.15.xdf": {
+      "bytes": 123729,
+      "sha256": "7b1beaa6ae174d7ad303ac8279a9d197c9b8cf88cec0f9cd0836f38986e497ca"
+    },
+    "guzzionboard/xdfs/aprilia/MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf": {
+      "bytes": 45537,
+      "sha256": "6ac6b4b2fa63a52a538ab0c9e4c520b4161c03ab0b94636cf1e59e8be9211cf1"
+    },
+    "guzzionboard/xdfs/aprilia/MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf": {
+      "bytes": 113526,
+      "sha256": "10a4678a87dda463222f16fe0d4b9cfc0e7ac24034bf9ddb09bcbdedf0872ed1"
+    },
+    "guzzionboard/xdfs/aprilia/MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf": {
+      "bytes": 114807,
+      "sha256": "a8911c57248dbfde58a921855b38ee3de6f2da2e968e9f00741b58f43ed72643"
+    },
+    "guzzionboard/xdfs/aprilia/MIUG3_Aprilia_SX125_464EA105_V1.00.xdf": {
+      "bytes": 194306,
+      "sha256": "62493d3f683701ab2b8928a8e06a23447cacca444588daab841c064b2238b2e1"
+    },
+    "guzzionboard/xdfs/bmw/MBC1_BMW_C600_V1.01.xdf": {
+      "bytes": 66758,
+      "sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb"
+    },
+    "guzzionboard/xdfs/buell/B3R1D_source_research.xdf": {
+      "bytes": 3779,
+      "sha256": "0cb59ea569e6f1cecaead7590314a82120bff3a67234f061dd665f4fa4b1e913"
+    },
+    "guzzionboard/xdfs/buell/B3R2D_source_research.xdf": {
+      "bytes": 3779,
+      "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1"
+    },
+    "guzzionboard/xdfs/buell/B3R3D_source_research.xdf": {
+      "bytes": 3779,
+      "sha256": "53e13f881cc580e4b4acac308afb00f2f7b4cb9a28789540ae9252a2b133554e"
+    },
+    "guzzionboard/xdfs/buell/BUECB_source_research.xdf": {
+      "bytes": 3769,
+      "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2"
+    },
+    "guzzionboard/xdfs/buell/BUEGB_source_research.xdf": {
+      "bytes": 3769,
+      "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1"
+    },
+    "guzzionboard/xdfs/buell/BUEGC_source_research.xdf": {
+      "bytes": 3769,
+      "sha256": "b417b91afa7566f3aac242864017c54f8b25357f96f065088d50fcf43c11170a"
+    },
+    "guzzionboard/xdfs/buell/BUEIA_source_research.xdf": {
+      "bytes": 3769,
+      "sha256": "be63b340ce06195f08a573689bef92b6f4de6654b107d9cb28aac69cbe2688a2"
+    },
+    "guzzionboard/xdfs/buell/BUEIB_source_research.xdf": {
+      "bytes": 3785,
+      "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13"
+    },
+    "guzzionboard/xdfs/buell/BUEJA_source_research.xdf": {
+      "bytes": 3777,
+      "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef"
+    },
+    "guzzionboard/xdfs/buell/BUEOD_source_research.xdf": {
+      "bytes": 3771,
+      "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948"
+    },
+    "guzzionboard/xdfs/buell/BUEWD_source_research.xdf": {
+      "bytes": 3771,
+      "sha256": "ee7f058de44f71a7f782affea117af6379da4d0cdb86de5e6511e73c7f6c9b8c"
+    },
+    "guzzionboard/xdfs/buell/BUEYD_source_research.xdf": {
+      "bytes": 3771,
+      "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac"
+    },
+    "guzzionboard/xdfs/buell/BUEZD_source_research.xdf": {
+      "bytes": 3771,
+      "sha256": "b0f228b84a559179122bb623302b2aab95abafa00fa9b9bed8b31cf25e4a4e64"
+    },
+    "guzzionboard/xdfs/catalog.json": {
+      "bytes": 65040,
+      "sha256": "b140c0184a90a21392740c9e4ce12074a4b36b7d0601d23e5b69ae6908cbb91d"
+    },
+    "guzzionboard/xdfs/ducati/15M_Ducati_750SS_V2.28.xdf": {
+      "bytes": 48913,
+      "sha256": "3558a069117c27fb3a620901e911d6f5e0dcb537c0d299a885a5f87cbccd56e6"
+    },
+    "guzzionboard/xdfs/ducati/15M_Ducati_M900_V1.0.xdf": {
+      "bytes": 64172,
+      "sha256": "413b4cac8c62bc9dfef3a8416e42cee239c4f3a54273a932d6024dfef06c5dcc"
+    },
+    "guzzionboard/xdfs/ducati/16M_Duc748_916S_64k_V1.1.xdf": {
+      "bytes": 39264,
+      "sha256": "6d455f36e53a81f15ba8a1e3e97ca6bd5bbfab00a2e19370a5d83b7bede2246c"
+    },
+    "guzzionboard/xdfs/ducati/59M_Ducati_1000SS_V1.28.xdf": {
+      "bytes": 58223,
+      "sha256": "303894198e527d837699fc7cf5f57d4fdefaf4d64a9a41fec9170543ab7641d8"
+    },
+    "guzzionboard/xdfs/ducati/59M_Ducati_ST4S_2003_1.01.xdf": {
+      "bytes": 352453,
+      "sha256": "efb73aba4841e1720ce6c24a5ddc941c184416e8d4e2fbdd425116ad1667841d"
+    },
+    "guzzionboard/xdfs/ducati/59M_Monster S4_2002_96508702B_V1.28.xdf": {
+      "bytes": 62311,
+      "sha256": "d1a66314a102dccb0d501e1de6e2cedf8b72112ff11c68fe62b3faa6793f082b"
+    },
+    "guzzionboard/xdfs/ducati/59M_Monster S4_28640191B_V1.30.xdf": {
+      "bytes": 63219,
+      "sha256": "d7232abe727eb4352e39ff1607db51905802a9fc1c9c4144a842576f732716e9"
+    },
+    "guzzionboard/xdfs/ducati/59M_SS-800_28640671A_V1.28.xdf": {
+      "bytes": 62264,
+      "sha256": "a425ffe343add8f4a93b4d41559c32c0dd8a09745eb0a716094ad0119f1a10b2"
+    },
+    "guzzionboard/xdfs/ducati/5AM_1198SP_96520411B_2.2.xdf": {
+      "bytes": 77676,
+      "sha256": "29fdf7c3afa80a92c221ba74c369b9c73db9b31048ee6762af96b7f4d36ea3f8"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_1098R_22C3_013_V1.28.xdf": {
+      "bytes": 78178,
+      "sha256": "0133ec9f61f3ba490f78fa22e7537d9ae47fd4e0acff31ef6d2c741af8d42d48"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_1098_S_DP_V1.1.xdf": {
+      "bytes": 50180,
+      "sha256": "9626ea8ec72e7449cdec6863ecc82d4093be6962549f42d949fadf877e02a347"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_1198S_3213_PQ58_V1.27.xdf": {
+      "bytes": 58801,
+      "sha256": "78b8e0f77742498991bb2c52f3902a49691ab2a8f589669ac13825051a237778"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_1198_328641831D_V1.27.xdf": {
+      "bytes": 49602,
+      "sha256": "76f7845bc7e8efc5abbe5faff153c7b163df032fa7c13d57d8ab799b4d873451"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_1198_DP_V1.27.xdf": {
+      "bytes": 59655,
+      "sha256": "b7d32dd2505374be1497bca37c8edbf7eda12b7722e523f4139ac60524450fa9"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf": {
+      "bytes": 47903,
+      "sha256": "33deb1a9b3efa9ca8eb2f6b2b5e21dc7cac7e402842cbf688c08e4d677cfac60"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf": {
+      "bytes": 46459,
+      "sha256": "901c599ddf525d19b5b7603ef5a7e45df73798d76581ff1e6da64e1b8a047c01"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_848_V1.0.xdf": {
+      "bytes": 16611,
+      "sha256": "ac6e7c95e83e41b42ffa3c8ffadc18f1e59547937a1401e42d1f885693282eea"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_Hypermotard_1100_V1.0.xdf": {
+      "bytes": 16944,
+      "sha256": "78e106977ef2b25c76e1fba31f98d2a12d184bdc2ca4ac592f9d2bbafb06bcf4"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_MTS1000_HW103_V1.0.xdf": {
+      "bytes": 13355,
+      "sha256": "32d839df1db637fca1eefbd5e131e725cdbdf967b070fcbf6d74206e702f2007"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_MTS1000_HW610_V1.0.xdf": {
+      "bytes": 14737,
+      "sha256": "6fd3de622c0f465d5031bc7eb9c5952e92ccc2115aaffec19a4e1acb6636914a"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_Multistrada_1100_V1.28.xdf": {
+      "bytes": 68540,
+      "sha256": "d338d500fe096131660c0793efd5e9e146f5a806e93ab8c18b6eb32b72735fea"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_S2_1000R_DP_V1.28.xdf": {
+      "bytes": 68495,
+      "sha256": "35cac57f7bd1ad5e64d14fce42471bc1853323f713013ff6131a0082a9769527"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_S2_800R_V1.28.xdf": {
+      "bytes": 68499,
+      "sha256": "aa314426b9af61844853302274b5d869da60f1ee54fd517e13d70781eae3adc3"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf": {
+      "bytes": 14732,
+      "sha256": "f2d2957266f934dee9e1ab7437aeb8d77699854ce4e5613707fc2b35535a7e54"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf": {
+      "bytes": 86561,
+      "sha256": "c1ff0fd526ed43024291ef9fd346a676c291dfcbf19ab40ac18adbef6526edce"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf": {
+      "bytes": 85223,
+      "sha256": "5af35df92a19c4d5a390c8ab3c3273dedd05e9a12c09099a4ac62e9e51ad8c85"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf": {
+      "bytes": 85601,
+      "sha256": "a0ef34eb75e691f9035cbe24267af69099b3060a1e1f160f545a58abcc7c17ac"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_SF_Serie_V1.28.xdf": {
+      "bytes": 54896,
+      "sha256": "88beac656b4a274140d69d5768a530c686c6b91a524607a046769b90b23b32eb"
+    },
+    "guzzionboard/xdfs/ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf": {
+      "bytes": 47875,
+      "sha256": "aa7f5fe591b4cfffa3026d854164db9ec52cadb8db1d9d7af7d512c70162931c"
+    },
+    "guzzionboard/xdfs/gasgas/15P_00_GasGas450_V1.02.xdf": {
+      "bytes": 79141,
+      "sha256": "0cb0657b5796ef8a2301a5ca7846daaff8c0fa1209b338d9cbd74f623e8db64f"
+    },
+    "guzzionboard/xdfs/gasgas/15P_00_GasGasFSR450_V1.02.xdf": {
+      "bytes": 79141,
+      "sha256": "34b2572f263db467ab5bedbdc8b7817bcd70cad38ec43b9fe80b41d526322396"
+    },
+    "guzzionboard/xdfs/gasgas/15P_GasGasFE400_V1.00.xdf": {
+      "bytes": 107699,
+      "sha256": "bf7c3e973e73e714348800684d136da97d5e47cecae8edbef96e871770328d9e"
+    },
+    "guzzionboard/xdfs/gilera/15P_1P10_V1.03.xdf": {
+      "bytes": 58416,
+      "sha256": "a33ca048e09b62a3ee5c038490e856a29478eb736f91eebc8930135abbc59497"
+    },
+    "guzzionboard/xdfs/gilera/5AM_Gilera_GP800_V1.05.xdf": {
+      "bytes": 55705,
+      "sha256": "5e683b3ce16ce1b4039b5ed23c15dc5fef0f063e34623eb721acf3c3982bde54"
+    },
+    "guzzionboard/xdfs/honda/38770-K0F-A01.xdf": {
+      "bytes": 15911,
+      "sha256": "6213d2281f9e519d12a71fedc397ed478f9e74cc72afce6eeef60dd7ba6864b1"
+    },
+    "guzzionboard/xdfs/honda/38770-K26-911.xdf": {
+      "bytes": 14097,
+      "sha256": "92bafa58e80e86092aac05e1849c0a478fc7ab96406de20dbd686462443590ee"
+    },
+    "guzzionboard/xdfs/honda/38770-K26-B13.xdf": {
+      "bytes": 12770,
+      "sha256": "0843dfa6f65ee9756bd5a860405fce48ed784a99e5502d4398911e518f4df95d"
+    },
+    "guzzionboard/xdfs/honda/38770-K26-C31.xdf": {
+      "bytes": 24483,
+      "sha256": "c9f20897170bfe1bd5638e9c3e77d3c0e4f50ff25f368d115c683b744fcce6a6"
+    },
+    "guzzionboard/xdfs/honda/38770-KYK-D12.xdf": {
+      "bytes": 18666,
+      "sha256": "0849ebc1173d206dc55ca1ed6ec614e7eb8477cdb9c6b899aa4316c059ac384d"
+    },
+    "guzzionboard/xdfs/honda/38770-MEL.xdf": {
+      "bytes": 105258,
+      "sha256": "7a0a9acd5e721d534f79a44e4796bb1fe42441fbe1e16a5ee948e1718e4dfedf"
+    },
+    "guzzionboard/xdfs/honda/38770-MGZ.xdf": {
+      "bytes": 27593,
+      "sha256": "9679717ea6fd44a8fda99e1bf161976a9a24d2f1dd5c30d8ee35cc9285329364"
+    },
+    "guzzionboard/xdfs/honda/38770-MJW.xdf": {
+      "bytes": 73399,
+      "sha256": "c47afb4a22038150d9f9b04c285e5702b20116bccda74636c87f55a5bb16814d"
+    },
+    "guzzionboard/xdfs/honda/38770-MKE-DataSettings.xdf": {
+      "bytes": 23570,
+      "sha256": "9c26e69f09bfbec507736c8e9b65b0e81fcab3beaedfb38a0c1f9916103590d6"
+    },
+    "guzzionboard/xdfs/honda/CB500_MGZ_A03_gob.xdf": {
+      "bytes": 27943,
+      "sha256": "8a40a493f0766bab53dfa74d4a34d4a473e126011eb770553ece598d88f61426"
+    },
+    "guzzionboard/xdfs/honda/CB500_MJW_gob.xdf": {
+      "bytes": 71800,
+      "sha256": "05ff5586cd5af3ac70ff6edd9ba64d201f64d05d9c71cdbaff0d4c99ae1fcc54"
+    },
+    "guzzionboard/xdfs/honda/CBR1000RR_2012_US.xdf": {
+      "bytes": 63564,
+      "sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415"
+    },
+    "guzzionboard/xdfs/honda/CBR1000RR_MEL_gob.xdf": {
+      "bytes": 102753,
+      "sha256": "6e9a948646094ae3041374023dfebf8169059bfd25ea7b702366c7a2e6e20cd8"
+    },
+    "guzzionboard/xdfs/honda/CRF110F_KYK_D12_gob.xdf": {
+      "bytes": 18526,
+      "sha256": "134c58736f713d283cbe8f496ace6a60ecd9ac90cc848b5a9c41824ed5511033"
+    },
+    "guzzionboard/xdfs/honda/HONDA_VFR1200F_MGE_701.xdf": {
+      "bytes": 70723,
+      "sha256": "e96e3c5727416417970d35838d5dd581aa3e87d388e2ecc2f332b11222e7eb7a"
+    },
+    "guzzionboard/xdfs/honda/HONDA_VFR1200F_MGE_773.xdf": {
+      "bytes": 68805,
+      "sha256": "34c115c5989d38a8caf61b19212301e79cc2bed149efca59565ab1c750dde19a"
+    },
+    "guzzionboard/xdfs/honda/HONDA_VFR1200F_MGE_D41.xdf": {
+      "bytes": 68844,
+      "sha256": "890d5d6408ad58abe2db95bed856ab6b05f3f353bd110d9ecc9f2fb9ec33bf57"
+    },
+    "guzzionboard/xdfs/honda/MSX125_K26_911_gob.xdf": {
+      "bytes": 14474,
+      "sha256": "3753460641a6aa64b2b2d0114a1efb81c68ce8a6324746b8a082e4dcbd6206ba"
+    },
+    "guzzionboard/xdfs/honda/MSX125_K26_B13_gob.xdf": {
+      "bytes": 13145,
+      "sha256": "7de3a66dc09c071cc5f59afcce3b2982066c5453ff8291f9826517db638b0752"
+    },
+    "guzzionboard/xdfs/honda/MSX125_K26_C31_gob.xdf": {
+      "bytes": 24858,
+      "sha256": "bea344590ea70b1eb9c051c03a5c3dfec9a97a6bbf59fcdde0dc69dddb248310"
+    },
+    "guzzionboard/xdfs/honda/Z125M_K0F_A01_gob.xdf": {
+      "bytes": 15866,
+      "sha256": "ae9d8f7a9d107a19a478a04f339976759dcbe2e54d526d5e46c8e0cc04281946"
+    },
+    "guzzionboard/xdfs/husqvarna/MBC1_Nuda_900_V1.00.xdf": {
+      "bytes": 67038,
+      "sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf"
+    },
+    "guzzionboard/xdfs/malaguti/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf": {
+      "bytes": 77219,
+      "sha256": "4b9d610e8f422eef6ddf701ff818cf84a394f3525ebf7b4c6e687d3bcda917dc"
+    },
+    "guzzionboard/xdfs/morini/5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf": {
+      "bytes": 69650,
+      "sha256": "378c0351bc4578cc49016530d629553c07443954f54a6f2742c239cb3667848f"
+    },
+    "guzzionboard/xdfs/morini/5AM_Morini_Corsaro_V1.25.xdf": {
+      "bytes": 114313,
+      "sha256": "31874e90f98e80c18ee5ac7dfade0255dca6578eb7d72ec869fb465e45c194b9"
+    },
+    "guzzionboard/xdfs/morini/5AM_Morini_GP_2_Lambda_V1.22.xdf": {
+      "bytes": 39783,
+      "sha256": "c850ff147a77869235f769dbbd17629b373e84548b93fadf55023ba86f43a9b0"
+    },
+    "guzzionboard/xdfs/morini/5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf": {
+      "bytes": 114316,
+      "sha256": "b629ae6ce0ff499176ecc43b69b4ec281cb0afd64f4e7b9d09c67167691b5703"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15M_428_00_GuzziDiag_V2.28.xdf": {
+      "bytes": 49352,
+      "sha256": "5f408a78e0cfd0b0bec7b60d6edcc75b07dbda83fab12dd52e993b5d5ecd1f3b"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15M_61600.381.00_Cali_V2.52.xdf": {
+      "bytes": 80590,
+      "sha256": "ba93207e4b633043d92dfc084a54511b1f9e6d4d56bf17ff5a21531d0c09e8c0"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15M_EEPROM_V1.01.xdf": {
+      "bytes": 2859,
+      "sha256": "6590f27fd01b6b3a764fb2d5700bd47f5e5f0f5788a6e8139e09d1736e0678c7"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15M_GuzziDiag_V2.32.xdf": {
+      "bytes": 84667,
+      "sha256": "29e5c2e9502d5f973ad25b2a509b5f02f1097a85d230210156901a0a92917806"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15RC_EEPROM_V1.01.xdf": {
+      "bytes": 3272,
+      "sha256": "dee03d8b446f6a1d5c17317ef9faac9cdb1b3dcff2d11098fd049467572d899c"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15RC_GuzziDiag_1100_V2.17.xdf": {
+      "bytes": 102210,
+      "sha256": "197a374ba2f3f374f418fe63bd35096f6d041a4b6a4211bce7af75ceb084e6e2"
+    },
+    "guzzionboard/xdfs/moto_guzzi/15RC_GuzziDiag_V7_V2.17.xdf": {
+      "bytes": 102232,
+      "sha256": "900221f3f0f5810994d758c609dbdfd4bd3b66d545eb85d341f36d6dbdca7902"
+    },
+    "guzzionboard/xdfs/moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf": {
+      "bytes": 34851,
+      "sha256": "ffece2061a2dbf3a162a7af2d96b8937ea228070de4133d673d69bbc6e9a6e42"
+    },
+    "guzzionboard/xdfs/moto_guzzi/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf": {
+      "bytes": 33754,
+      "sha256": "9de7a2101771ec50489ee3cc7af8f5ee7dd0d2496114832ab4152a7c4a195c15"
+    },
+    "guzzionboard/xdfs/moto_guzzi/16M_GuzziDiag_64k_V1.23.xdf": {
+      "bytes": 34767,
+      "sha256": "cc17d9edd4d0aa4f620afb6a2b4715f04b8f1d836266f3ed58f3c0a7de963d7f"
+    },
+    "guzzionboard/xdfs/moto_guzzi/5AM_EEPROM_V1.01.xdf": {
+      "bytes": 18997,
+      "sha256": "6983f0d884bb2f327af2936e3b86666076241a281b32e762eb0eecfcb9bb21e7"
+    },
+    "guzzionboard/xdfs/moto_guzzi/5AM_GuzziDiag_One_Lambda_V1.41.xdf": {
+      "bytes": 464670,
+      "sha256": "a53f2a3cf772d61ebc5a071909363b449d96dbed69b3036f3b253080a173bac0"
+    },
+    "guzzionboard/xdfs/moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf": {
+      "bytes": 832210,
+      "sha256": "988369cc3db349043a91f014ccc1229224e4a71a5963a21c0726247c13047e6f"
+    },
+    "guzzionboard/xdfs/moto_guzzi/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf": {
+      "bytes": 107343,
+      "sha256": "c8eff6fd398959fda111a8282abcff0f9aa7175cc8ff5aafc34da2cf0fbc75ab"
+    },
+    "guzzionboard/xdfs/moto_guzzi/7SM_MotoGuzzi_1400_EURO4_V1.04.xdf": {
+      "bytes": 104734,
+      "sha256": "fb00ca5699a4487b5c08965e734a4c53d6984ddd08801f19ee947434f0f2e507"
+    },
+    "guzzionboard/xdfs/moto_guzzi/7SM_MotoGuzzi_1400_MGX21_V0.14.xdf": {
+      "bytes": 59130,
+      "sha256": "a53110225e0297fc8cc0d3b36c96ffd9e69e129e67343cedd30a9a2feeef9b2b"
+    },
+    "guzzionboard/xdfs/moto_guzzi/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf": {
+      "bytes": 106052,
+      "sha256": "ef3511291144681f3bad700d5513690f4f10c41e85fbe7b74f73fe3e4b231630"
+    },
+    "guzzionboard/xdfs/moto_guzzi/MIUG3_MotoGuzzi_V7III_V1.15.xdf": {
+      "bytes": 95056,
+      "sha256": "27f7ab55a5655389e0457f9eba699d2c04f5ef58a13f1d1e77b022164e5c0f03"
+    },
+    "guzzionboard/xdfs/moto_guzzi/MIUG3_MotoGuzzi_V7II_V1.15.xdf": {
+      "bytes": 83708,
+      "sha256": "fbdbd06ad782b7aed667fb120f642e1865bd187edb0b63541d05012616299fe4"
+    },
+    "guzzionboard/xdfs/moto_guzzi/MIUG3_MotoGuzzi_V7_V1.10.xdf": {
+      "bytes": 131682,
+      "sha256": "6c64bf986dd8e44c1c7fd5ad87edffd79acc4ef966bb1f8212f68831b19b6d5b"
+    },
+    "guzzionboard/xdfs/moto_guzzi/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf": {
+      "bytes": 169007,
+      "sha256": "7e33bc2c719d06283f9cb06bd381fd6f2c389f86511029c9be0267e016e10e0c"
+    },
+    "guzzionboard/xdfs/moto_guzzi/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf": {
+      "bytes": 193316,
+      "sha256": "80cefabf65f17f4448a18aeffcbfc3a5788baa6c5b4375734d79907acfafeb8a"
+    },
+    "guzzionboard/xdfs/moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf": {
+      "bytes": 36401,
+      "sha256": "bd51e7d279ecad4d538dfa226bb200888cb27ebf90c8fd657f6e3fb0a51506d1"
+    },
+    "guzzionboard/xdfs/moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf": {
+      "bytes": 87473,
+      "sha256": "1957f3bb020b486be2d00db5fb1e20622a804322a95d21abfe21930c9734694b"
+    },
+    "guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin": {
+      "bytes": 720896,
+      "sha256": "680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a"
+    },
+    "guzzionboard/xdfs/piaggio/15P_1P0P_V1.03.xdf": {
+      "bytes": 56725,
+      "sha256": "3852ef3111fea96590062a960a11d392422f072c08eb11b442bf06853e2b0801"
+    },
+    "guzzionboard/xdfs/piaggio/15P_1P0T_V1.02.xdf": {
+      "bytes": 49945,
+      "sha256": "03974e8cdd62533bdbdc16209ba9242c1836988d5e752a7514834561a07ba912"
+    },
+    "guzzionboard/xdfs/piaggio/MIU1_CM081701_22A3GS14_V0.03.xdf": {
+      "bytes": 54928,
+      "sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_34B9BU42_V1.00.xdf": {
+      "bytes": 34245,
+      "sha256": "b5621bbbdd9a2acca15fde59136b4415a30596ca261a9dcf2f408d2a26b9013f"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_4528BU53_V1.00.xdf": {
+      "bytes": 48637,
+      "sha256": "8ff0dad8befc19cc3e2d2d0501d265546fe5e448e482edda61e10358fd55975f"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf": {
+      "bytes": 50239,
+      "sha256": "cb30675ee31c3b90662083e9232eea271ad3180465dd2163f88147e2dee4064d"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf": {
+      "bytes": 49445,
+      "sha256": "55efa7f44aeed8b2f1bc1dabea759913b999c1b53fe80c41fb848e62a70c9c61"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_Fly_3V_V1.01.xdf": {
+      "bytes": 34236,
+      "sha256": "aeba3bc30860b0e3e92ff9fb8b12e9b3a9ebeb0216674758ebabf51e1c852ddf"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf": {
+      "bytes": 49757,
+      "sha256": "fbab3ef70b8d72d4c7e1d04c06e2e15abcf282ea499b607dece2a91be8127aba"
+    },
+    "guzzionboard/xdfs/piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf": {
+      "bytes": 48932,
+      "sha256": "c953deca62585edefb229f02140bc09cb2df1e306357eafcbd554c0e8fda1407"
+    },
+    "guzzionboard/xdfs/scomadi/MIUG3_Scomadi_200_V0.02.xdf": {
+      "bytes": 111968,
+      "sha256": "9551a6210691c7fa8c60e02216c9e307aad676e86f03c44788117e8564815470"
+    }
+  },
+  "limitations": [
+    "A catalog profile is not authenticated ECU identity or exact vehicle fitment.",
+    "physical_supported is a catalog claim and does not prove a live session.",
+    "memory_read_supported is not proof of a complete, independently verified backup.",
+    "XDF presence is not proof that a definition matches an image or is safe to write.",
+    "No checksum, signature, SecurityAccess, flash, recovery, serial, or CAN operation is performed.",
+    "Missing simulator flags remain unknown in this report; they are never inferred as support."
+  ],
+  "ok": true,
+  "profiles": [
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli 11MP (CAN)",
+      "disposition": "offline-or-research-only",
+      "family": "Marelli 11MP",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "11mp",
+      "identification_available": false,
+      "mapped_makes": [
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 4,
+      "transport": "can",
+      "vehicle_count": 6,
+      "xdf_count_for_mapped_makes": 24
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Magneti Marelli IAW 15M",
+      "disposition": "offline-or-research-only",
+      "family": "IAW 15M",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "15m",
+      "identification_available": null,
+      "mapped_makes": [
+        "Ducati",
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 17,
+      "xdf_count_for_mapped_makes": 53
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli IAW 15P",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli IAW 15P",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "15p",
+      "identification_available": false,
+      "mapped_makes": [
+        "Aprilia",
+        "Gilera",
+        "Malaguti",
+        "Moto Morini",
+        "Piaggio"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 7,
+      "xdf_count_for_mapped_makes": 35
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Magneti Marelli IAW 15RC",
+      "disposition": "offline-or-research-only",
+      "family": "IAW 15RC",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "15rc",
+      "identification_available": null,
+      "mapped_makes": [
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 17,
+      "xdf_count_for_mapped_makes": 24
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify",
+        "live"
+      ],
+      "confidence": "documented",
+      "display_name": "Magneti Marelli IAW 16M",
+      "disposition": "physical-gated",
+      "family": "IAW 16M",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted"
+      ],
+      "id": "16m",
+      "identification_available": null,
+      "mapped_makes": [
+        "Aprilia",
+        "Ducati",
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": null,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 14,
+      "xdf_count_for_mapped_makes": 71
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli IAW 59M",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli IAW 59M",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "59m",
+      "identification_available": null,
+      "mapped_makes": [
+        "Ducati"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 14,
+      "xdf_count_for_mapped_makes": 29
+    },
+    {
+      "capabilities": [
+        "actuators",
+        "discover",
+        "dtc_clear",
+        "dtc_read",
+        "eeprom_read",
+        "identify",
+        "live",
+        "memory_read",
+        "self_adaptation_reset",
+        "tps_reset"
+      ],
+      "confidence": "verified-capture",
+      "display_name": "Magneti Marelli IAW 5AM / 5AM2",
+      "disposition": "physical-gated",
+      "family": "IAW 5AM",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "complete_read_not_independently_verified"
+      ],
+      "id": "5am",
+      "identification_available": null,
+      "mapped_makes": [
+        "Aprilia",
+        "Ducati",
+        "Gilera",
+        "Moto Guzzi",
+        "Moto Morini"
+      ],
+      "memory_read_supported": true,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": null,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 51,
+      "xdf_count_for_mapped_makes": 77
+    },
+    {
+      "capabilities": [
+        "identify"
+      ],
+      "confidence": "inferred",
+      "display_name": "Magneti Marelli IAW 7SM",
+      "disposition": "physical-gated",
+      "family": "IAW 7SM",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted"
+      ],
+      "id": "7sm",
+      "identification_available": null,
+      "mapped_makes": [
+        "Aprilia",
+        "BMW Motorrad",
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": null,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 17,
+      "xdf_count_for_mapped_makes": 43
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "BikeStudio part reference only — no ECU protocol",
+      "disposition": "offline-or-research-only",
+      "family": "BikeStudio vehicle/ECU part reference (not an ECU family)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "bikestudio_reference_only",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda",
+        "Yamaha"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "none",
+      "vehicle_count": 18,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "BMW Motorrad CAN research placeholder (R / S / F / G series)",
+      "disposition": "offline-or-research-only",
+      "family": "BMW Motorrad CAN research (broadcast frames only)",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "bmw_can_research",
+      "identification_available": null,
+      "mapped_makes": [
+        "BMW Motorrad"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 3,
+      "transport": "can",
+      "vehicle_count": 8,
+      "xdf_count_for_mapped_makes": 1
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Delphi MT05 K-Line (candidate)",
+      "disposition": "offline-or-research-only",
+      "family": "Delphi MT05/MT05.2 K-Line KWP2000 (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "delphi_mt05_kline_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify"
+      ],
+      "confidence": "unknown",
+      "display_name": "Generic KWP2000 K-Line (read-only, ECU-only)",
+      "disposition": "physical-gated",
+      "family": "Generic KWP2000 / ISO 14230 K-Line (opt-in)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_vehicle_mapping"
+      ],
+      "id": "generic_kwp2000_kline",
+      "identification_available": true,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Generic OBD-II 11-bit CAN (read-only, ECU-only)",
+      "disposition": "physical-gated",
+      "family": "Generic OBD-II 11-bit CAN (opt-in)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "generic_obd_can_11bit",
+      "identification_available": true,
+      "mapped_makes": [
+        "Royal Enfield"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "can",
+      "vehicle_count": 3,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Generic OBD-II ISO 9141-2 K-Line (read-only, ECU-only)",
+      "disposition": "physical-gated",
+      "family": "Generic OBD-II ISO 9141-2 K-Line (opt-in)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_vehicle_mapping"
+      ],
+      "id": "generic_obd_iso9141_kline",
+      "identification_available": true,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify"
+      ],
+      "confidence": "unknown",
+      "display_name": "Generic UDS 11-bit CAN (read-only, ECU-only)",
+      "disposition": "physical-gated",
+      "family": "Generic UDS / ISO 14229 11-bit CAN (opt-in)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_vehicle_mapping"
+      ],
+      "id": "generic_uds_can_11bit",
+      "identification_available": true,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "can",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Harley Delphi CAN (identity research, read-only)",
+      "disposition": "physical-gated",
+      "family": "Harley Delphi CAN identity (research)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "harley_delphi_can_uds",
+      "identification_available": true,
+      "mapped_makes": [
+        "Harley-Davidson"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "can",
+      "vehicle_count": 80,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Harley J1850 / HarleyDroid (read-only research)",
+      "disposition": "physical-gated",
+      "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "harley_j1850_harleydroid",
+      "identification_available": true,
+      "mapped_makes": [
+        "Harley-Davidson"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "elm_j1850",
+      "vehicle_count": 127,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda CB500 / CBR500 MGZ-A03 (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "CB500-MGZ-A03",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_cb500_mgz_a03",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 2,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda CB500 / CBR500 2017-2018 Keihin MJW (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "CB500-MJW",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_cb500_mjw",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 3,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Honda CB500F DashBle (ECU-only, read-only K-Line)",
+      "disposition": "physical-gated",
+      "family": "Honda CB500F DashBle table 11 (year unspecified)",
+      "gap_codes": [
+        "memory_geometry_incomplete",
+        "complete_read_not_independently_verified",
+        "memory_read_without_declared_capability",
+        "no_vehicle_mapping"
+      ],
+      "id": "honda_cb500f_dashble",
+      "identification_available": true,
+      "mapped_makes": [],
+      "memory_read_supported": true,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 8,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda CBR1000RR 2012 US (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "CBR1000RR-2012-US",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_cbr1000rr_2012_us",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 12,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda CBR1000RR 2006-2007 Keihin MEL (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "CBR1000RR-MEL",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_cbr1000rr_mel",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Honda CBR600RR 2005 (read-only K-Line)",
+      "disposition": "physical-gated",
+      "family": "2005 Honda CBR600RR (source-reported)",
+      "gap_codes": [
+        "memory_read_not_admitted"
+      ],
+      "id": "honda_cbr600rr_2005",
+      "identification_available": true,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda CRF110F Keihin KYK-D12 (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "CRF110F-KYK-D12",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_crf110f_kyk",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Honda CTX700 (read-only minidash tables)",
+      "disposition": "physical-gated",
+      "family": "Honda CTX700 K-Line (source-reported)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_vehicle_mapping"
+      ],
+      "id": "honda_ctx700_minidash",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda MSX125 / Grom 2013-2015 Keihin K26-911/931 (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "MSX125-K26-911",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_msx125_k26_911",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda MSX125 / Grom SF 2016-2020 Keihin K26-B13/C31 (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "MSX125-K26-B13 / MSX125-K26-C31",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_msx125_k26_sf",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [
+        "identify"
+      ],
+      "confidence": "unknown",
+      "display_name": "Honda PGM-FI (ECU-only experimental image read)",
+      "disposition": "physical-gated",
+      "family": "Honda PGM-FI source-ID flash research",
+      "gap_codes": [
+        "memory_geometry_incomplete",
+        "complete_read_not_independently_verified",
+        "memory_read_without_declared_capability",
+        "no_vehicle_mapping"
+      ],
+      "id": "honda_pgmfi_flash_research",
+      "identification_available": true,
+      "mapped_makes": [],
+      "memory_read_supported": true,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 14,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Honda Keihin PGM-FI (raw diagnostic tables, read-only)",
+      "disposition": "physical-gated",
+      "family": "Honda Keihin PGM-FI K-Line (research)",
+      "gap_codes": [
+        "memory_read_not_admitted"
+      ],
+      "id": "honda_pgmfi_research",
+      "identification_available": true,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 19,
+      "transport": "kline",
+      "vehicle_count": 109,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Honda Monkey 125 / Z125M Keihin K0F-A01 (offline tuning only)",
+      "disposition": "offline-or-research-only",
+      "family": "Z125M-K0F-A01",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "honda_z125m_k0f",
+      "identification_available": false,
+      "mapped_makes": [
+        "Honda"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 21
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki ER-6n 2006 (read-only KDS)",
+      "disposition": "physical-gated",
+      "family": "2006 Kawasaki ER-6n KDS (source-reported)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_er6n_2006",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki KDS3 CAN (candidate broadcast decode)",
+      "disposition": "offline-or-research-only",
+      "family": "Kawasaki KDS3-era CAN broadcast (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "kawasaki_kds3_can_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki KDS (ECU-only raw attempt)",
+      "disposition": "physical-gated",
+      "family": "Kawasaki KDS K-Line (ECU-only research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_vehicle_mapping"
+      ],
+      "id": "kawasaki_kds_generic_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 8,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki KDS (raw read-only attempt)",
+      "disposition": "physical-gated",
+      "family": "Kawasaki KDS K-Line (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_kds_research",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "kline",
+      "vehicle_count": 49,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Kawasaki Ninja 650 / EX650 2023–2026 (research only)",
+      "disposition": "offline-or-research-only",
+      "family": "Kawasaki Ninja 650 / EX650 research (2023–2026)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_ninja650_2023_2026",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "identify",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki Ninja 7 Hybrid (read-only CAN)",
+      "disposition": "physical-gated",
+      "family": "Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported)",
+      "gap_codes": [
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_ninja7_hybrid",
+      "identification_available": true,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Kawasaki Versys 650 2012 (read-only KDS)",
+      "disposition": "physical-gated",
+      "family": "Kawasaki Versys 650 2012 (source-reported KDS)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_versys650_2012",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Kawasaki Z650 2023–2026 (research only)",
+      "disposition": "offline-or-research-only",
+      "family": "Kawasaki Z650 research (2023–2026)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_z650_2023_2026",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Kawasaki Ninja ZX-6R (636) 2024–2026 (research only)",
+      "disposition": "offline-or-research-only",
+      "family": "Kawasaki Ninja ZX-6R (636) research (2024–2026)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "kawasaki_zx6r_636_2024_2026",
+      "identification_available": false,
+      "mapped_makes": [
+        "Kawasaki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Keihin KMSK16 K-Line (candidate capture decode)",
+      "disposition": "offline-or-research-only",
+      "family": "Keihin KMSK16 K-Line (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "kmsk16_kline_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "KTM 690 CAN (candidate broadcast decode)",
+      "disposition": "offline-or-research-only",
+      "family": "KTM 690 LC4 CAN broadcast (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "ktm_690_can_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "can",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Aprilia Mana 850 CVT transmission controller",
+      "disposition": "offline-or-research-only",
+      "family": "Aprilia Mana CVT TCU",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability",
+        "no_vehicle_mapping"
+      ],
+      "id": "mana_tcu",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli MBC1 (rotary / trial)",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli MBC1",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "mbc1",
+      "identification_available": false,
+      "mapped_makes": [
+        "GasGas",
+        "Husqvarna"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 4,
+      "xdf_count_for_mapped_makes": 4
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli MIU1",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "miu1",
+      "identification_available": false,
+      "mapped_makes": [
+        "Aprilia",
+        "Gilera",
+        "Piaggio",
+        "Scomadi",
+        "Vespa"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 13,
+      "xdf_count_for_mapped_makes": 41
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Magneti Marelli MIU G3",
+      "disposition": "offline-or-research-only",
+      "family": "Marelli MIU G3",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "miug3",
+      "identification_available": null,
+      "mapped_makes": [
+        "Moto Guzzi",
+        "Piaggio",
+        "Vespa"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 5,
+      "transport": "kline",
+      "vehicle_count": 17,
+      "xdf_count_for_mapped_makes": 44
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli MIU G4 (CAN)",
+      "disposition": "offline-or-research-only",
+      "family": "Marelli MIU G4",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "miug4",
+      "identification_available": false,
+      "mapped_makes": [
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 6,
+      "transport": "can",
+      "vehicle_count": 7,
+      "xdf_count_for_mapped_makes": 24
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Magneti Marelli Weber-Marelli IAW P7",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli P7",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "p7",
+      "identification_available": false,
+      "mapped_makes": [
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 2,
+      "xdf_count_for_mapped_makes": 24
+    },
+    {
+      "capabilities": [],
+      "confidence": "inferred",
+      "display_name": "Magneti Marelli IAW P8",
+      "disposition": "offline-or-research-only",
+      "family": "Magneti Marelli P8",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability"
+      ],
+      "id": "p8",
+      "identification_available": null,
+      "mapped_makes": [
+        "Ducati",
+        "Moto Guzzi"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 6,
+      "xdf_count_for_mapped_makes": 53
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki V-Strom DL650XAL7 2017 (raw SDS attempt)",
+      "disposition": "physical-gated",
+      "family": "Suzuki V-Strom DL650XAL7 2017 (SDS research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_dl650_2017_research",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki GSX-R1000 2004 (raw SDS snapshot)",
+      "disposition": "physical-gated",
+      "family": "Suzuki GSX-R1000 2004 (source-reported SDS)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_gsxr1000_2004",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki GSX-R600 2011 (read-only SDS)",
+      "disposition": "physical-gated",
+      "family": "Suzuki GSX-R600 2011 (source-reported SDS)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_gsxr600_2011",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki SDS (ECU-only raw attempt)",
+      "disposition": "physical-gated",
+      "family": "Suzuki SDS K-Line (ECU-only research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_sds_generic_research",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 10,
+      "transport": "kline",
+      "vehicle_count": 6,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki GSX-R / Hayabusa (raw SDS attempt)",
+      "disposition": "physical-gated",
+      "family": "Suzuki GSX-R / Hayabusa SDS (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_sds_gsxr_research",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 9,
+      "transport": "kline",
+      "vehicle_count": 9,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki SV650 2003–2005 (raw SDS snapshot)",
+      "disposition": "physical-gated",
+      "family": "Suzuki SV650 2003–2005 (source-reported SDS)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_sv650_2003",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 7,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Suzuki SV650AK7 2007 (read-only SDS)",
+      "disposition": "physical-gated",
+      "family": "2007 Suzuki SV650AK7 SDS (source-reported)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "suzuki_sv650ak7_2007",
+      "identification_available": false,
+      "mapped_makes": [
+        "Suzuki"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 4,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Triumph Bonneville 865 EFI 2009 (read-only OBD)",
+      "disposition": "physical-gated",
+      "family": "2009 Triumph Bonneville 865 EFI (source-reported)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "triumph_bonneville_865_2009",
+      "identification_available": false,
+      "mapped_makes": [
+        "Triumph"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 2,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Triumph CAN (candidate broadcast decode)",
+      "disposition": "offline-or-research-only",
+      "family": "Triumph CAN broadcast (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "triumph_can_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 3,
+      "transport": "can",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "dtc_read",
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Triumph Daytona 675 2012 (read-only OBD)",
+      "disposition": "physical-gated",
+      "family": "2012 Triumph Daytona 675 Keihin (source-reported)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "triumph_daytona_675_2012",
+      "identification_available": false,
+      "mapped_makes": [
+        "Triumph"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": true,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "kline",
+      "vehicle_count": 1,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [],
+      "confidence": "unknown",
+      "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
+      "disposition": "offline-or-research-only",
+      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
+      "gap_codes": [
+        "missing_explicit_simulator_gate",
+        "missing_explicit_identity_gate",
+        "memory_read_not_admitted",
+        "no_enabled_diagnostic_capability",
+        "no_bundled_xdf_for_mapped_brand"
+      ],
+      "id": "yamaha_kline_research",
+      "identification_available": null,
+      "mapped_makes": [
+        "Yamaha"
+      ],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": null,
+      "source_count": 12,
+      "transport": "kline",
+      "vehicle_count": 11,
+      "xdf_count_for_mapped_makes": 0
+    },
+    {
+      "capabilities": [
+        "live"
+      ],
+      "confidence": "unknown",
+      "display_name": "Zero SR battery CAN (candidate broadcast decode)",
+      "disposition": "offline-or-research-only",
+      "family": "Zero SR/SR-F battery & ESC CAN (research)",
+      "gap_codes": [
+        "authenticated_identity_not_admitted",
+        "memory_read_not_admitted",
+        "live_capability_without_physical_support",
+        "no_vehicle_mapping"
+      ],
+      "id": "zero_sr_battery_can_research",
+      "identification_available": false,
+      "mapped_makes": [],
+      "memory_read_supported": false,
+      "memory_write_supported": false,
+      "physical_supported": false,
+      "simulator_supported": false,
+      "source_count": 1,
+      "transport": "can",
+      "vehicle_count": 0,
+      "xdf_count_for_mapped_makes": 0
+    }
+  ],
+  "repository": {
+    "git_commit": "53f02da79801ae377bae0306193c42f1c98aca2b",
+    "git_worktree_clean": true,
+    "name": "rea-kawasaki-GuzziOnBoard",
+    "tracked_tree_sha256": "cf64982a11c2357e27aaaa88c4cb4e6b22641fbead107c18c54dbeb7667c5358"
+  },
+  "safe_static_gate_candidates": [
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "11mp",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "15m",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "15rc",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "16m",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "59m",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "5am",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "7sm",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "bmw_can_research",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "mana_tcu",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "miug3",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "miug4",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "p8",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "session.simulator_supported",
+      "profile_id": "yamaha_kline_research",
+      "reason": "The pinned profile omits the gate; absence must not be treated as simulator support.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "15m",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "15rc",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "16m",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "59m",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "5am",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "7sm",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "bmw_can_research",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "miug3",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "p8",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    },
+    {
+      "path": "identification.available",
+      "profile_id": "yamaha_kline_research",
+      "reason": "The pinned profile omits an identity surface; absence must not be treated as authenticated identity.",
+      "value": false
+    }
+  ],
+  "schema": "guzzionboard-catalog-gap-audit/v1",
+  "source_scope": {
+    "catalog_profiles": "guzzionboard/catalog/ecus/*.json",
+    "execution": false,
+    "files_modified": false,
+    "transport_opened": false,
+    "vehicle_mappings": "guzzionboard/catalog/vehicles.json",
+    "xdf_assets": "guzzionboard/xdfs/**/*.xdf"
+  },
+  "warnings": [
+    "profiles omit session.simulator_supported; absence is reported, not promoted: 11mp, 15m, 15rc, 16m, 59m, 5am, 7sm, bmw_can_research, mana_tcu, miug3, miug4, p8, yamaha_kline_research"
+  ]
+}

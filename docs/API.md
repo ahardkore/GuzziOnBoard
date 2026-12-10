@@ -65,8 +65,10 @@ with `code: demo_local_only`, never a fake success.
 | `GET /api/sessions/replay` | `get_session_replay` | Scrubbable snapshots, with derived values and findings redone; answers `definition` (`recorded`, `used`, `matched`, `warning`), `partial`, `corrupt_lines` |
 | `GET /api/procedures` | `get_procedures` | answers `procedures`, `run`, `note` |
 | `GET /api/report` | `get_report` | answers `report`, `temp_unit`, `text` |
-| `GET /api/maps` | `get_maps` | answers `directory`, `bundled_directory`, `xdfs`, `groups`, `vehicle`, `base_map`, `build`, `make`, … |
+| `GET /api/maps` | `get_maps` | answers `directory`, `bundled_directory`, `xdfs`, `groups`, `vehicle`, `base_map`, `build`, `make`, … Each `xdfs` row carries `authored` and `review_status`: definitions read from the authoring tool's `authored-xdfs/` directory are listed, and say they are `authored-not-reviewed`. |
 | `GET /api/maps/library` | `get_map_library` | Table-level index of the bundled definitions, for the library finder. |
+| `GET /api/tune/readiness` | `get_tune_readiness` | Per-make tuning readiness: five ordered stages per profile, the first blocker, `flash_open`, and `orphan_definitions`. The `checksum` stage resolves each definition's declared checksum name against the shipped providers, so it answers `status`, `route` (`provider`, `in-image` or `program-frame`), `providers` and `families`. Read-only and image-free; see [tuning per motorcycle](TUNING_PER_MOTORCYCLE.md). |
+| `GET /api/tune/definitions` | `get_tune_definitions` | Definition-coverage gap: `gaps.makes_without_definitions`, plus the screen/build help text. |
 | `GET /api/checksum-providers` | `get_checksum_providers` | answers `directory`, `providers`, `errors`, `note` |
 | `GET /api/recommendations` | `get_recommendation_packages` | answers `directory`, `packages`, `errors`, `bundled`, `note` |
 | `GET /api/physical-validation` | `get_physical_validation` | answers `directory`, `records`, `errors`, `physically_validated`, `complete_evidence_records`, `note` |
@@ -118,6 +120,14 @@ Each is gated by the safety layer described in
 | `POST /api/maps/research-preview` | `post_maps_research_preview` | Preview user-supplied XDF edits without creating an image or certifying fitment.; answers `research_only`, `writes_file`, `source`, `xdf`, `address_base`, `changes`, `diff`, `candidate_sha256`, … |
 | `POST /api/maps/harley-research-export` | `post_maps_harley_research_export` | Export using the one source-described Delphi layout. |
 | `POST /api/maps/research-export` | `post_maps_research_export` | Export within an operator-declared file range, without ECU access. |
+| `POST /api/tune/sessions` | `post_tune_session` | Open a guided tuning session for a make/profile the readiness view offers; answers `step`, `status`. |
+| `POST /api/tune/definition` | `post_tune_definition` | Pin one bundled definition and hash its exact bytes; answers `definition`, `status`. |
+| `POST /api/tune/source` | `post_tune_source` | Load and hash the image, with the resolved address base; answers `source`, `definition_matches_size`, `status`. |
+| `POST /api/tune/log-suggestions` | `post_tune_log_suggestions` | Bin an offline wideband log against one table of the session's pinned definition; answers `cells`, `candidates`, `not_representable`. Stages no edit. |
+| `POST /api/tune/edits` | `post_tune_edits` | Validate explicit edits and return the reviewed plan hash; nothing is written. |
+| `POST /api/tune/finalize` | `post_tune_finalize` | Build the tune file through the ordinary tuning gate; answers `path`, `manifest`, `checksum`, `repaired`, `checklist`, `checklist_files`. Accepts `measured` (operator statement) and never a field that could tick source identity, fitment, programming or recovery. |
+| `POST /api/tune/definitions/screen` | `post_tune_screen` | List the regions of a dump a definition could claim - never a table name. |
+| `POST /api/tune/definitions/build` | `post_tune_definition_build` | Write an authored, unreviewed definition under the user data directory; refused without per-table provenance. The file is readable from the library and the tune panel, labelled `authored-not-reviewed`. |
 | `POST /api/maps/build` | `post_maps_build` | Create a new, provenance-carrying image from explicit XDF edits.; answers `error`, `source_sha256`, `output_sha256`, `output_path`, `xdf`, `changes`, `base_map_source`, `recommendation`, … |
 | `POST /api/recommendations/validate` | `post_recommendation_validate` | answers `valid`, `package`, `error` |
 | `POST /api/physical-validation/validate` | `post_physical_validation_validate` | answers `valid`, `record`, `error` |

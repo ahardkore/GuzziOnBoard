@@ -72,8 +72,16 @@ from .protocol.kwp2000 import NegativeResponse, ProtocolError, Service
 from .safety import Check, Decision, Mode, Risk, SafetyGate, SafetyViolation
 from .security import SecurityUnavailable, best_provider
 
-#: Where backups and checkpoints live.
-DEFAULT_IMAGE_DIR = resources.data_root() / "images"
+
+def default_image_dir() -> Path:
+    """Where backups and checkpoints live.
+
+    A function, not a constant: a module-level ``resources.data_root() / "images"``
+    is resolved when the module is imported, which is before a test, a bench run
+    or ``GUZZIONBOARD_HOME`` can point the data root somewhere else - so a
+    checkpoint written by a sandboxed run landed in the real user's home.
+    """
+    return resources.data_root() / "images"
 
 
 class ProgrammingError(Exception):
@@ -154,19 +162,21 @@ class ProgrammingService:
     reuses the same session, safety gate and session log.
     """
 
-    def __init__(self, diagnostics, *, image_dir: Path | str = DEFAULT_IMAGE_DIR,
+    def __init__(self, diagnostics, *, image_dir: Path | str | None = None,
                  vault: BaseMapVault | None = None):
         self.diag = diagnostics
         self.profile: EcuProfile = diagnostics.profile
         self.gate: SafetyGate = diagnostics.gate
         self.log = diagnostics.log
-        self.image_dir = Path(image_dir)
+        self.image_dir = Path(
+            default_image_dir() if image_dir is None else image_dir
+        )
         #: The durable store of base maps. A write is refused unless this
         #: ECU has an intact one on file, session or no session.
         #: A redirected image directory (a portable setup, a test) keeps
         #: its base maps with it rather than in the user's home.
         self.vault = vault or BaseMapVault(
-            DEFAULT_BASEMAP_DIR if self.image_dir == DEFAULT_IMAGE_DIR
+            DEFAULT_BASEMAP_DIR if self.image_dir == default_image_dir()
             else self.image_dir / "basemaps"
         )
         self.unlocked = False

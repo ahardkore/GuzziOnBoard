@@ -1,0 +1,2038 @@
+{
+  "counts": {
+    "candidate_count": 8,
+    "physical_profiles": 28,
+    "physical_profiles_with_implicit_protocol": 2,
+    "profiles": 60,
+    "profiles_with_explicit_protocol": 51,
+    "profiles_with_protocol_literal_reference": 27
+  },
+  "diagnostics": {
+    "profile_id_literal_references": {
+      "11mp": [],
+      "15m": [],
+      "15p": [],
+      "15rc": [],
+      "16m": [],
+      "59m": [],
+      "5am": [],
+      "7sm": [],
+      "bikestudio_reference_only": [],
+      "bmw_can_research": [],
+      "delphi_mt05_kline_research": [],
+      "generic_kwp2000_kline": [
+        {
+          "line": 206,
+          "text": "if (self.profile.id != \"generic_kwp2000_kline\" or self.transport.name != \"kline\""
+        }
+      ],
+      "generic_obd_can_11bit": [
+        {
+          "line": 192,
+          "text": "if (self.profile.id != \"generic_obd_can_11bit\" or self.transport.name != \"can\""
+        }
+      ],
+      "generic_obd_iso9141_kline": [
+        {
+          "line": 200,
+          "text": "if (self.profile.id != \"generic_obd_iso9141_kline\" or self.transport.name != \"kline\""
+        }
+      ],
+      "generic_uds_can_11bit": [
+        {
+          "line": 213,
+          "text": "if (self.profile.id != \"generic_uds_can_11bit\" or self.transport.name != \"can\""
+        }
+      ],
+      "harley_delphi_can_uds": [
+        {
+          "line": 221,
+          "text": "if (self.profile.id != \"harley_delphi_can_uds\" or self.transport.name != \"can\""
+        }
+      ],
+      "harley_j1850_harleydroid": [],
+      "honda_cb500_mgz_a03": [],
+      "honda_cb500_mjw": [],
+      "honda_cb500f_dashble": [
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        }
+      ],
+      "honda_cbr1000rr_2012_us": [],
+      "honda_cbr1000rr_mel": [],
+      "honda_cbr600rr_2005": [
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        }
+      ],
+      "honda_crf110f_kyk": [],
+      "honda_ctx700_minidash": [
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        }
+      ],
+      "honda_msx125_k26_911": [],
+      "honda_msx125_k26_sf": [],
+      "honda_pgmfi_flash_research": [
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        }
+      ],
+      "honda_pgmfi_research": [
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        }
+      ],
+      "honda_z125m_k0f": [],
+      "kawasaki_er6n_2006": [],
+      "kawasaki_kds3_can_research": [],
+      "kawasaki_kds_generic_research": [
+        {
+          "line": 183,
+          "text": "permitted_profiles.add(\"kawasaki_kds_generic_research\")"
+        }
+      ],
+      "kawasaki_kds_research": [
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        }
+      ],
+      "kawasaki_ninja650_2023_2026": [],
+      "kawasaki_ninja7_hybrid": [
+        {
+          "line": 229,
+          "text": "if (self.profile.id != \"kawasaki_ninja7_hybrid\" or self.transport.name != \"can\""
+        }
+      ],
+      "kawasaki_versys650_2012": [
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        }
+      ],
+      "kawasaki_z650_2023_2026": [],
+      "kawasaki_zx6r_636_2024_2026": [],
+      "kmsk16_kline_research": [],
+      "ktm_690_can_research": [],
+      "mana_tcu": [],
+      "mbc1": [],
+      "miu1": [],
+      "miug3": [],
+      "miug4": [],
+      "p7": [],
+      "p8": [],
+      "suzuki_dl650_2017_research": [
+        {
+          "line": 185,
+          "text": "permitted_profiles.update({\"suzuki_sds_generic_research\", \"suzuki_dl650_2017_research\"})"
+        },
+        {
+          "line": 389,
+          "text": "if self.profile.id == \"suzuki_dl650_2017_research\":"
+        },
+        {
+          "line": 396,
+          "text": "if self.profile.id in (\"suzuki_sds_generic_research\", \"suzuki_dl650_2017_research\"):"
+        }
+      ],
+      "suzuki_gsxr1000_2004": [
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        }
+      ],
+      "suzuki_gsxr600_2011": [
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        }
+      ],
+      "suzuki_sds_generic_research": [
+        {
+          "line": 185,
+          "text": "permitted_profiles.update({\"suzuki_sds_generic_research\", \"suzuki_dl650_2017_research\"})"
+        },
+        {
+          "line": 396,
+          "text": "if self.profile.id in (\"suzuki_sds_generic_research\", \"suzuki_dl650_2017_research\"):"
+        }
+      ],
+      "suzuki_sds_gsxr_research": [
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        }
+      ],
+      "suzuki_sv650_2003": [
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        }
+      ],
+      "suzuki_sv650ak7_2007": [
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        }
+      ],
+      "triumph_bonneville_865_2009": [],
+      "triumph_can_research": [],
+      "triumph_daytona_675_2012": [],
+      "yamaha_kline_research": [],
+      "zero_sr_battery_can_research": []
+    },
+    "protocol_imports": [
+      {
+        "line": 17,
+        "module": ".protocol.aster_kline",
+        "names": [
+          "AsterKLineSession",
+          "Gsxr10002004Session",
+          "Gsxr6002011Session",
+          "KawasakiKdsResearchSession",
+          "SuzukiGsxrResearchSession",
+          "Sv6502003Session",
+          "Sv650Ak7Session",
+          "Versys2012Session",
+          "decode_gsxr",
+          "decode_sv650ak7",
+          "decode_versys"
+        ]
+      },
+      {
+        "line": 30,
+        "module": ".protocol.generic_kwp",
+        "names": ["GenericKwp2000Session"]
+      },
+      {
+        "line": 31,
+        "module": ".protocol.harley_delphi_can",
+        "names": ["HarleyDelphiCanSession"]
+      },
+      {
+        "line": 32,
+        "module": ".protocol.harley_j1850",
+        "names": ["HarleyJ1850Session"]
+      },
+      {
+        "line": 33,
+        "module": ".protocol.honda_cbr600rr",
+        "names": [
+          "HondaCB500FDashSession",
+          "HondaCBR600RRSession",
+          "HondaCTX700Session",
+          "decode_honda",
+          "decode_honda_ctx"
+        ]
+      },
+      {
+        "line": 40,
+        "module": ".protocol.honda_pgmfi",
+        "names": ["HondaPgmfiFlashResearchSession", "HondaPgmfiSession"]
+      },
+      {
+        "line": 41,
+        "module": ".protocol.iso9141",
+        "names": ["Iso9141ObdSession"]
+      },
+      {
+        "line": 42,
+        "module": ".protocol.kawasaki_er6n",
+        "names": ["KawasakiER6nSession", "decode_kawasaki_value"]
+      },
+      {
+        "line": 43,
+        "module": ".protocol.kawasaki_ninja7",
+        "names": ["KawasakiNinja7Session"]
+      },
+      {
+        "line": 44,
+        "module": ".protocol.kwp2000",
+        "names": [
+          "KWP2000Session",
+          "NegativeResponse",
+          "ProtocolError",
+          "Service",
+          "TimingParameters",
+          "apply_scaling",
+          "decode_raw_value"
+        ]
+      },
+      {
+        "line": 53,
+        "module": ".protocol.legacy_iaw",
+        "names": ["LegacyIAWSession"]
+      },
+      {
+        "line": 54,
+        "module": ".protocol.obd_can",
+        "names": ["ObdCanSession"]
+      },
+      {
+        "line": 55,
+        "module": ".protocol.triumph_daytona",
+        "names": ["TriumphDaytonaSession"]
+      },
+      {
+        "line": 56,
+        "module": ".protocol.uds",
+        "names": ["UdsSession"]
+      },
+      {
+        "line": 382,
+        "module": ".protocol.kwp2000",
+        "names": ["decode_frame"]
+      },
+      {
+        "line": 410,
+        "module": ".protocol.kwp2000",
+        "names": ["decode_frame"]
+      }
+    ],
+    "protocol_literal_references": {
+      "aster-gsxr600-2011": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "aster-versys-2012": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 384,
+          "text": "target = 0x11 if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\") else 0x12"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "delphi-mt05-kline-research": [],
+      "generic-kwp2000-kline": [
+        {
+          "line": 205,
+          "text": "if exact_method == \"generic-kwp2000-kline\":"
+        },
+        {
+          "line": 330,
+          "text": "elif exact_method == \"generic-kwp2000-kline\":"
+        }
+      ],
+      "generic-obd-can-11bit": [
+        {
+          "line": 190,
+          "text": "if exact_method == \"generic-obd-can-11bit\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 307,
+          "text": "elif exact_method == \"generic-obd-can-11bit\":"
+        }
+      ],
+      "generic-obd-iso9141-kline": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 199,
+          "text": "if exact_method == \"generic-obd-iso9141-kline\":"
+        },
+        {
+          "line": 202,
+          "text": "or init_method not in (None, \"generic-obd-iso9141-kline\")"
+        },
+        {
+          "line": 318,
+          "text": "elif exact_method == \"generic-obd-iso9141-kline\":"
+        }
+      ],
+      "generic-uds-can": [
+        {
+          "line": 211,
+          "text": "if exact_method == \"generic-uds-can\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 350,
+          "text": "elif exact_method == \"generic-uds-can\":"
+        }
+      ],
+      "harley-delphi-can-identity": [
+        {
+          "line": 220,
+          "text": "if exact_method == \"harley-delphi-can-identity\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 296,
+          "text": "if exact_method == \"harley-delphi-can-identity\":"
+        }
+      ],
+      "harley-j1850-harleydroid": [
+        {
+          "line": 168,
+          "text": "if exact_method == \"harley-j1850-harleydroid\" and (self.transport.name != \"elm_j1850\" or not self.transport.is_physical or self.gate.mode.value != \"read_only\"):"
+        },
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 426,
+          "text": "elif self.profile.session.get(\"protocol\") == \"harley-j1850-harleydroid\":"
+        }
+      ],
+      "honda-cb500f-dashble": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "honda-cbr600rr-2005": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "honda-ctx700-minidash": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "honda-pgmfi-flash-research": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "honda-pgmfi-research": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "kawasaki-er6n": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 409,
+          "text": "elif self.profile.session.get(\"protocol\") == \"kawasaki-er6n\":"
+        }
+      ],
+      "kawasaki-kds-research": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        },
+        {
+          "line": 182,
+          "text": "if exact_method == \"kawasaki-kds-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 384,
+          "text": "target = 0x11 if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\") else 0x12"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "kawasaki-kds3-can-research": [],
+      "kawasaki-ninja7-can": [
+        {
+          "line": 166,
+          "text": "if exact_method == \"kawasaki-ninja7-can\" and init_method is None:"
+        },
+        {
+          "line": 228,
+          "text": "if exact_method == \"kawasaki-ninja7-can\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 361,
+          "text": "elif exact_method == \"kawasaki-ninja7-can\":"
+        }
+      ],
+      "kmsk16-kline-research": [],
+      "ktm-690-can-research": [],
+      "kwp2000-over-elm-protocol-6": [],
+      "legacy-iaw": [
+        {
+          "line": 445,
+          "text": "elif self.init_result.protocol == \"legacy-iaw\":"
+        }
+      ],
+      "offline-tuning-only": [],
+      "reference-only": [],
+      "research-only": [],
+      "suzuki-gsxr1000-2004": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "suzuki-sds-gsxr-research": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 184,
+          "text": "elif exact_method == \"suzuki-sds-gsxr-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "suzuki-sv650-2003": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "suzuki-sv650ak7-2007": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "triumph-can-research": [],
+      "triumph-daytona-2012": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 432,
+          "text": "elif self.profile.session.get(\"protocol\") == \"triumph-daytona-2012\":"
+        }
+      ],
+      "zero-sr-battery-can-research": []
+    },
+    "session_constructors": [
+      {
+        "line": 334,
+        "name": "GenericKwp2000Session"
+      },
+      {
+        "line": 300,
+        "name": "HarleyDelphiCanSession"
+      },
+      {
+        "line": 431,
+        "name": "HarleyJ1850Session"
+      },
+      {
+        "line": 323,
+        "name": "Iso9141ObdSession"
+      },
+      {
+        "line": 460,
+        "name": "KWP2000Session"
+      },
+      {
+        "line": 416,
+        "name": "KawasakiER6nSession"
+      },
+      {
+        "line": 365,
+        "name": "KawasakiNinja7Session"
+      },
+      {
+        "line": 446,
+        "name": "LegacyIAWSession"
+      },
+      {
+        "line": 311,
+        "name": "ObdCanSession"
+      },
+      {
+        "line": 437,
+        "name": "TriumphDaytonaSession"
+      },
+      {
+        "line": 354,
+        "name": "UdsSession"
+      }
+    ]
+  },
+  "errors": [],
+  "inputs": {
+    "catalog_profile_count": 60,
+    "diagnostics": {
+      "bytes": 68190,
+      "path": "guzzionboard/diagnostics.py",
+      "sha256": "a045b7d496b9311e6359f6dc15e5413ebd68fdf28ceaf4b5681610170aa5299b"
+    }
+  },
+  "limitations": [
+    "A literal protocol string is a source-navigation fact, not proof that the branch is reachable or safe.",
+    "A missing literal reference can indicate a default path, offline decoder, research lane, or an actual catalog/dispatch gap; this audit does not decide which.",
+    "A live capability on a nonphysical profile may describe passive capture monitoring rather than an ECU session; it requires maintainer clarification, not automatic removal or promotion.",
+    "No ECU identity, fitment, wire capture, physical acceptance, memory geometry, checksum, security, write, or recovery claim is made."
+  ],
+  "ok": true,
+  "profiles": [
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Marelli 11MP",
+      "id": "11mp",
+      "path": "guzzionboard/catalog/ecus/11mp.json",
+      "physical_supported": false,
+      "protocol": "kwp2000-over-elm-protocol-6",
+      "sha256": "d616bd42d31cd12d57034f1d0b9686c99413195fc9e99307df289dd69b9fa9af"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "IAW 15M",
+      "id": "15m",
+      "path": "guzzionboard/catalog/ecus/15m.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "1c5e151a746344d1d0e439f08b00165006c242a427d3391d27ce51500a4e9ab5"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Magneti Marelli IAW 15P",
+      "id": "15p",
+      "path": "guzzionboard/catalog/ecus/15p.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "ea13e5e6da0d169129d0c36dc25290a944f8676b811e40c24e3df2e106218ca2"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "IAW 15RC",
+      "id": "15rc",
+      "path": "guzzionboard/catalog/ecus/15rc.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "d5cf068fc7b9c43105307de4f8ec2b2c4f256baeb656ad41e2c7a78a2d668393"
+    },
+    {
+      "capabilities": ["dtc_read", "identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 445,
+          "text": "elif self.init_result.protocol == \"legacy-iaw\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "IAW 16M",
+      "id": "16m",
+      "path": "guzzionboard/catalog/ecus/16m.json",
+      "physical_supported": true,
+      "protocol": "legacy-iaw",
+      "sha256": "b2ac98b614df4cad933fae63d92e24705272f55f9727a2b16a9233649d788f0f"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Magneti Marelli IAW 59M",
+      "id": "59m",
+      "path": "guzzionboard/catalog/ecus/59m.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "b39f1fbe067e5055f239bacfe05089cfdae397d3c379bf94742605a78ccbbe8c"
+    },
+    {
+      "capabilities": [
+        "actuators",
+        "discover",
+        "dtc_clear",
+        "dtc_read",
+        "eeprom_read",
+        "identify",
+        "live",
+        "memory_read",
+        "self_adaptation_reset",
+        "tps_reset"
+      ],
+      "diagnostics_protocol_references": [],
+      "disposition": "physical_profile_uses_implicit_or_default_protocol",
+      "family": "IAW 5AM",
+      "id": "5am",
+      "path": "guzzionboard/catalog/ecus/5am.json",
+      "physical_supported": true,
+      "protocol": null,
+      "sha256": "4f5f087c92dd9cfb0501b627ad8f5253fead79f12e4f323a882c4c910900337f"
+    },
+    {
+      "capabilities": ["identify"],
+      "diagnostics_protocol_references": [],
+      "disposition": "physical_profile_uses_implicit_or_default_protocol",
+      "family": "IAW 7SM",
+      "id": "7sm",
+      "path": "guzzionboard/catalog/ecus/7sm.json",
+      "physical_supported": true,
+      "protocol": null,
+      "sha256": "84aa438fd9f23ba250c24fcaa932bc702ba45b6317d832a9a5a7a905ace58844"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "BikeStudio vehicle/ECU part reference (not an ECU family)",
+      "id": "bikestudio_reference_only",
+      "path": "guzzionboard/catalog/ecus/bikestudio_reference_only.json",
+      "physical_supported": false,
+      "protocol": "reference-only",
+      "sha256": "e6ffa24558c91c8f6ef6b5385c90f5db775188627212e422e373910642255cc1"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "BMW Motorrad CAN research (broadcast frames only)",
+      "id": "bmw_can_research",
+      "path": "guzzionboard/catalog/ecus/bmw_can_research.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "e02df1697dd1ae7c5dce822c6b88b3f70a3e280e67641cd5617f8120877ca01e"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "Delphi MT05/MT05.2 K-Line KWP2000 (research)",
+      "id": "delphi_mt05_kline_research",
+      "path": "guzzionboard/catalog/ecus/delphi_mt05_kline_research.json",
+      "physical_supported": false,
+      "protocol": "delphi-mt05-kline-research",
+      "sha256": "24f21f0e7c38935323bc425f8afd4d7705c60febb8b0b063ae7469237023700a"
+    },
+    {
+      "capabilities": ["dtc_read", "identify"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 205,
+          "text": "if exact_method == \"generic-kwp2000-kline\":"
+        },
+        {
+          "line": 330,
+          "text": "elif exact_method == \"generic-kwp2000-kline\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Generic KWP2000 / ISO 14230 K-Line (opt-in)",
+      "id": "generic_kwp2000_kline",
+      "path": "guzzionboard/catalog/ecus/generic_kwp2000_kline.json",
+      "physical_supported": true,
+      "protocol": "generic-kwp2000-kline",
+      "sha256": "a4d030965eb884ce707c9f4dd3cd364f50721a31c4da74b067f41fd8f28a0a0e"
+    },
+    {
+      "capabilities": ["dtc_read", "identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 190,
+          "text": "if exact_method == \"generic-obd-can-11bit\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 307,
+          "text": "elif exact_method == \"generic-obd-can-11bit\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Generic OBD-II 11-bit CAN (opt-in)",
+      "id": "generic_obd_can_11bit",
+      "path": "guzzionboard/catalog/ecus/generic_obd_can_11bit.json",
+      "physical_supported": true,
+      "protocol": "generic-obd-can-11bit",
+      "sha256": "2bb5c7031d5bc7c98cf7b6b046d070ac41b9ee879c4c8dd386ffa711fd12c63c"
+    },
+    {
+      "capabilities": ["dtc_read", "identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 199,
+          "text": "if exact_method == \"generic-obd-iso9141-kline\":"
+        },
+        {
+          "line": 202,
+          "text": "or init_method not in (None, \"generic-obd-iso9141-kline\")"
+        },
+        {
+          "line": 318,
+          "text": "elif exact_method == \"generic-obd-iso9141-kline\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Generic OBD-II ISO 9141-2 K-Line (opt-in)",
+      "id": "generic_obd_iso9141_kline",
+      "path": "guzzionboard/catalog/ecus/generic_obd_iso9141_kline.json",
+      "physical_supported": true,
+      "protocol": "generic-obd-iso9141-kline",
+      "sha256": "ce6a0938fbf87d69e8ef9687a313317751b0854d362ce6c3ad193e8b16449aca"
+    },
+    {
+      "capabilities": ["dtc_read", "identify"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 211,
+          "text": "if exact_method == \"generic-uds-can\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 350,
+          "text": "elif exact_method == \"generic-uds-can\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Generic UDS / ISO 14229 11-bit CAN (opt-in)",
+      "id": "generic_uds_can_11bit",
+      "path": "guzzionboard/catalog/ecus/generic_uds_can_11bit.json",
+      "physical_supported": true,
+      "protocol": "generic-uds-can",
+      "sha256": "615bab0b48faf92447e196cc540407205e5dc1057b68f52fe040d73d7402156a"
+    },
+    {
+      "capabilities": ["identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 220,
+          "text": "if exact_method == \"harley-delphi-can-identity\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 296,
+          "text": "if exact_method == \"harley-delphi-can-identity\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Harley Delphi CAN identity (research)",
+      "id": "harley_delphi_can_uds",
+      "path": "guzzionboard/catalog/ecus/harley_delphi_can_uds.json",
+      "physical_supported": true,
+      "protocol": "harley-delphi-can-identity",
+      "sha256": "c84ba59e92d32eb895a4ff27a0c661581102928f38ce2e48b17ca4b26a8be60d"
+    },
+    {
+      "capabilities": ["dtc_read", "identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 168,
+          "text": "if exact_method == \"harley-j1850-harleydroid\" and (self.transport.name != \"elm_j1850\" or not self.transport.is_physical or self.gate.mode.value != \"read_only\"):"
+        },
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 426,
+          "text": "elif self.profile.session.get(\"protocol\") == \"harley-j1850-harleydroid\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
+      "id": "harley_j1850_harleydroid",
+      "path": "guzzionboard/catalog/ecus/harley_j1850_harleydroid.json",
+      "physical_supported": true,
+      "protocol": "harley-j1850-harleydroid",
+      "sha256": "25be57ba8bff26291c3210e39a0c50902e780bae738399127e41b4e43aa091c3"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "CB500-MGZ-A03",
+      "id": "honda_cb500_mgz_a03",
+      "path": "guzzionboard/catalog/ecus/honda_cb500_mgz_a03.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "091a3e6effe2a928c3d150cdde6d793b0213f5c41832e96769685f29e99bc5db"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "CB500-MJW",
+      "id": "honda_cb500_mjw",
+      "path": "guzzionboard/catalog/ecus/honda_cb500_mjw.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "cddd5c4c7fc1b604a0f42003980311b7f88973591c4531aa14d466d994b3405f"
+    },
+    {
+      "capabilities": ["identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Honda CB500F DashBle table 11 (year unspecified)",
+      "id": "honda_cb500f_dashble",
+      "path": "guzzionboard/catalog/ecus/honda_cb500f_dashble.json",
+      "physical_supported": true,
+      "protocol": "honda-cb500f-dashble",
+      "sha256": "e799d0178c10b453ea8954ad7eb447c331f2e66e8fde1ca6a3af86ff3738f114"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "CBR1000RR-2012-US",
+      "id": "honda_cbr1000rr_2012_us",
+      "path": "guzzionboard/catalog/ecus/honda_cbr1000rr_2012_us.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "ec7c44338c0962aa6f359a215151e70862113ed17945041651c7a4c1a3901d67"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "CBR1000RR-MEL",
+      "id": "honda_cbr1000rr_mel",
+      "path": "guzzionboard/catalog/ecus/honda_cbr1000rr_mel.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "5a869458198a678d0cd4fcde642f58aaec155a9b38dd2e8a0c7883ea2fc001df"
+    },
+    {
+      "capabilities": ["identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "2005 Honda CBR600RR (source-reported)",
+      "id": "honda_cbr600rr_2005",
+      "path": "guzzionboard/catalog/ecus/honda_cbr600rr_2005.json",
+      "physical_supported": true,
+      "protocol": "honda-cbr600rr-2005",
+      "sha256": "51d230f7f719dda03fcfb44abf5505f4c8978b13dc64dfd9b9b91d04d723d3ac"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "CRF110F-KYK-D12",
+      "id": "honda_crf110f_kyk",
+      "path": "guzzionboard/catalog/ecus/honda_crf110f_kyk.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "b6bf790c4c52bd77f2f13acc3d30e587c6f3fd358a1dcbdf3da015bcf37c597c"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Honda CTX700 K-Line (source-reported)",
+      "id": "honda_ctx700_minidash",
+      "path": "guzzionboard/catalog/ecus/honda_ctx700_minidash.json",
+      "physical_supported": true,
+      "protocol": "honda-ctx700-minidash",
+      "sha256": "46f4543e1f145c005a17909a1066639c45d38b3c5c1dadd5cd2dbc69deff5884"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "MSX125-K26-911",
+      "id": "honda_msx125_k26_911",
+      "path": "guzzionboard/catalog/ecus/honda_msx125_k26_911.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "6738caf5df4b61697b73e89a493008726bd17b1bba4193f3714702be52e33f01"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "MSX125-K26-B13 / MSX125-K26-C31",
+      "id": "honda_msx125_k26_sf",
+      "path": "guzzionboard/catalog/ecus/honda_msx125_k26_sf.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "e9743426a611e953eb59f0fad2ad576782803d91520a39dc7e5625ac7bdc34f4"
+    },
+    {
+      "capabilities": ["identify"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Honda PGM-FI source-ID flash research",
+      "id": "honda_pgmfi_flash_research",
+      "path": "guzzionboard/catalog/ecus/honda_pgmfi_flash_research.json",
+      "physical_supported": true,
+      "protocol": "honda-pgmfi-flash-research",
+      "sha256": "e9f951351a5ccf083f6b00686c93f99d5f8c5e25be5366b00d1f3d7c1df39614"
+    },
+    {
+      "capabilities": ["identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 172,
+          "text": "if exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 173,
+          "text": "expected = {\"honda-cbr600rr-2005\": \"honda_cbr600rr_2005\", \"honda-cb500f-dashble\": \"honda_cb500f_dashble\", \"honda-ctx700-minidash\": \"honda_ctx700_minidash\", \"honda-pgmfi-research\": \"honda_pgmfi_research\", \"honda-pgmfi-flash-research\": \"honda"
+        },
+        {
+          "line": 373,
+          "text": "elif exact_method in (\"honda-cbr600rr-2005\", \"honda-cb500f-dashble\", \"honda-ctx700-minidash\", \"honda-pgmfi-research\", \"honda-pgmfi-flash-research\"):"
+        },
+        {
+          "line": 379,
+          "text": "cls = {\"honda-cbr600rr-2005\": HondaCBR600RRSession, \"honda-cb500f-dashble\": HondaCB500FDashSession, \"honda-ctx700-minidash\": HondaCTX700Session, \"honda-pgmfi-research\": HondaPgmfiSession, \"honda-pgmfi-flash-research\": HondaPgmfiFlashResearc"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Honda Keihin PGM-FI K-Line (research)",
+      "id": "honda_pgmfi_research",
+      "path": "guzzionboard/catalog/ecus/honda_pgmfi_research.json",
+      "physical_supported": true,
+      "protocol": "honda-pgmfi-research",
+      "sha256": "9fc75ed4faf042460a275ecd63e37c5ffcb7473f9e6d77a8eecaec88436d4461"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Z125M-K0F-A01",
+      "id": "honda_z125m_k0f",
+      "path": "guzzionboard/catalog/ecus/honda_z125m_k0f.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "17107abc690e986c9a5b191b353653a73e814e5693e0822de2b708234d9d13c0"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 409,
+          "text": "elif self.profile.session.get(\"protocol\") == \"kawasaki-er6n\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "2006 Kawasaki ER-6n KDS (source-reported)",
+      "id": "kawasaki_er6n_2006",
+      "path": "guzzionboard/catalog/ecus/kawasaki_er6n_2006.json",
+      "physical_supported": true,
+      "protocol": "kawasaki-er6n",
+      "sha256": "add4335bbda6ebbd0c23c6ab350d47f4cfdb2a83aa2cba1a04c2e301d25f15ab"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "Kawasaki KDS3-era CAN broadcast (research)",
+      "id": "kawasaki_kds3_can_research",
+      "path": "guzzionboard/catalog/ecus/kawasaki_kds3_can_research.json",
+      "physical_supported": false,
+      "protocol": "kawasaki-kds3-can-research",
+      "sha256": "9c8f84a82a80eca42188ab1a9bde702d53097a2ab1b48a2ee3a565c92a0d6e70"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        },
+        {
+          "line": 182,
+          "text": "if exact_method == \"kawasaki-kds-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 384,
+          "text": "target = 0x11 if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\") else 0x12"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Kawasaki KDS K-Line (ECU-only research)",
+      "id": "kawasaki_kds_generic_research",
+      "path": "guzzionboard/catalog/ecus/kawasaki_kds_generic_research.json",
+      "physical_supported": true,
+      "protocol": "kawasaki-kds-research",
+      "sha256": "450249c2fd5d54becbe104165a37ac76ed37982d63506b527e54e72b3a029734"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        },
+        {
+          "line": 182,
+          "text": "if exact_method == \"kawasaki-kds-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 384,
+          "text": "target = 0x11 if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\") else 0x12"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Kawasaki KDS K-Line (research)",
+      "id": "kawasaki_kds_research",
+      "path": "guzzionboard/catalog/ecus/kawasaki_kds_research.json",
+      "physical_supported": true,
+      "protocol": "kawasaki-kds-research",
+      "sha256": "52d1749481f5054f27ff40118b5cff34500d761df9b7a0eeead689c41fe50643"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Kawasaki Ninja 650 / EX650 research (2023–2026)",
+      "id": "kawasaki_ninja650_2023_2026",
+      "path": "guzzionboard/catalog/ecus/kawasaki_ninja650_2023_2026.json",
+      "physical_supported": false,
+      "protocol": "research-only",
+      "sha256": "7569f35c4ab4cce58ce9f101f2eb9bdcbe685ff3fe2cb4f97b4803c6e75021e7"
+    },
+    {
+      "capabilities": ["dtc_read", "identify", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 166,
+          "text": "if exact_method == \"kawasaki-ninja7-can\" and init_method is None:"
+        },
+        {
+          "line": 228,
+          "text": "if exact_method == \"kawasaki-ninja7-can\":"
+        },
+        {
+          "line": 287,
+          "text": "and exact_method not in (\"kawasaki-ninja7-can\", \"generic-obd-can-11bit\", \"harley-delphi-can-identity\", \"generic-uds-can\")):"
+        },
+        {
+          "line": 361,
+          "text": "elif exact_method == \"kawasaki-ninja7-can\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported)",
+      "id": "kawasaki_ninja7_hybrid",
+      "path": "guzzionboard/catalog/ecus/kawasaki_ninja7_hybrid.json",
+      "physical_supported": true,
+      "protocol": "kawasaki-ninja7-can",
+      "sha256": "2410e4c25de8f0a40ae3dd6f56e88844ca1781a91139361683b3c2114fcf027f"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 179,
+          "text": "expected = {\"aster-versys-2012\": \"kawasaki_versys650_2012\", \"kawasaki-kds-research\": \"kawasaki_kds_research\","
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 384,
+          "text": "target = 0x11 if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\") else 0x12"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Kawasaki Versys 650 2012 (source-reported KDS)",
+      "id": "kawasaki_versys650_2012",
+      "path": "guzzionboard/catalog/ecus/kawasaki_versys650_2012.json",
+      "physical_supported": true,
+      "protocol": "aster-versys-2012",
+      "sha256": "80899ff74d1ca4af31a1edf1185d4b864cf6fafb16966ea951e5fd54b1e249b5"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Kawasaki Z650 research (2023–2026)",
+      "id": "kawasaki_z650_2023_2026",
+      "path": "guzzionboard/catalog/ecus/kawasaki_z650_2023_2026.json",
+      "physical_supported": false,
+      "protocol": "research-only",
+      "sha256": "f384ac24d90f2835de55be4c62bb8a7b76088ed2977e6ec86a552c6bf794c3e8"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Kawasaki Ninja ZX-6R (636) research (2024–2026)",
+      "id": "kawasaki_zx6r_636_2024_2026",
+      "path": "guzzionboard/catalog/ecus/kawasaki_zx6r_636_2024_2026.json",
+      "physical_supported": false,
+      "protocol": "research-only",
+      "sha256": "0073ac972ecfdc382ca8484796cf3872fadfb942515d93af84b9c06a5cc6e5a2"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "Keihin KMSK16 K-Line (research)",
+      "id": "kmsk16_kline_research",
+      "path": "guzzionboard/catalog/ecus/kmsk16_kline_research.json",
+      "physical_supported": false,
+      "protocol": "kmsk16-kline-research",
+      "sha256": "87091e8e3d1729fcaf684f78b38385c45fbf193371c7cd73013ba5298817fe80"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "KTM 690 LC4 CAN broadcast (research)",
+      "id": "ktm_690_can_research",
+      "path": "guzzionboard/catalog/ecus/ktm_690_can_research.json",
+      "physical_supported": false,
+      "protocol": "ktm-690-can-research",
+      "sha256": "f8799855d8d02e529fc22c8d643175645ba63f7182e7eb1c340d8f811c906969"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Aprilia Mana CVT TCU",
+      "id": "mana_tcu",
+      "path": "guzzionboard/catalog/ecus/mana_tcu.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "d94ea388ec9b5523e48f4a0eb53aff2625923936e82c597e86ef185673e2dea1"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Magneti Marelli MBC1",
+      "id": "mbc1",
+      "path": "guzzionboard/catalog/ecus/mbc1.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "b55ebf03f9bb0ae51babeb42d1fc7f51117fd976ae3a5a52b592097cd2be8dda"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Magneti Marelli MIU1",
+      "id": "miu1",
+      "path": "guzzionboard/catalog/ecus/miu1.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "76dc227275b3ff5559b902778c90072bc4c0adf998e8ebfe2ee72ba46676add7"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Marelli MIU G3",
+      "id": "miug3",
+      "path": "guzzionboard/catalog/ecus/miug3.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "ef122ae1d2fdad6959886c98850a0a63c4c88dfcafb2160b8953377d6e744ff2"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Marelli MIU G4",
+      "id": "miug4",
+      "path": "guzzionboard/catalog/ecus/miug4.json",
+      "physical_supported": false,
+      "protocol": "kwp2000-over-elm-protocol-6",
+      "sha256": "e769a32180b4cb38f5e8a1c5399dab40937045fa8663bdf9f297d7b17cdf9636"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Magneti Marelli P7",
+      "id": "p7",
+      "path": "guzzionboard/catalog/ecus/p7.json",
+      "physical_supported": false,
+      "protocol": "offline-tuning-only",
+      "sha256": "15df93cc08acf73d49f6da2c2f311488871259c2af8b08120ec41cc51cf0cca8"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [
+        {
+          "line": 445,
+          "text": "elif self.init_result.protocol == \"legacy-iaw\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Magneti Marelli P8",
+      "id": "p8",
+      "path": "guzzionboard/catalog/ecus/p8.json",
+      "physical_supported": false,
+      "protocol": "legacy-iaw",
+      "sha256": "fde1cd79b757108bf32b4ebceafedd55a80110419f32af7a233f3cbdd30c5357"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 184,
+          "text": "elif exact_method == \"suzuki-sds-gsxr-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki V-Strom DL650XAL7 2017 (SDS research)",
+      "id": "suzuki_dl650_2017_research",
+      "path": "guzzionboard/catalog/ecus/suzuki_dl650_2017_research.json",
+      "physical_supported": true,
+      "protocol": "suzuki-sds-gsxr-research",
+      "sha256": "742df59bb19e269a34f72c524d14dd3efe867f7e67ae550972ae907c97373030"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki GSX-R1000 2004 (source-reported SDS)",
+      "id": "suzuki_gsxr1000_2004",
+      "path": "guzzionboard/catalog/ecus/suzuki_gsxr1000_2004.json",
+      "physical_supported": true,
+      "protocol": "suzuki-gsxr1000-2004",
+      "sha256": "2d6684db9d87d2a784e31be8e4e487ba7d1e0fe5d4dd95abc84440a5c4db470f"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki GSX-R600 2011 (source-reported SDS)",
+      "id": "suzuki_gsxr600_2011",
+      "path": "guzzionboard/catalog/ecus/suzuki_gsxr600_2011.json",
+      "physical_supported": true,
+      "protocol": "aster-gsxr600-2011",
+      "sha256": "9e39030c99e45fd443abe33a8b1c5fd9deb2b5c4682474a946ed9da301d1d3ac"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 184,
+          "text": "elif exact_method == \"suzuki-sds-gsxr-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki SDS K-Line (ECU-only research)",
+      "id": "suzuki_sds_generic_research",
+      "path": "guzzionboard/catalog/ecus/suzuki_sds_generic_research.json",
+      "physical_supported": true,
+      "protocol": "suzuki-sds-gsxr-research",
+      "sha256": "a621f4ff8f114fdcdb16ac4f24c03a386da29364614d684489b60334fab53ea5"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 184,
+          "text": "elif exact_method == \"suzuki-sds-gsxr-research\":"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki GSX-R / Hayabusa SDS (research)",
+      "id": "suzuki_sds_gsxr_research",
+      "path": "guzzionboard/catalog/ecus/suzuki_sds_gsxr_research.json",
+      "physical_supported": true,
+      "protocol": "suzuki-sds-gsxr-research",
+      "sha256": "df49510758255e01bfafa146dde91f43a3e98e2e80f89573f3d0797051dcd3bc"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "Suzuki SV650 2003–2005 (source-reported SDS)",
+      "id": "suzuki_sv650_2003",
+      "path": "guzzionboard/catalog/ecus/suzuki_sv650_2003.json",
+      "physical_supported": true,
+      "protocol": "suzuki-sv650-2003",
+      "sha256": "c6cc9d6ab65d24e4477584878ca5a3ed1d608fd051310fb8596c363d5a224f0e"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 178,
+          "text": "if exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 180,
+          "text": "\"aster-gsxr600-2011\": \"suzuki_gsxr600_2011\", \"suzuki-gsxr1000-2004\": \"suzuki_gsxr1000_2004\", \"suzuki-sv650ak7-2007\": \"suzuki_sv650ak7_2007\", \"suzuki-sv650-2003\": \"suzuki_sv650_2003\", \"suzuki-sds-gsxr-research\": \"suzuki_sds_gsxr_research\"}[e"
+        },
+        {
+          "line": 381,
+          "text": "elif exact_method in (\"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\"):"
+        },
+        {
+          "line": 387,
+          "text": "if exact_method in (\"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gsxr-research\")"
+        },
+        {
+          "line": 395,
+          "text": "cls = {\"aster-versys-2012\": Versys2012Session, \"kawasaki-kds-research\": KawasakiKdsResearchSession, \"aster-gsxr600-2011\": Gsxr6002011Session, \"suzuki-gsxr1000-2004\": Gsxr10002004Session, \"suzuki-sv650ak7-2007\": Sv650Ak7Session, \"suzuki-sv65"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "2007 Suzuki SV650AK7 SDS (source-reported)",
+      "id": "suzuki_sv650ak7_2007",
+      "path": "guzzionboard/catalog/ecus/suzuki_sv650ak7_2007.json",
+      "physical_supported": true,
+      "protocol": "suzuki-sv650ak7-2007",
+      "sha256": "b93564d8e581bf5abc387312043ce7b6312d37bb870585f9ad85b8b78b598a04"
+    },
+    {
+      "capabilities": ["dtc_read", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 432,
+          "text": "elif self.profile.session.get(\"protocol\") == \"triumph-daytona-2012\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "2009 Triumph Bonneville 865 EFI (source-reported)",
+      "id": "triumph_bonneville_865_2009",
+      "path": "guzzionboard/catalog/ecus/triumph_bonneville_865_2009.json",
+      "physical_supported": true,
+      "protocol": "triumph-daytona-2012",
+      "sha256": "f8ca15bc879ed4c4a3b7e03fe6f469d40d1737082d36805284d41a249e780f68"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "Triumph CAN broadcast (research)",
+      "id": "triumph_can_research",
+      "path": "guzzionboard/catalog/ecus/triumph_can_research.json",
+      "physical_supported": false,
+      "protocol": "triumph-can-research",
+      "sha256": "4c6dd7abdd9ea3b9c69b7cc6d7960a52ac41f2984dfc62a7d25236844c781765"
+    },
+    {
+      "capabilities": ["dtc_read", "live"],
+      "diagnostics_protocol_references": [
+        {
+          "line": 170,
+          "text": "if exact_method in (\"kawasaki-er6n\", \"triumph-daytona-2012\", \"harley-j1850-harleydroid\", \"aster-versys-2012\", \"kawasaki-kds-research\", \"aster-gsxr600-2011\", \"suzuki-gsxr1000-2004\", \"suzuki-sv650ak7-2007\", \"suzuki-sv650-2003\", \"suzuki-sds-gs"
+        },
+        {
+          "line": 432,
+          "text": "elif self.profile.session.get(\"protocol\") == \"triumph-daytona-2012\":"
+        }
+      ],
+      "disposition": "protocol_literal_referenced_in_diagnostics",
+      "family": "2012 Triumph Daytona 675 Keihin (source-reported)",
+      "id": "triumph_daytona_675_2012",
+      "path": "guzzionboard/catalog/ecus/triumph_daytona_675_2012.json",
+      "physical_supported": true,
+      "protocol": "triumph-daytona-2012",
+      "sha256": "4b76dd8df540b780ba8d0f3cf1a274a9f51fa501689db68ec1d9eeedbdc73b02"
+    },
+    {
+      "capabilities": [],
+      "diagnostics_protocol_references": [],
+      "disposition": "not_referenced_in_diagnostics_research_or_catalog_lane",
+      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
+      "id": "yamaha_kline_research",
+      "path": "guzzionboard/catalog/ecus/yamaha_kline_research.json",
+      "physical_supported": false,
+      "protocol": null,
+      "sha256": "e4c113aa244ae07e02c73bcd20dcdd9acf86fd09e9e701a02c128f5c2bcccd5f"
+    },
+    {
+      "capabilities": ["live"],
+      "diagnostics_protocol_references": [],
+      "disposition": "nonphysical_live_capability_without_protocol_literal_reference",
+      "family": "Zero SR/SR-F battery & ESC CAN (research)",
+      "id": "zero_sr_battery_can_research",
+      "path": "guzzionboard/catalog/ecus/zero_sr_battery_can_research.json",
+      "physical_supported": false,
+      "protocol": "zero-sr-battery-can-research",
+      "sha256": "083e975faf0f45e1e0b14c7b9bb6cbe5e81e9b91a61ff5485c97a65edcb98949"
+    }
+  ],
+  "repository": {
+    "git_commit": "53f02da79801ae377bae0306193c42f1c98aca2b",
+    "git_worktree_clean": true,
+    "name": "rea-kawasaki-GuzziOnBoard",
+    "tracked_tree_sha256": "cf64982a11c2357e27aaaa88c4cb4e6b22641fbead107c18c54dbeb7667c5358"
+  },
+  "review_candidates": [
+    {
+      "code": "physical_profile_implicit_protocol",
+      "profile_id": "5am",
+      "reason": "physical_supported is true but session.protocol is omitted; the default path must remain explicitly reviewed"
+    },
+    {
+      "code": "physical_profile_implicit_protocol",
+      "profile_id": "7sm",
+      "reason": "physical_supported is true but session.protocol is omitted; the default path must remain explicitly reviewed"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "delphi_mt05_kline_research",
+      "protocol": "delphi-mt05-kline-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "kawasaki_kds3_can_research",
+      "protocol": "kawasaki-kds3-can-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "kmsk16_kline_research",
+      "protocol": "kmsk16-kline-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "ktm_690_can_research",
+      "protocol": "ktm-690-can-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "triumph_can_research",
+      "protocol": "triumph-can-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    },
+    {
+      "code": "nonphysical_live_capability_without_dispatch_reference",
+      "profile_id": "zero_sr_battery_can_research",
+      "protocol": "zero-sr-battery-can-research",
+      "reason": "live is advertised for a nonphysical profile without an exact diagnostics.py protocol literal reference; clarify capture-monitor versus ECU-session semantics"
+    }
+  ],
+  "schema": "guzzionboard-protocol-dispatch-audit/v1",
+  "scope": {
+    "ast_only": true,
+    "files_modified": false,
+    "imports_executed": false,
+    "target_code_executed": false,
+    "transport_opened": false
+  },
+  "warnings": [
+    "dispatch/capability candidates are review queues only; no catalog values were changed"
+  ]
+}

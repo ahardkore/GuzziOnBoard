@@ -2427,6 +2427,21 @@
 
       <div id="mapsOut"></div>
 
+      <section class="panel tune-workflow" id="tuneWorkflowCard" aria-labelledby="tuneWorkflowTitle">
+        <h2 id="tuneWorkflowTitle">Guided tune workflow</h2>
+        <p class="muted small">One path from a definition and a dump to a reviewed tune file:
+          <b>definition</b> &rarr; <b>image</b> &rarr; <b>edits</b> (typed, or accepted from an offline
+          wideband log) &rarr; <b>review</b> &rarr; <b>build</b>. Each step hands the next the hashes it
+          actually used, so a definition from another make, an edit against a different dump, or a
+          build from a plan reviewed against other bytes is refused rather than absorbed.
+          <b>Nothing here writes to a motorcycle</b>: the build writes a new file on this machine, and
+          the last section states what is still missing.</p>
+        <div id="tuneReadinessOut" class="muted small">Reading what this build can tune&hellip;</div>
+        <div id="tuneStepper" class="tune-stepper" aria-live="polite"></div>
+        <div id="tuneStepBody"></div>
+        <div id="tuneNotes"></div>
+      </section>
+
       <div class="map-builder danger-zone" id="mapBuilder">
         <div class="gate-card warn"><h4>Review earlier XDF work</h4><p class="small">Earlier versions could interpret item-specific signedness, byte order or column order incorrectly. Return to the original backup and recreate and review affected edits, previews and built files. Schema 1 and 2 projects cannot be silently imported.</p></div>
         <h3>Advanced &middot; Evidence-backed map builder</h3>
@@ -2983,6 +2998,7 @@
 <script src="demo-lab.js"></script>
 <script src="axis-weights.js"></script>
 <script src="atlas-interpolation.js"></script>
+<script src="tune-workflow.js"></script>
 <script src="app.js"></script>
 <script src="workshop.js"></script>
 <script src="ecu-lookup.js"></script>

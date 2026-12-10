@@ -120,8 +120,8 @@ The following is a count of XDF **catalog labels**, not verified image coverage.
 Some labels do not map one-to-one to ECU profiles, and a definition can list
 additional makes in its `used_by` entries. Consult each `catalog.json` entry
 and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only;
-they permit preview, not ordinary image builds. Two narrowly scoped Honda
-builders are available for exact source-image/XDF combinations, without
+they permit preview, not ordinary image builds. Nine narrowly scoped Honda
+checksum builders are available for exact source-image/XDF combinations, without
 permitting physical flashing. Definitions do not supply originals, validate
 checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
 open for each named definition family.
@@ -199,9 +199,10 @@ open for each named definition family.
   confirmed RAM write/burn are source-scoped. INI table decoding, RPM check,
   persistent-flash proof, complete backup, recovery and hardware validation
   remain open. See [rusEFI research](RUSEFI_AND_POWERVISION_RESEARCH.md).
-- **Honda Keihin**: narrow A01 and MGZ-A03 checksum builders require exact
-  source-image/XDF pairs; MGZ byte order is inferred. Research reads and VFR
-  candidates do not prove identity, full backup or safe flashing. See
+- **Honda Keihin**: nine narrow checksum builders (A01, MGZ-A03, MEL, MJW,
+  KYK-D12, K26-911/B13/C31, K0F-A01) require exact source-image/XDF pairs; MGZ
+  byte order is inferred. Research reads and VFR candidates do not prove
+  identity, full backup or safe flashing. See
   [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
 - **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
   research does not identify a live ECU or prove a tuned image safe. Reproduce
@@ -237,6 +238,96 @@ names.
 | Honda / A01 | Zero-precision declarations stay distinct from omitted ones in the application parser and browser bundle ([precision fix](TUNING_HONDA_PRECISION_FIX.md)); Honda offline checksum providers and the 175/175 [Honda gate](TUNING_HONDA_OFFLINE_GATE.md) stay green. | The checked host candidate has no live transport, sequence IDs or bench-confirmed admission; programming and recovery are untested. |
 | Marelli | 15x/5x/7SM/MIUG3/MIUG4 checksum models and the [23-scenario simulator](TUNING_MARELLI_OFFLINE_CONTINUATION.md) are integrated; the XDF selector declarations that the 11MP/59M/7SM definitions depend on are now preserved verbatim on the axis model (`Axis.selector_mode`, `XdfFile.selector_provenance()`). | Physical memory access, per-variant geometry and the complete session are not implemented; no bench-confirmed key unlock or recovery path exists. |
 | All four | XDF admission, map decoding, checksums and offline import run on pinned evidence with hashes. | Wideband/dyno validation, write authorization and physical recovery remain outside every offline result by construction. |
+
+## Where each brand stands in the tuning workflow
+
+2026-12-09. `GET /api/tune/readiness` (or `scripts/tune_bench.py readiness`) is
+now the machine-readable form of this document's first table. It joins the
+catalog, the bundled XDFs, the checksum repairers and the map-build gate, then
+reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum`,
+`flash` — and names the first one that blocks. Read it before claiming any bike
+is tunable; it is the single place the join is maintained and it is tested
+against the demo snapshot, so a change in either direction shows up as a test.
+
+Current shape: **19 makes, 39 make↔profile routes, 16 distinct ECU profiles
+carrying a definition, 12 makes with at least one definition, 10 makes that can
+also certify an edit, `flash_open: 0`.** A definition is what makes a make
+*startable*; editing and certifying additionally need a checksum path, and two
+makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. Those are
+reported as `edit` blocked rather than as editable, and the bench names the
+family so "author a definition" and "this family has no checksum path" stay
+distinguishable. The per-make counts below sum higher than 16 because a family is
+shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
+
+| Make | Profiles | With a definition | Models | Where the workflow stops |
+| --- | ---: | ---: | ---: | --- |
+| Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
+| BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
+| Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
+| GasGas | 1 | 1 | 3 | **flash** — `15p` |
+| Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
+| Honda | 4 | 4 | 96 | `edit` — `honda_pgmfi_research`, `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel` |
+| Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
+| Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
+| Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
+| Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
+| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`<br>`edit` — `miu1` |
+| Scomadi | 1 | 1 | 1 | **flash** — `miug3` |
+| Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
+| Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
+| Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
+| Suzuki | 7 | 0 | 13 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research` |
+| Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
+| Vespa | 1 | 0 | 6 | `definition` — `miug3` |
+| Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
+
+No route anywhere passes `flash`: the stage is reported so the gap is named,
+and it is `blocked` for every one of the 39 routes. `tune_bench.py readiness`
+prints the same table from the same function, so this document cannot drift
+from the code without a test noticing.
+
+Notes that keep the table honest:
+
+- **Buell is an orphan on purpose.** Its 13 research definitions have no
+  catalog vehicle behind them, so they are counted under
+  `orphan_definitions()` rather than inflating a make row. Promoting them to a
+  fitment claim would need identity evidence this project does not have.
+- **A definition is not a tune.** A definition means an image can be named and
+  rendered; the `edit` stage additionally needs a checksum path, which is why
+  MBC1, 16M, P8, P7 and MIU1 stop there even though they have definitions.
+  Nothing about either stage permits a flash.
+- **A checksum is resolved per definition, not per family.** `FAMILY_CHECKSUMS`
+  only describes the Marelli algorithms implemented in
+  `ecu_image_checksums.py`. The nine Honda Keihin definitions declare their
+  checksum by name instead, and nine hash-scoped providers claim those names, so
+  the readiness stage reports `available` with `route: provider` and the provider
+  id for those profiles. The stage reads the definitions' own declarations first
+  and falls back to the family table, so a provider cannot be claimed for a file
+  that does not name it - and a declaration no provider claims is still a gap.
+- **Checksum repair has three routes, and only one writes.** When a shipped
+  provider claims a declared checksum, the ordinary build gate takes that
+  provider and the provider fills the slot. When the definition declares nothing
+  but the family stores the value in the image, the built file is *verified*, and
+  `apply_checksum_repair` (bench `--apply-checksum-repair`,
+  `POST /api/tune/finalize`) writes the repaired bytes as a separate recorded
+  output. When the value travels in the programming frame there is nothing on
+  disk to verify (`report-only`). Selecting a provider for an undeclared
+  checksum remains the refused "unscoped plugin write".
+- **Authoring a definition is a reviewed act.** `POST /api/tune/definitions/screen`
+  lists the regions an image could yield, and `/definitions/build` writes a
+  review-pending XDF to `authored-xdfs/` with `status: authored-not-reviewed`
+  and per-table provenance. The library and the tune panel read that directory,
+  so the file is reachable without a copy step, and every listing carries the
+  `authored-not-reviewed` status rather than looking like a bundled definition.
+  A file that records the profile it was authored for (`AUTHORED FOR PROFILE:`)
+  also turns that profile's `definition` stage from `missing` into
+  `authored-only`, which is what makes the report's own advice actionable - the
+  stage stays distinct from `available` and the checksum stage still blocks.
+  Nothing authored this way is bundled, counted in
+  the 128 cataloged definitions, or treated as an endorsement.
+- **The 7SM reference image is not a base map.** The bundled example dump is
+  byte-identical in shape to a base map but has no ECU ID, so the workflow
+  requires `accept_non_base_source` rather than assuming it.
 
 ## Keeping this inventory honest
 

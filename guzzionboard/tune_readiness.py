@@ -1,0 +1,832 @@
+"""What can actually be tuned on each motorcycle, and what is missing.
+
+The workstation already ships 128 calibration definitions across 13 brands and a
+complete offline tuning stack: render a definition against a dump, edit named
+tables, diff, and build an evidence-backed tune file.  What it did not have was
+a single place that answered the operator's first question - *for this bike, what
+can I edit today, with which definition, which checksum, and what exactly blocks
+the flash?*
+
+That question has a short and unglamorous answer for several brands: nothing can
+be edited, because no calibration definition exists for that ECU family.  The
+point of this module is to say so in the same breath as the brands that do work,
+rather than letting a 13-brand library look like 19 brands of support.
+
+Every verdict here is derived from artifacts already in the tree:
+
+* the catalog profiles (``guzzionboard/catalog/ecus``) for transport and gates;
+* the bundled definition catalog (``guzzionboard/xdfs``) for what is editable;
+* :mod:`guzzionboard.ecu_image_checksums` for which calibration checksum an
+  image of that family carries;
+* the guided workflow in :mod:`guzzionboard.tune_workflow`.
+
+Nothing here promotes a capability.  The two stage names are deliberately
+narrow: ``offline-edit`` means an image can be edited and checksum-repaired on
+this machine, and ``flash`` is reported as ``blocked`` whenever the catalog's own
+write gate is closed - which, today, is every ECU family.  A definition that
+renders is not a licence to program an ECU, and the API says so in the payload.
+"""
+from __future__ import annotations
+
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from . import ecu_image_checksums, maps
+from .catalog import load_catalog
+from .checksums import ChecksumProvider, ChecksumUnavailable
+
+SCHEMA = "guzzionboard.tune-readiness/v1"
+
+#: Stage names, in the order an operator meets them.
+STAGES = ("definition", "image", "edit", "checksum", "flash")
+
+#: The catalog profile that a given catalog make routes to for tuning purposes.
+#: These are the profiles the *definitions* are authored against; a make missing
+#: from this table has no default profile and is reported as unmapped rather
+#: than guessed.  Where several profiles fit one make, the entry names the most
+#: common one and the alternatives are listed in ``MAKE_ALTERNATE_PROFILES``.
+MAKE_PROFILE = {
+    "Aprilia": "5am",
+    "BMW Motorrad": "mbc1",
+    "Ducati": "5am",
+    "GasGas": "15p",
+    "Gilera": "5am",
+    "Harley-Davidson": "harley_delphi_can_uds",
+    "Honda": "honda_pgmfi_research",
+    "Husqvarna": "mbc1",
+    "Kawasaki": "kawasaki_versys650_2012",
+    "KTM": "kmsk16_kline_research",
+    "Malaguti": "miug3",
+    "Moto Guzzi": "5am",
+    "Moto Morini": "5am",
+    "Piaggio": "miug3",
+    "Royal Enfield": "generic_obd_can_11bit",
+    "Scomadi": "miug3",
+    "Suzuki": "suzuki_gsxr1000_2004",
+    "Triumph": "triumph_bonneville_865_2009",
+    "Vespa": "miug3",
+    "Yamaha": "yamaha_kline_research",
+}
+
+MAKE_ALTERNATE_PROFILES = {
+    "Aprilia": ("7sm", "miug3", "15p"),
+    "Ducati": ("59m", "15m", "16m"),
+    "Gilera": ("15p",),
+    "Honda": ("honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel"),
+    "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
+    "Piaggio": ("15p", "miu1"),
+    "Harley-Davidson": ("harley_j1850_harleydroid",),
+    "Kawasaki": (
+        "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
+        "kawasaki_kds_generic_research", "kawasaki_ninja650_2023_2026",
+        "kawasaki_ninja7_hybrid", "kawasaki_z650_2023_2026",
+        "kawasaki_zx6r_636_2024_2026",
+    ),
+    "Suzuki": (
+        "suzuki_sv650_2003", "suzuki_sv650ak7_2007", "suzuki_dl650_2017_research",
+        "suzuki_gsxr600_2011", "suzuki_sds_generic_research",
+        "suzuki_sds_gsxr_research",
+    ),
+    "Triumph": ("triumph_can_research", "triumph_daytona_675_2012"),
+}
+
+#: Definition ``family`` strings (from ``xdfs/catalog.json``) that belong to a
+#: catalog profile.  The two vocabularies grew up separately - a definition says
+#: "5AM", the catalog says ``5am`` - so the join is explicit and testable
+#: instead of fuzzy-matched at runtime, where a near-miss would attach a Ducati
+#: definition to a Guzzi profile.
+DEFINITION_FAMILIES = {
+    "5am": ("5AM",),
+    "7sm": ("7SM",),
+    "miug3": ("MIUG3",),
+    "mbc1": ("MBC1",),
+    "p7": ("P7",),
+    "p8": ("P8",),
+    "15m": ("15M",),
+    "15rc": ("15RC",),
+    "15p": ("15P",),
+    "16m": ("16M",),
+    "59m": ("59M",),
+    "miu1": ("MIU1",),
+    "honda_cb500_mgz_a03": ("CB500-MGZ-A03",),
+    "honda_cb500_mjw": ("CB500-MJW",),
+    "honda_cbr1000rr_2012_us": ("CBR1000RR-2012-US",),
+    "honda_cbr1000rr_mel": ("CBR1000RR-MEL",),
+    "honda_crf110f_kyk": ("CRF110F-KYK-D12",),
+    "honda_msx125_k26_911": ("MSX125-K26-911",),
+    "honda_msx125_k26_sf": ("MSX125-K26-B13", "MSX125-K26-C31"),
+    "honda_z125m_k0f": ("Z125M-K0F-A01",),
+    "honda_pgmfi_research": (
+        "HONDA-RESEARCH",
+        "Honda Keihin VFR MGE-701",
+        "Honda Keihin VFR MGE-773",
+        "Honda Keihin VFR MGE-D41",
+    ),
+}
+
+#: Definition families that ship in the library but belong to no catalog profile.
+#: Buell is the live example: thirteen BUExxD research adaptations are bundled and
+#: the Buell DDFI tool chain is implemented, but ``catalog/vehicles.json`` maps no
+#: Buell, so a make-by-make view would otherwise drop all thirteen silently.
+#: Reported as an orphan rather than filed under some other make, which would be
+#: the more comfortable lie.
+ORPHAN_FAMILIES = {
+    "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)": (
+        "B3R1D", "B3R2D", "B3R3D", "BUECB", "BUEGB", "BUEGC",
+        "BUEIA", "BUEIB", "BUEJA", "BUEOD", "BUEWD", "BUEYD", "BUEZD",
+    ),
+}
+
+#: The calibration checksum each **Marelli** definition family's images carry, by
+#: the algorithm names in :mod:`guzzionboard.ecu_image_checksums`, plus the two
+#: family ids whose value travels in the programming frame rather than on disk.
+#: This table is not the whole answer: Honda's nine Keihin families are covered by
+#: hash-scoped providers that this by-family table cannot express, so a profile is
+#: resolved through :func:`checksum_sources` - its definitions' own declared
+#: checksum names first, then this table as the family-level fallback.
+FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
+    "7sm": ("marelli_7sm",),
+    "15m": ("marelli_15x",),
+    "15rc": ("marelli_15x",),
+    "15p": ("marelli_15x",),
+    "5am": ("marelli_5x",),
+    "59m": ("marelli_5x",),
+    "miug3": ("marelli_miug3",),
+}
+
+#: Human labels for the brand groups, kept next to the definition catalog's own
+#: vocabulary so the readiness view and the map library never disagree.
+BRAND_LABELS = dict(maps.BRAND_LABELS)
+
+#: Catalog make name -> the ``brand`` slug the definition catalog uses.  They do
+#: not always agree (the library says ``morini`` where the catalog says
+#: ``Moto Morini``), and guessing would attach a Ducati definition to a Guzzi.
+MAKE_BRAND_SLUG = {
+    "Aprilia": "aprilia",
+    "BMW Motorrad": "bmw",
+    "Ducati": "ducati",
+    "GasGas": "gasgas",
+    "Gilera": "gilera",
+    "Honda": "honda",
+    "Husqvarna": "husqvarna",
+    "Malaguti": "malaguti",
+    "Moto Guzzi": "moto_guzzi",
+    "Moto Morini": "morini",
+    "Piaggio": "piaggio",
+    "Scomadi": "scomadi",
+}
+
+
+def _definition_rows() -> list[dict]:
+    """Catalog entries for the bundled definitions, keyed by filename."""
+    return list(maps.load_xdf_catalog().values())
+
+
+def _brand_of(make: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", make.lower()).strip("_")
+    return slug
+
+
+def _families_for_profile(profile_id: str) -> tuple[str, ...]:
+    return DEFINITION_FAMILIES.get(profile_id, ())
+
+
+@lru_cache(maxsize=1)
+def _bundled_family_index() -> dict[tuple[str, str], list[dict]]:
+    """``(brand_label, family)`` → definitions, from the shipped library."""
+    index: dict[tuple[str, str], list[dict]] = {}
+    for row in _definition_rows():
+        brand = str(row.get("brand") or "")
+        family = str(row.get("family") or "")
+        if not brand or not family:
+            continue
+        index.setdefault((brand, family), []).append(row)
+    return index
+
+
+def _row_belongs_to_make(row: dict, make: str) -> bool:
+    """Whether the definition archive publishes this file for that make."""
+    brand = MAKE_BRAND_SLUG.get(make, _brand_of(make))
+    if str(row.get("brand") or "") == brand:
+        return True
+    for used in row.get("used_by") or []:
+        if isinstance(used, dict) and str(used.get("brand") or "") == brand:
+            return True
+    return False
+
+
+def definitions_for_profile(profile_id: str, make: str | None = None) -> list[dict]:
+    """Bundled definitions authored for a profile's family, optionally per make.
+
+    The family is shared across brands - one 5AM layout is published for Ducati,
+    Aprilia and Moto Guzzi - so without ``make`` this is the whole family and a
+    per-make view has to filter.  Filtering by the archive's own ``used_by``
+    list is what stops "Moto Guzzi: 32 definitions" from counting Ducati files.
+    """
+    families = _families_for_profile(profile_id)
+    rows: list[dict] = []
+    for (_brand, family), entries in _bundled_family_index().items():
+        if family not in families:
+            continue
+        rows.extend(
+            row for row in entries
+            if make is None or _row_belongs_to_make(row, make)
+        )
+    return sorted(rows, key=lambda row: (
+        bool(row.get("research_only")),
+        str(row.get("brand") or ""),
+        str(row.get("xdf_filename") or ""),
+    ))
+
+
+def _authored_index(directory: str) -> list[dict]:
+    """Every authored definition the user directory holds, parsed.
+
+    The completeness message this report prints says to "author one from an
+    attributable dump", so a definition produced that way has to be reachable or
+    the advice is a loop.  Deliberately **not** cached: a definition authored a
+    moment ago has to be visible to the next readiness call, and caching the
+    directory is how one authored through the API would have stayed invisible
+    until the process restarted.  The parses are memoised by
+    :func:`guzzionboard.maps.load_bundled_xdfs` for the shipped library; this
+    directory is small and changes exactly when it matters.
+
+    The rows are carried as their own list: these files are not bundled, not
+    catalogued and not reviewed, and nothing here may make them look like the
+    archive.
+    """
+    rows: list[dict] = []
+    for xdf in maps.load_xdfs(directory):
+        if not xdf.path:
+            continue
+        info = maps.fitment(xdf.path)
+        rows.append({
+            "xdf_filename": Path(xdf.path).name,
+            "path": xdf.path,
+            "family": str(info.get("family") or ""),
+            "profile": xdf.authored_profile,
+            "title": xdf.title,
+            "tables": len(xdf.tables),
+            "brand": info.get("brand", ""),
+            "review_status": xdf.review_status,
+            "authored": True,
+            "research_only": False,
+            "catalogued": bool(info.get("catalogued")),
+        })
+    return rows
+
+
+def authored_definitions(profile_id: str) -> list[dict]:
+    """Definitions authored for a profile that the archive does not ship.
+
+    Two links, because the tool can have recorded either: the profile id the
+    author named (the only one that works for a family with no catalog entry,
+    which is exactly where authoring is needed) or, failing that, the definition
+    family a catalogued file resolves to.
+    """
+    families = set(_families_for_profile(profile_id))
+    bundled = {
+        str(row.get("xdf_filename") or "")
+        for row in definitions_for_profile(profile_id)
+    }
+    out = [
+        row for row in _authored_index(str(maps.authored_xdf_dir()))
+        if row["xdf_filename"] not in bundled
+        and (row["profile"] == profile_id or (row["family"] and row["family"] in families))
+    ]
+    return sorted(out, key=lambda row: str(row["xdf_filename"]))
+
+
+def checksum_families(profile_id: str) -> list[str]:
+    """In-image checksum algorithms shipped for a profile, if any."""
+    return list(FAMILY_CHECKSUMS.get(profile_id, ()))
+
+
+@lru_cache(maxsize=1)
+def shipped_checksum_providers() -> tuple[ChecksumProvider, ...]:
+    """Every in-process checksum provider this build ships, once per process.
+
+    The nine Honda Keihin providers are hash-scoped: each one refuses any image
+    whose XDF SHA-256, stock image SHA-256, size or address base is not the single
+    pinned combination it was adapted for.  They therefore cannot be selected by
+    family name alone - the definition and the image decide - so they are indexed
+    here by the checksum *name* each definition declares, which is what a
+    definition-level lookup can match deterministically.
+
+    Imported lazily: :mod:`guzzionboard.server` imports this module, and these
+    three provider modules are otherwise the server's own concern.
+    """
+    from . import honda_keihin_offline, honda_mgz, honda_tuning
+
+    return (
+        honda_tuning.provider(),
+        honda_mgz.provider(),
+        *honda_keihin_offline.providers(),
+    )
+
+
+def provider_for_checksum_names(names: list[str]) -> ChecksumProvider | None:
+    """The one shipped provider that claims every declared checksum name.
+
+    ``None`` when none matches.  Two providers claiming the same name is a build
+    defect rather than a preference, so it is refused instead of guessed:
+    :class:`~guzzionboard.checksums.ChecksumUnavailable` is a ``ValueError``.
+    """
+    declared = [str(name) for name in names if str(name)]
+    if not declared:
+        return None
+    matches = [p for p in shipped_checksum_providers() if p.supports(declared)]
+    if len(matches) > 1:
+        raise ChecksumUnavailable(
+            "more than one shipped checksum provider claims "
+            f"{', '.join(declared)}: "
+            f"{', '.join(sorted(p.provider_id for p in matches))}"
+        )
+    return matches[0] if matches else None
+
+
+def checksum_sources(profile_id: str, definitions: list[dict] | None = None) -> dict:
+    """Where a profile's checksum comes from, per definition where that is known.
+
+    A profile can be narrowed by several definitions that declare different
+    checksums, so the answer is a list of sources rather than one verdict:
+
+    * ``kind: "provider"`` - a shipped hash-scoped provider claims the checksum
+      names that definition declares (the nine Honda Keihin files).  This is the
+      stronger case: the build gate takes the provider and fills the slot.
+    * ``kind: "in-image"`` - the family's algorithm is implemented in
+      :mod:`guzzionboard.ecu_image_checksums`, so a built file can be verified and
+      repaired on the local image.
+    * ``kind: "program-frame"`` - the family's value is not stored in the image,
+      so there is nothing on disk to certify.
+    """
+    if definitions is None:
+        definitions = definitions_for_profile(profile_id)
+    sources: list[dict] = []
+    for row in definitions:
+        try:
+            xdf = _load_definition(str(row.get("xdf_filename") or ""))
+        except (OSError, maps.XdfError):
+            continue          # an unreadable file is reported by the library view
+        declared = list(xdf.checksums or ())
+        if not declared:
+            continue
+        provider = provider_for_checksum_names(declared)
+        if provider is not None:
+            sources.append({
+                "kind": "provider",
+                "definition": str(row.get("xdf_filename") or ""),
+                "declared": declared,
+                "provider": provider.provider_id,
+                "provider_name": provider.name,
+                "verified": bool(provider.verified),
+                "note": provider.note,
+            })
+        else:
+            sources.append({
+                "kind": "unimplemented",
+                "definition": str(row.get("xdf_filename") or ""),
+                "declared": declared,
+            })
+    families = checksum_families(profile_id)
+    if families:
+        sources.append({
+            "kind": "in-image" if any(
+                f in ecu_image_checksums.VERIFIERS for f in families
+            ) else "program-frame",
+            "families": families,
+            "definitions": [
+                str(row.get("xdf_filename") or "") for row in definitions
+                if not _declares_checksum(row)
+            ],
+        })
+    return {"sources": sources}
+
+
+@lru_cache(maxsize=1)
+def _bundled_by_filename() -> dict[str, maps.XdfFile]:
+    """The bundled library keyed by filename, parsed once per process."""
+    return {
+        Path(x.path).name: x for x in maps.load_bundled_xdfs() if x.path
+    }
+
+
+def _load_definition(filename: str) -> maps.XdfFile:
+    """One bundled definition by filename."""
+    try:
+        return _bundled_by_filename()[filename]
+    except KeyError:
+        raise maps.XdfError(f"{filename!r} is not a bundled definition") from None
+
+
+def _declares_checksum(row: dict) -> bool:
+    try:
+        return bool(_load_definition(str(row.get("xdf_filename") or "")).checksums)
+    except (OSError, maps.XdfError):
+        return False
+
+
+def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> dict:
+    """The checksum stage, resolved per definition and then per family.
+
+    ``available`` means a *provider* exists that claims the checksum a definition
+    actually declares, so the ordinary build gate can fill its slot.  Reporting a
+    profile as uncertifiable while nine shipped providers claim its files would be
+    the same lie in the other direction, so the provider id is carried in the
+    answer and the edit stage reads the same verdict.
+    """
+    found = checksum_sources(profile_id, definitions)
+    sources = found["sources"]
+    providers = [s for s in sources if s["kind"] == "provider"]
+    in_image = [s for s in sources if s["kind"] == "in-image"]
+    frame = [s for s in sources if s["kind"] == "program-frame"]
+    unsupported = [s for s in sources if s["kind"] == "unimplemented"]
+
+    if providers:
+        declared = sorted({name for s in providers for name in s["declared"]})
+        return {
+            "stage": "checksum",
+            "status": "available",
+            "route": "provider",
+            # These are the names the definitions declare, not algorithm ids:
+            # the provider is hash-scoped, so no algorithm is selected by family.
+            "declared": declared,
+            "families": [],
+            "providers": sorted({s["provider"] for s in providers}),
+            "definitions": sorted({s["definition"] for s in providers}),
+            "reason": (
+                "the shipped hash-scoped provider "
+                f"{', '.join(sorted({s['provider'] for s in providers}))} claims "
+                f"{', '.join(declared)} for "
+                f"{', '.join(sorted({s['definition'] for s in providers}))}; it "
+                "refuses any image that is not the pinned original, and it acts "
+                "on the local file only"
+            ),
+            "note": (
+                "A matching checksum is not an ECU's acceptance, a signature or a "
+                "flash authorization."
+            ),
+        }
+    if in_image:
+        families = sorted({f for s in in_image for f in s["families"]})
+        return {
+            "stage": "checksum",
+            "status": "available",
+            "route": "in-image",
+            "families": families,
+            "reason": (
+                "edited images can be verified and repaired with the shipped "
+                "implementation, on the local file only"
+            ),
+        }
+    if frame:
+        families = sorted({f for s in frame for f in s["families"]})
+        return {
+            "stage": "checksum",
+            "status": "report-only",
+            "route": "program-frame",
+            "families": families,
+            "reason": (
+                "this family's checksum is sent in the programming frame rather "
+                "than stored in the image; there is nothing on disk to verify"
+            ),
+        }
+    if unsupported:
+        names = sorted({name for s in unsupported for name in s["declared"]})
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "families": [],
+            "declared": names,
+            "definitions": sorted({s["definition"] for s in unsupported}),
+            "reason": (
+                f"this definition declares {', '.join(names)}, but no shipped "
+                "provider claims that checksum name"
+            ),
+        }
+    return {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": (
+            "no in-image checksum algorithm is implemented for this family, "
+            "so an edited image cannot be checksum-certified here"
+        ),
+    }
+
+
+def _write_gate(profile) -> dict:
+    memory = profile.memory or {}
+    writable = bool(memory.get("write_supported"))
+    return {
+        "stage": "flash",
+        "status": "open" if writable else "blocked",
+        "write_supported": writable,
+        "reason": memory.get("write_blocked_reason") or (
+            "no write path is declared for this profile"
+        ),
+    }
+
+
+def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any]:
+    """One catalog profile, described by what each tuning stage can do.
+
+    ``make`` narrows the definition list to the files the archive publishes for
+    that make; the profile's own verdict does not change with it.
+    """
+    catalog = load_catalog()
+    profile = catalog.ecu(profile_id)
+    definitions = definitions_for_profile(profile_id, make)
+    # The checksum verdict is a property of the profile's family, so it is
+    # resolved against every definition for the profile - a per-make view must
+    # not change whether an image could be certified.
+    checksum = _checksum_status(profile_id, definitions_for_profile(profile_id))
+
+    # Definitions the operator authored for a family with none. They are not
+    # bundled and not reviewed, so they are counted apart from the archive's and
+    # never dressed up as shipped.
+    authored = authored_definitions(profile_id)
+    if definitions:
+        definition_stage = {
+            "stage": "definition",
+            "status": "available",
+            "definitions": len(definitions),
+            "files": sorted({r["xdf_filename"] for r in definitions}),
+            "research_only": sum(1 for r in definitions if r.get("research_only")),
+            "authored": len(authored),
+            "authored_files": [row["xdf_filename"] for row in authored],
+        }
+    elif authored:
+        definition_stage = {
+            "stage": "definition",
+            "status": "authored-only",
+            "definitions": 0,
+            "files": [row["xdf_filename"] for row in authored],
+            "research_only": 0,
+            "authored": len(authored),
+            "authored_files": [row["xdf_filename"] for row in authored],
+            "reason": (
+                "no definition ships for this ECU family; the only tables available "
+                "come from an authored, unreviewed definition, and every address in "
+                "it is the author's claim"
+            ),
+        }
+    else:
+        definition_stage = {
+            "stage": "definition",
+            "status": "missing",
+            "definitions": 0,
+            "files": [],
+            "research_only": 0,
+            "authored": 0,
+            "authored_files": [],
+            "reason": (
+                "no calibration definition ships for this ECU family; "
+                "author one from an attributable dump before any table can be named"
+            ),
+        }
+
+    readable = bool((profile.memory or {}).get("read_supported"))
+    image_stage = {
+        "stage": "image",
+        "status": "read" if readable else "file-only",
+        "read_supported": readable,
+        "reason": (
+            "the catalog admits a memory read for this profile"
+            if readable else
+            "no memory read is admitted; an image must come from an external "
+            "source and carries no workspace provenance"
+        ),
+    }
+
+    # A shipped definition needs a checksum path (a provider, an implemented
+    # algorithm, or at least a report-only value in the frame). An *authored*
+    # definition declares no checksum at all, so the build gate has nothing to
+    # fill and the result can only be verified by hand - a weaker case that is
+    # labelled ``authored_only`` rather than hidden. It is never granted on top of
+    # a shipped definition that is missing its checksum path.
+    edit_ok = (
+        bool(definitions) and checksum["status"] in ("available", "report-only")
+    ) or (bool(authored) and not definitions)
+    edit_stage = {
+        "stage": "edit",
+        "status": "offline" if edit_ok else "unavailable",
+        "authored_only": bool(authored) and not definitions,
+        "reason": (
+            "named tables can be rendered, edited and diffed offline; a built "
+            "file is certified by the shipped hash-scoped provider"
+            if edit_ok and checksum.get("route") == "provider" else
+            "named tables can be rendered, edited and diffed offline; nothing "
+            "certifies the result, because this family ships no checksum "
+            "implementation and the definition declares none"
+            if edit_ok and not checksum["families"] else
+            "named tables can be rendered, edited and diffed offline"
+            if edit_ok else
+            "there is no definition to name a table with"
+            if not (definitions or authored) else
+            "no checksum path exists, so an edited image could not be certified"
+        ),
+    }
+
+    stages = [definition_stage, image_stage, edit_stage, checksum, _write_gate(profile)]
+    blocked = next((s for s in stages if s["status"] in ("missing", "unavailable", "blocked")), None)
+    return {
+        "profile": profile_id,
+        "family": profile.family,
+        "display_name": profile.display_name,
+        "transport": profile.transport,
+        "confidence": profile.confidence,
+        "definitions": definitions,
+        "stages": stages,
+        # A shipped definition is the ordinary case; authored-only still means a
+        # table can be named, which is what this flag answers.
+        "tunable_now": bool(definitions or authored),
+        "authored_definitions": authored,
+        "first_blocker": (
+            {"stage": blocked["stage"], "status": blocked["status"],
+             "reason": blocked.get("reason", "")}
+            if blocked else None
+        ),
+    }
+
+
+def is_editable(profile: dict) -> bool:
+    """Whether a per-profile readiness row can actually be edited offline.
+
+    ``definitions`` alone is not enough: a definition names tables, but the edit
+    stage needs a checksum path too, and six profiles here (MBC1, 16M, P8, P7,
+    MIU1 and Honda's PGM-FI research family) ship definitions without one.  The
+    answer is read back from the stages so this predicate and the report cannot
+    drift apart - anything else is how a family gets listed as editable while its
+    own edit stage says otherwise.
+    """
+    return any(
+        stage["stage"] == "edit" and stage["status"] == "offline"
+        for stage in profile.get("stages") or ()
+    )
+
+
+def make_readiness(make: str) -> dict[str, Any]:
+    """One catalog make: which profiles it routes to, and what each one can do."""
+    catalog = load_catalog()
+    primary = MAKE_PROFILE.get(make)
+    alternates = MAKE_ALTERNATE_PROFILES.get(make, ())
+    models = sorted({v.model for v in catalog.vehicles if v.make == make})
+    profile_ids = [p for p in (primary, *alternates) if p]
+    profiles = [profile_readiness(p, make) for p in profile_ids]
+    with_definitions = [p for p in profiles if p["definitions"]]
+    # "Startable" is either kind of definition, because the workflow takes both.
+    startable = [p for p in profiles if p["definitions"] or p.get("authored_definitions")]
+    editable = [p for p in profiles if is_editable(p)]
+    return {
+        "make": make,
+        "brand": _brand_of(make),
+        "models": models,
+        "model_count": len(models),
+        "profiles": profiles,
+        "unmapped": not profile_ids,
+        # A definition is what makes a make *startable* - the workflow refuses a
+        # profile with none - while editing also needs a checksum path.  The two
+        # were reported as one number, which counted BMW and Husqvarna as
+        # editable offline on the strength of a definition that stops at `edit`.
+        "tunable_now": bool(editable),
+        "startable": bool(startable),
+        # Named apart so the summary can say which makes have tables only because
+        # somebody authored them here - a weaker claim than a shipped definition.
+        "authored_only_families": [
+            p["family"] for p in editable if not p["definitions"]
+        ],
+        "editable_families": [p["family"] for p in editable],
+        "definition_families": [p["family"] for p in with_definitions],
+        "blocked_families": [
+            {"family": p["family"], "profile": p["profile"],
+             "stage": (p["first_blocker"] or {}).get("stage"),
+             "reason": (p["first_blocker"] or {}).get("reason", "")}
+            for p in profiles
+            if (p["definitions"] or p.get("authored_definitions")) and not is_editable(p)
+        ],
+    }
+
+
+def unmapped_makes() -> list[str]:
+    """Makes a visitor will look for that this view cannot route to a profile."""
+    catalog = load_catalog()
+    return sorted({v.make for v in catalog.vehicles if v.make not in MAKE_PROFILE})
+
+
+def orphan_definitions() -> list[dict]:
+    """Bundled definitions that belong to no make this catalog maps."""
+    out: list[dict] = []
+    for label, families in ORPHAN_FAMILIES.items():
+        rows = [
+            row for row in _definition_rows()
+            if str(row.get("family") or "") in families
+        ]
+        if not rows:
+            continue
+        out.append({
+            "label": label,
+            "families": list(families),
+            "definitions": len(rows),
+            "files": sorted({str(r.get("xdf_filename") or "") for r in rows}),
+            "reason": (
+                "these definitions ship and their tool chain is implemented, but "
+                "no vehicle mapping ties this make to an ECU profile, so there is "
+                "no catalog read/write gate to report against"
+            ),
+        })
+    return out
+
+
+def readiness_report() -> dict[str, Any]:
+    """Every make the catalog maps, with each stage's verdict and blocker."""
+    catalog = load_catalog()
+    makes = [make_readiness(make) for make in catalog.makes()]
+    catalogued_locally = [m for m in makes if m["tunable_now"]]
+    startable = [m for m in makes if m["startable"]]
+    return {
+        "schema": SCHEMA,
+        "makes": makes,
+        "summary": {
+            "makes": len(makes),
+            "tunable_offline": len(catalogued_locally),
+            "tunable_makes": [m["make"] for m in catalogued_locally],
+            # A make whose tables exist only because somebody authored them here
+            # is editable, but on a weaker footing than one the archive covers.
+            "editable_on_authored_only": [
+                m["make"] for m in catalogued_locally if m["authored_only_families"]
+            ],
+            "startable": len(startable),
+            "startable_makes": [m["make"] for m in startable],
+            "profiles": len({p["profile"] for m in makes for p in m["profiles"]}),
+            "with_definitions": len({
+                p["profile"] for m in makes for p in m["profiles"] if p["definitions"]
+            }),
+            "flash_open": 0,
+            "unrouted_makes": unmapped_makes(),
+            "orphan_definitions": orphan_definitions(),
+        },
+        "stages": list(STAGES),
+        "note": (
+            "Offline editing means an image can be edited and checksum-repaired on "
+            "this machine. Flash is blocked for every family here because the "
+            "catalog's write gate is closed; nothing in this report authorizes a "
+            "write to an ECU."
+        ),
+    }
+
+
+def provider_for_checksums(families: list[str], *, name: str = "builtin-ecu-image-checksum") -> ChecksumProvider:
+    """A checksum provider that satisfies the normal tuning build gate.
+
+    The tuning builder refuses a build when the definition declares checksums and
+    no provider is selected.  For the families this project implements, the
+    provider is the shipped verifier/repairer in
+    :mod:`guzzionboard.ecu_image_checksums` - the same code
+    ``/api/maps/research-export`` uses - exposed through the ordinary
+    :class:`~guzzionboard.checksums.ChecksumProvider` contract so a tune file can
+    be built through the one supported path instead of a parallel one.
+
+    It is intentionally named for what it is: a built-in, hash-scoped local
+    implementation.  It verifies its own deterministic output on the file; it is
+    not a vendor tool and proves nothing about an ECU.
+    """
+    supported = tuple(f for f in families if f in ecu_image_checksums.REPAIRERS)
+    if not supported:
+        raise ValueError(
+            "no shipped checksum implementation covers "
+            f"{', '.join(families) or 'an empty family list'}"
+        )
+
+    def update(data: bytes, _context: dict) -> bytes:
+        out = data
+        for family in supported:
+            out = ecu_image_checksums.REPAIRERS[family](out)
+        return out
+
+    def verify(data: bytes, _context: dict) -> bool:
+        for family in supported:
+            records = ecu_image_checksums._records_list(
+                ecu_image_checksums.VERIFIERS[family](data)
+            )
+            if not records or not all(rec.get("ok") for rec in records):
+                return False
+        return True
+
+    return ChecksumProvider(
+        provider_id=name,
+        name="Built-in ECU image checksum (offline repair)",
+        version="1",
+        supported_checksums=supported,
+        update_fn=update,
+        verify_fn=verify,
+        verified=True,
+        note=(
+            "Repairs only the checksum bytes this family stores in the image, on "
+            "the local file. Signatures, bootloader admission and fitment are not "
+            "verified."
+        ),
+        source="guzzionboard/ecu_image_checksums.py",
+    )

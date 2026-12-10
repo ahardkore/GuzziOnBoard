@@ -2,6 +2,138 @@
 
 ### Added
 
+- **Tuning readiness is now a per-motorcycle answer instead of a 13-brand
+  library.** `/api/tune/readiness` joins the catalog, the bundled definitions and
+  the shipped checksum implementations into five ordered stages per profile, and
+  reports the first stage that blocks: `definition`, `image`, `edit`, `checksum`,
+  `flash`. It states the two facts a library view hid - `flash_open: 0` for every
+  family, taken from the catalog's own write gate, and thirteen Buell `BUExxD`
+  research definitions that ship with **no** vehicle mapping in the catalog, now
+  reported as orphans rather than filed under another make. Seven makes
+  (Harley-Davidson, Kawasaki, Yamaha, Suzuki, Vespa, Royal Enfield, Triumph) are
+  reported as having profiles and no definition, which is what the 2026-12-08
+  audits found. Definitions are scoped by the archive's `used_by` list, so a
+  make's count no longer includes another brand's files. See
+  `docs/TUNING_PER_MOTORCYCLE.md`.
+- **A guided offline workflow that cannot skip a step.** `POST /api/tune/sessions`
+  then `definition`, `source`, `edits`, `finalize` carries the reviewed hashes
+  between steps: it refuses a profile the make is not routed to, a definition
+  from another make, edits before an image, a build before a review, a stale plan
+  hash, and a build without the exact liability acknowledgement. `finalize` goes
+  through the existing `build_tune()`, so the evidence gate and the
+  non-base-source opt-in are unchanged, and nothing in it writes to a motorcycle.
+- **Checksum certification for the families that store one.** `marelli_7sm`,
+  `marelli_15x` and `continental_m3c` now declare their checksum spans, so an
+  edited 7SM image is verified and - only on an explicit
+  `apply_checksum_repair` - repaired into a **separate** file with both hashes
+  recorded. An edit inside a checksum field is still refused. Every bundled XDF
+  declares no checksum, so the provider is only passed when the definition
+  declares one; otherwise the build runs unmodified and the result is verified
+  afterwards, which is what the gate actually permits.
+- **A tune can start from a log, and stops at the review.** `POST
+  /api/tune/log-suggestions` bins an offline wideband log against one table of the
+  session's own pinned definition and hashed image, and returns review-only
+  proposals plus the cells it skipped. It stages nothing - no change, no plan hash
+  move - and there is no "accept all": a person names `row:col`, those become the
+  ordinary edits, and the plan is reviewed and hashed like any other. A
+  correction smaller than one raw step is reported as `offerable: false` instead
+  of producing an edit that would round back to the value already stored.
+  `scripts/tune_bench.py suggest` reads a JSON or CSV log, and `build
+  --from-suggestions --accept 1:2,1:3` builds exactly the accepted cells, with the
+  evidence recorded as `mode: afr-log`.
+- **The guided workflow is a panel, not just an API.** *Firmware → Maps → Guided
+  tune workflow* walks definition → image → edits (including accepted log
+  proposals) → review → build in the workstation, and states the readiness
+  numbers before you start so an untunable bike is a fact on the first line
+  instead of a dead end after three steps. The stepper's rules live in
+  `web/tune-workflow.js`: a step is only `current` when every earlier step is
+  complete in the payload the page received, so a stale `status` cannot unlock a
+  button the server would refuse; the build view shows the named diff with each
+  cell's before and after value and whether it was quantised; the liability
+  acknowledgement is compared before the request; and a finished session says in
+  the card that nothing was written to a motorcycle. Pinned by 13
+  browser-free rules and a Chromium spec.
+- **A build writes a review checklist, not just a tune file.** The manifest proves
+  the hashes; `guzzionboard/tune_review.py` writes the other half beside the
+  package (`.json` and `.md`): eight items, of which only the four a build can
+  actually settle are ever ticked - the reviewed diff, inspectable evidence, the
+  checksum, and measurement *when the operator states it*, attributed to them
+  because no measurement file is attached. Source identity, definition fitment,
+  the programming path and recovery stay open by construction, and the
+  programming item quotes the catalog's own closed write-gate reason instead of a
+  generic line. `web/tune-workflow.js`'s panel shows the table after a build and
+  `tune_bench.py build` prints the open items, so neither can present a verified
+  checksum as a finished job.
+- **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
+  `gaps`, `screen`, `author`, `steps`, `suggest`, `example` and `build` (dry run
+  by default; `--yes` writes), for bench runs, review checklists and CI.
+  `screen` reports what a dump could support without naming a table, `author`
+  writes an unreviewed definition for a named profile, and `steps` lists authored
+  definitions apart from the shipped ones.
+  `docs/TUNING_PER_MOTORCYCLE.md` documents the five steps and their refusals.
+- **A checksum is resolved per definition, so the nine Honda Keihin providers are
+  actually reachable.** `tune_readiness.FAMILY_CHECKSUMS` describes only the
+  Marelli algorithms, so the `checksum` stage used to answer `unavailable` for
+  every Honda profile whose `*_gob.xdf` declares a checksum - even though nine
+  hash-scoped providers claim exactly those names and two of them were already
+  described as shipped. The stage now reads the definitions' own declarations
+  first (`provider_for_checksum_names`) and falls back to the family table, and
+  reports `route: provider` with the provider id; the `edit` stage follows the
+  same verdict. `tune_workflow` resolves the provider once
+  (`_provider_for_declared`) for **both** review and build, so a declared-checksum
+  definition can reach review at all, and a build certifies through the provider
+  rather than reporting `unavailable` for the file it just verified. A
+  declaration no provider claims is still refused, and a profile with no
+  declaration (Honda PGM-FI research) keeps its old verdict.
+- **Authored definitions are visible, and labelled.** `build_definition()` wrote
+  to `~/.guzzionboard/authored-xdfs`, a directory nothing read, so a definition
+  the tool accepted never appeared in the map library or the tune panel.
+  `available_xdfs()` now reads that directory as a second user source and tags
+  every file from it `authored` / `review_status: "authored-not-reviewed"`; the
+  same status travels in the XDF's own description marker (so a hand-copied file
+  is not laundered into looking bundled), through `XdfFile.describe()` and
+  `GET /api/maps`, and into both choosers' labels. Nothing authored this way is
+  counted among the bundled definitions or treated as fitment evidence.
+- **Definition authoring with a provenance gate, and no invented addresses.**
+  `definition_authoring.screen_image` lists regions with table-like entropy and
+  the shapes that fit them, and names no table; `build_definition` writes a valid
+  XDF 1.60 only when every table carries an address, a shape and a source, and the
+  definition carries a provenance statement - and it writes to the user data
+  directory as `authored-not-reviewed`, never into the bundled library.
+
+- **Four offline auditors and six standalone analyzers now ship with the tree,
+  with the dated reports they produced.** The catalog gap auditor
+  (`scripts/audit_guzzionboard_catalog.py`) validates profile ids, required
+  objects, write/identity gates, vehicle references and XDF coverage across all
+  60 profiles and 637 vehicle mappings; the protocol-dispatch auditor
+  (`scripts/audit_guzzionboard_protocol_dispatch.py`) compares catalog
+  `session.protocol` values against literal references and session constructors
+  in `diagnostics.py`; the AST-only source ledger
+  (`scripts/reverse_engineer_guzzionboard_sources.py`) and its reconciler
+  (`scripts/reconcile_guzzionboard_source_catalog.py`) cross-check source and
+  catalog receipts. All four refuse to overwrite a report, refuse an output
+  inside the inspected checkout, and record the commit plus tracked-tree digest
+  they ran against. Reports live under `docs/audits/` with their dated
+  narratives, indexed from `docs/README.md`.
+- **Passive capture analyzers that never open a transport.** `analyze_harley_j1850.py`
+  reads saved J1850 text logs, `analyze_harley_uds_capture.py` checks Harley
+  CAN/ISO-TP structure and sequence numbers while reporting payload hashes
+  rather than bytes, `inspect_harley_delphi.py` and
+  `build_harley_evidence_manifest.py` produce privacy-conscious image
+  inspections and manifests, `synthetic_kawasaki_lab.py` generates and verifies
+  an explicitly invented Kawasaki-shaped fixture, and
+  `analyze_kawasaki_capture.py` scores a capture against one named source lane.
+  A structurally valid capture or a finished analysis is not ECU fitment,
+  authorization, write success or recovery, and every output says so.
+- **`scripts/extract_inno5_installer.py` reads the legacy Inno Setup 5
+  installers** the Inno Setup 7 reader could not, without executing them:
+  LZMA setup blocks, method-dispatched file chunks and SHA-1 verification of
+  every extracted file.
+- **The auditor test suite runs in CI.** The ten `scripts/test_*.py` modules
+  (82 standard-library tests) are run by a new `static` step, so an auditor that
+  stops matching its committed report or its contract fails the build instead
+  of quietly rotting. See `docs/README.md`.
+
 - **One command restores every pinned research input, and the Honda/A01 gate is
   green from a clean checkout.** `experiments/tuning-installers/restore_research_inputs.py`
   verifies — or, with `--fetch`, downloads through `gh` — all 349 pinned public
@@ -1004,6 +1136,20 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **Readiness counts now agree with the Start step, including authored files.**
+  `make_readiness()` reported `tunable_now` from any definition while
+  `startable` counted shipped ones only, so a make an operator had just made
+  editable by authoring a definition was `startable: false` - the panel
+  advertised it as editable and its own Start step then refused to open it.
+  Both flags now accept either kind, `blocked_families` covers both, and each
+  make carries `authored_only_families` so "editable because somebody authored a
+  file here" is no longer reported as "editable from the bundled library". The
+  summary gains `startable`, `startable_makes` and
+  `editable_on_authored_only`, the panel and `tune_bench.py readiness` read those
+  counts instead of re-deriving them, `drawStart` offers an authored profile and
+  labels it unreviewed, and `tune_bench.py readiness` names the makes whose
+  editing rests on a local file. A new test opens every make the summary calls
+  startable through `TuneWorkflow.start()` and asserts the two agree.
 - **The TunerPro plug-in ABI findings are marked validated against
   TunerPro's own binaries.** The MMCS ABI contract, the eleven-plugin census
   and the `XDFTABLE flags` round-trip no-op were read directly out of

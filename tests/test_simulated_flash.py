@@ -17,6 +17,7 @@ import time
 
 import pytest
 
+from guzzionboard import programming
 from guzzionboard.catalog import load_catalog
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.safety import Mode, SafetyGate
@@ -24,6 +25,22 @@ from guzzionboard.server import Api
 from guzzionboard.workstation import Workstation
 
 ACK = SafetyGate.PROGRAMMING_ACKNOWLEDGEMENT
+
+
+@pytest.fixture(autouse=True)
+def image_dir(tmp_path, monkeypatch):
+    """Keep every backup and checkpoint this file writes inside the test.
+
+    A simulated flash writes a 304 KiB backup, its sidecar and a checkpoint into
+    ``ProgrammingService.image_dir``. Left at the default they land in the real
+    user's home under a timestamped name, so a test run silently deposits files
+    nobody asked for - and a ``GUZZIONBOARD_HOME`` override would not have moved
+    them until that default became a function.
+    """
+    directory = tmp_path / "images"
+    directory.mkdir()
+    monkeypatch.setattr(programming, "default_image_dir", lambda: directory)
+    return directory
 
 
 # ------------------------------------------------------------- the overlay

@@ -1,4 +1,6 @@
 """Catalog integrity: the data is the product, so it gets validated."""
+from pathlib import Path
+
 import pytest
 
 from guzzionboard.catalog import (
@@ -23,7 +25,7 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 640
+    assert len(catalog.vehicles) == 641
     make = Counter(v.make for v in catalog.vehicles)
     assert len(make) == 20, sorted(make)
     assert make["Moto Guzzi"] == 84
@@ -366,3 +368,57 @@ def test_the_summary_reports_open_ended_coverage_up_to_this_year():
     assert summary["year_range"][1] == expected
     assert summary["year_range"][1] >= date.today().year
     assert summary["year_range"][0] == min(v.year_from for v in catalog.vehicles)
+
+
+# -- catalog rows added because a bundled definition already named the bike --
+#
+# Two vehicles were missing from this catalog while the definition archive
+# already carried their calibration: a Gilera GP 800 with an IAW 5AM
+# definition, and the 2001-02 Ducati Monster S4 that two 59M files are titled
+# for. Both entries rest on a file in the tree naming the bike, not on a guess.
+
+def test_every_bundled_definition_family_has_a_vehicle_for_the_make_it_names():
+    """A bundled XDF with no vehicle row is work nobody can reach."""
+    from guzzionboard import tune_readiness
+
+    catalog = load_catalog()
+    paired = {
+        ("Gilera", "5am"), ("Ducati", "59m"),
+    }
+    for make, ecu in paired:
+        assert any(v.make == make and v.ecu == ecu for v in catalog.vehicles), (make, ecu)
+        profile = next(p for p in tune_readiness.make_readiness(make)["profiles"]
+                       if p["profile"] == ecu)
+        assert profile["definitions"], f"{make}/{ecu} has a vehicle but no definition"
+
+
+def test_every_bundled_definition_is_reachable_from_some_make():
+    """128 definitions shipped, 128 reachable: an unreachable one is dead weight.
+
+    This is the join the Gilera GP 800 and Ducati Monster S4 rows were added to
+    fix - and the check that would have caught them, because a bundled file
+    whose family no vehicle maps to is work nobody can open.
+    """
+    from guzzionboard import maps, tune_readiness
+
+    reachable = {
+        name
+        for make in tune_readiness.readiness_report()["makes"]
+        for profile in make["profiles"]
+        for name in (profile["stages"][0].get("files") or ())
+    }
+    bundled = {Path(x.path).name for x in maps.load_bundled_xdfs()}
+    assert bundled - reachable == set()
+
+
+def test_a_cross_brand_row_added_here_is_still_read_only():
+    rows = (
+        ("Ducati", "Monster S4 916", 2002),
+        ("BMW Motorrad", "C 600 Sport", 2013),
+        ("BMW Motorrad", "C 650 GT", 2013),
+    )
+    for make, model, year in rows:
+        found = load_catalog().find(model, year, make)
+        assert found, (make, model, year)
+        vehicle = found[0]
+        assert vehicle.confidence in ("inferred", "unknown"), (make, model)

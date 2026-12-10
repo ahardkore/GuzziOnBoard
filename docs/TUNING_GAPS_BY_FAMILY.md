@@ -60,7 +60,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `16m` | IAW 16M | Aprilia, Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
 | `59m` | Magneti Marelli IAW 59M | Ducati | no / unspecified | Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. |
 | `5am` | IAW 5AM | Aprilia, Ducati, Gilera, Moto Guzzi, Moto Morini | yes | The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. |
-| `7sm` | IAW 7SM | Aprilia, BMW Motorrad, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
+| `7sm` | IAW 7SM | Aprilia, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
 | `bikestudio_reference_only` | BikeStudio vehicle/ECU part reference (not an ECU family) | Honda, Yamaha | no / unspecified | No ECU memory protocol or programming implementation comes from part fitment data. |
 | `bmw_can_research` | BMW Motorrad CAN research (broadcast frames only) | BMW Motorrad | no / unspecified | No BMW memory-access sequence, geometry or security definition was recovered; this build refuses the operation. |
 | `delphi_mt05_kline_research` | Delphi MT05/MT05.2 K-Line KWP2000 (research) | ECU-only / no catalog mapping | no / unspecified | No memory access; seed/key fact cited only, not implemented. |
@@ -96,7 +96,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `kmsk16_kline_research` | Keihin KMSK16 K-Line (research) | ECU-only / no catalog mapping | no / unspecified | Programming sequence not documented; security access is a supplier-specific secret not shipped. |
 | `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
-| `mbc1` | Magneti Marelli MBC1 | GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
+| `mbc1` | Magneti Marelli MBC1 | BMW Motorrad, GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
 | `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
 | `miug3` | Marelli MIU G3 | Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
@@ -286,9 +286,9 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
 | BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
 | Buell | 1 | 1 | 2 | **flash** — `buell_ddfi_eeprom`: the EEPROM has no in-image checksum, so nothing blocks an edit; only the write path is closed |
-| Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
+| Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
-| Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
+| Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
 | Honda | 9 | 9 | 96 | **flash** — `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel`, `honda_cb500_mjw`, `honda_crf110f_kyk`, `honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_z125m_k0f`<br>`edit` — `honda_pgmfi_research` |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |

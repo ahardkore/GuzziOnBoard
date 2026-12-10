@@ -40,7 +40,9 @@
     "https://github.com/moca-owner-dev/RoyalEnfieldObd (MIT): Interceptor 650 standard OBD-II CAN polling set; one owner's reading list, not a fitment claim",
     "https://github.com/HerrRiebmann/KDS2Bluetooth/tree/bb8be32a6ed54d995c838bb58af528731fc8fa (GPL-3.0): broad Kawasaki KDS and Suzuki SDS support claims",
     "https://github.com/NetworkDir/moto-ecu-checksum/tree/43ccc5f3663e2a175b7217f802bc302830e6862b: offline Yamaha MT and Honda checksum research (README declares MIT)",
-    "https://github.com/HagayBT/BMW-R1300GS-Smart-Backlight-Fog-Light-Controller/tree/a4c37ceabeea57bc7e97b51da345dd7b84e21596 (EasierCan, MIT): R1300GS 11-bit broadcast frame capture; matching IDs do not establish fitment"
+    "https://github.com/HagayBT/BMW-R1300GS-Smart-Backlight-Fog-Light-Controller/tree/a4c37ceabeea57bc7e97b51da345dd7b84e21596 (EasierCan, MIT): R1300GS 11-bit broadcast frame capture; matching IDs do not establish fitment",
+    "Gilera GP 800 production years from the Gilera/Piaggio Group brand history and the GP 800 model page (2007-2012, 839 cc V-twin, EU3)",
+    "Ducati Monster S4 model years (2001-2002, 916 cc four-valve) from published Ducati Monster range references; the bundled 38770/59M XDFs are titled 'Monster S4 2002 96508702B' and 'Monster S4 28640191B'"
   ],
   "vehicles": [
     {
@@ -5912,18 +5914,18 @@
       "model": "C 600 Sport",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "confidence": "inferred",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf)."
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row."
     },
     {
       "make": "BMW Motorrad",
       "model": "C 650 GT",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "confidence": "inferred",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf)."
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row."
     },
     {
       "make": "Moto Morini",
@@ -6254,6 +6256,15 @@
       "tps": "",
       "confidence": "inferred",
       "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike."
+    },
+    {
+      "make": "Ducati",
+      "model": "Monster S4 916",
+      "year_from": 2001,
+      "year_to": 2002,
+      "ecu": "59m",
+      "confidence": "inferred",
+      "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it."
     }
   ]
 }

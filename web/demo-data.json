@@ -16,8 +16,8 @@
     "status": {}
    },
    "ecu_count": 62,
-   "vehicle_count": 640,
-   "model_count": 543,
+   "vehicle_count": 641,
+   "model_count": 544,
    "year_range": [
     1990,
     2026
@@ -3720,10 +3720,10 @@
       "model": "C 600 Sport",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
       "confidence": "inferred",
       "label": "C 600 Sport (2012-2015)",
       "can": {}
@@ -3738,10 +3738,10 @@
       "model": "C 650 GT",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
       "confidence": "inferred",
       "label": "C 650 GT (2012-2015)",
       "can": {}
@@ -9735,6 +9735,24 @@
       "notes": "Monster S2R 800 (IAW 5AM).",
       "confidence": "inferred",
       "label": "Monster S2R 800 (2005-2007)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Monster S4 916",
+    "variants": [
+     {
+      "make": "Ducati",
+      "model": "Monster S4 916",
+      "year_from": 2001,
+      "year_to": 2002,
+      "ecu": "59m",
+      "displacement": "",
+      "tps": "",
+      "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it.",
+      "confidence": "inferred",
+      "label": "Monster S4 916 (2001-2002)",
       "can": {}
      }
     ]
@@ -18276,14 +18294,14 @@
     "model": "C 600 Sport",
     "year_from": 2012,
     "year_to": 2015,
-    "ecu": "7sm"
+    "ecu": "mbc1"
    },
    {
     "make": "BMW Motorrad",
     "model": "C 650 GT",
     "year_from": 2012,
     "year_to": 2015,
-    "ecu": "7sm"
+    "ecu": "mbc1"
    },
    {
     "make": "Moto Morini",
@@ -18536,6 +18554,13 @@
     "year_from": 2004,
     "year_to": 2010,
     "ecu": "buell_ddfi_eeprom"
+   },
+   {
+    "make": "Ducati",
+    "model": "Monster S4 916",
+    "year_from": 2001,
+    "year_to": 2002,
+    "ecu": "59m"
    }
   ],
   "ecus": [
@@ -32706,10 +32731,10 @@
    "model": "C 600 Sport",
    "year_from": 2012,
    "year_to": 2015,
-   "ecu": "7sm",
+   "ecu": "mbc1",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+   "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
    "confidence": "inferred",
    "label": "C 600 Sport (2012-2015)",
    "can": {}
@@ -32719,10 +32744,10 @@
    "model": "C 650 GT",
    "year_from": 2012,
    "year_to": 2015,
-   "ecu": "7sm",
+   "ecu": "mbc1",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+   "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
    "confidence": "inferred",
    "label": "C 650 GT (2012-2015)",
    "can": {}
@@ -33193,6 +33218,19 @@
    "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike.",
    "confidence": "inferred",
    "label": "XB12R (2004-2010)",
+   "can": {}
+  },
+  {
+   "make": "Ducati",
+   "model": "Monster S4 916",
+   "year_from": 2001,
+   "year_to": 2002,
+   "ecu": "59m",
+   "displacement": "",
+   "tps": "",
+   "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it.",
+   "confidence": "inferred",
+   "label": "Monster S4 916 (2001-2002)",
    "can": {}
   }
  ],
@@ -45736,6 +45774,7 @@
      "Monster S2R",
      "Monster S2R 1000",
      "Monster S2R 800",
+     "Monster S4 916",
      "Monster S4R",
      "Monster S4RS",
      "Multistrada 1000 DS",
@@ -45759,7 +45798,7 @@
      "Superbike 999R",
      "Superbike 999S"
     ],
-    "model_count": 49,
+    "model_count": 50,
     "profiles": [
      {
       "profile": "5am",
@@ -46751,6 +46790,60 @@
        "stage": "flash",
        "status": "blocked",
        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miu1",
+      "family": "Magneti Marelli MIU1",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miu1"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
      }
     ],

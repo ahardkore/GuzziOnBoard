@@ -1,5 +1,29 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Two BMW scooters were routed to an Aprilia / Moto Guzzi V-twin ECU.** The
+  catalog had `BMW C 600 Sport` and `C 650 GT` (2012-15) on `7sm`, which is the
+  Marelli unit Guzzi fits to the 1400 and V85 TT; BMW's C-series uses **MBC1**.
+  The bundled `MBC1_BMW_C600_V1.01.xdf` names C600 / C650 / GS650 in its own
+  description, and public ECU listings agree. Both rows now point at `mbc1` and
+  are marked `inferred` like every other cross-brand row, so they are read-only
+  until a capture confirms them. This does not make BMW tunable - `mbc1` still
+  blocks at `edit` because its checksum geometry is unpublished - it stops the
+  catalog from sending C-series riders to a profile for a different engine.
+- **Two bundled definition sets named a bike the catalog did not have.** The
+  Gilera **GP 800** (2007-12, 839 cc, IAW 5AM) was covered only by a `GP 800`
+  row already on `5am`, but the Ducati **Monster S4 916** (2001-02) - which two
+  shipped 59M files are titled for, `Monster S4 2002 96508702B` and
+  `Monster S4 28640191B` - had no row at all between the S4R (2003) and the
+  air-cooled Monsters. It does now. Gilera also gains `miu1` as a third route
+  (routed, no bundled definition, so it blocks at `definition` rather than
+  pretending to be flashable). Vehicles **640 -> 641**, Ducati 49 -> 50 models,
+  Gilera 5; summary counts unchanged at 12 editable makes.
+- A new guard asserts that **all 128 bundled definitions are reachable** from
+  the readiness report. An unreachable file is work nobody can open, and that is
+  the failure mode the two rows above were part of.
+
 ### Added
 
 - **Five Honda bikes that were already built could not be opened.** The
@@ -1472,7 +1496,7 @@ minor bump may include a breaking change; it is always called out here.
   `tests/test_optional_deps.py` and `tests/test_golden_transcript.py` (a pinned
   fast-init/start-communication/identify exchange, byte for byte).
 
-### Fixed
+
 
 - **The live trace reported three different failures as one.** When a mapped
   table produced no position, the status said the value was "outside their

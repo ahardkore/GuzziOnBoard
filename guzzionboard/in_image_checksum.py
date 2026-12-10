@@ -53,6 +53,9 @@ class Verdict:
     method: str
     evidence: tuple[str, ...]
     limits: tuple[str, ...]
+    #: Set when this project ships a working implementation of the family's
+    #: algorithm.  ``absent`` and ``unimplemented`` both leave it empty.
+    algorithm: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -62,10 +65,14 @@ class Verdict:
             "method": self.method,
             "evidence": list(self.evidence),
             "limits": list(self.limits),
+            "algorithm": self.algorithm or None,
             "claim": (
                 "this hardware stores no image checksum: an edited EEPROM needs "
                 "nothing recomputed, and nothing in this project can certify one"
                 if self.verdict == "absent" else
+                f"the family's checksum is implemented here ({self.algorithm}) and "
+                "can be verified and repaired on a local image"
+                if self.algorithm else
                 "a checksum field exists and this project has not implemented "
                 "its algorithm: an edited image cannot be certified here"
             ),
@@ -108,9 +115,21 @@ def load_verdicts() -> list[Verdict]:
         evidence = tuple(str(item) for item in row.get("evidence") or ())
         if not evidence:
             raise ChecksumEvidenceError(f"{family}: a verdict needs at least one source")
+        algorithm = str(row.get("algorithm") or "").strip()
+        if algorithm:
+            if verdict != "unimplemented":
+                raise ChecksumEvidenceError(
+                    f"{family}: an algorithm is only recorded for an "
+                    f"'unimplemented' family, this one is {verdict!r}")
+            from . import ecu_image_checksums
+
+            if algorithm not in ecu_image_checksums.VERIFIERS:
+                raise ChecksumEvidenceError(
+                    f"{family}: {algorithm!r} is not a verifier this build ships")
         out.append(Verdict(family=family, verdict=verdict, images_checked=images,
                            method=method, evidence=evidence,
-                           limits=tuple(str(item) for item in row.get("limits") or ())))
+                           limits=tuple(str(item) for item in row.get("limits") or ()),
+                           algorithm=algorithm))
     return out
 
 
@@ -129,6 +148,9 @@ def summary() -> dict[str, Any]:
         "families": len(verdicts),
         "absent": [v.family for v in verdicts if v.verdict == "absent"],
         "unimplemented": [v.family for v in verdicts if v.verdict == "unimplemented"],
+        # A subset of the line above, listed apart because it is the only case
+        # where "unimplemented" would understate this build: the algorithm runs.
+        "implemented": {v.family: v.algorithm for v in verdicts if v.algorithm},
         "minimum_images_for_absent": MIN_IMAGES_FOR_ABSENT,
         "note": (
             "'absent' is a claim about the hardware and is held to a higher bar "

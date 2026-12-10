@@ -227,3 +227,80 @@ def test_the_three_checksum_states_are_all_reachable_and_distinct():
     other = tune_readiness._checksum_status("7sm")
     assert {absent["status"], unread["status"], other["status"]} == {
         "not-applicable", "unavailable", "available"}
+
+
+# -- a family whose algorithm this build ships ----------------------------
+
+def test_yamaha_records_the_algorithm_this_build_ships():
+    verdict = in_image_checksum.verdict_for("yamaha_kline_research")
+    assert verdict.algorithm == "yamaha_mt"
+    assert verdict.images_checked == 0      # upstream's images, not ours
+    assert "implemented here (yamaha_mt)" in verdict.as_dict()["claim"]
+
+
+def test_a_recorded_algorithm_must_be_one_a_verifier_implements(tmp_path, monkeypatch):
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0, algorithm="no_such_family",
+             basis="a published algorithm, ported here")])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="not a verifier"):
+        in_image_checksum.load_verdicts()
+
+
+def test_only_an_unimplemented_family_may_record_an_algorithm(tmp_path, monkeypatch):
+    """'absent' with an algorithm contradicts itself: one of the two is wrong."""
+    _catalog(tmp_path, monkeypatch, [_row(verdict="absent", algorithm="yamaha_mt")])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="only recorded"):
+        in_image_checksum.load_verdicts()
+
+
+def test_yamaha_checksum_stage_is_available_and_in_image():
+    status = tune_readiness._checksum_status("yamaha_kline_research")
+    assert status["status"] == "available"
+    assert status["route"] == "in-image"
+    assert status["families"] == ["yamaha_mt"]
+    assert "verified and repaired" in status["reason"]
+
+
+def test_an_implemented_checksum_does_not_make_yamaha_editable():
+    """The trap: 'checksum available' must not read as 'tunable bike'."""
+    profile = next(p for p in tune_readiness.make_readiness("Yamaha")["profiles"]
+                   if p["profile"] == "yamaha_kline_research")
+    assert profile["tunable_now"] is False
+    assert profile["first_blocker"]["stage"] == "definition"
+    edit = next(s for s in profile["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "unavailable"
+    assert "not a tunable bike" in edit["reason"]
+
+
+def test_a_checksum_without_a_definition_is_flagged_for_other_families_too():
+    """Yamaha is the first case, not a special case: the rule is structural."""
+    for profile in tune_readiness.readiness_report()["makes"]:
+        for p in profile["profiles"]:
+            checksum = next(s for s in p["stages"] if s["stage"] == "checksum")
+            edit = next(s for s in p["stages"] if s["stage"] == "edit")
+            if checksum["status"] == "available" and not p["definitions"]:
+                assert edit["status"] == "unavailable", p["profile"]
+            elif edit["status"] == "offline":
+                assert p["definitions"], p["profile"]
+
+
+def test_checksum_families_come_from_the_registry_as_well_as_the_table():
+    assert tune_readiness.checksum_families("yamaha_kline_research") == ["yamaha_mt"]
+    # A recorded *absence* names no algorithm, so it adds nothing to run.
+    assert tune_readiness.checksum_families("buell_ddfi_eeprom") == []
+    assert tune_readiness.checksum_families("kawasaki_ninja_400") == []
+
+
+def test_an_implemented_algorithm_never_reads_as_not_implemented(monkeypatch):
+    """If routing ever disagrees with the registry, the reason must not lie.
+
+    ``checksum_families`` and ``_checksum_status`` read the registry through
+    different paths, so this pins the invariant they share: a verdict that names
+    an algorithm may never be summarised as "not implemented here".
+    """
+    monkeypatch.setattr(tune_readiness, "checksum_families", lambda _profile: [])
+    status = tune_readiness._checksum_status("yamaha_kline_research")
+    assert status["status"] == "unavailable"
+    assert status["route"] == "in-image-unrouted"
+    assert "wiring gap" in status["reason"]
+    assert "not implemented" not in status["reason"]

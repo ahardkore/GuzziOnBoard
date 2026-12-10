@@ -417,7 +417,7 @@ made available through REA by this audit.
 | Complete firmware image read                 | **Blocked**                                      | No exact-target image, memory geometry, address coverage, double-read agreement, or readback receipt exists                                     |
 | Calibration definition                       | **Blocked**                                      | DBC signals and Mio JSON maps are not matched to an authenticated ECU image/software revision                                                   |
 | Security access                              | **Blocked**                                      | No Yamaha seed/key, accepted level, or exact target authorization exists; a CP3 NRC is not a security exchange                                  |
-| Checksum/signature repair                    | **Blocked**                                      | Additive CAN/K-Line frame checksums and generic image-checksum code do not establish Yamaha image integrity or signature coverage               |
+| Checksum/signature repair                    | **Blocked** - amended 2026-12-09, see below       | Additive CAN/K-Line frame checksums and generic image-checksum code do not establish Yamaha image integrity or signature coverage               |
 | Calibration mutation                         | **Blocked**                                      | No exact image/definition and no target acceptance/recovery evidence                                                                            |
 | ECU write/flash                              | **Blocked and absent**                           | No Yamaha programming session, complete backup, write admission, or recovery path                                                               |
 | Power-loss/recovery                          | **Unknown and blocked**                          | No sacrificial ECU, interruption test, recovery entry, or post-recovery image comparison                                                        |
@@ -436,7 +436,7 @@ made available through REA by this audit.
 | Calibration/map editing                          | Blocked pending exact target, image, definition, and integrity evidence                                            |
 | ECU read/complete backup                         | Blocked                                                                                                            |
 | Security access                                  | Blocked                                                                                                            |
-| Checksum/signature repair                        | Not provided for Yamaha targets                                                                                    |
+| Checksum/signature repair                        | **Amended 2026-12-09:** offline verification and repair of a local MT image only, per the addendum below         |
 | ECU write/flash                                  | Blocked and absent                                                                                                 |
 | Recovery                                         | Unsupported                                                                                                        |
 
@@ -479,3 +479,34 @@ all items to refer to the same model/year/market/ECU/software tuple:
 - No REA Yamaha file or capability profile was changed by this audit.
 - The only new deliverable from this pass is this source-scoped audit; scratch
   checkouts and receipts remain outside Git.
+
+## Addendum 2026-12-09: the MT image checksum, and why the gate still reads blocked
+
+This audit's checksum row said no Yamaha image integrity was established. That is
+now partly superseded, and it matters that the supersession is narrow.
+
+A public source - [NetworkDir/moto-ecu-checksum](https://github.com/NetworkDir/moto-ecu-checksum),
+`algorithms/yamaha-mt.js` - registers a Yamaha MT whole-image checksum as
+**`status: "confirmed"`** on five named images (MT-25 2019 `BS81_128C8000`,
+MT-07 2014-16 `MT07A04E`, MT-07 2020 896 KiB `B342_120C4580`, MT-07 2021
+`BAT1_12464001`, MT-09 SP 2019 `MT09045A`). This project ports it as
+`verify_yamaha_mt` / `repair_yamaha_mt`, tested synthetically in
+`tests/test_yamaha_mt_checksum.py`.
+
+What that does **not** do:
+
+- The source repository contains no images. Zero Yamaha images were scanned here,
+  so `guzzionboard/catalog/in_image_checksum.json` records `images_checked: 0` and
+  the evidence is explicitly upstream's, not this project's.
+- The 896 KiB target is confirmed on the MT-07 2020 image only; a different
+  896 KiB calibration is not covered.
+- It is an arithmetic checksum, not a signature. Nothing here establishes that a
+  Yamaha ECU accepts a repaired image, that the bootloader checks it, or that any
+  security gate exists or can be passed.
+- It covers MT-layout images with a `'Y'`-suffixed ID and a `64 02` trailer. It
+  says nothing about the CAN-era ECUs this audit examined separately.
+
+So the gate stays **blocked**, for the reason that was always the real one: there
+is no Yamaha calibration definition, no memory-read geometry, no security
+authorization and no write path. The checksum was never the only missing gate -
+and it is now the only one that has moved.

@@ -13,6 +13,10 @@ Algorithms (13 families):
   - yamaha_mt:       whole-image 16-bit BE word sum must equal 0x5AA5 (1 MB)
                      or 0xE81F (896 KB); checksum word at end-8 after the
                      8-char software ID (byte end-12 == 'Y'), followed by 64 02.
+                     The word itself is target MINUS the sum of every other
+                     word, so it is NOT 0x5AA5 and must not be compared to it -
+                     `stored` here is that stored word, `computed` is what it
+                     should be, and `ok` compares those two.
   - honda_keihin:    one byte at end-8 makes the byte sum 0 mod 256 over the
                      whole image (X-ADV 750, 512 KB, "MKH") or 0x10000..end
                      (ADV350, 768 KB, "KN6" ID at end-0x80); tail 16 bytes FF
@@ -120,9 +124,19 @@ def verify_yamaha_mt(img: bytes):
     if img[n - 12] != 0x59 or img[n - 6] != 0x64 or img[n - 5] != 0x02:
         return None
     loc = n - 8
+    target = targets[n]
     total = sum(_be16(img, i) for i in range(0, n, 2)) & 0xFFFF
-    return {'algorithm': 'yamaha_mt', 'target': targets[n], 'word_sum': total,
-            'stored': _be16(img, loc), 'checksum_offset': loc, 'ok': total == targets[n]}
+    # The stored word is target - sum(every other word), so it is only equal to
+    # the target when the rest of the image sums to zero.  Reporting the stored
+    # word without the value it should have made every corrected image look
+    # broken to anyone reading the fields, and `computed` is what the reference
+    # implementation compares against.
+    sum_without = sum(_be16(img, i) for i in range(0, n, 2) if i != loc) & 0xFFFF
+    computed = (target - sum_without) & 0xFFFF
+    stored = _be16(img, loc)
+    return {'algorithm': 'yamaha_mt', 'target': target, 'word_sum': total,
+            'stored': stored, 'computed': computed, 'checksum_offset': loc,
+            'ok': stored == computed}
 
 
 def verify_honda_keihin(img: bytes):
@@ -613,11 +627,18 @@ def repair_marelli_15x(img: bytes) -> bytes:
 # ---- Opt-in repair (author-confirmed; local file images only) -------------
 
 def repair_yamaha_mt(img: bytes) -> bytes:
+    """Write the checksum word, or refuse an image that is not a Yamaha MT one."""
     img = bytearray(img)
     n = len(img)
+    targets = {0x100000: 0x5AA5, 0xE0000: 0xE81F}
+    if n not in targets:
+        # Indexing the target table by size without checking it raised KeyError
+        # for every other image, which is a crash rather than a refusal.
+        raise ValueError(
+            f"a {n}-byte image is not a Yamaha MT image; the two sizes this "
+            "checksum is confirmed for are 1 MiB (0x5AA5) and 896 KiB (0xE81F)")
     loc = n - 8
     base = sum(_be16(img, i) for i in range(0, n, 2) if i != loc) & 0xFFFF
-    targets = {0x100000: 0x5AA5, 0xE0000: 0xE81F}
     v = (targets[n] - base) & 0xFFFF
     img[loc], img[loc + 1] = v >> 8, v & 0xFF
     return bytes(img)

@@ -51076,13 +51076,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the yamaha_mt checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "yamaha_mt"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",

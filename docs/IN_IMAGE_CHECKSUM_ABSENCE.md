@@ -25,11 +25,32 @@ separate from `absent` mechanically, not by good intentions: the validator
 refuses `absent` on fewer than two images, so "we scanned nothing" can never be
 promoted into "there is nothing". As of 2026-12-09 the three states are:
 
-| Family | State | Images scanned |
-| --- | --- | --- |
-| `buell_ddfi_eeprom` | absent | 2 |
-| `harley_delphi_can_uds` | unimplemented (commercial tools sell correction; HUD ECU Hacker's own page distinguishes the Harley MC9S12XEP unit from the MT05 it *did* crack) | 0 |
-| `kawasaki_all` | unimplemented (no Kawasaki image exists in this project or in any public source it found) | 0 |
+| Family | State | Images scanned | Algorithm shipped |
+| --- | --- | --- | --- |
+| `buell_ddfi_eeprom` | absent | 2 | - |
+| `harley_delphi_can_uds` | unimplemented (commercial tools sell correction; HUD ECU Hacker's own page distinguishes the Harley MC9S12XEP unit from the MT05 it *did* crack) | 0 | - |
+| `kawasaki_all` | unimplemented (no Kawasaki image exists in this project or in any public source it found) | 0 | - |
+| `yamaha_kline_research` | unimplemented *in the registry's sense* - see below | 0 | `yamaha_mt` |
+
+The Yamaha row is the odd one and needs its own paragraph. Upstream
+[NetworkDir/moto-ecu-checksum](https://github.com/NetworkDir/moto-ecu-checksum)
+registers its Yamaha MT algorithm as **`status: "confirmed"`** on five named
+images (MT-25 2019 `BS81_128C8000`, MT-07 2014-16 `MT07A04E`, MT-07 2020 896 KiB
+`B342_120C4580`, MT-07 2021 `BAT1_12464001`, MT-09 SP 2019 `MT09045A`), and this
+project ships a port of it (`verify_yamaha_mt` / `repair_yamaha_mt`, pinned by
+`tests/test_yamaha_mt_checksum.py`). The registry still says `unimplemented`
+because a verdict row answers one question only: *did we implement this, and on
+what did we check it?* The `images_checked: 0` is not a downgrade, it is the
+truth - upstream tested the algorithm, this project has never scanned a Yamaha
+image, and the repo it came from **contains no images at all**.
+
+So `Verdict` carries an `algorithm` field, set only where a verifier actually
+exists in `ecu_image_checksums.VERIFIERS` (the validator checks that name), and
+only on an `unimplemented` row - `absent` plus an algorithm would contradict
+itself. That field is what turns the checksum stage from `unavailable` to
+`available / in-image` for Yamaha. It is deliberately *not* a fourth verdict
+word: the vocabulary describes evidence about the hardware, and "we wrote code"
+is evidence about this repository.
 
 Reporting both as `unavailable` hides the first behind the second. Worse, it
 flattens a safety difference: a family with an unverified checksum field can
@@ -84,6 +105,14 @@ noise also fails.
 
 ## What the verdict changes, and what it does not
 
+A shipped algorithm does not make a family tunable either, and that is the trap
+Yamaha set. Its checksum stage reads `available`, and its **edit** stage still
+reads `unavailable`, because no definition names a single Yamaha table: there is
+nothing to edit and therefore nothing for the checksum to certify. `tunable_now`
+stays `false` and the first blocker stays `definition`. The rule is structural,
+not special-cased - a test walks every profile and refuses any edit stage that is
+`offline` without definitions behind it.
+
 For `buell_ddfi_eeprom` the readiness checksum stage now reads `not-applicable`
 with `images_checked: 2` and the recorded limits, and the edit stage reports that
 there is nothing to recompute. Buell moves from *orphan definitions* to a real
@@ -103,6 +132,12 @@ back. The upstream tool that does write these ECUs does exactly that, and says s
    over spans that do not end at the field, and cryptographic signatures are all
    outside this scan and belong in that list.
 3. If something survives, record `unimplemented` and implement the algorithm in
-   `ecu_image_checksums.py`; do not leave it at `absent`.
-4. Run the suite. The validator rejects a record that does not meet its bar, so a
+   `ecu_image_checksums.py`; do not leave it at `absent`. Name the verifier in the
+   row's `algorithm` field only once it is registered - until then the family
+   stays `unavailable`, because a sentence is not a verifier.
+4. If the algorithm comes from a published implementation instead of your own
+   scan, say so in `method` and keep `images_checked: 0`. Somebody else's tested
+   images are not your evidence, and the claim text has to be able to say both
+   "implemented here" and "never confirmed on a file we hold".
+5. Run the suite. The validator rejects a record that does not meet its bar, so a
    careless entry fails loudly rather than reading as evidence.

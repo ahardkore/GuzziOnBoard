@@ -139,6 +139,20 @@ checksum word at end - 8, right after an 8-character software ID
 
 The 896 KiB target is confirmed on one image. Anything else would be a guess.
 
+**What this project implemented, and what it did not.** `verify_yamaha_mt` and
+`repair_yamaha_mt` in `guzzionboard/ecu_image_checksums.py` port the arithmetic:
+the stored word is `target - sum(every other word)`, not `target`, so a valid
+image almost never shows `0x5AA5` at the slot and the verifier reports `computed`
+alongside `stored` for exactly that reason. Both sizes are gated on the ID,
+the trailing `'Y'` and the `64 02` trailer; any other size is refused rather than
+checksummed. `tests/test_yamaha_mt_checksum.py` covers both sizes, the
+stored-versus-target distinction, edit → break → repair, and the refusal.
+
+The evidence is upstream's, not ours: the repository ships **no images**, and
+`guzzionboard/catalog/in_image_checksum.json` records `images_checked: 0` for
+this family for that reason. A match here says the arithmetic is right; it does
+not say the file belongs in that motorcycle.
+
 ### 2.5 Honda (Keihin) — X-ADV 750, ADV350
 
 **Confirmed:** X-ADV 750 2019 (`MKHF204`), ADV350 2024 (`KN62804B`, two factory

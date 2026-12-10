@@ -11,6 +11,19 @@
   `route: recorded-unimplemented`. The validator refuses `absent` below two
   images, so "scanned nothing" cannot be promoted into "there is nothing" -
   mechanical, not a matter of intent.
+- **Yamaha's MT checksum is now implemented, tested, and honestly labelled.** A
+  public source registers the MT whole-image checksum (`sum(BE16 words)` equal to
+  `0x5AA5` on 1 MiB images, `0xE81F` on the 896 KiB MT-07 2020) as *confirmed* on
+  five named images; this project ports it and covers it with 11 tests where the
+  family previously had none. Two real defects in the shipped port are fixed:
+  `verify_yamaha_mt` compared the **stored word** against the target, so every
+  valid image read as broken (the stored word is `target - sum(every other
+  word)`; the verifier now reports `computed` and compares against that), and
+  `repair_yamaha_mt` raised `KeyError` on an unknown size instead of refusing it.
+  The family is recorded with `images_checked: 0` - upstream tested it, this
+  project has never seen a Yamaha image - so its checksum stage reads `available`
+  while its **edit** stage stays `unavailable`: a checksum without a definition
+  is not a tunable bike.
 - **Why the one public Delphi checksum does not transfer to Harley.** HUD ECU
   Hacker's author reverse-engineered the Delphi MT05 checksum by hand and
   documents that the Harley unit is a *different* ECU: same-looking case, a

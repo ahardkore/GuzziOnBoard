@@ -227,7 +227,11 @@ def cmd_checksums(args) -> int:
     print(f"{summary['families']} family verdict(s); 'absent' needs at least "
           f"{summary['minimum_images_for_absent']} independent images:")
     for verdict in verdicts:
-        label = "no checksum exists" if verdict.verdict == "absent" else "not implemented"
+        if verdict.algorithm:
+            label = f"algorithm {verdict.algorithm} shipped"
+        else:
+            label = ("no checksum exists" if verdict.verdict == "absent"
+                     else "not implemented")
         print(f"\n  {verdict.family:<28} {verdict.verdict:<14} "
               f"({label}, {verdict.images_checked} image(s) scanned)")
         print(f"    {verdict.as_dict()['claim']}")

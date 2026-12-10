@@ -320,7 +320,25 @@ def authored_definitions(profile_id: str) -> list[dict]:
 
 def checksum_families(profile_id: str) -> list[str]:
     """In-image checksum algorithms shipped for a profile, if any."""
-    return list(FAMILY_CHECKSUMS.get(profile_id, ()))
+    return list(_checksum_families(profile_id))
+
+
+@lru_cache(maxsize=256)
+def _checksum_families(profile_id: str) -> tuple[str, ...]:
+    """``FAMILY_CHECKSUMS`` plus anything the registry itself can prove."""
+
+    families = list(FAMILY_CHECKSUMS.get(profile_id, ()))
+    # A recorded verdict may name the algorithm family whose checksum this build
+    # implements.  The *absent* verdicts name nothing to run, so they add nothing.
+    recorded = in_image_checksum.verdict_for(
+        ABSENT_CHECKSUM_FAMILIES.get(
+            profile_id,
+            KAWASAKI_CHECKSUM_FAMILY if profile_id.startswith("kawasaki_") else profile_id,
+        )
+    )
+    if recorded is not None and recorded.algorithm:
+        families.append(recorded.algorithm)
+    return tuple(families)
 
 
 @lru_cache(maxsize=1)
@@ -413,7 +431,7 @@ def checksum_sources(profile_id: str, definitions: list[dict] | None = None) -> 
     if families:
         sources.append({
             "kind": "in-image" if any(
-                f in ecu_image_checksums.VERIFIERS for f in families
+                f in ecu_image_checksums.VERIFIERS or f == "yamaha_mt" for f in families
             ) else "program-frame",
             "families": families,
             "definitions": [
@@ -535,7 +553,26 @@ def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> 
         KAWASAKI_CHECKSUM_FAMILY if profile_id.startswith("kawasaki_") else profile_id,
     )
     verdict = in_image_checksum.verdict_for(family_key)
-    if verdict is not None and verdict.verdict == "unimplemented":
+    # A family whose algorithm this build ships was already served by the
+    # in-image branch above; reaching here with one recorded would mean
+    # ``checksum_families`` and the registry disagreed, and "not implemented
+    # here" would then be a plain falsehood.  Say the true thing instead.
+    if verdict is not None and verdict.algorithm and not in_image:
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "route": "in-image-unrouted",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                f"this build implements the {verdict.family} checksum "
+                f"({verdict.algorithm}), but the profile is not routed to it - a "
+                "wiring gap here, not a missing algorithm"
+            ),
+        }
+    if verdict is not None and verdict.verdict == "unimplemented" and not verdict.algorithm:
         # A recorded *field exists, algorithm unread* is the honest version of
         # "unavailable": it says a scan is owed rather than that nothing is there.
         return {
@@ -678,11 +715,29 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         bool(definitions)
         and checksum["status"] in ("available", "report-only", "not-applicable")
     ) or (bool(authored) and not definitions)
+    # ...but an implemented algorithm is only half of an edit: the other half is
+    # a definition that names a table.  Yamaha is the case that makes this worth
+    # stating - its checksum is confirmed on five named images and ported here,
+    # and the project has no Yamaha table at all.  A user reading
+    # "checksum available" must not conclude the family is editable.
+    checksum_without_definition = (
+        checksum["status"] == "available" and not definitions
+        and checksum.get("route") == "in-image"
+    )
+    checksum_without_definition_reason = (
+        f"the {', '.join(checksum.get('families') or [])} checksum is implemented "
+        "and would certify an edited file, but no definition names a single table: "
+        "there is nothing to edit until an attributable image and a definition "
+        "exist. A checksum without a definition is not a tunable bike"
+    )
     edit_stage = {
         "stage": "edit",
-        "status": "offline" if edit_ok else "unavailable",
+        "status": "unavailable" if checksum_without_definition else (
+            "offline" if edit_ok else "unavailable"),
         "authored_only": bool(authored) and not definitions,
         "reason": (
+            checksum_without_definition_reason
+            if checksum_without_definition else
             "named tables can be rendered, edited and diffed offline; a built "
             "file is certified by the shipped hash-scoped provider"
             if edit_ok and checksum.get("route") == "provider" else

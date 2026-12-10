@@ -207,7 +207,12 @@ open for each named definition family.
   identity, full backup or safe flashing. See
   [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
 - **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
-  research does not identify a live ECU or prove a tuned image safe. Reproduce
+  research does not identify a live ECU or prove a tuned image safe. Yamaha is
+  now the strongest checksum row in this project - the MT algorithm is
+  implemented and upstream-confirmed on five named images - and it still has no
+  definition, no transport and no flash path, which is why its checksum stage
+  reads `available` while its edit stage stays `unavailable`. A checksum without
+  a definition is not a tunable bike. Reproduce
   against independently sourced authorized images and exact variants before
   making any broader claim. See [offline toolkit](OFFLINE_TOOLKIT.md) and
   [checksum evidence](CHECKSUM_AND_DECODER_EVIDENCE.md).

@@ -36,7 +36,8 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
-from . import resources
+from . import maps, resources
+from .maps import AUTHORED_MARKER
 
 SCHEMA = "guzzionboard.definition-authoring/v1"
 
@@ -336,7 +337,7 @@ def build_definition(payload: dict) -> dict[str, Any]:
         description=(
             f"{provenance}\n"
             f"Authored for {family}; image {image_sha or 'not recorded'}.\n"
-            "AUTHORED, NOT REVIEWED: no table here has been promoted to the "
+            f"{AUTHORED_MARKER}: no table here has been promoted to the "
             "bundled library, and no checksum, fitment or flash claim is made."
         ),
         author="GuzziOnBoard definition authoring (unreviewed)",
@@ -344,7 +345,7 @@ def build_definition(payload: dict) -> dict[str, Any]:
         region_size=int(region_size or 0),
     )
     digest = _sha256(text.encode("utf-8"))
-    directory = resources.data_root() / "authored-xdfs"
+    directory = maps.authored_xdf_dir()
     directory.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", family)[:40] or "authored"
     output = resources.unique_path(directory, f"{stem}-authored-{digest[:8]}.xdf")

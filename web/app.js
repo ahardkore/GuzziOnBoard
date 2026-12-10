@@ -3472,6 +3472,9 @@ function xdfFits(entry) {
 function xdfOptionLabel(entry) {
   const bits = [`${entry.family || '??'} · ${entry.label || entry.filename}`];
   if (entry.tables) bits.push(`${entry.tables} tables`);
+  // A definition the authoring tool wrote is not an archive-published one, and
+  // the shortest honest way to keep them apart is to say so in the label.
+  if (entry.authored) bits.push('unreviewed, authored here');
   return bits.join(' — ');
 }
 
@@ -8110,7 +8113,8 @@ const tuneFlow = (() => {
       + 'hashes the exact bytes it parses, and the build later proves it used the same file.</p>'
       + '<div class="toolbar"><label class="inline">Definition <select id="tuneDefinition">'
       + definitions.map((row) => `<option value="${esc(row.xdf_filename)}">`
-        + `${esc(row.xdf_filename)}${row.research_only ? ' (research only)' : ''}</option>`).join('')
+        + `${esc(row.xdf_filename)}${row.research_only ? ' (research only)' : ''}`
+        + `${row.review_status === 'authored-not-reviewed' ? ' (authored, not reviewed)' : ''}</option>`).join('')
       + '</select></label>'
       + '<button type="button" class="btn primary" id="tuneDefinitionBtn">Pin definition</button>'
       + '</div>'

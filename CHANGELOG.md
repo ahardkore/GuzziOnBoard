@@ -68,6 +68,29 @@
   `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
   for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`
   documents the five steps and their refusals.
+- **A checksum is resolved per definition, so the nine Honda Keihin providers are
+  actually reachable.** `tune_readiness.FAMILY_CHECKSUMS` describes only the
+  Marelli algorithms, so the `checksum` stage used to answer `unavailable` for
+  every Honda profile whose `*_gob.xdf` declares a checksum - even though nine
+  hash-scoped providers claim exactly those names and two of them were already
+  described as shipped. The stage now reads the definitions' own declarations
+  first (`provider_for_checksum_names`) and falls back to the family table, and
+  reports `route: provider` with the provider id; the `edit` stage follows the
+  same verdict. `tune_workflow` resolves the provider once
+  (`_provider_for_declared`) for **both** review and build, so a declared-checksum
+  definition can reach review at all, and a build certifies through the provider
+  rather than reporting `unavailable` for the file it just verified. A
+  declaration no provider claims is still refused, and a profile with no
+  declaration (Honda PGM-FI research) keeps its old verdict.
+- **Authored definitions are visible, and labelled.** `build_definition()` wrote
+  to `~/.guzzionboard/authored-xdfs`, a directory nothing read, so a definition
+  the tool accepted never appeared in the map library or the tune panel.
+  `available_xdfs()` now reads that directory as a second user source and tags
+  every file from it `authored` / `review_status: "authored-not-reviewed"`; the
+  same status travels in the XDF's own description marker (so a hand-copied file
+  is not laundered into looking bundled), through `XdfFile.describe()` and
+  `GET /api/maps`, and into both choosers' labels. Nothing authored this way is
+  counted among the bundled definitions or treated as fitment evidence.
 - **Definition authoring with a provenance gate, and no invented addresses.**
   `definition_authoring.screen_image` lists regions with table-like entropy and
   the shapes that fit them, and names no table; `build_definition` writes a valid

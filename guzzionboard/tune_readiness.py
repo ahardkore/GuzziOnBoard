@@ -30,11 +30,12 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from . import ecu_image_checksums, maps
 from .catalog import load_catalog
-from .checksums import ChecksumProvider
+from .checksums import ChecksumProvider, ChecksumUnavailable
 
 SCHEMA = "guzzionboard.tune-readiness/v1"
 
@@ -138,11 +139,13 @@ ORPHAN_FAMILIES = {
     ),
 }
 
-#: The calibration checksum each definition family's images carry, by the
-#: algorithm names in :mod:`guzzionboard.ecu_image_checksums`.  ``None`` means no
-#: in-image checksum implementation is shipped for that family: the value, when
-#: one exists at all, lives in the programming frame and there is nothing on
-#: disk to verify, so a tune file for it cannot be checksum-certified here.
+#: The calibration checksum each **Marelli** definition family's images carry, by
+#: the algorithm names in :mod:`guzzionboard.ecu_image_checksums`, plus the two
+#: family ids whose value travels in the programming frame rather than on disk.
+#: This table is not the whole answer: Honda's nine Keihin families are covered by
+#: hash-scoped providers that this by-family table cannot express, so a profile is
+#: resolved through :func:`checksum_sources` - its definitions' own declared
+#: checksum names first, then this table as the family-level fallback.
 FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     "7sm": ("marelli_7sm",),
     "15m": ("marelli_15x",),
@@ -151,8 +154,6 @@ FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     "5am": ("marelli_5x",),
     "59m": ("marelli_5x",),
     "miug3": ("marelli_miug3",),
-    # Honda Keihin's shipped algorithm is the modern X-ADV/ADV350 end-8 byte sum,
-    # not the A01 two-block layout, so no Honda profile is claimed here.
 }
 
 #: Human labels for the brand groups, kept next to the definition catalog's own
@@ -245,36 +246,215 @@ def checksum_families(profile_id: str) -> list[str]:
     return list(FAMILY_CHECKSUMS.get(profile_id, ()))
 
 
-def _checksum_status(profile_id: str) -> dict:
+@lru_cache(maxsize=1)
+def shipped_checksum_providers() -> tuple[ChecksumProvider, ...]:
+    """Every in-process checksum provider this build ships, once per process.
+
+    The nine Honda Keihin providers are hash-scoped: each one refuses any image
+    whose XDF SHA-256, stock image SHA-256, size or address base is not the single
+    pinned combination it was adapted for.  They therefore cannot be selected by
+    family name alone - the definition and the image decide - so they are indexed
+    here by the checksum *name* each definition declares, which is what a
+    definition-level lookup can match deterministically.
+
+    Imported lazily: :mod:`guzzionboard.server` imports this module, and these
+    three provider modules are otherwise the server's own concern.
+    """
+    from . import honda_keihin_offline, honda_mgz, honda_tuning
+
+    return (
+        honda_tuning.provider(),
+        honda_mgz.provider(),
+        *honda_keihin_offline.providers(),
+    )
+
+
+def provider_for_checksum_names(names: list[str]) -> ChecksumProvider | None:
+    """The one shipped provider that claims every declared checksum name.
+
+    ``None`` when none matches.  Two providers claiming the same name is a build
+    defect rather than a preference, so it is refused instead of guessed:
+    :class:`~guzzionboard.checksums.ChecksumUnavailable` is a ``ValueError``.
+    """
+    declared = [str(name) for name in names if str(name)]
+    if not declared:
+        return None
+    matches = [p for p in shipped_checksum_providers() if p.supports(declared)]
+    if len(matches) > 1:
+        raise ChecksumUnavailable(
+            "more than one shipped checksum provider claims "
+            f"{', '.join(declared)}: "
+            f"{', '.join(sorted(p.provider_id for p in matches))}"
+        )
+    return matches[0] if matches else None
+
+
+def checksum_sources(profile_id: str, definitions: list[dict] | None = None) -> dict:
+    """Where a profile's checksum comes from, per definition where that is known.
+
+    A profile can be narrowed by several definitions that declare different
+    checksums, so the answer is a list of sources rather than one verdict:
+
+    * ``kind: "provider"`` - a shipped hash-scoped provider claims the checksum
+      names that definition declares (the nine Honda Keihin files).  This is the
+      stronger case: the build gate takes the provider and fills the slot.
+    * ``kind: "in-image"`` - the family's algorithm is implemented in
+      :mod:`guzzionboard.ecu_image_checksums`, so a built file can be verified and
+      repaired on the local image.
+    * ``kind: "program-frame"`` - the family's value is not stored in the image,
+      so there is nothing on disk to certify.
+    """
+    if definitions is None:
+        definitions = definitions_for_profile(profile_id)
+    sources: list[dict] = []
+    for row in definitions:
+        try:
+            xdf = _load_definition(str(row.get("xdf_filename") or ""))
+        except (OSError, maps.XdfError):
+            continue          # an unreadable file is reported by the library view
+        declared = list(xdf.checksums or ())
+        if not declared:
+            continue
+        provider = provider_for_checksum_names(declared)
+        if provider is not None:
+            sources.append({
+                "kind": "provider",
+                "definition": str(row.get("xdf_filename") or ""),
+                "declared": declared,
+                "provider": provider.provider_id,
+                "provider_name": provider.name,
+                "verified": bool(provider.verified),
+                "note": provider.note,
+            })
+        else:
+            sources.append({
+                "kind": "unimplemented",
+                "definition": str(row.get("xdf_filename") or ""),
+                "declared": declared,
+            })
     families = checksum_families(profile_id)
-    if not families:
+    if families:
+        sources.append({
+            "kind": "in-image" if any(
+                f in ecu_image_checksums.VERIFIERS for f in families
+            ) else "program-frame",
+            "families": families,
+            "definitions": [
+                str(row.get("xdf_filename") or "") for row in definitions
+                if not _declares_checksum(row)
+            ],
+        })
+    return {"sources": sources}
+
+
+@lru_cache(maxsize=1)
+def _bundled_by_filename() -> dict[str, maps.XdfFile]:
+    """The bundled library keyed by filename, parsed once per process."""
+    return {
+        Path(x.path).name: x for x in maps.load_bundled_xdfs() if x.path
+    }
+
+
+def _load_definition(filename: str) -> maps.XdfFile:
+    """One bundled definition by filename."""
+    try:
+        return _bundled_by_filename()[filename]
+    except KeyError:
+        raise maps.XdfError(f"{filename!r} is not a bundled definition") from None
+
+
+def _declares_checksum(row: dict) -> bool:
+    try:
+        return bool(_load_definition(str(row.get("xdf_filename") or "")).checksums)
+    except (OSError, maps.XdfError):
+        return False
+
+
+def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> dict:
+    """The checksum stage, resolved per definition and then per family.
+
+    ``available`` means a *provider* exists that claims the checksum a definition
+    actually declares, so the ordinary build gate can fill its slot.  Reporting a
+    profile as uncertifiable while nine shipped providers claim its files would be
+    the same lie in the other direction, so the provider id is carried in the
+    answer and the edit stage reads the same verdict.
+    """
+    found = checksum_sources(profile_id, definitions)
+    sources = found["sources"]
+    providers = [s for s in sources if s["kind"] == "provider"]
+    in_image = [s for s in sources if s["kind"] == "in-image"]
+    frame = [s for s in sources if s["kind"] == "program-frame"]
+    unsupported = [s for s in sources if s["kind"] == "unimplemented"]
+
+    if providers:
+        declared = sorted({name for s in providers for name in s["declared"]})
         return {
             "stage": "checksum",
-            "status": "unavailable",
+            "status": "available",
+            "route": "provider",
+            # These are the names the definitions declare, not algorithm ids:
+            # the provider is hash-scoped, so no algorithm is selected by family.
+            "declared": declared,
             "families": [],
+            "providers": sorted({s["provider"] for s in providers}),
+            "definitions": sorted({s["definition"] for s in providers}),
             "reason": (
-                "no in-image checksum algorithm is implemented for this family, "
-                "so an edited image cannot be checksum-certified here"
+                "the shipped hash-scoped provider "
+                f"{', '.join(sorted({s['provider'] for s in providers}))} claims "
+                f"{', '.join(declared)} for "
+                f"{', '.join(sorted({s['definition'] for s in providers}))}; it "
+                "refuses any image that is not the pinned original, and it acts "
+                "on the local file only"
+            ),
+            "note": (
+                "A matching checksum is not an ECU's acceptance, a signature or a "
+                "flash authorization."
             ),
         }
-    implemented = [f for f in families if f in ecu_image_checksums.VERIFIERS]
-    if not implemented:
+    if in_image:
+        families = sorted({f for s in in_image for f in s["families"]})
+        return {
+            "stage": "checksum",
+            "status": "available",
+            "route": "in-image",
+            "families": families,
+            "reason": (
+                "edited images can be verified and repaired with the shipped "
+                "implementation, on the local file only"
+            ),
+        }
+    if frame:
+        families = sorted({f for s in frame for f in s["families"]})
         return {
             "stage": "checksum",
             "status": "report-only",
+            "route": "program-frame",
             "families": families,
             "reason": (
                 "this family's checksum is sent in the programming frame rather "
                 "than stored in the image; there is nothing on disk to verify"
             ),
         }
+    if unsupported:
+        names = sorted({name for s in unsupported for name in s["declared"]})
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "families": [],
+            "declared": names,
+            "definitions": sorted({s["definition"] for s in unsupported}),
+            "reason": (
+                f"this definition declares {', '.join(names)}, but no shipped "
+                "provider claims that checksum name"
+            ),
+        }
     return {
         "stage": "checksum",
-        "status": "available",
-        "families": implemented,
+        "status": "unavailable",
+        "families": [],
         "reason": (
-            "edited images can be verified and repaired with the shipped "
-            "implementation, on the local file only"
+            "no in-image checksum algorithm is implemented for this family, "
+            "so an edited image cannot be checksum-certified here"
         ),
     }
 
@@ -301,7 +481,10 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
     catalog = load_catalog()
     profile = catalog.ecu(profile_id)
     definitions = definitions_for_profile(profile_id, make)
-    checksum = _checksum_status(profile_id)
+    # The checksum verdict is a property of the profile's family, so it is
+    # resolved against every definition for the profile - a per-make view must
+    # not change whether an image could be certified.
+    checksum = _checksum_status(profile_id, definitions_for_profile(profile_id))
 
     if definitions:
         definition_stage = {
@@ -342,6 +525,9 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         "stage": "edit",
         "status": "offline" if edit_ok else "unavailable",
         "reason": (
+            "named tables can be rendered, edited and diffed offline; a built "
+            "file is certified by the shipped hash-scoped provider"
+            if edit_ok and checksum.get("route") == "provider" else
             "named tables can be rendered, edited and diffed offline"
             if edit_ok else
             "there is no definition to name a table with"

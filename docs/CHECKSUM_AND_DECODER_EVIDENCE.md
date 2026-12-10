@@ -42,7 +42,7 @@ and confusing them is the usual bug.
 | **Research checksum offsets** | `honda_cbr600rr.py` `HONDA_RESEARCH_CHECKSUM_OFFSETS` | Offsets only where a pinned fork's table lists a non-zero location (`0x3FFF8`, `0x7FFF8`, `0xFFFF8`). Absent locations are **not** guessed. |
 | **Generic sums** | `guzzionboard/firmware.py` | `sum16`, `sum32`, `word_sum16` (big/little) for recording an image's identity. |
 | **7SM admission description** | `ecu_image_checksums.iaw7sm_admission()` | The writer's own two file decisions: the twenty-entry jump-table gate (`LE16 at 4*i == 0x1FA`, `i = 1..20`) and the eleven-character hardware label from the `IAW7SMHW` marker, with the `Boot7SM` banner as a stated fallback. A description of the file, never a claim that an ECU accepts it. |
-| **Calibration checksum providers** | `guzzionboard/checksums.py` | Explicitly selected providers are fingerprinted into the tuning plan; local plugins are process-isolated. Two narrowly scoped Honda built-in providers are also available for exact source-image/XDF combinations. See [checksum plugins](CHECKSUM_PLUGINS.md). |
+| **Calibration checksum providers** | `guzzionboard/checksums.py` | Explicitly selected providers are fingerprinted into the tuning plan; local plugins are process-isolated. Nine hash-scoped Honda Keihin built-in providers (A01, MGZ-A03, MEL, MJW, KYK-D12, K26-911/B13/C31, K0F-A01) are also available for exact source-image/XDF combinations; readiness reports the one that claims a definition's declared checksum name. See [checksum plugins](CHECKSUM_PLUGINS.md). |
 
 So the gap the [tool expansion](TOOL_EXPANSION_RESEARCH.md) describes is real:
 the program can verify a few *specific* things, but it cannot answer "what

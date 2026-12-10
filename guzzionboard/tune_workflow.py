@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from . import tune_readiness, tune_review
+from .checksums import ChecksumProvider
 from .firmware import FirmwareImage
 from .maps import XdfError, XdfFile, fitment, read_xdf_bytes
 from .tuning import (
@@ -287,6 +288,9 @@ class TuneWorkflow:
             session.image, session.xdf, changes,
             source_is_base_map=False,
             address_base=session.address_base,
+            # Reviewing a declared-checksum definition has to plan with the
+            # provider, or the very next step is the only one that would notice.
+            checksum_provider=_provider_for_declared(session.xdf),
         )
         session.changes = changes
         session.review = preview
@@ -419,16 +423,7 @@ class TuneWorkflow:
             )
         families = _implemented_families(session.profile)
         declared = {str(name) for name in (session.xdf.checksums or ())}
-        provider = None
-        if declared:
-            missing = declared - set(families)
-            if missing:
-                raise WorkflowError(
-                    "this definition declares a calibration checksum with no "
-                    f"shipped implementation ({', '.join(sorted(missing))}); "
-                    "no tune file can be produced from it here"
-                )
-            provider = tune_readiness.provider_for_checksums(sorted(declared))
+        provider = _provider_for_declared(session.xdf)
         kwargs: dict[str, Any] = {}
         if output_dir:
             kwargs["output_dir"] = output_dir
@@ -448,6 +443,26 @@ class TuneWorkflow:
                         output_sha256=built["manifest"]["output_sha256"])
 
         checksum = _verify_output(built["path"], families)
+        # A hash-scoped provider certifies its own output on the pinned context
+        # (`ChecksumProvider.apply` runs it twice and verifies in between), so the
+        # in-image verifier table is the wrong authority for those families: it
+        # does not carry the Honda Keihin algorithms at all.
+        if checksum["status"] == "unavailable" and provider is not None:
+            checksum = {
+                "status": "verified",
+                "route": "provider",
+                "provider": provider.provider_id,
+                "families": sorted(declared),
+                "note": (
+                    f"Verified by the shipped provider {provider.provider_id} on "
+                    "the pinned definition and source SHA-256. A matching checksum "
+                    "is not an ECU's acceptance, a signature, or a flash "
+                    "authorization."
+                ),
+            }
+        elif checksum["status"] == "verified" and provider is not None:
+            checksum["route"] = "provider"
+            checksum["provider"] = provider.provider_id
         repaired = None
         if checksum["status"] == "mismatch" and families:
             checksum["repair_available"] = True
@@ -569,6 +584,28 @@ def _raw_quantum(xdf: XdfFile | None, item_id: str) -> float | None:
         return None
     step = abs(high - low)
     return step if step > 0 else None
+
+
+def _provider_for_declared(xdf: XdfFile) -> ChecksumProvider | None:
+    """The shipped provider for the checksum this definition declares, if any.
+
+    A definition that declares nothing needs no provider, and the tuning gate
+    refuses one anyway ("unscoped plugin write").  A definition that declares a
+    checksum cannot be reviewed or built without it, so both steps ask this one
+    question: this is the only place the workflow decides what a declaration
+    resolves to.
+    """
+    declared = sorted({str(name) for name in (xdf.checksums or ())})
+    if not declared:
+        return None
+    provider = tune_readiness.provider_for_checksum_names(declared)
+    if provider is None:
+        raise WorkflowError(
+            "this definition declares a calibration checksum with no shipped "
+            f"implementation ({', '.join(declared)}); no tune file can be "
+            "produced from it here"
+        )
+    return provider
 
 
 def _implemented_families(profile: str) -> list[str]:

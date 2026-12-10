@@ -33,7 +33,7 @@ Each profile is reported as five ordered stages, and the first stage that is not
 | `definition` | the family has bundled tables | `missing`: no definition ships |
 | `image` | a memory read is admitted (`read`) or a file is used (`file-only`) | never blocked; provenance is weaker without a read |
 | `edit` | named tables can be rendered, edited and diffed | `unavailable`: nothing to name a table with |
-| `checksum` | stored in the image and implemented (`available`), or program-frame only (`report-only`) | `unavailable` |
+| `checksum` | a shipped provider claims the checksum the definitions declare (`available`, `route: provider`), an algorithm is implemented for the family (`available`, `route: in-image`), or the value is program-frame only (`report-only`) | `unavailable` |
 | `flash` | the catalog's write gate is open (**currently never**) | `blocked`, with the catalog's own reason |
 
 Two facts the report states out loud:
@@ -121,20 +121,33 @@ Nothing in the session writes to a motorcycle. `finalize` calls the same
 `build_tune()` the map builder uses, so it inherits the evidence requirement, the
 non-base-source opt-in and the "source is never overwritten" rule.
 
-## Checksums: two routes, because the definitions declare nothing
+## Checksums: three routes, decided by the definition and the family
 
 `prepare_tune()` refuses a checksum provider when the XDF declares no checksum, and
-requires one when it does. Every bundled XDF declares nothing, while the 7SM and 15x
-families visibly store a checksum word in the image. Rather than bypass the gate,
-the workflow does what the definition's own facts support:
+requires one when it does. Which route applies is a fact about the definition, not a
+preference, and the workflow resolves it in one place (`_provider_for_declared`)
+so review and build cannot disagree:
 
-1. **Declared checksum.** The shipped implementation is passed as an ordinary
-   `ChecksumProvider` (`builtin-ecu-image-checksum`), so the build gate is
-   satisfied by the supported path.
-2. **Undeclared checksum.** The provider slot stays empty. The built file is then
-   *verified*; a mismatch is reported with `repair_available: true`, and only an
-   explicit `apply_checksum_repair` writes the repaired bytes - as a separate file,
-   with both hashes recorded.
+1. **Declared checksum, shipped provider.** Nine Honda Keihin definitions declare
+   their checksum by name, and nine hash-scoped providers claim exactly those
+   names (`honda-cbr1000rr-2012-us-a01-v1`, `honda-cb500-mgz-a03-v1`,
+   `honda-cbr1000rr-mel-v1`, `honda-cb500-mjw-v1`, `honda-crf110f-kyk-d12-v1`,
+   `honda-msx125-k26-{911,b13,c31}-v1`, `honda-z125m-k0f-a01-v1`). The provider is
+   passed as an ordinary `ChecksumProvider`, so the build gate is satisfied by the
+   supported path - and it refuses any image that is not the pinned original. A
+   declaration no shipped provider claims is still refused at the gate.
+2. **Undeclared checksum, implemented family.** The provider slot stays empty (a
+   provider for an undeclared checksum is the "unscoped plugin write" the gate
+   refuses). The built file is then *verified*; a mismatch is reported with
+   `repair_available: true`, and only an explicit `apply_checksum_repair` writes the
+   repaired bytes - as a separate file, with both hashes recorded.
+3. **Undeclared checksum, program-frame value.** 5AM, 59M and MIU G3 hold the value
+   in the `31 01` frame, so there is nothing on disk to verify and the stage reports
+   `report-only`.
+
+Readiness answers the same question per definition: a profile whose files name a
+provider reports `available` with `route: provider` and the provider id, instead of
+the old `unavailable` verdict from a by-family table that could not express them.
 
 A checksum that verifies is a fact about a local file. It is not an ECU's
 acceptance, a signature, or permission to flash; every payload says so.
@@ -233,7 +246,13 @@ tools for closing that gap and deliberately not the third:
   `element_bytes` and a `source` of at least a sentence, plus a definition-level
   provenance statement. The output is written to `~/.guzzionboard/authored-xdfs`,
   labelled `authored-not-reviewed`, and is never added to the bundled library by
-  the API.
+  the API. The map library and the tune panel read that directory as a second user
+  source, so an authored definition is reachable without a copy step - and it
+  carries `authored: true` / `review_status: "authored-not-reviewed"` in every
+  listing, a marker in its description that survives being copied out of the
+  directory, and an explicit "(authored, not reviewed)" label in the choosers.
+  Reachable is not endorsed: nothing authored this way is counted among the
+  bundled definitions or treated as fitment evidence.
 - **It does not invent addresses.** That is the third thing, and it is absent on
   purpose: a fabricated address renders plausible numbers from whatever bytes sit
   there, which is worse than an empty library.

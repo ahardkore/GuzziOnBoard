@@ -55,6 +55,22 @@ XDF_DIR = resources.data_root() / "xdfs"
 #: XDFs vendored into the project itself, see docs/XDF_LIBRARY.md.
 BUNDLED_XDF_DIR = Path(__file__).resolve().parent / "xdfs"
 
+#: The sentence :mod:`guzzionboard.definition_authoring` writes into every
+#: definition it generates.  Parsing it is what lets an authored file stay
+#: labelled after it is copied out of its directory.
+AUTHORED_MARKER = "AUTHORED, NOT REVIEWED"
+
+
+def authored_xdf_dir() -> Path:
+    """Where the definition authoring tool writes, and the library reads.
+
+    A second user directory rather than a copy into ``XDF_DIR``, so the two stay
+    distinguishable: everything from here is labelled unreviewed by
+    :func:`available_xdfs`.  Resolved per call, like the authoring tool itself, so
+    a sandboxed data root applies to both halves.
+    """
+    return resources.data_root() / "authored-xdfs"
+
 
 class XdfError(Exception):
     """An XDF or image could not be interpreted."""
@@ -1213,6 +1229,11 @@ class XdfFile:
     author: str = ""
     version: str = ""
     path: str = ""
+    #: Written by the definition authoring tool, not vendored here. Set from the
+    #: file's own description marker and from the directory it was read out of;
+    #: a hand-copied authored file keeps the first, so a copy is not a promotion.
+    authored: bool = False
+    review_status: str = ""
     file_sha256: str = ""  # fingerprint of the bytes actually parsed
     region_size: int | None = None
     base_offset: int = 0
@@ -1364,6 +1385,12 @@ class XdfFile:
         xdf.author = (header.findtext("author") or "").strip()
         xdf.version = (header.findtext("fileversion") or "").strip()
         xdf.format_version = (root.get("version") or "").strip()
+        # The authoring tool states its own status in the description, so the
+        # labelling travels with the file: copying it into the user directory
+        # changes where it is read from, not what it claims to be.
+        if AUTHORED_MARKER in xdf.description:
+            xdf.authored = True
+            xdf.review_status = "authored-not-reviewed"
         for region in header.findall("REGION"):
             if region.get("size"):
                 xdf.region_size = _int(region.get("size"))
@@ -3078,6 +3105,10 @@ class XdfFile:
             "unsupported": len(self.unsupported),
             "region_size": self.region_size,
             "categories": sorted(self.categories.values()),
+            # Carried into the API and the panel so an authored definition is
+            # never listed as if the archive had published it.
+            "authored": self.authored,
+            "review_status": self.review_status,
             **fitment(self.path),
         }
 
@@ -3344,8 +3375,22 @@ def library_payload() -> dict:
     }
 
 
-def available_xdfs(user_directory: str | Path = XDF_DIR) -> list[XdfFile]:
-    """The bundled library plus any user-supplied override directory.
+def mark_authored(xdf: XdfFile) -> XdfFile:
+    """Label a definition as unreviewed because of where it was read from.
+
+    A file can only be *in* ``authored-xdfs/`` because the authoring tool or its
+    operator put it there, so the directory itself is evidence.  The file's own
+    marker is kept as the reason a copy outside the directory stays labelled.
+    """
+    xdf.authored = True
+    xdf.review_status = "authored-not-reviewed"
+    return xdf
+
+
+def available_xdfs(user_directory: str | Path = XDF_DIR,
+                   *,
+                   authored_directory: str | Path | None = None) -> list[XdfFile]:
+    """The bundled library, plus user-supplied and authored definitions.
 
     A user file whose *filename* matches a bundled one replaces it (so an
     updated or corrected XDF can be dropped in without editing the repo);
@@ -3353,15 +3398,31 @@ def available_xdfs(user_directory: str | Path = XDF_DIR) -> list[XdfFile]:
     are the identity here: XDF titles collide ("15M Marelli" is on several
     unrelated files) and are sometimes empty.
 
+    Definitions written by :func:`guzzionboard.definition_authoring.build_definition`
+    are read from ``authored_directory`` as a second user source.  They are not
+    bundled, reviewed or endorsed, and nothing in the library may imply they are:
+    each one is tagged ``authored`` / ``review_status: "authored-not-reviewed"``
+    and :meth:`XdfFile.describe` carries the same two facts to the API and the
+    panel.  A copy moved out of ``authored_directory`` by hand keeps the marker
+    the tool wrote into its description, so moving a file does not launder it.
+
     The result is ordered the way a chooser wants to show it: by brand,
     then ECU family, then model label.
     """
     bundled = load_bundled_xdfs()
     user = load_xdfs(user_directory)
     user_names = {Path(x.path).name.lower() for x in user if x.path}
+    authored = [
+        x for x in load_xdfs(
+            authored_xdf_dir() if authored_directory is None else authored_directory
+        )
+        if Path(x.path).name.lower() not in user_names
+    ]
+    for xdf in authored:
+        mark_authored(xdf)
     merged = [
         x for x in bundled if Path(x.path).name.lower() not in user_names
-    ] + user
+    ] + user + authored
 
     def order(x: XdfFile) -> tuple:
         fit = fitment(x.path)

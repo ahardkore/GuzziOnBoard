@@ -39442,6 +39442,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_1P0Z_V1.02.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39493,6 +39495,8 @@
     "Text Block",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Aprilia_GP850_V1.00.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39533,6 +39537,8 @@
     "Tunable",
     "iaw5AM Mana"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Aprilia_Mana_V1.38.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39573,6 +39579,8 @@
     "Text Block",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Aprilia_SRV850_V1.00.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39609,6 +39617,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_Caponord_1200_1050Fxxx.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39645,6 +39655,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39681,6 +39693,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_1037AH01_V1.03.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39717,6 +39731,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_1338XXxx_V0.14.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39753,6 +39769,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_13A9XXxx_V0.15.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39789,6 +39807,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_40xxXXxx_V0.12.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39825,6 +39845,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_6403XXxx_V0.13.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39861,6 +39883,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_6404XXxx_V0.15.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39897,6 +39921,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_7614XXxx_V0.15.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39933,6 +39959,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_RSV4_7617XXxx_V0.15.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -39964,6 +39992,8 @@
    "unsupported": 0,
    "region_size": 524288,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -40000,6 +40030,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -40036,6 +40068,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -40072,6 +40106,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Aprilia_SX125_464EA105_V1.00.xdf",
    "brand": "aprilia",
    "brand_label": "Aprilia",
@@ -40108,6 +40144,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MBC1_BMW_C600_V1.01.xdf",
    "brand": "bmw",
    "brand_label": "BMW",
@@ -40139,6 +40177,8 @@
    "unsupported": 0,
    "region_size": 3444,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "B3R1D_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40170,6 +40210,8 @@
    "unsupported": 0,
    "region_size": 3796,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "B3R2D_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40201,6 +40243,8 @@
    "unsupported": 0,
    "region_size": 3924,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "B3R3D_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40232,6 +40276,8 @@
    "unsupported": 0,
    "region_size": 1138,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUECB_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40263,6 +40309,8 @@
    "unsupported": 0,
    "region_size": 1202,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEGB_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40294,6 +40342,8 @@
    "unsupported": 0,
    "region_size": 1100,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEGC_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40325,6 +40375,8 @@
    "unsupported": 0,
    "region_size": 1056,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEIA_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40356,6 +40408,8 @@
    "unsupported": 0,
    "region_size": 1210,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEIB_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40387,6 +40441,8 @@
    "unsupported": 0,
    "region_size": 1072,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEJA_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40418,6 +40474,8 @@
    "unsupported": 0,
    "region_size": 2820,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEOD_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40449,6 +40507,8 @@
    "unsupported": 0,
    "region_size": 3156,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEWD_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40480,6 +40540,8 @@
    "unsupported": 0,
    "region_size": 3272,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEYD_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40511,6 +40573,8 @@
    "unsupported": 0,
    "region_size": 3412,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "BUEZD_source_research.xdf",
    "brand": "buell",
    "brand_label": "Buell",
@@ -40550,6 +40614,8 @@
     "Spark",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_Ducati_750SS_V2.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40589,6 +40655,8 @@
     "Spark",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_Ducati_M900_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40625,6 +40693,8 @@
     "Maps Fuel Spark",
     "Trims of Sensors"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "16M_Duc748_916S_64k_V1.1.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40661,6 +40731,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "59M_Ducati_1000SS_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40697,6 +40769,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "59M_Ducati_ST4S_2003_1.01.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40733,6 +40807,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "59M_Monster S4_2002_96508702B_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40769,6 +40845,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "59M_Monster S4_28640191B_V1.30.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40805,6 +40883,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "59M_SS-800_28640671A_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40842,6 +40922,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_1198SP_96520411B_2.2.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40878,6 +40960,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_1098R_22C3_013_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40914,6 +40998,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_1098_S_DP_V1.1.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40950,6 +41036,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_1198S_3213_PQ58_V1.27.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -40986,6 +41074,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_1198_328641831D_V1.27.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41022,6 +41112,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_1198_DP_V1.27.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41058,6 +41150,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41094,6 +41188,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41125,6 +41221,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_848_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41156,6 +41254,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_Hypermotard_1100_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41187,6 +41287,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_MTS1000_HW103_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41218,6 +41320,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_MTS1000_HW610_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41254,6 +41358,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_Multistrada_1100_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41290,6 +41396,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_S2_1000R_DP_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41326,6 +41434,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_S2_800R_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41357,6 +41467,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41393,6 +41505,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41429,6 +41543,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41465,6 +41581,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41501,6 +41619,8 @@
     "Streetfighter",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_SF_Serie_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41537,6 +41657,8 @@
     "St3s ABS",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf",
    "brand": "ducati",
    "brand_label": "Ducati",
@@ -41568,6 +41690,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_00_GasGas450_V1.02.xdf",
    "brand": "gasgas",
    "brand_label": "GasGas",
@@ -41599,6 +41723,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_00_GasGasFSR450_V1.02.xdf",
    "brand": "gasgas",
    "brand_label": "GasGas",
@@ -41630,6 +41756,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_GasGasFE400_V1.00.xdf",
    "brand": "gasgas",
    "brand_label": "GasGas",
@@ -41661,6 +41789,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_1P10_V1.03.xdf",
    "brand": "gilera",
    "brand_label": "Gilera",
@@ -41698,6 +41828,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Gilera_GP800_V1.05.xdf",
    "brand": "gilera",
    "brand_label": "Gilera",
@@ -41735,6 +41867,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-K0F-A01.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41772,6 +41906,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-K26-911.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41809,6 +41945,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-K26-B13.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41850,6 +41988,8 @@
     "TPS",
     "Thailand"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-K26-C31.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41888,6 +42028,8 @@
     "MAP",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-KYK-D12.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41935,6 +42077,8 @@
     "Neutral/Clutch-In",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-MEL.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -41978,6 +42122,8 @@
     "TPS",
     "Testing"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-MGZ.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42030,6 +42176,8 @@
     "TPS",
     "Testing"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-MJW.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42065,6 +42213,8 @@
     "Fuel",
     "Ignition"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "38770-MKE-DataSettings.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42108,6 +42258,8 @@
     "TPS",
     "Testing"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "CB500_MGZ_A03_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42160,6 +42312,8 @@
     "TPS",
     "Testing"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "CB500_MJW_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42218,6 +42372,8 @@
     "Unknown",
     "Upper"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "CBR1000RR_2012_US.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42265,6 +42421,8 @@
     "Neutral/Clutch-In",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "CBR1000RR_MEL_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42303,6 +42461,8 @@
     "MAP",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "CRF110F_KYK_D12_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42340,6 +42500,8 @@
     "Throttle Limiters",
     "Unknown"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "HONDA_VFR1200F_MGE_701.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42377,6 +42539,8 @@
     "Throttle Limiters",
     "Unknown"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "HONDA_VFR1200F_MGE_773.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42414,6 +42578,8 @@
     "Throttle Limiters",
     "Unknown"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "HONDA_VFR1200F_MGE_D41.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42451,6 +42617,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MSX125_K26_911_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42488,6 +42656,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MSX125_K26_B13_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42529,6 +42699,8 @@
     "TPS",
     "Thailand"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MSX125_K26_C31_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42566,6 +42738,8 @@
     "Limiters",
     "TPS"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "Z125M_K0F_A01_gob.xdf",
    "brand": "honda",
    "brand_label": "Honda",
@@ -42602,6 +42776,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MBC1_Nuda_900_V1.00.xdf",
    "brand": "husqvarna",
    "brand_label": "Husqvarna",
@@ -42641,6 +42817,8 @@
     "Settings",
     "Unknown"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf",
    "brand": "malaguti",
    "brand_label": "Malaguti",
@@ -42677,6 +42855,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf",
    "brand": "morini",
    "brand_label": "Moto Morini",
@@ -42712,6 +42892,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Morini_Corsaro_V1.25.xdf",
    "brand": "morini",
    "brand_label": "Moto Morini",
@@ -42747,6 +42929,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Morini_GP_2_Lambda_V1.22.xdf",
    "brand": "morini",
    "brand_label": "Moto Morini",
@@ -42782,6 +42966,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf",
    "brand": "morini",
    "brand_label": "Moto Morini",
@@ -42821,6 +43007,8 @@
     "Spark",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_428_00_GuzziDiag_V2.28.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -42868,6 +43056,8 @@
     "Spark Trims",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_61600.381.00_Cali_V2.52.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -42899,6 +43089,8 @@
    "unsupported": 0,
    "region_size": 512,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_EEPROM_V1.01.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -42939,6 +43131,8 @@
     "Spark Trims",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15M_GuzziDiag_V2.32.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -42970,6 +43164,8 @@
    "unsupported": 0,
    "region_size": 512,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15RC_EEPROM_V1.01.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43010,6 +43206,8 @@
     "V11 KAT",
     "V7/Breva"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15RC_GuzziDiag_1100_V2.17.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43050,6 +43248,8 @@
     "V11 KAT",
     "V7/Breva"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "15RC_GuzziDiag_V7_V2.17.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43081,6 +43281,8 @@
    "unsupported": 1,
    "region_size": 32768,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "16M_GuzziDiag_32k_V1.23.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43112,6 +43314,8 @@
    "unsupported": 1,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43143,6 +43347,8 @@
    "unsupported": 1,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "16M_GuzziDiag_64k_V1.23.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43174,6 +43380,8 @@
    "unsupported": 1,
    "region_size": 2048,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_EEPROM_V1.01.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43214,6 +43422,8 @@
     "Text Block",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_GuzziDiag_One_Lambda_V1.41.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43260,6 +43470,8 @@
     "Tunable",
     "Validated by Meinolf"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "5AM_GuzziDiag_Two_Lambda_V1.40.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43296,6 +43508,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43332,6 +43546,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_MotoGuzzi_1400_EURO4_V1.04.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43368,6 +43584,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_MotoGuzzi_1400_MGX21_V0.14.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43404,6 +43622,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43440,6 +43660,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_MotoGuzzi_V7III_V1.15.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43476,6 +43698,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_MotoGuzzi_V7II_V1.15.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43512,6 +43736,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_MotoGuzzi_V7_V1.10.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43548,6 +43774,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43584,6 +43812,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43615,6 +43845,8 @@
    "unsupported": 1,
    "region_size": 16384,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "P7_GuzziDiag_16k_V1.26.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43646,6 +43878,8 @@
    "unsupported": 1,
    "region_size": 32768,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "P8_GuzziDiag_32k_V1.30.xdf",
    "brand": "moto_guzzi",
    "brand_label": "Moto Guzzi",
@@ -43677,6 +43911,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_1P0P_V1.03.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43708,6 +43944,8 @@
    "unsupported": 0,
    "region_size": 65536,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "15P_1P0T_V1.02.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43739,6 +43977,8 @@
    "unsupported": 0,
    "region_size": 327680,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "MIU1_CM081701_22A3GS14_V0.03.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43770,6 +44010,8 @@
    "unsupported": 0,
    "region_size": 524288,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_34B9BU42_V1.00.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43806,6 +44048,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_4528BU53_V1.00.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43842,6 +44086,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43878,6 +44124,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43909,6 +44157,8 @@
    "unsupported": 0,
    "region_size": 524288,
    "categories": [],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_Fly_3V_V1.01.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43945,6 +44195,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -43981,6 +44233,8 @@
     "Read Only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
    "brand": "piaggio",
    "brand_label": "Piaggio",
@@ -44017,6 +44271,8 @@
     "Read only",
     "Tunable"
    ],
+   "authored": false,
+   "review_status": "",
    "filename": "MIUG3_Scomadi_200_V0.02.xdf",
    "brand": "scomadi",
    "brand_label": "Scomadi",
@@ -44148,6 +44404,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -44358,6 +44615,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_7sm"
         ],
@@ -44472,6 +44730,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],
@@ -44546,6 +44805,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -45086,6 +45346,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -45216,6 +45477,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -45298,6 +45560,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -45480,6 +45743,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -45565,6 +45829,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -45635,6 +45900,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -46321,14 +46587,25 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda MGZ-A03 checksum"
+        ],
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "providers": [
+         "honda-cb500-mgz-a03-v1"
+        ],
+        "definitions": [
+         "CB500_MGZ_A03_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-cb500-mgz-a03-v1 claims Honda MGZ-A03 checksum for CB500_MGZ_A03_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
        },
        {
         "stage": "flash",
@@ -46339,9 +46616,9 @@
       ],
       "tunable_now": true,
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
       }
      },
      {
@@ -46385,14 +46662,25 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda Checksum"
+        ],
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "providers": [
+         "honda-cbr1000rr-2012-us-a01-v1"
+        ],
+        "definitions": [
+         "CBR1000RR_2012_US.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-cbr1000rr-2012-us-a01-v1 claims Honda Checksum for CBR1000RR_2012_US.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
        },
        {
         "stage": "flash",
@@ -46403,9 +46691,9 @@
       ],
       "tunable_now": true,
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
       }
      },
      {
@@ -46449,14 +46737,25 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "status": "offline",
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda MEL checksum"
+        ],
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "providers": [
+         "honda-cbr1000rr-mel-v1"
+        ],
+        "definitions": [
+         "CBR1000RR_MEL_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-cbr1000rr-mel-v1 claims Honda MEL checksum for CBR1000RR_MEL_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
        },
        {
         "stage": "flash",
@@ -46467,9 +46766,9 @@
       ],
       "tunable_now": true,
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
       }
      }
     ],
@@ -47050,6 +47349,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],
@@ -47238,6 +47538,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -47352,6 +47653,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_7sm"
         ],
@@ -47482,6 +47784,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],
@@ -47580,6 +47883,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -47694,6 +47998,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -48106,6 +48411,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_5x"
         ],
@@ -48292,6 +48598,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],
@@ -48418,6 +48725,7 @@
        {
         "stage": "checksum",
         "status": "available",
+        "route": "in-image",
         "families": [
          "marelli_15x"
         ],
@@ -48627,6 +48935,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],
@@ -49205,6 +49514,7 @@
        {
         "stage": "checksum",
         "status": "report-only",
+        "route": "program-frame",
         "families": [
          "marelli_miug3"
         ],

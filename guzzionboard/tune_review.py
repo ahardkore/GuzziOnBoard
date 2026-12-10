@@ -187,8 +187,16 @@ def _checksum_detail(context: dict[str, Any]) -> dict:
         "checksum_families": [
             {"family": family.get("family"), "ok": bool(family.get("ok"))}
             for family in checksum.get("families", [])
+            if isinstance(family, dict)
         ],
     }
+    # A hash-scoped provider certifies by name, not by in-image family: there is
+    # no per-family record to list, so the checklist names the provider instead
+    # of showing an empty family list beside a "verified" status.
+    if checksum.get("provider"):
+        detail["checksum_provider"] = checksum["provider"]
+    if checksum.get("route"):
+        detail["checksum_route"] = checksum["route"]
     repaired = context.get("repaired") or {}
     if repaired.get("path"):
         detail["repaired_path"] = repaired["path"]

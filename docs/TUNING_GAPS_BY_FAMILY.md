@@ -120,8 +120,8 @@ The following is a count of XDF **catalog labels**, not verified image coverage.
 Some labels do not map one-to-one to ECU profiles, and a definition can list
 additional makes in its `used_by` entries. Consult each `catalog.json` entry
 and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only;
-they permit preview, not ordinary image builds. Two narrowly scoped Honda
-builders are available for exact source-image/XDF combinations, without
+they permit preview, not ordinary image builds. Nine narrowly scoped Honda
+checksum builders are available for exact source-image/XDF combinations, without
 permitting physical flashing. Definitions do not supply originals, validate
 checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
 open for each named definition family.
@@ -199,9 +199,10 @@ open for each named definition family.
   confirmed RAM write/burn are source-scoped. INI table decoding, RPM check,
   persistent-flash proof, complete backup, recovery and hardware validation
   remain open. See [rusEFI research](RUSEFI_AND_POWERVISION_RESEARCH.md).
-- **Honda Keihin**: narrow A01 and MGZ-A03 checksum builders require exact
-  source-image/XDF pairs; MGZ byte order is inferred. Research reads and VFR
-  candidates do not prove identity, full backup or safe flashing. See
+- **Honda Keihin**: nine narrow checksum builders (A01, MGZ-A03, MEL, MJW,
+  KYK-D12, K26-911/B13/C31, K0F-A01) require exact source-image/XDF pairs; MGZ
+  byte order is inferred. Research reads and VFR candidates do not prove
+  identity, full backup or safe flashing. See
   [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
 - **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
   research does not identify a live ECU or prove a tuned image safe. Reproduce
@@ -288,19 +289,32 @@ Notes that keep the table honest:
   fitment claim would need identity evidence this project does not have.
 - **A definition is not a tune.** A definition means an image can be named and
   rendered; the `edit` stage additionally needs a checksum path, which is why
-  MBC1, 16M, P8, P7, MIU1 and the Honda profiles stop there even though they
-  have definitions. Nothing about either stage permits a flash.
-- **Checksum repair has two routes, and only one writes.** When an XDF declares
-  its checksum, the ordinary build gate requires a provider and the provider
-  fills the slot. Every bundled XDF here declares nothing, so the built file is
-  *verified*, and `apply_checksum_repair` (bench `--apply-checksum-repair`,
+  MBC1, 16M, P8, P7 and MIU1 stop there even though they have definitions.
+  Nothing about either stage permits a flash.
+- **A checksum is resolved per definition, not per family.** `FAMILY_CHECKSUMS`
+  only describes the Marelli algorithms implemented in
+  `ecu_image_checksums.py`. The nine Honda Keihin definitions declare their
+  checksum by name instead, and nine hash-scoped providers claim those names, so
+  the readiness stage reports `available` with `route: provider` and the provider
+  id for those profiles. The stage reads the definitions' own declarations first
+  and falls back to the family table, so a provider cannot be claimed for a file
+  that does not name it - and a declaration no provider claims is still a gap.
+- **Checksum repair has three routes, and only one writes.** When a shipped
+  provider claims a declared checksum, the ordinary build gate takes that
+  provider and the provider fills the slot. When the definition declares nothing
+  but the family stores the value in the image, the built file is *verified*, and
+  `apply_checksum_repair` (bench `--apply-checksum-repair`,
   `POST /api/tune/finalize`) writes the repaired bytes as a separate recorded
-  output. Selecting a provider for an undeclared checksum remains the refused
-  "unscoped plugin write".
+  output. When the value travels in the programming frame there is nothing on
+  disk to verify (`report-only`). Selecting a provider for an undeclared
+  checksum remains the refused "unscoped plugin write".
 - **Authoring a definition is a reviewed act.** `POST /api/tune/definitions/screen`
   lists the regions an image could yield, and `/definitions/build` writes a
   review-pending XDF to `authored-xdfs/` with `status: authored-not-reviewed`
-  and per-table provenance. Nothing authored this way is bundled, counted in
+  and per-table provenance. The library and the tune panel read that directory,
+  so the file is reachable without a copy step, and every listing carries the
+  `authored-not-reviewed` status rather than looking like a bundled definition.
+  Nothing authored this way is bundled, counted in
   the 128 cataloged definitions, or treated as an endorsement.
 - **The 7SM reference image is not a base map.** The bundled example dump is
   byte-identical in shape to a base map but has no ECU ID, so the workflow

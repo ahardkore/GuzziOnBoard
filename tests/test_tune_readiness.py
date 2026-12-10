@@ -25,7 +25,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from guzzionboard import definition_authoring, tune_readiness, tune_workflow
+from guzzionboard import definition_authoring, maps, tune_readiness, tune_workflow
 from guzzionboard import ecu_image_checksums as checksums
 from guzzionboard.catalog import load_catalog
 from guzzionboard.firmware import FirmwareImage
@@ -801,3 +801,262 @@ def test_the_checklist_markdown_ticks_only_verified_items():
     for item in open_items:
         assert item["ask"] in text.split("## Why the open items are open")[1]
     assert "Nothing in it authorizes programming an ECU" in text
+
+
+# -- checksums are resolved per definition, not per family -----------------
+#
+# Nine Honda Keihin definitions declare their calibration checksum by name, and
+# nine hash-scoped providers ship for exactly those names.  The readiness view
+# used to answer from a by-family table that could not express them, so it
+# reported "no checksum path" for profiles whose files name a provider.  These
+# tests pin the resolution itself, not just the string it produces.
+
+#: Every bundled definition that declares a checksum, and the shipped provider
+#: that claims it.  Derived by name above; exact ids are the contract.
+HONDA_CHECKSUM_ROUTES = {
+    "CBR1000RR_2012_US.xdf": "honda-cbr1000rr-2012-us-a01-v1",
+    "CB500_MGZ_A03_gob.xdf": "honda-cb500-mgz-a03-v1",
+    "CBR1000RR_MEL_gob.xdf": "honda-cbr1000rr-mel-v1",
+    "CB500_MJW_gob.xdf": "honda-cb500-mjw-v1",
+    "CRF110F_KYK_D12_gob.xdf": "honda-crf110f-kyk-d12-v1",
+    "MSX125_K26_911_gob.xdf": "honda-msx125-k26-911-v1",
+    "MSX125_K26_B13_gob.xdf": "honda-msx125-k26-b13-v1",
+    "MSX125_K26_C31_gob.xdf": "honda-msx125-k26-c31-v1",
+    "Z125M_K0F_A01_gob.xdf": "honda-z125m-k0f-a01-v1",
+}
+
+
+def test_every_declared_checksum_in_the_library_resolves_to_a_shipped_provider():
+    declared = {
+        Path(x.path).name: x.checksums
+        for x in maps.load_bundled_xdfs() if x.checksums
+    }
+    assert set(declared) == set(HONDA_CHECKSUM_ROUTES)
+    for filename, names in declared.items():
+        provider = tune_readiness.provider_for_checksum_names(names)
+        assert provider is not None, f"{filename} declares {names} with no provider"
+        assert provider.provider_id == HONDA_CHECKSUM_ROUTES[filename]
+        assert provider.supports(names)
+
+
+@pytest.mark.parametrize("profile,provider", [
+    ("honda_cbr1000rr_2012_us", "honda-cbr1000rr-2012-us-a01-v1"),
+    ("honda_cb500_mgz_a03", "honda-cb500-mgz-a03-v1"),
+    ("honda_cbr1000rr_mel", "honda-cbr1000rr-mel-v1"),
+    ("honda_cb500_mjw", "honda-cb500-mjw-v1"),
+    ("honda_crf110f_kyk", "honda-crf110f-kyk-d12-v1"),
+    ("honda_msx125_k26_911", "honda-msx125-k26-911-v1"),
+    ("honda_z125m_k0f", "honda-z125m-k0f-a01-v1"),
+])
+def test_readiness_reports_the_honda_provider_instead_of_no_path(profile, provider):
+    readiness = tune_readiness.profile_readiness(profile)
+    checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
+    assert checksum["status"] == "available"
+    assert checksum["route"] == "provider"
+    assert provider in checksum["providers"]
+    edit = next(s for s in readiness["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "offline"
+    # Nothing claims a write path; the only remaining blocker is the closed gate.
+    assert readiness["first_blocker"]["stage"] == "flash"
+
+
+def test_the_msx125_profile_lists_both_of_its_providers():
+    checksum = tune_readiness._checksum_status("honda_msx125_k26_sf")
+    assert checksum["providers"] == [
+        "honda-msx125-k26-b13-v1", "honda-msx125-k26-c31-v1",
+    ]
+
+
+def test_a_profile_with_no_provider_keeps_the_old_verdict():
+    """Honda PGM-FI research definitions declare nothing; that is still a gap."""
+    readiness = tune_readiness.profile_readiness("honda_pgmfi_research")
+    checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
+    assert checksum["status"] == "unavailable"
+    assert "checksum" in {s["stage"] for s in readiness["stages"] if s["status"] == "unavailable"}
+    assert readiness["first_blocker"]["stage"] == "edit"
+
+
+def test_the_marelli_tables_are_unchanged_by_the_provider_route():
+    """A family-level algorithm and a declared provider must stay distinguishable."""
+    assert tune_readiness._checksum_status("7sm")["route"] == "in-image"
+    assert tune_readiness._checksum_status("5am")["route"] == "program-frame"
+    assert tune_readiness._checksum_status("harley_delphi_can_uds")["status"] == "unavailable"
+
+
+def test_an_unknown_checksum_name_resolves_to_nothing_rather_than_a_guess():
+    assert tune_readiness.provider_for_checksum_names(["Some Other checksum"]) is None
+    assert tune_readiness.provider_for_checksum_names([]) is None
+
+
+def test_two_providers_claiming_one_name_is_refused_not_guessed(monkeypatch):
+    from guzzionboard.checksums import ChecksumUnavailable
+
+    single = tune_readiness.shipped_checksum_providers()[0]
+    monkeypatch.setattr(
+        tune_readiness, "shipped_checksum_providers", lambda: (single, single),
+    )
+    with pytest.raises(ChecksumUnavailable, match="more than one"):
+        tune_readiness.provider_for_checksum_names(["Honda Checksum"])
+
+
+def test_a_definition_that_declares_a_checksum_is_certified_by_its_provider(
+    tmp_path, monkeypatch, build_dir,
+):
+    """A declared checksum must reach the provider, not the in-image verifiers.
+
+    Every bundled definition that declares a checksum is a Honda Keihin ``*_gob``
+    file, and none of those algorithms lives in
+    :mod:`guzzionboard.ecu_image_checksums`.  The build is still certifiable: the
+    hash-scoped provider runs on the pinned context, verifies its own output
+    twice, and the workflow reports that route instead of the ``unavailable``
+    verdict it used to produce for a file it had just certified.
+    """
+    from guzzionboard import honda_keihin_offline as hko
+
+    spec = hko.SPECS["CBR1000RR-MEL"]
+    xdf = maps.XdfFile.from_file(maps.BUNDLED_XDF_DIR / "honda" / spec.xdf_name)
+    assert xdf.checksums == [spec.checksum_name]
+
+    table = next(t for t in xdf.tables if t.embedded.address is not None
+                 and not (t.embedded.address <= spec.checksum_offset
+                          < t.embedded.address + t.embedded.count * 4))
+    cell = table.embedded.address
+    width = table.embedded.size_bits // 8
+    le = xdf.little_endian if table.embedded.little_endian is None else table.embedded.little_endian
+    data = bytearray(spec.image_size)
+    data[cell:cell + width] = (100).to_bytes(width, "little" if le else "big")
+    data[spec.checksum_offset] = (-(sum(data) - data[spec.checksum_offset])) & 0xFF
+    monkeypatch.setitem(spec.stock_sha256s, "SYNTHETIC-TEST", __import__("hashlib").sha256(data).hexdigest())
+
+    image = tmp_path / "mel.bin"
+    image.write_bytes(bytes(data))
+    api = Api(Workstation(session_dir=tmp_path / "sessions"))
+    api.ws.select(make="Honda", model=spec.accepted_models[0], year=spec.years[0])
+    status, body = api.post_tune_session(
+        {"make": "Honda", "profile": "honda_cbr1000rr_mel"}
+    )
+    assert status == 201, body
+    session_id = body["status"]["session_id"]
+    status, body = api.post_tune_definition(
+        {"session_id": session_id, "definition": spec.xdf_name}
+    )
+    assert status == 200, body
+    # The workflow's own gate must let this definition through, whatever the
+    # provider claims about the image it will later be given.
+    status, body = api.post_tune_source({"session_id": session_id, "path": str(image)})
+    assert status == 200, body
+    rendered = xdf.render(FirmwareImage(data=bytes(data)), address_base=0)
+    shown = next(t for t in rendered["tables"] if t["id"] == table.uniqueid)
+    before = shown["raw_values"][0][0]
+    status, body = api.post_tune_edits({"session_id": session_id, "changes": [{
+        "kind": "table", "id": table.uniqueid, "row": 0, "col": 0,
+        "expected_raw": before, "value": float(shown["values"][0][0]) + 1.0,
+    }]})
+    assert status == 200, body
+    status, built = api.post_tune_finalize({
+        "session_id": session_id,
+        "acknowledgement": TUNING_ACKNOWLEDGEMENT,
+        "recommendation": {"mode": "operator", "title": "synthetic MEL bench test",
+                           "rationale": "a synthetic image, not a motorcycle"},
+        "expected_plan_sha256": body["review"]["plan_sha256"],
+    })
+    assert status == 201, built
+    assert built["checksum_provider"]["id"] == spec.provider_id
+    assert built["checksum"]["status"] == "verified"
+    assert built["checksum"]["route"] == "provider"
+    # The certification is the provider's claim on the local file, and the
+    # checklist still keeps the things it cannot prove open.
+    assert built["checksum"]["provider"] == spec.provider_id
+    checksum_item = next(i for i in built["checklist"]["items"] if i["id"] == "checksum")
+    assert checksum_item["status"] == "verified"
+    assert (sum(FirmwareImage.from_file(built["path"]).data) & 0xFF) == 0
+
+
+def test_a_declared_checksum_nobody_claims_is_refused_at_the_gate(tmp_path, build_dir):
+    """The escape hatch is a provider that claims the name, not declaring one.
+
+    Driven through the real object rather than by faking a provider: the refusal
+    has to come from the workflow's own resolution, which is what changed.
+    """
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start("Honda", "honda_cbr1000rr_mel")
+    workflow.choose_definition(session, "CBR1000RR_MEL_gob.xdf")
+    session.xdf.checksums = ["A checksum nobody ships"]
+    session.review = {"plan_sha256": "0" * 64}
+    with pytest.raises(tune_workflow.WorkflowError, match="no shipped implementation"):
+        workflow.finalize(
+            session, acknowledgement=TUNING_ACKNOWLEDGEMENT,
+            recommendation={}, expected_plan_sha256="0" * 64,
+        )
+
+
+# -- an authored definition is reachable, and labelled as unreviewed --------
+#
+# ``build_definition`` used to write into ``~/.guzzionboard/authored-xdfs``, a
+# directory nothing read: the tool worked, the output was invisible to the
+# library and to the tune panel.  These tests pin both halves - the file shows
+# up, and it never shows up as if the archive had published it.
+
+
+def _write_authored(tmp_path, monkeypatch, **payload):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(definition_authoring.resources, "data_root",
+                        lambda: tmp_path)
+    return definition_authoring.build_definition({
+        **_definition([{
+            "title": "Fuel Main", "address": 0x100, "rows": 4, "cols": 4,
+            "element_bytes": 1, "source": "test fixture, invented layout at 0x100",
+        }]),
+        **payload,
+    })
+
+
+def test_an_authored_definition_reaches_the_library_and_is_labelled(tmp_path, monkeypatch):
+    result = _write_authored(tmp_path, monkeypatch)
+    library = maps.available_xdfs()
+    authored = [x for x in library if x.authored]
+    assert [Path(x.path).name for x in authored] == [Path(result["path"]).name]
+    assert authored[0].review_status == "authored-not-reviewed"
+    # The bundled library itself is untouched: authoring never promotes.
+    assert len(library) == len(maps.load_bundled_xdfs()) + 1
+    assert not any(x.authored for x in maps.load_bundled_xdfs())
+
+    described = authored[0].describe()
+    assert described["authored"] is True
+    assert described["review_status"] == "authored-not-reviewed"
+    assert described["catalogued"] is False
+
+
+def test_an_authored_definition_is_not_dressed_up_as_a_bundled_one(tmp_path, monkeypatch):
+    """The marker travels with the file, so a copy is not a promotion."""
+    authored = Path(_write_authored(tmp_path / "home", monkeypatch)["path"])
+    parsed = maps.XdfFile.from_file(authored)
+    assert parsed.authored is True
+    assert parsed.review_status == "authored-not-reviewed"
+    # A bundled file carries no such marker.
+    assert all(not x.authored and x.review_status == "" for x in maps.load_bundled_xdfs())
+
+
+def test_the_authored_directory_is_read_even_when_it_does_not_exist(tmp_path):
+    assert maps.load_xdfs(tmp_path / "authored-xdfs") == []
+    merged = maps.available_xdfs(tmp_path / "user", authored_directory=tmp_path / "none")
+    assert {x.path for x in merged} == {x.path for x in maps.load_bundled_xdfs()}
+    assert not any(x.authored for x in merged)
+
+
+def test_the_api_lists_an_authored_definition_with_its_status(tmp_path, monkeypatch):
+    _write_authored(tmp_path, monkeypatch)
+    api = Api(Workstation(session_dir=tmp_path / "sessions"))
+    status, body = api.get_maps({})
+    assert status == 200
+    authored = [row for row in body["xdfs"] if row.get("authored")]
+    assert len(authored) == 1
+    assert authored[0]["review_status"] == "authored-not-reviewed"
+
+
+def test_the_panel_labels_an_authored_definition(monkeypatch):
+    """The label the operator reads must say which kind of file this is."""
+    source = (ROOT / "web/app.js").read_text(encoding="utf-8")
+    assert "entry.authored" in source
+    assert "unreviewed, authored here" in source
+    assert "authored, not reviewed" in source

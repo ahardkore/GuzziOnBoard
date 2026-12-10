@@ -8074,7 +8074,35 @@ const tuneFlow = (() => {
       + `${esc(String(summary.flash_open ?? 0))} of ${esc(String(summary.profiles ?? '?'))} `
       + 'profiles have an open flash gate. Startable makes: '
       + esc(rows.map((row) => row.make).join(', ') || 'none')
-      + '. Everything else is listed in Firmware &rarr; Maps with the stage that blocks it.</p>';
+      + '. Everything else is listed in Firmware &rarr; Maps with the stage that blocks it.</p>'
+      // A profile count is not an ECU count. Where the server has a recorded
+      // family census, say how many families the make actually spans and how
+      // many of them can even get a definition - the rest are not "coming
+      // later", they have no public layout to author from.
+      + coverageSummary(flow.readiness);
+  }
+
+  function coverageSummary(report) {
+    const makes = Array.isArray(report && report.makes) ? report.makes : [];
+    const withCensus = makes.filter((make) => make.ecu_families
+      && make.ecu_families.recorded);
+    if (!withCensus.length) return '';
+    const lines = withCensus.map((make) => {
+      const coverage = make.ecu_families;
+      const readable = coverage.families
+        .filter((family) => family.definitions_can_be_authored)
+        .map((family) => `${family.name} (${family.model_count} models)`);
+      return `${esc(make.make)} spans ${esc(String(coverage.family_count))} ECU `
+        + `families: ${readable.length
+          ? `a dump can become a definition for ${esc(readable.join(', '))}`
+          : 'none of them has a readable dump layout in this build'}`
+        + (coverage.unresolved_models && coverage.unresolved_models.length
+          ? `; ${esc(String(coverage.unresolved_models.length))} model(s) have no `
+            + 'recorded hardware'
+          : '');
+    });
+    return '<p class="small">' + lines.join(' ') + '. Tap a make in Firmware &rarr; '
+      + 'Maps for the per-family limits.</p>';
   }
 
   function drawStart() {

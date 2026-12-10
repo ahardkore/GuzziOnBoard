@@ -44828,12 +44828,20 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "IAW 5AM",
      "IAW 7SM",
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P"
-    ]
+    ],
+    "definition_families": [
+     "IAW 5AM",
+     "IAW 7SM",
+     "Marelli MIU G3",
+     "Magneti Marelli IAW 15P"
+    ],
+    "blocked_families": []
    },
    {
     "make": "BMW Motorrad",
@@ -44918,9 +44926,19 @@
      }
     ],
     "unmapped": false,
-    "tunable_now": true,
-    "editable_families": [
+    "tunable_now": false,
+    "startable": true,
+    "editable_families": [],
+    "definition_families": [
      "Magneti Marelli MBC1"
+    ],
+    "blocked_families": [
+     {
+      "family": "Magneti Marelli MBC1",
+      "profile": "mbc1",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -45647,11 +45665,25 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
+     "IAW 5AM",
+     "Magneti Marelli IAW 59M",
+     "IAW 15M"
+    ],
+    "definition_families": [
      "IAW 5AM",
      "Magneti Marelli IAW 59M",
      "IAW 15M",
      "IAW 16M"
+    ],
+    "blocked_families": [
+     {
+      "family": "IAW 16M",
+      "profile": "16m",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -45766,9 +45798,14 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "Magneti Marelli IAW 15P"
-    ]
+    ],
+    "definition_families": [
+     "Magneti Marelli IAW 15P"
+    ],
+    "blocked_families": []
    },
    {
     "make": "Gilera",
@@ -45923,10 +45960,16 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "IAW 5AM",
      "Magneti Marelli IAW 15P"
-    ]
+    ],
+    "definition_families": [
+     "IAW 5AM",
+     "Magneti Marelli IAW 15P"
+    ],
+    "blocked_families": []
    },
    {
     "make": "Harley-Davidson",
@@ -46202,7 +46245,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Honda",
@@ -46774,11 +46820,25 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
+     "CB500-MGZ-A03",
+     "CBR1000RR-2012-US",
+     "CBR1000RR-MEL"
+    ],
+    "definition_families": [
      "Honda Keihin PGM-FI K-Line (research)",
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
      "CBR1000RR-MEL"
+    ],
+    "blocked_families": [
+     {
+      "family": "Honda Keihin PGM-FI K-Line (research)",
+      "profile": "honda_pgmfi_research",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -46855,9 +46915,19 @@
      }
     ],
     "unmapped": false,
-    "tunable_now": true,
-    "editable_families": [
+    "tunable_now": false,
+    "startable": true,
+    "editable_families": [],
+    "definition_families": [
      "Magneti Marelli MBC1"
+    ],
+    "blocked_families": [
+     {
+      "family": "Magneti Marelli MBC1",
+      "profile": "mbc1",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -47292,7 +47362,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Malaguti",
@@ -47372,9 +47445,14 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "Marelli MIU G3"
-    ]
+    ],
+    "definition_families": [
+     "Marelli MIU G3"
+    ],
+    "blocked_families": []
    },
    {
     "make": "Moto Guzzi",
@@ -48292,7 +48370,15 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
+     "IAW 5AM",
+     "IAW 7SM",
+     "Marelli MIU G3",
+     "IAW 15RC",
+     "IAW 15M"
+    ],
+    "definition_families": [
      "IAW 5AM",
      "IAW 7SM",
      "Marelli MIU G3",
@@ -48301,6 +48387,26 @@
      "IAW 16M",
      "Magneti Marelli P8",
      "Magneti Marelli P7"
+    ],
+    "blocked_families": [
+     {
+      "family": "IAW 16M",
+      "profile": "16m",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "Magneti Marelli P8",
+      "profile": "p8",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "Magneti Marelli P7",
+      "profile": "p7",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -48434,9 +48540,14 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "IAW 5AM"
-    ]
+    ],
+    "definition_families": [
+     "IAW 5AM"
+    ],
+    "blocked_families": []
    },
    {
     "make": "Piaggio",
@@ -48812,10 +48923,23 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
+     "Marelli MIU G3",
+     "Magneti Marelli IAW 15P"
+    ],
+    "definition_families": [
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P",
      "Magneti Marelli MIU1"
+    ],
+    "blocked_families": [
+     {
+      "family": "Magneti Marelli MIU1",
+      "profile": "miu1",
+      "stage": "edit",
+      "reason": "no checksum path exists, so an edited image could not be certified"
+     }
     ]
    },
    {
@@ -48878,7 +49002,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Scomadi",
@@ -48958,9 +49085,14 @@
     ],
     "unmapped": false,
     "tunable_now": true,
+    "startable": true,
     "editable_families": [
      "Marelli MIU G3"
-    ]
+    ],
+    "definition_families": [
+     "Marelli MIU G3"
+    ],
+    "blocked_families": []
    },
    {
     "make": "Suzuki",
@@ -49314,7 +49446,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Triumph",
@@ -49469,7 +49604,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Vespa",
@@ -49537,7 +49675,10 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    },
    {
     "make": "Yamaha",
@@ -49617,20 +49758,21 @@
     ],
     "unmapped": false,
     "tunable_now": false,
-    "editable_families": []
+    "startable": false,
+    "editable_families": [],
+    "definition_families": [],
+    "blocked_families": []
    }
   ],
   "summary": {
    "makes": 19,
-   "tunable_offline": 12,
+   "tunable_offline": 10,
    "tunable_makes": [
     "Aprilia",
-    "BMW Motorrad",
     "Ducati",
     "GasGas",
     "Gilera",
     "Honda",
-    "Husqvarna",
     "Malaguti",
     "Moto Guzzi",
     "Moto Morini",

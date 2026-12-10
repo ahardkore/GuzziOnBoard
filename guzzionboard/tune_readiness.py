@@ -555,6 +555,22 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
     }
 
 
+def is_editable(profile: dict) -> bool:
+    """Whether a per-profile readiness row can actually be edited offline.
+
+    ``definitions`` alone is not enough: a definition names tables, but the edit
+    stage needs a checksum path too, and six profiles here (MBC1, 16M, P8, P7,
+    MIU1 and Honda's PGM-FI research family) ship definitions without one.  The
+    answer is read back from the stages so this predicate and the report cannot
+    drift apart - anything else is how a family gets listed as editable while its
+    own edit stage says otherwise.
+    """
+    return any(
+        stage["stage"] == "edit" and stage["status"] == "offline"
+        for stage in profile.get("stages") or ()
+    )
+
+
 def make_readiness(make: str) -> dict[str, Any]:
     """One catalog make: which profiles it routes to, and what each one can do."""
     catalog = load_catalog()
@@ -564,6 +580,7 @@ def make_readiness(make: str) -> dict[str, Any]:
     profile_ids = [p for p in (primary, *alternates) if p]
     profiles = [profile_readiness(p, make) for p in profile_ids]
     with_definitions = [p for p in profiles if p["definitions"]]
+    editable = [p for p in profiles if is_editable(p)]
     return {
         "make": make,
         "brand": _brand_of(make),
@@ -571,8 +588,20 @@ def make_readiness(make: str) -> dict[str, Any]:
         "model_count": len(models),
         "profiles": profiles,
         "unmapped": not profile_ids,
-        "tunable_now": bool(with_definitions),
-        "editable_families": [p["family"] for p in with_definitions],
+        # A definition is what makes a make *startable* - the workflow refuses a
+        # profile with none - while editing also needs a checksum path.  The two
+        # were reported as one number, which counted BMW and Husqvarna as
+        # editable offline on the strength of a definition that stops at `edit`.
+        "tunable_now": bool(editable),
+        "startable": bool(with_definitions),
+        "editable_families": [p["family"] for p in editable],
+        "definition_families": [p["family"] for p in with_definitions],
+        "blocked_families": [
+            {"family": p["family"], "profile": p["profile"],
+             "stage": (p["first_blocker"] or {}).get("stage"),
+             "reason": (p["first_blocker"] or {}).get("reason", "")}
+            for p in with_definitions if not is_editable(p)
+        ],
     }
 
 

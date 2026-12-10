@@ -3732,7 +3732,9 @@
   D.register('GET', '/api/tune/definitions', function () {
     var readiness = data().tune_readiness || { makes: [] };
     var missing = (readiness.makes || []).filter(function (make) {
-      return !make.tunable_now;
+      // A definition is what this gap is about; `tunable_now` also requires a
+      // checksum path and would list makes whose files already ship.
+      return !make.startable;
     }).map(function (make) {
       return {
         make: make.make, models: make.model_count,

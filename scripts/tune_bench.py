@@ -82,10 +82,23 @@ def cmd_readiness(args) -> int:
         _dump(report)
         return 0
     summary = report["summary"]
+    startable = sum(1 for make in report["makes"] if make["startable"])
     print(f"{summary['makes']} makes, {summary['tunable_offline']} editable offline, "
+          f"{startable} startable (definition but no checksum path), "
           f"{summary['flash_open']} flash-open\n")
     for make in report["makes"]:
-        verdict = ", ".join(make["editable_families"]) if make["tunable_now"] else "no definition"
+        if not make["startable"]:
+            verdict = "no definition"
+        elif not make["tunable_now"]:
+            # A definition ships and the edit stage still refuses it. Naming the
+            # family is the difference between "nothing to edit" and "not
+            # editable yet", and only one of those means author a definition.
+            verdict = "edit blocked: " + ", ".join(
+                f"{blocked['family']} ({blocked['stage']})"
+                for blocked in make["blocked_families"]
+            )
+        else:
+            verdict = ", ".join(make["editable_families"])
         print(f"{make['make']:<16} {make['model_count']:>4} models  {verdict}")
         if not args.verbose:
             continue

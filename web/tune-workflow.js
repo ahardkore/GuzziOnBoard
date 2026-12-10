@@ -222,6 +222,14 @@ const TuneWorkflow = (() => {
    * The point of showing this first is that most bikes cannot be tuned at all,
    * and finding that out after three steps is worse than finding it out here.
    */
+  function profileEditStage(profile) {
+    var stages = (profile && profile.stages) || [];
+    for (var i = 0; i < stages.length; i += 1) {
+      if (stages[i] && stages[i].stage === 'edit') return stages[i].status;
+    }
+    return null;
+  }
+
   function readinessRows(report) {
     const makes = (report && Array.isArray(report.makes)) ? report.makes : [];
     return makes.map((make) => {
@@ -233,12 +241,23 @@ const TuneWorkflow = (() => {
       return {
         make: make.make,
         models: make.model_count,
-        editable: Boolean(make.tunable_now),
+        // Two different questions, kept apart: a definition makes a make
+        // startable, and the edit stage additionally needs a checksum path.
+        editable: typeof make.tunable_now === 'boolean'
+          ? make.tunable_now
+          : profiles.some((profile) => profileEditStage(profile) === 'offline'),
+        definitionFamilies: Array.isArray(make.definition_families)
+          ? make.definition_families
+          : profiles.filter((profile) => (profile.definitions || []).length)
+            .map((profile) => profile.family),
+        blockedFamilies: Array.isArray(make.blocked_families) ? make.blocked_families : [],
         profiles: profiles.length,
         firstBlocker: first,
         // A make is only startable when some profile names a definition; the
         // server refuses the rest, so offering them would be a dead end.
-        startable: profiles.some((profile) => (profile.definitions || []).length > 0),
+        startable: typeof make.startable === 'boolean'
+          ? make.startable
+          : profiles.some((profile) => (profile.definitions || []).length > 0),
       };
     });
   }

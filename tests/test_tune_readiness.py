@@ -1060,3 +1060,95 @@ def test_the_panel_labels_an_authored_definition(monkeypatch):
     assert "entry.authored" in source
     assert "unreviewed, authored here" in source
     assert "authored, not reviewed" in source
+
+
+# -- "has a definition" is not "can be edited" ------------------------------
+#
+# A make was reported as editable offline when any profile named a definition,
+# but the edit stage also needs a checksum path. Two makes ship only MBC1, which
+# has neither, so readiness counted them editable and the bench printed their
+# family as if it could be edited. The two facts are now separate fields.
+
+
+def test_a_definition_without_a_checksum_path_is_startable_but_not_editable():
+    readiness = tune_readiness.profile_readiness("mbc1")
+    assert readiness["definitions"], "MBC1 ships definitions"
+    edit = next(s for s in readiness["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "unavailable"
+    assert readiness["first_blocker"]["stage"] == "edit"
+    # The predicate is the report's own verdict, not a second opinion.
+    assert tune_readiness.is_editable(readiness) is False
+
+
+def test_the_make_row_separates_startable_from_editable():
+    make = tune_readiness.make_readiness("BMW Motorrad")
+    assert make["startable"] is True
+    assert make["tunable_now"] is False
+    assert make["definition_families"] == ["Magneti Marelli MBC1"]
+    assert make["editable_families"] == []
+    assert [b["stage"] for b in make["blocked_families"]] == ["edit"]
+
+
+@pytest.mark.parametrize("make", ["BMW Motorrad", "Husqvarna"])
+def test_a_make_whose_only_family_stops_at_edit_is_not_counted_editable(make):
+    report = tune_readiness.readiness_report()
+    row = next(m for m in report["makes"] if m["make"] == make)
+    assert row["tunable_now"] is False
+    assert row["startable"] is True
+    assert make not in report["summary"]["tunable_makes"]
+
+
+def test_no_make_is_counted_editable_unless_a_profile_says_offline():
+    """The summary and the per-profile verdicts cannot disagree."""
+    report = tune_readiness.readiness_report()
+    for make in report["makes"]:
+        editable = [
+            p for p in make["profiles"]
+            if next(s for s in p["stages"] if s["stage"] == "edit")["status"] == "offline"
+        ]
+        assert make["tunable_now"] is bool(editable), make["make"]
+        assert make["editable_families"] == [p["family"] for p in editable]
+        assert len(make["definition_families"]) - len(make["editable_families"]) \
+            == len(make["blocked_families"])
+
+
+def test_the_gap_report_still_means_no_definition_at_all():
+    """BMW has a definition, so it must not be sent off to author one."""
+    gap = definition_authoring.coverage_gap()
+    makes = {entry["make"] for entry in gap["makes_without_definitions"]}
+    assert "BMW Motorrad" not in makes and "Husqvarna" not in makes
+    assert "Harley-Davidson" in makes and "Kawasaki" in makes
+    assert gap["count"] == len(gap["makes_without_definitions"])
+
+
+def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
+    from scripts.tune_bench import main
+
+    assert main(["readiness"]) == 0
+    text = capsys.readouterr().out
+    assert "10 editable offline" in text
+    assert "12 startable" in text
+    assert "BMW Motorrad       10 models  edit blocked: Magneti Marelli MBC1 (edit)" in text
+    assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
+
+
+def test_the_panel_module_reports_both_facts():
+    """The panel's own row shape, exercised without a browser."""
+    import subprocess
+
+    script = (
+        "const T=require('./web/tune-workflow.js');"
+        "const rows=T.readinessRows({makes:["
+        "{make:'BMW Motorrad',model_count:10,tunable_now:false,startable:true,"
+        "definition_families:['Magneti Marelli MBC1'],"
+        "blocked_families:[{family:'Magneti Marelli MBC1',stage:'edit'}],"
+        "profiles:[{profile:'mbc1',family:'Magneti Marelli MBC1',definitions:[{}],"
+        "first_blocker:{stage:'edit'},stages:[{stage:'edit',status:'unavailable'}]}]}]});"
+        "process.stdout.write(JSON.stringify(rows[0]));"
+    )
+    out = subprocess.run(["node", "-e", script], cwd=ROOT, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    row = json.loads(out.stdout)
+    assert row["startable"] is True and row["editable"] is False
+    assert row["definitionFamilies"] == ["Magneti Marelli MBC1"]
+    assert row["blockedFamilies"][0]["stage"] == "edit"

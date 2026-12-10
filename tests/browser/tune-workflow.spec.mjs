@@ -23,8 +23,15 @@ async function openPanel(page) {
 test('the panel states the readiness it read, and offers only startable makes', async ({ page }) => {
   const card = await openPanel(page);
   const summary = card.locator('#tuneReadinessOut');
-  await expect(summary).toContainText(/makes have a calibration definition/, { timeout: 20_000 });
+  await expect(summary).toContainText(/can render, edit and certify a tune offline/, { timeout: 20_000 });
   await expect(summary).toContainText('profiles have an open flash gate');
+
+  // "Has a definition" and "can be edited" are different numbers, and the panel
+  // has to say both: a definition starts a session, a checksum path is what
+  // lets the build certify what it produced.
+  await expect(summary).toContainText(/\d+ can start a session/);
+  await expect(summary).toContainText('stop at the edit stage');
+  await expect(summary).toContainText('Magneti Marelli MBC1');
 
   // The demo's snapshot has Moto Guzzi definitions and no Harley definition, so
   // exactly one of those two names may appear in the startable list.

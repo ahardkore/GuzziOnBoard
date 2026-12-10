@@ -250,9 +250,14 @@ is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
 Current shape: **19 makes, 39 make↔profile routes, 16 distinct ECU profiles
-carrying a definition, 12 makes with at least one definition, `flash_open: 0`.**
-The per-make counts below sum higher than 16 because a family is shared: 5AM
-alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
+carrying a definition, 12 makes with at least one definition, 10 makes that can
+also certify an edit, `flash_open: 0`.** A definition is what makes a make
+*startable*; editing and certifying additionally need a checksum path, and two
+makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. Those are
+reported as `edit` blocked rather than as editable, and the bench names the
+family so "author a definition" and "this family has no checksum path" stay
+distinguishable. The per-make counts below sum higher than 16 because a family is
+shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 
 | Make | Profiles | With a definition | Models | Where the workflow stops |
 | --- | ---: | ---: | ---: | --- |

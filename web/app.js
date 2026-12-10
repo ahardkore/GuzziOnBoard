@@ -8050,9 +8050,19 @@ const tuneFlow = (() => {
     const rows = TuneWorkflow.readinessRows(flow.readiness)
       .filter((row) => row.startable);
     const summary = flow.readiness.summary || {};
-    host.innerHTML = `<p class="small">${esc(String(summary.tunable_offline ?? '?'))} of `
-      + `${esc(String(summary.makes ?? '?'))} makes have a calibration definition and a checksum `
-      + 'path, so this workflow can build an offline tune for them. '
+    const editableCount = rows.filter((row) => row.editable).length;
+    const stoppedAtEdit = rows.filter((row) => !row.editable);
+    host.innerHTML = `<p class="small">${esc(String(editableCount))} of `
+      + `${esc(String(summary.makes ?? '?'))} makes can render, edit and certify a tune offline. `
+      + `${esc(String(rows.length))} can start a session, because a definition is all a session `
+      + 'needs until the edit stage. '
+      + (stoppedAtEdit.length
+        ? `${esc(stoppedAtEdit.map((row) => `${row.make} (${(row.blockedFamilies || [])
+          .map((family) => family.family || family.stage || 'blocked').join(', ')
+          || 'no checksum path'})`).join(', '))} `
+          + 'stop at the edit stage: a definition ships but no checksum path does, so the '
+          + 'build would produce a file nothing can certify. '
+        : '')
       + `${esc(String(summary.flash_open ?? 0))} of ${esc(String(summary.profiles ?? '?'))} `
       + 'profiles have an open flash gate. Startable makes: '
       + esc(rows.map((row) => row.make).join(', ') || 'none')

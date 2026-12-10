@@ -376,7 +376,11 @@ def coverage_gap() -> dict[str, Any]:
     from . import tune_readiness
 
     report = tune_readiness.readiness_report()
-    missing = [m for m in report["makes"] if not m["tunable_now"]]
+    # Keyed on a *definition*: a make whose only family stops at the edit stage
+    # still has definitions, and reporting it here would send an operator off to
+    # author a file that already ships.  ``tunable_now`` answers a different
+    # question (can this make be edited offline), which is why it is not used.
+    missing = [m for m in report["makes"] if not m.get("startable")]
     return {
         "schema": SCHEMA,
         "mode": "gaps",

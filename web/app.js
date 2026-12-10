@@ -8118,13 +8118,20 @@ const tuneFlow = (() => {
     const make = (flow.readiness.makes || []).find((entry) => entry.make === flow.chosen.make);
     const profile = make && make.profiles.find((entry) => entry.profile === flow.chosen.profile);
     const definitions = (profile && profile.definitions) || [];
+    const authored = (profile && profile.authored_definitions) || [];
     host.innerHTML = '<h3>1. Definition</h3>'
       + '<p class="muted small">The definitions this make ships for its ECU family. The server '
       + 'hashes the exact bytes it parses, and the build later proves it used the same file.</p>'
+      + (authored.length
+        ? '<p class="muted small">An authored definition is listed too. Its tables are the '
+          + 'author\'s claims, it is not part of the bundled library, and because it declares '
+          + 'no checksum nothing certifies the result.</p>'
+        : '')
       + '<div class="toolbar"><label class="inline">Definition <select id="tuneDefinition">'
       + definitions.map((row) => `<option value="${esc(row.xdf_filename)}">`
-        + `${esc(row.xdf_filename)}${row.research_only ? ' (research only)' : ''}`
-        + `${row.review_status === 'authored-not-reviewed' ? ' (authored, not reviewed)' : ''}</option>`).join('')
+        + `${esc(row.xdf_filename)}${row.research_only ? ' (research only)' : ''}</option>`).join('')
+      + authored.map((row) => `<option value="${esc(row.xdf_filename)}">`
+        + `${esc(row.xdf_filename)} (authored, not reviewed)</option>`).join('')
       + '</select></label>'
       + '<button type="button" class="btn primary" id="tuneDefinitionBtn">Pin definition</button>'
       + '</div>'

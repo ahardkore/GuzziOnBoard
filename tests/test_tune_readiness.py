@@ -1199,3 +1199,147 @@ def test_the_default_image_directory_is_resolved_per_call(tmp_path, monkeypatch)
     assert programming.default_image_dir() == tmp_path / "images"
     monkeypatch.setenv(resources.HOME_ENV, str(tmp_path / "second"))
     assert programming.default_image_dir() == tmp_path / "second" / "images"
+
+
+# -- an authored definition closes the gap it was written for ---------------
+#
+# The readiness report tells an operator with no definition to "author one from
+# an attributable dump". Until now the authoring tool wrote a file the workflow
+# still refused with that same sentence - the advice was a loop. The link is the
+# profile id the tool records, because the families that need authoring are
+# exactly the ones with no catalog entry for `fitment()` to resolve.
+
+AUTHORED_PAYLOAD = {
+    "title": "Kawasaki ER-6n 2006 bench probe",
+    "family": "ER6N-2006-PROBE",
+    "profile": "kawasaki_er6n_2006",
+    "provenance": "Authored from a bench dump of a 2006 ER-6n read with the KDS harness.",
+    "image_sha256": "a" * 64,
+    "region_size": 0x2000,
+    "tables": [{
+        "title": "Probe fuel", "address": 0x1000, "rows": 2, "cols": 2,
+        "element_bytes": 1,
+        "source": "Consistency-checked region from the bench dump owner.",
+    }],
+}
+
+
+@pytest.fixture()
+def sandbox(tmp_path, monkeypatch):
+    """A data root of this test's own, for authoring and for build output."""
+    from guzzionboard import resources
+
+    root = tmp_path / "home"
+    root.mkdir()
+    monkeypatch.setenv(resources.HOME_ENV, str(root))
+    return root
+
+
+def test_the_authoring_tool_records_which_profile_it_was_told(sandbox):
+    result = definition_authoring.build_definition(AUTHORED_PAYLOAD)
+    assert result["profile"] == "kawasaki_er6n_2006"
+    parsed = maps.XdfFile.from_file(result["path"])
+    assert parsed.authored is True
+    assert parsed.authored_profile == "kawasaki_er6n_2006"
+    # Still labelled unreviewed, and still not in the bundled count.
+    assert parsed.review_status == "authored-not-reviewed"
+
+
+def test_a_profile_with_no_definition_becomes_editable_from_an_authored_one(sandbox):
+    before = tune_readiness.profile_readiness("kawasaki_er6n_2006")
+    assert before["definitions"] == [] and before["authored_definitions"] == []
+    assert before["first_blocker"]["stage"] == "definition"
+
+    definition_authoring.build_definition(AUTHORED_PAYLOAD)
+    after = tune_readiness.profile_readiness("kawasaki_er6n_2006")
+
+    assert after["definitions"] == [], "an authored file is never counted as shipped"
+    assert [row["xdf_filename"] for row in after["authored_definitions"]]
+    stage = next(s for s in after["stages"] if s["stage"] == "definition")
+    assert stage["status"] == "authored-only"
+    assert stage["authored"] == 1 and stage["definitions"] == 0
+    assert "unreviewed" in stage["reason"]
+    edit = next(s for s in after["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "offline"
+    assert edit["authored_only"] is True
+    # The honest blocker is now the checksum, not the missing file.
+    assert after["first_blocker"]["stage"] == "checksum"
+
+
+def test_the_authoring_gap_report_and_the_workflow_agree(sandbox):
+    """The advice "author one" has to be followable, not a closed loop."""
+    definition_authoring.build_definition(AUTHORED_PAYLOAD)
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start("Kawasaki", "kawasaki_er6n_2006")
+    name = Path(tune_readiness.authored_definitions("kawasaki_er6n_2006")[0]["xdf_filename"])
+    pinned = workflow.choose_definition(session, str(name))
+    assert pinned["definition"]["authored"] is True
+    assert pinned["definition"]["review_status"] == "authored-not-reviewed"
+
+
+def test_an_authored_definition_builds_and_leaves_checksum_open(sandbox):
+    """End to end: a table from an authored file becomes a reviewed tune file."""
+    result = definition_authoring.build_definition(AUTHORED_PAYLOAD)
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start("Kawasaki", "kawasaki_er6n_2006")
+    workflow.choose_definition(session, Path(result["path"]).name)
+
+    image = sandbox / "probe.bin"
+    image.write_bytes(bytes(range(256)) * 32)
+    workflow.choose_source(session, str(image))
+    shown = session.xdf.render(FirmwareImage.from_file(str(image)),
+                              address_base=session.address_base)["tables"][0]
+    review = workflow.set_edits(session, [{
+        "kind": "table", "id": shown["id"], "row": 0, "col": 0,
+        "expected_raw": shown["raw_values"][0][0],
+        "value": float(shown["values"][0][0]) + 1.0,
+    }])
+    built = workflow.finalize(
+        session, acknowledgement=TUNING_ACKNOWLEDGEMENT,
+        recommendation={"mode": "operator", "title": "authored probe",
+                        "rationale": "an authored definition, unreviewed"},
+        expected_plan_sha256=review["review"]["plan_sha256"],
+    )
+    assert Path(built["path"]).is_file()
+    # Nothing certifies the result, and the checklist says so rather than
+    # pretending a verified checksum means the file is safe.
+    assert built["checksum"]["status"] == "unavailable"
+    checksum_item = next(i for i in built["checklist"]["items"] if i["id"] == "checksum")
+    assert checksum_item["status"] != "verified"
+    # Authored is not fitment evidence either.
+    fitment_item = next(i for i in built["checklist"]["items"]
+                        if i["id"] == "definition-fitment")
+    assert fitment_item["status"] != "verified"
+
+
+def test_an_authored_file_for_another_profile_is_not_offered(sandbox):
+    """The link is the recorded profile; a stray file must not appear."""
+    definition_authoring.build_definition({
+        **AUTHORED_PAYLOAD, "profile": "harley_delphi_can_uds",
+    })
+    assert tune_readiness.authored_definitions("kawasaki_er6n_2006") == []
+    assert tune_readiness.profile_readiness("kawasaki_er6n_2006")["first_blocker"][
+        "stage"] == "definition"
+
+
+def test_an_authored_file_with_no_recorded_profile_still_matches_a_catalogued_family(sandbox):
+    """A file whose family the catalog knows is matched by family, as before."""
+    # 7SM is catalogue: 7sm's own definition list supplies the family name, so an
+    # authored file for that family is reachable without a recorded profile.
+    payload = {
+        **AUTHORED_PAYLOAD,
+        "title": "7SM probe",
+        # The family goes in the filename: `fitment()` resolves a definition's
+        # family from there for an uncatalogued file, which is what makes the
+        # family fallback work at all.
+        "family": "7SM_probe",
+        "tables": [{**AUTHORED_PAYLOAD["tables"][0], "address": 0x100}],
+        "region_size": 0x1000,
+    }
+    payload.pop("profile")
+    result = definition_authoring.build_definition(payload)
+    assert result["profile"] is None
+    parsed = maps.XdfFile.from_file(result["path"])
+    assert parsed.authored_profile == ""
+    assert maps.fitment(result["path"])["family"] == "7SM", "from the filename"
+    assert tune_readiness.authored_definitions("7sm"), "matched by family"

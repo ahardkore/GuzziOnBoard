@@ -60,6 +60,12 @@ BUNDLED_XDF_DIR = Path(__file__).resolve().parent / "xdfs"
 #: labelled after it is copied out of its directory.
 AUTHORED_MARKER = "AUTHORED, NOT REVIEWED"
 
+#: The line the authoring tool writes to say which catalog profile the file was
+#: authored for. ``fitment()`` cannot derive a family for an uncatalogued file,
+#: and the profiles that need an authored definition are exactly the ones with no
+#: family entry - so the link has to be stated by the tool that made the file.
+AUTHORED_PROFILE_PREFIX = "AUTHORED FOR PROFILE: "
+
 
 def authored_xdf_dir() -> Path:
     """Where the definition authoring tool writes, and the library reads.
@@ -1234,6 +1240,8 @@ class XdfFile:
     #: a hand-copied authored file keeps the first, so a copy is not a promotion.
     authored: bool = False
     review_status: str = ""
+    #: The catalog profile the authoring tool was told this file describes.
+    authored_profile: str = ""
     file_sha256: str = ""  # fingerprint of the bytes actually parsed
     region_size: int | None = None
     base_offset: int = 0
@@ -1391,6 +1399,9 @@ class XdfFile:
         if AUTHORED_MARKER in xdf.description:
             xdf.authored = True
             xdf.review_status = "authored-not-reviewed"
+            for line in xdf.description.splitlines():
+                if line.strip().startswith(AUTHORED_PROFILE_PREFIX):
+                    xdf.authored_profile = line.strip()[len(AUTHORED_PROFILE_PREFIX):].strip()
         for region in header.findall("REGION"):
             if region.get("size"):
                 xdf.region_size = _int(region.get("size"))
@@ -3109,6 +3120,7 @@ class XdfFile:
             # never listed as if the archive had published it.
             "authored": self.authored,
             "review_status": self.review_status,
+            "authored_profile": self.authored_profile,
             **fitment(self.path),
         }
 

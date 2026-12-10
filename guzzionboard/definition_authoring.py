@@ -328,6 +328,13 @@ def build_definition(payload: dict) -> dict[str, Any]:
         if region_size > MAX_IMAGE_BYTES:
             raise DefinitionError("region_size is larger than the image limit")
     tables = _check_tables(payload.get("tables"))
+    # Which catalog profile this file describes. Optional, because a definition
+    # can be authored for a family the catalog has not routed yet, but a client
+    # that knows the profile must be able to say so - it is the only link between
+    # an uncatalogued file and the make/profile readiness reports on.
+    authored_profile = str(payload.get("profile") or "").strip()
+    if authored_profile and not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", authored_profile):
+        raise DefinitionError("profile must be a catalog profile id")
     image_sha = str(payload.get("image_sha256") or "").strip().lower()
     if image_sha and not re.fullmatch(r"[0-9a-f]{64}", image_sha):
         raise DefinitionError("image_sha256 must be a SHA-256 hex digest")
@@ -337,7 +344,11 @@ def build_definition(payload: dict) -> dict[str, Any]:
         description=(
             f"{provenance}\n"
             f"Authored for {family}; image {image_sha or 'not recorded'}.\n"
-            f"{AUTHORED_MARKER}: no table here has been promoted to the "
+            + (
+                f"{maps.AUTHORED_PROFILE_PREFIX}{authored_profile}\n"
+                if authored_profile else ""
+            )
+            + f"{AUTHORED_MARKER}: no table here has been promoted to the "
             "bundled library, and no checksum, fitment or flash claim is made."
         ),
         author="GuzziOnBoard definition authoring (unreviewed)",
@@ -358,6 +369,7 @@ def build_definition(payload: dict) -> dict[str, Any]:
         "tables": len(tables),
         "family": family,
         "image_sha256": image_sha or None,
+        "profile": authored_profile or None,
         "authored_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "status": "authored-not-reviewed",
         "promoted": False,

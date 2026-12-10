@@ -185,7 +185,10 @@ class TuneWorkflow:
                 f"(offered: {', '.join(offered) or 'none'})"
             )
         ready = tune_readiness.profile_readiness(profile)
-        if not ready["definitions"]:
+        # An authored definition is a weaker thing than a shipped one, but it is
+        # the answer this build's own completeness message asks the operator to
+        # produce, so refusing it would make that advice a loop.
+        if not ready["definitions"] and not ready["authored_definitions"]:
             raise WorkflowError(
                 f"{ready['family']} has no calibration definition in this build: "
                 f"{ready['first_blocker']['reason']}"
@@ -201,6 +204,13 @@ class TuneWorkflow:
         """Pin one bundled definition by filename and hash its exact bytes."""
         candidates = tune_readiness.definitions_for_profile(session.profile, session.make)
         by_name = {row["xdf_filename"]: row for row in candidates}
+        # Authored files are offered by filename like any other, and stay marked
+        # so the session can say which kind of definition it pinned.
+        authored = {
+            row["xdf_filename"]: row
+            for row in tune_readiness.authored_definitions(session.profile)
+        }
+        by_name.update(authored)
         if reference not in by_name:
             raise WorkflowError(
                 f"{reference!r} is not a definition this build ships for "
@@ -237,6 +247,8 @@ class TuneWorkflow:
                 "tables": len(xdf.tables),
                 "constants": len(xdf.constants),
                 "research_only": bool(by_name[reference].get("research_only")),
+                "authored": bool(by_name[reference].get("authored")),
+                "review_status": str(by_name[reference].get("review_status") or ""),
                 "fitment": fitment(resolved.path),
             },
             "status": session.status(),

@@ -241,6 +241,64 @@ def definitions_for_profile(profile_id: str, make: str | None = None) -> list[di
     ))
 
 
+def _authored_index(directory: str) -> list[dict]:
+    """Every authored definition the user directory holds, parsed.
+
+    The completeness message this report prints says to "author one from an
+    attributable dump", so a definition produced that way has to be reachable or
+    the advice is a loop.  Deliberately **not** cached: a definition authored a
+    moment ago has to be visible to the next readiness call, and caching the
+    directory is how one authored through the API would have stayed invisible
+    until the process restarted.  The parses are memoised by
+    :func:`guzzionboard.maps.load_bundled_xdfs` for the shipped library; this
+    directory is small and changes exactly when it matters.
+
+    The rows are carried as their own list: these files are not bundled, not
+    catalogued and not reviewed, and nothing here may make them look like the
+    archive.
+    """
+    rows: list[dict] = []
+    for xdf in maps.load_xdfs(directory):
+        if not xdf.path:
+            continue
+        info = maps.fitment(xdf.path)
+        rows.append({
+            "xdf_filename": Path(xdf.path).name,
+            "path": xdf.path,
+            "family": str(info.get("family") or ""),
+            "profile": xdf.authored_profile,
+            "title": xdf.title,
+            "tables": len(xdf.tables),
+            "brand": info.get("brand", ""),
+            "review_status": xdf.review_status,
+            "authored": True,
+            "research_only": False,
+            "catalogued": bool(info.get("catalogued")),
+        })
+    return rows
+
+
+def authored_definitions(profile_id: str) -> list[dict]:
+    """Definitions authored for a profile that the archive does not ship.
+
+    Two links, because the tool can have recorded either: the profile id the
+    author named (the only one that works for a family with no catalog entry,
+    which is exactly where authoring is needed) or, failing that, the definition
+    family a catalogued file resolves to.
+    """
+    families = set(_families_for_profile(profile_id))
+    bundled = {
+        str(row.get("xdf_filename") or "")
+        for row in definitions_for_profile(profile_id)
+    }
+    out = [
+        row for row in _authored_index(str(maps.authored_xdf_dir()))
+        if row["xdf_filename"] not in bundled
+        and (row["profile"] == profile_id or (row["family"] and row["family"] in families))
+    ]
+    return sorted(out, key=lambda row: str(row["xdf_filename"]))
+
+
 def checksum_families(profile_id: str) -> list[str]:
     """In-image checksum algorithms shipped for a profile, if any."""
     return list(FAMILY_CHECKSUMS.get(profile_id, ()))
@@ -486,6 +544,10 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
     # not change whether an image could be certified.
     checksum = _checksum_status(profile_id, definitions_for_profile(profile_id))
 
+    # Definitions the operator authored for a family with none. They are not
+    # bundled and not reviewed, so they are counted apart from the archive's and
+    # never dressed up as shipped.
+    authored = authored_definitions(profile_id)
     if definitions:
         definition_stage = {
             "stage": "definition",
@@ -493,6 +555,23 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
             "definitions": len(definitions),
             "files": sorted({r["xdf_filename"] for r in definitions}),
             "research_only": sum(1 for r in definitions if r.get("research_only")),
+            "authored": len(authored),
+            "authored_files": [row["xdf_filename"] for row in authored],
+        }
+    elif authored:
+        definition_stage = {
+            "stage": "definition",
+            "status": "authored-only",
+            "definitions": 0,
+            "files": [row["xdf_filename"] for row in authored],
+            "research_only": 0,
+            "authored": len(authored),
+            "authored_files": [row["xdf_filename"] for row in authored],
+            "reason": (
+                "no definition ships for this ECU family; the only tables available "
+                "come from an authored, unreviewed definition, and every address in "
+                "it is the author's claim"
+            ),
         }
     else:
         definition_stage = {
@@ -501,6 +580,8 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
             "definitions": 0,
             "files": [],
             "research_only": 0,
+            "authored": 0,
+            "authored_files": [],
             "reason": (
                 "no calibration definition ships for this ECU family; "
                 "author one from an attributable dump before any table can be named"
@@ -520,18 +601,31 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         ),
     }
 
-    edit_ok = definitions and checksum["status"] in ("available", "report-only")
+    # A shipped definition needs a checksum path (a provider, an implemented
+    # algorithm, or at least a report-only value in the frame). An *authored*
+    # definition declares no checksum at all, so the build gate has nothing to
+    # fill and the result can only be verified by hand - a weaker case that is
+    # labelled ``authored_only`` rather than hidden. It is never granted on top of
+    # a shipped definition that is missing its checksum path.
+    edit_ok = (
+        bool(definitions) and checksum["status"] in ("available", "report-only")
+    ) or (bool(authored) and not definitions)
     edit_stage = {
         "stage": "edit",
         "status": "offline" if edit_ok else "unavailable",
+        "authored_only": bool(authored) and not definitions,
         "reason": (
             "named tables can be rendered, edited and diffed offline; a built "
             "file is certified by the shipped hash-scoped provider"
             if edit_ok and checksum.get("route") == "provider" else
+            "named tables can be rendered, edited and diffed offline; nothing "
+            "certifies the result, because this family ships no checksum "
+            "implementation and the definition declares none"
+            if edit_ok and not checksum["families"] else
             "named tables can be rendered, edited and diffed offline"
             if edit_ok else
             "there is no definition to name a table with"
-            if not definitions else
+            if not (definitions or authored) else
             "no checksum path exists, so an edited image could not be certified"
         ),
     }
@@ -546,7 +640,10 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         "confidence": profile.confidence,
         "definitions": definitions,
         "stages": stages,
-        "tunable_now": bool(definitions),
+        # A shipped definition is the ordinary case; authored-only still means a
+        # table can be named, which is what this flag answers.
+        "tunable_now": bool(definitions or authored),
+        "authored_definitions": authored,
         "first_blocker": (
             {"stage": blocked["stage"], "status": blocked["status"],
              "reason": blocked.get("reason", "")}

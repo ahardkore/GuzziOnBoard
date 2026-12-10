@@ -319,6 +319,10 @@ Notes that keep the table honest:
   and per-table provenance. The library and the tune panel read that directory,
   so the file is reachable without a copy step, and every listing carries the
   `authored-not-reviewed` status rather than looking like a bundled definition.
+  A file that records the profile it was authored for (`AUTHORED FOR PROFILE:`)
+  also turns that profile's `definition` stage from `missing` into
+  `authored-only`, which is what makes the report's own advice actionable - the
+  stage stays distinct from `available` and the checksum stage still blocks.
   Nothing authored this way is bundled, counted in
   the 128 cataloged definitions, or treated as an endorsement.
 - **The 7SM reference image is not a base map.** The bundled example dump is

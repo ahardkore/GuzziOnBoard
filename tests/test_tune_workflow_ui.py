@@ -163,3 +163,12 @@ def test_the_panel_says_a_build_is_a_file_not_a_motorcycle():
     card = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert "does not write to an ECU" in app
     assert "Nothing here writes to a motorcycle" in card
+
+
+def test_the_definition_step_offers_an_authored_definition_and_says_what_it_is():
+    """Readiness ships `authored_definitions`; the panel must show them apart."""
+    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "profile.authored_definitions" in source
+    assert "(authored, not reviewed)" in source
+    # The caveat is stated in the step, not left to the filename suffix.
+    assert "nothing certifies the result" in source

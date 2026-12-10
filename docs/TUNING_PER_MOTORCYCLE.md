@@ -253,6 +253,18 @@ tools for closing that gap and deliberately not the third:
   directory, and an explicit "(authored, not reviewed)" label in the choosers.
   Reachable is not endorsed: nothing authored this way is counted among the
   bundled definitions or treated as fitment evidence.
+- **An authored definition closes the gap it was written for.** The readiness
+  report tells an operator with no definition to "author one from an attributable
+  dump", so a file produced that way has to be usable or the advice is a loop.
+  Record the profile when you author it (`"profile": "kawasaki_er6n_2006"` in the
+  build payload, written into the file as `AUTHORED FOR PROFILE:`), and that
+  profile's `definition` stage changes from `missing` to **`authored-only`** -
+  never `available` - with the file listed under `authored_definitions` and the
+  edit stage marked `authored_only: true`. Because such a file declares no
+  checksum, nothing certifies the result: the next blocker becomes `checksum` and
+  the review checklist leaves it open. Without a recorded profile the file is
+  matched by the definition family in its filename, which only works for a
+  family the catalog already knows.
 - **It does not invent addresses.** That is the third thing, and it is absent on
   purpose: a fabricated address renders plausible numbers from whatever bytes sit
   there, which is worse than an empty library.

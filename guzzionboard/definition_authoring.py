@@ -335,12 +335,13 @@ def _render_xdf(*, title: str, description: str, author: str, tables: list[dict]
     return "\n".join(lines) + "\n"
 
 
-def build_definition(payload: dict) -> dict[str, Any]:
-    """Validate a proposed definition and write it as an unreviewed ``.xdf``.
+def render_definition(payload: dict) -> str:
+    """The validated XDF text for a payload, without writing it anywhere.
 
-    The output lands in ``~/.guzzionboard/authored-xdfs``: readable by a human,
-    loadable by :mod:`guzzionboard.maps` through the normal user directory, and
-    never written into the bundled library by this function.
+    ``build_definition`` is the install path: it validates, renders and drops the
+    file into ``~/.guzzionboard/authored-xdfs``. A caller that wants to show or
+    review the text first - a draft from a dump, for instance - uses this, and
+    gets exactly the same validation and the same text.
     """
     if not isinstance(payload, dict):
         raise DefinitionError("a definition payload is required")
@@ -363,18 +364,13 @@ def build_definition(payload: dict) -> dict[str, Any]:
         if region_size > MAX_IMAGE_BYTES:
             raise DefinitionError("region_size is larger than the image limit")
     tables = _check_tables(payload.get("tables"))
-    # Which catalog profile this file describes. Optional, because a definition
-    # can be authored for a family the catalog has not routed yet, but a client
-    # that knows the profile must be able to say so - it is the only link between
-    # an uncatalogued file and the make/profile readiness reports on.
     authored_profile = str(payload.get("profile") or "").strip()
     if authored_profile and not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", authored_profile):
         raise DefinitionError("profile must be a catalog profile id")
     image_sha = str(payload.get("image_sha256") or "").strip().lower()
     if image_sha and not re.fullmatch(r"[0-9a-f]{64}", image_sha):
         raise DefinitionError("image_sha256 must be a SHA-256 hex digest")
-
-    text = _render_xdf(
+    return _render_xdf(
         title=title,
         description=(
             f"{provenance}\n"
@@ -390,6 +386,22 @@ def build_definition(payload: dict) -> dict[str, Any]:
         tables=tables,
         region_size=int(region_size or 0),
     )
+
+
+def build_definition(payload: dict) -> dict[str, Any]:
+    """Validate a proposed definition and write it as an unreviewed ``.xdf``.
+
+    The output lands in ``~/.guzzionboard/authored-xdfs``: readable by a human,
+    loadable by :mod:`guzzionboard.maps` through the normal user directory, and
+    never written into the bundled library by this function.
+    """
+    # One validator: render_definition does the whole check, so a draft that is
+    # shown and a definition that is installed cannot disagree about what is legal.
+    text = render_definition(payload)
+    tables = _check_tables(payload.get("tables"))
+    family = str(payload.get("family") or "").strip()
+    authored_profile = str(payload.get("profile") or "").strip()
+    image_sha = str(payload.get("image_sha256") or "").strip().lower()
     digest = _sha256(text.encode("utf-8"))
     directory = maps.authored_xdf_dir()
     directory.mkdir(parents=True, exist_ok=True)

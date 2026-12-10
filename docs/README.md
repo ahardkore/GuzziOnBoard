@@ -44,6 +44,7 @@ snapshots at the end. Start with the first group.
 | [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [TunerPro RE agent prompt](TUNERPRO_RE_PROMPT.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, the remaining TunerPro questions with an execution prompt, and the plugin contract |
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
 | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
+| [Denso dumps to definitions](DENSO_DUMP_TO_DEFINITION.md) | The descriptor table as the one place a Denso calibration names its own tables, what a draft from it can and cannot say, and what two images of one ECU prove |
 | [Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) | Why one part-number prefix is not one ECU: the six families, the Denso dump reader, and what each family can and cannot do |
 | [Auditing a definition](XDF_AUDIT.md) | What a third-party definition can be checked against before anyone edits a calibration with it, and why "it parses" is not evidence |
 | [Recommendation packages](RECOMMENDATION_PACKAGES.md) | The evidence format a map change must carry |

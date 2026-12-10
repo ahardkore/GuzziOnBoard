@@ -103,6 +103,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
 | `suzuki_dl650_2017_research` | Suzuki V-Strom DL650XAL7 2017 (SDS research) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_gsxr1000_2004` | Suzuki GSX-R1000 2004 (source-reported SDS) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_hayabusa_gen2_research` | Suzuki Denso SuperH (GSX1300R 2008-2020 research pair) | Suzuki | no / unspecified | No transport and no programming: the two in-repo images were compared offline, and the edit between them is outside every declared calibration table. |
 | `suzuki_gsxr600_2011` | Suzuki GSX-R600 2011 (source-reported SDS) | Suzuki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `suzuki_sds_generic_research` | Suzuki SDS K-Line (ECU-only research) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_sds_gsxr_research` | Suzuki GSX-R / Hayabusa SDS (research) | Suzuki | no / unspecified | No memory or programming operations. |
@@ -276,7 +277,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
-| Suzuki | 7 | 0 | 13 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research` |
+| Suzuki | 8 | 0 | 14 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research`, `suzuki_hayabusa_gen2_research` |
 | Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
 | Vespa | 1 | 0 | 6 | `definition` — `miug3` |
 | Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |

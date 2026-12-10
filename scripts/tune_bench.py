@@ -70,8 +70,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guzzionboard import (definition_authoring, denso_lookup, maps,
-                          tune_readiness, tune_workflow, xdf_audit)
+from guzzionboard import (definition_authoring, denso_draft, denso_lookup,
+                          maps, tune_readiness, tune_workflow, xdf_audit)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -170,6 +170,87 @@ def cmd_screen(args) -> int:
     print("\nThese are consistency candidates, not table identities. Screen a region, "
           "then name every table yourself and say where its layout came from.")
     return 0
+
+
+def cmd_pair(args) -> int:
+    """What the difference between two images of one ECU actually is."""
+    try:
+        stock = _read_image(args.stock)
+        edited = _read_image(args.edited)
+        report = denso_draft.compare_images(
+            stock, edited, position=_offset(args.position))
+    except (denso_lookup.DensoLayoutError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    payload = report.as_dict()
+    if args.json:
+        _dump(payload)
+        return 0
+    print(f"stock  {report.stock_digest[:16]}  ({len(stock)} bytes)")
+    print(f"edited {report.edited_digest[:16]}")
+    if report.differing_bytes == 0:
+        print("\nThe two files are identical.")
+        return 0
+    print(f"\n{report.differing_bytes} bytes differ in {report.differing_ranges} "
+          f"ranges:")
+    print(f"  {report.inside_tables:>6} inside a table the descriptor table declares "
+          f"({report.tables_changed} of {report.tables_total} tables)")
+    print(f"  {report.outside_tables:>6} outside every declared table")
+    if report.erased_block_used:
+        print("  the edit writes into a block that the stock image leaves erased (0xFF)")
+    print()
+    if report.verdict == "calibration-edit":
+        print("Every changed byte is in a table this ECU's own descriptor table "
+              "declares, so the edit is a calibration change.")
+    elif report.verdict == "outside-every-declared-table":
+        print("No changed byte is in a declared calibration table. The difference is "
+              "in code, pointers or something the descriptor table does not describe, "
+              "so no XDF for this calibration would show it - and editing a table in "
+              "that XDF would not reproduce this file.")
+    else:
+        print("The edit is part calibration and part something else; read the two "
+              "counts above separately.")
+    print("\nThis says what changed, not what it does, and nothing about checksums.")
+    return 0
+
+
+def cmd_draft(args) -> int:
+    """A descriptor table as an editable, uncommitted, openly unnamed draft."""
+    try:
+        image = _read_image(args.image)
+        draft = denso_draft.draft_from_image(
+            image, profile=args.profile, family=args.family,
+            provenance=args.provenance, source=args.source,
+            position=_offset(args.position), max_tables=args.max_tables)
+    except (denso_lookup.DensoLayoutError, OSError, ValueError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(draft.payload)
+        return 0
+    print(draft.describe())
+    if args.out:
+        text = draft.to_xdf()
+        Path(args.out).write_text(text, encoding="utf-8")
+        report = xdf_audit.audit_xdf(args.out)
+        print(f"\nwrote {args.out} ({len(text)} bytes) as "
+              f"{xdf_audit.verdict(report)}")
+    else:
+        print("\n(pass --out FILE to write the XDF; nothing was written)")
+    print("\nEvery title is a shape and an address. A descriptor cannot say a table "
+          "is fuel, and this draft does not pretend otherwise.")
+    return 0
+
+
+def _read_image(path: str) -> bytes:
+    data = Path(path).read_bytes()
+    if not data:
+        raise OSError(f"{path} is empty")
+    return data
+
+
+def _offset(value: str | None) -> int | None:
+    return int(value, 16) if value else None
 
 
 def cmd_audit(args) -> int:
@@ -656,6 +737,27 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--image", required=True)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("pair", help="what differs between two images of one ECU")
+    p.add_argument("--stock", required=True)
+    p.add_argument("--edited", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_pair)
+
+    p = sub.add_parser("draft", help="turn a Denso descriptor table into a draft XDF")
+    p.add_argument("--image", required=True)
+    p.add_argument("--profile", required=True, help="catalog profile id")
+    p.add_argument("--family", required=True, help="ECU family name for the header")
+    p.add_argument("--provenance", required=True,
+                   help="where the image and the layout came from (>=16 chars)")
+    p.add_argument("--source", required=True,
+                   help="what the descriptor-table offset rests on")
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--max-tables", type=int, help="emit only the first N tables")
+    p.add_argument("--out", help="write the XDF here instead of only reporting")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_draft)
 
     p = sub.add_parser("audit", help="judge a third-party definition")
     p.add_argument("--xdf", required=True)

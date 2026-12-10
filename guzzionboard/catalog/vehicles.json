@@ -6221,6 +6221,17 @@
       "ecu": "miu1",
       "confidence": "unknown",
       "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf)."
+    },
+    {
+      "make": "Suzuki",
+      "model": "GSX1300R Hayabusa",
+      "year_from": 2008,
+      "year_to": 2020,
+      "ecu": "suzuki_hayabusa_gen2_research",
+      "displacement": "1340",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum."
     }
   ]
 }

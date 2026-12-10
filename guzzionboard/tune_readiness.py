@@ -87,7 +87,7 @@ MAKE_ALTERNATE_PROFILES = {
     "Suzuki": (
         "suzuki_sv650_2003", "suzuki_sv650ak7_2007", "suzuki_dl650_2017_research",
         "suzuki_gsxr600_2011", "suzuki_sds_generic_research",
-        "suzuki_sds_gsxr_research",
+        "suzuki_sds_gsxr_research", "suzuki_hayabusa_gen2_research",
     ),
     "Triumph": ("triumph_can_research", "triumph_daytona_675_2012"),
 }

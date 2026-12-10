@@ -2,6 +2,32 @@
 
 ### Added
 
+- **Two unnamed research uploads in this repository are now identified, and one
+  of them is not what its filename says.** `docs/STOCK ECU OPEN.bin` and
+  `docs/Boost map ON Legacy.bin` both carry a Denso SuperH/M32R descriptor table
+  - 311 descriptors at `0x530B8`, 266 of them 3-D, 204 269 cells - and both carry
+  `32920-15H1*` / `32920-15H0` at `0x7D0F6`, which public parts listings place on
+  the 2008-2020 Suzuki GSX1300R Hayabusa. New `scripts/tune_bench.py pair`
+  classifies every changed byte against that table: the files differ in 1 843
+  bytes and **none** of them is inside a declared calibration table - five
+  2-byte opcode words and a 1 904-byte erased block at `0x55800` are what
+  changed. The "boost" file is a code patch, so no XDF for this calibration
+  would show the difference, and editing a table in one would not reproduce it.
+  Pinned against the committed bytes in `tests/test_hayabusa_research_pair.py`,
+  catalogued as `suzuki_hayabusa_gen2_research` (transport `none`, no
+  capabilities), and documented in `docs/DENSO_DUMP_TO_DEFINITION.md` and
+  `docs/DYNOAI_AND_UPLOADS.md`.
+- **A descriptor table can now become an editable draft without inventing a
+  name.** `guzzionboard/denso_draft.py` and `scripts/tune_bench.py draft` emit
+  every ordered-axis descriptor as a real table: real addresses, real
+  breakpoints read out of the image, raw scalings only, and titles that are the
+  shape and the address rather than "fuel". The payload is
+  `authored-not-reviewed`, `to_xdf()` refuses any stronger confidence, the XDF is
+  audited with `xdf_audit` immediately after it is written, and nothing lands in
+  the bundled library. `definition_authoring.render_definition()` is the new
+  shared validator, so a draft that is only shown and a definition that is
+  installed cannot disagree about what is legal.
+
 - **A definition from outside the project can be judged before it is trusted.**
   `guzzionboard/xdf_audit.py` and `scripts/tune_bench.py audit` check a third-party
   XDF for the failures that matter: invented elements, an axis contradicting its

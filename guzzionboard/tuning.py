@@ -34,7 +34,17 @@ TUNING_ACKNOWLEDGEMENT = (
 CUSTOM_RECOMMENDATION_MODES = ("operator", "dyno", "afr-log")
 RECOMMENDATION_MODES = ("external", *CUSTOM_RECOMMENDATION_MODES)
 
-DEFAULT_TUNING_DIR = Path.home() / ".guzzionboard" / "images"
+def default_tuning_dir() -> Path:
+    """Where a build writes when the caller names no directory.
+
+    Resolved through :mod:`guzzionboard.resources` rather than a ``Path.home()``
+    literal, so ``GUZZIONBOARD_HOME`` moves tune output along with every other
+    artifact.  A build that ignored the sandbox would drop a checksum-repaired
+    copy into the real user's home during a test or a bench run.
+    """
+    from . import resources
+
+    return resources.data_root() / "images"
 
 
 class TuningError(ValueError):
@@ -306,7 +316,7 @@ def build_tune(
     checksum_provider: ChecksumProvider | None = None,
     recommendation_package: dict | None = None,
     expected_plan_sha256: str = "",
-    output_dir: str | Path = DEFAULT_TUNING_DIR,
+    output_dir: str | Path | None = None,
 ) -> dict:
     """Build and save a tuned copy, returning its complete manifest."""
     if acknowledgement.strip() != TUNING_ACKNOWLEDGEMENT:
@@ -359,7 +369,9 @@ def build_tune(
         identity=dict(source.identity or {}),
         meta={**previous_meta, "tuning_build": manifest},
     )
-    directory = Path(output_dir).expanduser()
+    directory = Path(
+        default_tuning_dir() if output_dir is None else output_dir
+    ).expanduser()
     directory.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^A-Za-z0-9._-]+", "-", Path(source.path or "basemap").stem)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.localtime(built_at))

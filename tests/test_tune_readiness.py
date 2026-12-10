@@ -1152,3 +1152,50 @@ def test_the_panel_module_reports_both_facts():
     assert row["startable"] is True and row["editable"] is False
     assert row["definitionFamilies"] == ["Magneti Marelli MBC1"]
     assert row["blockedFamilies"][0]["stage"] == "edit"
+
+
+# -- the default output directories follow GUZZIONBOARD_HOME ----------------
+#
+# Both were module-level `resources.data_root()` constants, resolved at import,
+# which is before an override can apply. A bench run under a sandboxed home
+# still wrote its tune, repaired copy and checklist into the real one.
+
+
+def test_the_default_tuning_directory_is_resolved_per_call(tmp_path, monkeypatch):
+    from guzzionboard import resources, tuning
+
+    monkeypatch.setenv(resources.HOME_ENV, str(tmp_path))
+    assert tuning.default_tuning_dir() == tmp_path / "images"
+    monkeypatch.setenv(resources.HOME_ENV, str(tmp_path / "other"))
+    assert tuning.default_tuning_dir() == tmp_path / "other" / "images"
+
+
+def test_a_build_with_no_output_directory_lands_in_the_sandbox(tmp_path, monkeypatch):
+    """The end-to-end case: a tune built without `output_dir` must not escape."""
+    from guzzionboard import resources, tuning
+
+    monkeypatch.setenv(resources.HOME_ENV, str(tmp_path))
+    xdf = next(x for x in maps.load_bundled_xdfs()
+               if Path(x.path).name == STOCK_7SM_DEFINITION)
+    rendered = xdf.render(FirmwareImage.from_file(str(STOCK_7SM)), address_base=0)
+    table = next(t for t in rendered["tables"] if t["id"] == FUEL_TABLE)
+    built = tuning.build_tune(
+        FirmwareImage.from_file(str(STOCK_7SM)), xdf,
+        [{"kind": "table", "id": FUEL_TABLE, "row": 0, "col": 0,
+          "expected_raw": table["raw_values"][0][0],
+          "value": float(table["values"][0][0]) + 1.0}],
+        recommendation={"mode": "operator", "title": "sandboxed build",
+                        "rationale": "proves the default output directory moves"},
+        acknowledgement=TUNING_ACKNOWLEDGEMENT,
+        source_is_base_map=False, accept_non_base_source=True, address_base=0,
+    )
+    assert Path(built["path"]).parent == tmp_path / "images"
+
+
+def test_the_default_image_directory_is_resolved_per_call(tmp_path, monkeypatch):
+    from guzzionboard import programming, resources
+
+    monkeypatch.setenv(resources.HOME_ENV, str(tmp_path))
+    assert programming.default_image_dir() == tmp_path / "images"
+    monkeypatch.setenv(resources.HOME_ENV, str(tmp_path / "second"))
+    assert programming.default_image_dir() == tmp_path / "second" / "images"

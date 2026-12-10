@@ -236,6 +236,15 @@ Harley-Davidson (170 models), Kawasaki (46), Yamaha (21), Suzuki (13), Vespa (6)
 Royal Enfield (3) and Triumph (2). `definition_authoring` provides the two honest
 tools for closing that gap and deliberately not the third:
 
+**Kawasaki is the one brand where the gap is partially closed, and only for one
+family.** Its Denso SuperH/M32R era states its own table boundaries in a map
+lookup table, which `guzzionboard/denso_lookup.py` reads
+(`tune_bench.py denso` / `define`) - so a dump of that family reaches an authored
+definition without anyone inventing an address. Its RH850, Mitsubishi and Keihin
+families do not, and its families are enumerated in
+[Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) rather than being averaged into
+one number.
+
 - **`screen_image()` / `POST /api/tune/definitions/screen`** lists the regions of a
   dump with table-like entropy and the shapes that would fit them. It reports
   `start`, `end`, `entropy` and candidate `(rows, cols, element_bytes)` - and never

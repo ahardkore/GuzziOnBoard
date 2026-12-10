@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from . import ecu_image_checksums, maps
-from .catalog import load_catalog
+from .catalog import ecu_family_document, load_catalog
 from .checksums import ChecksumProvider, ChecksumUnavailable
 
 SCHEMA = "guzzionboard.tune-readiness/v1"
@@ -677,6 +677,10 @@ def make_readiness(make: str) -> dict[str, Any]:
     profile_ids = [p for p in (primary, *alternates) if p]
     profiles = [profile_readiness(p, make) for p in profile_ids]
     with_definitions = [p for p in profiles if p["definitions"]]
+    # The profile list cannot say how many ECU families a make spans; where a
+    # census is recorded, carry it, so "Kawasaki: 8 profiles" is not read as
+    # "eight ECUs, all supported".
+    coverage = family_coverage(make)
     # "Startable" is either kind of definition, because the workflow takes both.
     startable = [p for p in profiles if p["definitions"] or p.get("authored_definitions")]
     editable = [p for p in profiles if is_editable(p)]
@@ -700,6 +704,7 @@ def make_readiness(make: str) -> dict[str, Any]:
         ],
         "editable_families": [p["family"] for p in editable],
         "definition_families": [p["family"] for p in with_definitions],
+        "ecu_families": coverage,
         "blocked_families": [
             {"family": p["family"], "profile": p["profile"],
              "stage": (p["first_blocker"] or {}).get("stage"),
@@ -738,6 +743,52 @@ def orphan_definitions() -> list[dict]:
             ),
         })
     return out
+
+
+def family_coverage(make: str) -> dict[str, Any] | None:
+    """The recorded ECU-family census for a make, with what it does and does not cover.
+
+    A profile list answers "what can I route to".  It cannot answer "is every ECU
+    this make used supported", because one profile can span two decades and three
+    silicon vendors.  Where a census is recorded, this restates it next to the
+    stages so the two are read together: a family with a readable dump layout is
+    one where an operator can get from a dump to an authored definition, and a
+    family without one is not.
+    """
+    document = ecu_family_document(make)
+    if document is None:
+        return None
+    families = []
+    for family in document["families"]:
+        layout = family.get("dump_layout")
+        families.append({
+            "id": family["id"],
+            "name": family["name"],
+            "hardware": family.get("hardware"),
+            "confidence": family.get("confidence"),
+            "models": list(family.get("models") or []),
+            "model_count": len(family.get("models") or []),
+            # What an operator can do with a dump of this family today, stated in
+            # the same vocabulary the stages use.
+            "dump_supported": layout == "denso-lookup",
+            "definitions_can_be_authored": layout == "denso-lookup",
+            "checksum": family.get("checksum"),
+            "limits": list(family.get("limits") or []),
+        })
+    supported = [f for f in families if f["definitions_can_be_authored"]]
+    return {
+        "make": make,
+        "recorded": True,
+        "note": document.get("note", ""),
+        "families": families,
+        "family_count": len(families),
+        "with_readable_dump": len(supported),
+        "models_covered_by_a_readable_dump": sum(f["model_count"] for f in supported),
+        "disputed": list(document.get("disputed") or []),
+        "unresolved_models": next(
+            (f["models"] for f in document["families"] if f["id"] == "unresolved"), []
+        ),
+    }
 
 
 def readiness_report() -> dict[str, Any]:

@@ -34,6 +34,12 @@ Usage::
     python3 scripts/tune_bench.py screen --image dump.bin [--json]
     python3 scripts/tune_bench.py author --payload authored.json [--yes]
 
+    # for a Denso SuperH/M32R dump, the ECU's own map lookup table states the
+    # axes and data addresses; read it, then author the ordered ones
+    python3 scripts/tune_bench.py denso --image dump.bin [--position 0x2C000]
+    python3 scripts/tune_bench.py define --image dump.bin --family 21175-xxxx \
+        --title "..." --provenance "..." --source "..." [--yes]
+
     # log-derived, review-only proposals for one table
     python3 scripts/tune_bench.py suggest --plan plan.json --table "Fuel Main" \\
         --log run.csv --x rpm --y tps --measured wideband --target target \\
@@ -52,6 +58,7 @@ usage or input error.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -60,7 +67,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guzzionboard import definition_authoring, tune_readiness, tune_workflow
+from guzzionboard import (definition_authoring, denso_lookup, tune_readiness,
+                          tune_workflow)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -158,6 +166,97 @@ def cmd_screen(args) -> int:
               f"{region['entropy']:.2f}  {shapes}")
     print("\nThese are consistency candidates, not table identities. Screen a region, "
           "then name every table yourself and say where its layout came from.")
+    return 0
+
+
+def cmd_denso(args) -> int:
+    """Read a Denso dump's own map lookup table and report what it declares."""
+    try:
+        data = Path(args.image).read_bytes()
+    except OSError as exc:
+        print(f"cannot read {args.image}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        report = denso_lookup.describe(
+            data, position=int(args.position, 16) if args.position else None)
+    except denso_lookup.DensoLayoutError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(report)
+        return 0
+    print(f"lookup table at 0x{report['lookup_table_offset']:X}: "
+          f"{report['descriptors']} descriptors "
+          f"({report['maps_3d']} 3D, {report['maps_2d']} 2D)")
+    if report["unordered_axes"]:
+        print(f"  {report['unordered_axes']} of them have unordered axis "
+              "breakpoints - treat those as misplaced, not as tables")
+    if report["data_regions_overlap"]:
+        print("  warning: two descriptors claim overlapping data")
+    for row in report["tables"][:args.limit]:
+        axes = ", ".join(f"{k} {v['first']:g}..{v['last']:g}"
+                         for k, v in row["axes"].items())
+        marker = "" if row["axes_ordered"] else "  [unordered]"
+        print(f"  0x{row['address']:X}  {row['table'].split(' (')[0]:24} "
+              f"{row['z_bits']}b  {axes}{marker}")
+    if len(report["tables"]) > args.limit:
+        print(f"  ... {len(report['tables']) - args.limit} more (--limit)")
+    print("\nA descriptor states an axis pair and its data; it does not name the "
+          "function. These are shapes and addresses, not fuel or ignition tables. "
+          "`define --yes` turns the ordered ones into an authored definition.")
+    return 0
+
+
+def cmd_define(args) -> int:
+    """Turn a Denso dump's own descriptors into an authored definition."""
+    try:
+        data = Path(args.image).read_bytes()
+    except OSError as exc:
+        print(f"cannot read {args.image}: {exc}", file=sys.stderr)
+        return 2
+    if not args.source:
+        print("refused: --source must say where the layout came from",
+              file=sys.stderr)
+        return 2
+    try:
+        result = denso_lookup.to_definition_payload(
+            data,
+            family=args.family,
+            title=args.title,
+            provenance=args.provenance,
+            profile=args.profile,
+            image_sha256=hashlib.sha256(data).hexdigest(),
+            source=args.source,
+            position=int(args.position, 16) if args.position else None,
+            require_ordered=not args.keep_unordered,
+        )
+    except denso_lookup.DensoLayoutError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if not result["payload"]["tables"]:
+        print("refused: no descriptor had ordered axes, so nothing is safe to "
+              "turn into a table", file=sys.stderr)
+        return 1
+    if not args.yes:
+        _dump({
+            "dry_run": True,
+            "would_write": "an authored, unreviewed .xdf in the authoring directory",
+            "family": args.family,
+            "profile": args.profile,
+            "tables": len(result["payload"]["tables"]),
+            "skipped_unordered": len(result["skipped"]),
+            "lookup_table_offset": hex(result["screened"]["lookup_table_offset"]),
+        })
+        return 0
+    try:
+        built = definition_authoring.build_definition(result["payload"])
+    except definition_authoring.DefinitionError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    _dump({**built, "skipped_unordered": len(result["skipped"])})
+    print("definition authorised for review only: its tables are shapes at "
+          "offsets, not named functions, and nothing certifies a tune built "
+          "from it", file=sys.stderr)
     return 0
 
 
@@ -513,6 +612,29 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--image", required=True)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("denso", help="read a Denso dump's own map lookup table")
+    p.add_argument("--image", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if you know it")
+    p.add_argument("--limit", type=int, default=20, help="descriptors to print")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_denso)
+
+    p = sub.add_parser("define", help="author a definition from a Denso dump")
+    p.add_argument("--image", required=True)
+    p.add_argument("--family", required=True, help="ECU family this dump belongs to")
+    p.add_argument("--title", required=True)
+    p.add_argument("--provenance", required=True,
+                   help="which dump this was authored against and where the layout came from")
+    p.add_argument("--source", required=True,
+                   help="where the lookup-table layout came from (document, disassembly)")
+    p.add_argument("--profile", help="catalog profile this file describes")
+    p.add_argument("--position", help="lookup-table offset in hex, if you know it")
+    p.add_argument("--keep-unordered", action="store_true",
+                   help="also turn descriptors with unordered axes into tables")
+    p.add_argument("--yes", action="store_true",
+                   help="write; without it the result is summarised and nothing is written")
+    p.set_defaults(func=cmd_define)
 
     p = sub.add_parser("author", help="write an authored, unreviewed definition")
     p.add_argument("--payload", required=True,

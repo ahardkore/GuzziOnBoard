@@ -229,9 +229,30 @@ def _check_tables(tables: Any) -> list[dict]:
                 f"{title}: 'source' must name where this layout came from "
                 "(a document, a disassembly address, or a vendor definition)"
             )
+        axes: dict[str, dict] = {}
+        for ident in ("x", "y"):
+            axis = table.get(f"{ident}_axis")
+            if axis is None:
+                continue
+            if not isinstance(axis, dict):
+                raise DefinitionError(f"{title}: {ident}_axis must be an object")
+            axis_address = axis.get("address")
+            if (isinstance(axis_address, bool) or not isinstance(axis_address, int)
+                    or axis_address < 0):
+                raise DefinitionError(
+                    f"{title}: {ident}_axis address must be a non-negative integer")
+            axis_width = int(axis.get("element_bytes", 1))
+            if axis_width not in (1, 2, 4):
+                raise DefinitionError(f"{title}: {ident}_axis element_bytes must be 1, 2 or 4")
+            axes[ident] = {
+                "address": axis_address,
+                "element_bytes": axis_width,
+                "little_endian": bool(axis.get("little_endian", True)),
+            }
         clean.append({
             "title": title,
             "address": address,
+            "axes": axes,
             "rows": rows,
             "cols": cols,
             "element_bytes": width,
@@ -243,6 +264,22 @@ def _check_tables(tables: Any) -> list[dict]:
             "verified": str(table.get("verified") or "").strip(),
         })
     return clean
+
+
+def _render_axis_data(axis: dict | None) -> str:
+    """The x/y axis data block: real breakpoints when the author has them.
+
+    An authored definition that knows where the breakpoints live should say so -
+    an axis address of 0 renders placeholder labels from the first bytes of the
+    image, which look like data and are not.
+    """
+    if not axis:
+        return ('      <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x0" '
+                'mmedelementsizebits="8" />')
+    flags = 0x2 if axis.get("little_endian", True) else 0x0
+    return (f'      <EMBEDDEDDATA mmedtypeflags="0x{flags:X}" '
+            f'mmedaddress="0x{int(axis["address"]):X}" '
+            f'mmedelementsizebits="{int(axis["element_bytes"]) * 8}" />')
 
 
 def _render_xdf(*, title: str, description: str, author: str, tables: list[dict],
@@ -271,15 +308,13 @@ def _render_xdf(*, title: str, description: str, author: str, tables: list[dict]
             f'  <XDFTABLE uniqueid="0x{index:X}">',
             f"    <title>{escape(table['title'])}</title>",
             '    <XDFAXIS id="x">',
-            f'      <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x{0:X}" '
-            'mmedelementsizebits="8" />',
+            _render_axis_data(table.get("axes", {}).get("x")),
             "      <units></units>",
             f"      <indexcount>{table['cols']}</indexcount>",
             '      <MATH equation="X" />',
             "    </XDFAXIS>",
             '    <XDFAXIS id="y">',
-            '      <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x0" '
-            'mmedelementsizebits="8" />',
+            _render_axis_data(table.get("axes", {}).get("y")),
             "      <units></units>",
             f"      <indexcount>{table['rows']}</indexcount>",
             '      <MATH equation="X" />',

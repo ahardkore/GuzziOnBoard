@@ -1,0 +1,102 @@
+# Kawasaki ECU families — what "support" means, per family
+
+Kawasaki is the hardest brand in this catalog to answer honestly, for one
+structural reason: **every Kawasaki ECU part number starts `21175-`, whatever
+silicon is inside it.** A part number therefore does not identify an ECU family,
+and a model name only weakly predicts one.
+
+On top of that, this catalog routes 49 of its 55 Kawasaki model rows to a single
+diagnostic profile (`kawasaki_kds_research`), because that is what the KDS
+protocol can address - not because those 49 motorcycles share an ECU, a
+calibration format or a checksum.
+
+The machine-readable census lives in
+`guzzionboard/catalog/ecu_families/kawasaki.json`, is served by
+`tune_readiness.make_readiness("Kawasaki")["ecu_families"]`, and is pinned by
+`tests/test_kawasaki_ecu_families.py`.
+
+## The families
+
+| Family | Hardware | Status in this build | Models named |
+| --- | --- | --- | --- |
+| `denso_superh_2000s` | Denso SuperH / M32R | **dump readable, definitions authorable** — no checksum, no read/write | 22 |
+| `denso_rh850_can` | Denso RH850 / KDS3 CAN | diagnostics only (CAN broadcast decode) | 6 |
+| `mitsubishi_mh8xxx` | Mitsubishi Electric MH8xxx | nothing but catalog research | 5 |
+| `keihin_kline_small` | Keihin K-Line | nothing but a vendor listing | 2 |
+| `kds_kline_diagnostic_only` | mixed | read-only KDS diagnostics | 13 |
+| `unresolved` | not established | nothing — and deliberately not guessed | 6 |
+
+Plus two recorded **disputes** (ZX-14/ZZR1400 family, and the ZX-10R vendor across
+generations). Those models sit in `unresolved` rather than being assigned to the
+likelier family: a census that resolves conflicts by preference is worse than no
+census, because it looks like evidence.
+
+## The one family that can be taken from a dump to a definition
+
+Denso SuperH/M32R controllers from roughly 2000–2015 store a **map lookup
+table**: a list of descriptors, each stating one precalculated function's axis
+lengths, axis addresses, data address and element widths. The ECU's own code
+walks it at run time, which makes it the one place in such an image where table
+boundaries are *stated* rather than guessed.
+
+`guzzionboard/denso_lookup.py` reads that table. The layout is a published
+reverse-engineering result, corroborated against the public
+[`tientuk3/DensoToXDF`](https://github.com/tientuk3/DensoToXDF) generator (which
+states it covers "Suzuki/Kawasaki etc." Denso ECUs of that era); nothing here was
+read out of a Kawasaki ECU by this project, and no third-party file is vendored
+or transcribed.
+
+What it gives you:
+
+```console
+$ python3 scripts/tune_bench.py denso --image dump.bin
+lookup table at 0x2C000: 145 descriptors (67 3D, 78 2D)
+  30 of them have unordered axis breakpoints - treat those as misplaced, not as tables
+  0x2CC52  2D map x17 at 0x2CC52    8b  x 32768..0
+  0x2CCB4  2D map x40 at 0x2CCB4    8b  x 2048..30720
+...
+```
+
+and then, with a family and a provenance statement:
+
+```console
+$ python3 scripts/tune_bench.py define --image dump.bin --family 21175-xxxx \
+    --title "2007 Z1000 stock" --provenance "Read from a 2007 Z1000 with tool X" \
+    --source "map lookup table at 0x2C000" --profile kawasaki_z1000 --yes
+```
+
+The result is an **authored-not-reviewed** XDF in
+`~/.guzzionboard/authored-xdfs`, which the guided workflow accepts and the
+readiness report shows as `authored-only`. Every table in it:
+
+- is titled by **shape and address** (`3D map x23y36 at 0x2D4E2`), never by
+  function — a descriptor does not say "fuel";
+- carries the descriptor offset *and* the axis addresses it came from as its
+  `source`;
+- carries real axis breakpoints (read back from the image), not placeholder
+  labels from offset 0.
+
+Descriptors whose breakpoints are not ordered are **refused by default** — 30 of
+145 on the real Denso dump used in the tests. An unordered axis is the cheapest
+evidence that a descriptor is aligned to the wrong place, and an editable table
+at the wrong offset is exactly the failure this reader exists to prevent.
+
+## What is still missing, per family
+
+| Gap | Consequence |
+| --- | --- |
+| No Kawasaki-specific checksum implementation | a tune built from an authored definition is honestly `checksum: unavailable` |
+| No Kawasaki read or write path | an image must come from an external flashing tool; nothing here reads or writes an ECU |
+| No RH850 or Mitsubishi calibration layout | those families cannot get past the `definition` stage at all |
+| No named table identities | an authored table is a shape at an offset until a named source (disassembly, vendor XDF, documented layout) says what it computes |
+| Vendor part-number lists are not calibration evidence | they say which part a tool is sold for, not what is inside a given motorcycle |
+
+## Why the honest answer is not "everything is supported"
+
+A fabricated XDF renders plausible numbers from whatever bytes happen to sit at
+an invented address. It would make this project's coverage table look complete
+and would put an operator in front of a "fuel table" that is actually a
+timestamp. Every refusal above is the alternative to that, and
+`tests/test_denso_lookup.py` pins the refusals as hard as the successes — the
+published generator it was corroborated against emits a 146th map pointing at
+`0xffff8e12`, past the end of a 256 KiB image, and this reader stops there.

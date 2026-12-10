@@ -44986,6 +44986,7 @@
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -45082,6 +45083,7 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Magneti Marelli MBC1",
@@ -45844,6 +45846,7 @@
      "IAW 15M",
      "IAW 16M"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "IAW 16M",
@@ -45977,6 +45980,7 @@
     "definition_families": [
      "Magneti Marelli IAW 15P"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -46150,6 +46154,7 @@
      "IAW 5AM",
      "Magneti Marelli IAW 15P"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -46438,6 +46443,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -47039,6 +47045,7 @@
      "CBR1000RR-2012-US",
      "CBR1000RR-MEL"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Honda Keihin PGM-FI K-Line (research)",
@@ -47133,6 +47140,7 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Magneti Marelli MBC1",
@@ -47610,6 +47618,207 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": {
+     "make": "Kawasaki",
+     "recorded": true,
+     "note": "Kawasaki's ECU part numbers all start 21175- regardless of who built the hardware, so a part number does not identify an ECU family. The families below are separated by the silicon and calibration generation that decide whether a dump can be read, edited and certified - which is what tuning coverage actually depends on. Every row states its evidence. A model that no gathered source places is listed as unresolved rather than assigned to the likeliest family, and a model that two sources place differently is listed as disputed rather than being resolved by preference.",
+     "families": [
+      {
+       "id": "denso_superh_2000s",
+       "name": "Denso SuperH / M32R calibration era",
+       "hardware": "Denso",
+       "confidence": "source-reported",
+       "models": [
+        "ZX-12R Ninja",
+        "Z1000",
+        "Z750",
+        "Z750R",
+        "ZRX1200",
+        "ER-6n",
+        "ER-6f",
+        "Ninja 650R",
+        "Ninja 650",
+        "Versys 650",
+        "Versys",
+        "Versys 1000",
+        "Vulcan 900",
+        "Vulcan 1500",
+        "Vulcan 1600",
+        "VN2000",
+        "VN900",
+        "W800",
+        "KLE650",
+        "ZX-6R Ninja",
+        "ZX-6RR Ninja",
+        "Z1000SX"
+       ],
+       "model_count": 22,
+       "dump_supported": true,
+       "definitions_can_be_authored": true,
+       "checksum": "not established",
+       "limits": [
+        "A descriptor states a shape and an address, never a function: no fuel or ignition table is identified without a named source, so a definition from a dump is authored-not-reviewed.",
+        "No checksum algorithm for this family is established, so a tune built from an authored definition stays uncertified.",
+        "Reading and writing the ECU over the K-Line is not implemented: an image has to come from an external tool.",
+        "The vendor part-number lists above are commercial product listings. They establish which part numbers a tool is sold for, not the calibration inside a given motorcycle."
+       ]
+      },
+      {
+       "id": "denso_rh850_can",
+       "name": "Denso RH850 / KDS3-era CAN calibration",
+       "hardware": "Denso",
+       "confidence": "vendor-listed",
+       "models": [
+        "Ninja 650 / EX650",
+        "Z650",
+        "Ninja ZX-6R (636)",
+        "Ninja 7 Hybrid",
+        "Ninja 500",
+        "Z500"
+       ],
+       "model_count": 6,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "No public calibration layout: the Denso SuperH descriptor table does not apply to RH850 images.",
+        "No read, write, security access or checksum path is implemented or evidenced.",
+        "Diagnostic CAN identifiers are a reading aid, not calibration memory."
+       ]
+      },
+      {
+       "id": "mitsubishi_mh8xxx",
+       "name": "Mitsubishi Electric MH8xxx",
+       "hardware": "Mitsubishi Electric",
+       "confidence": "source-reported",
+       "models": [
+        "ZX-10R Ninja",
+        "H2",
+        "H2R",
+        "H2 SX",
+        "Z H2"
+       ],
+       "model_count": 5,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "No public map layout is known to this project.",
+        "The Denso descriptor table does not apply: different silicon, different calibration format.",
+        "No checksum, read or write path is implemented or evidenced.",
+        "The ZX-10R assignment conflicts with one source that calls the ZX-14R/ZX-10R Denso; see the disputed list."
+       ]
+      },
+      {
+       "id": "keihin_kline_small",
+       "name": "Keihin small-displacement K-Line",
+       "hardware": "Keihin",
+       "confidence": "vendor-listed",
+       "models": [
+        "KLX230",
+        "KLX300"
+       ],
+       "model_count": 2,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "One vendor listing: no layout, size or checksum evidence.",
+        "Not implemented here in any form."
+       ]
+      },
+      {
+       "id": "kds_kline_diagnostic_only",
+       "name": "KDS / KDS2 K-Line diagnostics (no calibration evidence)",
+       "hardware": "mixed",
+       "confidence": "source-reported",
+       "models": [
+        "D-Tracker 125",
+        "KLX125",
+        "KLX250",
+        "KX250F",
+        "KX450F",
+        "Ninja 250R FI",
+        "Ninja 250L/RR",
+        "Ninja 300",
+        "Z250",
+        "Ninja 400",
+        "Z900",
+        "Ninja 1000",
+        "Vulcan 2000"
+       ],
+       "model_count": 13,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "A diagnostic session proves sensors answer; it says nothing about where a map lives.",
+        "Several of these models may be carburetted or use a different interface entirely.",
+        "No memory read, no definition, no checksum."
+       ]
+      },
+      {
+       "id": "unresolved",
+       "name": "Hardware not established",
+       "hardware": null,
+       "confidence": "unknown",
+       "models": [
+        "Z800",
+        "Z250SL",
+        "Z400",
+        "ZX-14",
+        "ZX-14R Ninja",
+        "ZZR1400"
+       ],
+       "model_count": 6,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "Z800, Z250SL and Z400: no gathered source identifies their ECU or calibration.",
+        "ZX-14, ZX-14R Ninja and ZZR1400: two gathered sources disagree on the vendor (Denso versus Mitsubishi Electric), so neither is asserted - see 'disputed'.",
+        "They are listed so the census is complete; being listed here is not a hardware claim."
+       ]
+      }
+     ],
+     "family_count": 6,
+     "with_readable_dump": 1,
+     "models_covered_by_a_readable_dump": 22,
+     "disputed": [
+      {
+       "models": [
+        "ZX-14",
+        "ZZR1400",
+        "ZX-14R Ninja"
+       ],
+       "claim": "ECU family",
+       "sources": [
+        "A cloning service lists Denso as used on the older ZX-14R (karmanauto).",
+        "The same source elsewhere says most Kawasaki ECUs are Mitsubishi Electric, and the 1400GTR/Concours (same engine family) is named among KIMS-immobiliser Mitsubishi models."
+       ],
+       "effect": "The family is not recorded here. A ZX-14 dump is therefore read with the Denso reader only if its own descriptor table is found, which is evidence from the file rather than from the model name."
+      },
+      {
+       "models": [
+        "ZX-10R Ninja"
+       ],
+       "claim": "ECU vendor for the 2004-2005 generation versus later generations",
+       "sources": [
+        "zx-10r.net reports the 2004-2005 ZX-10R as Mitsubishi SH7052-based.",
+        "karmanauto lists Denso as used on the older ZX-10R."
+       ],
+       "effect": "Recorded under Mitsubishi (the primary source dissects the board); the Denso reader is still the one used to test whether a dump carries a descriptor table."
+      }
+     ],
+     "unresolved_models": [
+      "Z800",
+      "Z250SL",
+      "Z400",
+      "ZX-14",
+      "ZX-14R Ninja",
+      "ZZR1400"
+     ]
+    },
     "blocked_families": []
    },
    {
@@ -47702,6 +47911,7 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -48675,6 +48885,7 @@
      "Magneti Marelli P8",
      "Magneti Marelli P7"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "IAW 16M",
@@ -48839,6 +49050,7 @@
     "definition_families": [
      "IAW 5AM"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49238,6 +49450,7 @@
      "Magneti Marelli IAW 15P",
      "Magneti Marelli MIU1"
     ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Magneti Marelli MIU1",
@@ -49315,6 +49528,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49407,6 +49621,7 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49793,6 +50008,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49964,6 +50180,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -50040,6 +50257,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -50128,6 +50346,7 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "ecu_families": null,
     "blocked_families": []
    }
   ],

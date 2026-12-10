@@ -1134,6 +1134,29 @@ minor bump may include a breaking change; it is always called out here.
 - **A protocol-update fetch refuses an HTTPS→HTTP redirect.** `urllib` follows
   it silently, moving the fetch onto cleartext; there is no reason to accept it.
 
+### Added
+
+- **Kawasaki's ECU families are enumerated, and its Denso dumps can be read.**
+  Kawasaki could not be answered from the profile list: every ECU part number
+  starts `21175-` whatever silicon is inside, and one KDS profile in the catalog
+  answers for 49 of its 55 model rows spanning Denso, Mitsubishi and Keihin
+  hardware. `catalog/ecu_families/kawasaki.json` now records six families, two
+  source-conflicts and the models no source places, each with its evidence and
+  its limits; `make_readiness()` carries it as `ecu_families`, so "8 profiles"
+  is no longer read as "eight supported ECUs". For the Denso SuperH/M32R era -
+  ZX-12R, Z1000/Z750, ER-6n/f, Ninja 650, Versys, Vulcan, W800 and ZX-6R
+  generations - `guzzionboard/denso_lookup.py` reads the image's own map lookup
+  table, the published descriptor format corroborated against
+  `tientuk3/DensoToXDF`. `tune_bench.py denso` reports the descriptors and
+  `tune_bench.py define` turns the ordered ones into an authored-not-reviewed
+  definition with real axis breakpoints. A descriptor states a shape and an
+  address, never a function, so no table is called "fuel"; 30 of the 145
+  descriptors on the real dump used in the tests have unordered breakpoints and
+  are refused by default, and the reader stops at 145 where the reference
+  generator it was checked against walks on to a map at `0xffff8e12`, past the
+  end of the image. No Kawasaki checksum, read or write path is claimed. See
+  `docs/KAWASAKI_ECU_FAMILIES.md`.
+
 ### Changed
 
 - **Readiness counts now agree with the Start step, including authored files.**

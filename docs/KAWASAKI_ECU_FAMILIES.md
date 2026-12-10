@@ -81,6 +81,29 @@ Descriptors whose breakpoints are not ordered are **refused by default** — 30 
 evidence that a descriptor is aligned to the wrong place, and an editable table
 at the wrong offset is exactly the failure this reader exists to prevent.
 
+## What the repository's own research already established
+
+The 2026-12-08 audit (`docs/audits/2026-12-08-kawasaki-public-research.md`) has
+been in the tree since before this census and separates eight
+source/model/transport lanes. Reconciling the census against it changed four
+entries, and the reconciliation is the reason to trust the rest:
+
+| Source the audit records | What it actually establishes |
+| --- | --- |
+| `uronour/suzuki-Kawasaki-ecu-tool`, all rights reserved | A working **KDS K-Line implementation for the 2004 ZX-10R**: ECU `0x11`, 10400 baud, fast init, `10 80` session, `21 09` / `21 0C` reads. Diagnostics on one exact model — and the same model the vendor ID (Mitsubishi SH7052) comes from. |
+| the same tool's KWP2000 reference | `23` ReadMemoryByAddress is implemented for its Suzuki target and **does not work on the Kawasaki ECU outside boot/flash mode**. The tool does not attempt it. No Kawasaki `0x23` frame, positive response or address range is evidenced anywhere. |
+| `tientuk3/m32r-bootloader-protocol` | Bench read/write for at least Suzuki M32R ECUs, with boot-pin/unlock requirements. No Kawasaki fitment, security code, checksum or recovery; not implemented here. |
+| `flexhack/kawasaki-can-tools`, `Ninja650Tune` | Read-only OBD/identification over CAN; recovered **Dynojet PVM** files and a map parser, which is piggyback evidence, not an OEM image or checksum. Its `ecu_safe_dump.py` is a read-only mode 01/09 + DID sweeper that explicitly excludes firmware and flashing. |
+| `MTX-TPPlugins_Pack_u1J2.zip` in the repo root | Eleven TunerPro checksum DLLs — all Bosch VAG/BMW/EDC15 and Siemens MSS. Extracted and searched: **zero** Denso, Mitsubishi or Kawasaki strings. This is why no Kawasaki checksum could be imported from a file the repo already had. |
+| `NetworkDir/moto-ecu-checksum`, the one author-confirmed repair source | Eight parameter sets — Bosch MSE6.0/MSE8.0/MG1, Yamaha MT, Honda Keihin, Dell'Orto, QH250, Italjet/Suzuki. **No Denso or Kawasaki algorithm.** |
+
+Four corrections that came out of that reconciliation: the 2004 ZX-10R is
+covered by two independent sources rather than one; Ninja 250/300/400 place
+under KDS diagnostics with a *calibration lead* recorded separately, rather than
+being filed as "Keihin" on a vendor catalogue entry; the Denso era now records
+the bootloader research it deliberately does not implement; and the RH850/KDS3
+era records that four modern CAN lanes must not be merged.
+
 ## What is still missing, per family
 
 | Gap | Consequence |

@@ -183,3 +183,43 @@ def test_the_report_stays_json_serialisable_with_the_census_attached():
     json.dumps(payload)
     kawasaki = next(m for m in payload["makes"] if m["make"] == "Kawasaki")
     assert kawasaki["ecu_families"]["family_count"] == 6
+
+
+def test_a_calibration_lead_is_not_a_second_placement(census, kawasaki_models):
+    """Diagnostics evidence places a model; a vendor lead about its image does not.
+
+    Four models would otherwise appear under two families - "the KDS profile
+    answers for it" and "a vault catalogues its image as Keihin/Denso" are
+    different claims. Only one may decide placement.
+    """
+    placed = {model: family["id"] for family in census["families"]
+              for model in family["models"]}
+    for family in census["families"]:
+        for lead in family.get("leads") or ():
+            assert lead not in family["models"], (
+                f"{lead!r} is both placed in and a lead of {family['id']!r}")
+            assert lead in placed, f"{lead!r} is a lead but placed nowhere"
+            assert family.get("leads_note"), (
+                f"{family['id']} lists leads without saying what they are")
+    assert set(kawasaki_models) >= {
+        lead for family in census["families"] for lead in family.get("leads") or ()
+    }
+
+
+def test_the_census_records_the_memory_path_this_project_does_not_use(census):
+    """A 0x23 read exists in a source; the census has to say it is not evidenced here.
+
+    uronour's tool implements ReadMemoryByAddress for its Suzuki target and
+    states it does not work on a Kawasaki ECU outside boot/flash mode. Recording
+    the absence is the point: a future reader must not assume a K-Line memory
+    read is available because a KDS session is.
+    """
+    mitsubishi = next(f for f in census["families"]
+                      if f["id"] == "mitsubishi_mh8xxx")
+    joined = " ".join(mitsubishi["evidence"])
+    assert "ReadMemoryByAddress" in joined or "0x23" in joined
+    assert "does not work outside boot/flash mode" in joined
+    # And nothing in the census claims a memory read for any family.
+    for family in census["families"]:
+        assert "memory read" not in " ".join(family.get("evidence") or []).lower() \
+            or "no memory read" in " ".join(family.get("evidence") or []).lower()

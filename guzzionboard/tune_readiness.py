@@ -677,6 +677,8 @@ def make_readiness(make: str) -> dict[str, Any]:
     profile_ids = [p for p in (primary, *alternates) if p]
     profiles = [profile_readiness(p, make) for p in profile_ids]
     with_definitions = [p for p in profiles if p["definitions"]]
+    # "Startable" is either kind of definition, because the workflow takes both.
+    startable = [p for p in profiles if p["definitions"] or p.get("authored_definitions")]
     editable = [p for p in profiles if is_editable(p)]
     return {
         "make": make,
@@ -690,14 +692,20 @@ def make_readiness(make: str) -> dict[str, Any]:
         # were reported as one number, which counted BMW and Husqvarna as
         # editable offline on the strength of a definition that stops at `edit`.
         "tunable_now": bool(editable),
-        "startable": bool(with_definitions),
+        "startable": bool(startable),
+        # Named apart so the summary can say which makes have tables only because
+        # somebody authored them here - a weaker claim than a shipped definition.
+        "authored_only_families": [
+            p["family"] for p in editable if not p["definitions"]
+        ],
         "editable_families": [p["family"] for p in editable],
         "definition_families": [p["family"] for p in with_definitions],
         "blocked_families": [
             {"family": p["family"], "profile": p["profile"],
              "stage": (p["first_blocker"] or {}).get("stage"),
              "reason": (p["first_blocker"] or {}).get("reason", "")}
-            for p in with_definitions if not is_editable(p)
+            for p in profiles
+            if (p["definitions"] or p.get("authored_definitions")) and not is_editable(p)
         ],
     }
 
@@ -737,6 +745,7 @@ def readiness_report() -> dict[str, Any]:
     catalog = load_catalog()
     makes = [make_readiness(make) for make in catalog.makes()]
     catalogued_locally = [m for m in makes if m["tunable_now"]]
+    startable = [m for m in makes if m["startable"]]
     return {
         "schema": SCHEMA,
         "makes": makes,
@@ -744,6 +753,13 @@ def readiness_report() -> dict[str, Any]:
             "makes": len(makes),
             "tunable_offline": len(catalogued_locally),
             "tunable_makes": [m["make"] for m in catalogued_locally],
+            # A make whose tables exist only because somebody authored them here
+            # is editable, but on a weaker footing than one the archive covers.
+            "editable_on_authored_only": [
+                m["make"] for m in catalogued_locally if m["authored_only_families"]
+            ],
+            "startable": len(startable),
+            "startable_makes": [m["make"] for m in startable],
             "profiles": len({p["profile"] for m in makes for p in m["profiles"]}),
             "with_definitions": len({
                 p["profile"] for m in makes for p in m["profiles"] if p["definitions"]

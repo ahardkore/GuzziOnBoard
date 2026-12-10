@@ -1345,6 +1345,60 @@ def test_an_authored_file_with_no_recorded_profile_still_matches_a_catalogued_fa
     assert tune_readiness.authored_definitions("7sm"), "matched by family"
 
 
+def test_an_authored_definition_makes_the_make_startable_not_just_editable(sandbox):
+    """The make row and the summary must agree with the Start step.
+
+    ``startable`` used to count shipped definitions only, so a make an operator
+    had just made editable was reported as edit-only: the panel advertised a
+    make the Start step then refused.
+    """
+    before = tune_readiness.make_readiness("Kawasaki")
+    assert before["startable"] is False and before["tunable_now"] is False
+
+    definition_authoring.build_definition(AUTHORED_PAYLOAD)
+    after = tune_readiness.make_readiness("Kawasaki")
+    assert after["tunable_now"] is True
+    assert after["startable"] is True
+    assert after["authored_only_families"], "the edit rests on an authored file"
+    assert after["definition_families"] == [], "and not on a shipped one"
+
+    summary = tune_readiness.readiness_report()["summary"]
+    assert "Kawasaki" in summary["startable_makes"]
+    assert "Kawasaki" in summary["tunable_makes"]
+    # Editable, but only because of a file authored on this machine.
+    assert "Kawasaki" in summary["editable_on_authored_only"]
+    assert summary["startable"] == len(summary["startable_makes"])
+    assert summary["tunable_offline"] == len(summary["tunable_makes"])
+
+
+def test_the_summary_counts_the_makes_the_workflow_will_actually_open():
+    """Every count in the summary is checked against the Start step itself."""
+    report = tune_readiness.readiness_report()
+    summary = report["summary"]
+    workflow = tune_workflow.TuneWorkflow()
+    opened, refused = [], []
+    for make in report["makes"]:
+        entry = next((p for p in make["profiles"]
+                      if p["definitions"] or p["authored_definitions"]), None)
+        if entry is None:
+            refused.append(make["make"])
+            continue
+        try:
+            workflow.start(make["make"], entry["profile"])
+        except tune_workflow.WorkflowError:
+            refused.append(make["make"])
+        else:
+            opened.append(make["make"])
+
+    assert sorted(opened) == sorted(summary["startable_makes"])
+    assert summary["startable"] == len(opened)
+    assert not set(refused) & set(summary["startable_makes"])
+    # Editable implies startable: there is no way to edit a make the Start step
+    # refuses, so a tunable make outside that list is a contradiction.
+    assert set(summary["tunable_makes"]) <= set(summary["startable_makes"])
+    assert summary["tunable_offline"] == len(summary["tunable_makes"])
+
+
 # -- the bench covers the whole loop, including authoring -------------------
 #
 # The script says it drives `definition_authoring` too, but it only exposed

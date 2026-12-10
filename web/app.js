@@ -8050,12 +8050,20 @@ const tuneFlow = (() => {
     const rows = TuneWorkflow.readinessRows(flow.readiness)
       .filter((row) => row.startable);
     const summary = flow.readiness.summary || {};
-    const editableCount = rows.filter((row) => row.editable).length;
+    // The server counts these; deriving them here is how the panel once managed
+    // to advertise a make the Start step then refused to open.
+    const editableCount = summary.tunable_offline ?? rows.filter((row) => row.editable).length;
+    const startableCount = summary.startable ?? rows.length;
     const stoppedAtEdit = rows.filter((row) => !row.editable);
+    const authoredOnly = summary.editable_on_authored_only || [];
     host.innerHTML = `<p class="small">${esc(String(editableCount))} of `
-      + `${esc(String(summary.makes ?? '?'))} makes can render, edit and certify a tune offline. `
-      + `${esc(String(rows.length))} can start a session, because a definition is all a session `
-      + 'needs until the edit stage. '
+      + `${esc(String(summary.makes ?? '?'))} makes can render, edit and certify a tune offline`
+      + (authoredOnly.length
+        ? `, ${esc(String(authoredOnly.length))} of them only because a definition was `
+          + `authored here (${esc(authoredOnly.join(', '))}) and nothing certifies the result`
+        : '')
+      + `. ${esc(String(startableCount))} can start a session, because a definition is all a `
+      + 'session needs until the edit stage. '
       + (stoppedAtEdit.length
         ? `${esc(stoppedAtEdit.map((row) => `${row.make} (${(row.blockedFamilies || [])
           .map((family) => family.family || family.stage || 'blocked').join(', ')
@@ -8082,10 +8090,15 @@ const tuneFlow = (() => {
     }
     const options = (flow.readiness.makes || [])
       .filter((make) => makes.some((row) => row.make === make.make))
+      // An authored definition starts a session too, so it belongs in this list;
+      // leaving it out made the panel promise a make its own Start step hid.
       .flatMap((make) => make.profiles
-        .filter((profile) => (profile.definitions || []).length > 0)
+        .filter((profile) => (profile.definitions || []).length
+          || (profile.authored_definitions || []).length)
         .map((profile) => `<option value="${esc(make.make + '|' + profile.profile)}">`
-          + `${esc(make.make)} &middot; ${esc(profile.family)} (${esc(profile.profile)})</option>`));
+          + `${esc(make.make)} &middot; ${esc(profile.family)} (${esc(profile.profile)})`
+          + `${(profile.definitions || []).length ? '' : ' &middot; authored here, unreviewed'}`
+          + '</option>'));
     host.innerHTML = '<div class="toolbar">'
       + '<label class="inline">Make and ECU <select id="tuneMakeProfile">'
       + options.join('') + '</select></label>'

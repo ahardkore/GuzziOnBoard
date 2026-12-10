@@ -87,10 +87,14 @@ def cmd_readiness(args) -> int:
         _dump(report)
         return 0
     summary = report["summary"]
-    startable = sum(1 for make in report["makes"] if make["startable"])
     print(f"{summary['makes']} makes, {summary['tunable_offline']} editable offline, "
-          f"{startable} startable (definition but no checksum path), "
-          f"{summary['flash_open']} flash-open\n")
+          f"{summary['startable']} startable (definition without a checksum path), "
+          f"{summary['flash_open']} flash-open")
+    authored_only = summary.get("editable_on_authored_only") or []
+    if authored_only:
+        print(f"  of the editable ones, {len(authored_only)} depend on a definition "
+              f"authored on this machine: {', '.join(authored_only)}")
+    print()
     for make in report["makes"]:
         if not make["startable"]:
             verdict = "no definition"

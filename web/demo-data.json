@@ -44973,6 +44973,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "IAW 5AM",
      "IAW 7SM",
@@ -45076,6 +45077,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [
      "Magneti Marelli MBC1"
@@ -45830,6 +45832,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "IAW 5AM",
      "Magneti Marelli IAW 59M",
@@ -45967,6 +45970,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "Magneti Marelli IAW 15P"
     ],
@@ -46137,6 +46141,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "IAW 5AM",
      "Magneti Marelli IAW 15P"
@@ -46430,6 +46435,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -47021,6 +47027,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
@@ -47121,6 +47128,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [
      "Magneti Marelli MBC1"
@@ -47599,6 +47607,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -47686,6 +47695,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "Marelli MIU G3"
     ],
@@ -48647,6 +48657,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "IAW 5AM",
      "IAW 7SM",
@@ -48821,6 +48832,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "IAW 5AM"
     ],
@@ -49216,6 +49228,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P"
@@ -49299,6 +49312,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -49386,6 +49400,7 @@
     "unmapped": false,
     "tunable_now": true,
     "startable": true,
+    "authored_only_families": [],
     "editable_families": [
      "Marelli MIU G3"
     ],
@@ -49775,6 +49790,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -49945,6 +49961,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -50020,6 +50037,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -50107,6 +50125,7 @@
     "unmapped": false,
     "tunable_now": false,
     "startable": false,
+    "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
     "blocked_families": []
@@ -50121,6 +50140,22 @@
     "GasGas",
     "Gilera",
     "Honda",
+    "Malaguti",
+    "Moto Guzzi",
+    "Moto Morini",
+    "Piaggio",
+    "Scomadi"
+   ],
+   "editable_on_authored_only": [],
+   "startable": 12,
+   "startable_makes": [
+    "Aprilia",
+    "BMW Motorrad",
+    "Ducati",
+    "GasGas",
+    "Gilera",
+    "Honda",
+    "Husqvarna",
     "Malaguti",
     "Moto Guzzi",
     "Moto Morini",

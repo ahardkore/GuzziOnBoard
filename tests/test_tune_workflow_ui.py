@@ -172,3 +172,20 @@ def test_the_definition_step_offers_an_authored_definition_and_says_what_it_is()
     assert "(authored, not reviewed)" in source
     # The caveat is stated in the step, not left to the filename suffix.
     assert "nothing certifies the result" in source
+
+
+def test_the_start_step_offers_the_makes_readiness_calls_startable():
+    """The Start step's own list has to match the summary it printed above it.
+
+    `drawStart` filtered profiles on `definitions` alone, so a make the report
+    had just counted as startable (because a definition was authored here)
+    produced a make with a row and no option at all: the step looked empty.
+    """
+    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    start = source.split("function drawStart()", 1)[1].split("async function start()", 1)[0]
+    assert "(profile.definitions || []).length" in start
+    assert "(profile.authored_definitions || []).length" in start, \
+        "the Start dropdown must accept an authored definition too"
+    assert "authored here, unreviewed" in start, "and say which options those are"
+    # The counts still come from the server, never re-derived here.
+    assert "row.startable" in start

@@ -1136,6 +1136,20 @@ minor bump may include a breaking change; it is always called out here.
 
 ### Changed
 
+- **Readiness counts now agree with the Start step, including authored files.**
+  `make_readiness()` reported `tunable_now` from any definition while
+  `startable` counted shipped ones only, so a make an operator had just made
+  editable by authoring a definition was `startable: false` - the panel
+  advertised it as editable and its own Start step then refused to open it.
+  Both flags now accept either kind, `blocked_families` covers both, and each
+  make carries `authored_only_families` so "editable because somebody authored a
+  file here" is no longer reported as "editable from the bundled library". The
+  summary gains `startable`, `startable_makes` and
+  `editable_on_authored_only`, the panel and `tune_bench.py readiness` read those
+  counts instead of re-deriving them, `drawStart` offers an authored profile and
+  labels it unreviewed, and `tune_bench.py readiness` names the makes whose
+  editing rests on a local file. A new test opens every make the summary calls
+  startable through `TuneWorkflow.start()` and asserts the two agree.
 - **The TunerPro plug-in ABI findings are marked validated against
   TunerPro's own binaries.** The MMCS ABI contract, the eleven-plugin census
   and the `XDFTABLE flags` round-trip no-op were read directly out of

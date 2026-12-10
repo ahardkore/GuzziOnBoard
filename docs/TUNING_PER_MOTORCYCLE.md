@@ -262,7 +262,11 @@ tools for closing that gap and deliberately not the third:
   never `available` - with the file listed under `authored_definitions` and the
   edit stage marked `authored_only: true`. Because such a file declares no
   checksum, nothing certifies the result: the next blocker becomes `checksum` and
-  the review checklist leaves it open. Without a recorded profile the file is
+  the review checklist leaves it open. The make becomes both `startable` and
+  `tunable_now`, and reports the family under `authored_only_families`; the
+  summary counts it under `editable_on_authored_only`, so a reader can tell
+  "editable because this machine authored a file" from "editable from the
+  bundled library" without diffing the counts. Without a recorded profile the file is
   matched by the definition family in its filename, which only works for a
   family the catalog already knows.
 - **It does not invent addresses.** That is the third thing, and it is absent on

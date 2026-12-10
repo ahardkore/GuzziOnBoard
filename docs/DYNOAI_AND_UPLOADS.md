@@ -122,17 +122,32 @@ the file plus a public parts listing, and it is recorded as exactly that.
 tables. The differences are in code and in one erased block that the "boost"
 file fills:
 
-- five 2-byte words at `0x4112`, `0x33C22`, `0x4E122`, `0x525C9` (twice) change
-  from SH-2 opcodes (`42 F0`, `63 A2`, `67 84`, `07 D1`) to left-shift words
-  (`68 2A`, `68 56`, `68 28`, `80 68`) that appear 92 times elsewhere in the code;
-- a 1 904-byte region at `0x55800`-`0x55F70` is erased (`0xFF`) in the stock file
-  and holds code in the edited one.
+- 21 small sites outside every declared table, totalling 43 bytes, one or two
+  bytes each at `0x4112`, `0x41D9`, `0x1D9E7`, `0x1DA5B`, `0x1DCD7`, `0x1DCEF`,
+  `0x33C22`, `0x4E122` and `0x525C9`, plus four 38-byte records at `0x413E2`,
+  `0x414B2`, `0x41582`, `0x41652` whose first word and last word change;
+- 1 800 bytes in six regions the stock file leaves erased (`0xFF`), including
+  `0x55800`-`0x55F73`, which the edited file fills with structured data.
 
-So the "boost" file is not a calibration edit at all. It is a code patch, and an
-XDF built from this ECU's descriptor table would show both files as identical -
-which is precisely why a definition alone is not a tuning claim. Whether those
-opcodes change a limiter, a torque limit or a checksum is **not** established
-here, and no table in either file has been identified by name.
+**Do not describe these bytes as instructions.** An earlier revision of this
+document called the four-byte changes "SH-2 opcodes (`42 F0`, `63 A2`, `67 84`,
+`07 D1`)", which was an assumption from the ECU family's architecture rather
+than from the file. Disassembling them shows they are not: at `0x4112` the new
+word `68 2A` is the semantically unrelated pair `tst r6,r10; mov.w r2,@r0`, and
+at `0x525C9` the original `07 D1` is a genuine `mov.l @(0x…,pc),r1` whose literal
+table the edit overwrites - which is consistent with a patched reference, not
+with a patched instruction. `guzzionboard/changed_sites.py` therefore reports
+each site as a location and the bytes on either side, with a ``kind`` of
+`calibration`, `erased-in-stock` or `program`, and a note stating that it does
+not identify an instruction set, a function or a purpose. `scripts/tune_bench.py
+sites` prints it.
+
+So the "boost" file is not a calibration edit at all. It is a patch to code,
+pointer literals or data outside every declared table, and an XDF built from this
+ECU's descriptor table would show both files as identical - which is precisely
+why a definition alone is not a tuning claim. What those bytes do - a limiter, a
+torque ceiling, a checksum bypass - is **not** established here, and no table in
+either file has been identified by name.
 
 Both 1 MiB files also end with the ASCII trailer `DJ18SE11q\r` at `0xFFFF0`
 followed by `0xFF` fill, and both carry the ASCII run `SUEFIM` at `0x84`

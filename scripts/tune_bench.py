@@ -70,8 +70,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guzzionboard import (definition_authoring, denso_draft, denso_lookup,
-                          maps, tune_readiness, tune_workflow, xdf_audit)
+from guzzionboard import (changed_sites, definition_authoring, denso_draft,
+                          denso_lookup, maps, tune_readiness, tune_workflow,
+                          xdf_audit)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -211,6 +212,41 @@ def cmd_pair(args) -> int:
         print("The edit is part calibration and part something else; read the two "
               "counts above separately.")
     print("\nThis says what changed, not what it does, and nothing about checksums.")
+    return 0
+
+
+def cmd_sites(args) -> int:
+    """Every changed byte between two images, located and classified."""
+    try:
+        stock = _read_image(args.stock)
+        edited = _read_image(args.edited)
+        payload = changed_sites.describe_sites(
+            stock, edited, position=_offset(args.position))
+    except (denso_lookup.DensoLayoutError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(payload)
+        return 0
+    print(f"{payload['total_changed_bytes']} changed bytes in "
+          f"{len(payload['sites'])} site(s), against the descriptor table at "
+          f"0x{payload['lookup_table_offset']:X}:")
+    print(changed_sites.summary(payload))
+    shown = payload["sites"]
+    if args.only:
+        shown = [s for s in shown if s["kind"] == args.only]
+    for site in shown[: args.limit]:
+        print(f"\n  {site['offset_hex']:>10}  {site['kind']}"
+              + (f" (descriptor {site['descriptor_hex']})"
+                 if site["descriptor_hex"] else ""))
+        print(f"    before {site['context_before_hex']} "
+              f"[{site['run_before_hex']}] {site['context_after_hex']}")
+        print(f"    after  {site['context_before_hex']} "
+              f"[{site['run_after_hex']}] {site['context_after_hex']}")
+    if len(shown) > args.limit:
+        print(f"\n  ... {len(shown) - args.limit} more site(s); "
+              f"use --limit or --json")
+    print(f"\n{payload['note']}")
     return 0
 
 
@@ -744,6 +780,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--position", help="lookup-table offset in hex, if known")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_pair)
+
+    p = sub.add_parser("sites", help="locate and classify every changed byte")
+    p.add_argument("--stock", required=True)
+    p.add_argument("--edited", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--only", choices=("calibration", "erased-in-stock", "program"),
+                   help="show only one kind of site")
+    p.add_argument("--limit", type=int, default=10)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_sites)
 
     p = sub.add_parser("draft", help="turn a Denso descriptor table into a draft XDF")
     p.add_argument("--image", required=True)

@@ -2,6 +2,20 @@
 
 ### Added
 
+- **Every changed byte between two images can be located, one site at a time.**
+  `guzzionboard/changed_sites.py` and `scripts/tune_bench.py sites` group the
+  differences into sites and label each as `calibration` (inside a table the
+  descriptors declare), `erased-in-stock` (space the stock image leaves at `0xFF`)
+  or `program` (everything else), printing the bytes either side of each change
+  for a disassembler or a hex viewer. On the Hayabusa pair that is 27 sites: 0
+  calibration, 6 erased-in-stock (1 800 bytes), 21 program (43 bytes). The report
+  refuses to interpret what it prints - no instruction set, no function, no
+  purpose - because an earlier revision of this project's own notes called four
+  of those byte changes "SH-2 opcodes" and disassembling them shows they are not;
+  that correction is now recorded in `docs/DYNOAI_AND_UPLOADS.md` and pinned by
+  `tests/test_changed_sites.py`. Run and context bytes are kept separate, so
+  nearby sites cannot make the same byte count twice.
+
 - **Two unnamed research uploads in this repository are now identified, and one
   of them is not what its filename says.** `docs/STOCK ECU OPEN.bin` and
   `docs/Boost map ON Legacy.bin` both carry a Denso SuperH/M32R descriptor table

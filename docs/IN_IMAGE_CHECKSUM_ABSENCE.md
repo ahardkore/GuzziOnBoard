@@ -10,10 +10,26 @@ Every tuning stage in this project ends at the same sentence: *nothing certifies
 the result*. That sentence was true of two situations that mean opposite things
 about the motorcycle.
 
-| Situation | What it means | What it says about this project |
+There are **three** states, not two, and the middle one is the one people
+overclaim in both directions:
+
+| State | What it means | What it says about this project |
 | --- | --- | --- |
-| **unimplemented** | the image carries a checksum field and the algorithm is known to exist | a gap here; an edit may be rejected by the ECU |
+| **unimplemented** | a checksum is evidenced to exist; its algorithm is not implemented here | a gap here; an edit may be rejected by the ECU |
+| **unscanned** | nobody has put an image in front of the scan - not "no checksum", just "have not looked" | a scan is owed, and absence is unproven |
 | **absent** | the hardware stores no calibration checksum at all | nothing to recompute after an edit, and nothing to wait for |
+
+The registry spells `unscanned` as `unimplemented` with `images_checked: 0` and a
+`basis` stating what the evidence for the field's existence is. It is kept
+separate from `absent` mechanically, not by good intentions: the validator
+refuses `absent` on fewer than two images, so "we scanned nothing" can never be
+promoted into "there is nothing". As of 2026-12-09 the three states are:
+
+| Family | State | Images scanned |
+| --- | --- | --- |
+| `buell_ddfi_eeprom` | absent | 2 |
+| `harley_delphi_can_uds` | unimplemented (commercial tools sell correction; HUD ECU Hacker's own page distinguishes the Harley MC9S12XEP unit from the MT05 it *did* crack) | 0 |
+| `kawasaki_all` | unimplemented (no Kawasaki image exists in this project or in any public source it found) | 0 |
 
 Reporting both as `unavailable` hides the first behind the second. Worse, it
 flattens a safety difference: a family with an unverified checksum field can

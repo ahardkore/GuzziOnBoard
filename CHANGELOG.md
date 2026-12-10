@@ -2,6 +2,26 @@
 
 ### Added
 
+- **A checksum verdict now has three states, and the middle one is the honest
+  one.** Harley-Davidson and Kawasaki were both reading `unavailable`, which
+  conflated "a checksum exists and we have not implemented it" with "we have not
+  looked at an image at all". Both are now recorded in
+  `catalog/in_image_checksum.json` as `unimplemented` with **`images_checked: 0`**
+  and a `basis` naming what evidences the field, and the checksum stage reports
+  `route: recorded-unimplemented`. The validator refuses `absent` below two
+  images, so "scanned nothing" cannot be promoted into "there is nothing" -
+  mechanical, not a matter of intent.
+- **Why the one public Delphi checksum does not transfer to Harley.** HUD ECU
+  Hacker's author reverse-engineered the Delphi MT05 checksum by hand and
+  documents that the Harley unit is a *different* ECU: same-looking case, a
+  different processor (MC9S12XEP) and different firmware, which his tool cannot
+  flash. So an MT05 algorithm is not evidence about a Harley calibration, and
+  this project does not borrow it. Harley stays `unimplemented` with zero images
+  scanned rather than being given a checksum it has not earned.
+- **`tune_bench.py checksums`** prints every recorded verdict with its evidence
+  and its limits - the `<empty>`-free answer to "which families did we actually
+  scan for a checksum, and what did the scan find".
+
 - **Buell is no longer an orphan, because its evidence improved.** The 13 Buell
   research definitions shipped against no catalog vehicle, so the readiness view
   counted them as orphans rather than inventing a fitment. The Buell pass

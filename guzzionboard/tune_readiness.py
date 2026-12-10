@@ -96,9 +96,14 @@ MAKE_ALTERNATE_PROFILES = {
 #: Catalog profile -> the family id an in-image-checksum verdict is recorded
 #: under.  Explicit for the same reason as ``DEFINITION_FAMILIES``: a fuzzy join
 #: would one day attach "no checksum exists" to a family that has one.
+#: Kawasaki is deliberately one id: no Kawasaki family has an image to scan, so
+#: every Kawasaki profile resolves to the same "have not looked" verdict.
 ABSENT_CHECKSUM_FAMILIES = {
     "buell_ddfi_eeprom": "buell_ddfi_eeprom",
+    "harley_delphi_can_uds": "harley_delphi_can_uds",
+    "harley_j1850_harleydroid": "harley_delphi_can_uds",
 }
+KAWASAKI_CHECKSUM_FAMILY = "kawasaki_all"
 
 #: Definition ``family`` strings (from ``xdfs/catalog.json``) that belong to a
 #: catalog profile.  The two vocabularies grew up separately - a definition says
@@ -525,7 +530,29 @@ def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> 
     # checksum at all needs nothing recomputed after an edit; a family whose
     # images carry one this project has not implemented may well reject the
     # edit.  Only a recorded verdict may claim the first.
-    verdict = in_image_checksum.verdict_for(ABSENT_CHECKSUM_FAMILIES.get(profile_id, profile_id))
+    family_key = ABSENT_CHECKSUM_FAMILIES.get(
+        profile_id,
+        KAWASAKI_CHECKSUM_FAMILY if profile_id.startswith("kawasaki_") else profile_id,
+    )
+    verdict = in_image_checksum.verdict_for(family_key)
+    if verdict is not None and verdict.verdict == "unimplemented":
+        # A recorded *field exists, algorithm unread* is the honest version of
+        # "unavailable": it says a scan is owed rather than that nothing is there.
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "route": "recorded-unimplemented",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                "a calibration checksum is evidenced to exist and is not "
+                f"implemented here ({verdict.images_checked} images scanned); an "
+                "edited image may be rejected by the ECU, and nothing here "
+                "certifies one"
+            ),
+        }
     if verdict is not None and verdict.verdict == "absent":
         return {
             "stage": "checksum",

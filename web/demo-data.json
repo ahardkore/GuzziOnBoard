@@ -46955,8 +46955,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        ],
+        "limits": [
+         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47006,8 +47018,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        ],
+        "limits": [
+         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47824,8 +47848,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47875,8 +47911,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47926,8 +47974,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47977,8 +48037,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -48028,8 +48100,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -48079,8 +48163,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -48130,8 +48226,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -48181,8 +48289,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",

@@ -175,3 +175,55 @@ def test_buell_is_a_make_with_models_rather_than_an_orphan():
     assert buell["models"]
     assert buell["profiles"][0]["definitions"]
     assert report["summary"]["orphan_definitions"] == []
+
+
+# -- "we have not looked" is a third thing again ---------------------------
+
+def test_a_verdict_with_zero_images_cannot_be_absent(tmp_path, monkeypatch):
+    """Scanning nothing is never evidence that nothing exists."""
+    _catalog(tmp_path, monkeypatch, [_row(images_checked=0)])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="at least 2"):
+        in_image_checksum.load_verdicts()
+
+
+def test_an_unimplemented_verdict_with_no_image_must_say_how_it_knows(tmp_path, monkeypatch):
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0, limits=[], basis="")])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="basis"):
+        in_image_checksum.load_verdicts()
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0, limits=[],
+             basis="commercial tools sell checksum correction for this family")])
+    assert in_image_checksum.load_verdicts()[0].verdict == "unimplemented"
+
+
+def test_harley_is_recorded_as_evidenced_and_unread_not_absent():
+    verdict = in_image_checksum.verdict_for("harley_delphi_can_uds")
+    assert verdict.verdict == "unimplemented"
+    assert verdict.images_checked == 0
+    joined = " ".join(verdict.limits).lower()
+    assert "commercial" in joined or "algorithm" in joined
+
+
+def test_kawasaki_is_recorded_as_unscanned_not_absent():
+    verdict = in_image_checksum.verdict_for("kawasaki_all")
+    assert verdict.verdict == "unimplemented"
+    assert verdict.images_checked == 0
+    assert any("unproven" in limit.lower() for limit in verdict.limits)
+
+
+def test_harley_and_kawasaki_still_read_unavailable_at_the_checksum_stage():
+    for profile in ("harley_delphi_can_uds", "harley_j1850_harleydroid",
+                    "kawasaki_versys650_2012", "kawasaki_zx6r_636_2024_2026"):
+        status = tune_readiness._checksum_status(profile)
+        assert status["status"] == "unavailable", profile
+        assert status["route"] == "recorded-unimplemented", profile
+        assert "evidenced to exist" in status["reason"], profile
+
+
+def test_the_three_checksum_states_are_all_reachable_and_distinct():
+    absent = tune_readiness._checksum_status("buell_ddfi_eeprom")
+    unread = tune_readiness._checksum_status("harley_delphi_can_uds")
+    other = tune_readiness._checksum_status("7sm")
+    assert {absent["status"], unread["status"], other["status"]} == {
+        "not-applicable", "unavailable", "available"}

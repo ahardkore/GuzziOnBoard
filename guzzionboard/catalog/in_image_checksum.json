@@ -20,6 +20,40 @@
         "Absence of an image checksum says nothing about the serial protocol's XOR frame checksum, which exists and is weak, nor about whether the ECM validates anything at run time.",
         "No Buell ECM was read, written or observed while producing this verdict; it rests on the two files and the upstream source."
       ]
+    },
+    {
+      "family": "harley_delphi_can_uds",
+      "verdict": "unimplemented",
+      "images_checked": 0,
+      "method": "The field's existence is established by the commercial tools that sell 'checksum correction' for this family and by the fact that HUD ECU Hacker's author documents a hand-reverse-engineered Delphi checksum for the MT05 while stating that the Harley unit is a different processor (MC9S12XEP) with different firmware that his tool cannot flash. No Harley image was examined here, so the algorithm is not implemented and no verdict about absence is possible - one commercial claim of a checksum is enough to forbid 'absent'.",
+      "basis": "commercial 'checksum correction' claims for MT05/VooDoo CAN plus the MT05-vs-Harley processor distinction documented by HUD ECU Hacker",
+      "evidence": [
+        "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+        "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+        "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+      ],
+      "limits": [
+        "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+        "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+        "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+      ]
+    },
+    {
+      "family": "kawasaki_all",
+      "verdict": "unimplemented",
+      "images_checked": 0,
+      "method": "No Kawasaki calibration image has been examined by this project, and no public source it reviewed implements or states a Kawasaki checksum. That is 'we have not looked with an image in hand', not 'the hardware has none' - the vendors that sell Kawasaki definitions and flashing all advertise checksum handling, and reading those claims as absence would be the fabrication this registry forbids. The family therefore stays unimplemented until a real image is scanned.",
+      "basis": "no Kawasaki image available to this project, plus unrefuted vendor claims that Kawasaki calibrations carry a checksum",
+      "evidence": [
+        "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+        "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+        "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+      ],
+      "limits": [
+        "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+        "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+        "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+      ]
     }
   ]
 }

@@ -71,8 +71,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from guzzionboard import (changed_sites, definition_authoring, denso_draft,
-                          denso_lookup, maps, tune_readiness, tune_workflow,
-                          xdf_audit)
+                          denso_lookup, in_image_checksum, maps, tune_readiness,
+                          tune_workflow, xdf_audit)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -212,6 +212,30 @@ def cmd_pair(args) -> int:
         print("The edit is part calibration and part something else; read the two "
               "counts above separately.")
     print("\nThis says what changed, not what it does, and nothing about checksums.")
+    return 0
+
+
+def cmd_checksums(args) -> int:
+    """Which families were scanned for a checksum, and what the scan found."""
+    verdicts = in_image_checksum.load_verdicts()
+    if args.json:
+        _dump({"schema": in_image_checksum.SCHEMA,
+               "summary": in_image_checksum.summary(),
+               "families": [v.as_dict() for v in verdicts]})
+        return 0
+    summary = in_image_checksum.summary()
+    print(f"{summary['families']} family verdict(s); 'absent' needs at least "
+          f"{summary['minimum_images_for_absent']} independent images:")
+    for verdict in verdicts:
+        label = "no checksum exists" if verdict.verdict == "absent" else "not implemented"
+        print(f"\n  {verdict.family:<28} {verdict.verdict:<14} "
+              f"({label}, {verdict.images_checked} image(s) scanned)")
+        print(f"    {verdict.as_dict()['claim']}")
+        for limit in verdict.limits:
+            print(f"    limit: {limit}")
+    print("\nA family with no verdict here is neither scanned nor claimed; it "
+          "reads as 'unavailable' at the checksum stage, which is the honest "
+          "state of not having looked.")
     return 0
 
 
@@ -780,6 +804,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--position", help="lookup-table offset in hex, if known")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_pair)
+
+    p = sub.add_parser("checksums",
+                       help="recorded in-image checksum verdicts, by family")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_checksums)
 
     p = sub.add_parser("sites", help="locate and classify every changed byte")
     p.add_argument("--stock", required=True)

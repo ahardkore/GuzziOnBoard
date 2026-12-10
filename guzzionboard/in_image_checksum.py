@@ -88,8 +88,12 @@ def load_verdicts() -> list[Verdict]:
             raise ChecksumEvidenceError(
                 f"{family or '<unnamed>'}: verdict {verdict!r} is not one of {VERDICTS}")
         images = row.get("images_checked")
-        if not isinstance(images, int) or images < 1:
-            raise ChecksumEvidenceError(f"{family}: images_checked must be a positive integer")
+        if not isinstance(images, int) or isinstance(images, bool) or images < 0:
+            raise ChecksumEvidenceError(f"{family}: images_checked must be an integer >= 0")
+        if verdict == "unimplemented" and images == 0 and len(str(row.get("basis") or "").strip()) < 20:
+            raise ChecksumEvidenceError(
+                f"{family}: an 'unimplemented' verdict with no image examined must "
+                "say in 'basis' how the field's existence is known")
         if verdict == "absent" and images < MIN_IMAGES_FOR_ABSENT:
             raise ChecksumEvidenceError(
                 f"{family}: 'absent' needs at least {MIN_IMAGES_FOR_ABSENT} "

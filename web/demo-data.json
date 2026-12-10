@@ -44511,10 +44511,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 4530xxxx V1.04"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44550,10 +44556,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 464CDABL V1.04"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44623,10 +44635,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 3417BN15 V1.00"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44662,10 +44680,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 V1.03"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -49827,6 +49851,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 4530xxxx V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
          }
         ]
        },
@@ -49842,6 +49870,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 464CDABL V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
          }
         ]
        },
@@ -49872,6 +49904,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 3417BN15 V1.00"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
          }
         ]
        },
@@ -49887,6 +49923,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 V1.03"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
          }
         ]
        }
@@ -50119,15 +50159,18 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
+        "status": "offline",
         "authored_only": false,
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "reason": "named tables can be rendered, edited and diffed offline"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miu1"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
        },
        {
         "stage": "flash",
@@ -50139,9 +50182,9 @@
       "tunable_now": true,
       "authored_definitions": [],
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
       }
      }
     ],
@@ -50151,7 +50194,8 @@
     "authored_only_families": [],
     "editable_families": [
      "Marelli MIU G3",
-     "Magneti Marelli IAW 15P"
+     "Magneti Marelli IAW 15P",
+     "Magneti Marelli MIU1"
     ],
     "definition_families": [
      "Marelli MIU G3",
@@ -50159,14 +50203,7 @@
      "Magneti Marelli MIU1"
     ],
     "ecu_families": null,
-    "blocked_families": [
-     {
-      "family": "Magneti Marelli MIU1",
-      "profile": "miu1",
-      "stage": "edit",
-      "reason": "no checksum path exists, so an edited image could not be certified"
-     }
-    ]
+    "blocked_families": []
    },
    {
     "make": "Royal Enfield",
@@ -50962,6 +50999,141 @@
       "display_name": "Magneti Marelli MIU G3",
       "transport": "kline",
       "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 4530xxxx V1.04",
+        "xdf_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 4530xxxx V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 464CDABL V1.04",
+        "xdf_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 464CDABL V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 3417BN15 V1.00",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 3417BN15 V1.00"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 V1.03",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 V1.03"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+         "MIUG3_Piaggio_GTS300_V2_V1.03.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miu1",
+      "family": "Magneti Marelli MIU1",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "transport": "kline",
+      "confidence": "unknown",
       "definitions": [],
       "stages": [
        {
@@ -50991,7 +51163,7 @@
         "status": "report-only",
         "route": "program-frame",
         "families": [
-         "marelli_miug3"
+         "marelli_miu1"
         ],
         "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
        },
@@ -50999,7 +51171,7 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+        "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
        }
       ],
       "tunable_now": false,
@@ -51012,11 +51184,15 @@
      }
     ],
     "unmapped": false,
-    "tunable_now": false,
-    "startable": false,
+    "tunable_now": true,
+    "startable": true,
     "authored_only_families": [],
-    "editable_families": [],
-    "definition_families": [],
+    "editable_families": [
+     "Marelli MIU G3"
+    ],
+    "definition_families": [
+     "Marelli MIU G3"
+    ],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51115,7 +51291,7 @@
   ],
   "summary": {
    "makes": 20,
-   "tunable_offline": 11,
+   "tunable_offline": 12,
    "tunable_makes": [
     "Aprilia",
     "Buell",
@@ -51127,10 +51303,11 @@
     "Moto Guzzi",
     "Moto Morini",
     "Piaggio",
-    "Scomadi"
+    "Scomadi",
+    "Vespa"
    ],
    "editable_on_authored_only": [],
-   "startable": 13,
+   "startable": 14,
    "startable_makes": [
     "Aprilia",
     "BMW Motorrad",
@@ -51144,7 +51321,8 @@
     "Moto Guzzi",
     "Moto Morini",
     "Piaggio",
-    "Scomadi"
+    "Scomadi",
+    "Vespa"
    ],
    "profiles": 41,
    "with_definitions": 17,

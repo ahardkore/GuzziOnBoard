@@ -31,7 +31,7 @@ CHECKS = BUNDLE / "test_iaw_codecs.py"
 
 # Written against 16 checks. If the bundle loses or renames one, the gate below
 # narrows silently and still reports green, so the count is asserted too.
-EXPECTED_CHECKS = 16
+EXPECTED_CHECKS = 21
 
 
 def _load_bundle_checks() -> list[tuple[str, object]]:

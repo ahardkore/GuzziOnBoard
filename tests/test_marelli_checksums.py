@@ -350,18 +350,80 @@ def test_iawmiug3_rejects_an_image_of_the_wrong_size():
     assert cs.verify_marelli_miug3(bytes(0x40000)) is None
 
 
+# ---------------------------------------------------------------- MIU1
+
+def _miu1_image(seed: int = 7, size: int = cs.MIU1_IMAGE_SIZE) -> bytearray:
+    """A synthetic image carrying the writer's own upload header.
+
+    The magic at 0x1FFF8 is not decoration: it is the admission gate
+    :func:`verify_marelli_miu1` uses to tell a MIU1 file from a 0x50000 image
+    of another family, so a fixture without it would be testing nothing.
+    """
+    rnd = random.Random(seed)
+    img = bytearray(rnd.randrange(256) for _ in range(size))
+    img[cs.MIU1_UPLOAD_MAGIC_OFFSET:cs.MIU1_UPLOAD_MAGIC_OFFSET + 8] = cs.MIU1_UPLOAD_MAGIC
+    return img
+
+
+def test_iawmiu1_sums_the_window_the_writer_walks():
+    # IAWMIUWriter V0.01: 0x20000..0x4FFFE accumulated (@0x4059a5-@0x4059d9),
+    # so 0x20000..0x4FFFD are the summed bytes. Words at 0x4FFFE are the
+    # writer's own marker and value, and must not count.
+    img = _miu1_image()
+    record = cs.verify_marelli_miu1(bytes(img))
+    assert record['computed'] == sum(img[0x20000:0x4FFFE]) & 0xFFFF
+    assert record['start'] == 0x20000 and record['end'] == 0x4FFFD
+    assert record['verdict'] == 'report-only'
+    assert 'ok' not in record
+
+
+def test_iawmiu1_ignores_everything_outside_its_window():
+    img = bytearray(cs.MIU1_IMAGE_SIZE)
+    img[cs.MIU1_UPLOAD_MAGIC_OFFSET:cs.MIU1_UPLOAD_MAGIC_OFFSET + 8] = cs.MIU1_UPLOAD_MAGIC
+    img[0x00000:cs.MIU1_UPLOAD_MAGIC_OFFSET] = b'\xFF' * cs.MIU1_UPLOAD_MAGIC_OFFSET
+    img[0x4FFFE:0x50000] = b'\xFF\xFF'
+    assert cs.verify_marelli_miu1(bytes(img))['computed'] == 0
+
+
+def test_iawmiu1_refuses_a_0x50000_file_it_cannot_prove_is_a_miu1():
+    # A 0x50000 5AM image is the same size and its own sum window starts at
+    # 0x4000, so size alone cannot separate the families. Without the writer's
+    # upload magic the file is not claimed - and 5x still recognises it.
+    plain = bytearray(0x50000)
+    assert cs.verify_marelli_miu1(bytes(plain)) is None
+    assert cs.verify_marelli_5x(bytes(plain)) is not None
+
+
+def test_iawmiu1_rejects_a_size_the_writer_never_writes():
+    # The writer's own geometry is 0x50000; 0x80000 is MIU G3's device.
+    assert cs.verify_marelli_miu1(bytes(0x80000)) is None
+    assert cs.verify_marelli_miu1(bytes(0x4C000)) is None
+
+
+def test_the_miu1_window_is_the_miug3_window_one_device_smaller():
+    # The two rules are the same writer lineage, so pin the relationship rather
+    # than letting a later edit drift one of them silently.
+    assert cs.MIU1_SUM_START == cs.MIUG3_SUM_START
+    assert cs.MIUG3_IMAGE_SIZE - cs.MIUG3_SUM_END == 1
+    assert cs.MIU1_IMAGE_SIZE - cs.MIU1_SUM_END == 3   # 0x4FFFE/0x4FFFF excluded
+    assert cs.MIU1_IMAGE_SIZE == 0x50000
+
+
 # ------------------------------------------------------- registry invariants
 def test_report_only_families_are_not_dressed_up_as_verifiers():
     # A VERIFIERS entry implies a stored value and a repairer. The program-frame
     # families have neither, so they must live only in PROGRAM_FRAME_CHECKS.
     assert 'marelli_5x' not in cs.VERIFIERS
     assert 'marelli_miug3' not in cs.VERIFIERS
-    assert set(cs.PROGRAM_FRAME_CHECKS) == {'marelli_5x', 'marelli_miug3'}
+    assert 'marelli_miu1' not in cs.VERIFIERS
+    assert set(cs.PROGRAM_FRAME_CHECKS) == {
+        'marelli_5x', 'marelli_miug3', 'marelli_miu1'}
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
 
 
 def test_every_marelli_family_carries_its_confirmation_status():
-    for family in ('marelli_7sm', 'marelli_5x', 'marelli_miug3', 'marelli_15x'):
+    for family in ('marelli_7sm', 'marelli_5x', 'marelli_miug3', 'marelli_miu1',
+                   'marelli_15x'):
         assert family in cs.ALGORITHM_METADATA
         meta = cs.ALGORITHM_METADATA[family]
         assert meta['tested'] == '', f'{family} has no bench-tested image yet'
@@ -373,7 +435,7 @@ def test_registry_sizes_match_the_re_targets_workbench_row():
     # docs/REVERSE_ENGINEERING_TARGETS.md quotes these counts in its workbench
     # row; when a family is added, both that row and this pin must move together.
     assert len(cs.VERIFIERS) == 11
-    assert len(cs.PROGRAM_FRAME_CHECKS) == 2
+    assert len(cs.PROGRAM_FRAME_CHECKS) == 3
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
 
 

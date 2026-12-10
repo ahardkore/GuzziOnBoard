@@ -97,7 +97,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
 | `mbc1` | Magneti Marelli MBC1 | GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
-| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. |
+| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
 | `miug3` | Marelli MIU G3 | Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
 | `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
@@ -256,11 +256,15 @@ reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum
 is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
-Current shape: **19 makes, 39 make↔profile routes, 16 distinct ECU profiles
-carrying a definition, 12 makes with at least one definition, 10 makes that can
+Current shape: **20 makes, 58 make↔profile routes, 17 distinct ECU profiles
+carrying a definition, 14 makes with at least one definition, 12 makes that can
 also certify an edit, `flash_open: 0`.** A definition is what makes a make
 *startable*; editing and certifying additionally need a checksum path, and two
-makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. Those are
+makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. `Vespa` moved
+from `definition` to **flash** on 2026-12-09: four MIU G3 files name the Vespa
+GTS300 in their own text, so they are now attributed to it as well as to
+Piaggio, and Vespa's MIU1 half gains an edit stage from the recovered MIU1
+checksum (§3.4 of the GuzziDiag analysis). Those are
 reported as `edit` blocked rather than as editable, and the bench names the
 family so "author a definition" and "this family has no checksum path" stay
 distinguishable. The per-make counts below sum higher than 16 because a family is
@@ -279,18 +283,18 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
 | Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
-| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`<br>`edit` — `miu1` |
+| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`, `miu1` (the MIU1 byte sum was recovered on 2026-12-09) |
 | Scomadi | 1 | 1 | 1 | **flash** — `miug3` |
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
 | Suzuki | 8 | 0 | 14 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research`, `suzuki_hayabusa_gen2_research` |
 | Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
-| Vespa | 1 | 0 | 6 | `definition` — `miug3` |
+| Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`edit` — `miu1` |
 | Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
-and it is `blocked` for every one of the 39 routes. `tune_bench.py readiness`
+and it is `blocked` for every one of the 58 routes. `tune_bench.py readiness`
 prints the same table from the same function, so this document cannot drift
 from the code without a test noticing.
 

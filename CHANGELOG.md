@@ -2,6 +2,29 @@
 
 ### Added
 
+- **MIU1's calibration checksum, recovered from the writer that flashes it —
+  and Vespa becomes a tunable make.** `IAWMIUWriter_V0.01.exe` had shipped in
+  `vendor/guzzidiag/tools/` unread; it is now disassembled and the rule
+  transcribed: a byte sum of `0x20000`–`0x4FFFD` carried in the `31 01` program
+  frame (`0x40599b`–`0x4059d9`, bound at `0x4059a5`, `0x50000` device geometry at
+  `0x4055ef`). Same shape as the MIU G3 rule one device size smaller, and the
+  three "stop two bytes short of the region end" families now agree. It ships as
+  `marelli_miu1`, report-only like `marelli_5x` and `marelli_miug3`: there is no
+  stored field to compare against, so it reports the value a writer would send
+  and never claims `ok`. Uniquely among the report-only families it can be
+  **identified from bytes alone**, because the writer's upload magic is stamped
+  at `0x1FFF8` — which it has to be, since `0x50000` is also a valid 5AM size.
+  The `miu1` profile is routed to it, so Piaggio's Beverly / MP3 / X7 / X8 /
+  Carnaby and Vespa's GTS 250 / GTV / LX are editable rather than blocked.
+- **Vespa gets its definitions from files that name it.** Four bundled MIU G3
+  files carry `IAW MIUG Vespa GTS300` in their own category text and one is
+  titled `GTS300`; they were attributed to Piaggio only, so Vespa — six catalog
+  models — had no definition and could not start. They now serve both makes
+  (`catalog.json` `used_by`), Vespa gains `miu1` as a second route, and a test
+  refuses any file attributed to Vespa that does not say "Vespa" in its own
+  bytes. Makes editable offline: **11 → 12**, startable **13 → 14**, routes
+  **39 → 58**, and `flash_open` stays **0**.
+
 - **A checksum verdict now has three states, and the middle one is the honest
   one.** Harley-Davidson and Kawasaki were both reading `unavailable`, which
   conflated "a checksum exists and we have not implemented it" with "we have not

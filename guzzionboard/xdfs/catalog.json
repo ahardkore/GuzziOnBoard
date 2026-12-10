@@ -1358,6 +1358,10 @@
       {
         "brand": "piaggio",
         "label": "Piaggio GTS300 3417BN15 V1.00"
+      },
+      {
+        "brand": "vespa",
+        "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
       }
     ]
   },
@@ -1373,6 +1377,10 @@
       {
         "brand": "piaggio",
         "label": "Piaggio GTS300 4530xxxx V1.04"
+      },
+      {
+        "brand": "vespa",
+        "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
       }
     ]
   },
@@ -1388,6 +1396,10 @@
       {
         "brand": "piaggio",
         "label": "Piaggio GTS300 464CDABL V1.04"
+      },
+      {
+        "brand": "vespa",
+        "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
       }
     ]
   },
@@ -1403,6 +1415,10 @@
       {
         "brand": "piaggio",
         "label": "Piaggio GTS300 V1.03"
+      },
+      {
+        "brand": "vespa",
+        "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
       }
     ]
   },

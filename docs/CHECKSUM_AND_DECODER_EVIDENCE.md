@@ -221,6 +221,13 @@ add to 0x1FE, so they do not disturb the sum), 0x80000 image
   an Aprilia definition place the first record at the same address. The covered
   range and the sum definition are still unknown, so no algorithm is claimed.
   See [reverse engineering targets](REVERSE_ENGINEERING_TARGETS.md).
+- **Superseded for 5x, MIU G3 and MIU1, 2026-12-09:** the public-oracle search
+  found nothing, but the closed GuzziDiag *writers* did. Disassembly yielded
+  `0x4000`–`0x4FFFD` (5x), `0x20000`–`0x7FFFF` (MIU G3) and `0x20000`–`0x4FFFD`
+  (MIU1) byte sums, each carried in the `31 01` program frame rather than stored
+  in the image — so all three are report-only, and none can be mistaken for a
+  verified field. MIU1 is the newest of the three (§3.4 of the
+  [GuzziDiag analysis](GUZZIDIAG_BINARY_ANALYSIS.md)).
 
 ## 3. How to derive a checksum you have no documentation for
 
@@ -320,6 +327,7 @@ contradicts itself, and no derived number where it does. The detail lives in
 | Royal Enfield 650 | OBD-II PID reading list (already in the OBD explorer) | The Hunter 350 keyed checksum: no public derivation, treat as blocked |
 | IAW 7SM | Record addresses `0x8FF9A`/`0x8FF9C`, `0x8FF9E`/`0x8FFA0`, `0x8FFE2`/`0x8FFE4`, each 16-bit, complement rule stated in the definition | The covered range, the sum definition, and one stock image to test both against |
 | MIU G3 | Nothing: no definition names a checksum, and the library declares no `<XDFCHECKSUM>` region for it | Geometry, algorithm, and two images per family |
+| MIU1 | Nothing in any definition, and nothing in the public oracles | Recovered from `IAWMIUWriter V0.01` instead: `0x20000`–`0x4FFFD` byte sum in the program frame, recognised by its `0x50000` size **and** the writer's upload magic at `0x1FFF8`. What is still missing is one MIU1 image to confirm both against |
 | Energica | Frames referenced in third-party DBCs | Licence and confirmation |
 
 ## 5. What we would build from this, and in what order

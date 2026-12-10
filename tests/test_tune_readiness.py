@@ -432,7 +432,7 @@ def test_the_api_exposes_readiness_and_the_gap(api):
     status, body = api.get_tune_readiness({})
     assert status == 200 and body["summary"]["makes"] >= 19
     status, body = api.get_tune_definitions({})
-    assert status == 200 and body["gaps"]["count"] >= 7
+    assert status == 200 and body["gaps"]["count"] >= 6
 
 
 def test_every_tune_route_is_named_in_the_route_tables():
@@ -1146,8 +1146,8 @@ def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
 
     assert main(["readiness"]) == 0
     text = capsys.readouterr().out
-    assert "11 editable offline" in text
-    assert "13 startable" in text
+    assert "12 editable offline" in text
+    assert "14 startable" in text
     assert "BMW Motorrad       10 models  edit blocked: Magneti Marelli MBC1 (edit)" in text
     assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
 
@@ -1504,3 +1504,57 @@ def test_the_bench_refuses_an_unattributed_payload(tmp_path, sandbox, capsys):
     }), encoding="utf-8")
     assert bench.main(["author", "--payload", str(payload), "--yes"]) == 1
     assert "provenance" in capsys.readouterr().err
+
+
+# -- attribution is evidence, not a folder name -----------------------------
+#
+# Two makes gained editable families in this pass and both rested on a claim
+# that lives outside this code: Piaggio's MIU1 checksum was recovered from the
+# writer, and four MIU G3 files name "Vespa GTS300" in their own text. Pin the
+# second here, because a file attributed to the wrong brand is exactly how a
+# readiness table starts overstating coverage.
+
+def test_vespa_gets_definitions_only_from_files_that_name_it():
+    from guzzionboard import maps
+
+    vespa = tune_readiness.make_readiness("Vespa")
+    files = {f for p in vespa["profiles"] for f in p["stages"][0].get("files", [])}
+    assert files, "Vespa has no definition at all"
+    for name in files:
+        text = (ROOT / "guzzionboard" / "xdfs" / "piaggio" / name).read_text(
+            encoding="ISO-8859-1", errors="replace").lower()
+        assert "vespa" in text, f"{name} is attributed to Vespa but never says so"
+
+
+def test_a_vespa_attribution_is_a_second_make_not_a_rewrite_of_the_first():
+    # The same file serves Piaggio and Vespa; adding Vespa must not have stolen
+    # the file from the make that already had it.
+    for name in ("MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+                 "MIUG3_Piaggio_GTS300_V2_V1.03.xdf"):
+        for make in ("Piaggio", "Vespa"):
+            assert tune_readiness._row_belongs_to_make({"used_by": [
+                {"brand": "piaggio", "label": "x"}, {"brand": "vespa", "label": "y"},
+            ]}, make), (name, make)
+    piaggio = tune_readiness.make_readiness("Piaggio")
+    assert piaggio["tunable_now"] is True
+    assert "Marelli MIU G3" in piaggio["editable_families"]
+
+
+def test_miu1_is_editable_because_the_writer_supplies_the_checksum():
+    """"Piaggio cannot tune its MIU1 bikes" was true until the rule was read.
+
+    The edit stage needs a checksum *path*, and MIU1's had never been recovered
+    from IAWMIUWriter V0.01. This pins that the family is now routed: a model
+    that gains a definition must gain an edit stage, or the readiness table and
+    the definition archive disagree.
+    """
+    for make in ("Piaggio",):
+        profile = next(p for p in tune_readiness.make_readiness(make)["profiles"]
+                       if p["profile"] == "miu1")
+        assert profile["definitions"], "the MIU1 definition must still ship"
+        checksum = next(s for s in profile["stages"] if s["stage"] == "checksum")
+        edit = next(s for s in profile["stages"] if s["stage"] == "edit")
+        assert checksum["families"] == ["marelli_miu1"]
+        assert checksum["status"] == "report-only"
+        assert edit["status"] == "offline"
+        assert profile["tunable_now"] is True

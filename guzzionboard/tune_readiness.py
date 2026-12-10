@@ -67,6 +67,9 @@ MAKE_PROFILE = {
     "Scomadi": "miug3",
     "Suzuki": "suzuki_gsxr1000_2004",
     "Triumph": "triumph_bonneville_865_2009",
+    # Vespa's own small-block models split across two families: GTS/GTV/LX/S and
+    # the 946/Primavera Sprint run MIU G3 or MIU1 depending on year, and the
+    # archive attributes "IAW MIUG Vespa GTS300" files to the Vespa brand.
     "Vespa": "miug3",
     "Yamaha": "yamaha_kline_research",
 }
@@ -78,6 +81,7 @@ MAKE_ALTERNATE_PROFILES = {
     "Honda": ("honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel"),
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
     "Piaggio": ("15p", "miu1"),
+    "Vespa": ("miu1",),
     "Harley-Davidson": ("harley_j1850_harleydroid",),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
@@ -173,6 +177,7 @@ FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     "5am": ("marelli_5x",),
     "59m": ("marelli_5x",),
     "miug3": ("marelli_miug3",),
+    "miu1": ("marelli_miu1",),
 }
 
 #: Human labels for the brand groups, kept next to the definition catalog's own

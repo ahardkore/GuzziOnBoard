@@ -52486,7 +52486,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -52827,7 +52828,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -53168,7 +53170,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -53922,7 +53925,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {

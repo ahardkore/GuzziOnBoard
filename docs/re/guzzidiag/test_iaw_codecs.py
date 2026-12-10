@@ -123,6 +123,42 @@ def test_miug3_sum_covers_0x20000_to_0x7ffff():
     assert c.miug3_checksum(image) == (0x7FFFF - 0x20000 + 1) & 0xFFFF
 
 
+# --- MIU1 ------------------------------------------------------------------
+# IAWMIUWriter V0.01 @0x40599b-0x4059d9, bound @0x4059a5, geometry @0x4055ef.
+
+def test_miu1_sum_covers_0x20000_to_0x4fffd():
+    image = bytearray(0x50000)
+    image[0x20000:0x4FFFE] = b'\x01' * (0x4FFFE - 0x20000)
+    assert c.miu1_checksum(image) == (0x4FFFE - 0x20000) & 0xFFFF
+
+
+def test_miu1_reserves_the_two_words_the_writer_stamps():
+    # 0x4FFFE and 0x4FFFF are the writer's 0xFFFF marker and the value itself;
+    # a stock image's own two bytes there must not change the sum.
+    base = bytearray(0x50000)
+    stamped = bytearray(0x50000)
+    stamped[0x4FFFE:0x50000] = b'\xFF\xFF'
+    assert c.miu1_checksum(base) == c.miu1_checksum(stamped) == 0
+
+
+def test_miu1_ignores_everything_below_its_window():
+    image = bytearray(0x50000)
+    image[0x00000:0x20000] = b'\xFF' * 0x20000
+    assert c.miu1_checksum(image) == 0
+
+
+def test_miu1_requires_the_exact_0x50000_device() -> None:
+    # 0x80000 is MIU G3's device, not MIU1's; the writer asks for 0x50000.
+    for size in (0x4FFFF, 0x50001, 0x80000):
+        with pytest.raises(ValueError):
+            c.miu1_checksum(bytes(size))
+
+
+def test_miu1_stamps_the_same_upload_magic_as_5x_and_miug3():
+    assert c.MIU1_UPLOAD_MAGIC == c.UPLOAD_MAGIC
+    assert c.MIU1_UPLOAD_MAGIC_OFFSET == 0x1FFF8
+
+
 # --- 7SM -------------------------------------------------------------------
 
 

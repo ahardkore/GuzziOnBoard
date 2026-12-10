@@ -55,6 +55,9 @@ Algorithms (13 families):
                      stored in a labelled field.
   - marelli_miug3:   Magneti Marelli MIU G3; byte sum of 0x20000..0x7FFFF, sent
                      in the program frame.
+  - marelli_miu1:    Magneti Marelli MIU1 / MIU G1 (Piaggio / Vespa / Gilera
+                     small-block); byte sum of 0x20000..0x4FFFD, sent in the
+                     program frame. Same shape as MIU G3, different window.
   - marelli_15x:     Magneti Marelli IAW 15M / 15RC / 15P; big-endian 16-bit
                      word sum over [bound, 0x10000), where bound is the first
                      non-FF byte found in 0x1000..0x3FFF (stored as offset &
@@ -64,9 +67,10 @@ Algorithms (13 families):
                      Recognised only in decoded form: the FA 00 cold jump
                      vector at 0xFFFE must be present.
 
-The four marelli_* families are transcribed from disassembly of the closed
+The five marelli_* families are transcribed from disassembly of the closed
 GuzziDiag writers that ship in vendor/guzzidiag/tools/ (IAW7SMWriter V0.08,
-IAW5xWriter V0.24, IAWMIUG3Writer V0.06, IAW15xWriter V0.27); the derivation,
+IAW5xWriter V0.24, IAWMIUG3Writer V0.06, IAW15xWriter V0.27, IAWMIUWriter
+V0.01); the derivation,
 every code address and the ranking of what is still unconfirmed are in
 docs/GUZZIDIAG_BINARY_ANALYSIS.md. They are verify_* + repair_* on local file
 images exactly like the families above: no transport, no ECU communication.
@@ -362,6 +366,21 @@ MIUG3_IMAGE_SIZE = 0x80000
 MIUG3_SUM_START = 0x20000
 MIUG3_SUM_END = 0x7FFFF
 
+#: MIU1 (MIU G1) is the same shape as MIU G3 one generation earlier: the same
+#: 0x20000 start and the same "stop two bytes short of the region end" rule,
+#: over a 0x50000-byte device instead of 0x80000. IAWMIUWriter V0.01 picks the
+#: device geometry as 0x50000 (@0x4055ef) and walks 0x20000..0x4FFFE
+#: (@0x40599b..@0x4059d9, bound ``cmp $0x4fffe`` at @0x4059a5), so the summed
+#: bytes are 0x20000..0x4FFFD - the two words at 0x4FFFE are the writer's
+#: 0xFFFF stamp and the value it carries in the 31 01 frame (@0x4059db).
+MIU1_IMAGE_SIZE = 0x50000
+MIU1_SUM_START = 0x20000
+MIU1_SUM_END = 0x4FFFD
+#: The writer's own 16-byte upload header and its 0xC2 07 16 33 6F EB B0 1D
+#: magic, which sits at 0x1FFF8 (@0x405a31..@0x405a5c).
+MIU1_UPLOAD_MAGIC = bytes((0xC2, 0x07, 0x16, 0x33, 0x6F, 0xEB, 0xB0, 0x1D))
+MIU1_UPLOAD_MAGIC_OFFSET = 0x1FFF8
+
 #: 15x admission and geometry, all from IAW15xWriter V0.27's local file
 #: routine (0x4036b3..0x403b35): the file must be exactly 0x10000 bytes and
 #: must carry the "cold jump vector" marker FA 00 at 0xFFFE, which the writer
@@ -554,6 +573,40 @@ def verify_marelli_miug3(img: bytes):
         'computed': values,
         'verdict': 'report-only',
         'note': 'sent in the 31 01 program frame; nothing in the image to compare against',
+    }
+
+
+def verify_marelli_miu1(img: bytes):
+    """MIU1: byte sum of 0x20000..0x4FFFD, sent in the program frame.
+
+    IAWMIUWriter V0.01 @0x4059a5..@0x4059d9 accumulates zero-extended bytes
+    from 0x20000 up to and including 0x4FFFE into the 16-bit header field at
+    ``0x5d``, and @0x405b41 hands that field to the 31 01 program call.
+
+    The image is recognised by size plus the writer's own upload magic at
+    0x1FFF8: this is the one family here where the pre-program header is
+    visible in a real dump, so a 0x50000 file that lacks it is *not* silently
+    checksummed as a MIU1 - a plain 0x50000 5AM image would otherwise look
+    identical in shape. ``ok`` is unset for the same reason as the other
+    program-frame families: there is no stored field to compare against.
+    """
+    img = bytes(img)
+    if len(img) != MIU1_IMAGE_SIZE:
+        return None
+    if img[MIU1_UPLOAD_MAGIC_OFFSET:MIU1_UPLOAD_MAGIC_OFFSET + 8] != MIU1_UPLOAD_MAGIC:
+        return None
+    values = sum(img[MIU1_SUM_START:MIU1_SUM_END + 1]) & 0xFFFF
+    return {
+        'algorithm': 'marelli_miu1',
+        'label': (f'byte sum 0x{MIU1_SUM_START:05X}..0x{MIU1_SUM_END:05X} '
+                  '(program-frame value)'),
+        'checksum_offset': None,
+        'start': MIU1_SUM_START,
+        'end': MIU1_SUM_END,
+        'computed': values,
+        'verdict': 'report-only',
+        'note': ('sent in the 31 01 program frame; the words at 0x4FFFE are the '
+                 "writer's own 0xFFFF marker and the value, not a stock field"),
     }
 
 
@@ -755,6 +808,7 @@ VERIFIERS = {
 PROGRAM_FRAME_CHECKS = {
     'marelli_5x': verify_marelli_5x,
     'marelli_miug3': verify_marelli_miug3,
+    'marelli_miu1': verify_marelli_miu1,
 }
 
 
@@ -841,6 +895,23 @@ ALGORITHM_METADATA = {
             'The value is not stored in the image: it is sent in the 31 01 program frame, so '
             'this family is report-only. Range boundaries are from loop bounds and have not '
             'been confirmed against an accepted image.'
+        ),
+    },
+    'marelli_miu1': {
+        'label': 'Magneti Marelli MIU1 / MIU G1 (0x20000..0x4FFFD byte sum)',
+        'tested': '',
+        'confirmation': (
+            'algorithm read from IAWMIUWriter V0.01 disassembly (@0x40599b-@0x4059d9, '
+            'bound @0x4059a5, device geometry @0x4055ef, frame stamp @0x4059db-@0x405a2e, '
+            '31 01 hand-off @0x405b41). The window shape is the same one this project '
+            'already ships for MIU G3 from IAWMIUG3Writer V0.06 (@0x40550c-@0x405542) - '
+            'same 0x20000 start, same "stop two bytes short of the region end" rule - but '
+            'that is a shared writer lineage, not an independent confirmation'
+        ),
+        'caveat': (
+            'The value is not stored in the image: it is sent in the 31 01 program frame, '
+            'so this family is report-only. The 0x50000 device size and the upload-magic '
+            'gate come from the writer; no MIU1 image has been read here to confirm them.'
         ),
     },
     'marelli_15x': {

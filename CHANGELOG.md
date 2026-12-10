@@ -2,6 +2,34 @@
 
 ### Added
 
+- **Buell is no longer an orphan, because its evidence improved.** The 13 Buell
+  research definitions shipped against no catalog vehicle, so the readiness view
+  counted them as orphans rather than inventing a fitment. The Buell pass
+  established the two things the 2026-12-08 audit could not: the EEPROM page
+  model (pages 1..N back to back, then page-0 bytes appended - last for BUEIB,
+  first for BUE2D), and that **the hardware stores no in-image calibration
+  checksum**. The scan tested every span of at least `0x40` bytes in two
+  independent images for a stored byte or word sum in both conventions and both
+  byte orders, filtered to geometries the two images share, and calibrated the
+  result against same-size random data: **340 shared geometries for the real pair
+  against 587 for noise**. XBTune's burn path verifies by re-reading, has no
+  checksum step, and its only checksum is the frame XOR it documents as weak. So
+  `buell_ddfi_eeprom` now exists, two inferred vehicle rows point at it, and the
+  orphan list is empty.
+- **`not-applicable` is now a checksum verdict, distinct from `unavailable`.** A
+  family whose images carry no checksum needs nothing recomputed after an edit; a
+  family whose images carry one this project has not implemented may reject the
+  edit. `catalog/in_image_checksum.json` records the verdict with its evidence and
+  limits, `guzzionboard/in_image_checksum.py` reruns the scan, and the validator
+  refuses `absent` on fewer than two images or without stated limits. Buell is
+  editable offline as a result; `flash` stays blocked, because no transport is
+  implemented and a burn with nothing to verify can only be read back.
+- **Orphans are computed, not listed.** `orphan_definitions()` used to read a
+  hardcoded Buell entry, which would have kept reporting 13 orphans forever after
+  they gained a profile and would have missed the next family that lost one. It
+  now derives the answer from the join; a test removes the mapping and checks the
+  report comes back.
+
 - **Every changed byte between two images can be located, one site at a time.**
   `guzzionboard/changed_sites.py` and `scripts/tune_bench.py sites` group the
   differences into sites and label each as `calibration` (inside a table the

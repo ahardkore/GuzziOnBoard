@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 61,
-   "vehicle_count": 638,
-   "model_count": 541,
+   "ecu_count": 62,
+   "vehicle_count": 640,
+   "model_count": 543,
    "year_range": [
     1990,
     2026
@@ -820,6 +820,42 @@
      "session": {
       "physical_supported": false,
       "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "buell_ddfi_eeprom",
+     "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+     "display_name": "Buell DDFI EEPROM (offline research)",
+     "transport": "none",
+     "confidence": "documented",
+     "years": "2003-2010",
+     "notes": "Offline EEPROM calibration research only: no session is opened by this profile and no capability is claimed. The family is a 1206-byte EEPROM page image, read and written over a 9600-baud serial framed exchange by public implementations (XBTune, EcmDroid). Thirteen bundled research definitions cover 19 ECM ID prefixes. Two of this profile's claims are evidenced here rather than assumed: the image model (pages 1..N back to back, then page-0 bytes appended at the end for BUEIB, at the start for BUE2D, per the ecmdroid page tables), and the absence of an in-image calibration checksum - an exhaustive stored-sum scan over two independent images found fewer shared checksum geometries than a random control, and the only slot a checksum could occupy in the OEM BUEIB image is zero. The serial protocol's XOR frame checksum exists and is weak; nothing certifies an edited image. The EEPROM write path is a separate, experimental, offline decision and is blocked in this profile.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kz6fittycent/XBTune (GPL-3.0-or-later, main 2026-11-19): crates/xbtune-proto/src/pdu.rs (frame layout, XOR checksum over sender..EOT), crates/xbtune-proto/src/eeprom.rs (page/chunk model, no checksum field), crates/xbtune-core/src/burn.rs (a burn verifies by re-reading each page, no checksum step)",
+      "https://github.com/kz6fittycent/XBTune/blob/main/data/ecmdroid.toml (page tables: BUEIB 1206/1210 with page 0 = 4 bytes at the end; BUE2D 3756/3796 with page 0 = 40 bytes at the start)",
+      "https://github.com/kz6fittycent/XBTune/tree/main/tests/fixtures (BUEIB.eeprom 1206 bytes sha256 8a0e14b3...a1025, BUE2D.eeprom 3796 bytes sha256 fed76f75...a4bd; the two images the checksum scan used)",
+      "https://github.com/ecmdroid/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e (EEPROM.get()/ECM.readEEPromPage() as ported by XBTune)",
+      "guzzionboard/catalog/in_image_checksum.json (the recorded 'no in-image checksum' verdict and its limits)",
+      "docs/audits/2026-12-08-buell-ddfi-public-research.md (the pinned-source audit this profile belongs to)"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "buell-ddfi-source-research",
+      "physical_supported": false,
+      "simulator_supported": false,
+      "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
      },
      "actuators": [],
      "routines": [],
@@ -2969,6 +3005,7 @@
   "makes": [
    "Aprilia",
    "BMW Motorrad",
+   "Buell",
    "Ducati",
    "GasGas",
    "Gilera",
@@ -12927,6 +12964,42 @@
     ]
    },
    {
+    "model": "XB12R",
+    "variants": [
+     {
+      "make": "Buell",
+      "model": "XB12R",
+      "year_from": 2004,
+      "year_to": 2010,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "1203",
+      "tps": "",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike.",
+      "confidence": "inferred",
+      "label": "XB12R (2004-2010)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "XB9SX",
+    "variants": [
+     {
+      "make": "Buell",
+      "model": "XB9SX",
+      "year_from": 2005,
+      "year_to": 2005,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "984",
+      "tps": "",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target.",
+      "confidence": "inferred",
+      "label": "XB9SX (2005-2005)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "XG500 Street 500",
     "variants": [
      {
@@ -18449,6 +18522,20 @@
     "year_from": 2008,
     "year_to": 2020,
     "ecu": "suzuki_hayabusa_gen2_research"
+   },
+   {
+    "make": "Buell",
+    "model": "XB9SX",
+    "year_from": 2005,
+    "year_to": 2005,
+    "ecu": "buell_ddfi_eeprom"
+   },
+   {
+    "make": "Buell",
+    "model": "XB12R",
+    "year_from": 2004,
+    "year_to": 2010,
+    "ecu": "buell_ddfi_eeprom"
    }
   ],
   "ecus": [
@@ -19981,6 +20068,43 @@
     "session": {
      "physical_supported": false,
      "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "buell_ddfi_eeprom",
+    "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+    "display_name": "Buell DDFI EEPROM (offline research)",
+    "transport": "none",
+    "confidence": "documented",
+    "years": "2003-2010",
+    "notes": "Offline EEPROM calibration research only: no session is opened by this profile and no capability is claimed. The family is a 1206-byte EEPROM page image, read and written over a 9600-baud serial framed exchange by public implementations (XBTune, EcmDroid). Thirteen bundled research definitions cover 19 ECM ID prefixes. Two of this profile's claims are evidenced here rather than assumed: the image model (pages 1..N back to back, then page-0 bytes appended at the end for BUEIB, at the start for BUE2D, per the ecmdroid page tables), and the absence of an in-image calibration checksum - an exhaustive stored-sum scan over two independent images found fewer shared checksum geometries than a random control, and the only slot a checksum could occupy in the OEM BUEIB image is zero. The serial protocol's XOR frame checksum exists and is weak; nothing certifies an edited image. The EEPROM write path is a separate, experimental, offline decision and is blocked in this profile.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kz6fittycent/XBTune (GPL-3.0-or-later, main 2026-11-19): crates/xbtune-proto/src/pdu.rs (frame layout, XOR checksum over sender..EOT), crates/xbtune-proto/src/eeprom.rs (page/chunk model, no checksum field), crates/xbtune-core/src/burn.rs (a burn verifies by re-reading each page, no checksum step)",
+     "https://github.com/kz6fittycent/XBTune/blob/main/data/ecmdroid.toml (page tables: BUEIB 1206/1210 with page 0 = 4 bytes at the end; BUE2D 3756/3796 with page 0 = 40 bytes at the start)",
+     "https://github.com/kz6fittycent/XBTune/tree/main/tests/fixtures (BUEIB.eeprom 1206 bytes sha256 8a0e14b3...a1025, BUE2D.eeprom 3796 bytes sha256 fed76f75...a4bd; the two images the checksum scan used)",
+     "https://github.com/ecmdroid/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e (EEPROM.get()/ECM.readEEPromPage() as ported by XBTune)",
+     "guzzionboard/catalog/in_image_checksum.json (the recorded 'no in-image checksum' verdict and its limits)",
+     "docs/audits/2026-12-08-buell-ddfi-public-research.md (the pinned-source audit this profile belongs to)"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "buell-ddfi-source-research",
+     "physical_supported": false,
+     "simulator_supported": false,
+     "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
     },
     "actuators": [],
     "routines": [],
@@ -33044,6 +33168,32 @@
    "confidence": "inferred",
    "label": "GSX1300R Hayabusa (2008-2020)",
    "can": {}
+  },
+  {
+   "make": "Buell",
+   "model": "XB9SX",
+   "year_from": 2005,
+   "year_to": 2005,
+   "ecu": "buell_ddfi_eeprom",
+   "displacement": "984",
+   "tps": "",
+   "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target.",
+   "confidence": "inferred",
+   "label": "XB9SX (2005-2005)",
+   "can": {}
+  },
+  {
+   "make": "Buell",
+   "model": "XB12R",
+   "year_from": 2004,
+   "year_to": 2010,
+   "ecu": "buell_ddfi_eeprom",
+   "displacement": "1203",
+   "tps": "",
+   "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike.",
+   "confidence": "inferred",
+   "label": "XB12R (2004-2010)",
+   "can": {}
   }
  ],
  "profiles": {
@@ -34622,6 +34772,28 @@
     "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
    },
    "identification": {}
+  },
+  "buell_ddfi_eeprom": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "BuellDDFIEEPROM(BUEIB/DDFI-2research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "buell-ddfi-source-research",
+    "physical_supported": false,
+    "simulator_supported": false,
+    "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
+   },
+   "identification": {
+    "available": false
+   }
   },
   "delphi_mt05_kline_research": {
    "parameters": {},
@@ -45212,6 +45384,304 @@
     ]
    },
    {
+    "make": "Buell",
+    "brand": "buell",
+    "models": [
+     "XB12R",
+     "XB9SX"
+    ],
+    "model_count": 2,
+    "profiles": [
+     {
+      "profile": "buell_ddfi_eeprom",
+      "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+      "display_name": "Buell DDFI EEPROM (offline research)",
+      "transport": "none",
+      "confidence": "documented",
+      "definitions": [
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R1D",
+        "label": "B3R1D / BUE1D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R1D_source_research.xdf",
+        "vendor_path": "buell/B3R1D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R1D / BUE1D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R2D",
+        "label": "B3R2D / BUE2D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R2D_source_research.xdf",
+        "vendor_path": "buell/B3R2D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R2D / BUE2D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R3D",
+        "label": "B3R3D / BUE3D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R3D_source_research.xdf",
+        "vendor_path": "buell/B3R3D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R3D / BUE3D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUECB",
+        "label": "BUECB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUECB_source_research.xdf",
+        "vendor_path": "buell/BUECB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUECB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEGB",
+        "label": "BUEGB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEGB_source_research.xdf",
+        "vendor_path": "buell/BUEGB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEGB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEGC",
+        "label": "BUEGC EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEGC_source_research.xdf",
+        "vendor_path": "buell/BUEGC_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEGC ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEIA",
+        "label": "BUEIA EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEIA_source_research.xdf",
+        "vendor_path": "buell/BUEIA_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEIB",
+        "label": "BUEIB / BUEIC / B2RIB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEIB_source_research.xdf",
+        "vendor_path": "buell/BUEIB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIB / BUEIC / B2RIB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEJA",
+        "label": "BUEJA / BUEKA EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEJA_source_research.xdf",
+        "vendor_path": "buell/BUEJA_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEJA / BUEKA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEOD",
+        "label": "BUEOD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEOD_source_research.xdf",
+        "vendor_path": "buell/BUEOD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEOD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEWD",
+        "label": "BUEWD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEWD_source_research.xdf",
+        "vendor_path": "buell/BUEWD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEWD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEYD",
+        "label": "BUEYD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEYD_source_research.xdf",
+        "vendor_path": "buell/BUEYD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEYD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEZD",
+        "label": "BUEZD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEZD_source_research.xdf",
+        "vendor_path": "buell/BUEZD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEZD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 13,
+        "files": [
+         "B3R1D_source_research.xdf",
+         "B3R2D_source_research.xdf",
+         "B3R3D_source_research.xdf",
+         "BUECB_source_research.xdf",
+         "BUEGB_source_research.xdf",
+         "BUEGC_source_research.xdf",
+         "BUEIA_source_research.xdf",
+         "BUEIB_source_research.xdf",
+         "BUEJA_source_research.xdf",
+         "BUEOD_source_research.xdf",
+         "BUEWD_source_research.xdf",
+         "BUEYD_source_research.xdf",
+         "BUEZD_source_research.xdf"
+        ],
+        "research_only": 13,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; this hardware stores no image checksum at all (2 images checked), so there is nothing to recompute - and nothing here certifies the result either"
+       },
+       {
+        "stage": "checksum",
+        "status": "not-applicable",
+        "route": "no-in-image-checksum",
+        "families": [],
+        "images_checked": 2,
+        "evidence": [
+         "kz6fittycent/XBTune tests/fixtures/BUEIB.eeprom (BUEIB, 1206 bytes, sha256 8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025) and tests/fixtures/BUE2D.eeprom (BUE2D, 3796 bytes, sha256 fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd), both GPL-3.0-or-later, audit 2026-12-08",
+         "XBTune CLAUDE.md: 'dump verifies by default: a chunk counts only when two consecutive reads agree (the XOR frame checksum misses some errors)' - so the project that writes these images does not rely on a stored image checksum and documents the frame XOR as weak",
+         "XBTune crates/xbtune-core/src/burn.rs verifies a burn by re-reading each page and comparing, and defines no checksum step; crates/xbtune-proto/src/eeprom.rs, the page/chunk model, has no checksum field at all",
+         "kz6fittycent/XBTune data/ecmdroid.toml page tables: BUEIB size 1206 / xsize 1210 with page 0 = 4 bytes at the end; BUE2D size 3756 / xsize 3796 with page 0 = 40 bytes at the start. The 4 trailing bytes of BUEIB are 00 00 00 00, so the only slot a checksum could occupy is empty in the shipped OEM image",
+         "The 13 bundled Buell definitions (guzzionboard/xdfs/buell/) declare no checksum element in any file"
+        ],
+        "limits": [
+         "Two images from one repository is a small sample, and they are different ECM IDs (BUEIB, BUE2D) rather than two copies of one calibration.",
+         "The search covers stored byte sums, stored 16-bit sums in both byte orders, and whole-image CRC-32 placed at a tail. A CRC placed at a fixed interior offset, a checksum over a span that does not end at the stored value, or a cryptographic signature would not be found by it.",
+         "Absence of an image checksum says nothing about the serial protocol's XOR frame checksum, which exists and is weak, nor about whether the ECM validates anything at run time.",
+         "No Buell ECM was read, written or observed while producing this verdict; it rests on the two files and the upstream source."
+        ],
+        "reason": "this hardware stores no calibration checksum inside the image, established over 2 independent images: an edited image needs nothing recomputed. Nothing in this project can certify one either - see the limits"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "startable": true,
+    "authored_only_families": [],
+    "editable_families": [
+     "Buell DDFI EEPROM (BUEIB / DDFI-2 research)"
+    ],
+    "definition_families": [
+     "Buell DDFI EEPROM (BUEIB / DDFI-2 research)"
+    ],
+    "ecu_families": null,
+    "blocked_families": []
+   },
+   {
     "make": "Ducati",
     "brand": "ducati",
     "models": [
@@ -50521,10 +50991,11 @@
    }
   ],
   "summary": {
-   "makes": 19,
-   "tunable_offline": 10,
+   "makes": 20,
+   "tunable_offline": 11,
    "tunable_makes": [
     "Aprilia",
+    "Buell",
     "Ducati",
     "GasGas",
     "Gilera",
@@ -50536,10 +51007,11 @@
     "Scomadi"
    ],
    "editable_on_authored_only": [],
-   "startable": 12,
+   "startable": 13,
    "startable_makes": [
     "Aprilia",
     "BMW Motorrad",
+    "Buell",
     "Ducati",
     "GasGas",
     "Gilera",
@@ -50551,47 +51023,11 @@
     "Piaggio",
     "Scomadi"
    ],
-   "profiles": 40,
-   "with_definitions": 16,
+   "profiles": 41,
+   "with_definitions": 17,
    "flash_open": 0,
    "unrouted_makes": [],
-   "orphan_definitions": [
-    {
-     "label": "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)",
-     "families": [
-      "B3R1D",
-      "B3R2D",
-      "B3R3D",
-      "BUECB",
-      "BUEGB",
-      "BUEGC",
-      "BUEIA",
-      "BUEIB",
-      "BUEJA",
-      "BUEOD",
-      "BUEWD",
-      "BUEYD",
-      "BUEZD"
-     ],
-     "definitions": 13,
-     "files": [
-      "B3R1D_source_research.xdf",
-      "B3R2D_source_research.xdf",
-      "B3R3D_source_research.xdf",
-      "BUECB_source_research.xdf",
-      "BUEGB_source_research.xdf",
-      "BUEGC_source_research.xdf",
-      "BUEIA_source_research.xdf",
-      "BUEIB_source_research.xdf",
-      "BUEJA_source_research.xdf",
-      "BUEOD_source_research.xdf",
-      "BUEWD_source_research.xdf",
-      "BUEYD_source_research.xdf",
-      "BUEZD_source_research.xdf"
-     ],
-     "reason": "these definitions ship and their tool chain is implemented, but no vehicle mapping ties this make to an ECU profile, so there is no catalog read/write gate to report against"
-    }
-   ]
+   "orphan_definitions": []
   },
   "stages": [
    "definition",

@@ -33,7 +33,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from . import ecu_image_checksums, maps
+from . import ecu_image_checksums, in_image_checksum, maps
 from .catalog import ecu_family_document, load_catalog
 from .checksums import ChecksumProvider, ChecksumUnavailable
 
@@ -49,6 +49,7 @@ STAGES = ("definition", "image", "edit", "checksum", "flash")
 #: common one and the alternatives are listed in ``MAKE_ALTERNATE_PROFILES``.
 MAKE_PROFILE = {
     "Aprilia": "5am",
+    "Buell": "buell_ddfi_eeprom",
     "BMW Motorrad": "mbc1",
     "Ducati": "5am",
     "GasGas": "15p",
@@ -92,6 +93,13 @@ MAKE_ALTERNATE_PROFILES = {
     "Triumph": ("triumph_can_research", "triumph_daytona_675_2012"),
 }
 
+#: Catalog profile -> the family id an in-image-checksum verdict is recorded
+#: under.  Explicit for the same reason as ``DEFINITION_FAMILIES``: a fuzzy join
+#: would one day attach "no checksum exists" to a family that has one.
+ABSENT_CHECKSUM_FAMILIES = {
+    "buell_ddfi_eeprom": "buell_ddfi_eeprom",
+}
+
 #: Definition ``family`` strings (from ``xdfs/catalog.json``) that belong to a
 #: catalog profile.  The two vocabularies grew up separately - a definition says
 #: "5AM", the catalog says ``5am`` - so the join is explicit and testable
@@ -118,6 +126,13 @@ DEFINITION_FAMILIES = {
     "honda_msx125_k26_911": ("MSX125-K26-911",),
     "honda_msx125_k26_sf": ("MSX125-K26-B13", "MSX125-K26-C31"),
     "honda_z125m_k0f": ("Z125M-K0F-A01",),
+    # The 13 definitions the archive actually ships, by their own family names.
+    # ORPHAN_FAMILIES repeats them so the orphan list stays honest if this join
+    # is ever removed; a test pins that the two lists cannot disagree silently.
+    "buell_ddfi_eeprom": (
+        "BUEIA", "BUEIB", "BUEJA", "BUECB", "BUEGB", "BUEGC", "BUEOD",
+        "BUEWD", "BUEYD", "BUEZD", "B3R1D", "B3R2D", "B3R3D",
+    ),
     "honda_pgmfi_research": (
         "HONDA-RESEARCH",
         "Honda Keihin VFR MGE-701",
@@ -132,12 +147,11 @@ DEFINITION_FAMILIES = {
 #: Buell, so a make-by-make view would otherwise drop all thirteen silently.
 #: Reported as an orphan rather than filed under some other make, which would be
 #: the more comfortable lie.
-ORPHAN_FAMILIES = {
-    "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)": (
-        "B3R1D", "B3R2D", "B3R3D", "BUECB", "BUEGB", "BUEGC",
-        "BUEIA", "BUEIB", "BUEJA", "BUEOD", "BUEWD", "BUEYD", "BUEZD",
-    ),
-}
+#: Empty now that ``buell_ddfi_eeprom`` exists and ``DEFINITION_FAMILIES`` maps
+#: the thirteen Buell files onto it.  The dict is kept rather than deleted so the
+#: mechanism stays exercised: a definition family with no profile still has to be
+#: reported somewhere instead of vanishing from a make-by-make view.
+ORPHAN_FAMILIES: dict[str, tuple[str, ...]] = {}
 
 #: The calibration checksum each **Marelli** definition family's images carry, by
 #: the algorithm names in :mod:`guzzionboard.ecu_image_checksums`, plus the two
@@ -506,6 +520,28 @@ def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> 
                 "provider claims that checksum name"
             ),
         }
+    # Two different "nothing available" cases read the same to a user and mean
+    # opposite things about the hardware.  A family whose images carry no
+    # checksum at all needs nothing recomputed after an edit; a family whose
+    # images carry one this project has not implemented may well reject the
+    # edit.  Only a recorded verdict may claim the first.
+    verdict = in_image_checksum.verdict_for(ABSENT_CHECKSUM_FAMILIES.get(profile_id, profile_id))
+    if verdict is not None and verdict.verdict == "absent":
+        return {
+            "stage": "checksum",
+            "status": "not-applicable",
+            "route": "no-in-image-checksum",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                "this hardware stores no calibration checksum inside the image, "
+                f"established over {verdict.images_checked} independent images: an "
+                "edited image needs nothing recomputed. Nothing in this project "
+                "can certify one either - see the limits"
+            ),
+        }
     return {
         "stage": "checksum",
         "status": "unavailable",
@@ -607,8 +643,13 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
     # fill and the result can only be verified by hand - a weaker case that is
     # labelled ``authored_only`` rather than hidden. It is never granted on top of
     # a shipped definition that is missing its checksum path.
+    # ``not-applicable`` is a recorded finding that the hardware stores no
+    # checksum, so an edit needs nothing recomputed - not a provider, not an
+    # algorithm.  It is admitted here only because a verdict with evidence
+    # behind it says so; ``unavailable`` still blocks.
     edit_ok = (
-        bool(definitions) and checksum["status"] in ("available", "report-only")
+        bool(definitions)
+        and checksum["status"] in ("available", "report-only", "not-applicable")
     ) or (bool(authored) and not definitions)
     edit_stage = {
         "stage": "edit",
@@ -618,6 +659,11 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
             "named tables can be rendered, edited and diffed offline; a built "
             "file is certified by the shipped hash-scoped provider"
             if edit_ok and checksum.get("route") == "provider" else
+            "named tables can be rendered, edited and diffed offline; this "
+            f"hardware stores no image checksum at all ({checksum['images_checked']} "
+            "images checked), so there is nothing to recompute - and nothing "
+            "here certifies the result either"
+            if edit_ok and checksum["status"] == "not-applicable" else
             "named tables can be rendered, edited and diffed offline; nothing "
             "certifies the result, because this family ships no checksum "
             "implementation and the definition declares none"
@@ -722,20 +768,31 @@ def unmapped_makes() -> list[str]:
 
 
 def orphan_definitions() -> list[dict]:
-    """Bundled definitions that belong to no make this catalog maps."""
-    out: list[dict] = []
-    for label, families in ORPHAN_FAMILIES.items():
-        rows = [
-            row for row in _definition_rows()
-            if str(row.get("family") or "") in families
-        ]
-        if not rows:
-            continue
+    """Bundled definitions that belong to no profile this catalog maps.
+
+    Computed from the join rather than from a list of known orphans: a family is
+    an orphan when it ships and no profile claims it.  That way a family gains or
+    loses its profile because the mapping changed, not because somebody
+    remembered to edit a constant - the previous version was a hardcoded Buell
+    entry and would have kept reporting 13 orphans forever after they had a
+    profile, or missed the next family that lost one.
+    """
+    claimed = {family for families in DEFINITION_FAMILIES.values() for family in families}
+    # Kept for a family that has to stay reported even while a mapping exists.
+    for families in ORPHAN_FAMILIES.values():
+        claimed -= set(families)
+    rows = [row for row in _definition_rows()
+            if str(row.get("family") or "") not in claimed]
+    if not rows:
+        return []
+    out = []
+    for brand in sorted({str(r.get("brand") or "") for r in rows}):
+        mine = [r for r in rows if str(r.get("brand") or "") == brand]
         out.append({
-            "label": label,
-            "families": list(families),
-            "definitions": len(rows),
-            "files": sorted({str(r.get("xdf_filename") or "") for r in rows}),
+            "label": f"{brand.title() or 'Unattributed'} definitions with no ECU profile",
+            "families": sorted({str(r.get("family") or "") for r in mine}),
+            "definitions": len(mine),
+            "files": sorted({str(r.get("xdf_filename") or "") for r in mine}),
             "reason": (
                 "these definitions ship and their tool chain is implemented, but "
                 "no vehicle mapping ties this make to an ECU profile, so there is "

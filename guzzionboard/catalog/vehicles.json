@@ -6232,6 +6232,28 @@
       "tps": "",
       "confidence": "inferred",
       "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum."
+    },
+    {
+      "make": "Buell",
+      "model": "XB9SX",
+      "year_from": 2005,
+      "year_to": 2005,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "984",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target."
+    },
+    {
+      "make": "Buell",
+      "model": "XB12R",
+      "year_from": 2004,
+      "year_to": 2010,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "1203",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike."
     }
   ]
 }

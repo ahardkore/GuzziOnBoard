@@ -1,0 +1,25 @@
+{
+  "schema": "guzzionboard.in-image-checksum/v1",
+  "note": "One verdict per ECU family: does the hardware store a calibration checksum inside the image at all? 'absent' is a claim about hardware and needs at least two independent images plus a stated boundary; 'unimplemented' is only a claim about this project. Absence of a verdict means nobody has looked, which is the same as 'unimplemented' for a user but is not asserted as a finding.",
+  "families": [
+    {
+      "family": "buell_ddfi_eeprom",
+      "verdict": "absent",
+      "images_checked": 2,
+      "method": "Exhaustive stored-sum search over every span of at least 0x40 bytes in each image, testing whether a byte sum or 16-bit word sum (big- or little-endian) equals, or complements to zero, a value stored at that span's own tail (1, 2 or 4 bytes). Every surviving geometry was then re-keyed relative to the file's own end and kept only if both independently sized images shared it; a same-size random-bytes control was run to calibrate how many such coincidences are expected by chance. Both stored-value conventions were tested - the sum of the span before the field, and the sum of the whole span with the field included - because a scan that tests one of them can report 'no checksum' when it means 'no checksum of that shape'. Result: 340 shared geometries for the two real images against 587 for equally sized random data, i.e. the real files share fewer than chance. A whole-image CRC-32 is not present at any tail position either. guzzionboard/in_image_checksum.py reruns both halves; tests/test_in_image_checksum.py pins the Buell numbers.",
+      "evidence": [
+        "kz6fittycent/XBTune tests/fixtures/BUEIB.eeprom (BUEIB, 1206 bytes, sha256 8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025) and tests/fixtures/BUE2D.eeprom (BUE2D, 3796 bytes, sha256 fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd), both GPL-3.0-or-later, audit 2026-12-08",
+        "XBTune CLAUDE.md: 'dump verifies by default: a chunk counts only when two consecutive reads agree (the XOR frame checksum misses some errors)' - so the project that writes these images does not rely on a stored image checksum and documents the frame XOR as weak",
+        "XBTune crates/xbtune-core/src/burn.rs verifies a burn by re-reading each page and comparing, and defines no checksum step; crates/xbtune-proto/src/eeprom.rs, the page/chunk model, has no checksum field at all",
+        "kz6fittycent/XBTune data/ecmdroid.toml page tables: BUEIB size 1206 / xsize 1210 with page 0 = 4 bytes at the end; BUE2D size 3756 / xsize 3796 with page 0 = 40 bytes at the start. The 4 trailing bytes of BUEIB are 00 00 00 00, so the only slot a checksum could occupy is empty in the shipped OEM image",
+        "The 13 bundled Buell definitions (guzzionboard/xdfs/buell/) declare no checksum element in any file"
+      ],
+      "limits": [
+        "Two images from one repository is a small sample, and they are different ECM IDs (BUEIB, BUE2D) rather than two copies of one calibration.",
+        "The search covers stored byte sums, stored 16-bit sums in both byte orders, and whole-image CRC-32 placed at a tail. A CRC placed at a fixed interior offset, a checksum over a span that does not end at the stored value, or a cryptographic signature would not be found by it.",
+        "Absence of an image checksum says nothing about the serial protocol's XOR frame checksum, which exists and is weak, nor about whether the ECM validates anything at run time.",
+        "No Buell ECM was read, written or observed while producing this verdict; it rests on the two files and the upstream source."
+      ]
+    }
+  ]
+}

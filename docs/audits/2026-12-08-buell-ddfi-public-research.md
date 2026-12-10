@@ -14,6 +14,45 @@ universal Buell profile, a controller calibration checksum/signature, OEM or
 other authorized programming admission, full-firmware coverage, or power-loss
 recovery.
 
+## Addendum, 2026-12-09: the EEPROM has no in-image checksum
+
+This audit left one question open that turned out to be answerable from the two
+owner-labelled images it already cites, plus a same-family second image.
+
+**Question.** Does a Buell DDFI EEPROM store a calibration checksum that has to be
+recomputed after an edit?
+
+**Answer: no.** Three independent lines agree.
+
+1. *The scan.* Every span of at least 0x40 bytes in `BUEIB.eeprom` (1 206 B) and
+   `BUE2D.eeprom` (3 796 B) was tested for a stored byte sum or 16-bit word sum,
+   big- or little-endian, in **both** conventions - the sum of the span before
+   the field, and the sum of the whole span with the field included - equal to or
+   complementing a value stored at that span's own tail. Geometries were then
+   re-keyed relative to each file's end and kept only if both images shared them.
+   A same-size random-bytes control was run: **340 shared geometries for the real
+   pair against 587 for random data**, i.e. the real files share *fewer*
+   coincidences than noise. A whole-image CRC-32 is not present at any tail
+   position either.
+2. *The code.* XBTune's `burn.rs` verifies a burn by re-reading each page and
+   comparing; there is no checksum step. Its page/chunk model (`eeprom.rs`) has no
+   checksum field. The one checksum it does implement is the frame XOR in
+   `pdu.rs`, over the serial frame, and its own notes say that XOR "misses some
+   errors" - which is why it double-reads.
+3. *The image.* The ecmdroid page tables put page 0 last for BUEIB: 4 bytes at the
+   very end, and they are `00 00 00 00` in the OEM image. The only slot a
+   checksum could occupy is empty.
+
+**What this does and does not license.** It makes Buell the one family here whose
+checksum stage reads `not-applicable` instead of `unavailable`, and it moves the
+13 Buell definitions from orphan to a real profile (`buell_ddfi_eeprom`) with two
+inferred vehicle rows. It does **not** open the write path: no transport is
+implemented, no ECM was read or written to produce this, and a burn that cannot
+be checksum-verified is a burn whose only verification is a readback — which is
+also what the upstream tool does. `catalog/in_image_checksum.json` records the
+verdict with its limits; `guzzionboard/in_image_checksum.py` reruns both halves
+of the scan, and `tests/test_in_image_checksum.py` pins the Buell numbers.
+
 ## Executive conclusion
 
 Buell is a distinct family and must not inherit Harley J1850/CAN assumptions.

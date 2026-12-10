@@ -127,16 +127,36 @@ def test_every_bundled_definition_family_is_routed_or_declared_an_orphan():
     assert bundled <= routed | orphaned, sorted(bundled - routed - orphaned)
 
 
-def test_buell_definitions_ship_but_are_reported_as_unmapped():
-    """Thirteen Buell definitions exist; the catalog maps no Buell vehicle."""
+def test_buell_definitions_now_have_a_profile_and_no_longer_orphan():
+    """Thirteen Buell definitions used to ship against no catalog vehicle.
+
+    The 2026-12-08 audit left them unmapped because no vehicle row existed and
+    inventing one would have been a fitment claim.  The Buell pass established
+    what the earlier one could not - the EEPROM page model and the absence of an
+    in-image checksum - so the files are now joined to ``buell_ddfi_eeprom``,
+    and the orphan list is empty.  If a family ever loses its profile again, the
+    orphan mechanism still has to catch it, which is what this pins.
+    """
     report = tune_readiness.readiness_report()
-    orphans = report["summary"]["orphan_definitions"]
-    buell = next(o for o in orphans if "Buell" in o["label"])
-    assert buell["definitions"] == len(tune_readiness.ORPHAN_FAMILIES[
-        "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)"
-    ])
-    assert buell["files"] and all(f.endswith(".xdf") for f in buell["files"])
-    assert "no vehicle mapping" in buell["reason"]
+    assert report["summary"]["orphan_definitions"] == []
+    buell = tune_readiness.make_readiness("Buell")
+    profile = buell["profiles"][0]
+    assert len(profile["definitions"]) == 13
+    assert profile["tunable_now"] is True
+
+
+def test_the_orphan_mechanism_still_reports_a_family_with_no_profile():
+    """An orphan must never vanish just because the list happens to be empty."""
+    assert tune_readiness.orphan_definitions() == []
+    saved = dict(tune_readiness.DEFINITION_FAMILIES)
+    try:
+        tune_readiness.DEFINITION_FAMILIES.pop("buell_ddfi_eeprom")
+        orphans = tune_readiness.orphan_definitions()
+        assert orphans and "Buell" in orphans[0]["label"]
+        assert orphans[0]["definitions"] == 13
+    finally:
+        tune_readiness.DEFINITION_FAMILIES.clear()
+        tune_readiness.DEFINITION_FAMILIES.update(saved)
 
 
 def test_checksum_status_separates_stored_values_from_program_frame_values():
@@ -1126,8 +1146,8 @@ def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
 
     assert main(["readiness"]) == 0
     text = capsys.readouterr().out
-    assert "10 editable offline" in text
-    assert "12 startable" in text
+    assert "11 editable offline" in text
+    assert "13 startable" in text
     assert "BMW Motorrad       10 models  edit blocked: Magneti Marelli MBC1 (edit)" in text
     assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
 

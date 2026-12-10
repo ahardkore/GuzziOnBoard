@@ -89,6 +89,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `kawasaki_kds_research` | Kawasaki KDS K-Line (research) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_ninja650_2023_2026` | Kawasaki Ninja 650 / EX650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kawasaki_ninja7_hybrid` | Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported) | Kawasaki | no / unspecified | No source-established ECU programming, checksum, recovery or security access. |
+| `buell_ddfi_eeprom` | Buell DDFI EEPROM (BUEIB / DDFI-2 research) | Buell | no / unspecified | No transport and no programming by this profile. The EEPROM is editable offline and carries no in-image checksum, so an edit needs nothing recomputed. |
 | `kawasaki_versys650_2012` | Kawasaki Versys 650 2012 (source-reported KDS) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_z650_2023_2026` | Kawasaki Z650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kawasaki_zx6r_636_2024_2026` | Kawasaki Ninja ZX-6R (636) research (2024–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
@@ -264,6 +265,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | --- | ---: | ---: | ---: | --- |
 | Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
 | BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
+| Buell | 1 | 1 | 2 | **flash** — `buell_ddfi_eeprom`: the EEPROM has no in-image checksum, so nothing blocks an edit; only the write path is closed |
 | Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
@@ -289,10 +291,21 @@ from the code without a test noticing.
 
 Notes that keep the table honest:
 
-- **Buell is an orphan on purpose.** Its 13 research definitions have no
-  catalog vehicle behind them, so they are counted under
-  `orphan_definitions()` rather than inflating a make row. Promoting them to a
-  fitment claim would need identity evidence this project does not have.
+- **Buell stopped being an orphan because its evidence improved.** Its 13
+  research definitions used to have no catalog vehicle behind them and were
+  counted under `orphan_definitions()`. The 2026-12 Buell pass established two
+  things the earlier audit could not - the EEPROM page model, and that the
+  hardware stores **no in-image calibration checksum** - so the files are joined
+  to `buell_ddfi_eeprom` and the orphan list is empty. The mechanism is now
+  computed from the join rather than a hardcoded list, and a test pops the
+  mapping to prove it still reports a family that loses its profile.
+- **A missing checksum is not always a gap in this project.** `absent` (the
+  hardware stores none - established over two independent images) and
+  `unimplemented` (a field exists, the algorithm does not) are recorded
+  separately in `catalog/in_image_checksum.json` and reported as
+  `not-applicable` versus `unavailable`. Buell is the one family in the first
+  group. Being wrong about that distinction is a safety problem in both
+  directions, so `absent` requires two images and a stated boundary.
 - **A definition is not a tune.** A definition means an image can be named and
   rendered; the `edit` stage additionally needs a checksum path, which is why
   MBC1, 16M, P8, P7 and MIU1 stop there even though they have definitions.

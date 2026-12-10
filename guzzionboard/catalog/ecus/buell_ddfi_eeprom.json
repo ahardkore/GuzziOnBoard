@@ -1,0 +1,35 @@
+{
+  "id": "buell_ddfi_eeprom",
+  "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+  "display_name": "Buell DDFI EEPROM (offline research)",
+  "transport": "none",
+  "confidence": "documented",
+  "years": "2003-2010",
+  "notes": "Offline EEPROM calibration research only: no session is opened by this profile and no capability is claimed. The family is a 1206-byte EEPROM page image, read and written over a 9600-baud serial framed exchange by public implementations (XBTune, EcmDroid). Thirteen bundled research definitions cover 19 ECM ID prefixes. Two of this profile's claims are evidenced here rather than assumed: the image model (pages 1..N back to back, then page-0 bytes appended at the end for BUEIB, at the start for BUE2D, per the ecmdroid page tables), and the absence of an in-image calibration checksum - an exhaustive stored-sum scan over two independent images found fewer shared checksum geometries than a random control, and the only slot a checksum could occupy in the OEM BUEIB image is zero. The serial protocol's XOR frame checksum exists and is weak; nothing certifies an edited image. The EEPROM write path is a separate, experimental, offline decision and is blocked in this profile.",
+  "session": {
+    "protocol": "buell-ddfi-source-research",
+    "physical_supported": false,
+    "simulator_supported": false,
+    "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kz6fittycent/XBTune (GPL-3.0-or-later, main 2026-11-19): crates/xbtune-proto/src/pdu.rs (frame layout, XOR checksum over sender..EOT), crates/xbtune-proto/src/eeprom.rs (page/chunk model, no checksum field), crates/xbtune-core/src/burn.rs (a burn verifies by re-reading each page, no checksum step)",
+    "https://github.com/kz6fittycent/XBTune/blob/main/data/ecmdroid.toml (page tables: BUEIB 1206/1210 with page 0 = 4 bytes at the end; BUE2D 3756/3796 with page 0 = 40 bytes at the start)",
+    "https://github.com/kz6fittycent/XBTune/tree/main/tests/fixtures (BUEIB.eeprom 1206 bytes sha256 8a0e14b3...a1025, BUE2D.eeprom 3796 bytes sha256 fed76f75...a4bd; the two images the checksum scan used)",
+    "https://github.com/ecmdroid/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e (EEPROM.get()/ECM.readEEPromPage() as ported by XBTune)",
+    "guzzionboard/catalog/in_image_checksum.json (the recorded 'no in-image checksum' verdict and its limits)",
+    "docs/audits/2026-12-08-buell-ddfi-public-research.md (the pinned-source audit this profile belongs to)"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

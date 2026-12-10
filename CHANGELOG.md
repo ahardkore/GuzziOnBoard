@@ -2,6 +2,19 @@
 
 ### Added
 
+- **Five Honda bikes that were already built could not be opened.** The
+  `honda_cb500_mjw` (CBR500R / CB500F / CB500X 2017-18), `honda_crf110f_kyk`,
+  `honda_msx125_k26_911` (Grom 2013-15), `honda_msx125_k26_sf` (Grom SF) and
+  `honda_z125m_k0f` (Monkey 125) profiles each shipped a bundled definition, a
+  declared checksum and a hash-scoped provider that claims it - and the existing
+  tests already asserted each one reaches `edit: offline` with only `flash`
+  blocking. No make was wired to any of them, so the catalogued bikes could not
+  be started at all. Honda now routes to nine profiles instead of four; the
+  capability was never missing, the join was. Profiles carrying a definition:
+  **17 → 22**, routes **58 → 63**, editable families under Honda **3 → 8**.
+  Two guards added: every profile a catalogued vehicle points at must be
+  routed, and every Honda profile with a shipped provider must be reachable.
+
 - **MIU1's calibration checksum, recovered from the writer that flashes it —
   and Vespa becomes a tunable make.** `IAWMIUWriter_V0.01.exe` had shipped in
   `vendor/guzzidiag/tools/` unread; it is now disassembled and the rule

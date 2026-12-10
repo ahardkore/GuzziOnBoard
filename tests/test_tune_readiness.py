@@ -1558,3 +1558,55 @@ def test_miu1_is_editable_because_the_writer_supplies_the_checksum():
         assert checksum["status"] == "report-only"
         assert edit["status"] == "offline"
         assert profile["tunable_now"] is True
+
+
+# -- a built capability is worthless if no make is wired to it --------------
+#
+# Five Honda profiles shipped a definition, a declared checksum and a
+# hash-scoped provider, and every one of them reached `edit: offline` with only
+# `flash` blocking - the tests already said so. No make pointed at them, so the
+# bikes were unreachable anyway. The lesson generalises, so it gets its own
+# guard rather than five bespoke assertions.
+
+def test_every_profile_a_catalogued_vehicle_points_at_is_routed():
+    """A vehicle whose ECU profile no make can reach is a dead catalog row."""
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    routed = {
+        profile["profile"]
+        for make in tune_readiness.readiness_report()["makes"]
+        for profile in make["profiles"]
+    }
+    # Profiles deliberately not routed: research/transport-only entries, and
+    # two real families with catalogued vehicles whose gap is recorded rather
+    # than wired (MIU G4 has no definition, the Kawasaki KDS profile is a
+    # decoder). They are excluded by name so a new one cannot slip in silently.
+    # `bikestudio_reference_only` is a part-fitment reference, not an ECU, and
+    # `honda_cbr600rr_2005` is a source-reported decoder lane with no
+    # definition; both are named here so their gaps are recorded, not hidden.
+    known_unrouted = {
+        "kawasaki_kds_research", "miug4", "bmw_can_research",
+        "bikestudio_reference_only", "honda_cbr600rr_2005",
+    }
+    missing = {
+        vehicle.ecu for vehicle in catalog.vehicles
+        if vehicle.ecu and vehicle.ecu not in routed and vehicle.ecu not in known_unrouted
+    }
+    assert missing == set()
+
+
+def test_every_honda_profile_with_a_provider_is_reachable():
+    """"Built, tested, blocked only on flash" must also mean "can be opened"."""
+    honda = tune_readiness.make_readiness("Honda")
+    reachable = {p["profile"] for p in honda["profiles"]}
+    for profile_id in (
+        "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
+        "honda_msx125_k26_sf", "honda_z125m_k0f",
+    ):
+        assert profile_id in reachable, f"{profile_id} ships a provider but no route"
+        profile = next(p for p in honda["profiles"] if p["profile"] == profile_id)
+        checksum = next(s for s in profile["stages"] if s["stage"] == "checksum")
+        assert checksum["route"] == "provider", profile_id
+        assert checksum["status"] == "available", profile_id
+        assert profile["first_blocker"]["stage"] == "flash", profile_id

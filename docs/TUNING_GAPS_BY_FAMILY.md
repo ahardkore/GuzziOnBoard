@@ -256,7 +256,7 @@ reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum
 is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
-Current shape: **20 makes, 58 make↔profile routes, 17 distinct ECU profiles
+Current shape: **20 makes, 63 make↔profile routes, 22 distinct ECU profiles
 carrying a definition, 14 makes with at least one definition, 12 makes that can
 also certify an edit, `flash_open: 0`.** A definition is what makes a make
 *startable*; editing and certifying additionally need a checksum path, and two
@@ -264,7 +264,18 @@ makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. `Vespa` moved
 from `definition` to **flash** on 2026-12-09: four MIU G3 files name the Vespa
 GTS300 in their own text, so they are now attributed to it as well as to
 Piaggio, and Vespa's MIU1 half gains an edit stage from the recovered MIU1
-checksum (§3.4 of the GuzziDiag analysis). Those are
+checksum (§3.4 of the GuzziDiag analysis).
+
+**Honda went from 4 routes to 9 on 2026-12-09, and no capability was added to
+make that true.** Five profiles - `honda_cb500_mjw`, `honda_crf110f_kyk`,
+`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_z125m_k0f` - already
+shipped a bundled definition whose declared checksum a hash-scoped provider
+already claimed; the tests already asserted each one reaches `edit: offline`
+with only `flash` blocking. What was missing was the route: no make pointed at
+them, so the catalogued CBR500R/CB500F/CB500X 2017-18, CRF110F, Grom 2013-15,
+Grom SF and Monkey 125 could not be opened at all. That is a join bug, not an
+evidence gap, and it is the kind that a coverage report cannot see while it
+counts families instead of routes. Those are
 reported as `edit` blocked rather than as editable, and the bench names the
 family so "author a definition" and "this family has no checksum path" stay
 distinguishable. The per-make counts below sum higher than 16 because a family is
@@ -278,7 +289,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
-| Honda | 4 | 4 | 96 | `edit` — `honda_pgmfi_research`, `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel` |
+| Honda | 9 | 9 | 96 | **flash** — `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel`, `honda_cb500_mjw`, `honda_crf110f_kyk`, `honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_z125m_k0f`<br>`edit` — `honda_pgmfi_research` |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
@@ -294,7 +305,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
-and it is `blocked` for every one of the 58 routes. `tune_bench.py readiness`
+and it is `blocked` for every one of the 63 routes. `tune_bench.py readiness`
 prints the same table from the same function, so this document cannot drift
 from the code without a test noticing.
 

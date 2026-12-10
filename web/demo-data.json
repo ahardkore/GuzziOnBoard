@@ -47664,6 +47664,420 @@
        "status": "blocked",
        "reason": "Offline image editing does not implement ECU programming."
       }
+     },
+     {
+      "profile": "honda_cb500_mjw",
+      "family": "CB500-MJW",
+      "display_name": "Honda CB500 / CBR500 2017-2018 Keihin MJW (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CB500_MJW_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CB500-MJW",
+        "label": "Honda CB500F / CBR500R / CB500X 2017–2018 MJW (scoped offline adaptation)",
+        "xdf_filename": "CB500_MJW_gob.xdf",
+        "vendor_path": "honda/CB500_MJW_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CB500F / CBR500R / CB500X 2017–2018, 38770-MJW-AQ1/DR1"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CB500_MJW_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda MJW checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-cb500-mjw-v1"
+        ],
+        "definitions": [
+         "CB500_MJW_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-cb500-mjw-v1 claims Honda MJW checksum for CB500_MJW_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_crf110f_kyk",
+      "family": "CRF110F-KYK-D12",
+      "display_name": "Honda CRF110F Keihin KYK-D12 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CRF110F_KYK_D12_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CRF110F-KYK-D12",
+        "label": "Honda CRF110F 2019–2024 KYK-D12 (scoped offline adaptation)",
+        "xdf_filename": "CRF110F_KYK_D12_gob.xdf",
+        "vendor_path": "honda/CRF110F_KYK_D12_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CRF110F 2019–2024, 38770-KYK-D12"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CRF110F_KYK_D12_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda KYK-D12 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-crf110f-kyk-d12-v1"
+        ],
+        "definitions": [
+         "CRF110F_KYK_D12_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-crf110f-kyk-d12-v1 claims Honda KYK-D12 checksum for CRF110F_KYK_D12_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_msx125_k26_911",
+      "family": "MSX125-K26-911",
+      "display_name": "Honda MSX125 / Grom 2013-2015 Keihin K26-911/931 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MSX125_K26_911_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-911",
+        "label": "Honda MSX125 / Grom 2013–2015 K26-911/931 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_911_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_911_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom 2013–2015, 38770-K26-911/931"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MSX125_K26_911_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K26-911 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-msx125-k26-911-v1"
+        ],
+        "definitions": [
+         "MSX125_K26_911_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-msx125-k26-911-v1 claims Honda K26-911 checksum for MSX125_K26_911_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_msx125_k26_sf",
+      "family": "MSX125-K26-B13 / MSX125-K26-C31",
+      "display_name": "Honda MSX125 / Grom SF 2016-2020 Keihin K26-B13/C31 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MSX125_K26_B13_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-B13",
+        "label": "Honda MSX125 / Grom SF 2016–2020 K26-B13 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_B13_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_B13_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom SF 2016–2020, 38770-K26-B13"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MSX125_K26_C31_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-C31",
+        "label": "Honda MSX125 / Grom SF 2016–2020 K26-C31 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_C31_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_C31_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom SF 2016–2020, 38770-K26-C31"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 2,
+        "files": [
+         "MSX125_K26_B13_gob.xdf",
+         "MSX125_K26_C31_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K26-B13 checksum",
+         "Honda K26-C31 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-msx125-k26-b13-v1",
+         "honda-msx125-k26-c31-v1"
+        ],
+        "definitions": [
+         "MSX125_K26_B13_gob.xdf",
+         "MSX125_K26_C31_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-msx125-k26-b13-v1, honda-msx125-k26-c31-v1 claims Honda K26-B13 checksum, Honda K26-C31 checksum for MSX125_K26_B13_gob.xdf, MSX125_K26_C31_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_z125m_k0f",
+      "family": "Z125M-K0F-A01",
+      "display_name": "Honda Monkey 125 / Z125M Keihin K0F-A01 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "Z125M_K0F_A01_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "Z125M-K0F-A01",
+        "label": "Honda Monkey 125 / Z125M 2018–2021 K0F-A01 (scoped offline adaptation)",
+        "xdf_filename": "Z125M_K0F_A01_gob.xdf",
+        "vendor_path": "honda/Z125M_K0F_A01_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Monkey 125 / Z125M 2018–2021, 38770-K0F-A01"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "Z125M_K0F_A01_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K0F-A01 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-z125m-k0f-a01-v1"
+        ],
+        "definitions": [
+         "Z125M_K0F_A01_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-z125m-k0f-a01-v1 claims Honda K0F-A01 checksum for Z125M_K0F_A01_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
      }
     ],
     "unmapped": false,
@@ -47673,13 +48087,23 @@
     "editable_families": [
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
-     "CBR1000RR-MEL"
+     "CBR1000RR-MEL",
+     "CB500-MJW",
+     "CRF110F-KYK-D12",
+     "MSX125-K26-911",
+     "MSX125-K26-B13 / MSX125-K26-C31",
+     "Z125M-K0F-A01"
     ],
     "definition_families": [
      "Honda Keihin PGM-FI K-Line (research)",
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
-     "CBR1000RR-MEL"
+     "CBR1000RR-MEL",
+     "CB500-MJW",
+     "CRF110F-KYK-D12",
+     "MSX125-K26-911",
+     "MSX125-K26-B13 / MSX125-K26-C31",
+     "Z125M-K0F-A01"
     ],
     "ecu_families": null,
     "blocked_families": [
@@ -51324,8 +51748,8 @@
     "Scomadi",
     "Vespa"
    ],
-   "profiles": 41,
-   "with_definitions": 17,
+   "profiles": 46,
+   "with_definitions": 22,
    "flash_open": 0,
    "unrouted_makes": [],
    "orphan_definitions": []

@@ -78,7 +78,16 @@ MAKE_ALTERNATE_PROFILES = {
     "Aprilia": ("7sm", "miug3", "15p"),
     "Ducati": ("59m", "15m", "16m"),
     "Gilera": ("15p",),
-    "Honda": ("honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel"),
+    # Five more Honda routes: each of these ships a definition whose declared
+    # checksum a hash-scoped provider already claims, and each is what the
+    # catalogued vehicles point at - but no make was ever wired to them, so
+    # CBR500R/CB500F/CB500X 2017-18, CRF110F, Grom 2013-15, Grom SF and the
+    # Monkey 125 were unreachable while their capability was already built.
+    "Honda": (
+        "honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel",
+        "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
+        "honda_msx125_k26_sf", "honda_z125m_k0f",
+    ),
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
     "Piaggio": ("15p", "miu1"),
     "Vespa": ("miu1",),

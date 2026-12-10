@@ -34,6 +34,9 @@ Usage::
     python3 scripts/tune_bench.py screen --image dump.bin [--json]
     python3 scripts/tune_bench.py author --payload authored.json [--yes]
 
+    # judge a definition from elsewhere before editing anything with it
+    python3 scripts/tune_bench.py audit --xdf downloaded.xdf [--image dump.bin]
+
     # for a Denso SuperH/M32R dump, the ECU's own map lookup table states the
     # axes and data addresses; read it, then author the ordered ones
     python3 scripts/tune_bench.py denso --image dump.bin [--position 0x2C000]
@@ -67,8 +70,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guzzionboard import (definition_authoring, denso_lookup, tune_readiness,
-                          tune_workflow)
+from guzzionboard import (definition_authoring, denso_lookup, maps,
+                          tune_readiness, tune_workflow, xdf_audit)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -166,6 +169,47 @@ def cmd_screen(args) -> int:
               f"{region['entropy']:.2f}  {shapes}")
     print("\nThese are consistency candidates, not table identities. Screen a region, "
           "then name every table yourself and say where its layout came from.")
+    return 0
+
+
+def cmd_audit(args) -> int:
+    """Judge a third-party definition before anyone edits a calibration with it."""
+    try:
+        if args.image:
+            report = xdf_audit.audit_against_image(
+                args.xdf, args.image,
+                address_base=int(args.address_base, 16) if args.address_base else 0,
+            )
+        else:
+            report = xdf_audit.audit_xdf(args.xdf)
+    except (maps.XdfError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    report["verdict"] = xdf_audit.verdict(report)
+    if args.json:
+        _dump(report)
+        return 0 if report["verdict"] != "refused" else 1
+    print(f"{report['path']}: {report['verdict']}")
+    print(f"  {report['counts']['tables']} tables, {report['counts']['constants']} "
+          f"constants, {report['counts']['flags']} flags; "
+          f"{report['bytes']} bytes, format {report['format_version'] or 'unstated'}, "
+          f"{report['byte_order']}-endian")
+    if report.get("rendered") is not None and args.image:
+        print(f"  rendered {report['rendered']} tables against {report['image_bytes']} bytes")
+    for finding in report["findings"]:
+        print(f"  [{finding['level']}] {finding['code']}: {finding['detail']}")
+        for item in finding["items"][:6]:
+            print(f"      - {item}")
+        if len(finding["items"]) > 6:
+            print(f"      ... {len(finding['items']) - 6} more")
+    if report["verdict"] == "refused":
+        print("\nThis definition is refused. Do not edit a calibration with it: a "
+              "definition that names an address no image has, or whose tables render "
+              "as one repeated value, produces plausible numbers from bytes that "
+              "mean nothing.")
+        return 1
+    print("\nStructurally plausible, not verified. Nothing here says a table is fuel "
+          "or ignition - that needs a named source.")
     return 0
 
 
@@ -612,6 +656,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--image", required=True)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("audit", help="judge a third-party definition")
+    p.add_argument("--xdf", required=True)
+    p.add_argument("--image", help="also check the definition against this image")
+    p.add_argument("--address-base", help="image base offset in hex, e.g. 0x4000")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_audit)
 
     p = sub.add_parser("denso", help="read a Denso dump's own map lookup table")
     p.add_argument("--image", required=True)

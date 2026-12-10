@@ -2,6 +2,20 @@
 
 ### Added
 
+- **A definition from outside the project can be judged before it is trusted.**
+  `guzzionboard/xdf_audit.py` and `scripts/tune_bench.py audit` check a third-party
+  XDF for the failures that matter: invented elements, an axis contradicting its
+  own data, an extent no image has, and - when given an image - maps that render
+  as one repeated value and a rev limiter outside 2 000-20 000 RPM. The verdict is
+  `refused`, `structurally-plausible-with-warnings` or `structurally-plausible`;
+  it never says "verified", because nothing in the file alone can prove a table is
+  fuel. Written because the only public Kawasaki XDF source found
+  (`kaivyy/ApexECUVault`) turned out to be fabricated - fifteen `.xdf` files, no
+  `.bin` anywhere - and its ZX-6R definition renders 23.13 in all 256 cells of a
+  uniform fill while placing a "hard cut rev limiter" at 23 130 RPM. The audit is
+  how that was established in a rerunnable way instead of a paragraph of doubt.
+  See `docs/XDF_AUDIT.md`.
+
 - **Tuning readiness is now a per-motorcycle answer instead of a 13-brand
   library.** `/api/tune/readiness` joins the catalog, the bundled definitions and
   the shipped checksum implementations into five ordered stages per profile, and

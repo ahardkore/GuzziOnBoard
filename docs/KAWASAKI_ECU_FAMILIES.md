@@ -113,6 +113,7 @@ era records that four modern CAN lanes must not be merged.
 | No RH850 or Mitsubishi calibration layout | those families cannot get past the `definition` stage at all |
 | No named table identities | an authored table is a shape at an offset until a named source (disassembly, vendor XDF, documented layout) says what it computes |
 | Vendor part-number lists are not calibration evidence | they say which part a tool is sold for, not what is inside a given motorcycle |
+| The only public Kawasaki XDFs found are fabricated | `kaivyy/ApexECUVault` ships fifteen Kawasaki `.xdf` files and **no `.bin` anywhere**; the parseable one is little-endian, sits at round-page addresses and renders one repeated value. Refused by `scripts/tune_bench.py audit`, which is the check any future lead must pass first - see [Auditing a definition](XDF_AUDIT.md) |
 
 ## Why the honest answer is not "everything is supported"
 

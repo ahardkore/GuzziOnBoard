@@ -45,6 +45,7 @@ snapshots at the end. Start with the first group.
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
 | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
 | [Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) | Why one part-number prefix is not one ECU: the six families, the Denso dump reader, and what each family can and cannot do |
+| [Auditing a definition](XDF_AUDIT.md) | What a third-party definition can be checked against before anyone edits a calibration with it, and why "it parses" is not evidence |
 | [Recommendation packages](RECOMMENDATION_PACKAGES.md) | The evidence format a map change must carry |
 | [Protocol updates](PROTOCOL_UPDATES.md) · [Hosted read sharing](HOSTED_READ_SHARING.md) · [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) | The signed-update and opt-in sharing paths |
 | [Offline toolkit](OFFLINE_TOOLKIT.md) · [Format tools](FORMAT_TOOLS.md) · [Bench calculators](BENCH_CALCULATORS.md) | Tools that never touch a motorcycle |

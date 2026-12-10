@@ -65,9 +65,12 @@
   `tune_bench.py build` prints the open items, so neither can present a verified
   checksum as a finished job.
 - **`scripts/tune_bench.py`: the same workflow from a shell.** `readiness`,
-  `gaps`, `steps`, `example` and `build` (dry run by default; `--yes` writes),
-  for bench runs, review checklists and CI. `docs/TUNING_PER_MOTORCYCLE.md`
-  documents the five steps and their refusals.
+  `gaps`, `screen`, `author`, `steps`, `suggest`, `example` and `build` (dry run
+  by default; `--yes` writes), for bench runs, review checklists and CI.
+  `screen` reports what a dump could support without naming a table, `author`
+  writes an unreviewed definition for a named profile, and `steps` lists authored
+  definitions apart from the shipped ones.
+  `docs/TUNING_PER_MOTORCYCLE.md` documents the five steps and their refusals.
 - **A checksum is resolved per definition, so the nine Honda Keihin providers are
   actually reachable.** `tune_readiness.FAMILY_CHECKSUMS` describes only the
   Marelli algorithms, so the `checksum` stage used to answer `unavailable` for

@@ -269,6 +269,18 @@ tools for closing that gap and deliberately not the third:
   purpose: a fabricated address renders plausible numbers from whatever bytes sit
   there, which is worse than an empty library.
 
+**Closing the loop from a shell.** `tune_bench.py gaps` names the makes with no
+definition, and the two commands beside it are what an operator does next:
+
+- `screen --image dump.bin` lists regions with table-like structure, their
+  entropy and the shapes that would fit them - and never a title, because a
+  region is consistency evidence, not a table identity.
+- `author --payload authored.json [--profile <profile>] [--yes]` writes the
+  definition, dry-running unless `--yes`. Naming the profile is what turns that
+  profile's `definition` stage into `authored-only`; the checksum stage still
+  blocks, and `steps` lists the file under `authored_definitions` rather than
+  among the shipped ones.
+
 Covered by `tests/test_tune_readiness.py`, including the refusals: an unattributed
 table, a two-word "source", a definition with no provenance, an expired session, a
 stale plan hash, a missing acknowledgement, a log analysed before an image is

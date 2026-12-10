@@ -1343,3 +1343,90 @@ def test_an_authored_file_with_no_recorded_profile_still_matches_a_catalogued_fa
     assert parsed.authored_profile == ""
     assert maps.fitment(result["path"])["family"] == "7SM", "from the filename"
     assert tune_readiness.authored_definitions("7sm"), "matched by family"
+
+
+# -- the bench covers the whole loop, including authoring -------------------
+#
+# The script says it drives `definition_authoring` too, but it only exposed
+# `gaps`: an operator on a make with no definition could see the gap and had no
+# command to act on it. `screen` and `author` close that without a browser.
+
+
+def _bench():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import tune_bench
+
+    return tune_bench
+
+
+def test_the_bench_screens_a_dump_without_naming_a_table(capsys):
+    bench = _bench()
+    assert bench.main(["screen", "--image", str(STOCK_7SM), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["regions"], "a real calibration has table-like regions"
+    for region in payload["regions"]:
+        assert "title" not in region and "table" not in region
+
+
+def test_the_bench_refuses_to_screen_an_implausible_image(tmp_path, capsys):
+    bench = _bench()
+    tiny = tmp_path / "tiny.bin"
+    tiny.write_bytes(b"\x00" * 8)
+    assert bench.main(["screen", "--image", str(tiny)]) != 0
+    assert "refused" in capsys.readouterr().err
+
+
+def test_authoring_dry_runs_until_yes(tmp_path, sandbox, capsys):
+    bench = _bench()
+    payload = tmp_path / "payload.json"
+    payload.write_text(json.dumps(AUTHORED_PAYLOAD), encoding="utf-8")
+
+    assert bench.main(["author", "--payload", str(payload),
+                       "--profile", "kawasaki_er6n_2006"]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["dry_run"] is True
+    assert summary["profile"] == "kawasaki_er6n_2006"
+    # Nothing was written, and the profile still has no tables.
+    assert not list((sandbox / "authored-xdfs").glob("*.xdf")) \
+        if (sandbox / "authored-xdfs").exists() else True
+    assert tune_readiness.authored_definitions("kawasaki_er6n_2006") == []
+
+
+def test_the_bench_authors_a_definition_the_workflow_will_take(tmp_path, sandbox, capsys):
+    bench = _bench()
+    payload = tmp_path / "payload.json"
+    payload.write_text(json.dumps(AUTHORED_PAYLOAD), encoding="utf-8")
+    assert bench.main(["author", "--payload", str(payload),
+                       "--profile", "kawasaki_er6n_2006", "--yes"]) == 0
+    streamed = capsys.readouterr()
+    result = json.loads(streamed.out)
+    assert result["status"] == "authored-not-reviewed"
+    assert result["profile"] == "kawasaki_er6n_2006"
+    # The caveat goes to stderr so stdout stays one JSON document.
+    assert "nothing certifies a tune built from this file" in \
+        " ".join(streamed.err.split())
+
+    # The loop now closes: the profile is editable, and the bench says so.
+    assert bench.main(["steps", "--make", "Kawasaki",
+                       "--profile", "kawasaki_er6n_2006"]) == 0
+    steps = json.loads(capsys.readouterr().out)
+    assert steps["definitions"] == []
+    assert [name for name in steps["authored_definitions"]]
+    assert steps["first_blocker"] == "checksum"
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start("Kawasaki", "kawasaki_er6n_2006")
+    assert workflow.choose_definition(
+        session, steps["authored_definitions"][0]
+    )["definition"]["authored"] is True
+
+
+def test_the_bench_refuses_an_unattributed_payload(tmp_path, sandbox, capsys):
+    bench = _bench()
+    payload = tmp_path / "bad.json"
+    payload.write_text(json.dumps({
+        "title": "No provenance", "family": "X",
+        "tables": [{"title": "T", "address": 0x100, "rows": 2, "cols": 2,
+                    "element_bytes": 1, "source": "Consistency-checked region."}],
+    }), encoding="utf-8")
+    assert bench.main(["author", "--payload", str(payload), "--yes"]) == 1
+    assert "provenance" in capsys.readouterr().err

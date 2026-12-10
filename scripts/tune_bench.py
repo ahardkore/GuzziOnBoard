@@ -29,6 +29,11 @@ Usage::
     python3 scripts/tune_bench.py example --make "Moto Guzzi" --profile 7sm \\
         --definition 7SM_MotoGuzzi_1400_EURO4_V1.04.xdf --image stock.bin
 
+    # for a make with no definition at all: what a dump could even support,
+    # then an authored (unreviewed) definition for one specific profile
+    python3 scripts/tune_bench.py screen --image dump.bin [--json]
+    python3 scripts/tune_bench.py author --payload authored.json [--yes]
+
     # log-derived, review-only proposals for one table
     python3 scripts/tune_bench.py suggest --plan plan.json --table "Fuel Main" \\
         --log run.csv --x rpm --y tps --measured wideband --target target \\
@@ -126,6 +131,74 @@ def cmd_gaps(args) -> int:
     return 0
 
 
+def cmd_screen(args) -> int:
+    """What regions of a dump could claim to be tables - and never a title."""
+    try:
+        result = definition_authoring.screen_image(args.image)
+    except (definition_authoring.DefinitionError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(result)
+        return 0
+    image = result["image"]
+    print(f"{image['bytes']} bytes, sha256 {image['sha256'][:16]}\n")
+    if not result["regions"]:
+        print("No region with table-like structure was found. That is a result, "
+              "not a failure: nothing here justifies inventing a table.")
+    for region in result["regions"]:
+        shapes = ", ".join(
+            f"{s['rows']}x{s['cols']}x{s['element_bytes']}B" for s in region["shapes"]
+        ) or "no shape"
+        print(f"0x{region['start']:X}-0x{region['end']:X}  entropy "
+              f"{region['entropy']:.2f}  {shapes}")
+    print("\nThese are consistency candidates, not table identities. Screen a region, "
+          "then name every table yourself and say where its layout came from.")
+    return 0
+
+
+def cmd_author(args) -> int:
+    """Write an authored, unreviewed definition from a JSON payload."""
+    try:
+        payload = json.loads(Path(args.payload).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"cannot read {args.payload}: {exc}", file=sys.stderr)
+        return 2
+    if args.profile:
+        payload = {**payload, "profile": args.profile}
+    if not args.yes:
+        _dump({
+            "dry_run": True,
+            "would_write": "an authored, unreviewed .xdf in the authoring directory",
+            "profile": payload.get("profile"),
+            "family": payload.get("family"),
+            "tables": [
+                {k: t.get(k) for k in ("title", "address", "rows", "cols", "element_bytes")}
+                for t in payload.get("tables") or []
+                if isinstance(t, dict)
+            ],
+            "note": (
+                "Nothing is written without --yes. Every table name and address in "
+                "the payload is the author's claim; this command checks that the "
+                "claims are stated, not that they are true."
+            ),
+        })
+        return 0
+    try:
+        result = definition_authoring.build_definition(payload)
+    except definition_authoring.DefinitionError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    _dump(result)
+    print(
+        "\nAuthored and unreviewed. If the payload named a profile, that profile's "
+        "definition stage becomes `authored-only` and the checksum stage still "
+        "blocks: nothing certifies a tune built from this file.",
+        file=sys.stderr,
+    )
+    return 0
+
+
 def cmd_steps(args) -> int:
     try:
         workflow = tune_workflow.TuneWorkflow()
@@ -134,11 +207,18 @@ def cmd_steps(args) -> int:
         print(f"refused: {exc}", file=sys.stderr)
         return 1
     definitions = tune_readiness.definitions_for_profile(args.profile, args.make)
+    readiness = tune_readiness.profile_readiness(args.profile, args.make)
     _dump({
         "make": args.make,
         "profile": args.profile,
         "steps": list(tune_workflow.STEPS),
         "definitions": [d["xdf_filename"] for d in definitions],
+        # Listed apart from the archive's: authored files are not reviewed, and
+        # a session that pins one has to know that before it names a table.
+        "authored_definitions": [
+            row["xdf_filename"] for row in readiness["authored_definitions"]
+        ],
+        "first_blocker": (readiness["first_blocker"] or {}).get("stage"),
         "checksum": tune_readiness._checksum_status(args.profile),
         "flash": next(s for s in tune_readiness.profile_readiness(
             args.profile, args.make)["stages"] if s["stage"] == "flash"),
@@ -424,6 +504,19 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("gaps", help="makes with no calibration definition")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_gaps)
+
+    p = sub.add_parser("screen", help="regions of a dump that could be tables")
+    p.add_argument("--image", required=True)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("author", help="write an authored, unreviewed definition")
+    p.add_argument("--payload", required=True,
+                   help="JSON with title, family, provenance and tables[]")
+    p.add_argument("--profile", help="catalog profile this file describes")
+    p.add_argument("--yes", action="store_true",
+                   help="write; without it the payload is summarised and nothing is written")
+    p.set_defaults(func=cmd_author)
 
     p = sub.add_parser("steps", help="the ordered steps for one make/profile")
     p.add_argument("--make", required=True)

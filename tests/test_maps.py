@@ -1661,3 +1661,67 @@ def test_the_audit_names_the_labelled_checksum_instead_of_reporting_silence():
     assert "no algorithm for them is known" in text
     # The old blanket sentence - no checksum at all, full stop - is gone.
     assert "declares no calibration checksum; this" not in text
+
+
+def _minimal_xdf(title: str = "Table") -> str:
+    """A one-table XDF, enough to prove a file parsed rather than just opened."""
+    return (
+        '<XDFFORMAT version="1.70"><XDFHEADER><flags>0x1</flags>'
+        '<BASEOFFSET offset="0" subtract="0" /></XDFHEADER>'
+        f'<XDFTABLE uniqueid="0x1" flags="0x0"><title>{title}</title>'
+        '<XDFAXIS id="x" uniqueid="0x0">'
+        '<EMBEDDEDDATA mmedaddress="0x100" mmedelementsizebits="8" '
+        'mmedcolcount="2" mmedmajorstridebits="0" mmedminorstridebits="0" />'
+        '<indexcount>2</indexcount><datatype>0</datatype><unittype>0</unittype>'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS>'
+        '<XDFAXIS id="y" uniqueid="0x0">'
+        '<EMBEDDEDDATA mmedelementsizebits="8" mmedmajorstridebits="-32" '
+        'mmedminorstridebits="0" /><indexcount>1</indexcount>'
+        '<datatype>0</datatype><unittype>0</unittype>'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS>'
+        '<XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0x100" '
+        'mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="2" '
+        'mmedmajorstridebits="0" /><decimalpl>2</decimalpl>'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE></XDFFORMAT>'
+    )
+
+
+def test_a_definition_saved_with_a_byte_order_mark_still_parses(tmp_path):
+    """A Windows editor saving an XDF as UTF-8-with-BOM used to make it unreadable.
+
+    ``from_file`` decodes ISO-8859-1, which turned the three BOM bytes into
+    ``Ã¯Â»Â¿`` in front of ``<XDFFORMAT>`` - a hard XML failure at line 1,
+    column 1.  Nothing bundled has a BOM, so the library never noticed; the
+    first third-party definition saved by an editor would have been refused with
+    "not valid XDF/XML" and no clue why.  UTF-16 is the same story one step
+    further along, and both are what a generator emits.
+    """
+    from guzzionboard import maps
+
+    body = _minimal_xdf()
+    for label, raw in (
+        ("no BOM (unchanged path)", body.encode("utf-8")),
+        ("UTF-8 BOM", b"\xef\xbb\xbf" + body.encode("utf-8")),
+        ("UTF-16 LE", body.encode("utf-16")),
+        ("UTF-16 BE", body.encode("utf-16-be")),
+    ):
+        path = tmp_path / "d.xdf"
+        path.write_bytes(raw if label != "UTF-16 BE" else b"\xfe\xff" + raw)
+        parsed = maps.XdfFile.from_file(path)
+        assert len(parsed.tables) == 1, label
+        assert parsed.tables[0].title == "Table", label
+
+    # A latin-1 file whose body merely contains 0xFF must not be reinterpreted
+    # as UTF-16 just because that byte can start such a BOM.
+    plain = tmp_path / "plain.xdf"
+    plain.write_bytes(body.encode("latin-1"))
+    assert len(maps.XdfFile.from_file(plain).tables) == 1
+
+
+def test_from_string_strips_a_leading_byte_order_mark():
+    """A caller that decodes the file itself hands us the marker, not bytes."""
+    from guzzionboard import maps
+
+    body = _minimal_xdf()
+    assert len(maps.XdfFile.from_string("\ufeff" + body).tables) == 1
+    assert len(maps.XdfFile.from_string(body).tables) == 1

@@ -16,8 +16,8 @@
     "status": {}
    },
    "ecu_count": 62,
-   "vehicle_count": 641,
-   "model_count": 544,
+   "vehicle_count": 643,
+   "model_count": 546,
    "year_range": [
     1990,
     2026
@@ -10332,6 +10332,24 @@
     ]
    },
    {
+    "model": "Nuda 900",
+    "variants": [
+     {
+      "make": "Husqvarna",
+      "model": "Nuda 900",
+      "year_from": 2011,
+      "year_to": 2013,
+      "ecu": "mbc1",
+      "displacement": "",
+      "tps": "",
+      "notes": "Marelli MBC1. The bundled MBC1_Nuda_900_V1.00 definition states its addresses are based on BIN 00268L63/8543645 and names the Nuda 900 in its description; it is the mirror's own Husqvarna MBC1 file, not an adaptation.",
+      "confidence": "documented",
+      "label": "Nuda 900 (2011-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "PCX 160",
     "variants": [
      {
@@ -11584,11 +11602,11 @@
       "model": "Turismo Leggera TL200",
       "year_from": 2016,
       "year_to": 2020,
-      "ecu": "miu1",
+      "ecu": "miug3",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf).",
-      "confidence": "unknown",
+      "notes": "Marelli MIU G3. The note here used to name MIU1_Scomadi_200_V1.xdf, which is not in the mirror: the only Scomadi definition the archive carries is MIUG3_Scomadi_200_V0.02 (titled \"Scomadi 200\", a 58-table MIU G3 layout with no description), so the row is routed to the family the file it actually names belongs to.",
+      "confidence": "documented",
       "label": "Turismo Leggera TL200 (2016-2020)",
       "can": {}
      }
@@ -13608,6 +13626,24 @@
       "notes": "Passive MT-03 dashboard-stream observation and offline Yamaha MT checksum research only; no diagnostic initialization or wire definition recovered. Placeholder provides no live, simulated or programming support and refuses physical sessions.",
       "confidence": "unknown",
       "label": "XSR900 (2016-2026)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "XTM 125",
+    "variants": [
+     {
+      "make": "Malaguti",
+      "model": "XTM 125",
+      "year_from": 2012,
+      "year_to": 2016,
+      "ecu": "miug3",
+      "displacement": "",
+      "tps": "",
+      "notes": "Marelli MIU G3. The bundled MIUG3_Malaguti_4643AFC1_XTM125_V1.02 definition is titled \"MIUG3 Malaguti XTM 125\" and says \"for XTM125 like: CM2756Z1 4643AFC1\"; it names no other Malaguti model.",
+      "confidence": "documented",
+      "label": "XTM 125 (2012-2016)",
       "can": {}
      }
     ]
@@ -18500,6 +18536,13 @@
     "ecu": "15p"
    },
    {
+    "make": "Malaguti",
+    "model": "XTM 125",
+    "year_from": 2012,
+    "year_to": 2016,
+    "ecu": "miug3"
+   },
+   {
     "make": "GasGas",
     "model": "FSE 400 / 450",
     "year_from": 2002,
@@ -18528,11 +18571,18 @@
     "ecu": "mbc1"
    },
    {
+    "make": "Husqvarna",
+    "model": "Nuda 900",
+    "year_from": 2011,
+    "year_to": 2013,
+    "ecu": "mbc1"
+   },
+   {
     "make": "Scomadi",
     "model": "Turismo Leggera TL200",
     "year_from": 2016,
     "year_to": 2020,
-    "ecu": "miu1"
+    "ecu": "miug3"
    },
    {
     "make": "Suzuki",
@@ -33117,6 +33167,19 @@
    "can": {}
   },
   {
+   "make": "Malaguti",
+   "model": "XTM 125",
+   "year_from": 2012,
+   "year_to": 2016,
+   "ecu": "miug3",
+   "displacement": "",
+   "tps": "",
+   "notes": "Marelli MIU G3. The bundled MIUG3_Malaguti_4643AFC1_XTM125_V1.02 definition is titled \"MIUG3 Malaguti XTM 125\" and says \"for XTM125 like: CM2756Z1 4643AFC1\"; it names no other Malaguti model.",
+   "confidence": "documented",
+   "label": "XTM 125 (2012-2016)",
+   "can": {}
+  },
+  {
    "make": "GasGas",
    "model": "FSE 400 / 450",
    "year_from": 2002,
@@ -33169,15 +33232,28 @@
    "can": {}
   },
   {
+   "make": "Husqvarna",
+   "model": "Nuda 900",
+   "year_from": 2011,
+   "year_to": 2013,
+   "ecu": "mbc1",
+   "displacement": "",
+   "tps": "",
+   "notes": "Marelli MBC1. The bundled MBC1_Nuda_900_V1.00 definition states its addresses are based on BIN 00268L63/8543645 and names the Nuda 900 in its description; it is the mirror's own Husqvarna MBC1 file, not an adaptation.",
+   "confidence": "documented",
+   "label": "Nuda 900 (2011-2013)",
+   "can": {}
+  },
+  {
    "make": "Scomadi",
    "model": "Turismo Leggera TL200",
    "year_from": 2016,
    "year_to": 2020,
-   "ecu": "miu1",
+   "ecu": "miug3",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf).",
-   "confidence": "unknown",
+   "notes": "Marelli MIU G3. The note here used to name MIU1_Scomadi_200_V1.xdf, which is not in the mirror: the only Scomadi definition the archive carries is MIUG3_Scomadi_200_V0.02 (titled \"Scomadi 200\", a 58-table MIU G3 layout with no description), so the row is routed to the family the file it actually names belongs to.",
+   "confidence": "documented",
    "label": "Turismo Leggera TL200 (2016-2020)",
    "can": {}
   },
@@ -48394,9 +48470,10 @@
     "make": "Husqvarna",
     "brand": "husqvarna",
     "models": [
+     "Nuda 900",
      "TE / TC / SMR 250-510 (MBC1)"
     ],
-    "model_count": 1,
+    "model_count": 2,
     "profiles": [
      {
       "profile": "mbc1",
@@ -48475,8 +48552,10 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
-    "models_named_by_a_definition": [],
-    "model_count_named_by_a_definition": 0,
+    "models_named_by_a_definition": [
+     "Nuda 900"
+    ],
+    "model_count_named_by_a_definition": 1,
     "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": [
@@ -49262,9 +49341,10 @@
     "make": "Malaguti",
     "brand": "malaguti",
     "models": [
-     "Spidermax GT / RS 500"
+     "Spidermax GT / RS 500",
+     "XTM 125"
     ],
-    "model_count": 1,
+    "model_count": 2,
     "profiles": [
      {
       "profile": "miug3",
@@ -49348,8 +49428,10 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
-    "models_named_by_a_definition": [],
-    "model_count_named_by_a_definition": 0,
+    "models_named_by_a_definition": [
+     "XTM 125"
+    ],
+    "model_count_named_by_a_definition": 1,
     "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
@@ -52075,8 +52157,8 @@
    ],
    "profiles": 46,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 277,
-   "models_named_by_a_definition": 54,
+   "models_routed_to_an_editable_family": 278,
+   "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
    "unrouted_makes": [],

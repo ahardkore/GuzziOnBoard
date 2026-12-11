@@ -25,7 +25,7 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 641
+    assert len(catalog.vehicles) == 643
     make = Counter(v.make for v in catalog.vehicles)
     assert len(make) == 20, sorted(make)
     assert make["Moto Guzzi"] == 84

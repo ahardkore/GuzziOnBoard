@@ -97,8 +97,8 @@ all six shared requirements above still apply. Search the profile ID in
 | `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
 | `mbc1` | Magneti Marelli MBC1 | BMW Motorrad, GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
-| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
-| `miug3` | Marelli MIU G3 | Aprilia, Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
+| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
+| `miug3` | Marelli MIU G3 | Aprilia, Malaguti, Moto Guzzi, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
 | `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
 | `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
@@ -324,12 +324,12 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
 | Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles) |
-| Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
-| Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
+| Husqvarna | 1 | 1 | 2 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11) |
+| Malaguti | 1 | 1 | 2 | **flash** — `miug3` (the bundled XTM 125 definition names a model the catalog did not list until 2026-12-11) |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
 | Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
 | Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`, `miu1` (the MIU1 byte sum was recovered on 2026-12-09) |
-| Scomadi | 1 | 1 | 1 | **flash** — `miug3` |
+| Scomadi | 1 | 1 | 1 | **flash** — `miug3` (row moved off `miu1` on 2026-12-11: the MIU1 file the old note named is not in the mirror) |
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |

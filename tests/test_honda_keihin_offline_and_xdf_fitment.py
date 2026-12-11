@@ -185,4 +185,4 @@ def test_every_non_research_xdf_has_a_matching_garage_motorcycle(tmp_path, monke
             api._check_build_fitment(xdf, FirmwareImage(data=bytes(0x10000)))
         checked += 1
 
-    assert checked == 104
+    assert checked == 103

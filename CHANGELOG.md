@@ -1,24 +1,5 @@
 ## [Unreleased]
 
-### Added
-
-- **A Ducati 900 SS definition, from outside the archive this project vendors.**
-  `guzzionboard/xdfs/ducati/Ducati_M15_3.xdf` - title "Ducati 900 SS M", author
-  "916 RS", "For M 15 ECU" - comes from a GitHub TunerPro mirror whose own readme
-  says its files were taken from the TunerPro website. It is the first bundled
-  definition not sourced from the von-der-salierburg archive, so it earns its
-  place on evidence rather than provenance: its tables sit at exactly this
-  project's 15M addresses (`0xAF87`, `0xB027`) plus the `0x10000` base the
-  128 KiB dumps use, and ScanST independently documents `IAW15M` covering
-  "Ducati SSie 750-900". It renders 16 tables against a real 128 KiB 900 SS
-  dump, with plausible fuel (37-44) and ignition (32-44 deg) values.
-
-  `Ducati 900 SS` is now named by a definition - 21 Ducati models, 54 across the
-  twelve editable makes - with no change to which families are editable, and no
-  checksum claim attached to it. The 128 KiB dump is twice the size `marelli_15x`
-  has been verified at and the rule does not reproduce its stored word, so that
-  size stays unverified and flash stays closed.
-
 ### Fixed
 
 - **Three Honda definitions declared a region size ten times too large, and the

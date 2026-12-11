@@ -27102,7 +27102,7 @@
    "brand_label": "Honda",
    "family": "CBR1000RR-MEL",
    "label": "Honda CBR1000RR 2006–2007 MEL (scoped offline adaptation)",
-   "region_size": 2498884,
+   "region_size": 262144,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -28396,7 +28396,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CBR1000RR MEL 2006-2007 / 38770-MEL (research only)",
-   "region_size": 2498884,
+   "region_size": 262144,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -29863,7 +29863,7 @@
    "brand_label": "Honda",
    "family": "CRF110F-KYK-D12",
    "label": "Honda CRF110F 2019–2024 KYK-D12 (scoped offline adaptation)",
-   "region_size": 415030,
+   "region_size": 65536,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -30012,7 +30012,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF110F KYK 2019 / 38770-KYK-D12 (research only)",
-   "region_size": 415030,
+   "region_size": 65536,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -30161,7 +30161,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF450R MKE 2017-2019 / 38770-MKE-DataSettings (research only)",
-   "region_size": 33170,
+   "region_size": 8192,
    "research_only": true,
    "fits_brands": [
     "Honda"

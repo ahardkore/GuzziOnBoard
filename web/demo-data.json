@@ -42417,7 +42417,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 415030,
+   "region_size": 65536,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42458,7 +42458,7 @@
    "flags": 1,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 2498884,
+   "region_size": 262144,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42609,7 +42609,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 2,
-   "region_size": 33170,
+   "region_size": 8192,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42809,7 +42809,7 @@
    "flags": 1,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 2498884,
+   "region_size": 262144,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42859,7 +42859,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 415030,
+   "region_size": 65536,
    "categories": [
     "Breakpoints",
     "Fuel",

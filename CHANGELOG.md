@@ -1,5 +1,25 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Three Honda definitions declared a region size ten times too large, and the
+  check ran backwards.** `38770-MEL.xdf` and `CBR1000RR_MEL_gob.xdf` write
+  `size="0x262144"`; `38770-KYK-D12.xdf` and `CRF110F_KYK_D12_gob.xdf` write
+  `0x65536`; `38770-MKE-DataSettings.xdf` writes `0x8192`. Those are decimal
+  magnitudes under a hex prefix - 262144 decimal is `0x40000`, a 256 KiB PGM-FI
+  calibration, not 2,498,884 bytes. The literal reading made
+  `definition_matches_size` say **False for the real 256 KiB MEL image** and
+  **True for a 2.5 MB file that does not exist**.
+
+  The files stay byte-identical to the archive - `PROVENANCE.json` is the
+  integrity contract and `test_vendored_xdfs_came_out_of_the_mirror_bytes_unchanged`
+  enforces it - so the correction lives in `maps._size_int`. It is deliberately
+  narrow: a size is reinterpreted only when the digits are decimal, read
+  decimally give a power of two of at least 1 KiB, and differ from the literal.
+  A genuine `0x100000` or `0xC0000` is returned untouched, and a test scans the
+  whole bundled library to assert the correction fires on exactly those five
+  files and no others.
+
 ### Added
 
 - **A definition's stated applicability is now read, as its own tier.** A

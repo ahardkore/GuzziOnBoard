@@ -275,19 +275,66 @@ def test_brand_year_model_selection_cascade(catalog):
     assert "Griso 1200 8V" in catalog.models("Moto Guzzi")
 
 
-def test_every_cross_brand_entry_is_read_only_until_confirmed(catalog):
-    """Shared ECU hardware is not shared protocol knowledge.
+def test_a_vehicle_row_is_graded_on_fitment_not_on_whose_bike_it_is(catalog):
+    """Provenance is not a budget of trust that Moto Guzzi owns.
 
-    Ducati and Aprilia run the same Marelli ECUs, but this catalog's
-    identifier tables were all captured in a Moto Guzzi context - so every
-    cross-brand vehicle ships as 'inferred' or 'unknown' and degrades to read-only via
-    the effective-confidence rule in the workstation.
+    This test used to assert that every non-Guzzi row is ``inferred`` or
+    ``unknown``, because the identifier tables were captured in a Guzzi
+    context. That reasoning conflated two separate claims: *how well this
+    project knows an ECU family*, and *how well it knows which bikes carry it*.
+    ``CATALOG_SCHEMA.md`` already states the correct rule - ``confidence`` is
+    per mapping, independently of the ECU's own confidence - and a Ducati 748
+    on a documented 16M is no less documented for being a Ducati.
+
+    So the catalog is allowed to disagree with a family in both directions:
+    the 15M family is ``inferred`` over the California yet five Ducatis earn
+    ``documented`` on the 16M. What is *not* allowed is a row whose grade no
+    longer matches the evidence in its own note, or a row that is barely a
+    row at all.
     """
     cross = [v for v in catalog.vehicles if v.make != "Moto Guzzi"]
     assert len(cross) >= 30
-    for vehicle in cross:
-        assert vehicle.confidence in ("inferred", "unknown"), vehicle
-        assert vehicle.ecu in catalog.ecus
+
+    # A row on a family shared with another make says how far its own
+    # evidence goes - that is the hazard the old rule was reaching for, and it
+    # is tested by name below.
+
+    # Both directions of the independence rule are exercised, so neither a
+    # blanket cap nor a blanket promotion can pass unnoticed.
+    assert any(
+        confidence_rank(v.confidence) < confidence_rank(catalog.ecus[v.ecu].confidence)
+        for v in catalog.vehicles
+    ), "no row outranks its family; a blanket cap may have crept back in"
+    assert any(
+        confidence_rank(v.confidence) > confidence_rank(catalog.ecus[v.ecu].confidence)
+        for v in catalog.vehicles
+    ), "no row is more cautious than its family; the demotion path is untested"
+
+    # The specific rows the rule used to forbid, now graded on their evidence.
+    documented_across_makes = {
+        ("Ducati", "748"), ("Ducati", "916"), ("Ducati", "996"),
+        ("Honda", "CRF110F (KYK-D12)"), ("Suzuki", "GSX1300R Hayabusa"),
+        ("Buell", "XB9SX"),
+    }
+    graded = {(v.make, v.model) for v in catalog.vehicles if v.confidence == "documented"}
+    assert documented_across_makes <= graded, documented_across_makes - graded
+
+
+def test_every_row_on_a_shared_family_says_whose_evidence_it_is(catalog):
+    """Rows reaching across makes must say how far their own evidence goes.
+
+    The 5AM, 16M and MBC1 families are fitted by more than one make. A row
+    that shares a family and says nothing would let a Guzzi-derived reading be
+    mistaken for a Ducati one, which is the real hazard - not the make name.
+    """
+    shared = {
+        ecu for ecu in catalog.ecus
+        if len({v.make for v in catalog.vehicles if v.ecu == ecu}) > 1
+    }
+    assert shared, "no family is shared between makes any more; this guard is stale"
+    for vehicle in catalog.vehicles:
+        if vehicle.ecu in shared:
+            assert vehicle.notes.strip(), (vehicle.make, vehicle.model, vehicle.ecu)
 
 
 def test_find_scopes_by_make(catalog):
@@ -411,14 +458,22 @@ def test_every_bundled_definition_is_reachable_from_some_make():
     assert bundled - reachable == set()
 
 
-def test_a_cross_brand_row_added_here_is_still_read_only():
+def test_a_newly_added_row_does_not_outrank_the_family_it_points_at():
+    """Rows added from a definition or a public listing are ``inferred`` fitments.
+
+    Not because of the make, but because a document naming a bike proves which
+    ECU family belongs in it, not that this project has exercised that bike.
+    """
     rows = (
         ("Ducati", "Monster S4 916", 2002),
         ("BMW Motorrad", "C 600 Sport", 2013),
         ("BMW Motorrad", "C 650 GT", 2013),
     )
+    catalog = load_catalog()
     for make, model, year in rows:
-        found = load_catalog().find(model, year, make)
+        found = catalog.find(model, year, make)
         assert found, (make, model, year)
         vehicle = found[0]
-        assert vehicle.confidence in ("inferred", "unknown"), (make, model)
+        assert vehicle.confidence in ("inferred", "unknown"), (
+            make, model, vehicle.confidence
+        )

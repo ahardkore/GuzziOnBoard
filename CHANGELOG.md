@@ -2,13 +2,35 @@
 
 ### Fixed
 
+- **"Every non-Guzzi row must be `inferred`" is no longer a rule.** It was
+  scaffolding from the period when the identifier tables came from a Guzzi
+  capture, and it conflated two claims: *how well this project knows an ECU
+  family* and *which bikes carry it*. The catalog's own schema already said
+  `confidence` is per mapping, independently of the ECU's own confidence. The
+  test and the workstation note both enforced the other thing, and the note
+  claimed "the identifier tables below were established on another make" even
+  when the bike *was* a Moto Guzzi.
+  Rows are now graded on their own evidence, in both directions: **22 rows
+  across four makes rise to `documented`** where a part number pins the fitment
+  (11 Ducatis - five on the 16M incl. the second-injector-stage 916/996, and
+  six whose 5AM calibration the definition set names; 9 Hondas on eight
+  `38770-*` profiles; the Hayabusa's `32920-15H*` pair; and the Buell XB9SX
+  that XBTune names as its only hardware target). Rows documented in the
+  catalog go **63 -> 85**. Meanwhile Guzzi rows on `15m`/`15rc`/`miug3`
+  stay `inferred` because their fitment is not pinned, and are still demoted
+  against a better family. The demotion itself is unchanged and now says what
+  it actually knows: it fires on a confidence gap, never on a make, and it
+  repeats the row's own caveat in the refusal. A Ducati 748 on the documented
+  16M no longer claims to be *less* known than it is; a California on the
+  5AM is still demoted, exactly as before. No capability, transport or gate
+  moves - editable makes stay at 12 and flash stays closed everywhere.
+
 - **Two BMW scooters were routed to an Aprilia / Moto Guzzi V-twin ECU.** The
   catalog had `BMW C 600 Sport` and `C 650 GT` (2012-15) on `7sm`, which is the
   Marelli unit Guzzi fits to the 1400 and V85 TT; BMW's C-series uses **MBC1**.
   The bundled `MBC1_BMW_C600_V1.01.xdf` names C600 / C650 / GS650 in its own
   description, and public ECU listings agree. Both rows now point at `mbc1` and
-  are marked `inferred` like every other cross-brand row, so they are read-only
-  until a capture confirms them. This does not make BMW tunable - `mbc1` still
+  are marked `inferred`, so they are read-only until a capture confirms them. This does not make BMW tunable - `mbc1` still
   blocks at `edit` because its checksum geometry is unpublished - it stops the
   catalog from sending C-series riders to a profile for a different engine.
 - **Two bundled definition sets named a bike the catalog did not have.** The

@@ -112,12 +112,17 @@ def _field_confirmation_notice(profile: EcuProfile) -> dict | None:
 def _effective_profile(entry: VehicleEntry | None, profile: EcuProfile) -> EcuProfile:
     """The profile with the vehicle's own honesty applied.
 
-    A Ducati 748 and a Guzzi V11 Sport share the 16M, but every identifier
-    table in this catalog was captured in a Moto Guzzi context. When the
-    *vehicle* entry is less confident than the ECU definition - which is how
-    every cross-brand entry is marked - the worse level wins and the note
-    says why. Control actions gate off this; cross-brand assumptions are not
-    handed to an owner for confirmation on a motorcycle.
+    A Ducati 748 and a Guzzi V11 Sport share the 16M. Whether this project can
+    *exercise* a family and whether it knows *which bikes carry it* are two
+    separate claims, and each row is graded on its own evidence - a row is not
+    demoted for being a different make, and it is not promoted for being a
+    Moto Guzzi.
+
+    Where the row is still less certain than the family behind it - a fitment
+    taken from a public listing rather than from a part number, say - the worse
+    level wins and the note says exactly what is missing. Control actions gate
+    off that, and an unproven fitment is never handed to an owner for
+    confirmation on a motorcycle.
     """
     if entry is None or entry.confidence == profile.confidence:
         return profile
@@ -127,10 +132,11 @@ def _effective_profile(entry: VehicleEntry | None, profile: EcuProfile) -> EcuPr
         note = (
             f"Selected as {entry.make} {entry.model}: this vehicle mapping is "
             f"'{entry.confidence}' while the {profile.family} definition is "
-            f"'{profile.confidence}'. The stricter level applies - the "
-            "identifier tables below were established on another make and are "
-            "unverified here, so control actions stay disabled. The workstation "
-            "does not ask the owner to validate cross-brand protocol assumptions."
+            f"'{profile.confidence}'. The stricter level applies, so control "
+            "actions stay disabled. The family's identifier tables were "
+            "established elsewhere and are not validated on this bike: "
+            f"{entry.notes.strip()} The workstation does not ask the owner to "
+            "validate unproven fitment assumptions."
         )
         return replace(profile, confidence=entry.confidence, notes=note)
     return profile

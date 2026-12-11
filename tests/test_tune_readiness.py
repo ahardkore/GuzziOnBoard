@@ -1787,6 +1787,40 @@ def test_an_applicability_statement_must_name_the_model_exactly():
             f"{model} must not be credited via {other}"
         )
 
+    # Re-derived 2026-12-11 against the whole library, not just these three
+    # cases: the cheapest available relaxation - drop the displacement from
+    # both sides and require two or more matching words - credits exactly four
+    # models across every make, and two of them are the false positives above.
+    # The one true gain it buys is the 5AM Two Lambda file's own description
+    # ("for the Norge GT 8V and Stelvio 8V"), i.e. one correct "may fit" for
+    # two wrong ones. The rule stays strict.
+    relaxed_credits = set()
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    def alphabet(atoms):
+        return frozenset(a for a in atoms if not a.isdigit())
+    for make in tune_readiness.readiness_report()["makes"]:
+        for profile in make["profiles"]:
+            statements = [b for _, _, b in
+                          tune_readiness._definition_atom_sets(profile["profile"], make["make"]) if b]
+            credited = tune_readiness.model_coverage(profile["profile"], make["make"])
+            for model in sorted({v.model for v in catalog.vehicles
+                                 if v.ecu == profile["profile"] and v.make == make["make"]}):
+                if model in credited:
+                    continue
+                for statement in statements:
+                    if any(len(alphabet(form)) >= 2 and alphabet(form) <= statement
+                           for form in tune_readiness._name_forms(model)):
+                        relaxed_credits.add((profile["profile"], model))
+                        break
+    assert relaxed_credits == {
+        ("59m", "Monster 1000 S"),
+        ("5am", "ST4 S (IAW 5AM)"),
+        ("59m", "Monster S4 916"),
+        ("5am", "Norge 1200 GT 8V"),
+    }, sorted(relaxed_credits)
+
 
 def test_a_model_needs_at_least_two_atoms_before_a_statement_can_cover_it():
     """One common word must never sweep in a range.

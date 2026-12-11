@@ -127,6 +127,40 @@ been added as supported diagnostic profiles in this increment: sufficient
 model-specific transport, application, fitment and independent evidence was not
 found. Further vendor manuals or owner-provided captures may support future work.
 
+### Yamaha RL78 calibrations: a rule with no trustworthy images (2026-12-11)
+
+A second, independent public statement of the Yamaha word-sum rule was located:
+`PhatDatPQ/CHECKSUM-APP-FOR-YAMAHA`, whose `Unit1.pas` is a small Delphi
+implementation. It sums the image as little-endian 16-bit words
+(`Num2 shl 8 or Num1` over byte pairs) modulo 2^16 and compares the result to a
+per-model constant. Its comment block lists about thirty of those constants
+(MX King `2PV0` `0x87A6`, Vixion `2TP0` `0x9808`, WR250F `2GB1` `0x5BC2`,
+YZ450FX `B3J0` `0xE272`, YZ250FX `BAJ0` `0x1AFE`, and others) - more coverage than
+the MT-scope rule this tree already implements, which knows only `0x5AA5` at
+1 MiB and `0xE81F` at 896 KiB.
+
+It was **not** adopted, for two reasons that have to be stated together:
+
+* The rule computes a *whole-image total* that must equal a constant, so a
+  stored checksum word can only live outside the summed range. Nothing in the
+  source says where that word is, and the source cannot demonstrate it.
+* The only images available for those calibrations are the fourteen 27 KiB
+  `RL78` binaries in `m44rif/FILE-BIN-YAMAHA-RL78-R5F10PLH`, and **that
+  repository's own README says the files still need re-checksumming**. Every one
+  of the fourteen was measured (2026-12-11) and none reproduces any documented
+  constant: the totals run `0x3642`, `0xD0D8`, `0xBF56`, `0x2F9E`, `0xDE7A`,
+  `0x4EFF`, `0x5007`, `0x9FF2`, `0x2E51`, `0x16F2`, `0x38FE`, `0xB29A`, with
+  three identical `GRANDE_B8B0` variants at `0x2F9E`.
+
+So the source is a believable description of a rule and the sample set is
+known-bad. Implementing the rule against those files would produce a checker
+that flags every genuine image as corrupt, or - worse, if the constant were
+fitted to them - one that certifies files nobody has validated. The two
+Yamaha sizes the tree already implements remain the only ones with a size it has
+been verified on, and note that this source's rule is *little-endian* word order
+where the verified MT rule is *big-endian*: they are not the same algorithm and
+must not be collapsed into one.
+
 ### Yamaha image inspection
 
 In **Tools → Yamaha MT image checksum**, explicitly select the reported 1 MiB

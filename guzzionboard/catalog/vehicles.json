@@ -6182,6 +6182,15 @@
       "notes": "Piaggio MASTER 500 with Marelli IAW 15P."
     },
     {
+      "make": "Malaguti",
+      "model": "XTM 125",
+      "year_from": 2012,
+      "year_to": 2016,
+      "ecu": "miug3",
+      "confidence": "documented",
+      "notes": "Marelli MIU G3. The bundled MIUG3_Malaguti_4643AFC1_XTM125_V1.02 definition is titled \"MIUG3 Malaguti XTM 125\" and says \"for XTM125 like: CM2756Z1 4643AFC1\"; it names no other Malaguti model."
+    },
+    {
       "make": "GasGas",
       "model": "FSE 400 / 450",
       "year_from": 2002,
@@ -6218,13 +6227,22 @@
       "notes": "Marelli MBC1."
     },
     {
+      "make": "Husqvarna",
+      "model": "Nuda 900",
+      "year_from": 2011,
+      "year_to": 2013,
+      "ecu": "mbc1",
+      "confidence": "documented",
+      "notes": "Marelli MBC1. The bundled MBC1_Nuda_900_V1.00 definition states its addresses are based on BIN 00268L63/8543645 and names the Nuda 900 in its description; it is the mirror's own Husqvarna MBC1 file, not an adaptation."
+    },
+    {
       "make": "Scomadi",
       "model": "Turismo Leggera TL200",
       "year_from": 2016,
       "year_to": 2020,
-      "ecu": "miu1",
-      "confidence": "unknown",
-      "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf)."
+      "ecu": "miug3",
+      "confidence": "documented",
+      "notes": "Marelli MIU G3. The note here used to name MIU1_Scomadi_200_V1.xdf, which is not in the mirror: the only Scomadi definition the archive carries is MIUG3_Scomadi_200_V0.02 (titled \"Scomadi 200\", a 58-table MIU G3 layout with no description), so the row is routed to the family the file it actually names belongs to."
     },
     {
       "make": "Suzuki",

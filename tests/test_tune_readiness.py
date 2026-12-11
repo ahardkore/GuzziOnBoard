@@ -1837,3 +1837,53 @@ def test_a_foreign_definition_does_not_become_a_checksum_claim():
     # A 128 KiB image is not admitted by the rule at all - it must not silently
     # be treated as a 64 KiB device with the tail ignored.
     assert checksums.VERIFIERS["marelli_15x"](bytes(0x20000)) is None
+
+
+def test_a_bundled_definition_never_names_a_model_the_catalog_omits():
+    """A definition naming a bike no catalog row covers can never be opened.
+
+    The MBC1 Nuda 900 and the MIUG3 XTM 125 both shipped while the catalog
+    listed only each make's *other* model, so ``models_named_by_a_definition``
+    could not credit them and the readiness report read "1 model, 0 named"
+    for a family that held a definition for a named motorcycle. The defect is
+    invisible in a coverage percentage, which is why it is pinned by name.
+
+    Not every bundled definition names a catalogued model - a family layout
+    that identifies no motorcycle is a legitimate entry (``5AM_EEPROM``,
+    the Buell source-research tables). What is not legitimate is a definition
+    whose *label* names a specific bike that no row carries, so the check is
+    scoped to labels that survive a make-word strip and still claim a model.
+    """
+    from guzzionboard import tune_readiness
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    assert "Nuda 900" in {v.model for v in catalog.vehicles if v.make == "Husqvarna"}
+    assert "XTM 125" in {v.model for v in catalog.vehicles if v.make == "Malaguti"}
+
+    named = tune_readiness.models_named_by_a_definition("mbc1", "Husqvarna")
+    assert "Nuda 900" in named, named
+    # ...and the Nuda file must not be credited to the TE / TC / SMR range,
+    # which it was not written for.
+    assert not any("TE" in m for m in named), named
+
+    named = tune_readiness.models_named_by_a_definition("miug3", "Malaguti")
+    assert "XTM 125" in named, named
+
+
+def test_a_model_is_routed_to_the_family_its_definition_belongs_to():
+    """The Scomadi row named a MIU1 file the mirror does not carry.
+
+    ``MIU1_Scomadi_200_V1.xdf`` appears in no vendored archive: the only
+    Scomadi definition upstream publishes is MIUG3_Scomadi_200_V0.02. Routing
+    the row to ``miu1`` meant its own bundled definition was unreachable and
+    the profile showed a definition gap for a file that had in fact shipped.
+    """
+    from guzzionboard import tune_readiness
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    rows = [v for v in catalog.vehicles if v.make == "Scomadi"]
+    assert [v.ecu for v in rows] == ["miug3"]
+    labels = [d["xdf_filename"] for d in tune_readiness.definitions_for_profile("miug3", "Scomadi")]
+    assert "MIUG3_Scomadi_200_V0.02.xdf" in labels

@@ -72,6 +72,14 @@
         "Shapes are gated on a 1 MiB or 896 KiB size, an 8-character softwre ID ending in 'Y' at end-16, and a 64 02 trailer - an image outside those gates is refused rather than checksummed.",
         "The 896 KiB target rests on one image upstream; a different 896 KiB calibration may not share it.",
         "It says nothing about Yamaha's CAN-era ECUs, which are a different layout, and nothing about any Yamaha map definition - this project has none."
+      ],
+      "covers_sizes": [
+        1048576,
+        917504
+      ],
+      "uncovered": [
+        "Aerox BBP-H594A-01 / -11, 1 MiB (MD5 6c914cceec621a8c3ac232b9a0efa1b8 and f12768cffd6016308bca2e3dfa350a3f): both images end in 0xFF fill and carry no 'Y'-terminated 8-character software ID at end-16, so verify_yamaha_mt refuses them outright. The rule does not apply, and its 1 MiB target must not be read as covering this 1 MiB calibration.",
+        "Because of the line above, an Aerox definition is NOT covered by this verdict: opening its maps says nothing about whether an edited image will still check out. No Aerox definition is bundled for that reason."
       ]
     }
   ]

@@ -1921,3 +1921,27 @@ def test_a_model_is_routed_to_the_family_its_definition_belongs_to():
     assert [v.ecu for v in rows] == ["miug3"]
     labels = [d["xdf_filename"] for d in tune_readiness.definitions_for_profile("miug3", "Scomadi")]
     assert "MIUG3_Scomadi_200_V0.02.xdf" in labels
+
+
+def test_the_bench_says_which_calibrations_an_algorithm_does_not_cover(capsys):
+    """A size is not an identity: the CLI must print what the rule declines.
+
+    ``yamaha_mt`` is implemented for 1 MiB and 896 KiB images, and the Aerox
+    calibration is 1 MiB - so a reader scanning only "verified on: 1,048,576 B"
+    would conclude the wrong thing.  The uncovered note has to appear beside it.
+    """
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import tune_bench
+
+    assert tune_bench.main(["checksums"]) == 0
+    out = capsys.readouterr().out
+    assert "verified on: 1,048,576 B, 917,504 B" in out
+    assert "NOT covered:" in out
+    assert "Aerox" in out
+
+    assert tune_bench.main(["checksums", "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    families = {row["family"]: row for row in payload["families"]}
+    yamaha = families["yamaha_kline_research"]
+    assert yamaha["covers_sizes"] == [1048576, 917504]
+    assert yamaha["uncovered"]

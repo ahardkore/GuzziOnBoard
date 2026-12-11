@@ -1749,3 +1749,52 @@ def test_an_aprilia_small_block_is_on_the_family_its_definition_is_written_for()
     on_miu1 = {v.model for v in catalog.vehicles
                if v.make == "Aprilia" and v.ecu == "miu1"}
     assert "RS4 125" not in on_miu1 and "SX 125" not in on_miu1
+
+
+def test_a_definition_applicability_statement_is_read_but_kept_out_of_the_named_count():
+    """A description saying a file *fits* a bike is coverage, not identity.
+
+    The 5AM that says "For 5am Ducati monster S2r, with one Lambda" does carry
+    tables for a Monster S2R - but it is not the S2R's calibration, so the
+    stronger "named by a definition" count must not absorb it.
+    """
+    coverage = tune_readiness.model_coverage("5am", "Ducati")
+    assert coverage.get("Monster S2R") == "applicable"
+    assert "Monster S2R" not in tune_readiness.models_named_by_a_definition("5am", "Ducati")
+
+    # ...and it does show up in the weaker, separately reported tier.
+    row = tune_readiness.make_readiness("Ducati")
+    assert "Monster S2R" in row["models_covered_by_applicability"]
+    assert "Monster S2R" not in row["models_named_by_a_definition"]
+
+
+def test_an_applicability_statement_must_name_the_model_exactly():
+    """Loosening this credited two different motorcycles to one another.
+
+    Allowing a statement to omit a displacement (the archive writes "Norge GT
+    8V" for the catalog's "Norge 1200 GT 8V") looked reasonable and was wrong:
+    it credited "Monster 1000 S" to a **Monster S4** file and "ST4 S" to an
+    **ST3 S** file, on the strength of one short shared word. A false "can open
+    this" is worse than a missed one, so exact naming is required and these
+    must stay out.
+    """
+    for profile_id, make, model, other in (
+        ("59m", "Ducati", "Monster 1000 S", "Ducati Monster S4 2002 96508702B V1.28"),
+        ("5am", "Ducati", "ST4 S (IAW 5AM)", "Ducati ST3 S ABS 96517506B V1.28"),
+        ("59m", "Ducati", "Monster S4 916", "Ducati Monster S4 2002 96508702B V1.28"),
+    ):
+        assert tune_readiness.model_coverage(profile_id, make).get(model) is None, (
+            f"{model} must not be credited via {other}"
+        )
+
+
+def test_a_model_needs_at_least_two_atoms_before_a_statement_can_cover_it():
+    """One common word must never sweep in a range.
+
+    Every Guzzi shares the word "Guzzi", and every Ducati "Ducati"; a statement
+    that only says so would otherwise claim an entire catalogue.
+    """
+    assert not tune_readiness._states_fit(frozenset({"ducati"}), frozenset({"ducati", "5am"}))
+    assert tune_readiness._states_fit(
+        frozenset({"monster", "s2r"}), frozenset({"for", "ducati", "monster", "s2r"})
+    )

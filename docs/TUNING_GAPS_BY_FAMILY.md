@@ -134,6 +134,17 @@ editable makes that is **277 routed, 53 named**. The Guzzi 5AM profile is the
 clearest case - 50 models are routed to it, and its three bundled definitions
 name none of them by model.
 
+A fourth, weaker tier is reported separately: **4 models are covered by
+applicability only**. A definition's `<description>` sometimes states what the
+file *fits* - the 5AM that reads "For 5am Ducati monster S2r, with one Lambda",
+or the Morini file's "Moto Morini Corsaro 1200". Those tables will open against
+such a bike, but the file is a family layout, not that calibration, so they are
+counted apart from the 53 and never added to them. Reading descriptions is also
+where a rule had to be *rejected*: allowing a statement to omit a displacement -
+the archive writes "Norge GT 8V" for the catalog's "Norge 1200 GT 8V" - credited
+`Monster 1000 S` to a Monster S4 file and `ST4 S` to an ST3 S one, so an
+applicability statement now has to name the model exactly.
+
 Two rules make the "named" count honest rather than generous. Matching is
 whole-atom, so `CB500X` is never credited to a file written for `CB500F`; and it
 runs *coverage-first* - every atom of the model's name must appear inside one

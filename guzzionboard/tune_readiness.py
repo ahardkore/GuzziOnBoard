@@ -355,23 +355,102 @@ def models_named_by_a_definition(profile_id: str, make: str | None = None) -> li
     family is shared - the 15M carries both Moto Guzzi and Ducati rows, and a
     make-scoped vehicle query silently dropped the Ducatis.
     """
-    catalog = load_catalog()
-    rows = definitions_for_profile(profile_id, make)
-    labels: list[frozenset[str]] = []
-    for row in rows:
-        labels.append(_atoms(str(row.get("label") or "")))
+    return [model for model, how in model_coverage(profile_id, make).items()
+            if how == "named"]
+
+
+#: Words that carry no model identity.  Stripped from an *applicability* claim
+#: (a definition's free-text description) before matching, and never from a
+#: model's own name - this is only used to loosen prose, never identity.
+APPLICABILITY_NOISE = frozenset({
+    "and", "are", "based", "ecu", "for", "from", "is", "map", "maps", "not",
+    "one", "on", "or", "para", "parameters", "see", "the", "this", "two",
+    "values", "with", "xdf", "mg",
+})
+
+
+def _fits_atoms(text: str) -> frozenset[str]:
+    """Atoms of a free-text applicability statement.
+
+    A description says "the Norge GT 8V and Stelvio 8V", naming each bike
+    without the catalog's displacement - so the rule is coverage over *named
+    components*: every word of the model that also appears in the statement
+    must appear there, allowing the statement to name the model more loosely.
+    """
+    return frozenset(a for a in _atoms(text) if a not in APPLICABILITY_NOISE)
+
+
+def _definition_atom_sets(profile_id: str, make: str | None) -> list[tuple[str, frozenset, frozenset]]:
+    """``(definition, name-atoms, applicability-atoms)`` for every definition.
+
+    The two are kept apart on purpose.  A definition's ``label`` and ``used_by``
+    text name the calibration it was written for.  Its ``description`` is where
+    the archive states what the file *fits* - "This XDF is for the Norge GT 8V
+    and Stelvio 8V > 2011" - which is applicability, not identity, and the two
+    are not the same claim.
+    """
+    out: list[tuple[str, frozenset, frozenset]] = []
+    for row in definitions_for_profile(profile_id, make):
+        name: set[str] = set()
+        name |= _atoms(str(row.get("label") or ""))
         for used in row.get("used_by") or []:
             if isinstance(used, dict):
-                labels.append(_atoms(str(used.get("label") or "")))
-    labels = [l for l in labels if l]
+                name |= _atoms(str(used.get("label") or ""))
+        fits: set[str] = set()
+        try:
+            definition = _load_definition(str(row.get("xdf_filename") or ""))
+        except (maps.XdfError, KeyError):
+            definition = None
+        if definition is not None:
+            fits |= _fits_atoms(str(getattr(definition, "description", "") or ""))
+        out.append((str(row.get("label") or ""), frozenset(name), frozenset(fits)))
+    return out
+
+
+def _states_fit(form: frozenset[str], statement: frozenset[str]) -> bool:
+    """Does an applicability statement name this model?
+
+    Deliberately *not* looser than identity matching, after trying to be.  The
+    archive writes "Norge GT 8V" where the catalog lists "Norge 1200 GT 8V",
+    and allowing a statement to omit the displacement looked right - but it
+    also credited "Monster 1000 S" to a **Monster S4** file and "ST4 S" to an
+    **ST3 S** one, because one short word in a description is enough to bridge
+    two different motorcycles.  A wrong "can open this" is worse than a missed
+    one, so a statement has to name the model exactly.
+
+    The floor of two atoms stays: it keeps a bare "Ducati" from claiming a range.
+    """
+    return len(form) >= 2 and form <= statement
+
+
+def model_coverage(profile_id: str, make: str | None = None) -> dict[str, str]:
+    """Catalogued models this profile can serve, and how it can serve them.
+
+    ``named``      - a definition's label names this calibration
+    ``applicable`` - a definition's description says it *fits* this model, but
+                     the file is not calibrated to it
+
+    ``applicable`` is a weaker claim and is reported as such: a 5AM definition
+    whose description says it fits the Norge GT 8V does not carry that bike's
+    calibration, so its tables are the family's layout opened against a binary
+    the file does not claim to be.
+    """
+    catalog = load_catalog()
+    atoms = _definition_atom_sets(profile_id, make)
+    name_sets = [a for _, a, _ in atoms if a]
+    fit_sets = [(label, b) for label, _, b in atoms if b]
 
     vehicles = [v for v in catalog.vehicles
                 if v.ecu == profile_id and (make is None or v.make == make)]
-    named: list[str] = []
+    coverage: dict[str, str] = {}
     for model in sorted({v.model for v in vehicles}):
-        if any(form <= other for form in _name_forms(model) for other in labels):
-            named.append(model)
-    return named
+        forms = _name_forms(model)
+        if any(form <= other for form in forms for other in name_sets):
+            coverage[model] = "named"
+        elif any(_states_fit(form, other) for form in forms
+                 for _, other in fit_sets):
+            coverage[model] = "applicable"
+    return coverage
 
 
 def definitions_for_profile(profile_id: str, make: str | None = None) -> list[dict]:
@@ -986,6 +1065,17 @@ def make_readiness(make: str) -> dict[str, Any]:
             for profile in profiles
             for model in models_named_by_a_definition(profile["profile"], make)
         }),
+        # A definition whose description says it *fits* a model is not a
+        # definition calibrated to it, so these stay out of the count above and
+        # are reported on their own.  The distinctions matter because "a table
+        # exists for this bike" and "this file was written for this bike" are
+        # what an operator would act on differently.
+        "models_covered_by_applicability": sorted({
+            model
+            for profile in profiles
+            for model, how in model_coverage(profile["profile"], make).items()
+            if how == "applicable"
+        }),
         "ecu_families": coverage,
         "blocked_families": [
             {"family": p["family"], "profile": p["profile"],
@@ -1117,6 +1207,9 @@ def readiness_report() -> dict[str, Any]:
             "models_named_by_a_definition": sum(
                 m["model_count_named_by_a_definition"] for m in catalogued_locally
             ),
+            "models_covered_by_applicability": sum(
+                len(m["models_covered_by_applicability"]) for m in catalogued_locally
+            ),
             "flash_open": 0,
             "unrouted_makes": unmapped_makes(),
             "orphan_definitions": orphan_definitions(),
@@ -1126,7 +1219,10 @@ def readiness_report() -> dict[str, Any]:
             "Offline editing means an image can be edited and checksum-repaired on "
             "this machine. A model routed to an editable family is not necessarily "
             "a model a definition names: 'models_named_by_a_definition' is the "
-            "smaller, honest count of bikes with a table to open. Flash is blocked "
+            "smaller, honest count of bikes with a table to open. "
+            "'models_covered_by_applicability' is the weaker tier: a definition "
+            "whose own description says it fits the bike, without being "
+            "calibrated to it. Flash is blocked "
             "for every family here because the catalog's write gate is closed; "
             "nothing in this report authorizes a write to an ECU."
         ),

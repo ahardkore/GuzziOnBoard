@@ -2,6 +2,22 @@
 
 ### Added
 
+- **A definition's stated applicability is now read, as its own tier.** A
+  definition's `<description>` sometimes says outright what the file fits - the
+  5AM that reads "For 5am Ducati monster S2r, with one Lambda", the Morini file's
+  "Moto Morini Corsaro 1200", the 15M's "MG Quota 1100 ES". Those tables will
+  open against those bikes, but the files are family layouts rather than those
+  calibrations, so they are reported as **4 models covered by applicability
+  only** and kept strictly out of the 53 named ones. The report, the per-make
+  rows and `tune_bench readiness` carry both numbers.
+
+  Reading prose needed a rule that was then removed. Letting a statement omit a
+  displacement - the archive writes "Norge GT 8V" for the catalog's "Norge 1200
+  GT 8V" - read well and credited `Monster 1000 S` to a **Monster S4** file and
+  `ST4 S` to an **ST3 S** file, on one shared short word. A false "you can open
+  this" is worse than a missed one, so exact naming is required; tests pin both
+  the three real matches and the three rejected ones.
+
 - **"Editable" now says how many bikes a definition actually names.** The
   readiness report counted every model routed to an editable profile as covered.
   That read as "50 Moto Guzzi models are editable on 5AM" when the archive's three

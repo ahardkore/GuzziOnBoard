@@ -45347,6 +45347,7 @@
      "SX 125"
     ],
     "model_count_named_by_a_definition": 6,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -45446,6 +45447,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": [
      {
@@ -45753,6 +45755,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -46533,6 +46536,10 @@
      "Superbike 848"
     ],
     "model_count_named_by_a_definition": 20,
+    "models_covered_by_applicability": [
+     "Monster S2R",
+     "Monster S4RS"
+    ],
     "ecu_families": null,
     "blocked_families": [
      {
@@ -46669,6 +46676,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -46902,6 +46910,7 @@
      "Nexus 500"
     ],
     "model_count_named_by_a_definition": 2,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -47217,6 +47226,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -48268,6 +48278,7 @@
      "Z125M"
     ],
     "model_count_named_by_a_definition": 18,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -48358,6 +48369,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": [
      {
@@ -48934,6 +48946,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": {
      "make": "Kawasaki",
      "recorded": true,
@@ -49229,6 +49242,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50210,6 +50224,9 @@
      "V85 TT"
     ],
     "model_count_named_by_a_definition": 4,
+    "models_covered_by_applicability": [
+     "Quota 1100 ES"
+    ],
     "ecu_families": null,
     "blocked_families": [
      {
@@ -50377,6 +50394,9 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [
+     "Corsaro 1200"
+    ],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50802,6 +50822,7 @@
      "X9 500"
     ],
     "model_count_named_by_a_definition": 2,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50875,6 +50896,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50970,6 +50992,7 @@
     ],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51411,6 +51434,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51585,6 +51609,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51805,6 +51830,7 @@
      "GTS 300 (MIU G3)"
     ],
     "model_count_named_by_a_definition": 1,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51899,6 +51925,7 @@
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
    }
@@ -51942,6 +51969,7 @@
    "with_definitions": 22,
    "models_routed_to_an_editable_family": 277,
    "models_named_by_a_definition": 53,
+   "models_covered_by_applicability": 4,
    "flash_open": 0,
    "unrouted_makes": [],
    "orphan_definitions": []
@@ -51953,6 +51981,6 @@
    "checksum",
    "flash"
   ],
-  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
  }
 }

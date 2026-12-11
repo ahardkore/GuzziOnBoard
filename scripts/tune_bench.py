@@ -124,8 +124,10 @@ def cmd_readiness(args) -> int:
         else:
             verdict = ", ".join(make["editable_families"])
         named = make["model_count_named_by_a_definition"]
+        fits = len(make.get("models_covered_by_applicability") or ())
+        extra = f", {fits:>2} applicable only" if fits else ""
         print(f"{make['make']:<16} {make['model_count']:>4} models "
-              f"({named:>3} named by a definition)  {verdict}")
+              f"({named:>3} named by a definition{extra})  {verdict}")
         if not args.verbose:
             continue
         for profile in make["profiles"]:

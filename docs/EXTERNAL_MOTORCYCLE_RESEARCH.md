@@ -143,6 +143,27 @@ of safe use. BMW CAN has no payload checksum validation in this research tool.
   Nothing was imported. The lead is recorded because the generator itself is
   sound and a *repaired* 2-D emission plus a part-number fitment would make it
   usable; neither exists yet.
+
+  **One genuinely useful result came out of it anyway.** Pointed at this
+  repository's own `docs/STOCK ECU OPEN.bin` - already identified in-tree as a
+  2008-2020 Suzuki Hayabusa calibration - the generator's lookup-table detector
+  finds the table at `0x530B8` **independently**, which corroborates
+  `guzzionboard/denso_lookup.py` with a second implementation rather than a
+  restatement of the same reading. It then disagrees with us, and it is wrong:
+
+  | | DensoToXDF | `denso_lookup` |
+  |---|---|---|
+  | descriptors | 482 | **311** |
+  | 2-D / 3-D | 156 / 326 | **45 / 266** |
+
+  The generator's walk has **no per-record validation**: it advances by the
+  record size and stops only when the leading kind byte exceeds `0x2A`. On this
+  image that carried it 171 records past the real end, into ordinary code. The
+  record it would accept first, at `0x54850`, states `z_addr = 0` and an address
+  of `0x80653E` - outside a 1 MiB file. A descriptor pointing past the end of the
+  image it describes is not a descriptor. `tests/test_hayabusa_research_pair.py`
+  pins both the count and the reason, so the correct number cannot be quietly
+  replaced by the published one.
 - [Performance Harley-Davidson Tuning](https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning) is labeled GPL-3.0 and describes dyno tunes, but the README does not establish exact ECU/software fitment, source rights or legal applicability. No tunes or files imported.
 - Honda CBR250RR XDF research (listed above) similarly lacks a detected license and includes uncertain scaling. No commercial firmware, ISO standard documents, binaries, paid service manuals, proprietary protocols or ECU keys were bundled.
 

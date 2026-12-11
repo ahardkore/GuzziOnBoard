@@ -1,0 +1,385 @@
+{
+  "schema": "guzzionboard.honda-keihin-corpus/v1",
+  "note": "Honda factory calibration images used to establish the modulo-256 tail rule in ecu_image_checksums.verify_honda_keihin. None of these files are redistributed here - only their identity is recorded, so the claim can be re-checked against the public source. Downloaded 2026-12-11. 'verified' is the arithmetic - how many images actually sum to zero. 'certified_after_identity_check' is how many this build would accept, which is lower because a shared size needs its own identity bytes before a byte at end-8 may be rewritten.",
+  "source": "https://github.com/AlexKovalevich/HondaECU (GPL-3.0), bins/ on master",
+  "images": [
+    {
+      "part": "38770-MKH-D42",
+      "file": "_ADV750_MKH_2017-2018_38770-MKH-D42.bin",
+      "bytes": 524288,
+      "sha256": "1af2d059369fc30d94f5d75956473480e063052028b137d55dba294817e2ac28",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFN-D01",
+      "file": "_CB1000R_MFN_2008-2017_38770-MFN-D01.bin",
+      "bytes": 262144,
+      "sha256": "0b9e643529f05cfb1e9b4eca62f0d663696e05fa6ca064d669e0487d6fc8a2ee",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFN-F01",
+      "file": "_CB1000R_MFN_2008-2017_38770-MFN-F01.bin",
+      "bytes": 262144,
+      "sha256": "2b083f55551aca668e55564af6ff2b40094fbcbd67eebefb106a8d0be36b1a6a",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770_MJW",
+      "file": "_CB500_MJW_2005-2016_38770_MJW_D51.bin",
+      "bytes": 262144,
+      "sha256": "a0263a9d2e9e125cce4945c027edb2210658a10ba68d680fb4a0e41252560e53",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770_MJW",
+      "file": "_CB500_MJW_2005-2016_38770_MJW_D91.bin",
+      "bytes": 262144,
+      "sha256": "14a40c3bdf5a2e2bf3b9033665266ae32fc49ac56124685541019981d673049b",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MJE-D41",
+      "file": "_CB650F_MFN_2014-2018_38770-MJE-D41.bin",
+      "bytes": 262144,
+      "sha256": "a7d07bb3c1a6b695c12174aaad33c436eada0cc8b91195af9736809dd04151e4",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MEL-A21",
+      "file": "_CBR1000RR_MEL_2006-2007_38770-MEL-A21.bin",
+      "bytes": 262144,
+      "sha256": "e2e19d2538703c2a5a4686eccfa40375c2a17219f8a99baf8be8e39557a494f5",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MEL-A22",
+      "file": "_CBR1000RR_MEL_2006-2007_38770-MEL-A22.bin",
+      "bytes": 262144,
+      "sha256": "d1edd38e143fccb6b48076c1b4570774b44cd2d732eefaf0e2a3de0675cb0b7b",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MEL-D21",
+      "file": "_CBR1000RR_MEL_2006-2007_38770-MEL-D21.bin",
+      "bytes": 262144,
+      "sha256": "78d71007c90e66e38293afba3cae4ce07464d5b3e7baea152bb881a9e5cd3611",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MEL-F21",
+      "file": "_CBR1000RR_MEL_2006-2007_38770-MEL-F21.bin",
+      "bytes": 262144,
+      "sha256": "304d2bd9631c4da27af028b49bcc51a648a9b44a5a53cce850a6d101114e8c1f",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-622",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-622.bin",
+      "bytes": 262144,
+      "sha256": "292ea9dcc4da8491a87be95e54899d464a2e9692d411832731ba57ec7c54070a",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-644",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-644.bin",
+      "bytes": 262144,
+      "sha256": "69682162f974c6e90ecd44242277a08f22e64587748e0559fe8cb07c522b2078",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-671",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-671.bin",
+      "bytes": 262144,
+      "sha256": "afc08178db9ff56a839d6e3502a4ad1ce337f337d2f236e6a276802afbafc72d",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-741",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-741.bin",
+      "bytes": 262144,
+      "sha256": "98733acdd24104164618b5f8668034953e2905b8ffd49943f2fa71bc706305f6",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-761",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-761.bin",
+      "bytes": 262144,
+      "sha256": "2aad1a7049526c24ca0745d48d26eba2b3f03d9cceec25faed19498adbff2214",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-773",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-773.bin",
+      "bytes": 262144,
+      "sha256": "885d97266db1bd032c6491ea5f8b8ec1a388376c27fa72f7c3000aa61653105d",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-A21",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-A21.bin",
+      "bytes": 262144,
+      "sha256": "8c455829548a7b181b1eb4d6efbbfbbcc76a6bcc7f9d2c62f750b9e874a88254",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-D21",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-D21.bin",
+      "bytes": 262144,
+      "sha256": "951109e963a3e1c0aa253d529b5c2a4abbff058f91b6ed6deadeb204f453713f",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFL-F21",
+      "file": "_CBR1000RR_MFL_2008-2011_38770-MFL-F21.bin",
+      "bytes": 262144,
+      "sha256": "2af514b7905bcb7936713e4c63f6b70acc3a4c2d103e9d20421c1a5440bf800d",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-A01",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-A01.bin",
+      "bytes": 262144,
+      "sha256": "c0fb37e60fbf38a8479166a5ef9ca0fdcc8b4f7c37de97f9dadaab1db0da0764",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-A92",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-A92.bin",
+      "bytes": 262144,
+      "sha256": "c4b009ec8dbd44565f0738c3e0a8acc2df4113fd698d52857a3d89f980a265e4",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-D01",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-D01.bin",
+      "bytes": 262144,
+      "sha256": "48975f592057e1add33e7436771c345d3211e70be2f963c63be30dac0e3fc332",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-D62",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-D62.bin",
+      "bytes": 262144,
+      "sha256": "37afc2464d5be612f8320d0660e342215d090068df61ce1d6e3ff2584081f6e9",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-F01",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-F01.bin",
+      "bytes": 262144,
+      "sha256": "3d8581a74f609b449ba15928b37ac5f44a6f138cafd9ff7e5ce89b5c8cd24a6a",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGP-F63",
+      "file": "_CBR1000RR_MGP_2012-2016_38770-MGP-F63.bin",
+      "bytes": 262144,
+      "sha256": "55453a3bec9f7664a90dac3695ab06d73f635b24f4501d0f4c172969aee685ea",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MKFA-D72",
+      "file": "_CBR1000RR_MKF_2017-2018_38770-MKFA-D72.bin",
+      "bytes": 1048576,
+      "sha256": "6a30cf53047eb20c5f31579a7724086dcc546614fdae595173a9630c4186a865",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-KPP-602",
+      "file": "_CBR150R_KPP_2012-2013_38770-KPP-602.bin",
+      "bytes": 57344,
+      "sha256": "093ffd88372150f7e728c15bc60b64df8f6623389f956690b0799f9bbd0de889",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K64-N01",
+      "file": "_CBR250RR_K64_2017-2018_38770-K64-N01.bin",
+      "bytes": 1048576,
+      "sha256": "16a672a9501b56d7ecc2f63e8116c9bd2ae59ebc2655f9b8fb0bfd60ebead3c4",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K64-N04",
+      "file": "_CBR250RR_K64_2017-2018_38770-K64-N04.bin",
+      "bytes": 1048576,
+      "sha256": "09f473cea0d3da748de995869d412b6cf6ff81a1406838483303b3b9b9089be7",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K64-R02",
+      "file": "_CBR250RR_K64_2017-2018_38770-K64-R02.bin",
+      "bytes": 1048576,
+      "sha256": "b3981d9613e73a3017e34cd4d5d88bf0149e158e052d05d39bf3424b1753f9f3",
+      "byte_sum_mod256": 201
+    },
+    {
+      "part": "38770-KYJ-971",
+      "file": "_CBR250R_KYJ_2010-2014_38770-KYJ-971.bin",
+      "bytes": 57344,
+      "sha256": "84d1e37dde473b919964813fa60a798006514f4df7174a1191e9a70993e9c3e3",
+      "byte_sum_mod256": 242
+    },
+    {
+      "part": "38770-MGZ-A03",
+      "file": "_CBR500R_MGZ_2013-2016_38770-MGZ-A03.bin",
+      "bytes": 262144,
+      "sha256": "4b402f033a03fa3898d3bd016ae73209884e32706a98ca646f78b29b526d3259",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGZ-C02",
+      "file": "_CBR500R_MGZ_2013-2016_38770-MGZ-C02.bin",
+      "bytes": 262144,
+      "sha256": "1ad466c36c86bdeaecfe27a1208e530eaff21fe526c82df3452803f0919540f6",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGZ-C03",
+      "file": "_CBR500R_MGZ_2013-2016_38770-MGZ-C03.bin",
+      "bytes": 262144,
+      "sha256": "3fa40772d5134eff4269e65e3de6707707eaaa49b00d0efa2a91ecc8e1266f7d",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGZ-D02",
+      "file": "_CBR500R_MGZ_2013-2016_38770-MGZ-D02.bin",
+      "bytes": 262144,
+      "sha256": "07543d911df4c73722d546828db992315287d7bc535a31f334a780bdd27d73ea",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MJW-AQ1",
+      "file": "_CBR500R_MJW_2017-2018_38770-MJW-AQ1.bin",
+      "bytes": 262144,
+      "sha256": "03528147cc0454667b007824e1da464f3d1ef65cf212d07abc8650109bd36dd8",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGM-D11",
+      "file": "_CBR600F_MGM_2014-2018_38770-MGM-D11.bin",
+      "bytes": 262144,
+      "sha256": "14f8aad06768fd14c268b0dc218e473ff996d828ff28b782934adf25dc1b63b0",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFJ-A02",
+      "file": "_CBR600RR_MFJ_2007-2012_38770-MFJ-A02.bin",
+      "bytes": 262144,
+      "sha256": "fed5b032b970be05556a94f3edea9ffd3679f47391830b98e23727c807c4b4ee",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFJ-D04",
+      "file": "_CBR600RR_MFJ_2007-2012_38770-MFJ-D04.bin",
+      "bytes": 262144,
+      "sha256": "a3e31da29608b87285297d6f10d2fb97db1bd635efb786a07b51badbd3a0e4ae",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MFJ-F03",
+      "file": "_CBR600RR_MFJ_2007-2012_38770-MFJ-F03.bin",
+      "bytes": 262144,
+      "sha256": "1754cb5f2663fa72ffd26c33caef95bb372b993abfd44fbe2b67d5d54dcca1b1",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MJC-D01",
+      "file": "_CBR600RR_MJC_2013-2017_38770-MJC-D01.bin",
+      "bytes": 262144,
+      "sha256": "614e8be9b6b88e4b93b57717429c4bad1f69b6c0e4012dbdb1408e15fe701ad6",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MJE-T15",
+      "file": "_CBR650F_MJE_2014-2018_2016CBR650F-38770-MJE-T15.bin",
+      "bytes": 262144,
+      "sha256": "fc28d99beb02f8eb8b3501efa5be7d4cf44642fcdd0fff489991aeaace7c2f2a",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MJE-G12",
+      "file": "_CBR650F_MJE_2014-2018_38770-MJE-G12.bin",
+      "bytes": 262144,
+      "sha256": "1b732639027982bd90f28a1b1b43368ffbabc033328656ca468e0b9b7e4f2dc8",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MEN-E21",
+      "file": "_CRF450R_MEN_2009-2012_38770-MEN-E21.bin",
+      "bytes": 262144,
+      "sha256": "f100797699934904c48f3d86a5e7e67826be6ae7998729bc1797decae2030694",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K26-911",
+      "file": "_MSX125_K26_2014-2016_38770-K26-911.bin",
+      "bytes": 49152,
+      "sha256": "0f63297e3dce62ae9ce8aaec0652a03c0df77963d71720db5f573ea185329fa3",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K26-B13",
+      "file": "_MSX125_K26_2017-2019_38770-K26-B13.bin",
+      "bytes": 65536,
+      "sha256": "d69d831fb94abd47cbaa0bbc9697b3cbc1e708b3d5a416fe2d55d52017a676dd",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-K26-C31",
+      "file": "_MSX125_K26_2017-2019_38770-K26-C31.bin",
+      "bytes": 65536,
+      "sha256": "0cdf761a4cf26ef16050f4650cf668b59b5c826fccc8878ea3287e776310530b",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGE",
+      "file": "_VFR1200F_38770-MGE_experimental_38770-MGE-773.bin",
+      "bytes": 1048576,
+      "sha256": "674c19906f9da5a63385f82507788b5f1505a8b15cb7d2fde2ce74c67e254e46",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGE",
+      "file": "_VFR1200F_38770-MGE_experimental_HONDA_VFR1200F_38770-MGE-773_Final_merged_v3_d41_sbs_773_maxValues.bin",
+      "bytes": 1048576,
+      "sha256": "a4c26bf0b5cbe07d4df968eb78e7166ff4d220122b40f89ef390249ccf71c529",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGE",
+      "file": "_VFR1200F_38770-MGE_stock_38770-MGE-701.bin",
+      "bytes": 1048576,
+      "sha256": "71703c16a73b3297edaee02ebc8c7440736d059c72d85246f87ea9caf1ec7dd1",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGE",
+      "file": "_VFR1200F_38770-MGE_stock_38770-MGE-773.bin",
+      "bytes": 1048576,
+      "sha256": "a584b2eb07a59adfafe2de1e132bb8aeae2cf52a48c938f92fcb4d8547eeccf9",
+      "byte_sum_mod256": 0
+    },
+    {
+      "part": "38770-MGE",
+      "file": "_VFR1200F_38770-MGE_stock_38770-MGE-D41.bin",
+      "bytes": 1048576,
+      "sha256": "f01c2e102094a6ffe3b79e6660aeac89eb2ff8ebd3219f911173e22fe7f6de80",
+      "byte_sum_mod256": 0
+    }
+  ],
+  "finding": {
+    "rule": "one byte at end-8 makes the byte sum 0 modulo 256",
+    "verified": 50,
+    "examined": 52,
+    "exceptions": [
+      "38770-K64-R02 (1 MiB) sums to 201 rather than 0 - recorded, not explained",
+      "38770-KPP-602 and 38770-KYJ-971 are 56 KiB, a size this rule is not applied to"
+    ],
+    "certified_after_identity_check": 48,
+    "why_fewer_certified": [
+      "38770-MEN-E21 (CRF450R, 256 KiB) sums to zero but carries no MIKRTH marker, and 256 KiB is also a Bosch MSE8 size - so it is left uncertified rather than claimed on size alone.",
+      "38770-KPP-602 and 38770-KYJ-971 are 56 KiB, outside the rule's size table."
+    ]
+  }
+}

@@ -887,13 +887,36 @@ def test_the_msx125_profile_lists_both_of_its_providers():
     ]
 
 
-def test_a_profile_with_no_provider_keeps_the_old_verdict():
-    """Honda PGM-FI research definitions declare nothing; that is still a gap."""
+def test_a_profile_with_no_provider_still_gets_a_family_checksum():
+    """Honda's research definitions declare nothing, but Keihin stores a checksum.
+
+    This used to assert the opposite: with twelve definitions that declare no
+    checksum and no family-level algorithm, the whole 109-model PGM-FI family
+    stopped at ``edit``. The modulo-256 tail byte is a property of the images,
+    not of the definitions, so the family table resolves it - and the profile
+    is editable offline, blocked only by the closed flash gate.
+    """
     readiness = tune_readiness.profile_readiness("honda_pgmfi_research")
     checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
-    assert checksum["status"] == "unavailable"
-    assert "checksum" in {s["stage"] for s in readiness["stages"] if s["status"] == "unavailable"}
-    assert readiness["first_blocker"]["stage"] == "edit"
+    assert checksum["status"] == "available"
+    assert checksum["route"] == "in-image"
+    assert checksum["families"] == ["honda_keihin"]
+    edit = next(s for s in readiness["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "offline"
+    assert tune_readiness.is_editable(readiness)
+    assert readiness["first_blocker"]["stage"] == "flash"
+
+
+def test_the_provider_route_is_still_preferred_over_the_family_table():
+    """The twelve adapted Honda families keep certifying through their provider.
+
+    The family table is a fallback for definitions that declare nothing. If it
+    ever won, those families would be certified by a weaker rule than the one
+    shipped for them.
+    """
+    readiness = tune_readiness.profile_readiness("honda_cbr1000rr_mel")
+    checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
+    assert checksum["route"] == "provider"
 
 
 def test_the_marelli_tables_are_unchanged_by_the_provider_route():

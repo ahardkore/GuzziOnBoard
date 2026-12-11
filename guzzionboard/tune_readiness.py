@@ -187,6 +187,13 @@ FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     "59m": ("marelli_5x",),
     "miug3": ("marelli_miug3",),
     "miu1": ("marelli_miu1",),
+    # Keihin's modulo-256 tail byte. Mapped here for the one profile whose whole
+    # family depends on it: the twelve research definitions under
+    # `honda_pgmfi_research` declare no checksum of their own, so the family-level
+    # table is the only thing that can make those images editable. The twelve
+    # adapted `*_gob.xdf` families are certified by their own hash-scoped
+    # providers and never reach this fallback.
+    "honda_pgmfi_research": ("honda_keihin",),
 }
 
 #: Human labels for the brand groups, kept next to the definition catalog's own

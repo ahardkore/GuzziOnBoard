@@ -168,6 +168,51 @@ This is the same shape as the candidate test already in `honda_cbr600rr.py`,
 which is a useful cross-check: two independent sources describe the same family
 as a zero-sum modulo 256.
 
+
+### 2.5b Honda Keihin — the modulo-256 tail byte as a family rule
+
+**Confirmed:** 50 of 52 public Honda factory calibrations, spanning 25 part
+numbers (MEL / MFL / MGP / MKF / K64 / MGZ / MJW / MFJ / MJC / MFN / MJE / MGM /
+MEN / K26 / KYK / MGE) and six image sizes from 48 KiB to 1 MiB.
+
+```
+one byte at end-8 makes a byte sum 0 modulo 256:
+  whole image, for every size except one stated boundary
+  ADV350 768 KiB: 0x10000 to end (KN6 ID at end - 0x80)
+  X-ADV 750 512 KiB: whole image (MKH marker)
+```
+
+The two stated boundaries are the ones §2.5 already recorded; this is the same
+arithmetic applied to every other size the corpus contains. The corpus is
+recorded by identity only in `guzzionboard/catalog/honda_keihin_corpus.json` -
+the images are GPL-3.0 public files and are not redistributed here.
+
+**Two exceptions, recorded rather than smoothed away:**
+
+* `38770-K64-R02` (1 MiB) sums to 201, not 0. Unexplained.
+* `38770-KPY-971` / `38770-KPP-602` are 56 KiB. They are outside the rule's
+  size table: one part number, no second family seen to share the shape.
+
+**A size is not an identity.** Three of the sizes are used by other silicon in
+this tree: 256 KiB is a Bosch MSE8 block, 512 KiB is an MIU G3 device, and 1 MiB
+is a Denso calibration - the two Hayabusa images in `docs/` are exactly that.
+An all-0xFF image of any of those sizes also sums to zero trivially, which is
+how a blank file was briefly "certified". So at those sizes the image must
+carry `MIKRTH` (present in 45 of the 52 images here, including all nine 1 MiB
+Honda ones, and in none of the three non-Honda controls) or a `38770-*` part
+string. Without it, `repair_honda_keihin` returns the file untouched - the
+alternative was rewriting a byte inside a Denso calibration area.
+
+That check is why 48 images certify rather than 50: `38770-MEN-E21` (CRF450R,
+256 KiB) sums to zero but carries no marker. It is left uncertified rather than
+claimed on size alone.
+
+The rule is implemented as `honda_keihin` in `ecu_image_checksums` and is what
+makes `honda_pgmfi_research` - 109 catalogued models whose twelve bundled
+definitions declare no checksum of their own - editable offline. It certifies a
+local file only; it is not a signature, an ECU's acceptance, or a flash
+authorisation.
+
 ### 2.6 Dell'Orto ECM — Bajaj RS200 2024
 
 **Confirmed:** `JL351458010651`, three calibrations.

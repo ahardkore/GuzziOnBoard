@@ -47497,15 +47497,18 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
+        "status": "offline",
         "authored_only": false,
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "reason": "named tables can be rendered, edited and diffed offline"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "honda_keihin"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -47517,9 +47520,9 @@
       "tunable_now": true,
       "authored_definitions": [],
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "No ECU memory read or write in this profile."
       }
      },
      {
@@ -48178,6 +48181,7 @@
     "startable": true,
     "authored_only_families": [],
     "editable_families": [
+     "Honda Keihin PGM-FI K-Line (research)",
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
      "CBR1000RR-MEL",
@@ -48199,14 +48203,7 @@
      "Z125M-K0F-A01"
     ],
     "ecu_families": null,
-    "blocked_families": [
-     {
-      "family": "Honda Keihin PGM-FI K-Line (research)",
-      "profile": "honda_pgmfi_research",
-      "stage": "edit",
-      "reason": "no checksum path exists, so an edited image could not be certified"
-     }
-    ]
+    "blocked_families": []
    },
    {
     "make": "Husqvarna",

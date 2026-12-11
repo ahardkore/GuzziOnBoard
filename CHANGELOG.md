@@ -1,5 +1,34 @@
 ## [Unreleased]
 
+### Added
+
+- **109 Honda models become editable offline, from a checksum recovered off
+  public factory images.** `honda_pgmfi_research` had twelve bundled definitions
+  and no checksum path, so the whole family - BeAT, Wave, Super Cub, PCX,
+  Africa Twin, VFR1200, X-ADV, NC750 and 70 more - stopped at `edit`. Every one
+  of those definitions declares nothing, so a checksum could only come from the
+  family. It does: one byte at end-8 makes a Honda calibration's byte sum zero
+  modulo 256. That geometry was already recorded in
+  `docs/CHECKSUM_AND_DECODER_EVIDENCE.md` §2.5 for two models and never
+  implemented. It is now `honda_keihin` in `ecu_image_checksums`, established on
+  **50 of 52 public factory images spanning 25 part numbers and six sizes** (48
+  KiB to 1 MiB), read from a GPL-3.0 repository and recorded by identity only in
+  `catalog/honda_keihin_corpus.json` - no image is redistributed here.
+  Three exceptions are recorded rather than smoothed away: one 1 MiB read sums
+  to 201, the two 56 KiB reads are outside the rule's size table, and one
+  256 KiB CRF450R carries no identity marker. **A size is not an identity** -
+  256 KiB is a Bosch MSE8 block, 512 KiB an MIU G3 device and 1 MiB a Denso
+  calibration (the two Hayabusa images in `docs/`), and a blank 0xFF image of
+  any of those sizes sums to zero trivially. At those sizes the image must carry
+  `MIKRTH` or a `38770-*` part string, so 48 of the 50 conforming images are
+  certified and `repair_honda_keihin` returns anything else untouched rather
+  than writing into someone else's calibration area. Verified end to end: a real
+  `38770-MEL-A21` image renders all 66 tables, edits, builds, and certifies, with
+  the built tune differing from the source in the edit and the single checksum
+  byte. Honda's nine scoped provider families still certify through their own
+  providers; the family table is only the fallback for definitions that declare
+  nothing. Flash stays closed everywhere, as before.
+
 ### Fixed
 
 - **"Every non-Guzzi row must be `inferred`" is no longer a rule.** It was

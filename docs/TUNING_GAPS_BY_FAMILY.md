@@ -121,10 +121,12 @@ all six shared requirements above still apply. Search the profile ID in
 The following is a count of XDF **catalog labels**, not verified image coverage.
 Some labels do not map one-to-one to ECU profiles, and a definition can list
 additional makes in its `used_by` entries. Consult each `catalog.json` entry
-and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only;
-they permit preview, not ordinary image builds. Nine narrowly scoped Honda
-checksum builders are available for exact source-image/XDF combinations, without
-permitting physical flashing. Definitions do not supply originals, validate
+and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only. The twelve
+Honda research definitions are the ones behind `honda_pgmfi_research`; they now
+build as well as preview, because the family's own checksum rule was established
+on public factory images (below) rather than inferred from a definition that
+declares nothing. Nine narrowly scoped Honda checksum builders remain available
+for exact source-image/XDF combinations, without permitting physical flashing. Definitions do not supply originals, validate
 checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
 open for each named definition family.
 
@@ -289,7 +291,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
-| Honda | 9 | 9 | 96 | **flash** — `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel`, `honda_cb500_mjw`, `honda_crf110f_kyk`, `honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_z125m_k0f`<br>`edit` — `honda_pgmfi_research` |
+| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 109-model family is certified by the modulo-256 tail rule |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |

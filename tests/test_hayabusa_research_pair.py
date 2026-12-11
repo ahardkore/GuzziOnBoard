@@ -94,3 +94,37 @@ def test_the_catalog_routes_this_profile_without_claiming_capability():
                if p["profile"] == "suzuki_hayabusa_gen2_research")
     assert row["tunable_now"] is False
     assert row["first_blocker"]["stage"] == "definition"
+
+
+def test_the_descriptor_chain_ends_where_the_bytes_stop_being_descriptors(stock):
+    """The published generator over-reads this image by 171 entries; we must not.
+
+    ``tientuk3/DensoToXDF`` walks the table with no per-record validation - it
+    advances by the record size and stops only when the leading kind byte
+    exceeds ``0x2A``. On this Hayabusa image that carried it 171 records past the
+    real end, into ordinary code, and it reports 482 maps (156 2-D, 326 3-D)
+    where the image holds 311 (45 2-D, 266 3-D).
+
+    The record at ``0x54850`` - the first the generator would accept after the
+    last real one - states ``z_addr = 0`` and an address of ``0x80653E``, which
+    is outside a 1 MiB file. A descriptor that points past the end of the image
+    it describes is not a descriptor, so the walk stops there. Pinned because a
+    reader that trusted the generator's count would build a definition full of
+    tables addressing bytes that do not exist, which is the over-claim this
+    module exists to avoid.
+    """
+    entries = list(denso_lookup.iter_entries(stock, position=0x530B8))
+    assert len(entries) == 311
+    assert sum(1 for e in entries if e.is_3d) == 266
+    assert sum(1 for e in entries if not e.is_3d) == 45
+
+    last_end = entries[-1].offset + 20          # the last record is 3-D
+    assert last_end == 0x54850
+    head = stock[last_end:last_end + 20]
+    assert int.from_bytes(head[12:16], "big") == 0, "z address must be zero"
+    assert int.from_bytes(head[8:12], "big") > len(stock), "address must be out of range"
+
+    # Every address the accepted walk does report stays inside the image.
+    for entry in entries:
+        for address in (entry.x_address, entry.y_address, entry.z_address):
+            assert address is None or address < len(stock)

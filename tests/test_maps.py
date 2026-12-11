@@ -805,9 +805,9 @@ def test_a_format_version_outside_the_evidenced_set_is_reported():
 
 
 def test_the_format_version_and_the_address_shift_dialect_agree_everywhere():
-    """Measured over the library: 1.50 declares the shift as text, 1.60/1.70/
-    1.80 as attributes, with no file in between. The claim the audit makes is
-    checked here against the XML itself."""
+    """Measured over the library: 1.40 and 1.50 declare the shift as text,
+    1.60/1.70/1.80 as attributes. The claim the audit makes is checked here
+    against the XML itself."""
     versions = set()
     for path in sorted(BUNDLED_XDF_DIR.rglob("*.xdf")):
         root = ET.parse(path).getroot()
@@ -983,7 +983,7 @@ def test_every_bundled_dropped_item_is_explained_by_its_own_declaration():
                 unaddressed.append((path.name, item["title"]))
             else:
                 other.append(item["title"])
-    assert len(unaddressed) == 22
+    assert len(unaddressed) == 23
     assert other == ["Spark Trim Engine Temperatur B5D7"]
 
 

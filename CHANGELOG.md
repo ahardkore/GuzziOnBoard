@@ -2,6 +2,349 @@
 
 ### Added
 
+- **A Ducati 900 SS definition and a fuller Buell BUEIA definition, both from the
+  same unlicensed GitHub mirror - bundled on the owner's direction.** The policy
+  for this is now stated rather than inferred: an upstream repository that
+  declares no license is treated as open source here, which is the opposite of
+  the usual convention, so it is written down in
+  `docs/EXTERNAL_MOTORCYCLE_RESEARCH.md` and `docs/BUELL_DDFI_RESEARCH.md` where
+  the two files were previously recorded as deliberately not imported. Author
+  attribution (`916 RS` for the Ducati, Gunter Baumann / EcmSpy for the Buell) is
+  retained in `PROVENANCE.json` and in each definition's label.
+
+  The Buell file needed two recorded repairs before it would parse: fifteen
+  malformed `<max>V</min>` closers, and a missing `</XDFFORMAT>` - the published
+  copy is truncated. Both are listed in `PROVENANCE.json` along with the upstream
+  hash, so the shipped bytes can always be traced back to what the mirror served.
+  It carries 15 named tables at the same `0x1E6`/`0x206` map pair the bundled
+  BUEIA research definition uses, so it is the same EEPROM layout, four maps
+  instead of four unnamed ones. It is marked research-only like the other
+  thirteen Buell definitions, because the profile's write path is closed.
+
+  It is also the library's first `XDFFORMAT version="1.40"` file. That dialect
+  declares its address shift as text, like `1.50`, and is now in
+  `KNOWN_FORMAT_VERSIONS` with the audit test extended to it.
+
+- **A Ducati 900 SS definition, from outside the archive this project vendors.**
+  `guzzionboard/xdfs/ducati/Ducati_M15_3.xdf` - title "Ducati 900 SS M", author
+  "916 RS", "For M 15 ECU" - comes from a GitHub TunerPro mirror whose own readme
+  says its files were taken from the TunerPro website. It is the first bundled
+  definition not sourced from the von-der-salierburg archive, so it earns its
+  place on evidence rather than provenance: its tables sit at exactly this
+  project's 15M addresses (`0xAF87`, `0xB027`) plus the `0x10000` base the
+  128 KiB dumps use, and ScanST independently documents `IAW15M` covering
+  "Ducati SSie 750-900". It renders 16 tables against a real 128 KiB 900 SS
+  dump, with plausible fuel (37-44) and ignition (32-44 deg) values.
+
+  `Ducati 900 SS` is now named by a definition - 21 Ducati models, 54 across the
+  twelve editable makes - with no change to which families are editable, and no
+  checksum claim attached to it. The 128 KiB dump is twice the size `marelli_15x`
+  has been verified at and the rule does not reproduce its stored word, so that
+  size stays unverified and flash stays closed.
+
+### Fixed
+
+- **Three Honda definitions declared a region size ten times too large, and the
+  check ran backwards.** `38770-MEL.xdf` and `CBR1000RR_MEL_gob.xdf` write
+  `size="0x262144"`; `38770-KYK-D12.xdf` and `CRF110F_KYK_D12_gob.xdf` write
+  `0x65536`; `38770-MKE-DataSettings.xdf` writes `0x8192`. Those are decimal
+  magnitudes under a hex prefix - 262144 decimal is `0x40000`, a 256 KiB PGM-FI
+  calibration, not 2,498,884 bytes. The literal reading made
+  `definition_matches_size` say **False for the real 256 KiB MEL image** and
+  **True for a 2.5 MB file that does not exist**.
+
+  The files stay byte-identical to the archive - `PROVENANCE.json` is the
+  integrity contract and `test_vendored_xdfs_came_out_of_the_mirror_bytes_unchanged`
+  enforces it - so the correction lives in `maps._size_int`. It is deliberately
+  narrow: a size is reinterpreted only when the digits are decimal, read
+  decimally give a power of two of at least 1 KiB, and differ from the literal.
+  A genuine `0x100000` or `0xC0000` is returned untouched, and a test scans the
+  whole bundled library to assert the correction fires on exactly those five
+  files and no others.
+
+### Added
+
+- **A definition's stated applicability is now read, as its own tier.** A
+  definition's `<description>` sometimes says outright what the file fits - the
+  5AM that reads "For 5am Ducati monster S2r, with one Lambda", the Morini file's
+  "Moto Morini Corsaro 1200", the 15M's "MG Quota 1100 ES". Those tables will
+  open against those bikes, but the files are family layouts rather than those
+  calibrations, so they are reported as **4 models covered by applicability
+  only** and kept strictly out of the 53 named ones. The report, the per-make
+  rows and `tune_bench readiness` carry both numbers.
+
+  Reading prose needed a rule that was then removed. Letting a statement omit a
+  displacement - the archive writes "Norge GT 8V" for the catalog's "Norge 1200
+  GT 8V" - read well and credited `Monster 1000 S` to a **Monster S4** file and
+  `ST4 S` to an **ST3 S** file, on one shared short word. A false "you can open
+  this" is worse than a missed one, so exact naming is required; tests pin both
+  the three real matches and the three rejected ones.
+
+- **"Editable" now says how many bikes a definition actually names.** The
+  readiness report counted every model routed to an editable profile as covered.
+  That read as "50 Moto Guzzi models are editable on 5AM" when the archive's three
+  5AM definitions name none of them by model, and as "109 Honda models" when the
+  twelve PGM-FI definitions name sixteen. It now reports both numbers -
+  **277 models routed to an editable family, 53 named by a shipped definition** -
+  in the API payload, the summary line and every per-make row of `tune_bench
+  readiness`. Matching is by whole atom against a definition's own
+  `label`/`used_by` text, so `CB500X` is not credited to a file written for
+  `CB500F`, and it is coverage-first - the model's whole name must fit inside one
+  label - because the archive names a series (`V7 III`) where the catalog lists
+  trims (`V7 III Stone`). Archive spellings that differ from the catalog's
+  (`MTS1000`, `S2-800R`, `SC1000`) are explicit `MODEL_ALIASES` entries, each
+  exercised by a bundled file and pinned by a test that fails on an unused alias.
+
+  A make-less query now scans every make catalogued on a family. The 15M carries
+  both Moto Guzzi and Ducati rows, and filtering the vehicle query on the ECU
+  alone meant the Ducati `750 SS` was invisible from the Guzzi side while the
+  definition naming it sat right there.
+
+  This is a reporting fix, not a capability change: nothing became less editable,
+  and `flash` stays closed. What it does is stop the summary from being read as a
+  claim about specific motorcycles. The gap it exposes is the real one - most
+  catalogued models sit on a family this build can certify but have no definition
+  naming their calibration, which is a definition problem rather than a checksum
+  problem and is now visible as its own number.
+
+- **Two Aprilia 125s were catalogued on the wrong ECU family.** `RS4 125` and
+  `SX 125` sat on `miu1` (device 0x50000) while the only definitions that name
+  them are MIU G3 files of `0x80000` - so a tuner following the catalog would
+  open a profile for hardware the bike does not have, and the definitions were
+  unreachable from the models they were written for. Both move to `miug3` at
+  `inferred` confidence: an ECU/vehicle type list and a tuning vendor's map list
+  independently give the RS4 125 as Magneti Marelli MIU G3 32M3G1, and the two
+  bundled RS4 definitions (22 and 89 tables, `0x80000` each) load clean. This is
+  a reroute, not a blanket rule - the same sources put Aprilia's Scarabeo 125 on
+  MIU1, and Aprilia remains catalogued on both families. `SR Max 300` stays on
+  `miu1`: the sources that name the unit there are for the 2022 MY.
+
+- **Honda's PGM-FI family becomes editable offline, from a checksum recovered
+  off public factory images.** `honda_pgmfi_research` had twelve bundled definitions
+  and no checksum path, so the whole family - BeAT, Wave, Super Cub, PCX,
+  Africa Twin, VFR1200, X-ADV, NC750 and 70 more - stopped at `edit`. Every one
+  of those definitions declares nothing, so a checksum could only come from the
+  family. It does: one byte at end-8 makes a Honda calibration's byte sum zero
+  modulo 256. That geometry was already recorded in
+  `docs/CHECKSUM_AND_DECODER_EVIDENCE.md` §2.5 for two models and never
+  implemented. It is now `honda_keihin` in `ecu_image_checksums`, established on
+  **50 of 52 public factory images spanning 25 part numbers and six sizes** (48
+  KiB to 1 MiB), read from a GPL-3.0 repository and recorded by identity only in
+  `catalog/honda_keihin_corpus.json` - no image is redistributed here.
+  Three exceptions are recorded rather than smoothed away: one 1 MiB read sums
+  to 201, the two 56 KiB reads are outside the rule's size table, and one
+  256 KiB CRF450R carries no identity marker. **A size is not an identity** -
+  256 KiB is a Bosch MSE8 block, 512 KiB an MIU G3 device and 1 MiB a Denso
+  calibration (the two Hayabusa images in `docs/`), and a blank 0xFF image of
+  any of those sizes sums to zero trivially. At those sizes the image must carry
+  `MIKRTH` or a `38770-*` part string, so 48 of the 50 conforming images are
+  certified and `repair_honda_keihin` returns anything else untouched rather
+  than writing into someone else's calibration area. Verified end to end: a real
+  `38770-MEL-A21` image renders all 66 tables, edits, builds, and certifies, with
+  the built tune differing from the source in the edit and the single checksum
+  byte. Honda's nine scoped provider families still certify through their own
+  providers; the family table is only the fallback for definitions that declare
+  nothing. Flash stays closed everywhere, as before.
+
+### Fixed
+
+- **"Every non-Guzzi row must be `inferred`" is no longer a rule.** It was
+  scaffolding from the period when the identifier tables came from a Guzzi
+  capture, and it conflated two claims: *how well this project knows an ECU
+  family* and *which bikes carry it*. The catalog's own schema already said
+  `confidence` is per mapping, independently of the ECU's own confidence. The
+  test and the workstation note both enforced the other thing, and the note
+  claimed "the identifier tables below were established on another make" even
+  when the bike *was* a Moto Guzzi.
+  Rows are now graded on their own evidence, in both directions: **22 rows
+  across four makes rise to `documented`** where a part number pins the fitment
+  (11 Ducatis - five on the 16M incl. the second-injector-stage 916/996, and
+  six whose 5AM calibration the definition set names; 9 Hondas on eight
+  `38770-*` profiles; the Hayabusa's `32920-15H*` pair; and the Buell XB9SX
+  that XBTune names as its only hardware target). Rows documented in the
+  catalog go **63 -> 85**. Meanwhile Guzzi rows on `15m`/`15rc`/`miug3`
+  stay `inferred` because their fitment is not pinned, and are still demoted
+  against a better family. The demotion itself is unchanged and now says what
+  it actually knows: it fires on a confidence gap, never on a make, and it
+  repeats the row's own caveat in the refusal. A Ducati 748 on the documented
+  16M no longer claims to be *less* known than it is; a California on the
+  5AM is still demoted, exactly as before. No capability, transport or gate
+  moves - editable makes stay at 12 and flash stays closed everywhere.
+
+- **Two BMW scooters were routed to an Aprilia / Moto Guzzi V-twin ECU.** The
+  catalog had `BMW C 600 Sport` and `C 650 GT` (2012-15) on `7sm`, which is the
+  Marelli unit Guzzi fits to the 1400 and V85 TT; BMW's C-series uses **MBC1**.
+  The bundled `MBC1_BMW_C600_V1.01.xdf` names C600 / C650 / GS650 in its own
+  description, and public ECU listings agree. Both rows now point at `mbc1` and
+  are marked `inferred`, so they are read-only until a capture confirms them. This does not make BMW tunable - `mbc1` still
+  blocks at `edit` because its checksum geometry is unpublished - it stops the
+  catalog from sending C-series riders to a profile for a different engine.
+- **Two bundled definition sets named a bike the catalog did not have.** The
+  Gilera **GP 800** (2007-12, 839 cc, IAW 5AM) was covered only by a `GP 800`
+  row already on `5am`, but the Ducati **Monster S4 916** (2001-02) - which two
+  shipped 59M files are titled for, `Monster S4 2002 96508702B` and
+  `Monster S4 28640191B` - had no row at all between the S4R (2003) and the
+  air-cooled Monsters. It does now. Gilera also gains `miu1` as a third route
+  (routed, no bundled definition, so it blocks at `definition` rather than
+  pretending to be flashable). Vehicles **640 -> 641**, Ducati 49 -> 50 models,
+  Gilera 5; summary counts unchanged at 12 editable makes.
+- A new guard asserts that **all 128 bundled definitions are reachable** from
+  the readiness report. An unreachable file is work nobody can open, and that is
+  the failure mode the two rows above were part of.
+
+### Added
+
+- **Five Honda bikes that were already built could not be opened.** The
+  `honda_cb500_mjw` (CBR500R / CB500F / CB500X 2017-18), `honda_crf110f_kyk`,
+  `honda_msx125_k26_911` (Grom 2013-15), `honda_msx125_k26_sf` (Grom SF) and
+  `honda_z125m_k0f` (Monkey 125) profiles each shipped a bundled definition, a
+  declared checksum and a hash-scoped provider that claims it - and the existing
+  tests already asserted each one reaches `edit: offline` with only `flash`
+  blocking. No make was wired to any of them, so the catalogued bikes could not
+  be started at all. Honda now routes to nine profiles instead of four; the
+  capability was never missing, the join was. Profiles carrying a definition:
+  **17 → 22**, routes **58 → 63**, editable families under Honda **3 → 8**.
+  Two guards added: every profile a catalogued vehicle points at must be
+  routed, and every Honda profile with a shipped provider must be reachable.
+
+- **MIU1's calibration checksum, recovered from the writer that flashes it —
+  and Vespa becomes a tunable make.** `IAWMIUWriter_V0.01.exe` had shipped in
+  `vendor/guzzidiag/tools/` unread; it is now disassembled and the rule
+  transcribed: a byte sum of `0x20000`–`0x4FFFD` carried in the `31 01` program
+  frame (`0x40599b`–`0x4059d9`, bound at `0x4059a5`, `0x50000` device geometry at
+  `0x4055ef`). Same shape as the MIU G3 rule one device size smaller, and the
+  three "stop two bytes short of the region end" families now agree. It ships as
+  `marelli_miu1`, report-only like `marelli_5x` and `marelli_miug3`: there is no
+  stored field to compare against, so it reports the value a writer would send
+  and never claims `ok`. Uniquely among the report-only families it can be
+  **identified from bytes alone**, because the writer's upload magic is stamped
+  at `0x1FFF8` — which it has to be, since `0x50000` is also a valid 5AM size.
+  The `miu1` profile is routed to it, so Piaggio's Beverly / MP3 / X7 / X8 /
+  Carnaby and Vespa's GTS 250 / GTV / LX are editable rather than blocked.
+- **Vespa gets its definitions from files that name it.** Four bundled MIU G3
+  files carry `IAW MIUG Vespa GTS300` in their own category text and one is
+  titled `GTS300`; they were attributed to Piaggio only, so Vespa — six catalog
+  models — had no definition and could not start. They now serve both makes
+  (`catalog.json` `used_by`), Vespa gains `miu1` as a second route, and a test
+  refuses any file attributed to Vespa that does not say "Vespa" in its own
+  bytes. Makes editable offline: **11 → 12**, startable **13 → 14**, routes
+  **39 → 58**, and `flash_open` stays **0**.
+
+- **A checksum verdict now has three states, and the middle one is the honest
+  one.** Harley-Davidson and Kawasaki were both reading `unavailable`, which
+  conflated "a checksum exists and we have not implemented it" with "we have not
+  looked at an image at all". Both are now recorded in
+  `catalog/in_image_checksum.json` as `unimplemented` with **`images_checked: 0`**
+  and a `basis` naming what evidences the field, and the checksum stage reports
+  `route: recorded-unimplemented`. The validator refuses `absent` below two
+  images, so "scanned nothing" cannot be promoted into "there is nothing" -
+  mechanical, not a matter of intent.
+- **Yamaha's MT checksum is now implemented, tested, and honestly labelled.** A
+  public source registers the MT whole-image checksum (`sum(BE16 words)` equal to
+  `0x5AA5` on 1 MiB images, `0xE81F` on the 896 KiB MT-07 2020) as *confirmed* on
+  five named images; this project ports it and covers it with 11 tests where the
+  family previously had none. Two real defects in the shipped port are fixed:
+  `verify_yamaha_mt` compared the **stored word** against the target, so every
+  valid image read as broken (the stored word is `target - sum(every other
+  word)`; the verifier now reports `computed` and compares against that), and
+  `repair_yamaha_mt` raised `KeyError` on an unknown size instead of refusing it.
+  The family is recorded with `images_checked: 0` - upstream tested it, this
+  project has never seen a Yamaha image - so its checksum stage reads `available`
+  while its **edit** stage stays `unavailable`: a checksum without a definition
+  is not a tunable bike.
+- **Why the one public Delphi checksum does not transfer to Harley.** HUD ECU
+  Hacker's author reverse-engineered the Delphi MT05 checksum by hand and
+  documents that the Harley unit is a *different* ECU: same-looking case, a
+  different processor (MC9S12XEP) and different firmware, which his tool cannot
+  flash. So an MT05 algorithm is not evidence about a Harley calibration, and
+  this project does not borrow it. Harley stays `unimplemented` with zero images
+  scanned rather than being given a checksum it has not earned.
+- **`tune_bench.py checksums`** prints every recorded verdict with its evidence
+  and its limits - the `<empty>`-free answer to "which families did we actually
+  scan for a checksum, and what did the scan find".
+
+- **Buell is no longer an orphan, because its evidence improved.** The 13 Buell
+  research definitions shipped against no catalog vehicle, so the readiness view
+  counted them as orphans rather than inventing a fitment. The Buell pass
+  established the two things the 2026-12-08 audit could not: the EEPROM page
+  model (pages 1..N back to back, then page-0 bytes appended - last for BUEIB,
+  first for BUE2D), and that **the hardware stores no in-image calibration
+  checksum**. The scan tested every span of at least `0x40` bytes in two
+  independent images for a stored byte or word sum in both conventions and both
+  byte orders, filtered to geometries the two images share, and calibrated the
+  result against same-size random data: **340 shared geometries for the real pair
+  against 587 for noise**. XBTune's burn path verifies by re-reading, has no
+  checksum step, and its only checksum is the frame XOR it documents as weak. So
+  `buell_ddfi_eeprom` now exists, two inferred vehicle rows point at it, and the
+  orphan list is empty.
+- **`not-applicable` is now a checksum verdict, distinct from `unavailable`.** A
+  family whose images carry no checksum needs nothing recomputed after an edit; a
+  family whose images carry one this project has not implemented may reject the
+  edit. `catalog/in_image_checksum.json` records the verdict with its evidence and
+  limits, `guzzionboard/in_image_checksum.py` reruns the scan, and the validator
+  refuses `absent` on fewer than two images or without stated limits. Buell is
+  editable offline as a result; `flash` stays blocked, because no transport is
+  implemented and a burn with nothing to verify can only be read back.
+- **Orphans are computed, not listed.** `orphan_definitions()` used to read a
+  hardcoded Buell entry, which would have kept reporting 13 orphans forever after
+  they gained a profile and would have missed the next family that lost one. It
+  now derives the answer from the join; a test removes the mapping and checks the
+  report comes back.
+
+- **Every changed byte between two images can be located, one site at a time.**
+  `guzzionboard/changed_sites.py` and `scripts/tune_bench.py sites` group the
+  differences into sites and label each as `calibration` (inside a table the
+  descriptors declare), `erased-in-stock` (space the stock image leaves at `0xFF`)
+  or `program` (everything else), printing the bytes either side of each change
+  for a disassembler or a hex viewer. On the Hayabusa pair that is 27 sites: 0
+  calibration, 6 erased-in-stock (1 800 bytes), 21 program (43 bytes). The report
+  refuses to interpret what it prints - no instruction set, no function, no
+  purpose - because an earlier revision of this project's own notes called four
+  of those byte changes "SH-2 opcodes" and disassembling them shows they are not;
+  that correction is now recorded in `docs/DYNOAI_AND_UPLOADS.md` and pinned by
+  `tests/test_changed_sites.py`. Run and context bytes are kept separate, so
+  nearby sites cannot make the same byte count twice.
+
+- **Two unnamed research uploads in this repository are now identified, and one
+  of them is not what its filename says.** `docs/STOCK ECU OPEN.bin` and
+  `docs/Boost map ON Legacy.bin` both carry a Denso SuperH/M32R descriptor table
+  - 311 descriptors at `0x530B8`, 266 of them 3-D, 204 269 cells - and both carry
+  `32920-15H1*` / `32920-15H0` at `0x7D0F6`, which public parts listings place on
+  the 2008-2020 Suzuki GSX1300R Hayabusa. New `scripts/tune_bench.py pair`
+  classifies every changed byte against that table: the files differ in 1 843
+  bytes and **none** of them is inside a declared calibration table - five
+  2-byte opcode words and a 1 904-byte erased block at `0x55800` are what
+  changed. The "boost" file is a code patch, so no XDF for this calibration
+  would show the difference, and editing a table in one would not reproduce it.
+  Pinned against the committed bytes in `tests/test_hayabusa_research_pair.py`,
+  catalogued as `suzuki_hayabusa_gen2_research` (transport `none`, no
+  capabilities), and documented in `docs/DENSO_DUMP_TO_DEFINITION.md` and
+  `docs/DYNOAI_AND_UPLOADS.md`.
+- **A descriptor table can now become an editable draft without inventing a
+  name.** `guzzionboard/denso_draft.py` and `scripts/tune_bench.py draft` emit
+  every ordered-axis descriptor as a real table: real addresses, real
+  breakpoints read out of the image, raw scalings only, and titles that are the
+  shape and the address rather than "fuel". The payload is
+  `authored-not-reviewed`, `to_xdf()` refuses any stronger confidence, the XDF is
+  audited with `xdf_audit` immediately after it is written, and nothing lands in
+  the bundled library. `definition_authoring.render_definition()` is the new
+  shared validator, so a draft that is only shown and a definition that is
+  installed cannot disagree about what is legal.
+
+- **A definition from outside the project can be judged before it is trusted.**
+  `guzzionboard/xdf_audit.py` and `scripts/tune_bench.py audit` check a third-party
+  XDF for the failures that matter: invented elements, an axis contradicting its
+  own data, an extent no image has, and - when given an image - maps that render
+  as one repeated value and a rev limiter outside 2 000-20 000 RPM. The verdict is
+  `refused`, `structurally-plausible-with-warnings` or `structurally-plausible`;
+  it never says "verified", because nothing in the file alone can prove a table is
+  fuel. Written because the only public Kawasaki XDF source found
+  (`kaivyy/ApexECUVault`) turned out to be fabricated - fifteen `.xdf` files, no
+  `.bin` anywhere - and its ZX-6R definition renders 23.13 in all 256 cells of a
+  uniform fill while placing a "hard cut rev limiter" at 23 130 RPM. The audit is
+  how that was established in a rerunnable way instead of a paragraph of doubt.
+  See `docs/XDF_AUDIT.md`.
+
 - **Tuning readiness is now a per-motorcycle answer instead of a 13-brand
   library.** `/api/tune/readiness` joins the catalog, the bundled definitions and
   the shipped checksum implementations into five ordered stages per profile, and
@@ -1134,6 +1477,29 @@ minor bump may include a breaking change; it is always called out here.
 - **A protocol-update fetch refuses an HTTPS→HTTP redirect.** `urllib` follows
   it silently, moving the fetch onto cleartext; there is no reason to accept it.
 
+### Added
+
+- **Kawasaki's ECU families are enumerated, and its Denso dumps can be read.**
+  Kawasaki could not be answered from the profile list: every ECU part number
+  starts `21175-` whatever silicon is inside, and one KDS profile in the catalog
+  answers for 49 of its 55 model rows spanning Denso, Mitsubishi and Keihin
+  hardware. `catalog/ecu_families/kawasaki.json` now records six families, two
+  source-conflicts and the models no source places, each with its evidence and
+  its limits; `make_readiness()` carries it as `ecu_families`, so "8 profiles"
+  is no longer read as "eight supported ECUs". For the Denso SuperH/M32R era -
+  ZX-12R, Z1000/Z750, ER-6n/f, Ninja 650, Versys, Vulcan, W800 and ZX-6R
+  generations - `guzzionboard/denso_lookup.py` reads the image's own map lookup
+  table, the published descriptor format corroborated against
+  `tientuk3/DensoToXDF`. `tune_bench.py denso` reports the descriptors and
+  `tune_bench.py define` turns the ordered ones into an authored-not-reviewed
+  definition with real axis breakpoints. A descriptor states a shape and an
+  address, never a function, so no table is called "fuel"; 30 of the 145
+  descriptors on the real dump used in the tests have unordered breakpoints and
+  are refused by default, and the reader stops at 145 where the reference
+  generator it was checked against walks on to a map at `0xffff8e12`, past the
+  end of the image. No Kawasaki checksum, read or write path is claimed. See
+  `docs/KAWASAKI_ECU_FAMILIES.md`.
+
 ### Changed
 
 - **Readiness counts now agree with the Start step, including authored files.**
@@ -1298,7 +1664,7 @@ minor bump may include a breaking change; it is always called out here.
   `tests/test_optional_deps.py` and `tests/test_golden_transcript.py` (a pinned
   fast-init/start-communication/identify exchange, byte for byte).
 
-### Fixed
+
 
 - **The live trace reported three different failures as one.** When a mapped
   table produced no position, the status said the value was "outside their

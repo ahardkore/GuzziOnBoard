@@ -454,23 +454,41 @@ def test_workstation_refuses_an_unknown_motorcycle(tmp_path):
 # -- cross-brand selection and CAN identifiers -------------------------------
 
 
-def test_cross_brand_selection_degrades_to_read_only(catalog):
-    """A Ducati 748 shares the 16M with the V11 Sport, but honesty wins.
+def test_a_vehicle_keeps_the_evidence_its_own_row_cites(catalog):
+    """Sharing an ECU across makes is not a reason to distrust the row.
 
-    The selection applies the stricter of the vehicle and ECU confidence
-    levels, so control actions stay gated while identification, DTCs and
-    the discovery sweep keep working.
+    This test used to assert that a Ducati 748 on the documented 16M degrades
+    to 'inferred' because the identifier tables were captured in a Guzzi
+    context. That rule conflated knowing an ECU with knowing which bike has
+    one. The 748's four-valve, second-injector-stage 16M fitment is its own
+    documented fact, so it keeps the family's level - and a row that *is* less
+    certain still degrades, with the family note repeated in the refusal.
     """
     ws = Workstation(record=False)
     selection = ws.select(model="748", year=2000, make="Ducati")
     assert selection["ecu"]["id"] == "16m"
-    assert selection["ecu"]["confidence"] == "inferred"
+    assert selection["ecu"]["confidence"] == catalog.ecu("16m").confidence
     assert selection["make"] == "Ducati"
-    assert "unverified here" in selection["ecu"]["notes"]
-    # A Guzzi selection keeps the mapped 15M family's own level rather than
-    # inheriting the cross-brand 16M selection above.
+
+    # A Guzzi selection is graded on its own row, not on the Ducati one. The
+    # V11 row is documented and the 15M family is inferred, so nothing demotes.
     guzzi = ws.select(model="V11 Sport", year=2001)
-    assert guzzi["ecu"]["confidence"] == catalog.ecu("15m").confidence
+    assert guzzi["ecu"]["confidence"] == "inferred"
+
+
+def test_a_row_less_certain_than_its_family_still_degrades_and_says_why(catalog):
+    """The demotion survives where the *fitment* is what is unproven.
+
+    And it is not a cross-brand mechanism: the row that exercises it is a
+    Moto Guzzi on the 5AM, whose fitment is documented while the parameters
+    were captured.
+    """
+    ws = Workstation(record=False)
+    selection = ws.select(model="Griso 1200 8V", year=2007)
+    assert selection["ecu"]["id"] == "5am"
+    assert selection["ecu"]["confidence"] == "documented"
+    assert "stricter level applies" in selection["ecu"]["notes"]
+    assert "another make" not in selection["ecu"]["notes"]
 
 
 def test_cross_brand_bike_still_identifies_over_the_simulator(catalog):

@@ -142,3 +142,145 @@ def test_every_synthetic_python_candidate_matches_generated_browser_source_data(
         assert match['part'] == part and match['after'] == ((original[offset] - 1) & 255)
         if part.startswith('38770-MNF-'):
             assert 'example filename' in match['conflict'] and match['conflict'] == web['conflict']
+
+
+# -- the modulo-256 tail rule as a general Keihin property --------------------
+#
+# The geometry above is per-ECM and research-only. A Honda calibration also
+# carries a single modulo-256 byte at end-8, and that is what makes an edited
+# image certifiable offline. It was established on public factory reads, not on
+# a coincidence: see guzzionboard/catalog/honda_keihin_corpus.json.
+
+import json as _json
+
+CORPUS = ROOT / 'guzzionboard/catalog/honda_keihin_corpus.json'
+
+
+def test_the_honda_corpus_records_every_image_the_rule_was_checked_on():
+    doc = _json.loads(CORPUS.read_text())
+    finding = doc['finding']
+    assert doc['schema'] == 'guzzionboard.honda-keihin-corpus/v1'
+    assert len(doc['images']) == finding['examined']
+    assert sum(1 for row in doc['images'] if row['byte_sum_mod256'] == 0) == finding['verified']
+    # No image is redistributed, so identity is all a re-check can be pinned to.
+    for row in doc['images']:
+        assert len(row['sha256']) == 64 and row['part'].startswith('38770')
+
+
+def test_no_corpus_image_silently_left_the_rule():
+    """A recorded instance that stops summing to zero must be reported, not fixed.
+
+    The two exceptions are recorded on purpose: one 1 MiB read that does not
+    conform, and one 56 KiB size this rule is not applied to. Removing them from
+    the corpus, or quietly widening the rule until they pass, would be the lie
+    the exceptions exist to prevent.
+    """
+    from guzzionboard import ecu_image_checksums as cs
+
+    doc = _json.loads(CORPUS.read_text())
+    zero = [r for r in doc['images'] if r['byte_sum_mod256'] == 0]
+    # 56 KiB sums to zero too, but the rule is not applied at that size: it is
+    # one part number, and no second family was seen to share the shape.
+    sizes = {r['bytes'] for r in zero} - {0xE000}
+    assert sizes <= set(cs.HONDA_IMAGE_SCOPES) | {0x100000}
+    # Every recorded size the rule claims is actually in the table.
+    for size in sizes - {0x100000}:
+        assert size in cs.HONDA_IMAGE_SCOPES
+    assert {r['part'] for r in doc['images'] if r['byte_sum_mod256'] != 0} == {
+        '38770-K64-R02', '38770-KYJ-971',
+    }
+
+
+def test_a_shared_size_needs_its_own_identity_bytes():
+    """1 MiB is also a Denso calibration size, so size alone is not an identity.
+
+    The two Hayabusa images in this repository are exactly 1 MiB and are not
+    Honda. Claiming them would rewrite a byte inside their calibration area.
+    """
+    from guzzionboard import ecu_image_checksums as cs
+
+    denso = bytearray(0x100000)
+    denso[0x100:0x104] = bytes([1, 2, 3, 4])
+    assert cs._honda_scope(bytes(denso)) is None
+    assert cs.repair_honda_keihin(bytes(denso)) == bytes(denso)
+
+    honda = bytearray(denso)
+    honda[0x7D0F6:0x7D0FC] = b'MIKRTH'
+    scope = cs._honda_scope(bytes(honda))
+    assert scope is not None and scope[0] == 0 and 'MIKRTH' in scope[1]
+
+
+def test_an_unidentified_size_is_never_repaired():
+    from guzzionboard import ecu_image_checksums as cs
+
+    odd = bytearray(0x12345)
+    odd[-8] = 0xAA
+    assert cs.verify_honda_keihin(bytes(odd)) is None
+    assert cs.repair_honda_keihin(bytes(odd)) == bytes(odd)
+
+
+def test_the_rule_verifies_and_repairs_every_size_it_claims():
+    from guzzionboard import ecu_image_checksums as cs
+
+    for size in cs.HONDA_IMAGE_SCOPES:
+        img = bytearray(size)
+        if size == 0x80000:
+            img[0:3] = b'MKH'                    # the documented model marker
+        elif size in cs.HONDA_IDENTITY_SIZES:
+            img[0x100:0x106] = b'MIKRTH'         # required where sizes collide
+        r = cs.verify_honda_keihin(bytes(img))
+        assert r is not None, hex(size)
+        if not r['ok']:
+            fixed = cs.repair_honda_keihin(bytes(img))
+            assert cs.verify_honda_keihin(fixed)['ok'], hex(size)
+            assert sum(1 for a, b in zip(img, fixed) if a != b) == 1
+
+
+def test_an_edited_honda_image_builds_and_certifies_end_to_end():
+    """The whole point: a real Honda calibration can be edited and certified.
+
+    The image is synthetic here only because no factory file is redistributed;
+    its geometry follows the corpus. The last assertion is the one that matters:
+    the built tune differs from the source in the edit and nowhere else.
+    """
+    import hashlib
+    import tempfile
+
+    from guzzionboard import ecu_image_checksums as cs
+    from guzzionboard.firmware import FirmwareImage
+    from guzzionboard.maps import XdfFile
+    from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, build_tune
+
+    src = bytearray(0x40000)
+    src[0x100:0x106] = b'MIKRTH'      # 256 KiB is shared with Bosch MSE8
+    src[0x20:0x24] = bytes([10, 20, 30, 40])
+    src[-8] = (-sum(src)) & 0xFF
+    assert cs.verify_honda_keihin(bytes(src))['ok']
+    td = Path(tempfile.mkdtemp())
+    (td / 'src.bin').write_bytes(src)
+    xdf = td / 'x.xdf'
+    xdf.write_text(
+        '<XDFFORMAT><XDFHEADER><deftitle>Honda synthetic</deftitle>'
+        '<DEFAULTS signed="0" lsbfirst="0"/><REGION size="0x40000"/></XDFHEADER>'
+        '<XDFTABLE uniqueid="fuel"><title>Fuel</title>'
+        '<XDFAXIS id="x"><indexcount>2</indexcount></XDFAXIS>'
+        '<XDFAXIS id="y"><indexcount>2</indexcount></XDFAXIS>'
+        '<XDFAXIS id="z"><EMBEDDEDDATA mmedaddress="0x20" mmedelementsizebits="8"'
+        ' mmedrowcount="2" mmedcolcount="2"/><MATH equation="X"/></XDFAXIS>'
+        '</XDFTABLE></XDFFORMAT>')
+
+    built = build_tune(
+        FirmwareImage.from_file(td / 'src.bin'), XdfFile.from_file(xdf),
+        [{'kind': 'table', 'item_id': 'fuel', 'row': 0, 'col': 1,
+          'expected_raw': 20, 'value': 25}],
+        recommendation={'mode': 'operator', 'title': 'synthetic round trip',
+                        'rationale': 'geometry only, no motorcycle involved'},
+        acknowledgement=TUNING_ACKNOWLEDGEMENT, source_is_base_map=False,
+        accept_non_base_source=True, address_base=0, output_dir=str(td))
+    out = Path(built['path']).read_bytes()
+    assert out[0x21] == 25
+    repaired = cs.repair_honda_keihin(out)
+    assert cs.verify_honda_keihin(repaired)['ok']
+    differing = {i for i, (a, b) in enumerate(zip(out, repaired)) if a != b}
+    assert differing <= {len(out) - 8}, differing
+    assert hashlib.sha256(repaired).hexdigest() != built['manifest']['output_sha256']

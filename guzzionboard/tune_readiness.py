@@ -33,8 +33,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from . import ecu_image_checksums, maps
-from .catalog import load_catalog
+from . import ecu_image_checksums, in_image_checksum, maps
+from .catalog import ecu_family_document, load_catalog
 from .checksums import ChecksumProvider, ChecksumUnavailable
 
 SCHEMA = "guzzionboard.tune-readiness/v1"
@@ -49,6 +49,7 @@ STAGES = ("definition", "image", "edit", "checksum", "flash")
 #: common one and the alternatives are listed in ``MAKE_ALTERNATE_PROFILES``.
 MAKE_PROFILE = {
     "Aprilia": "5am",
+    "Buell": "buell_ddfi_eeprom",
     "BMW Motorrad": "mbc1",
     "Ducati": "5am",
     "GasGas": "15p",
@@ -66,6 +67,9 @@ MAKE_PROFILE = {
     "Scomadi": "miug3",
     "Suzuki": "suzuki_gsxr1000_2004",
     "Triumph": "triumph_bonneville_865_2009",
+    # Vespa's own small-block models split across two families: GTS/GTV/LX/S and
+    # the 946/Primavera Sprint run MIU G3 or MIU1 depending on year, and the
+    # archive attributes "IAW MIUG Vespa GTS300" files to the Vespa brand.
     "Vespa": "miug3",
     "Yamaha": "yamaha_kline_research",
 }
@@ -73,10 +77,20 @@ MAKE_PROFILE = {
 MAKE_ALTERNATE_PROFILES = {
     "Aprilia": ("7sm", "miug3", "15p"),
     "Ducati": ("59m", "15m", "16m"),
-    "Gilera": ("15p",),
-    "Honda": ("honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel"),
+    "Gilera": ("15p", "miu1"),
+    # Five more Honda routes: each of these ships a definition whose declared
+    # checksum a hash-scoped provider already claims, and each is what the
+    # catalogued vehicles point at - but no make was ever wired to them, so
+    # CBR500R/CB500F/CB500X 2017-18, CRF110F, Grom 2013-15, Grom SF and the
+    # Monkey 125 were unreachable while their capability was already built.
+    "Honda": (
+        "honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel",
+        "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
+        "honda_msx125_k26_sf", "honda_z125m_k0f",
+    ),
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
     "Piaggio": ("15p", "miu1"),
+    "Vespa": ("miu1",),
     "Harley-Davidson": ("harley_j1850_harleydroid",),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
@@ -87,10 +101,22 @@ MAKE_ALTERNATE_PROFILES = {
     "Suzuki": (
         "suzuki_sv650_2003", "suzuki_sv650ak7_2007", "suzuki_dl650_2017_research",
         "suzuki_gsxr600_2011", "suzuki_sds_generic_research",
-        "suzuki_sds_gsxr_research",
+        "suzuki_sds_gsxr_research", "suzuki_hayabusa_gen2_research",
     ),
     "Triumph": ("triumph_can_research", "triumph_daytona_675_2012"),
 }
+
+#: Catalog profile -> the family id an in-image-checksum verdict is recorded
+#: under.  Explicit for the same reason as ``DEFINITION_FAMILIES``: a fuzzy join
+#: would one day attach "no checksum exists" to a family that has one.
+#: Kawasaki is deliberately one id: no Kawasaki family has an image to scan, so
+#: every Kawasaki profile resolves to the same "have not looked" verdict.
+ABSENT_CHECKSUM_FAMILIES = {
+    "buell_ddfi_eeprom": "buell_ddfi_eeprom",
+    "harley_delphi_can_uds": "harley_delphi_can_uds",
+    "harley_j1850_harleydroid": "harley_delphi_can_uds",
+}
+KAWASAKI_CHECKSUM_FAMILY = "kawasaki_all"
 
 #: Definition ``family`` strings (from ``xdfs/catalog.json``) that belong to a
 #: catalog profile.  The two vocabularies grew up separately - a definition says
@@ -118,6 +144,13 @@ DEFINITION_FAMILIES = {
     "honda_msx125_k26_911": ("MSX125-K26-911",),
     "honda_msx125_k26_sf": ("MSX125-K26-B13", "MSX125-K26-C31"),
     "honda_z125m_k0f": ("Z125M-K0F-A01",),
+    # The 13 definitions the archive actually ships, by their own family names.
+    # ORPHAN_FAMILIES repeats them so the orphan list stays honest if this join
+    # is ever removed; a test pins that the two lists cannot disagree silently.
+    "buell_ddfi_eeprom": (
+        "BUEIA", "BUEIB", "BUEJA", "BUECB", "BUEGB", "BUEGC", "BUEOD",
+        "BUEWD", "BUEYD", "BUEZD", "B3R1D", "B3R2D", "B3R3D",
+    ),
     "honda_pgmfi_research": (
         "HONDA-RESEARCH",
         "Honda Keihin VFR MGE-701",
@@ -132,12 +165,11 @@ DEFINITION_FAMILIES = {
 #: Buell, so a make-by-make view would otherwise drop all thirteen silently.
 #: Reported as an orphan rather than filed under some other make, which would be
 #: the more comfortable lie.
-ORPHAN_FAMILIES = {
-    "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)": (
-        "B3R1D", "B3R2D", "B3R3D", "BUECB", "BUEGB", "BUEGC",
-        "BUEIA", "BUEIB", "BUEJA", "BUEOD", "BUEWD", "BUEYD", "BUEZD",
-    ),
-}
+#: Empty now that ``buell_ddfi_eeprom`` exists and ``DEFINITION_FAMILIES`` maps
+#: the thirteen Buell files onto it.  The dict is kept rather than deleted so the
+#: mechanism stays exercised: a definition family with no profile still has to be
+#: reported somewhere instead of vanishing from a make-by-make view.
+ORPHAN_FAMILIES: dict[str, tuple[str, ...]] = {}
 
 #: The calibration checksum each **Marelli** definition family's images carry, by
 #: the algorithm names in :mod:`guzzionboard.ecu_image_checksums`, plus the two
@@ -154,6 +186,14 @@ FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     "5am": ("marelli_5x",),
     "59m": ("marelli_5x",),
     "miug3": ("marelli_miug3",),
+    "miu1": ("marelli_miu1",),
+    # Keihin's modulo-256 tail byte. Mapped here for the one profile whose whole
+    # family depends on it: the twelve research definitions under
+    # `honda_pgmfi_research` declare no checksum of their own, so the family-level
+    # table is the only thing that can make those images editable. The twelve
+    # adapted `*_gob.xdf` families are certified by their own hash-scoped
+    # providers and never reach this fallback.
+    "honda_pgmfi_research": ("honda_keihin",),
 }
 
 #: Human labels for the brand groups, kept next to the definition catalog's own
@@ -215,6 +255,202 @@ def _row_belongs_to_make(row: dict, make: str) -> bool:
         if isinstance(used, dict) and str(used.get("brand") or "") == brand:
             return True
     return False
+
+
+#: Words in a definition's label that describe the archive or the edit scope
+#: rather than a motorcycle, so they must not count as naming a model.
+_LABEL_NOISE = frozenset(
+    "honda ducati moto guzzi aprilia bmw kawasaki suzuki yamaha harley davidson "
+    "triumph royal enfield gasgas husqvarna malaguti gilera piaggio vespa scomadi "
+    "morini buell research only scoped offline adaptation the and for with "
+    "data settings file filename title says verify before use endian "
+    "conflicts default".split()
+)
+
+
+def _atoms(text: str) -> frozenset[str]:
+    """Alpha/digit runs, so ``750SS``, ``750 SS`` and ``750-SS`` agree.
+
+    Splitting only on non-alphanumerics is not enough: the archive writes
+    ``Ducati 750SS`` where the catalog says ``750 SS``, and ``M900`` where it
+    says ``Monster 900``. Digit runs are kept (a displacement is part of a
+    model name), and letter runs are kept however short, because ``SS`` and
+    ``S`` are how the archive distinguishes variants.
+    """
+    pieces = re.findall(r"[a-z]+|[0-9]+", text.lower())
+    return frozenset(p for p in pieces if p not in _LABEL_NOISE)
+
+
+#: Catalog model name -> the atoms a definition uses for it, where the archive
+#: does not spell the model the way the catalog does.  Every entry is taken from
+#: a bundled file's own label, not from a guess:
+#:
+#: * ``Superbike 848`` -> the archive says ``Ducati 848``; "Superbike" is the
+#:   catalog's series label and appears in no definition name.
+#: * ``Multistrada 1000 DS`` -> ``Ducati MTS1000`` (MTS is Ducati's own code).
+#: * ``Monster S2R 800`` -> ``Ducati S2-800R``.
+#: * ``Sport 1000`` / ``Paul Smart 1000 LE`` -> ``Ducati SC1000`` (SportClassic),
+#:   with the PaulSmart variant named explicitly.
+#: * ``749 (IAW 5AM)`` -> the catalog appends the family to disambiguate a model
+#:   it lists twice; the definition says ``749``.
+#:
+#: This table only ever *adds* a name to a search. It cannot make a definition
+#: certify a bike: the checksum and the edit gate are unchanged by it.
+#: Each entry below is exercised by a bundled definition; a test refuses an
+#: alias that matches nothing, so this cannot accumulate wishful mappings.
+MODEL_ALIASES: dict[str, tuple[str, ...]] = {
+    "Superbike 848": ("848",),
+    "Superbike 1098": ("1098",),
+    "Superbike 1098R": ("1098r",),
+    "Superbike 1198": ("1198",),
+    "Multistrada 1000 DS": ("mts1000",),
+    "Multistrada 1100": ("mts1100",),
+    "Monster S2R 800": ("s2 800r",),
+    "Monster S2R 1000": ("s2 1000r",),
+    "Sport 1000": ("sc1000",),
+    "GT 1000": ("sc1000",),
+    "Paul Smart 1000 LE": ("sc1000 paulsmart",),
+}
+
+
+def _name_forms(model: str) -> list[frozenset[str]]:
+    """Every atom-set under which a definition might name ``model``.
+
+    Ordered: the model's own name first, then the generic alias, then the
+    model's own *described* name.  The last form strips a trailing parenthetical
+    something-in-parens - ``V7 III (MIU G3)`` - because that is how the catalog
+    disambiguates a model it lists under two families, not part of the name a
+    definition would use.
+    """
+    described = re.sub(r"\s*\([^)]*\)\s*$", "", model)
+    raw = [model] + list(MODEL_ALIASES.get(model, ()))
+    if described and described != model:
+        raw.append(described)
+    forms = [frozenset(_atoms(text)) for text in raw]
+    return [f for f in forms if f]
+
+
+def models_named_by_a_definition(profile_id: str, make: str | None = None) -> list[str]:
+    """Catalogued models that some shipped definition actually names.
+
+    A profile being editable is a statement about the *family*, not about every
+    motorcycle routed to it.  The twelve Honda PGM-FI research definitions and
+    their nine adapted cousins name a particular calibration, and the other
+    seventy-odd models under that profile have no definition naming them at all.
+    Counting them as covered is how "109 editable models" gets said when the
+    definitions name twelve.
+
+    Matching is coverage-first: every atom of a name form must appear in one
+    definition's label (or its ``used_by`` text).  Whole atoms, never
+    substrings, so ``CB500X`` is not credited to a file written for ``CB500F``.
+
+    The direction is *all of the model's name inside the definition's label*,
+    not the reverse, because the archive names a series where the catalog lists
+    trims: a definition labelled ``V7 III`` covers ``V7 III Stone``, ``V7 III
+    Special`` and so on, and one labelled ``RS4 125`` covers the catalog's
+    ``RS4 125``.  Requiring the definition's whole label instead would credit
+    almost nothing - labels carry part numbers and version stamps.
+
+    Without ``make`` this scans every make catalogued on the profile, because a
+    family is shared - the 15M carries both Moto Guzzi and Ducati rows, and a
+    make-scoped vehicle query silently dropped the Ducatis.
+    """
+    return [model for model, how in model_coverage(profile_id, make).items()
+            if how == "named"]
+
+
+#: Words that carry no model identity.  Stripped from an *applicability* claim
+#: (a definition's free-text description) before matching, and never from a
+#: model's own name - this is only used to loosen prose, never identity.
+APPLICABILITY_NOISE = frozenset({
+    "and", "are", "based", "ecu", "for", "from", "is", "map", "maps", "not",
+    "one", "on", "or", "para", "parameters", "see", "the", "this", "two",
+    "values", "with", "xdf", "mg",
+})
+
+
+def _fits_atoms(text: str) -> frozenset[str]:
+    """Atoms of a free-text applicability statement.
+
+    A description says "the Norge GT 8V and Stelvio 8V", naming each bike
+    without the catalog's displacement - so the rule is coverage over *named
+    components*: every word of the model that also appears in the statement
+    must appear there, allowing the statement to name the model more loosely.
+    """
+    return frozenset(a for a in _atoms(text) if a not in APPLICABILITY_NOISE)
+
+
+def _definition_atom_sets(profile_id: str, make: str | None) -> list[tuple[str, frozenset, frozenset]]:
+    """``(definition, name-atoms, applicability-atoms)`` for every definition.
+
+    The two are kept apart on purpose.  A definition's ``label`` and ``used_by``
+    text name the calibration it was written for.  Its ``description`` is where
+    the archive states what the file *fits* - "This XDF is for the Norge GT 8V
+    and Stelvio 8V > 2011" - which is applicability, not identity, and the two
+    are not the same claim.
+    """
+    out: list[tuple[str, frozenset, frozenset]] = []
+    for row in definitions_for_profile(profile_id, make):
+        name: set[str] = set()
+        name |= _atoms(str(row.get("label") or ""))
+        for used in row.get("used_by") or []:
+            if isinstance(used, dict):
+                name |= _atoms(str(used.get("label") or ""))
+        fits: set[str] = set()
+        try:
+            definition = _load_definition(str(row.get("xdf_filename") or ""))
+        except (maps.XdfError, KeyError):
+            definition = None
+        if definition is not None:
+            fits |= _fits_atoms(str(getattr(definition, "description", "") or ""))
+        out.append((str(row.get("label") or ""), frozenset(name), frozenset(fits)))
+    return out
+
+
+def _states_fit(form: frozenset[str], statement: frozenset[str]) -> bool:
+    """Does an applicability statement name this model?
+
+    Deliberately *not* looser than identity matching, after trying to be.  The
+    archive writes "Norge GT 8V" where the catalog lists "Norge 1200 GT 8V",
+    and allowing a statement to omit the displacement looked right - but it
+    also credited "Monster 1000 S" to a **Monster S4** file and "ST4 S" to an
+    **ST3 S** one, because one short word in a description is enough to bridge
+    two different motorcycles.  A wrong "can open this" is worse than a missed
+    one, so a statement has to name the model exactly.
+
+    The floor of two atoms stays: it keeps a bare "Ducati" from claiming a range.
+    """
+    return len(form) >= 2 and form <= statement
+
+
+def model_coverage(profile_id: str, make: str | None = None) -> dict[str, str]:
+    """Catalogued models this profile can serve, and how it can serve them.
+
+    ``named``      - a definition's label names this calibration
+    ``applicable`` - a definition's description says it *fits* this model, but
+                     the file is not calibrated to it
+
+    ``applicable`` is a weaker claim and is reported as such: a 5AM definition
+    whose description says it fits the Norge GT 8V does not carry that bike's
+    calibration, so its tables are the family's layout opened against a binary
+    the file does not claim to be.
+    """
+    catalog = load_catalog()
+    atoms = _definition_atom_sets(profile_id, make)
+    name_sets = [a for _, a, _ in atoms if a]
+    fit_sets = [(label, b) for label, _, b in atoms if b]
+
+    vehicles = [v for v in catalog.vehicles
+                if v.ecu == profile_id and (make is None or v.make == make)]
+    coverage: dict[str, str] = {}
+    for model in sorted({v.model for v in vehicles}):
+        forms = _name_forms(model)
+        if any(form <= other for form in forms for other in name_sets):
+            coverage[model] = "named"
+        elif any(_states_fit(form, other) for form in forms
+                 for _, other in fit_sets):
+            coverage[model] = "applicable"
+    return coverage
 
 
 def definitions_for_profile(profile_id: str, make: str | None = None) -> list[dict]:
@@ -301,7 +537,25 @@ def authored_definitions(profile_id: str) -> list[dict]:
 
 def checksum_families(profile_id: str) -> list[str]:
     """In-image checksum algorithms shipped for a profile, if any."""
-    return list(FAMILY_CHECKSUMS.get(profile_id, ()))
+    return list(_checksum_families(profile_id))
+
+
+@lru_cache(maxsize=256)
+def _checksum_families(profile_id: str) -> tuple[str, ...]:
+    """``FAMILY_CHECKSUMS`` plus anything the registry itself can prove."""
+
+    families = list(FAMILY_CHECKSUMS.get(profile_id, ()))
+    # A recorded verdict may name the algorithm family whose checksum this build
+    # implements.  The *absent* verdicts name nothing to run, so they add nothing.
+    recorded = in_image_checksum.verdict_for(
+        ABSENT_CHECKSUM_FAMILIES.get(
+            profile_id,
+            KAWASAKI_CHECKSUM_FAMILY if profile_id.startswith("kawasaki_") else profile_id,
+        )
+    )
+    if recorded is not None and recorded.algorithm:
+        families.append(recorded.algorithm)
+    return tuple(families)
 
 
 @lru_cache(maxsize=1)
@@ -394,7 +648,7 @@ def checksum_sources(profile_id: str, definitions: list[dict] | None = None) -> 
     if families:
         sources.append({
             "kind": "in-image" if any(
-                f in ecu_image_checksums.VERIFIERS for f in families
+                f in ecu_image_checksums.VERIFIERS or f == "yamaha_mt" for f in families
             ) else "program-frame",
             "families": families,
             "definitions": [
@@ -506,6 +760,69 @@ def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> 
                 "provider claims that checksum name"
             ),
         }
+    # Two different "nothing available" cases read the same to a user and mean
+    # opposite things about the hardware.  A family whose images carry no
+    # checksum at all needs nothing recomputed after an edit; a family whose
+    # images carry one this project has not implemented may well reject the
+    # edit.  Only a recorded verdict may claim the first.
+    family_key = ABSENT_CHECKSUM_FAMILIES.get(
+        profile_id,
+        KAWASAKI_CHECKSUM_FAMILY if profile_id.startswith("kawasaki_") else profile_id,
+    )
+    verdict = in_image_checksum.verdict_for(family_key)
+    # A family whose algorithm this build ships was already served by the
+    # in-image branch above; reaching here with one recorded would mean
+    # ``checksum_families`` and the registry disagreed, and "not implemented
+    # here" would then be a plain falsehood.  Say the true thing instead.
+    if verdict is not None and verdict.algorithm and not in_image:
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "route": "in-image-unrouted",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                f"this build implements the {verdict.family} checksum "
+                f"({verdict.algorithm}), but the profile is not routed to it - a "
+                "wiring gap here, not a missing algorithm"
+            ),
+        }
+    if verdict is not None and verdict.verdict == "unimplemented" and not verdict.algorithm:
+        # A recorded *field exists, algorithm unread* is the honest version of
+        # "unavailable": it says a scan is owed rather than that nothing is there.
+        return {
+            "stage": "checksum",
+            "status": "unavailable",
+            "route": "recorded-unimplemented",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                "a calibration checksum is evidenced to exist and is not "
+                f"implemented here ({verdict.images_checked} images scanned); an "
+                "edited image may be rejected by the ECU, and nothing here "
+                "certifies one"
+            ),
+        }
+    if verdict is not None and verdict.verdict == "absent":
+        return {
+            "stage": "checksum",
+            "status": "not-applicable",
+            "route": "no-in-image-checksum",
+            "families": [],
+            "images_checked": verdict.images_checked,
+            "evidence": list(verdict.evidence),
+            "limits": list(verdict.limits),
+            "reason": (
+                "this hardware stores no calibration checksum inside the image, "
+                f"established over {verdict.images_checked} independent images: an "
+                "edited image needs nothing recomputed. Nothing in this project "
+                "can certify one either - see the limits"
+            ),
+        }
     return {
         "stage": "checksum",
         "status": "unavailable",
@@ -607,17 +924,45 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
     # fill and the result can only be verified by hand - a weaker case that is
     # labelled ``authored_only`` rather than hidden. It is never granted on top of
     # a shipped definition that is missing its checksum path.
+    # ``not-applicable`` is a recorded finding that the hardware stores no
+    # checksum, so an edit needs nothing recomputed - not a provider, not an
+    # algorithm.  It is admitted here only because a verdict with evidence
+    # behind it says so; ``unavailable`` still blocks.
     edit_ok = (
-        bool(definitions) and checksum["status"] in ("available", "report-only")
+        bool(definitions)
+        and checksum["status"] in ("available", "report-only", "not-applicable")
     ) or (bool(authored) and not definitions)
+    # ...but an implemented algorithm is only half of an edit: the other half is
+    # a definition that names a table.  Yamaha is the case that makes this worth
+    # stating - its checksum is confirmed on five named images and ported here,
+    # and the project has no Yamaha table at all.  A user reading
+    # "checksum available" must not conclude the family is editable.
+    checksum_without_definition = (
+        checksum["status"] == "available" and not definitions
+        and checksum.get("route") == "in-image"
+    )
+    checksum_without_definition_reason = (
+        f"the {', '.join(checksum.get('families') or [])} checksum is implemented "
+        "and would certify an edited file, but no definition names a single table: "
+        "there is nothing to edit until an attributable image and a definition "
+        "exist. A checksum without a definition is not a tunable bike"
+    )
     edit_stage = {
         "stage": "edit",
-        "status": "offline" if edit_ok else "unavailable",
+        "status": "unavailable" if checksum_without_definition else (
+            "offline" if edit_ok else "unavailable"),
         "authored_only": bool(authored) and not definitions,
         "reason": (
+            checksum_without_definition_reason
+            if checksum_without_definition else
             "named tables can be rendered, edited and diffed offline; a built "
             "file is certified by the shipped hash-scoped provider"
             if edit_ok and checksum.get("route") == "provider" else
+            "named tables can be rendered, edited and diffed offline; this "
+            f"hardware stores no image checksum at all ({checksum['images_checked']} "
+            "images checked), so there is nothing to recompute - and nothing "
+            "here certifies the result either"
+            if edit_ok and checksum["status"] == "not-applicable" else
             "named tables can be rendered, edited and diffed offline; nothing "
             "certifies the result, because this family ships no checksum "
             "implementation and the definition declares none"
@@ -677,6 +1022,10 @@ def make_readiness(make: str) -> dict[str, Any]:
     profile_ids = [p for p in (primary, *alternates) if p]
     profiles = [profile_readiness(p, make) for p in profile_ids]
     with_definitions = [p for p in profiles if p["definitions"]]
+    # The profile list cannot say how many ECU families a make spans; where a
+    # census is recorded, carry it, so "Kawasaki: 8 profiles" is not read as
+    # "eight ECUs, all supported".
+    coverage = family_coverage(make)
     # "Startable" is either kind of definition, because the workflow takes both.
     startable = [p for p in profiles if p["definitions"] or p.get("authored_definitions")]
     editable = [p for p in profiles if is_editable(p)]
@@ -700,6 +1049,34 @@ def make_readiness(make: str) -> dict[str, Any]:
         ],
         "editable_families": [p["family"] for p in editable],
         "definition_families": [p["family"] for p in with_definitions],
+        # Being routed to an editable family and having a definition that names
+        # *this* bike are different claims, and only the second one means an
+        # operator can open a table for it.  Without this split the report reads
+        # as "every model under an editable profile is covered", which counted
+        # all 50 Guzzi models on 5AM as editable when the archive's definitions
+        # name none of them by model.
+        "models_named_by_a_definition": sorted({
+            model
+            for profile in profiles
+            for model in models_named_by_a_definition(profile["profile"], make)
+        }),
+        "model_count_named_by_a_definition": len({
+            model
+            for profile in profiles
+            for model in models_named_by_a_definition(profile["profile"], make)
+        }),
+        # A definition whose description says it *fits* a model is not a
+        # definition calibrated to it, so these stay out of the count above and
+        # are reported on their own.  The distinctions matter because "a table
+        # exists for this bike" and "this file was written for this bike" are
+        # what an operator would act on differently.
+        "models_covered_by_applicability": sorted({
+            model
+            for profile in profiles
+            for model, how in model_coverage(profile["profile"], make).items()
+            if how == "applicable"
+        }),
+        "ecu_families": coverage,
         "blocked_families": [
             {"family": p["family"], "profile": p["profile"],
              "stage": (p["first_blocker"] or {}).get("stage"),
@@ -717,20 +1094,31 @@ def unmapped_makes() -> list[str]:
 
 
 def orphan_definitions() -> list[dict]:
-    """Bundled definitions that belong to no make this catalog maps."""
-    out: list[dict] = []
-    for label, families in ORPHAN_FAMILIES.items():
-        rows = [
-            row for row in _definition_rows()
-            if str(row.get("family") or "") in families
-        ]
-        if not rows:
-            continue
+    """Bundled definitions that belong to no profile this catalog maps.
+
+    Computed from the join rather than from a list of known orphans: a family is
+    an orphan when it ships and no profile claims it.  That way a family gains or
+    loses its profile because the mapping changed, not because somebody
+    remembered to edit a constant - the previous version was a hardcoded Buell
+    entry and would have kept reporting 13 orphans forever after they had a
+    profile, or missed the next family that lost one.
+    """
+    claimed = {family for families in DEFINITION_FAMILIES.values() for family in families}
+    # Kept for a family that has to stay reported even while a mapping exists.
+    for families in ORPHAN_FAMILIES.values():
+        claimed -= set(families)
+    rows = [row for row in _definition_rows()
+            if str(row.get("family") or "") not in claimed]
+    if not rows:
+        return []
+    out = []
+    for brand in sorted({str(r.get("brand") or "") for r in rows}):
+        mine = [r for r in rows if str(r.get("brand") or "") == brand]
         out.append({
-            "label": label,
-            "families": list(families),
-            "definitions": len(rows),
-            "files": sorted({str(r.get("xdf_filename") or "") for r in rows}),
+            "label": f"{brand.title() or 'Unattributed'} definitions with no ECU profile",
+            "families": sorted({str(r.get("family") or "") for r in mine}),
+            "definitions": len(mine),
+            "files": sorted({str(r.get("xdf_filename") or "") for r in mine}),
             "reason": (
                 "these definitions ship and their tool chain is implemented, but "
                 "no vehicle mapping ties this make to an ECU profile, so there is "
@@ -738,6 +1126,52 @@ def orphan_definitions() -> list[dict]:
             ),
         })
     return out
+
+
+def family_coverage(make: str) -> dict[str, Any] | None:
+    """The recorded ECU-family census for a make, with what it does and does not cover.
+
+    A profile list answers "what can I route to".  It cannot answer "is every ECU
+    this make used supported", because one profile can span two decades and three
+    silicon vendors.  Where a census is recorded, this restates it next to the
+    stages so the two are read together: a family with a readable dump layout is
+    one where an operator can get from a dump to an authored definition, and a
+    family without one is not.
+    """
+    document = ecu_family_document(make)
+    if document is None:
+        return None
+    families = []
+    for family in document["families"]:
+        layout = family.get("dump_layout")
+        families.append({
+            "id": family["id"],
+            "name": family["name"],
+            "hardware": family.get("hardware"),
+            "confidence": family.get("confidence"),
+            "models": list(family.get("models") or []),
+            "model_count": len(family.get("models") or []),
+            # What an operator can do with a dump of this family today, stated in
+            # the same vocabulary the stages use.
+            "dump_supported": layout == "denso-lookup",
+            "definitions_can_be_authored": layout == "denso-lookup",
+            "checksum": family.get("checksum"),
+            "limits": list(family.get("limits") or []),
+        })
+    supported = [f for f in families if f["definitions_can_be_authored"]]
+    return {
+        "make": make,
+        "recorded": True,
+        "note": document.get("note", ""),
+        "families": families,
+        "family_count": len(families),
+        "with_readable_dump": len(supported),
+        "models_covered_by_a_readable_dump": sum(f["model_count"] for f in supported),
+        "disputed": list(document.get("disputed") or []),
+        "unresolved_models": next(
+            (f["models"] for f in document["families"] if f["id"] == "unresolved"), []
+        ),
+    }
 
 
 def readiness_report() -> dict[str, Any]:
@@ -764,6 +1198,18 @@ def readiness_report() -> dict[str, Any]:
             "with_definitions": len({
                 p["profile"] for m in makes for p in m["profiles"] if p["definitions"]
             }),
+            # Routed to an editable family is not the same as having a
+            # definition that names the bike. This pair is reported so the
+            # first number can never be read as the second.
+            "models_routed_to_an_editable_family": sum(
+                m["model_count"] for m in catalogued_locally
+            ),
+            "models_named_by_a_definition": sum(
+                m["model_count_named_by_a_definition"] for m in catalogued_locally
+            ),
+            "models_covered_by_applicability": sum(
+                len(m["models_covered_by_applicability"]) for m in catalogued_locally
+            ),
             "flash_open": 0,
             "unrouted_makes": unmapped_makes(),
             "orphan_definitions": orphan_definitions(),
@@ -771,9 +1217,14 @@ def readiness_report() -> dict[str, Any]:
         "stages": list(STAGES),
         "note": (
             "Offline editing means an image can be edited and checksum-repaired on "
-            "this machine. Flash is blocked for every family here because the "
-            "catalog's write gate is closed; nothing in this report authorizes a "
-            "write to an ECU."
+            "this machine. A model routed to an editable family is not necessarily "
+            "a model a definition names: 'models_named_by_a_definition' is the "
+            "smaller, honest count of bikes with a table to open. "
+            "'models_covered_by_applicability' is the weaker tier: a definition "
+            "whose own description says it fits the bike, without being "
+            "calibrated to it. Flash is blocked "
+            "for every family here because the catalog's write gate is closed; "
+            "nothing in this report authorizes a write to an ECU."
         ),
     }
 

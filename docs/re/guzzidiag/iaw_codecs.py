@@ -13,7 +13,7 @@ Vocabulary
 
 Sizes
 -----
-15x / 5x / MIU G3 use the same upload framing: an 8-byte magic followed by the
+15x / 5x / MIU G3 / MIU1 use the same upload framing: an 8-byte magic followed by the
 encoded payload. The 5x family has two variants, selected by which
 RequestDownload range the writer picks.
 
@@ -245,6 +245,37 @@ def miug3_checksum(image: bytes) -> int:
     if len(data) < MIUG3_CHECKSUM_END + 1:
         raise ValueError(f'MIU G3 image shorter than {MIUG3_CHECKSUM_END + 1:#x} bytes')
     return sum(data[MIUG3_CHECKSUM_START:MIUG3_CHECKSUM_END + 1]) & 0xFFFF
+
+
+# ---------------------------------------------------------------------------
+# MIU1 / MIU G1  (IAWMIUWriter V0.01 @ 0x40599b)
+# ---------------------------------------------------------------------------
+
+#: Device geometry the writer asks for (``push $0x50000`` @ 0x4055ef) and the
+#: loop bound it walks (``cmp $0x4FFFE`` @ 0x4059a5). The sum therefore covers
+#: 0x20000..0x4FFFD: the two bytes at 0x4FFFE are the 0xFFFF marker the writer
+#: stamps (@0x4059db) and the value it carries, not stock data.
+MIU1_IMAGE_SIZE = 0x50000
+MIU1_CHECKSUM_START = 0x20000
+MIU1_CHECKSUM_END = 0x4FFFD
+
+#: The pre-program upload header, stamped at image+0x1FFF8 (@0x405a31-@0x405a5c).
+MIU1_UPLOAD_MAGIC_OFFSET = 0x1FFF8
+MIU1_UPLOAD_MAGIC = UPLOAD_MAGIC
+
+
+def miu1_checksum(image: bytes) -> int:
+    """Unsigned 16-bit byte sum of image[0x20000:0x4FFFD].
+
+    IAWMIUWriter V0.01 accumulates zero-extended bytes into the 16-bit header
+    field at 0x5d and hands that field to the ``31 01`` program call
+    (@0x405b41). Same shape as :func:`miug3_checksum` one device size smaller:
+    both start at 0x20000 and sit two bytes short of the region end.
+    """
+    data = bytes(image)
+    if len(data) != MIU1_IMAGE_SIZE:
+        raise ValueError(f'MIU1 image must be exactly {MIU1_IMAGE_SIZE:#x} bytes')
+    return sum(data[MIU1_CHECKSUM_START:MIU1_CHECKSUM_END + 1]) & 0xFFFF
 
 
 # ---------------------------------------------------------------------------

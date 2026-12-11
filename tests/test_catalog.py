@@ -1,4 +1,6 @@
 """Catalog integrity: the data is the product, so it gets validated."""
+from pathlib import Path
+
 import pytest
 
 from guzzionboard.catalog import (
@@ -23,9 +25,9 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 637
+    assert len(catalog.vehicles) == 641
     make = Counter(v.make for v in catalog.vehicles)
-    assert len(make) == 19, sorted(make)
+    assert len(make) == 20, sorted(make)
     assert make["Moto Guzzi"] == 84
     assert make["Harley-Davidson"] == 207
     assert make["Honda"] == 129
@@ -240,7 +242,7 @@ def test_cross_brand_makes_are_present(catalog):
         "Aprilia", "BMW Motorrad", "Ducati", "GasGas", "Gilera",
         "Harley-Davidson", "Honda", "Husqvarna", "Kawasaki", "Malaguti",
         "Moto Guzzi", "Moto Morini", "Piaggio", "Royal Enfield", "Scomadi",
-        "Suzuki", "Triumph", "Vespa", "Yamaha",
+        "Suzuki", "Triumph", "Vespa", "Yamaha", "Buell",
     }
 
 
@@ -273,19 +275,66 @@ def test_brand_year_model_selection_cascade(catalog):
     assert "Griso 1200 8V" in catalog.models("Moto Guzzi")
 
 
-def test_every_cross_brand_entry_is_read_only_until_confirmed(catalog):
-    """Shared ECU hardware is not shared protocol knowledge.
+def test_a_vehicle_row_is_graded_on_fitment_not_on_whose_bike_it_is(catalog):
+    """Provenance is not a budget of trust that Moto Guzzi owns.
 
-    Ducati and Aprilia run the same Marelli ECUs, but this catalog's
-    identifier tables were all captured in a Moto Guzzi context - so every
-    cross-brand vehicle ships as 'inferred' or 'unknown' and degrades to read-only via
-    the effective-confidence rule in the workstation.
+    This test used to assert that every non-Guzzi row is ``inferred`` or
+    ``unknown``, because the identifier tables were captured in a Guzzi
+    context. That reasoning conflated two separate claims: *how well this
+    project knows an ECU family*, and *how well it knows which bikes carry it*.
+    ``CATALOG_SCHEMA.md`` already states the correct rule - ``confidence`` is
+    per mapping, independently of the ECU's own confidence - and a Ducati 748
+    on a documented 16M is no less documented for being a Ducati.
+
+    So the catalog is allowed to disagree with a family in both directions:
+    the 15M family is ``inferred`` over the California yet five Ducatis earn
+    ``documented`` on the 16M. What is *not* allowed is a row whose grade no
+    longer matches the evidence in its own note, or a row that is barely a
+    row at all.
     """
     cross = [v for v in catalog.vehicles if v.make != "Moto Guzzi"]
     assert len(cross) >= 30
-    for vehicle in cross:
-        assert vehicle.confidence in ("inferred", "unknown"), vehicle
-        assert vehicle.ecu in catalog.ecus
+
+    # A row on a family shared with another make says how far its own
+    # evidence goes - that is the hazard the old rule was reaching for, and it
+    # is tested by name below.
+
+    # Both directions of the independence rule are exercised, so neither a
+    # blanket cap nor a blanket promotion can pass unnoticed.
+    assert any(
+        confidence_rank(v.confidence) < confidence_rank(catalog.ecus[v.ecu].confidence)
+        for v in catalog.vehicles
+    ), "no row outranks its family; a blanket cap may have crept back in"
+    assert any(
+        confidence_rank(v.confidence) > confidence_rank(catalog.ecus[v.ecu].confidence)
+        for v in catalog.vehicles
+    ), "no row is more cautious than its family; the demotion path is untested"
+
+    # The specific rows the rule used to forbid, now graded on their evidence.
+    documented_across_makes = {
+        ("Ducati", "748"), ("Ducati", "916"), ("Ducati", "996"),
+        ("Honda", "CRF110F (KYK-D12)"), ("Suzuki", "GSX1300R Hayabusa"),
+        ("Buell", "XB9SX"),
+    }
+    graded = {(v.make, v.model) for v in catalog.vehicles if v.confidence == "documented"}
+    assert documented_across_makes <= graded, documented_across_makes - graded
+
+
+def test_every_row_on_a_shared_family_says_whose_evidence_it_is(catalog):
+    """Rows reaching across makes must say how far their own evidence goes.
+
+    The 5AM, 16M and MBC1 families are fitted by more than one make. A row
+    that shares a family and says nothing would let a Guzzi-derived reading be
+    mistaken for a Ducati one, which is the real hazard - not the make name.
+    """
+    shared = {
+        ecu for ecu in catalog.ecus
+        if len({v.make for v in catalog.vehicles if v.ecu == ecu}) > 1
+    }
+    assert shared, "no family is shared between makes any more; this guard is stale"
+    for vehicle in catalog.vehicles:
+        if vehicle.ecu in shared:
+            assert vehicle.notes.strip(), (vehicle.make, vehicle.model, vehicle.ecu)
 
 
 def test_find_scopes_by_make(catalog):
@@ -366,3 +415,65 @@ def test_the_summary_reports_open_ended_coverage_up_to_this_year():
     assert summary["year_range"][1] == expected
     assert summary["year_range"][1] >= date.today().year
     assert summary["year_range"][0] == min(v.year_from for v in catalog.vehicles)
+
+
+# -- catalog rows added because a bundled definition already named the bike --
+#
+# Two vehicles were missing from this catalog while the definition archive
+# already carried their calibration: a Gilera GP 800 with an IAW 5AM
+# definition, and the 2001-02 Ducati Monster S4 that two 59M files are titled
+# for. Both entries rest on a file in the tree naming the bike, not on a guess.
+
+def test_every_bundled_definition_family_has_a_vehicle_for_the_make_it_names():
+    """A bundled XDF with no vehicle row is work nobody can reach."""
+    from guzzionboard import tune_readiness
+
+    catalog = load_catalog()
+    paired = {
+        ("Gilera", "5am"), ("Ducati", "59m"),
+    }
+    for make, ecu in paired:
+        assert any(v.make == make and v.ecu == ecu for v in catalog.vehicles), (make, ecu)
+        profile = next(p for p in tune_readiness.make_readiness(make)["profiles"]
+                       if p["profile"] == ecu)
+        assert profile["definitions"], f"{make}/{ecu} has a vehicle but no definition"
+
+
+def test_every_bundled_definition_is_reachable_from_some_make():
+    """Every definition shipped is reachable: an unreachable one is dead weight.
+
+    This is the join the Gilera GP 800 and Ducati Monster S4 rows were added to
+    fix - and the check that would have caught them, because a bundled file
+    whose family no vehicle maps to is work nobody can open.
+    """
+    from guzzionboard import maps, tune_readiness
+
+    reachable = {
+        name
+        for make in tune_readiness.readiness_report()["makes"]
+        for profile in make["profiles"]
+        for name in (profile["stages"][0].get("files") or ())
+    }
+    bundled = {Path(x.path).name for x in maps.load_bundled_xdfs()}
+    assert bundled - reachable == set()
+
+
+def test_a_newly_added_row_does_not_outrank_the_family_it_points_at():
+    """Rows added from a definition or a public listing are ``inferred`` fitments.
+
+    Not because of the make, but because a document naming a bike proves which
+    ECU family belongs in it, not that this project has exercised that bike.
+    """
+    rows = (
+        ("Ducati", "Monster S4 916", 2002),
+        ("BMW Motorrad", "C 600 Sport", 2013),
+        ("BMW Motorrad", "C 650 GT", 2013),
+    )
+    catalog = load_catalog()
+    for make, model, year in rows:
+        found = catalog.find(model, year, make)
+        assert found, (make, model, year)
+        vehicle = found[0]
+        assert vehicle.confidence in ("inferred", "unknown"), (
+            make, model, vehicle.confidence
+        )

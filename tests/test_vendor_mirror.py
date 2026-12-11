@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -144,3 +145,50 @@ def test_catalog_entries_are_consistent_with_what_is_vendored():
         assert any(e["vendor_path"] == vendor_path for e in catalog), (
             f"{vendor_path} is vendored but absent from catalog.json"
         )
+
+
+def test_a_malformed_hex_region_size_is_read_as_its_decimal_magnitude():
+    """Three Honda definitions write a decimal size under a hex prefix.
+
+    ``size="0x262144"`` is 262144 decimal bytes - 0x40000, a 256 KiB PGM-FI
+    calibration - not 2,498,884.  Read literally the consequence ran backwards:
+    a real 256 KiB MEL image reported ``definition_matches_size: False`` while a
+    non-existent 2.5 MB file reported ``True``.  The files themselves stay
+    byte-identical to the archive (PROVENANCE.json is the integrity contract),
+    so the correction lives in the parser.
+    """
+    from guzzionboard import maps
+
+    assert maps._size_int("0x262144") == 0x40000
+    assert maps._size_int("0x65536") == 0x10000
+    assert maps._size_int("0x8192") == 0x2000
+
+    # A genuine hex size is never reinterpreted, including the powers of two
+    # whose decimal reading would also be plausible.
+    for literal in ("0x100000", "0x40000", "0x80000", "0xC0000", "0x1FFFF", "0x50000"):
+        assert maps._size_int(literal) == int(literal, 16), literal
+
+    # ...and the four files carrying the mistake now parse to their real size.
+    for vendor_path, expected in (
+        ("honda/38770-MEL.xdf", 0x40000),
+        ("honda/CBR1000RR_MEL_gob.xdf", 0x40000),
+        ("honda/38770-KYK-D12.xdf", 0x10000),
+        ("honda/CRF110F_KYK_D12_gob.xdf", 0x10000),
+        ("honda/38770-MKE-DataSettings.xdf", 0x2000),
+    ):
+        assert XdfFile.from_file(XDF_ROOT / vendor_path).region_size == expected, vendor_path
+
+
+def test_the_region_size_correction_touches_only_the_files_that_need_it():
+    """The correction must be surgical, not a reinterpretation of the library."""
+    from guzzionboard import maps
+
+    corrected = []
+    for path in XDF_ROOT.rglob("*.xdf"):
+        raw = re.search(r'<REGION[^>]*size="([^"]+)"', path.read_text(errors="replace"))
+        if raw and maps._size_int(raw.group(1)) != maps._int(raw.group(1)):
+            corrected.append(path.name)
+    assert sorted(corrected) == sorted([
+        "38770-MEL.xdf", "CBR1000RR_MEL_gob.xdf", "38770-KYK-D12.xdf",
+        "CRF110F_KYK_D12_gob.xdf", "38770-MKE-DataSettings.xdf",
+    ])

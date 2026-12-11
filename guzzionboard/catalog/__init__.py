@@ -13,6 +13,7 @@ at an unknown byte is how tools brick ECUs.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -603,3 +604,30 @@ def load_catalog(*, overlays: bool = True) -> Catalog:
         _apply_field_updates(ecus) if overlays else {"applied": False, "status": {}}
     )
     return Catalog(ecus, vehicles, field_updates=field_updates)
+
+
+# -- ECU families -----------------------------------------------------------
+#
+# A catalog *profile* is what a diagnostic session or a map view can be routed
+# to.  It is not an ECU family: one profile can answer for two decades of
+# hardware, which is exactly the case for Kawasaki, where a single KDS profile
+# covers 49 models spanning Denso, Mitsubishi and Keihin silicon.  Coverage of
+# "every ECU a make has used" therefore cannot be read off the profile list - it
+# has to be stated where the evidence is, and it is stated in
+# ``catalog/ecu_families/<make>.json``.
+
+FAMILY_DIR = CATALOG_DIR / "ecu_families"
+
+
+def ecu_family_document(make: str) -> dict | None:
+    """The recorded family census for ``make``, or ``None`` if none is recorded."""
+    path = FAMILY_DIR / f"{_slug(make)}.json"
+    if not path.is_file():
+        return None
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["path"] = str(path)
+    return document
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", text.strip().lower()).strip("_")

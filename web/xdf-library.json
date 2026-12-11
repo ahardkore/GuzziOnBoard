@@ -1,7 +1,7 @@
 {
  "directory": "guzzionboard/xdfs",
- "definitions": 128,
- "tables": 4430,
+ "definitions": 130,
+ "tables": 4461,
  "xdfs": [
   {
    "path": "guzzionboard/xdfs/aprilia/15P_1P0Z_V1.02.xdf",
@@ -12853,6 +12853,203 @@
    ]
   },
   {
+   "path": "guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf",
+   "filename": "BUEIA_V5_ecmspy.xdf",
+   "title": "BUE1D",
+   "version": "1.0",
+   "brand": "buell",
+   "brand_label": "Buell",
+   "family": "BUEIA",
+   "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+   "region_size": 1056,
+   "research_only": true,
+   "fits_brands": [
+    "Buell"
+   ],
+   "tables": [
+    {
+     "title": "Map 3D: Fuel Map Front",
+     "category": "",
+     "units": "",
+     "address": 744,
+     "rows": 12,
+     "cols": 13,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Fuel Map Rear",
+     "category": "",
+     "units": "",
+     "address": 900,
+     "rows": 12,
+     "cols": 13,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Timing Table Front",
+     "category": "",
+     "units": "",
+     "address": 544,
+     "rows": 10,
+     "cols": 10,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Timing Table Rear",
+     "category": "",
+     "units": "",
+     "address": 644,
+     "rows": 10,
+     "cols": 10,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Array: Dwell Duration",
+     "category": "",
+     "units": "",
+     "address": 459,
+     "rows": 17,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.031250)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction",
+     "category": "",
+     "units": "",
+     "address": 376,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Hold Duration",
+     "category": "",
+     "units": "",
+     "address": 384,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Ramp-In Duration",
+     "category": "",
+     "units": "",
+     "address": 380,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Ramp-Out Duration",
+     "category": "",
+     "units": "",
+     "address": 388,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 368,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Fuel Map Load Axis",
+     "category": "",
+     "units": "",
+     "address": 506,
+     "rows": 12,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Fuel Map RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 518,
+     "rows": 13,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Startup Enrichment Temperature Axis",
+     "category": "",
+     "units": "",
+     "address": 88,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(-40.000000)"
+    },
+    {
+     "title": "Axis: Timing Table Load Axis",
+     "category": "",
+     "units": "",
+     "address": 476,
+     "rows": 10,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Timing Table RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 486,
+     "rows": 10,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    }
+   ]
+  },
+  {
    "path": "guzzionboard/xdfs/buell/BUEOD_source_research.xdf",
    "filename": "BUEOD_source_research.xdf",
    "title": "Buell BUEOD EEPROM maps (research)",
@@ -17281,6 +17478,215 @@
      "address": 311603,
      "rows": 1,
      "cols": 15,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X"
+    }
+   ]
+  },
+  {
+   "path": "guzzionboard/xdfs/ducati/Ducati_M15_3.xdf",
+   "filename": "Ducati_M15_3.xdf",
+   "title": "Ducati 900 SS M",
+   "version": "2",
+   "brand": "ducati",
+   "brand_label": "Ducati",
+   "family": "15M",
+   "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
+   "region_size": 65536,
+   "research_only": false,
+   "fits_brands": [
+    "Ducati"
+   ],
+   "tables": [
+    {
+     "title": "Base Fuel Map - Horizontal",
+     "category": "Fuel Trims",
+     "units": "Fuel Pulse Width, mS",
+     "address": 110743,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X*1"
+    },
+    {
+     "title": "Cylinder 2 Delta Fuel Map - Vertical",
+     "category": "Fuel Trims",
+     "units": "Delta Map, mS",
+     "address": 111000,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X-128)"
+    },
+    {
+     "title": "Delta Fuel Map measured MV",
+     "category": "Fuel Trims",
+     "units": "",
+     "address": 111000,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X-128)"
+    },
+    {
+     "title": "Base Ignition Map",
+     "category": "Fuel",
+     "units": "Advance, deg BTDC",
+     "address": 111783,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X*.5"
+    },
+    {
+     "title": "Accel Enrichment",
+     "category": "",
+     "units": "",
+     "address": 111527,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X"
+    },
+    {
+     "title": "Start Enrichment",
+     "category": "",
+     "units": "",
+     "address": 112571,
+     "rows": 16,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X"
+    },
+    {
+     "title": "Throttle Map Points 1(16 bit)",
+     "category": "",
+     "units": "Throttle Position, Degrees",
+     "address": 110471,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X/413)"
+    },
+    {
+     "title": "Throttle Map Points 2 (16 bit)",
+     "category": "",
+     "units": "Throttle Position, degrees",
+     "address": 110502,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X/413)"
+    },
+    {
+     "title": "RPM Map Points 1 (16 bit)",
+     "category": "",
+     "units": "RPM",
+     "address": 110534,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "X/4"
+    },
+    {
+     "title": "Air and Engine Temp",
+     "category": "",
+     "units": "",
+     "address": 110631,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X-55"
+    },
+    {
+     "title": "RPM Map Points 2 (16 bit)",
+     "category": "",
+     "units": "RPM",
+     "address": 110534,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "X/4"
+    },
+    {
+     "title": "Air Pressure Correction",
+     "category": "",
+     "units": "",
+     "address": 111256,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X-128)/1.28"
+    },
+    {
+     "title": "Idle Ignition",
+     "category": "Fuel",
+     "units": "",
+     "address": 112039,
+     "rows": 16,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "X/2"
+    },
+    {
+     "title": "Engine Temperature Trim",
+     "category": "Fuel Trims",
+     "units": "",
+     "address": 111304,
+     "rows": 1,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X-128)/1.28"
+    },
+    {
+     "title": "Air Temperature Trim",
+     "category": "",
+     "units": "",
+     "address": 111272,
+     "rows": 2,
+     "cols": 16,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X-128)/1.28"
+    },
+    {
+     "title": "Base Fuel Map measured MV",
+     "category": "Fuel Trims",
+     "units": "",
+     "address": 110743,
+     "rows": 16,
+     "cols": 16,
      "size_bits": 8,
      "signed": false,
      "is_float": false,
@@ -27102,7 +27508,7 @@
    "brand_label": "Honda",
    "family": "CBR1000RR-MEL",
    "label": "Honda CBR1000RR 2006–2007 MEL (scoped offline adaptation)",
-   "region_size": 2498884,
+   "region_size": 262144,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -28396,7 +28802,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CBR1000RR MEL 2006-2007 / 38770-MEL (research only)",
-   "region_size": 2498884,
+   "region_size": 262144,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -29863,7 +30269,7 @@
    "brand_label": "Honda",
    "family": "CRF110F-KYK-D12",
    "label": "Honda CRF110F 2019–2024 KYK-D12 (scoped offline adaptation)",
-   "region_size": 415030,
+   "region_size": 65536,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -30012,7 +30418,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF110F KYK 2019 / 38770-KYK-D12 (research only)",
-   "region_size": 415030,
+   "region_size": 65536,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -30161,7 +30567,7 @@
    "brand_label": "Honda",
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF450R MKE 2017-2019 / 38770-MKE-DataSettings (research only)",
-   "region_size": 33170,
+   "region_size": 8192,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -52486,7 +52892,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -52827,7 +53234,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -53168,7 +53576,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {
@@ -53922,7 +54331,8 @@
    "region_size": 524288,
    "research_only": false,
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "tables": [
     {

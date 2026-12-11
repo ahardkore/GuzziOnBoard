@@ -34,6 +34,15 @@ Usage::
     python3 scripts/tune_bench.py screen --image dump.bin [--json]
     python3 scripts/tune_bench.py author --payload authored.json [--yes]
 
+    # judge a definition from elsewhere before editing anything with it
+    python3 scripts/tune_bench.py audit --xdf downloaded.xdf [--image dump.bin]
+
+    # for a Denso SuperH/M32R dump, the ECU's own map lookup table states the
+    # axes and data addresses; read it, then author the ordered ones
+    python3 scripts/tune_bench.py denso --image dump.bin [--position 0x2C000]
+    python3 scripts/tune_bench.py define --image dump.bin --family 21175-xxxx \
+        --title "..." --provenance "..." --source "..." [--yes]
+
     # log-derived, review-only proposals for one table
     python3 scripts/tune_bench.py suggest --plan plan.json --table "Fuel Main" \\
         --log run.csv --x rpm --y tps --measured wideband --target target \\
@@ -52,6 +61,7 @@ usage or input error.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -60,7 +70,9 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from guzzionboard import definition_authoring, tune_readiness, tune_workflow
+from guzzionboard import (changed_sites, definition_authoring, denso_draft,
+                          denso_lookup, in_image_checksum, maps, tune_readiness,
+                          tune_workflow, xdf_audit)
 from guzzionboard.firmware import FirmwareImage
 from guzzionboard.maps import XdfError
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, TuningError
@@ -90,6 +102,9 @@ def cmd_readiness(args) -> int:
     print(f"{summary['makes']} makes, {summary['tunable_offline']} editable offline, "
           f"{summary['startable']} startable (definition without a checksum path), "
           f"{summary['flash_open']} flash-open")
+    print(f"  {summary['models_routed_to_an_editable_family']} models are routed to an "
+          f"editable family; {summary['models_named_by_a_definition']} of them are named "
+          "by a shipped definition (that is the number with a table to open)")
     authored_only = summary.get("editable_on_authored_only") or []
     if authored_only:
         print(f"  of the editable ones, {len(authored_only)} depend on a definition "
@@ -108,7 +123,11 @@ def cmd_readiness(args) -> int:
             )
         else:
             verdict = ", ".join(make["editable_families"])
-        print(f"{make['make']:<16} {make['model_count']:>4} models  {verdict}")
+        named = make["model_count_named_by_a_definition"]
+        fits = len(make.get("models_covered_by_applicability") or ())
+        extra = f", {fits:>2} applicable only" if fits else ""
+        print(f"{make['make']:<16} {make['model_count']:>4} models "
+              f"({named:>3} named by a definition{extra})  {verdict}")
         if not args.verbose:
             continue
         for profile in make["profiles"]:
@@ -158,6 +177,282 @@ def cmd_screen(args) -> int:
               f"{region['entropy']:.2f}  {shapes}")
     print("\nThese are consistency candidates, not table identities. Screen a region, "
           "then name every table yourself and say where its layout came from.")
+    return 0
+
+
+def cmd_pair(args) -> int:
+    """What the difference between two images of one ECU actually is."""
+    try:
+        stock = _read_image(args.stock)
+        edited = _read_image(args.edited)
+        report = denso_draft.compare_images(
+            stock, edited, position=_offset(args.position))
+    except (denso_lookup.DensoLayoutError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    payload = report.as_dict()
+    if args.json:
+        _dump(payload)
+        return 0
+    print(f"stock  {report.stock_digest[:16]}  ({len(stock)} bytes)")
+    print(f"edited {report.edited_digest[:16]}")
+    if report.differing_bytes == 0:
+        print("\nThe two files are identical.")
+        return 0
+    print(f"\n{report.differing_bytes} bytes differ in {report.differing_ranges} "
+          f"ranges:")
+    print(f"  {report.inside_tables:>6} inside a table the descriptor table declares "
+          f"({report.tables_changed} of {report.tables_total} tables)")
+    print(f"  {report.outside_tables:>6} outside every declared table")
+    if report.erased_block_used:
+        print("  the edit writes into a block that the stock image leaves erased (0xFF)")
+    print()
+    if report.verdict == "calibration-edit":
+        print("Every changed byte is in a table this ECU's own descriptor table "
+              "declares, so the edit is a calibration change.")
+    elif report.verdict == "outside-every-declared-table":
+        print("No changed byte is in a declared calibration table. The difference is "
+              "in code, pointers or something the descriptor table does not describe, "
+              "so no XDF for this calibration would show it - and editing a table in "
+              "that XDF would not reproduce this file.")
+    else:
+        print("The edit is part calibration and part something else; read the two "
+              "counts above separately.")
+    print("\nThis says what changed, not what it does, and nothing about checksums.")
+    return 0
+
+
+def cmd_checksums(args) -> int:
+    """Which families were scanned for a checksum, and what the scan found."""
+    verdicts = in_image_checksum.load_verdicts()
+    if args.json:
+        _dump({"schema": in_image_checksum.SCHEMA,
+               "summary": in_image_checksum.summary(),
+               "families": [v.as_dict() for v in verdicts]})
+        return 0
+    summary = in_image_checksum.summary()
+    print(f"{summary['families']} family verdict(s); 'absent' needs at least "
+          f"{summary['minimum_images_for_absent']} independent images:")
+    for verdict in verdicts:
+        if verdict.algorithm:
+            label = f"algorithm {verdict.algorithm} shipped"
+        else:
+            label = ("no checksum exists" if verdict.verdict == "absent"
+                     else "not implemented")
+        print(f"\n  {verdict.family:<28} {verdict.verdict:<14} "
+              f"({label}, {verdict.images_checked} image(s) scanned)")
+        print(f"    {verdict.as_dict()['claim']}")
+        for limit in verdict.limits:
+            print(f"    limit: {limit}")
+    print("\nA family with no verdict here is neither scanned nor claimed; it "
+          "reads as 'unavailable' at the checksum stage, which is the honest "
+          "state of not having looked.")
+    return 0
+
+
+def cmd_sites(args) -> int:
+    """Every changed byte between two images, located and classified."""
+    try:
+        stock = _read_image(args.stock)
+        edited = _read_image(args.edited)
+        payload = changed_sites.describe_sites(
+            stock, edited, position=_offset(args.position))
+    except (denso_lookup.DensoLayoutError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(payload)
+        return 0
+    print(f"{payload['total_changed_bytes']} changed bytes in "
+          f"{len(payload['sites'])} site(s), against the descriptor table at "
+          f"0x{payload['lookup_table_offset']:X}:")
+    print(changed_sites.summary(payload))
+    shown = payload["sites"]
+    if args.only:
+        shown = [s for s in shown if s["kind"] == args.only]
+    for site in shown[: args.limit]:
+        print(f"\n  {site['offset_hex']:>10}  {site['kind']}"
+              + (f" (descriptor {site['descriptor_hex']})"
+                 if site["descriptor_hex"] else ""))
+        print(f"    before {site['context_before_hex']} "
+              f"[{site['run_before_hex']}] {site['context_after_hex']}")
+        print(f"    after  {site['context_before_hex']} "
+              f"[{site['run_after_hex']}] {site['context_after_hex']}")
+    if len(shown) > args.limit:
+        print(f"\n  ... {len(shown) - args.limit} more site(s); "
+              f"use --limit or --json")
+    print(f"\n{payload['note']}")
+    return 0
+
+
+def cmd_draft(args) -> int:
+    """A descriptor table as an editable, uncommitted, openly unnamed draft."""
+    try:
+        image = _read_image(args.image)
+        draft = denso_draft.draft_from_image(
+            image, profile=args.profile, family=args.family,
+            provenance=args.provenance, source=args.source,
+            position=_offset(args.position), max_tables=args.max_tables)
+    except (denso_lookup.DensoLayoutError, OSError, ValueError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(draft.payload)
+        return 0
+    print(draft.describe())
+    if args.out:
+        text = draft.to_xdf()
+        Path(args.out).write_text(text, encoding="utf-8")
+        report = xdf_audit.audit_xdf(args.out)
+        print(f"\nwrote {args.out} ({len(text)} bytes) as "
+              f"{xdf_audit.verdict(report)}")
+    else:
+        print("\n(pass --out FILE to write the XDF; nothing was written)")
+    print("\nEvery title is a shape and an address. A descriptor cannot say a table "
+          "is fuel, and this draft does not pretend otherwise.")
+    return 0
+
+
+def _read_image(path: str) -> bytes:
+    data = Path(path).read_bytes()
+    if not data:
+        raise OSError(f"{path} is empty")
+    return data
+
+
+def _offset(value: str | None) -> int | None:
+    return int(value, 16) if value else None
+
+
+def cmd_audit(args) -> int:
+    """Judge a third-party definition before anyone edits a calibration with it."""
+    try:
+        if args.image:
+            report = xdf_audit.audit_against_image(
+                args.xdf, args.image,
+                address_base=int(args.address_base, 16) if args.address_base else 0,
+            )
+        else:
+            report = xdf_audit.audit_xdf(args.xdf)
+    except (maps.XdfError, OSError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    report["verdict"] = xdf_audit.verdict(report)
+    if args.json:
+        _dump(report)
+        return 0 if report["verdict"] != "refused" else 1
+    print(f"{report['path']}: {report['verdict']}")
+    print(f"  {report['counts']['tables']} tables, {report['counts']['constants']} "
+          f"constants, {report['counts']['flags']} flags; "
+          f"{report['bytes']} bytes, format {report['format_version'] or 'unstated'}, "
+          f"{report['byte_order']}-endian")
+    if report.get("rendered") is not None and args.image:
+        print(f"  rendered {report['rendered']} tables against {report['image_bytes']} bytes")
+    for finding in report["findings"]:
+        print(f"  [{finding['level']}] {finding['code']}: {finding['detail']}")
+        for item in finding["items"][:6]:
+            print(f"      - {item}")
+        if len(finding["items"]) > 6:
+            print(f"      ... {len(finding['items']) - 6} more")
+    if report["verdict"] == "refused":
+        print("\nThis definition is refused. Do not edit a calibration with it: a "
+              "definition that names an address no image has, or whose tables render "
+              "as one repeated value, produces plausible numbers from bytes that "
+              "mean nothing.")
+        return 1
+    print("\nStructurally plausible, not verified. Nothing here says a table is fuel "
+          "or ignition - that needs a named source.")
+    return 0
+
+
+def cmd_denso(args) -> int:
+    """Read a Denso dump's own map lookup table and report what it declares."""
+    try:
+        data = Path(args.image).read_bytes()
+    except OSError as exc:
+        print(f"cannot read {args.image}: {exc}", file=sys.stderr)
+        return 2
+    try:
+        report = denso_lookup.describe(
+            data, position=int(args.position, 16) if args.position else None)
+    except denso_lookup.DensoLayoutError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        _dump(report)
+        return 0
+    print(f"lookup table at 0x{report['lookup_table_offset']:X}: "
+          f"{report['descriptors']} descriptors "
+          f"({report['maps_3d']} 3D, {report['maps_2d']} 2D)")
+    if report["unordered_axes"]:
+        print(f"  {report['unordered_axes']} of them have unordered axis "
+              "breakpoints - treat those as misplaced, not as tables")
+    if report["data_regions_overlap"]:
+        print("  warning: two descriptors claim overlapping data")
+    for row in report["tables"][:args.limit]:
+        axes = ", ".join(f"{k} {v['first']:g}..{v['last']:g}"
+                         for k, v in row["axes"].items())
+        marker = "" if row["axes_ordered"] else "  [unordered]"
+        print(f"  0x{row['address']:X}  {row['table'].split(' (')[0]:24} "
+              f"{row['z_bits']}b  {axes}{marker}")
+    if len(report["tables"]) > args.limit:
+        print(f"  ... {len(report['tables']) - args.limit} more (--limit)")
+    print("\nA descriptor states an axis pair and its data; it does not name the "
+          "function. These are shapes and addresses, not fuel or ignition tables. "
+          "`define --yes` turns the ordered ones into an authored definition.")
+    return 0
+
+
+def cmd_define(args) -> int:
+    """Turn a Denso dump's own descriptors into an authored definition."""
+    try:
+        data = Path(args.image).read_bytes()
+    except OSError as exc:
+        print(f"cannot read {args.image}: {exc}", file=sys.stderr)
+        return 2
+    if not args.source:
+        print("refused: --source must say where the layout came from",
+              file=sys.stderr)
+        return 2
+    try:
+        result = denso_lookup.to_definition_payload(
+            data,
+            family=args.family,
+            title=args.title,
+            provenance=args.provenance,
+            profile=args.profile,
+            image_sha256=hashlib.sha256(data).hexdigest(),
+            source=args.source,
+            position=int(args.position, 16) if args.position else None,
+            require_ordered=not args.keep_unordered,
+        )
+    except denso_lookup.DensoLayoutError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    if not result["payload"]["tables"]:
+        print("refused: no descriptor had ordered axes, so nothing is safe to "
+              "turn into a table", file=sys.stderr)
+        return 1
+    if not args.yes:
+        _dump({
+            "dry_run": True,
+            "would_write": "an authored, unreviewed .xdf in the authoring directory",
+            "family": args.family,
+            "profile": args.profile,
+            "tables": len(result["payload"]["tables"]),
+            "skipped_unordered": len(result["skipped"]),
+            "lookup_table_offset": hex(result["screened"]["lookup_table_offset"]),
+        })
+        return 0
+    try:
+        built = definition_authoring.build_definition(result["payload"])
+    except definition_authoring.DefinitionError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 1
+    _dump({**built, "skipped_unordered": len(result["skipped"])})
+    print("definition authorised for review only: its tables are shapes at "
+          "offsets, not named functions, and nothing certifies a tune built "
+          "from it", file=sys.stderr)
     return 0
 
 
@@ -513,6 +808,72 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--image", required=True)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_screen)
+
+    p = sub.add_parser("pair", help="what differs between two images of one ECU")
+    p.add_argument("--stock", required=True)
+    p.add_argument("--edited", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_pair)
+
+    p = sub.add_parser("checksums",
+                       help="recorded in-image checksum verdicts, by family")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_checksums)
+
+    p = sub.add_parser("sites", help="locate and classify every changed byte")
+    p.add_argument("--stock", required=True)
+    p.add_argument("--edited", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--only", choices=("calibration", "erased-in-stock", "program"),
+                   help="show only one kind of site")
+    p.add_argument("--limit", type=int, default=10)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_sites)
+
+    p = sub.add_parser("draft", help="turn a Denso descriptor table into a draft XDF")
+    p.add_argument("--image", required=True)
+    p.add_argument("--profile", required=True, help="catalog profile id")
+    p.add_argument("--family", required=True, help="ECU family name for the header")
+    p.add_argument("--provenance", required=True,
+                   help="where the image and the layout came from (>=16 chars)")
+    p.add_argument("--source", required=True,
+                   help="what the descriptor-table offset rests on")
+    p.add_argument("--position", help="lookup-table offset in hex, if known")
+    p.add_argument("--max-tables", type=int, help="emit only the first N tables")
+    p.add_argument("--out", help="write the XDF here instead of only reporting")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_draft)
+
+    p = sub.add_parser("audit", help="judge a third-party definition")
+    p.add_argument("--xdf", required=True)
+    p.add_argument("--image", help="also check the definition against this image")
+    p.add_argument("--address-base", help="image base offset in hex, e.g. 0x4000")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_audit)
+
+    p = sub.add_parser("denso", help="read a Denso dump's own map lookup table")
+    p.add_argument("--image", required=True)
+    p.add_argument("--position", help="lookup-table offset in hex, if you know it")
+    p.add_argument("--limit", type=int, default=20, help="descriptors to print")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_denso)
+
+    p = sub.add_parser("define", help="author a definition from a Denso dump")
+    p.add_argument("--image", required=True)
+    p.add_argument("--family", required=True, help="ECU family this dump belongs to")
+    p.add_argument("--title", required=True)
+    p.add_argument("--provenance", required=True,
+                   help="which dump this was authored against and where the layout came from")
+    p.add_argument("--source", required=True,
+                   help="where the lookup-table layout came from (document, disassembly)")
+    p.add_argument("--profile", help="catalog profile this file describes")
+    p.add_argument("--position", help="lookup-table offset in hex, if you know it")
+    p.add_argument("--keep-unordered", action="store_true",
+                   help="also turn descriptors with unordered axes into tables")
+    p.add_argument("--yes", action="store_true",
+                   help="write; without it the result is summarised and nothing is written")
+    p.set_defaults(func=cmd_define)
 
     p = sub.add_parser("author", help="write an authored, unreviewed definition")
     p.add_argument("--payload", required=True,

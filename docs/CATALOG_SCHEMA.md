@@ -75,7 +75,16 @@ Rules that matter:
   API reports `ambiguous` rather than picking one; `select()` refuses to guess
   when a model-year exists under more than one make.
 * `confidence` is per mapping, independently of the ECU's own confidence. A
-  verified ECU on an inferred fitment is still an inferred fitment.
+  verified ECU on an inferred fitment is still an inferred fitment - and a
+  documented fitment on an inferred family keeps its own level rather than
+  being capped by it.
+* **The make is not a confidence level.** Rows are graded on the evidence for
+  *that mapping*: a calibration named by part number in a bundled definition or
+  a service source is `documented` whoever builds the bike, and a fitment taken
+  from a compatibility table is `inferred` even on a Moto Guzzi. A row on a
+  family shared with another make still has to say how far its own evidence
+  goes, because that is where a Guzzi-derived reading could be mistaken for a
+  Ducati one.
 
 ## Confidence levels
 

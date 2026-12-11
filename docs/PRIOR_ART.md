@@ -320,9 +320,13 @@ No unsupported profile is turned into a customer protocol experiment.
 Item 6 landed: the parser is grounded on a real TunerPro v5 XDF (§3), and the
 repository now includes a provenance-tracked XDF library while still allowing
 local overrides from `~/.guzzionboard/xdfs/`.
-Cross-brand fitments (Ducati P8/15M/16M/59M/5AM, Aprilia 16M/5AM/7SM) remain
-`inferred`/`unknown`: model-to-ECU compatibility does not promote application
-bytes established on another make. Known but deliberately unmodelled for now:
+Fitments are graded on their own evidence rather than on the make. A model-to-ECU
+compatibility that no document pins stays `inferred`/`unknown`, and an `inferred`
+row still gates controls off in the workstation; but a row whose calibration is
+named by part number - the four Ducati 16M models, the Honda 38770-* files, the
+Hayabusa 32920-15H* pair - takes the family's own level. Knowing an ECU family
+and knowing which bikes carry it are separate claims, and neither is a
+per-make budget. Known but deliberately unmodelled for now:
 Aprilia 5DM (Shiver/Dorsoduro 750) and 5SM (RSV4 R), and Ducati's Siemens era
 (696/796/1100).
 

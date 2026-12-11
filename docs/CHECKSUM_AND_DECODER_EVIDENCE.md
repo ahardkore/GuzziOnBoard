@@ -139,6 +139,20 @@ checksum word at end - 8, right after an 8-character software ID
 
 The 896 KiB target is confirmed on one image. Anything else would be a guess.
 
+**What this project implemented, and what it did not.** `verify_yamaha_mt` and
+`repair_yamaha_mt` in `guzzionboard/ecu_image_checksums.py` port the arithmetic:
+the stored word is `target - sum(every other word)`, not `target`, so a valid
+image almost never shows `0x5AA5` at the slot and the verifier reports `computed`
+alongside `stored` for exactly that reason. Both sizes are gated on the ID,
+the trailing `'Y'` and the `64 02` trailer; any other size is refused rather than
+checksummed. `tests/test_yamaha_mt_checksum.py` covers both sizes, the
+stored-versus-target distinction, edit → break → repair, and the refusal.
+
+The evidence is upstream's, not ours: the repository ships **no images**, and
+`guzzionboard/catalog/in_image_checksum.json` records `images_checked: 0` for
+this family for that reason. A match here says the arithmetic is right; it does
+not say the file belongs in that motorcycle.
+
 ### 2.5 Honda (Keihin) — X-ADV 750, ADV350
 
 **Confirmed:** X-ADV 750 2019 (`MKHF204`), ADV350 2024 (`KN62804B`, two factory
@@ -153,6 +167,51 @@ one byte at end - 8 (surrounded by 0xFF) makes a byte sum 0 modulo 256:
 This is the same shape as the candidate test already in `honda_cbr600rr.py`,
 which is a useful cross-check: two independent sources describe the same family
 as a zero-sum modulo 256.
+
+
+### 2.5b Honda Keihin — the modulo-256 tail byte as a family rule
+
+**Confirmed:** 50 of 52 public Honda factory calibrations, spanning 25 part
+numbers (MEL / MFL / MGP / MKF / K64 / MGZ / MJW / MFJ / MJC / MFN / MJE / MGM /
+MEN / K26 / KYK / MGE) and six image sizes from 48 KiB to 1 MiB.
+
+```
+one byte at end-8 makes a byte sum 0 modulo 256:
+  whole image, for every size except one stated boundary
+  ADV350 768 KiB: 0x10000 to end (KN6 ID at end - 0x80)
+  X-ADV 750 512 KiB: whole image (MKH marker)
+```
+
+The two stated boundaries are the ones §2.5 already recorded; this is the same
+arithmetic applied to every other size the corpus contains. The corpus is
+recorded by identity only in `guzzionboard/catalog/honda_keihin_corpus.json` -
+the images are GPL-3.0 public files and are not redistributed here.
+
+**Two exceptions, recorded rather than smoothed away:**
+
+* `38770-K64-R02` (1 MiB) sums to 201, not 0. Unexplained.
+* `38770-KPY-971` / `38770-KPP-602` are 56 KiB. They are outside the rule's
+  size table: one part number, no second family seen to share the shape.
+
+**A size is not an identity.** Three of the sizes are used by other silicon in
+this tree: 256 KiB is a Bosch MSE8 block, 512 KiB is an MIU G3 device, and 1 MiB
+is a Denso calibration - the two Hayabusa images in `docs/` are exactly that.
+An all-0xFF image of any of those sizes also sums to zero trivially, which is
+how a blank file was briefly "certified". So at those sizes the image must
+carry `MIKRTH` (present in 45 of the 52 images here, including all nine 1 MiB
+Honda ones, and in none of the three non-Honda controls) or a `38770-*` part
+string. Without it, `repair_honda_keihin` returns the file untouched - the
+alternative was rewriting a byte inside a Denso calibration area.
+
+That check is why 48 images certify rather than 50: `38770-MEN-E21` (CRF450R,
+256 KiB) sums to zero but carries no marker. It is left uncertified rather than
+claimed on size alone.
+
+The rule is implemented as `honda_keihin` in `ecu_image_checksums` and is what
+makes `honda_pgmfi_research` - 109 catalogued models whose twelve bundled
+definitions declare no checksum of their own - editable offline. It certifies a
+local file only; it is not a signature, an ECU's acceptance, or a flash
+authorisation.
 
 ### 2.6 Dell'Orto ECM — Bajaj RS200 2024
 
@@ -207,6 +266,13 @@ add to 0x1FE, so they do not disturb the sum), 0x80000 image
   an Aprilia definition place the first record at the same address. The covered
   range and the sum definition are still unknown, so no algorithm is claimed.
   See [reverse engineering targets](REVERSE_ENGINEERING_TARGETS.md).
+- **Superseded for 5x, MIU G3 and MIU1, 2026-12-09:** the public-oracle search
+  found nothing, but the closed GuzziDiag *writers* did. Disassembly yielded
+  `0x4000`–`0x4FFFD` (5x), `0x20000`–`0x7FFFF` (MIU G3) and `0x20000`–`0x4FFFD`
+  (MIU1) byte sums, each carried in the `31 01` program frame rather than stored
+  in the image — so all three are report-only, and none can be mistaken for a
+  verified field. MIU1 is the newest of the three (§3.4 of the
+  [GuzziDiag analysis](GUZZIDIAG_BINARY_ANALYSIS.md)).
 
 ## 3. How to derive a checksum you have no documentation for
 
@@ -306,6 +372,7 @@ contradicts itself, and no derived number where it does. The detail lives in
 | Royal Enfield 650 | OBD-II PID reading list (already in the OBD explorer) | The Hunter 350 keyed checksum: no public derivation, treat as blocked |
 | IAW 7SM | Record addresses `0x8FF9A`/`0x8FF9C`, `0x8FF9E`/`0x8FFA0`, `0x8FFE2`/`0x8FFE4`, each 16-bit, complement rule stated in the definition | The covered range, the sum definition, and one stock image to test both against |
 | MIU G3 | Nothing: no definition names a checksum, and the library declares no `<XDFCHECKSUM>` region for it | Geometry, algorithm, and two images per family |
+| MIU1 | Nothing in any definition, and nothing in the public oracles | Recovered from `IAWMIUWriter V0.01` instead: `0x20000`–`0x4FFFD` byte sum in the program frame, recognised by its `0x50000` size **and** the writer's upload magic at `0x1FFF8`. What is still missing is one MIU1 image to confirm both against |
 | Energica | Frames referenced in third-party DBCs | Licence and confirmation |
 
 ## 5. What we would build from this, and in what order

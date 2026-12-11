@@ -9,27 +9,29 @@ fact lives in the binary, what is proven, and what is still a hypothesis.
 *"Does GuzziDiag Writer recompute the calibration checksum when it writes?"*
 
 **Answer: yes — for every family the suite writes, with a different rule each.**
+The MIU1 rule was recovered in the 2026-12-09 pass and is the newest row.
 
 | Writer | Recomputes the calibration checksum? | Evidence |
 | --- | --- | --- |
 | IAW 7SM | **Yes** — always, before erase | `IAW7SMWriter V0.08` @ `0x405834`–`0x4059a4` |
 | IAW 5AM / 5x | **Yes** — the value is stamped into the image *and* sent in the program frame | `IAW5xWriter V0.24` @ `0x405bd8`–`0x405daf` |
 | MIU G3 | **Yes** — same two-place write | `IAWMIUG3Writer V0.06` @ `0x4054d3`–`0x405665` |
+| MIU1 / MIU G1 | **Yes** — same two-place write, one device smaller | `IAWMIUWriter V0.01` @ `0x40599b`–`0x405a2e` |
 | IAW 15M/15RC/15P | **Recomputes**, big-endian; rule only partially read, see §3.1 | `IAW15xWriter V0.27` @ `0x403869`–`0x403a03` |
 
 So §0's premise was wrong in one important detail: it is not one fact but one
 fact *per family*, and every family the suite writes does own its checksum.
 The consequences are in [Consequences for GuzziOnBoard](#consequences-for-guzzionboard).
 
-Three of the four rules are transcribed to the byte and implemented here. The
-15x rule is the weakest (§3.1): byte order and field layout are clear, the sum
-range and the `-0xFFFF` are not, so it is recorded and deliberately **not**
-implemented.
+Four of the rules are transcribed to the byte and implemented here, MIU1's
+included (§3.4). The 15x rule is the weakest (§3.1): byte order and field layout
+are clear, the sum range and the `-0xFFFF` are not, so it is recorded and
+deliberately **not** implemented.
 
 The working papers are in the tree at [`docs/re/guzzidiag/`](re/guzzidiag/README.md):
 one `rea inspect-with-objdump` record for each analysed executable, the
 canonicalized evidence bundle they fold into, the recovered codecs as standalone
-documented Python (`iaw_codecs.py`), and 16 checks pinning every sum window, the
+documented Python (`iaw_codecs.py`), and 21 checks pinning every sum window, the
 shared upload transform and the complement rule. Every address quoted below can
 be re-read from those records, and `tests/test_guzzidiag_codecs.py` runs the
 codec checks in CI rather than leaving them to be invoked by hand.
@@ -312,6 +314,57 @@ proof.
 `"checksum crosschecked"` @ `0x404fff` is the success string for the
 verification pass.
 
+### 3.4 MIU1 / MIU G1 — `IAWMIUWriter V0.01`
+
+The MIU1 writer had never been opened. It is the same algorithm as MIU G3 one
+device size smaller, and the arithmetic is short enough to quote whole:
+
+```
+0x4055ef  RequestDownload 0x50000 bytes            (device geometry)
+0x40560d  erase 0x20000..0x30000, 0x33
+0x405650  cursor := image+0x49 base, block := image+0x4d
+0x405966  word[+0x5d] := 0
+0x40599b  loop 0x20000..0x4FFFE
+0x4059a5    cmp $0x4FFFE                          (the loop bound)
+0x4059c4    sum += movzbl(image+off)   @0x425fa0
+0x4059d1    word[+0x5d] := sum         (16-bit, bank wraparound)
+0x4059db  word[image+0x4FFFE] := 0xFFFF
+0x4059f7  image+0x55 := 0x20000
+0x405a02  image+0x59 := 0x4FFFF
+0x405a0d  image+0x4d := 0x1FFF8
+0x405a2e  image+0x51 := len-0x1FFF8
+0x405a31  stamp C2 07 16 33 6F EB B0 1D at image+0x1FFF8
+0x405b41  movzwl word[+0x5d] -> 31 01 program call
+```
+
+Four things are worth stating, because each one is a way a later reader could
+get this wrong:
+
+1. **The summed window is `0x20000`–`0x4FFFD`.** The loop walks through
+   `0x4FFFE` inclusive, and the two words at `0x4FFFE` are the `0xFFFF` stamp
+   and the value the writer puts there — neither contributes a meaningful byte
+   to a stock image. This is the same shape as MIU G3 (`0x20000`–`0x7FFFF`),
+   and the *relationship* is what makes me believe it: both start at `0x20000`
+   and both stop "two bytes short" of what the writer calls the region end.
+2. **The value is not stored in the file.** It goes out in the `31 01` program
+   frame, so the family is report-only here, exactly like 5x and MIU G3. There
+   is nothing on disk to compare against, and a module that invented a "stored"
+   field to compare with would be inventing the confirmation it then reports.
+3. **The upload header is in the image, and that is new.** At `0x1FFF8` the
+   writer stamps the same eight magic bytes the 5x and MIU G3 writers use. Every
+   other report-only family leaves no trace in the file, so this is the only one
+   whose *identity* can be tested from bytes alone — and it has to be, because a
+   `0x50000` image is also a valid 5AM size.
+4. **`0x50000` is the device, not the file.** The writer refuses anything larger
+   ("Your file is larger than expected (327680)"), which is the same 0x50000.
+
+What is **not** established: no MIU1 image was read here, so the window, the
+device size and the magic offset are the writer's claims, not observations. The
+family therefore carries its own limits in `ecu_image_checksums.ALGORITHM_METADATA`
+and stays report-only. Recording it is still worth doing: it is what turns
+"Piaggio's MIU1 bikes cannot be edited" into "they can be edited, and the file
+can be checked the way the official writer checks it".
+
 ---
 
 ## 4. The upload transform is one codec, not four
@@ -333,7 +386,8 @@ left, different addends, so the 15x payload path is *not* the same codec):
 | 7 | `0x66 - v` | `ror 4` | — |
 
 `0x405568` is the shared `ror %cl,%al` helper in the 7SM writer and
-`0x404341` in the MIU G3 writer; `0x425500`/`0x425a30` are the shared `movzbl`.
+`0x404341` in the MIU G3 writer; `0x425500`/`0x425a30` are the shared `movzbl`,
+and `0x425fa0` is the same helper in the MIU1 writer.
 The step index is `position & 7`, so the 8-byte magic lands on steps 0–7 and the
 payload restarts at step 0 — which is why the magic encodes to a fixed
 `da 67 78 39 f6 5b 15 94` that a reader can use as a sync pattern.
@@ -558,10 +612,10 @@ named stack and drop the "no public capture" sentence.
 | --- | --- |
 | §0 writer recomputes? | **Answered per family** — yes in all four writers, with the 7SM/5x/MIUG3 rule now transcribed |
 | §1 7SM algorithm | **Algorithm recovered and reproduced on one stock read** — `hw310-6404DB51-2016Tuono-stock.bin` (`0xB0000`, SHA-256 `680517fb…5fe4a`): stored `0x8B00`, complement `0x74FF`, zeroed-field word sum `0x8B01` = stored + 1; a second image still outstanding |
-| §2 5AM / MIU G3 | **Algorithms recovered** — `0x4000`–`0x4FFFD` byte sum and `0x20000`–`0x7FFFF` byte sum; 5AM corroborated independently |
+| §2 5AM / MIU G3 / MIU1 | **Algorithms recovered** — `0x4000`–`0x4FFFD` byte sum, `0x20000`–`0x7FFFF` byte sum, and `0x20000`–`0x4FFFD` byte sum; 5AM corroborated independently |
 | 15M / 15RC / 15P | **Implemented as `verify_marelli_15x` / `repair_marelli_15x`** — big-endian words, `FA 00` marker gate, `&0xff80` stored bound with `&0xff00` sum mask and `0x4000` fallback, correction written to `0xbffe` only on mismatch; rule confirmed by isolated emulation of the writer's routine, no stock read |
 | §3 hardware we cannot name | Unchanged for 16M / P7 / P8: no writer in the suite covers them, so the binary has nothing to add |
-| §4 write sequencing | **Recovered** for 7SM, 5x, MIUG3, 15x (service bytes in §2.2/§3). Recommendation stands: use it for compatibility claims, do not rebuild the flash |
+| §4 write sequencing | **Recovered** for 7SM, 5x, MIUG3, MIU1, 15x (service bytes in §2.2/§3). Recommendation stands: use it for compatibility claims, do not rebuild the flash |
 | MIU G4 / 11MP (§3 of the catalog) | **Transport and application named** (§5); memory geometry still absent |
 | `<XDFTABLE flags>` / TunerPro | **Not addressed** — TunerPro is not in the vendor mirror, so this remains the "costs nothing, needs the binary" item |
 

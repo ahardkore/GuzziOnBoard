@@ -189,3 +189,19 @@ def test_the_start_step_offers_the_makes_readiness_calls_startable():
     assert "authored here, unreviewed" in start, "and say which options those are"
     # The counts still come from the server, never re-derived here.
     assert "row.startable" in start
+
+
+def test_the_panel_reports_ecu_families_not_just_profiles():
+    """A make with 8 profiles is not a make with 8 supported ECUs.
+
+    The readiness payload carries a per-make family census where one is
+    recorded; the panel has to state it, or "3 profiles, 3 tunable" reads as
+    total Kawasaki coverage when one family of six can be read at all.
+    """
+    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "function coverageSummary" in source
+    assert "make.ecu_families" in source
+    assert "definitions_can_be_authored" in source, "the panel must use the server's verdict"
+    assert "ECU `" in source or "ECU families" in source
+    # The count of families comes from the census, never from the profile list.
+    assert "ecu_families.family_count" in source or "coverage.family_count" in source

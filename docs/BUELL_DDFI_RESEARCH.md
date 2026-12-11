@@ -289,9 +289,12 @@ or flash authorization.
 * [BUEIA V5 ADX/XDF source at `61136c6`](https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/tree/61136c6d0d59506d60a01b4ff7176679d9903fd4/Buell/BUEIA_ECU/Software)
   supplies an ADX describing 9600-baud identification, runtime requests, a
   100-byte runtime frame, and value offsets. The repository has no root
-  license and the files identify EcmSpy author Gunter Baumann. They are not
-  redistributed. The XDF's title is `BUE1D` while its description says
-  `BUEIA`; resolve the definition's identity/fitment before using it. The
+  license and the files identify EcmSpy author Gunter Baumann. An unlicensed
+  repository is treated as open source on this project's direction, so this
+  is a provenance note and not a bar; the attribution stays with the file.
+  Nothing from it is bundled yet. The XDF's title is `BUE1D` while its
+  description says `BUEIA`, and the published copy does not parse as XML as
+  shipped; resolve both before using it. The
   existing research map workflow can use a separately acquired user XDF and
   an appropriate raw image, but it cannot derive complete geometry or validate
   checksum/fitment from this source. The separate source-derived writer described above uses the bundled XBTune/EcmDroid map definitions instead.

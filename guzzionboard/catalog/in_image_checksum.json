@@ -1,0 +1,78 @@
+{
+  "schema": "guzzionboard.in-image-checksum/v1",
+  "note": "One verdict per ECU family: does the hardware store a calibration checksum inside the image at all? 'absent' is a claim about hardware and needs at least two independent images plus a stated boundary; 'unimplemented' is only a claim about this project. Absence of a verdict means nobody has looked, which is the same as 'unimplemented' for a user but is not asserted as a finding.",
+  "families": [
+    {
+      "family": "buell_ddfi_eeprom",
+      "verdict": "absent",
+      "images_checked": 2,
+      "method": "Exhaustive stored-sum search over every span of at least 0x40 bytes in each image, testing whether a byte sum or 16-bit word sum (big- or little-endian) equals, or complements to zero, a value stored at that span's own tail (1, 2 or 4 bytes). Every surviving geometry was then re-keyed relative to the file's own end and kept only if both independently sized images shared it; a same-size random-bytes control was run to calibrate how many such coincidences are expected by chance. Both stored-value conventions were tested - the sum of the span before the field, and the sum of the whole span with the field included - because a scan that tests one of them can report 'no checksum' when it means 'no checksum of that shape'. Result: 340 shared geometries for the two real images against 587 for equally sized random data, i.e. the real files share fewer than chance. A whole-image CRC-32 is not present at any tail position either. guzzionboard/in_image_checksum.py reruns both halves; tests/test_in_image_checksum.py pins the Buell numbers.",
+      "evidence": [
+        "kz6fittycent/XBTune tests/fixtures/BUEIB.eeprom (BUEIB, 1206 bytes, sha256 8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025) and tests/fixtures/BUE2D.eeprom (BUE2D, 3796 bytes, sha256 fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd), both GPL-3.0-or-later, audit 2026-12-08",
+        "XBTune CLAUDE.md: 'dump verifies by default: a chunk counts only when two consecutive reads agree (the XOR frame checksum misses some errors)' - so the project that writes these images does not rely on a stored image checksum and documents the frame XOR as weak",
+        "XBTune crates/xbtune-core/src/burn.rs verifies a burn by re-reading each page and comparing, and defines no checksum step; crates/xbtune-proto/src/eeprom.rs, the page/chunk model, has no checksum field at all",
+        "kz6fittycent/XBTune data/ecmdroid.toml page tables: BUEIB size 1206 / xsize 1210 with page 0 = 4 bytes at the end; BUE2D size 3756 / xsize 3796 with page 0 = 40 bytes at the start. The 4 trailing bytes of BUEIB are 00 00 00 00, so the only slot a checksum could occupy is empty in the shipped OEM image",
+        "The 13 bundled Buell definitions (guzzionboard/xdfs/buell/) declare no checksum element in any file"
+      ],
+      "limits": [
+        "Two images from one repository is a small sample, and they are different ECM IDs (BUEIB, BUE2D) rather than two copies of one calibration.",
+        "The search covers stored byte sums, stored 16-bit sums in both byte orders, and whole-image CRC-32 placed at a tail. A CRC placed at a fixed interior offset, a checksum over a span that does not end at the stored value, or a cryptographic signature would not be found by it.",
+        "Absence of an image checksum says nothing about the serial protocol's XOR frame checksum, which exists and is weak, nor about whether the ECM validates anything at run time.",
+        "No Buell ECM was read, written or observed while producing this verdict; it rests on the two files and the upstream source."
+      ]
+    },
+    {
+      "family": "harley_delphi_can_uds",
+      "verdict": "unimplemented",
+      "images_checked": 0,
+      "method": "The field's existence is established by the commercial tools that sell 'checksum correction' for this family and by the fact that HUD ECU Hacker's author documents a hand-reverse-engineered Delphi checksum for the MT05 while stating that the Harley unit is a different processor (MC9S12XEP) with different firmware that his tool cannot flash. No Harley image was examined here, so the algorithm is not implemented and no verdict about absence is possible - one commercial claim of a checksum is enough to forbid 'absent'.",
+      "basis": "commercial 'checksum correction' claims for MT05/VooDoo CAN plus the MT05-vs-Harley processor distinction documented by HUD ECU Hacker",
+      "evidence": [
+        "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+        "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+        "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+      ],
+      "limits": [
+        "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+        "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+        "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+      ]
+    },
+    {
+      "family": "kawasaki_all",
+      "verdict": "unimplemented",
+      "images_checked": 0,
+      "method": "No Kawasaki calibration image has been examined by this project, and no public source it reviewed implements or states a Kawasaki checksum. That is 'we have not looked with an image in hand', not 'the hardware has none' - the vendors that sell Kawasaki definitions and flashing all advertise checksum handling, and reading those claims as absence would be the fabrication this registry forbids. The family therefore stays unimplemented until a real image is scanned.",
+      "basis": "no Kawasaki image available to this project, plus unrefuted vendor claims that Kawasaki calibrations carry a checksum",
+      "evidence": [
+        "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+        "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+        "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+      ],
+      "limits": [
+        "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+        "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+        "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+      ]
+    },
+    {
+      "family": "yamaha_kline_research",
+      "verdict": "unimplemented",
+      "algorithm": "yamaha_mt",
+      "images_checked": 0,
+      "method": "Upstream (NetworkDir/moto-ecu-checksum, algorithms/yamaha-mt.js) registers this algorithm as CONFIRMED on five named images - MT-25 2019 BS81_128C8000, MT-07 2014-16 MT07A04E, MT-07 2020 896 KiB B342_120C4580, MT-07 2021 BAT1_12464001, MT-09 SP 2019 MT09045A - and states that the 896 KiB target (0xE81F) is confirmed on the 2020 MT-07 only. This project ships a port of it, now covered by tests/test_yamaha_mt_checksum.py. No Yamaha image was scanned here, so the family is 'unimplemented' in the registry's sense (algorithm in hand, no image of ours checked) while the algorithm itself is stronger evidence than any other 'unimplemented' row carries.",
+      "basis": "a published algorithm with five named confirmed images, ported here and tested synthetically",
+      "evidence": [
+        "https://github.com/NetworkDir/moto-ecu-checksum/blob/main/algorithms/yamaha-mt.js : status 'confirmed', the five tested images, both targets, and the stored word computed as target minus the sum of every other word",
+        "guzzionboard/ecu_image_checksums.py verify_yamaha_mt / repair_yamaha_mt, and tests/test_yamaha_mt_checksum.py",
+        "guzzionboard/catalog/ecus/yamaha_kline_research.json : the profile this verdict is routed to"
+      ],
+      "limits": [
+        "The algorithm is proven on upstream's five images, not on any image this project holds: a checksum match here is not fitment, a signature, or flash authorization.",
+        "Shapes are gated on a 1 MiB or 896 KiB size, an 8-character softwre ID ending in 'Y' at end-16, and a 64 02 trailer - an image outside those gates is refused rather than checksummed.",
+        "The 896 KiB target rests on one image upstream; a different 896 KiB calibration may not share it.",
+        "It says nothing about Yamaha's CAN-era ECUs, which are a different layout, and nothing about any Yamaha map definition - this project has none."
+      ]
+    }
+  ]
+}

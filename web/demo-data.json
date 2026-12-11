@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 60,
-   "vehicle_count": 637,
-   "model_count": 540,
+   "ecu_count": 62,
+   "vehicle_count": 641,
+   "model_count": 544,
    "year_range": [
     1990,
     2026
@@ -820,6 +820,42 @@
      "session": {
       "physical_supported": false,
       "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "buell_ddfi_eeprom",
+     "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+     "display_name": "Buell DDFI EEPROM (offline research)",
+     "transport": "none",
+     "confidence": "documented",
+     "years": "2003-2010",
+     "notes": "Offline EEPROM calibration research only: no session is opened by this profile and no capability is claimed. The family is a 1206-byte EEPROM page image, read and written over a 9600-baud serial framed exchange by public implementations (XBTune, EcmDroid). Thirteen bundled research definitions cover 19 ECM ID prefixes. Two of this profile's claims are evidenced here rather than assumed: the image model (pages 1..N back to back, then page-0 bytes appended at the end for BUEIB, at the start for BUE2D, per the ecmdroid page tables), and the absence of an in-image calibration checksum - an exhaustive stored-sum scan over two independent images found fewer shared checksum geometries than a random control, and the only slot a checksum could occupy in the OEM BUEIB image is zero. The serial protocol's XOR frame checksum exists and is weak; nothing certifies an edited image. The EEPROM write path is a separate, experimental, offline decision and is blocked in this profile.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kz6fittycent/XBTune (GPL-3.0-or-later, main 2026-11-19): crates/xbtune-proto/src/pdu.rs (frame layout, XOR checksum over sender..EOT), crates/xbtune-proto/src/eeprom.rs (page/chunk model, no checksum field), crates/xbtune-core/src/burn.rs (a burn verifies by re-reading each page, no checksum step)",
+      "https://github.com/kz6fittycent/XBTune/blob/main/data/ecmdroid.toml (page tables: BUEIB 1206/1210 with page 0 = 4 bytes at the end; BUE2D 3756/3796 with page 0 = 40 bytes at the start)",
+      "https://github.com/kz6fittycent/XBTune/tree/main/tests/fixtures (BUEIB.eeprom 1206 bytes sha256 8a0e14b3...a1025, BUE2D.eeprom 3796 bytes sha256 fed76f75...a4bd; the two images the checksum scan used)",
+      "https://github.com/ecmdroid/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e (EEPROM.get()/ECM.readEEPromPage() as ported by XBTune)",
+      "guzzionboard/catalog/in_image_checksum.json (the recorded 'no in-image checksum' verdict and its limits)",
+      "docs/audits/2026-12-08-buell-ddfi-public-research.md (the pinned-source audit this profile belongs to)"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "buell-ddfi-source-research",
+      "physical_supported": false,
+      "simulator_supported": false,
+      "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
      },
      "actuators": [],
      "routines": [],
@@ -2545,6 +2581,37 @@
      "field_confirmation": {}
     },
     {
+     "id": "suzuki_hayabusa_gen2_research",
+     "family": "Suzuki Denso SuperH (GSX1300R 2008-2020 research pair)",
+     "display_name": "Suzuki Hayabusa 2008-2020 Denso calibration (offline research)",
+     "transport": "none",
+     "confidence": "documented",
+     "years": "2008-2020",
+     "notes": "Offline calibration research only: no transport, no diagnostic session, no read, no write. The evidence is two 1 MiB Denso SuperH/M32R images committed to this repository as research uploads (docs/STOCK ECU OPEN.bin and docs/Boost map ON Legacy.bin). Both carry a Denso descriptor table of 311 entries at 0x530B8 describing 204269 cells, and both carry the part-number strings 32920-15H1* and 32920-15H0 at 0x7D0F6; public ECU listings place 32920-15H0 and 32920-15H10 on the 2008-2020 GSX1300R Hayabusa. That is a part-number string inside the file plus a parts listing: enough to document the file's identity, not enough to verify fitment, so no capability is claimed. The pair check (scripts/tune_bench.py pair) shows the two files differ in 1843 bytes and that none of those bytes lie inside any of the 311 declared tables: the edited file is a code patch, not a calibration edit, and no XDF from this table would show the difference. Table identities are not established, no checksum is implemented, and neither file has been written to an ECU.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "docs/STOCK ECU OPEN.bin (in-repo research upload, sha256 c79db2a9..., 1048576 bytes; part strings 32920-15H1* / 32920-15H0 at 0x7D0F6)",
+      "docs/Boost map ON Legacy.bin (in-repo research upload, sha256 b7344fd9..., 1048576 bytes; differs from the stock file by 1843 bytes, all outside every declared calibration table)",
+      "https://github.com/tientuk3/DensoToXDF (the published Denso SuperH/M32R descriptor layout this reader implements, corroborated on a Suzuki-addressed 256 KiB dump by tests/test_denso_lookup.py)",
+      "https://www.gixxer.com/threads/ecu-change.802570/ (Suzuki ECU part-number list including 32920-15H00 on the GSX1300R Hayabusa)",
+      "https://japan.webike.net/products/26604727.html (32920-15H10 listed for Suzuki GSX1300R Hayabusa 08-09 / 11-12)",
+      "https://www.ebay.com/itm/168646295582 (32920-15H80 listed for 2008-2020 GSX1300R Hayabusa)"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "No transport, no session and no programming path. The images reached the repository as files, not as reads."
+     },
+     "kline": {},
+     "can": {},
+     "session": {},
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "suzuki_sds_generic_research",
      "family": "Suzuki SDS K-Line (ECU-only research)",
      "display_name": "Suzuki SDS (ECU-only raw attempt)",
@@ -2938,6 +3005,7 @@
   "makes": [
    "Aprilia",
    "BMW Motorrad",
+   "Buell",
    "Ducati",
    "GasGas",
    "Gilera",
@@ -3053,8 +3121,8 @@
       "ecu": "16m",
       "displacement": "748",
       "tps": "",
-      "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "748 (1995-2002)",
       "can": {}
      }
@@ -3192,8 +3260,8 @@
       "ecu": "16m",
       "displacement": "916",
       "tps": "",
-      "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "916 (1997-1998)",
       "can": {}
      }
@@ -3228,8 +3296,8 @@
       "ecu": "16m",
       "displacement": "996",
       "tps": "",
-      "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "996 (1996-2001)",
       "can": {}
      }
@@ -3652,10 +3720,10 @@
       "model": "C 600 Sport",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
       "confidence": "inferred",
       "label": "C 600 Sport (2012-2015)",
       "can": {}
@@ -3670,10 +3738,10 @@
       "model": "C 650 GT",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
       "confidence": "inferred",
       "label": "C 650 GT (2012-2015)",
       "can": {}
@@ -3830,8 +3898,8 @@
       "ecu": "honda_cb500_mgz_a03",
       "displacement": "",
       "tps": "",
-      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming.",
-      "confidence": "inferred",
+      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CB500F (2013-2016)",
       "can": {}
      },
@@ -4165,8 +4233,8 @@
       "ecu": "honda_cbr1000rr_mel",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations. The bundled definition names calibration 38770-MEL-A21/A22/D21/F21/L22, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CBR1000RR (MEL) (2006-2007)",
       "can": {}
      }
@@ -4183,8 +4251,8 @@
       "ecu": "honda_cbr1000rr_2012_us",
       "displacement": "",
       "tps": "",
-      "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming.",
-      "confidence": "inferred",
+      "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming. The bundled definition names calibration 38770-MGP-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CBR1000RR (US) (2012-2012)",
       "can": {}
      }
@@ -4389,8 +4457,8 @@
       "ecu": "honda_cb500_mgz_a03",
       "displacement": "",
       "tps": "",
-      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming.",
-      "confidence": "inferred",
+      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CBR500R (2013-2016)",
       "can": {}
      },
@@ -4420,8 +4488,8 @@
       "ecu": "honda_cb500_mjw",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations. The bundled definition names calibration 38770-MJW-AQ1/DR1, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CBR500R (MJW) (2017-2018)",
       "can": {}
      }
@@ -4709,8 +4777,8 @@
       "ecu": "honda_crf110f_kyk",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-KYK-D12 calibration.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-KYK-D12 calibration. The bundled definition names calibration 38770-KYK-D12, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "CRF110F (KYK-D12) (2019-2024)",
       "can": {}
      }
@@ -8728,6 +8796,24 @@
     ]
    },
    {
+    "model": "GSX1300R Hayabusa",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX1300R Hayabusa",
+      "year_from": 2008,
+      "year_to": 2020,
+      "ecu": "suzuki_hayabusa_gen2_research",
+      "displacement": "1340",
+      "tps": "",
+      "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum. Two bundled 1 MiB Denso images carry the 32920-15H1*/32920-15H0 part strings, which public parts listings place on the 2008-2020 GSX1300R; the fitment is therefore documented even though no table is identified.",
+      "confidence": "documented",
+      "label": "GSX1300R Hayabusa (2008-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "GT 1000",
     "variants": [
      {
@@ -8918,8 +9004,8 @@
       "ecu": "5am",
       "displacement": "1078",
       "tps": "",
-      "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "Hypermotard 1100 (2007-2012)",
       "can": {}
      }
@@ -9201,8 +9287,8 @@
       "ecu": "honda_msx125_k26_911",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations. The bundled definition names calibration 38770-K26-911/931, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "MSX125 / Grom (K26-911) (2013-2015)",
       "can": {}
      }
@@ -9219,8 +9305,8 @@
       "ecu": "honda_msx125_k26_sf",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations. The bundled definition names calibration 38770-K26-B13 and 38770-K26-C31, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "MSX125 / Grom SF (K26-B13/C31) (2016-2020)",
       "can": {}
      }
@@ -9430,8 +9516,8 @@
       "ecu": "honda_z125m_k0f",
       "displacement": "",
       "tps": "",
-      "notes": "Offline map editing for pinned 38770-K0F-A01 calibration.",
-      "confidence": "inferred",
+      "notes": "Offline map editing for pinned 38770-K0F-A01 calibration. The bundled definition names calibration 38770-K0F-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+      "confidence": "documented",
       "label": "Monkey 125 / Z125M (K0F-A01) (2018-2021)",
       "can": {}
      }
@@ -9649,6 +9735,24 @@
       "notes": "Monster S2R 800 (IAW 5AM).",
       "confidence": "inferred",
       "label": "Monster S2R 800 (2005-2007)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Monster S4 916",
+    "variants": [
+     {
+      "make": "Ducati",
+      "model": "Monster S4 916",
+      "year_from": 2001,
+      "year_to": 2002,
+      "ecu": "59m",
+      "displacement": "",
+      "tps": "",
+      "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it.",
+      "confidence": "inferred",
+      "label": "Monster S4 916 (2001-2002)",
       "can": {}
      }
     ]
@@ -10446,11 +10550,11 @@
       "model": "RS4 125",
       "year_from": 2011,
       "year_to": 2016,
-      "ecu": "miu1",
+      "ecu": "miug3",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli MIU1 125 4T.",
-      "confidence": "unknown",
+      "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike.",
+      "confidence": "inferred",
       "label": "RS4 125 (2011-2016)",
       "can": {}
      }
@@ -10737,8 +10841,8 @@
       "ecu": "16m",
       "displacement": "944",
       "tps": "",
-      "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "ST2 (1997-2003)",
       "can": {}
      }
@@ -10755,8 +10859,8 @@
       "ecu": "5am",
       "displacement": "992",
       "tps": "",
-      "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "ST3 (2004-2007)",
       "can": {}
      }
@@ -10773,8 +10877,8 @@
       "ecu": "16m",
       "displacement": "916",
       "tps": "",
-      "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "ST4 (1999-2002)",
       "can": {}
      }
@@ -10860,11 +10964,11 @@
       "model": "SX 125",
       "year_from": 2018,
       "year_to": 2020,
-      "ecu": "miu1",
+      "ecu": "miug3",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli MIU1 125 4T.",
-      "confidence": "unknown",
+      "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row.",
+      "confidence": "inferred",
       "label": "SX 125 (2018-2020)",
       "can": {}
      }
@@ -11061,8 +11165,8 @@
       "ecu": "5am",
       "displacement": "1099",
       "tps": "",
-      "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "Streetfighter (2009-2011)",
       "can": {}
      }
@@ -11133,8 +11237,8 @@
       "ecu": "5am",
       "displacement": "1099",
       "tps": "",
-      "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "Superbike 1098 (2007-2008)",
       "can": {}
      }
@@ -11169,8 +11273,8 @@
       "ecu": "5am",
       "displacement": "1198",
       "tps": "",
-      "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "Superbike 1198 (2009-2011)",
       "can": {}
      }
@@ -11205,8 +11309,8 @@
       "ecu": "5am",
       "displacement": "849",
       "tps": "",
-      "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-      "confidence": "inferred",
+      "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+      "confidence": "documented",
       "label": "Superbike 848 (2008-2010)",
       "can": {}
      }
@@ -12873,6 +12977,42 @@
       "notes": "MASTER 500 engine with Marelli IAW 15P.",
       "confidence": "unknown",
       "label": "X9 500 (2002-2007)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "XB12R",
+    "variants": [
+     {
+      "make": "Buell",
+      "model": "XB12R",
+      "year_from": 2004,
+      "year_to": 2010,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "1203",
+      "tps": "",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike.",
+      "confidence": "inferred",
+      "label": "XB12R (2004-2010)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "XB9SX",
+    "variants": [
+     {
+      "make": "Buell",
+      "model": "XB9SX",
+      "year_from": 2005,
+      "year_to": 2005,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "984",
+      "tps": "",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target. XBTune, the public EEPROM tool this family's model comes from, names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target.",
+      "confidence": "documented",
+      "label": "XB9SX (2005-2005)",
       "can": {}
      }
     ]
@@ -18133,14 +18273,14 @@
     "model": "RS4 125",
     "year_from": 2011,
     "year_to": 2016,
-    "ecu": "miu1"
+    "ecu": "miug3"
    },
    {
     "make": "Aprilia",
     "model": "SX 125",
     "year_from": 2018,
     "year_to": 2020,
-    "ecu": "miu1"
+    "ecu": "miug3"
    },
    {
     "make": "Aprilia",
@@ -18154,14 +18294,14 @@
     "model": "C 600 Sport",
     "year_from": 2012,
     "year_to": 2015,
-    "ecu": "7sm"
+    "ecu": "mbc1"
    },
    {
     "make": "BMW Motorrad",
     "model": "C 650 GT",
     "year_from": 2012,
     "year_to": 2015,
-    "ecu": "7sm"
+    "ecu": "mbc1"
    },
    {
     "make": "Moto Morini",
@@ -18393,6 +18533,34 @@
     "year_from": 2016,
     "year_to": 2020,
     "ecu": "miu1"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX1300R Hayabusa",
+    "year_from": 2008,
+    "year_to": 2020,
+    "ecu": "suzuki_hayabusa_gen2_research"
+   },
+   {
+    "make": "Buell",
+    "model": "XB9SX",
+    "year_from": 2005,
+    "year_to": 2005,
+    "ecu": "buell_ddfi_eeprom"
+   },
+   {
+    "make": "Buell",
+    "model": "XB12R",
+    "year_from": 2004,
+    "year_to": 2010,
+    "ecu": "buell_ddfi_eeprom"
+   },
+   {
+    "make": "Ducati",
+    "model": "Monster S4 916",
+    "year_from": 2001,
+    "year_to": 2002,
+    "ecu": "59m"
    }
   ],
   "ecus": [
@@ -19925,6 +20093,43 @@
     "session": {
      "physical_supported": false,
      "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "buell_ddfi_eeprom",
+    "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+    "display_name": "Buell DDFI EEPROM (offline research)",
+    "transport": "none",
+    "confidence": "documented",
+    "years": "2003-2010",
+    "notes": "Offline EEPROM calibration research only: no session is opened by this profile and no capability is claimed. The family is a 1206-byte EEPROM page image, read and written over a 9600-baud serial framed exchange by public implementations (XBTune, EcmDroid). Thirteen bundled research definitions cover 19 ECM ID prefixes. Two of this profile's claims are evidenced here rather than assumed: the image model (pages 1..N back to back, then page-0 bytes appended at the end for BUEIB, at the start for BUE2D, per the ecmdroid page tables), and the absence of an in-image calibration checksum - an exhaustive stored-sum scan over two independent images found fewer shared checksum geometries than a random control, and the only slot a checksum could occupy in the OEM BUEIB image is zero. The serial protocol's XOR frame checksum exists and is weak; nothing certifies an edited image. The EEPROM write path is a separate, experimental, offline decision and is blocked in this profile.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kz6fittycent/XBTune (GPL-3.0-or-later, main 2026-11-19): crates/xbtune-proto/src/pdu.rs (frame layout, XOR checksum over sender..EOT), crates/xbtune-proto/src/eeprom.rs (page/chunk model, no checksum field), crates/xbtune-core/src/burn.rs (a burn verifies by re-reading each page, no checksum step)",
+     "https://github.com/kz6fittycent/XBTune/blob/main/data/ecmdroid.toml (page tables: BUEIB 1206/1210 with page 0 = 4 bytes at the end; BUE2D 3756/3796 with page 0 = 40 bytes at the start)",
+     "https://github.com/kz6fittycent/XBTune/tree/main/tests/fixtures (BUEIB.eeprom 1206 bytes sha256 8a0e14b3...a1025, BUE2D.eeprom 3796 bytes sha256 fed76f75...a4bd; the two images the checksum scan used)",
+     "https://github.com/ecmdroid/ecmdroid/tree/2f17d29f5b08f67fb357ee8f2ec21e7ae930343e (EEPROM.get()/ECM.readEEPromPage() as ported by XBTune)",
+     "guzzionboard/catalog/in_image_checksum.json (the recorded 'no in-image checksum' verdict and its limits)",
+     "docs/audits/2026-12-08-buell-ddfi-public-research.md (the pinned-source audit this profile belongs to)"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "buell-ddfi-source-research",
+     "physical_supported": false,
+     "simulator_supported": false,
+     "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
     },
     "actuators": [],
     "routines": [],
@@ -23851,6 +24056,38 @@
     ]
    },
    {
+    "id": "suzuki_hayabusa_gen2_research",
+    "family": "Suzuki Denso SuperH (GSX1300R 2008-2020 research pair)",
+    "display_name": "Suzuki Hayabusa 2008-2020 Denso calibration (offline research)",
+    "transport": "none",
+    "confidence": "documented",
+    "years": "2008-2020",
+    "notes": "Offline calibration research only: no transport, no diagnostic session, no read, no write. The evidence is two 1 MiB Denso SuperH/M32R images committed to this repository as research uploads (docs/STOCK ECU OPEN.bin and docs/Boost map ON Legacy.bin). Both carry a Denso descriptor table of 311 entries at 0x530B8 describing 204269 cells, and both carry the part-number strings 32920-15H1* and 32920-15H0 at 0x7D0F6; public ECU listings place 32920-15H0 and 32920-15H10 on the 2008-2020 GSX1300R Hayabusa. That is a part-number string inside the file plus a parts listing: enough to document the file's identity, not enough to verify fitment, so no capability is claimed. The pair check (scripts/tune_bench.py pair) shows the two files differ in 1843 bytes and that none of those bytes lie inside any of the 311 declared tables: the edited file is a code patch, not a calibration edit, and no XDF from this table would show the difference. Table identities are not established, no checksum is implemented, and neither file has been written to an ECU.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "docs/STOCK ECU OPEN.bin (in-repo research upload, sha256 c79db2a9..., 1048576 bytes; part strings 32920-15H1* / 32920-15H0 at 0x7D0F6)",
+     "docs/Boost map ON Legacy.bin (in-repo research upload, sha256 b7344fd9..., 1048576 bytes; differs from the stock file by 1843 bytes, all outside every declared calibration table)",
+     "https://github.com/tientuk3/DensoToXDF (the published Denso SuperH/M32R descriptor layout this reader implements, corroborated on a Suzuki-addressed 256 KiB dump by tests/test_denso_lookup.py)",
+     "https://www.gixxer.com/threads/ecu-change.802570/ (Suzuki ECU part-number list including 32920-15H00 on the GSX1300R Hayabusa)",
+     "https://japan.webike.net/products/26604727.html (32920-15H10 listed for Suzuki GSX1300R Hayabusa 08-09 / 11-12)",
+     "https://www.ebay.com/itm/168646295582 (32920-15H80 listed for 2008-2020 GSX1300R Hayabusa)"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "No transport, no session and no programming path. The images reached the repository as files, not as reads."
+    },
+    "kline": {},
+    "can": {},
+    "session": {},
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "suzuki_sds_generic_research",
     "family": "Suzuki SDS K-Line (ECU-only research)",
     "display_name": "Suzuki SDS (ECU-only raw attempt)",
@@ -25750,8 +25987,8 @@
    "ecu": "16m",
    "displacement": "916",
    "tps": "",
-   "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "916 (1997-1998)",
    "can": {}
   },
@@ -25763,8 +26000,8 @@
    "ecu": "16m",
    "displacement": "748",
    "tps": "",
-   "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "748 (1995-2002)",
    "can": {}
   },
@@ -25776,8 +26013,8 @@
    "ecu": "16m",
    "displacement": "996",
    "tps": "",
-   "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "996 (1996-2001)",
    "can": {}
   },
@@ -25789,8 +26026,8 @@
    "ecu": "16m",
    "displacement": "944",
    "tps": "",
-   "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "ST2 (1997-2003)",
    "can": {}
   },
@@ -25802,8 +26039,8 @@
    "ecu": "16m",
    "displacement": "916",
    "tps": "",
-   "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "ST4 (1999-2002)",
    "can": {}
   },
@@ -26023,8 +26260,8 @@
    "ecu": "5am",
    "displacement": "849",
    "tps": "",
-   "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "Superbike 848 (2008-2010)",
    "can": {}
   },
@@ -26036,8 +26273,8 @@
    "ecu": "5am",
    "displacement": "1099",
    "tps": "",
-   "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "Superbike 1098 (2007-2008)",
    "can": {}
   },
@@ -26049,8 +26286,8 @@
    "ecu": "5am",
    "displacement": "1198",
    "tps": "",
-   "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "Superbike 1198 (2009-2011)",
    "can": {}
   },
@@ -26062,8 +26299,8 @@
    "ecu": "5am",
    "displacement": "1099",
    "tps": "",
-   "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "Streetfighter (2009-2011)",
    "can": {}
   },
@@ -26075,8 +26312,8 @@
    "ecu": "5am",
    "displacement": "1078",
    "tps": "",
-   "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "Hypermotard 1100 (2007-2012)",
    "can": {}
   },
@@ -26088,8 +26325,8 @@
    "ecu": "5am",
    "displacement": "992",
    "tps": "",
-   "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
-   "confidence": "inferred",
+   "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled.",
+   "confidence": "documented",
    "label": "ST3 (2004-2007)",
    "can": {}
   },
@@ -26322,8 +26559,8 @@
    "ecu": "honda_cbr1000rr_2012_us",
    "displacement": "",
    "tps": "",
-   "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming.",
-   "confidence": "inferred",
+   "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming. The bundled definition names calibration 38770-MGP-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CBR1000RR (US) (2012-2012)",
    "can": {}
   },
@@ -26335,8 +26572,8 @@
    "ecu": "honda_cb500_mgz_a03",
    "displacement": "",
    "tps": "",
-   "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming.",
-   "confidence": "inferred",
+   "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CB500F (2013-2016)",
    "can": {}
   },
@@ -26348,8 +26585,8 @@
    "ecu": "honda_cb500_mgz_a03",
    "displacement": "",
    "tps": "",
-   "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming.",
-   "confidence": "inferred",
+   "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CBR500R (2013-2016)",
    "can": {}
   },
@@ -31925,8 +32162,8 @@
    "ecu": "honda_cbr1000rr_mel",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations. The bundled definition names calibration 38770-MEL-A21/A22/D21/F21/L22, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CBR1000RR (MEL) (2006-2007)",
    "can": {}
   },
@@ -31938,8 +32175,8 @@
    "ecu": "honda_cb500_mjw",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations. The bundled definition names calibration 38770-MJW-AQ1/DR1, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CBR500R (MJW) (2017-2018)",
    "can": {}
   },
@@ -31977,8 +32214,8 @@
    "ecu": "honda_crf110f_kyk",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-KYK-D12 calibration.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-KYK-D12 calibration. The bundled definition names calibration 38770-KYK-D12, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "CRF110F (KYK-D12) (2019-2024)",
    "can": {}
   },
@@ -31990,8 +32227,8 @@
    "ecu": "honda_msx125_k26_911",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations. The bundled definition names calibration 38770-K26-911/931, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "MSX125 / Grom (K26-911) (2013-2015)",
    "can": {}
   },
@@ -32003,8 +32240,8 @@
    "ecu": "honda_msx125_k26_sf",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations. The bundled definition names calibration 38770-K26-B13 and 38770-K26-C31, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "MSX125 / Grom SF (K26-B13/C31) (2016-2020)",
    "can": {}
   },
@@ -32016,8 +32253,8 @@
    "ecu": "honda_z125m_k0f",
    "displacement": "",
    "tps": "",
-   "notes": "Offline map editing for pinned 38770-K0F-A01 calibration.",
-   "confidence": "inferred",
+   "notes": "Offline map editing for pinned 38770-K0F-A01 calibration. The bundled definition names calibration 38770-K0F-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
+   "confidence": "documented",
    "label": "Monkey 125 / Z125M (K0F-A01) (2018-2021)",
    "can": {}
   },
@@ -32455,11 +32692,11 @@
    "model": "RS4 125",
    "year_from": 2011,
    "year_to": 2016,
-   "ecu": "miu1",
+   "ecu": "miug3",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli MIU1 125 4T.",
-   "confidence": "unknown",
+   "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike.",
+   "confidence": "inferred",
    "label": "RS4 125 (2011-2016)",
    "can": {}
   },
@@ -32468,11 +32705,11 @@
    "model": "SX 125",
    "year_from": 2018,
    "year_to": 2020,
-   "ecu": "miu1",
+   "ecu": "miug3",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli MIU1 125 4T.",
-   "confidence": "unknown",
+   "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row.",
+   "confidence": "inferred",
    "label": "SX 125 (2018-2020)",
    "can": {}
   },
@@ -32494,10 +32731,10 @@
    "model": "C 600 Sport",
    "year_from": 2012,
    "year_to": 2015,
-   "ecu": "7sm",
+   "ecu": "mbc1",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+   "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
    "confidence": "inferred",
    "label": "C 600 Sport (2012-2015)",
    "can": {}
@@ -32507,10 +32744,10 @@
    "model": "C 650 GT",
    "year_from": 2012,
    "year_to": 2015,
-   "ecu": "7sm",
+   "ecu": "mbc1",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf).",
+   "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row.",
    "confidence": "inferred",
    "label": "C 650 GT (2012-2015)",
    "can": {}
@@ -32942,6 +33179,58 @@
    "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf).",
    "confidence": "unknown",
    "label": "Turismo Leggera TL200 (2016-2020)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX1300R Hayabusa",
+   "year_from": 2008,
+   "year_to": 2020,
+   "ecu": "suzuki_hayabusa_gen2_research",
+   "displacement": "1340",
+   "tps": "",
+   "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum. Two bundled 1 MiB Denso images carry the 32920-15H1*/32920-15H0 part strings, which public parts listings place on the 2008-2020 GSX1300R; the fitment is therefore documented even though no table is identified.",
+   "confidence": "documented",
+   "label": "GSX1300R Hayabusa (2008-2020)",
+   "can": {}
+  },
+  {
+   "make": "Buell",
+   "model": "XB9SX",
+   "year_from": 2005,
+   "year_to": 2005,
+   "ecu": "buell_ddfi_eeprom",
+   "displacement": "984",
+   "tps": "",
+   "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target. XBTune, the public EEPROM tool this family's model comes from, names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target.",
+   "confidence": "documented",
+   "label": "XB9SX (2005-2005)",
+   "can": {}
+  },
+  {
+   "make": "Buell",
+   "model": "XB12R",
+   "year_from": 2004,
+   "year_to": 2010,
+   "ecu": "buell_ddfi_eeprom",
+   "displacement": "1203",
+   "tps": "",
+   "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike.",
+   "confidence": "inferred",
+   "label": "XB12R (2004-2010)",
+   "can": {}
+  },
+  {
+   "make": "Ducati",
+   "model": "Monster S4 916",
+   "year_from": 2001,
+   "year_to": 2002,
+   "ecu": "59m",
+   "displacement": "",
+   "tps": "",
+   "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it.",
+   "confidence": "inferred",
+   "label": "Monster S4 916 (2001-2002)",
    "can": {}
   }
  ],
@@ -34521,6 +34810,28 @@
     "physical_blocked_reason": "Only offline broadcast-frame decoding from one R1300GS capture exists; no BMW diagnostic application protocol or validated CAN identifier pair was recovered."
    },
    "identification": {}
+  },
+  "buell_ddfi_eeprom": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "BuellDDFIEEPROM(BUEIB/DDFI-2research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "buell-ddfi-source-research",
+    "physical_supported": false,
+    "simulator_supported": false,
+    "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
+   },
+   "identification": {
+    "available": false
+   }
   },
   "delphi_mt05_kline_research": {
    "parameters": {},
@@ -37490,6 +37801,23 @@
     "available": false
    }
   },
+  "suzuki_hayabusa_gen2_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "SuzukiDensoSuperH(GSX1300R2008-2020researchpair)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {},
+   "identification": {
+    "available": false
+   }
+  },
   "suzuki_sds_generic_research": {
    "parameters": {
     "raw_snapshot": {
@@ -40390,6 +40718,40 @@
    "url": "../guzzionboard/xdfs/buell/BUEGC_source_research.xdf"
   },
   {
+   "title": "BUE1D",
+   "path": "guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf",
+   "version": "1.0",
+   "tables": 15,
+   "constants": 93,
+   "flags": 78,
+   "patches": 0,
+   "unsupported": 0,
+   "region_size": 1056,
+   "categories": [],
+   "authored": false,
+   "review_status": "",
+   "authored_profile": "",
+   "filename": "BUEIA_V5_ecmspy.xdf",
+   "brand": "buell",
+   "brand_label": "Buell",
+   "family": "BUEIA",
+   "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+   "fits": [
+    {
+     "brand": "buell",
+     "brand_label": "Buell",
+     "label": "BUEIA ECM IDs; verify independently"
+    }
+   ],
+   "fits_brands": [
+    "Buell"
+   ],
+   "catalogued": true,
+   "research_only": true,
+   "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+   "url": "../guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf"
+  },
+  {
    "title": "Buell BUEIA EEPROM maps (research)",
    "path": "guzzionboard/xdfs/buell/BUEIA_source_research.xdf",
    "version": "0.1",
@@ -41741,6 +42103,44 @@
    "url": "../guzzionboard/xdfs/ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf"
   },
   {
+   "title": "Ducati 900 SS M",
+   "path": "guzzionboard/xdfs/ducati/Ducati_M15_3.xdf",
+   "version": "2",
+   "tables": 16,
+   "constants": 0,
+   "flags": 0,
+   "patches": 0,
+   "unsupported": 1,
+   "region_size": 65536,
+   "categories": [
+    "Fuel",
+    "Fuel Trims",
+    "Spark"
+   ],
+   "authored": false,
+   "review_status": "",
+   "authored_profile": "",
+   "filename": "Ducati_M15_3.xdf",
+   "brand": "ducati",
+   "brand_label": "Ducati",
+   "family": "15M",
+   "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
+   "fits": [
+    {
+     "brand": "ducati",
+     "brand_label": "Ducati",
+     "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)"
+    }
+   ],
+   "fits_brands": [
+    "Ducati"
+   ],
+   "catalogued": true,
+   "research_only": false,
+   "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Ducati/Ducati_M15_3.xdf",
+   "url": "../guzzionboard/xdfs/ducati/Ducati_M15_3.xdf"
+  },
+  {
    "title": "Magnetti Marelli IAW 15P GasGas 450",
    "path": "guzzionboard/xdfs/gasgas/15P_00_GasGas450_V1.02.xdf",
    "version": "1.02",
@@ -42089,7 +42489,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 415030,
+   "region_size": 65536,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42130,7 +42530,7 @@
    "flags": 1,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 2498884,
+   "region_size": 262144,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42281,7 +42681,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 2,
-   "region_size": 33170,
+   "region_size": 8192,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42481,7 +42881,7 @@
    "flags": 1,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 2498884,
+   "region_size": 262144,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -42531,7 +42931,7 @@
    "flags": 0,
    "patches": 0,
    "unsupported": 0,
-   "region_size": 415030,
+   "region_size": 65536,
    "categories": [
     "Breakpoints",
     "Fuel",
@@ -44221,10 +44621,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 4530xxxx V1.04"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44260,10 +44666,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 464CDABL V1.04"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44333,10 +44745,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 3417BN15 V1.00"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44372,10 +44790,16 @@
      "brand": "piaggio",
      "brand_label": "Piaggio",
      "label": "Piaggio GTS300 V1.03"
+    },
+    {
+     "brand": "vespa",
+     "brand_label": "Vespa",
+     "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
     }
    ],
    "fits_brands": [
-    "Piaggio"
+    "Piaggio",
+    "Vespa"
    ],
    "catalogued": true,
    "research_only": false,
@@ -44986,6 +45410,17 @@
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [
+     "Atlantic 500",
+     "Caponord 1200",
+     "Dorsoduro 1200",
+     "RS4 125",
+     "SRV 850",
+     "SX 125"
+    ],
+    "model_count_named_by_a_definition": 6,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -45082,6 +45517,10 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Magneti Marelli MBC1",
@@ -45090,6 +45529,325 @@
       "reason": "no checksum path exists, so an edited image could not be certified"
      }
     ]
+   },
+   {
+    "make": "Buell",
+    "brand": "buell",
+    "models": [
+     "XB12R",
+     "XB9SX"
+    ],
+    "model_count": 2,
+    "profiles": [
+     {
+      "profile": "buell_ddfi_eeprom",
+      "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
+      "display_name": "Buell DDFI EEPROM (offline research)",
+      "transport": "none",
+      "confidence": "documented",
+      "definitions": [
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R1D",
+        "label": "B3R1D / BUE1D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R1D_source_research.xdf",
+        "vendor_path": "buell/B3R1D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R1D / BUE1D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R2D",
+        "label": "B3R2D / BUE2D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R2D_source_research.xdf",
+        "vendor_path": "buell/B3R2D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R2D / BUE2D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "B3R3D",
+        "label": "B3R3D / BUE3D EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "B3R3D_source_research.xdf",
+        "vendor_path": "buell/B3R3D_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "B3R3D / BUE3D ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUECB",
+        "label": "BUECB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUECB_source_research.xdf",
+        "vendor_path": "buell/BUECB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUECB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEGB",
+        "label": "BUEGB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEGB_source_research.xdf",
+        "vendor_path": "buell/BUEGB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEGB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEGC",
+        "label": "BUEGC EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEGC_source_research.xdf",
+        "vendor_path": "buell/BUEGC_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEGC ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "zip_filename": null,
+        "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+        "brand": "buell",
+        "family": "BUEIA",
+        "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+        "xdf_filename": "BUEIA_V5_ecmspy.xdf",
+        "vendor_path": "buell/BUEIA_V5_ecmspy.xdf",
+        "origin": "github-mirror:Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat@HEAD",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEIA",
+        "label": "BUEIA EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEIA_source_research.xdf",
+        "vendor_path": "buell/BUEIA_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEIB",
+        "label": "BUEIB / BUEIC / B2RIB EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEIB_source_research.xdf",
+        "vendor_path": "buell/BUEIB_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIB / BUEIC / B2RIB ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEJA",
+        "label": "BUEJA / BUEKA EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEJA_source_research.xdf",
+        "vendor_path": "buell/BUEJA_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEJA / BUEKA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEOD",
+        "label": "BUEOD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEOD_source_research.xdf",
+        "vendor_path": "buell/BUEOD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEOD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEWD",
+        "label": "BUEWD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEWD_source_research.xdf",
+        "vendor_path": "buell/BUEWD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEWD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEYD",
+        "label": "BUEYD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEYD_source_research.xdf",
+        "vendor_path": "buell/BUEYD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEYD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
+        "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+        "brand": "buell",
+        "family": "BUEZD",
+        "label": "BUEZD EEPROM four-map source adaptation (research only)",
+        "xdf_filename": "BUEZD_source_research.xdf",
+        "vendor_path": "buell/BUEZD_source_research.xdf",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEZD ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 14,
+        "files": [
+         "B3R1D_source_research.xdf",
+         "B3R2D_source_research.xdf",
+         "B3R3D_source_research.xdf",
+         "BUECB_source_research.xdf",
+         "BUEGB_source_research.xdf",
+         "BUEGC_source_research.xdf",
+         "BUEIA_V5_ecmspy.xdf",
+         "BUEIA_source_research.xdf",
+         "BUEIB_source_research.xdf",
+         "BUEJA_source_research.xdf",
+         "BUEOD_source_research.xdf",
+         "BUEWD_source_research.xdf",
+         "BUEYD_source_research.xdf",
+         "BUEZD_source_research.xdf"
+        ],
+        "research_only": 14,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; this hardware stores no image checksum at all (2 images checked), so there is nothing to recompute - and nothing here certifies the result either"
+       },
+       {
+        "stage": "checksum",
+        "status": "not-applicable",
+        "route": "no-in-image-checksum",
+        "families": [],
+        "images_checked": 2,
+        "evidence": [
+         "kz6fittycent/XBTune tests/fixtures/BUEIB.eeprom (BUEIB, 1206 bytes, sha256 8a0e14b3a32a623b26e537d6428e31a0fc4b61e6ccfef57f6b52cc20b44a1025) and tests/fixtures/BUE2D.eeprom (BUE2D, 3796 bytes, sha256 fed76f75179a2a5c46e411506a73f1834a9dda1dab31621fff07c4bab5f5a4bd), both GPL-3.0-or-later, audit 2026-12-08",
+         "XBTune CLAUDE.md: 'dump verifies by default: a chunk counts only when two consecutive reads agree (the XOR frame checksum misses some errors)' - so the project that writes these images does not rely on a stored image checksum and documents the frame XOR as weak",
+         "XBTune crates/xbtune-core/src/burn.rs verifies a burn by re-reading each page and comparing, and defines no checksum step; crates/xbtune-proto/src/eeprom.rs, the page/chunk model, has no checksum field at all",
+         "kz6fittycent/XBTune data/ecmdroid.toml page tables: BUEIB size 1206 / xsize 1210 with page 0 = 4 bytes at the end; BUE2D size 3756 / xsize 3796 with page 0 = 40 bytes at the start. The 4 trailing bytes of BUEIB are 00 00 00 00, so the only slot a checksum could occupy is empty in the shipped OEM image",
+         "The 13 bundled Buell definitions (guzzionboard/xdfs/buell/) declare no checksum element in any file"
+        ],
+        "limits": [
+         "Two images from one repository is a small sample, and they are different ECM IDs (BUEIB, BUE2D) rather than two copies of one calibration.",
+         "The search covers stored byte sums, stored 16-bit sums in both byte orders, and whole-image CRC-32 placed at a tail. A CRC placed at a fixed interior offset, a checksum over a span that does not end at the stored value, or a cryptographic signature would not be found by it.",
+         "Absence of an image checksum says nothing about the serial protocol's XOR frame checksum, which exists and is weak, nor about whether the ECM validates anything at run time.",
+         "No Buell ECM was read, written or observed while producing this verdict; it rests on the two files and the upstream source."
+        ],
+        "reason": "this hardware stores no calibration checksum inside the image, established over 2 independent images: an edited image needs nothing recomputed. Nothing in this project can certify one either - see the limits"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": true,
+    "startable": true,
+    "authored_only_families": [],
+    "editable_families": [
+     "Buell DDFI EEPROM (BUEIB / DDFI-2 research)"
+    ],
+    "definition_families": [
+     "Buell DDFI EEPROM (BUEIB / DDFI-2 research)"
+    ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": []
    },
    {
     "make": "Ducati",
@@ -45122,6 +45880,7 @@
      "Monster S2R",
      "Monster S2R 1000",
      "Monster S2R 800",
+     "Monster S4 916",
      "Monster S4R",
      "Monster S4RS",
      "Multistrada 1000 DS",
@@ -45145,7 +45904,7 @@
      "Superbike 999R",
      "Superbike 999S"
     ],
-    "model_count": 49,
+    "model_count": 50,
     "profiles": [
      {
       "profile": "5am",
@@ -45709,16 +46468,33 @@
           "label": "Ducati M900 V1.0"
          }
         ]
+       },
+       {
+        "zip_filename": null,
+        "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Ducati/Ducati_M15_3.xdf",
+        "brand": "ducati",
+        "family": "15M",
+        "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
+        "xdf_filename": "Ducati_M15_3.xdf",
+        "vendor_path": "ducati/Ducati_M15_3.xdf",
+        "origin": "github-mirror:Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat@HEAD",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)"
+         }
+        ]
        }
       ],
       "stages": [
        {
         "stage": "definition",
         "status": "available",
-        "definitions": 2,
+        "definitions": 3,
         "files": [
          "15M_Ducati_750SS_V2.28.xdf",
-         "15M_Ducati_M900_V1.0.xdf"
+         "15M_Ducati_M900_V1.0.xdf",
+         "Ducati_M15_3.xdf"
         ],
         "research_only": 0,
         "authored": 0,
@@ -45844,6 +46620,35 @@
      "IAW 15M",
      "IAW 16M"
     ],
+    "models_named_by_a_definition": [
+     "1000 SS",
+     "748",
+     "750 SS",
+     "900 SS",
+     "916",
+     "GT 1000",
+     "Hypermotard 1100",
+     "Monster S2R 1000",
+     "Monster S2R 800",
+     "Monster S4R",
+     "Multistrada 1000 DS",
+     "Multistrada 1100",
+     "Paul Smart 1000 LE",
+     "ST3",
+     "ST4 S",
+     "Sport 1000",
+     "Streetfighter",
+     "Superbike 1098",
+     "Superbike 1098R",
+     "Superbike 1198",
+     "Superbike 848"
+    ],
+    "model_count_named_by_a_definition": 21,
+    "models_covered_by_applicability": [
+     "Monster S2R",
+     "Monster S4RS"
+    ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "IAW 16M",
@@ -45977,6 +46782,10 @@
     "definition_families": [
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -46136,6 +46945,60 @@
        "status": "blocked",
        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
       }
+     },
+     {
+      "profile": "miu1",
+      "family": "Magneti Marelli MIU1",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miu1"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -46150,6 +47013,13 @@
      "IAW 5AM",
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [
+     "GP 800",
+     "Nexus 500"
+    ],
+    "model_count_named_by_a_definition": 2,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -46362,8 +47232,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        ],
+        "limits": [
+         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -46413,8 +47295,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
+         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
+         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        ],
+        "limits": [
+         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
+         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
+         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -46438,6 +47332,10 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -46762,15 +47660,18 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
+        "status": "offline",
         "authored_only": false,
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "reason": "named tables can be rendered, edited and diffed offline"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "honda_keihin"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -46782,9 +47683,9 @@
       "tunable_now": true,
       "authored_definitions": [],
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "No ECU memory read or write in this profile."
       }
      },
      {
@@ -47022,6 +47923,420 @@
        "status": "blocked",
        "reason": "Offline image editing does not implement ECU programming."
       }
+     },
+     {
+      "profile": "honda_cb500_mjw",
+      "family": "CB500-MJW",
+      "display_name": "Honda CB500 / CBR500 2017-2018 Keihin MJW (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CB500_MJW_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CB500-MJW",
+        "label": "Honda CB500F / CBR500R / CB500X 2017–2018 MJW (scoped offline adaptation)",
+        "xdf_filename": "CB500_MJW_gob.xdf",
+        "vendor_path": "honda/CB500_MJW_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CB500F / CBR500R / CB500X 2017–2018, 38770-MJW-AQ1/DR1"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CB500_MJW_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda MJW checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-cb500-mjw-v1"
+        ],
+        "definitions": [
+         "CB500_MJW_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-cb500-mjw-v1 claims Honda MJW checksum for CB500_MJW_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_crf110f_kyk",
+      "family": "CRF110F-KYK-D12",
+      "display_name": "Honda CRF110F Keihin KYK-D12 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "CRF110F_KYK_D12_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "CRF110F-KYK-D12",
+        "label": "Honda CRF110F 2019–2024 KYK-D12 (scoped offline adaptation)",
+        "xdf_filename": "CRF110F_KYK_D12_gob.xdf",
+        "vendor_path": "honda/CRF110F_KYK_D12_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "CRF110F 2019–2024, 38770-KYK-D12"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "CRF110F_KYK_D12_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda KYK-D12 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-crf110f-kyk-d12-v1"
+        ],
+        "definitions": [
+         "CRF110F_KYK_D12_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-crf110f-kyk-d12-v1 claims Honda KYK-D12 checksum for CRF110F_KYK_D12_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_msx125_k26_911",
+      "family": "MSX125-K26-911",
+      "display_name": "Honda MSX125 / Grom 2013-2015 Keihin K26-911/931 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MSX125_K26_911_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-911",
+        "label": "Honda MSX125 / Grom 2013–2015 K26-911/931 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_911_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_911_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom 2013–2015, 38770-K26-911/931"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "MSX125_K26_911_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K26-911 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-msx125-k26-911-v1"
+        ],
+        "definitions": [
+         "MSX125_K26_911_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-msx125-k26-911-v1 claims Honda K26-911 checksum for MSX125_K26_911_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_msx125_k26_sf",
+      "family": "MSX125-K26-B13 / MSX125-K26-C31",
+      "display_name": "Honda MSX125 / Grom SF 2016-2020 Keihin K26-B13/C31 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MSX125_K26_B13_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-B13",
+        "label": "Honda MSX125 / Grom SF 2016–2020 K26-B13 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_B13_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_B13_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom SF 2016–2020, 38770-K26-B13"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MSX125_K26_C31_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "MSX125-K26-C31",
+        "label": "Honda MSX125 / Grom SF 2016–2020 K26-C31 (scoped offline adaptation)",
+        "xdf_filename": "MSX125_K26_C31_gob.xdf",
+        "vendor_path": "honda/MSX125_K26_C31_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "MSX125 / Grom SF 2016–2020, 38770-K26-C31"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 2,
+        "files": [
+         "MSX125_K26_B13_gob.xdf",
+         "MSX125_K26_C31_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K26-B13 checksum",
+         "Honda K26-C31 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-msx125-k26-b13-v1",
+         "honda-msx125-k26-c31-v1"
+        ],
+        "definitions": [
+         "MSX125_K26_B13_gob.xdf",
+         "MSX125_K26_C31_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-msx125-k26-b13-v1, honda-msx125-k26-c31-v1 claims Honda K26-B13 checksum, Honda K26-C31 checksum for MSX125_K26_B13_gob.xdf, MSX125_K26_C31_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
+     },
+     {
+      "profile": "honda_z125m_k0f",
+      "family": "Z125M-K0F-A01",
+      "display_name": "Honda Monkey 125 / Z125M Keihin K0F-A01 (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "Z125M_K0F_A01_gob.xdf",
+        "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952",
+        "brand": "honda",
+        "family": "Z125M-K0F-A01",
+        "label": "Honda Monkey 125 / Z125M 2018–2021 K0F-A01 (scoped offline adaptation)",
+        "xdf_filename": "Z125M_K0F_A01_gob.xdf",
+        "vendor_path": "honda/Z125M_K0F_A01_gob.xdf",
+        "used_by": [
+         {
+          "brand": "honda",
+          "label": "Monkey 125 / Z125M 2018–2021, 38770-K0F-A01"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 1,
+        "files": [
+         "Z125M_K0F_A01_gob.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline; a built file is certified by the shipped hash-scoped provider"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "provider",
+        "declared": [
+         "Honda K0F-A01 checksum"
+        ],
+        "families": [],
+        "providers": [
+         "honda-z125m-k0f-a01-v1"
+        ],
+        "definitions": [
+         "Z125M_K0F_A01_gob.xdf"
+        ],
+        "reason": "the shipped hash-scoped provider honda-z125m-k0f-a01-v1 claims Honda K0F-A01 checksum for Z125M_K0F_A01_gob.xdf; it refuses any image that is not the pinned original, and it acts on the local file only",
+        "note": "A matching checksum is not an ECU's acceptance, a signature or a flash authorization."
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Offline image editing does not implement ECU programming."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline image editing does not implement ECU programming."
+      }
      }
     ],
     "unmapped": false,
@@ -47029,24 +48344,51 @@
     "startable": true,
     "authored_only_families": [],
     "editable_families": [
+     "Honda Keihin PGM-FI K-Line (research)",
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
-     "CBR1000RR-MEL"
+     "CBR1000RR-MEL",
+     "CB500-MJW",
+     "CRF110F-KYK-D12",
+     "MSX125-K26-911",
+     "MSX125-K26-B13 / MSX125-K26-C31",
+     "Z125M-K0F-A01"
     ],
     "definition_families": [
      "Honda Keihin PGM-FI K-Line (research)",
      "CB500-MGZ-A03",
      "CBR1000RR-2012-US",
-     "CBR1000RR-MEL"
+     "CBR1000RR-MEL",
+     "CB500-MJW",
+     "CRF110F-KYK-D12",
+     "MSX125-K26-911",
+     "MSX125-K26-B13 / MSX125-K26-C31",
+     "Z125M-K0F-A01"
     ],
-    "blocked_families": [
-     {
-      "family": "Honda Keihin PGM-FI K-Line (research)",
-      "profile": "honda_pgmfi_research",
-      "stage": "edit",
-      "reason": "no checksum path exists, so an edited image could not be certified"
-     }
-    ]
+    "models_named_by_a_definition": [
+     "CB500F",
+     "CB500F (MJW)",
+     "CB500X (MJW)",
+     "CBR1000RR",
+     "CBR1000RR (MEL)",
+     "CBR1000RR (US)",
+     "CBR500R",
+     "CBR500R (MJW)",
+     "CRF 110 F",
+     "CRF110F",
+     "CRF110F (KYK-D12)",
+     "CRF450R",
+     "MSX125",
+     "MSX125 / Grom (K26-911)",
+     "MSX125 / Grom SF (K26-B13/C31)",
+     "Monkey 125 / Z125M (K0F-A01)",
+     "VFR1200F",
+     "Z125M"
+    ],
+    "model_count_named_by_a_definition": 18,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": []
    },
    {
     "make": "Husqvarna",
@@ -47133,6 +48475,10 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "Magneti Marelli MBC1",
@@ -47228,8 +48574,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47279,8 +48637,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47330,8 +48700,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47381,8 +48763,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47432,8 +48826,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47483,8 +48889,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47534,8 +48952,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47585,8 +49015,20 @@
        {
         "stage": "checksum",
         "status": "unavailable",
+        "route": "recorded-unimplemented",
         "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
        },
        {
         "stage": "flash",
@@ -47610,6 +49052,210 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": {
+     "make": "Kawasaki",
+     "recorded": true,
+     "note": "Kawasaki's ECU part numbers all start 21175- regardless of who built the hardware, so a part number does not identify an ECU family. The families below are separated by the silicon and calibration generation that decide whether a dump can be read, edited and certified - which is what tuning coverage actually depends on. Every row states its evidence. A model that no gathered source places is listed as unresolved rather than assigned to the likeliest family, and a model that two sources place differently is listed as disputed rather than being resolved by preference.",
+     "families": [
+      {
+       "id": "denso_superh_2000s",
+       "name": "Denso SuperH / M32R calibration era",
+       "hardware": "Denso",
+       "confidence": "source-reported",
+       "models": [
+        "ZX-12R Ninja",
+        "Z1000",
+        "Z750",
+        "Z750R",
+        "ZRX1200",
+        "ER-6n",
+        "ER-6f",
+        "Ninja 650R",
+        "Ninja 650",
+        "Versys 650",
+        "Versys",
+        "Versys 1000",
+        "Vulcan 900",
+        "Vulcan 1500",
+        "Vulcan 1600",
+        "VN2000",
+        "VN900",
+        "W800",
+        "KLE650",
+        "ZX-6R Ninja",
+        "ZX-6RR Ninja",
+        "Z1000SX"
+       ],
+       "model_count": 22,
+       "dump_supported": true,
+       "definitions_can_be_authored": true,
+       "checksum": "not established",
+       "limits": [
+        "A descriptor states a shape and an address, never a function: no fuel or ignition table is identified without a named source, so a definition from a dump is authored-not-reviewed.",
+        "No checksum algorithm for this family is established, so a tune built from an authored definition stays uncertified.",
+        "Reading and writing the ECU over the K-Line is not implemented: an image has to come from an external tool.",
+        "The vendor part-number lists above are commercial product listings. They establish which part numbers a tool is sold for, not the calibration inside a given motorcycle."
+       ]
+      },
+      {
+       "id": "denso_rh850_can",
+       "name": "Denso RH850 / KDS3-era CAN calibration",
+       "hardware": "Denso",
+       "confidence": "vendor-listed",
+       "models": [
+        "Ninja 650 / EX650",
+        "Z650",
+        "Ninja ZX-6R (636)",
+        "Ninja 7 Hybrid",
+        "Ninja 500",
+        "Z500"
+       ],
+       "model_count": 6,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "No public calibration layout: the Denso SuperH descriptor table does not apply to RH850 images.",
+        "No read, write, security access or checksum path is implemented or evidenced.",
+        "Diagnostic CAN identifiers are a reading aid, not calibration memory."
+       ]
+      },
+      {
+       "id": "mitsubishi_mh8xxx",
+       "name": "Mitsubishi Electric MH8xxx",
+       "hardware": "Mitsubishi Electric",
+       "confidence": "source-reported",
+       "models": [
+        "ZX-10R Ninja",
+        "H2",
+        "H2R",
+        "H2 SX",
+        "Z H2"
+       ],
+       "model_count": 5,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "No public map layout is known to this project.",
+        "The Denso descriptor table does not apply: different silicon, different calibration format.",
+        "No checksum, read or write path is implemented or evidenced.",
+        "The ZX-10R assignment conflicts with one source that calls the ZX-14R/ZX-10R Denso; see the disputed list."
+       ]
+      },
+      {
+       "id": "keihin_kline_small",
+       "name": "Keihin small-displacement K-Line",
+       "hardware": "Keihin",
+       "confidence": "vendor-listed",
+       "models": [
+        "KLX230",
+        "KLX300"
+       ],
+       "model_count": 2,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "One vendor listing: no layout, size or checksum evidence.",
+        "Not implemented here in any form."
+       ]
+      },
+      {
+       "id": "kds_kline_diagnostic_only",
+       "name": "KDS / KDS2 K-Line diagnostics (no calibration evidence)",
+       "hardware": "mixed",
+       "confidence": "source-reported",
+       "models": [
+        "D-Tracker 125",
+        "KLX125",
+        "KLX250",
+        "KX250F",
+        "KX450F",
+        "Ninja 250R FI",
+        "Ninja 250L/RR",
+        "Ninja 300",
+        "Z250",
+        "Ninja 400",
+        "Z900",
+        "Ninja 1000",
+        "Vulcan 2000"
+       ],
+       "model_count": 13,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "A diagnostic session proves sensors answer; it says nothing about where a map lives.",
+        "Several of these models may be carburetted or use a different interface entirely.",
+        "No memory read, no definition, no checksum."
+       ]
+      },
+      {
+       "id": "unresolved",
+       "name": "Hardware not established",
+       "hardware": null,
+       "confidence": "unknown",
+       "models": [
+        "Z800",
+        "Z250SL",
+        "Z400",
+        "ZX-14",
+        "ZX-14R Ninja",
+        "ZZR1400"
+       ],
+       "model_count": 6,
+       "dump_supported": false,
+       "definitions_can_be_authored": false,
+       "checksum": "not established",
+       "limits": [
+        "Z800, Z250SL and Z400: no gathered source identifies their ECU or calibration.",
+        "ZX-14, ZX-14R Ninja and ZZR1400: two gathered sources disagree on the vendor (Denso versus Mitsubishi Electric), so neither is asserted - see 'disputed'.",
+        "They are listed so the census is complete; being listed here is not a hardware claim."
+       ]
+      }
+     ],
+     "family_count": 6,
+     "with_readable_dump": 1,
+     "models_covered_by_a_readable_dump": 22,
+     "disputed": [
+      {
+       "models": [
+        "ZX-14",
+        "ZZR1400",
+        "ZX-14R Ninja"
+       ],
+       "claim": "ECU family",
+       "sources": [
+        "A cloning service lists Denso as used on the older ZX-14R (karmanauto).",
+        "The same source elsewhere says most Kawasaki ECUs are Mitsubishi Electric, and the 1400GTR/Concours (same engine family) is named among KIMS-immobiliser Mitsubishi models."
+       ],
+       "effect": "The family is not recorded here. A ZX-14 dump is therefore read with the Denso reader only if its own descriptor table is found, which is evidence from the file rather than from the model name."
+      },
+      {
+       "models": [
+        "ZX-10R Ninja"
+       ],
+       "claim": "ECU vendor for the 2004-2005 generation versus later generations",
+       "sources": [
+        "zx-10r.net reports the 2004-2005 ZX-10R as Mitsubishi SH7052-based.",
+        "karmanauto lists Denso as used on the older ZX-10R."
+       ],
+       "effect": "Recorded under Mitsubishi (the primary source dissects the board); the Denso reader is still the one used to test whether a dump carries a descriptor table."
+      }
+     ],
+     "unresolved_models": [
+      "Z800",
+      "Z250SL",
+      "Z400",
+      "ZX-14",
+      "ZX-14R Ninja",
+      "ZZR1400"
+     ]
+    },
     "blocked_families": []
    },
    {
@@ -47702,6 +49348,10 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -48675,6 +50325,17 @@
      "Magneti Marelli P8",
      "Magneti Marelli P7"
     ],
+    "models_named_by_a_definition": [
+     "Daytona RS",
+     "MGX-21",
+     "V7 III (MIU G3)",
+     "V85 TT"
+    ],
+    "model_count_named_by_a_definition": 4,
+    "models_covered_by_applicability": [
+     "Quota 1100 ES"
+    ],
+    "ecu_families": null,
     "blocked_families": [
      {
       "family": "IAW 16M",
@@ -48839,6 +50500,12 @@
     "definition_families": [
      "IAW 5AM"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [
+     "Corsaro 1200"
+    ],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -48907,6 +50574,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 4530xxxx V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
          }
         ]
        },
@@ -48922,6 +50593,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 464CDABL V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
          }
         ]
        },
@@ -48952,6 +50627,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 3417BN15 V1.00"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
          }
         ]
        },
@@ -48967,6 +50646,10 @@
          {
           "brand": "piaggio",
           "label": "Piaggio GTS300 V1.03"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
          }
         ]
        }
@@ -49199,15 +50882,18 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
+        "status": "offline",
         "authored_only": false,
-        "reason": "no checksum path exists, so an edited image could not be certified"
+        "reason": "named tables can be rendered, edited and diffed offline"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miu1"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
        },
        {
         "stage": "flash",
@@ -49219,9 +50905,9 @@
       "tunable_now": true,
       "authored_definitions": [],
       "first_blocker": {
-       "stage": "edit",
-       "status": "unavailable",
-       "reason": "no checksum path exists, so an edited image could not be certified"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
       }
      }
     ],
@@ -49231,21 +50917,22 @@
     "authored_only_families": [],
     "editable_families": [
      "Marelli MIU G3",
-     "Magneti Marelli IAW 15P"
+     "Magneti Marelli IAW 15P",
+     "Magneti Marelli MIU1"
     ],
     "definition_families": [
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P",
      "Magneti Marelli MIU1"
     ],
-    "blocked_families": [
-     {
-      "family": "Magneti Marelli MIU1",
-      "profile": "miu1",
-      "stage": "edit",
-      "reason": "no checksum path exists, so an edited image could not be certified"
-     }
-    ]
+    "models_named_by_a_definition": [
+     "Beverly 500",
+     "X9 500"
+    ],
+    "model_count_named_by_a_definition": 2,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": []
    },
    {
     "make": "Royal Enfield",
@@ -49315,6 +51002,10 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49407,6 +51098,10 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49421,13 +51116,14 @@
      "GSX-R750",
      "GSX-S1000",
      "GSX-S750",
+     "GSX1300R Hayabusa",
      "SV650",
      "SV650AK7",
      "V-Strom DL1000",
      "V-Strom DL650",
      "V-Strom DL650XAL7"
     ],
-    "model_count": 13,
+    "model_count": 14,
     "profiles": [
      {
       "profile": "suzuki_gsxr1000_2004",
@@ -49785,6 +51481,57 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "suzuki_hayabusa_gen2_research",
+      "family": "Suzuki Denso SuperH (GSX1300R 2008-2020 research pair)",
+      "display_name": "Suzuki Hayabusa 2008-2020 Denso calibration (offline research)",
+      "transport": "none",
+      "confidence": "documented",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "No transport, no session and no programming path. The images reached the repository as files, not as reads."
+       }
+      ],
+      "tunable_now": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -49793,6 +51540,10 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49964,6 +51715,10 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -49985,6 +51740,141 @@
       "display_name": "Magneti Marelli MIU G3",
       "transport": "kline",
       "confidence": "inferred",
+      "definitions": [
+       {
+        "zip_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 4530xxxx V1.04",
+        "xdf_filename": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 4530xxxx V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 4530xxxx (MIU G3) V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 464CDABL V1.04",
+        "xdf_filename": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 464CDABL V1.04"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 464CDABL (MIU G3) V1.04"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 3417BN15 V1.00",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 3417BN15 V1.00"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM084805 3417BN15 (MIU G3) V1.00"
+         }
+        ]
+       },
+       {
+        "zip_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+        "brand": "piaggio",
+        "family": "MIUG3",
+        "label": "Piaggio GTS300 V1.03",
+        "xdf_filename": "MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "vendor_path": "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf",
+        "used_by": [
+         {
+          "brand": "piaggio",
+          "label": "Piaggio GTS300 V1.03"
+         },
+         {
+          "brand": "vespa",
+          "label": "Vespa GTS300 CM0848xx (MIU G3) V1.03"
+         }
+        ]
+       }
+      ],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "available",
+        "definitions": 4,
+        "files": [
+         "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf",
+         "MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+         "MIUG3_Piaggio_GTS300_V2_V1.03.xdf"
+        ],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": []
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "offline",
+        "authored_only": false,
+        "reason": "named tables can be rendered, edited and diffed offline"
+       },
+       {
+        "stage": "checksum",
+        "status": "report-only",
+        "route": "program-frame",
+        "families": [
+         "marelli_miug3"
+        ],
+        "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+       }
+      ],
+      "tunable_now": true,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+      }
+     },
+     {
+      "profile": "miu1",
+      "family": "Magneti Marelli MIU1",
+      "display_name": "Magneti Marelli MIU1 / MIU G1 throttle-body ECU",
+      "transport": "kline",
+      "confidence": "unknown",
       "definitions": [],
       "stages": [
        {
@@ -50014,7 +51904,7 @@
         "status": "report-only",
         "route": "program-frame",
         "families": [
-         "marelli_miug3"
+         "marelli_miu1"
         ],
         "reason": "this family's checksum is sent in the programming frame rather than stored in the image; there is nothing on disk to verify"
        },
@@ -50022,7 +51912,7 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
+        "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
        }
       ],
       "tunable_now": false,
@@ -50035,11 +51925,21 @@
      }
     ],
     "unmapped": false,
-    "tunable_now": false,
-    "startable": false,
+    "tunable_now": true,
+    "startable": true,
     "authored_only_families": [],
-    "editable_families": [],
-    "definition_families": [],
+    "editable_families": [
+     "Marelli MIU G3"
+    ],
+    "definition_families": [
+     "Marelli MIU G3"
+    ],
+    "models_named_by_a_definition": [
+     "GTS 300 (MIU G3)"
+    ],
+    "model_count_named_by_a_definition": 1,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    },
    {
@@ -50098,13 +51998,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the yamaha_mt checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "families": [],
-        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "yamaha_mt"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -50128,14 +52031,19 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
     "blocked_families": []
    }
   ],
   "summary": {
-   "makes": 19,
-   "tunable_offline": 10,
+   "makes": 20,
+   "tunable_offline": 12,
    "tunable_makes": [
     "Aprilia",
+    "Buell",
     "Ducati",
     "GasGas",
     "Gilera",
@@ -50144,13 +52052,15 @@
     "Moto Guzzi",
     "Moto Morini",
     "Piaggio",
-    "Scomadi"
+    "Scomadi",
+    "Vespa"
    ],
    "editable_on_authored_only": [],
-   "startable": 12,
+   "startable": 14,
    "startable_makes": [
     "Aprilia",
     "BMW Motorrad",
+    "Buell",
     "Ducati",
     "GasGas",
     "Gilera",
@@ -50160,49 +52070,17 @@
     "Moto Guzzi",
     "Moto Morini",
     "Piaggio",
-    "Scomadi"
+    "Scomadi",
+    "Vespa"
    ],
-   "profiles": 39,
-   "with_definitions": 16,
+   "profiles": 46,
+   "with_definitions": 22,
+   "models_routed_to_an_editable_family": 277,
+   "models_named_by_a_definition": 54,
+   "models_covered_by_applicability": 4,
    "flash_open": 0,
    "unrouted_makes": [],
-   "orphan_definitions": [
-    {
-     "label": "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)",
-     "families": [
-      "B3R1D",
-      "B3R2D",
-      "B3R3D",
-      "BUECB",
-      "BUEGB",
-      "BUEGC",
-      "BUEIA",
-      "BUEIB",
-      "BUEJA",
-      "BUEOD",
-      "BUEWD",
-      "BUEYD",
-      "BUEZD"
-     ],
-     "definitions": 13,
-     "files": [
-      "B3R1D_source_research.xdf",
-      "B3R2D_source_research.xdf",
-      "B3R3D_source_research.xdf",
-      "BUECB_source_research.xdf",
-      "BUEGB_source_research.xdf",
-      "BUEGC_source_research.xdf",
-      "BUEIA_source_research.xdf",
-      "BUEIB_source_research.xdf",
-      "BUEJA_source_research.xdf",
-      "BUEOD_source_research.xdf",
-      "BUEWD_source_research.xdf",
-      "BUEYD_source_research.xdf",
-      "BUEZD_source_research.xdf"
-     ],
-     "reason": "these definitions ship and their tool chain is implemented, but no vehicle mapping ties this make to an ECU profile, so there is no catalog read/write gate to report against"
-    }
-   ]
+   "orphan_definitions": []
   },
   "stages": [
    "definition",
@@ -50211,6 +52089,6 @@
    "checksum",
    "flash"
   ],
-  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
  }
 }

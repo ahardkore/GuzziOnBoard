@@ -173,7 +173,18 @@ particular ECU/image or enable flashing. [BitBox Harley-Davidson Delphi
 Module](https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/)
 advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN;
 it is a separate commercial tool, not an algorithm or protocol implementation
-provided here. Neither establishes a reusable checksum algorithm for the
+provided here.
+
+**Why no public MT05 checksum helps.** The one public reverse engineering of a
+Delphi motorcycle checksum that this project found is HUD ECU Hacker's, whose
+author states plainly that the Harley unit is *not* an MT05: it looks the same
+from outside, uses a different processor (MC9S12XEP) and different firmware, and
+his tool cannot flash it. So the MT05 algorithm - even where a tool implements
+it - is not transferable evidence for a Harley calibration checksum, and this
+project does not treat it as one. `catalog/in_image_checksum.json` therefore
+records Harley as `unimplemented` with **zero images scanned**: the field is
+evidenced by the commercial correction features, the algorithm is unread, and
+absence is explicitly unproven. Neither establishes a reusable checksum algorithm for the
 HarleyECUTool 16 KiB region. The local checksum-plugin framework is available
 for a suitable user-supplied provider, but no Harley calibration checksum
 provider or validated matching Harley definition is bundled.

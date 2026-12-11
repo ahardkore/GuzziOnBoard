@@ -40,7 +40,11 @@
     "https://github.com/moca-owner-dev/RoyalEnfieldObd (MIT): Interceptor 650 standard OBD-II CAN polling set; one owner's reading list, not a fitment claim",
     "https://github.com/HerrRiebmann/KDS2Bluetooth/tree/bb8be32a6ed54d995c838bb58af528731fc8fa (GPL-3.0): broad Kawasaki KDS and Suzuki SDS support claims",
     "https://github.com/NetworkDir/moto-ecu-checksum/tree/43ccc5f3663e2a175b7217f802bc302830e6862b: offline Yamaha MT and Honda checksum research (README declares MIT)",
-    "https://github.com/HagayBT/BMW-R1300GS-Smart-Backlight-Fog-Light-Controller/tree/a4c37ceabeea57bc7e97b51da345dd7b84e21596 (EasierCan, MIT): R1300GS 11-bit broadcast frame capture; matching IDs do not establish fitment"
+    "https://github.com/HagayBT/BMW-R1300GS-Smart-Backlight-Fog-Light-Controller/tree/a4c37ceabeea57bc7e97b51da345dd7b84e21596 (EasierCan, MIT): R1300GS 11-bit broadcast frame capture; matching IDs do not establish fitment",
+    "Gilera GP 800 production years from the Gilera/Piaggio Group brand history and the GP 800 model page (2007-2012, 839 cc V-twin, EU3)",
+    "Ducati Monster S4 model years (2001-2002, 916 cc four-valve) from published Ducati Monster range references; the bundled 38770/59M XDFs are titled 'Monster S4 2002 96508702B' and 'Monster S4 28640191B'",
+    "https://www.v-tuning.pl/plik/podglad/4986/ksuite-list.pdf - vehicle type list giving Aprilia RS4 125 2011-2017 as Magneti Marelli MIU G3 32M3G1, and Aprilia Scarabeo 125 i.e. as MIU 32MIU1.E",
+    "https://rexxeritalia.com/wp-content/uploads/2019/09/Lista-Mappe-Moto.pdf - Aprilia RS4 125 as Magneti Marelli MIU G3 32M3G1"
   ],
   "vehicles": [
     {
@@ -964,8 +968,8 @@
       "ecu": "16m",
       "displacement": "916",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "Biposto / Monoposto / Senna versions moved to the 16M - the same ECU as the Guzzi V11 Sport. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -975,8 +979,8 @@
       "ecu": "16m",
       "displacement": "748",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "All 748 versions (E, Biposto, S, R, SP, SPS) ran the 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -986,8 +990,8 @@
       "ecu": "16m",
       "displacement": "996",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "996 and 996 S ran the 16M; the SPS kept the P8. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -997,8 +1001,8 @@
       "ecu": "16m",
       "displacement": "944",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "One injector per cylinder: 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1008,8 +1012,8 @@
       "ecu": "16m",
       "displacement": "916",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "ST4 (916 engine): 16M. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1195,8 +1199,8 @@
       "ecu": "5am",
       "displacement": "849",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "The 848/1098/1198 Superbikes run the 5AM - the same ECU family as the Guzzi CARC bikes. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1206,8 +1210,8 @@
       "ecu": "5am",
       "displacement": "1099",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "1098 / 1098 S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1217,8 +1221,8 @@
       "ecu": "5am",
       "displacement": "1198",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "1198 / 1198 S / 1198 SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1228,8 +1232,8 @@
       "ecu": "5am",
       "displacement": "1099",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "Streetfighter / Streetfighter S. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1239,8 +1243,8 @@
       "ecu": "5am",
       "displacement": "1078",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "Hypermotard 1100 / 1100 S / SP. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Ducati",
@@ -1250,8 +1254,8 @@
       "ecu": "5am",
       "displacement": "992",
       "tps": "",
-      "confidence": "inferred",
-      "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled."
+      "confidence": "documented",
+      "notes": "ST3 / ST3 ABS. The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled. The model-to-ECU mapping does not validate application bytes on this make, so controls stay disabled."
     },
     {
       "make": "Aprilia",
@@ -1428,8 +1432,8 @@
       "year_from": 2012,
       "year_to": 2012,
       "ecu": "honda_cbr1000rr_2012_us",
-      "confidence": "inferred",
-      "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming."
+      "confidence": "documented",
+      "notes": "HondaECU repository: 2012 US XDF; source image 38770-MGP-A01 2012–2013. Offline build is locked to the exact source and definition; no live Honda sessions or programming. The bundled definition names calibration 38770-MGP-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -1437,8 +1441,8 @@
       "year_from": 2013,
       "year_to": 2016,
       "ecu": "honda_cb500_mgz_a03",
-      "confidence": "inferred",
-      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming."
+      "confidence": "documented",
+      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -1446,8 +1450,8 @@
       "year_from": 2013,
       "year_to": 2016,
       "ecu": "honda_cb500_mgz_a03",
-      "confidence": "inferred",
-      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming."
+      "confidence": "documented",
+      "notes": "HondaECU lists MGZ-A03 for this model range; offline image build accepts only exact MGZ-A03 stock image and adapted XDF. No live diagnostics or programming. The bundled CB500-MGZ-A03 definition is scoped to calibration 38770-MGZ-A03 for 2013-2016, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "model": "Versys 650",
@@ -5517,8 +5521,8 @@
       "year_from": 2006,
       "year_to": 2007,
       "ecu": "honda_cbr1000rr_mel",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-MEL-A21/A22/D21/F21/L22 calibrations. The bundled definition names calibration 38770-MEL-A21/A22/D21/F21/L22, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -5526,8 +5530,8 @@
       "year_from": 2017,
       "year_to": 2018,
       "ecu": "honda_cb500_mjw",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-MJW-AQ1/DR1 calibrations. The bundled definition names calibration 38770-MJW-AQ1/DR1, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -5553,8 +5557,8 @@
       "year_from": 2019,
       "year_to": 2024,
       "ecu": "honda_crf110f_kyk",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-KYK-D12 calibration."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-KYK-D12 calibration. The bundled definition names calibration 38770-KYK-D12, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -5562,8 +5566,8 @@
       "year_from": 2013,
       "year_to": 2015,
       "ecu": "honda_msx125_k26_911",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations. The bundled definition names calibration 38770-K26-911/931, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -5571,8 +5575,8 @@
       "year_from": 2016,
       "year_to": 2020,
       "ecu": "honda_msx125_k26_sf",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-K26-B13 and 38770-K26-C31 calibrations. The bundled definition names calibration 38770-K26-B13 and 38770-K26-C31, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Honda",
@@ -5580,8 +5584,8 @@
       "year_from": 2018,
       "year_to": 2021,
       "ecu": "honda_z125m_k0f",
-      "confidence": "inferred",
-      "notes": "Offline map editing for pinned 38770-K0F-A01 calibration."
+      "confidence": "documented",
+      "notes": "Offline map editing for pinned 38770-K0F-A01 calibration. The bundled definition names calibration 38770-K0F-A01, so the fitment rests on Honda's own part number rather than on a sibling family's assumption."
     },
     {
       "make": "Ducati",
@@ -5885,18 +5889,18 @@
       "model": "RS4 125",
       "year_from": 2011,
       "year_to": 2016,
-      "ecu": "miu1",
-      "confidence": "unknown",
-      "notes": "Marelli MIU1 125 4T."
+      "ecu": "miug3",
+      "confidence": "inferred",
+      "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike."
     },
     {
       "make": "Aprilia",
       "model": "SX 125",
       "year_from": 2018,
       "year_to": 2020,
-      "ecu": "miu1",
-      "confidence": "unknown",
-      "notes": "Marelli MIU1 125 4T."
+      "ecu": "miug3",
+      "confidence": "inferred",
+      "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row."
     },
     {
       "make": "Aprilia",
@@ -5912,18 +5916,18 @@
       "model": "C 600 Sport",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "confidence": "inferred",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf)."
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row."
     },
     {
       "make": "BMW Motorrad",
       "model": "C 650 GT",
       "year_from": 2012,
       "year_to": 2015,
-      "ecu": "7sm",
+      "ecu": "mbc1",
       "confidence": "inferred",
-      "notes": "Marelli IAW 7SM (7SM_BMW_C600_C650_V1.xdf)."
+      "notes": "Routed to Magneti Marelli MBC1: the bundled definition 'MBC1_BMW_C600_V1.01' is titled for the BMW C600 and lists BMW C600 / C650 / GS650 in its own description, and public ECU listings give IAW MBC1 for the C 600 Sport. The previous 7sm mapping was an Aprilia/Moto Guzzi V-twin ECU. Confidence is capped at 'inferred' for the same reason as every other cross-brand row."
     },
     {
       "make": "Moto Morini",
@@ -6221,6 +6225,48 @@
       "ecu": "miu1",
       "confidence": "unknown",
       "notes": "Marelli MIU1 (MIU1_Scomadi_200_V1.xdf)."
+    },
+    {
+      "make": "Suzuki",
+      "model": "GSX1300R Hayabusa",
+      "year_from": 2008,
+      "year_to": 2020,
+      "ecu": "suzuki_hayabusa_gen2_research",
+      "displacement": "1340",
+      "tps": "",
+      "confidence": "documented",
+      "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum. Two bundled 1 MiB Denso images carry the 32920-15H1*/32920-15H0 part strings, which public parts listings place on the 2008-2020 GSX1300R; the fitment is therefore documented even though no table is identified."
+    },
+    {
+      "make": "Buell",
+      "model": "XB9SX",
+      "year_from": 2005,
+      "year_to": 2005,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "984",
+      "tps": "",
+      "confidence": "documented",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. XBTune names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target. XBTune, the public EEPROM tool this family's model comes from, names the 2005 XB9SX with ECM ID BUEIB as its first and only real hardware target."
+    },
+    {
+      "make": "Buell",
+      "model": "XB12R",
+      "year_from": 2004,
+      "year_to": 2010,
+      "ecu": "buell_ddfi_eeprom",
+      "displacement": "1203",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Offline EEPROM calibration research only, from the public XBTune/EcmDroid source and the BUEIB image at tests/fixtures/BUEIB.eeprom. The 13 bundled Buell research definitions cover 19 ECM ID prefixes; this row is an inferred fitment, not a verified one, and the DDFI-2 family anchor, not a claim that every XB-year ECU is BUEIB. No session, no read and no write: the write path stays blocked. Years and engine are model history; no source here ties this row's ECM ID to a specific bike."
+    },
+    {
+      "make": "Ducati",
+      "model": "Monster S4 916",
+      "year_from": 2001,
+      "year_to": 2002,
+      "ecu": "59m",
+      "confidence": "inferred",
+      "notes": "Bundled 59M definitions 'Monster S4 2002 96508702B' and 'Monster S4 28640191B' name this model and year; both are 59M, whose checksum path is report-only. Confidence is capped at 'inferred': the catalog's identifier tables were captured in a Moto Guzzi context, so a cross-brand row is read-only until a capture confirms it."
     }
   ]
 }

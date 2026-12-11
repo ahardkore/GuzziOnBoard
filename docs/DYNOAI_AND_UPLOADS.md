@@ -97,17 +97,67 @@ separately attributed. Reference text remains local to the browser session.
 | `14CUX_CHECKSUM.ZIP` | Contains an XDF describing Rover 14CUX and a Windows checksum DLL. The XDF parsed as 13 tables and 10 constants, with a checksum declaration; that declaration alone does not implement the algorithm. This is not a Harley or Suzuki checksum. The DLL was not run. |
 | `MTX-TPPlugins_Pack_u1J2.zip` | MTX Electronics' TunerPro checksum-plugin pack contains 11 Windows DLLs for named Bosch and Siemens automotive ECU families. Its readme calls it a free edition; the included license text is a warranty disclaimer rather than a clear redistribution grant. Some plugins require an original BIN at a fixed `C:\\` path. The DLLs were not run or copied into this branch, and GuzziOnBoard's isolated Python checksum providers do not load TunerPro DLLs. Do not use them as evidence of a Harley/Suzuki checksum or execute unknown native code in the workstation. |
 
-The two 1 MiB images differ by 1,843 bytes across 37 contiguous ranges; this
-comparison does not identify what those changes do or prove fitment.
+The two 1 MiB images differ by 1,843 bytes across 25 contiguous ranges, and
+`scripts/tune_bench.py pair` now states what that means rather than leaving it
+as a curiosity:
+
+```
+$ python3 scripts/tune_bench.py pair --stock "docs/STOCK ECU OPEN.bin" \
+      --edited "docs/Boost map ON Legacy.bin"
+1843 bytes differ in 25 ranges:
+       0 inside a table the descriptor table declares (0 of 311 tables)
+    1843 outside every declared table
+```
+
+**What the images are, now established from their own bytes.** Both carry a
+Denso SuperH/M32R descriptor table: 311 descriptors at `0x530B8`, 266 of them
+3-D, describing 204 269 cells and 319 885 bytes of calibration data up to
+`0xDCE00`. Their part-number strings read `32920-15H1*` and `32920-15H0` at
+`0x7D0F6`. Public ECU listings place `32920-15H0` and `32920-15H10` on the
+**2008-2020 Suzuki GSX1300R Hayabusa**, so these are two 1 MiB Hayabusa
+calibrations. That is a fitment statement resting on a part-number string inside
+the file plus a public parts listing, and it is recorded as exactly that.
+
+**What the edit is.** No changed byte falls inside any of the 311 declared
+tables. The differences are in code and in one erased block that the "boost"
+file fills:
+
+- 21 small sites outside every declared table, totalling 43 bytes, one or two
+  bytes each at `0x4112`, `0x41D9`, `0x1D9E7`, `0x1DA5B`, `0x1DCD7`, `0x1DCEF`,
+  `0x33C22`, `0x4E122` and `0x525C9`, plus four 38-byte records at `0x413E2`,
+  `0x414B2`, `0x41582`, `0x41652` whose first word and last word change;
+- 1 800 bytes in six regions the stock file leaves erased (`0xFF`), including
+  `0x55800`-`0x55F73`, which the edited file fills with structured data.
+
+**Do not describe these bytes as instructions.** An earlier revision of this
+document called the four-byte changes "SH-2 opcodes (`42 F0`, `63 A2`, `67 84`,
+`07 D1`)", which was an assumption from the ECU family's architecture rather
+than from the file. Disassembling them shows they are not: at `0x4112` the new
+word `68 2A` is the semantically unrelated pair `tst r6,r10; mov.w r2,@r0`, and
+at `0x525C9` the original `07 D1` is a genuine `mov.l @(0x…,pc),r1` whose literal
+table the edit overwrites - which is consistent with a patched reference, not
+with a patched instruction. `guzzionboard/changed_sites.py` therefore reports
+each site as a location and the bytes on either side, with a ``kind`` of
+`calibration`, `erased-in-stock` or `program`, and a note stating that it does
+not identify an instruction set, a function or a purpose. `scripts/tune_bench.py
+sites` prints it.
+
+So the "boost" file is not a calibration edit at all. It is a patch to code,
+pointer literals or data outside every declared table, and an XDF built from this
+ECU's descriptor table would show both files as identical - which is precisely
+why a definition alone is not a tuning claim. What those bytes do - a limiter, a
+torque ceiling, a checksum bypass - is **not** established here, and no table in
+either file has been identified by name.
 
 Both 1 MiB files also end with the ASCII trailer `DJ18SE11q\r` at `0xFFFF0`
 followed by `0xFF` fill, and both carry the ASCII run `SUEFIM` at `0x84`
 (a `0x60` byte precedes it).
 A shared trailer and a shared header run mean the two files came from the same
-tool and the same base calibration. They do **not** say whose ECU it is, which
-revision it is, or that the trailer is a revision identifier. Neither file is
-opened by any GuzziOnBoard path; the offsets and strings are recorded here so
-the next reader does not have to rediscover them.
+tool and the same base calibration. The trailer is not a revision identifier.
+Neither file is opened by any GuzziOnBoard path; the offsets and strings are
+recorded here so the next reader does not have to rediscover them.
+`tests/test_hayabusa_research_pair.py` pins the digests, the offsets and the
+descriptor counts below against the committed bytes.
 
 The 2 MiB `Hayabusa gen 3 stock.bin` carries its own identity text:
 `ECM-010L0-0` at `0x18C62C`, and `32990-10L1*`, `32920-10L1` and

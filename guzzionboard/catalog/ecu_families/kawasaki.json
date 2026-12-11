@@ -1,0 +1,234 @@
+{
+  "schema": "guzzionboard.ecu-families/v1",
+  "make": "Kawasaki",
+  "note": "Kawasaki's ECU part numbers all start 21175- regardless of who built the hardware, so a part number does not identify an ECU family. The families below are separated by the silicon and calibration generation that decide whether a dump can be read, edited and certified - which is what tuning coverage actually depends on. Every row states its evidence. A model that no gathered source places is listed as unresolved rather than assigned to the likeliest family, and a model that two sources place differently is listed as disputed rather than being resolved by preference.",
+  "families": [
+    {
+      "id": "denso_superh_2000s",
+      "name": "Denso SuperH / M32R calibration era",
+      "hardware": "Denso",
+      "years": "approx. 2000-2015 (source-listed)",
+      "part_prefixes": [
+        "21175-"
+      ],
+      "confidence": "source-reported",
+      "dump_layout": "denso-lookup",
+      "checksum": "not established",
+      "models": [
+        "ZX-12R Ninja",
+        "Z1000",
+        "Z750",
+        "Z750R",
+        "ZRX1200",
+        "ER-6n",
+        "ER-6f",
+        "Ninja 650R",
+        "Ninja 650",
+        "Versys 650",
+        "Versys",
+        "Versys 1000",
+        "Vulcan 900",
+        "Vulcan 1500",
+        "Vulcan 1600",
+        "VN2000",
+        "VN900",
+        "W800",
+        "KLE650",
+        "ZX-6R Ninja",
+        "ZX-6RR Ninja",
+        "Z1000SX"
+      ],
+      "evidence": [
+        "Kawasaki ZX-12R 21175-10xx ECUs are Denso and readable/flashable over the K-Line OBD pin 31 (kawasakiworld.com ZX-12R reflash thread, 2017).",
+        "The public Denso map-lookup format (Denso SuperH/M32R, 2000-2010) is corroborated by tientuk3/DensoToXDF, which states it covers Suzuki and Kawasaki ECUs of that era.",
+        "Vendors sell TunerPro definitions for this group by part number: ER-6N/ER-6F/Versys 650/Vulcan 900 Denso 256 KB; Z750/Z1000/Ninja 600/636 Denso; Z1000SX Denso 512 KB and Denso 2 MB 21175-1564 HKP320; Versys 1000 Denso 1 MB 21175-1218 (oldskulltuning listings, 2025-06 and 2026-07).",
+        "guzzionboard/denso_lookup.py reads a real 256 KiB Denso calibration's own descriptor table; tests/test_denso_lookup.py pins it against a public dump that is neither Kawasaki-addressed nor written by this project.",
+        "tientuk3/m32r-bootloader-protocol documents bench read/write for at least Suzuki M32R ECUs with boot-pin/unlock requirements. It establishes no Kawasaki fitment, security code, checksum or recovery, and this project implements no bootloader write path."
+      ],
+      "limits": [
+        "A descriptor states a shape and an address, never a function: no fuel or ignition table is identified without a named source, so a definition from a dump is authored-not-reviewed.",
+        "No checksum algorithm for this family is established, so a tune built from an authored definition stays uncertified.",
+        "Reading and writing the ECU over the K-Line is not implemented: an image has to come from an external tool.",
+        "The vendor part-number lists above are commercial product listings. They establish which part numbers a tool is sold for, not the calibration inside a given motorcycle."
+      ]
+    },
+    {
+      "id": "denso_rh850_can",
+      "name": "Denso RH850 / KDS3-era CAN calibration",
+      "hardware": "Denso",
+      "years": "approx. 2021+ (vendor-listed)",
+      "part_prefixes": [
+        "21175-"
+      ],
+      "confidence": "vendor-listed",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "Ninja 650 / EX650",
+        "Z650",
+        "Ninja ZX-6R (636)",
+        "Ninja 7 Hybrid",
+        "Ninja 500",
+        "Z500"
+      ],
+      "evidence": [
+        "Vendor flashing add-on modules name RH850 processors as the unlock for newer Kawasaki ECUs (motoflasher FAQ).",
+        "Vendor XDF listings for this era are per part number: Ninja 500/Z500 Denso 1 MB 21175-1980/1982; Z1000SX Denso 2 MB 21175-1564 HKP320; plus the 2023+ Ninja 650/Z650/ZX-6R part numbers in docs/ECU_NUMBER_RESEARCH.md.",
+        "KDS3-era CAN broadcast identifiers (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear) are decoded read-only by guzzionboard/kawasaki_kds3_can.py.",
+        "The Ninja 7 Hybrid KWP-on-CAN identifiers are source-observed in docs/ECU_NUMBER_RESEARCH.md.",
+        "The repo's 2026-12-08 audit separates four modern CAN lanes that must not be merged: KDS3 broadcast candidates, the 2011 Concours 14 KWP-like 0x7E4/0x746 path, the Ninja 7 Hybrid 0x764/0x746 KWP-on-CAN path, and the 2025 Ninja 650 OBD 0x7DF/0x7E0/0x7E8 path."
+      ],
+      "limits": [
+        "No public calibration layout: the Denso SuperH descriptor table does not apply to RH850 images.",
+        "No read, write, security access or checksum path is implemented or evidenced.",
+        "Diagnostic CAN identifiers are a reading aid, not calibration memory."
+      ]
+    },
+    {
+      "id": "mitsubishi_mh8xxx",
+      "name": "Mitsubishi Electric MH8xxx",
+      "hardware": "Mitsubishi Electric",
+      "years": "approx. 2004-2020 (source-listed)",
+      "part_prefixes": [
+        "21175-"
+      ],
+      "confidence": "source-reported",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "ZX-10R Ninja",
+        "H2",
+        "H2R",
+        "H2 SX",
+        "Z H2"
+      ],
+      "evidence": [
+        "The 2004-2005 ZX-10R ECU is reported as Mitsubishi SH7052-based and distinct from the Denso units, with a different flashing protocol (zx-10r.net DIY flashing thread; Woolich Racing interface note that the ZX-10R needs the Mitsubishi interface while the ZX-6R needs the Denso one).",
+        "A cloning service states most Kawasaki ECUs are Mitsubishi Electric and names the H2/H2R/H2 SX/Z H2 platforms as Mitsubishi (karmanauto).",
+        "The same 2004 ZX-10R is the model a working KDS K-Line implementation names: uronour/suzuki-Kawasaki-ecu-tool drives ECU 0x11 at 10400 baud with fast init, a 0x10 0x80 session start and 0x21 0x09 / 0x21 0x0C local-identifier reads (framing checksum = 8-bit sum of the preceding bytes). That is diagnostics on one exact model, not a calibration layout.",
+        "A K-Line KWP2000 reference for the same tool records ReadMemoryByAddress 0x23 as implemented for its Suzuki target and unavailable for Kawasaki: a 0x23 request does not work outside boot/flash mode, and the tool does not attempt it on a Kawasaki ECU. No Kawasaki 0x23 frame, positive response or address range is evidenced anywhere in this project's sources."
+      ],
+      "limits": [
+        "No public map layout is known to this project.",
+        "The Denso descriptor table does not apply: different silicon, different calibration format.",
+        "No checksum, read or write path is implemented or evidenced.",
+        "The ZX-10R assignment conflicts with one source that calls the ZX-14R/ZX-10R Denso; see the disputed list."
+      ]
+    },
+    {
+      "id": "keihin_kline_small",
+      "name": "Keihin small-displacement K-Line",
+      "hardware": "Keihin",
+      "years": "approx. 2020+ (vendor-listed)",
+      "part_prefixes": [
+        "21175-"
+      ],
+      "confidence": "vendor-listed",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "KLX230",
+        "KLX300"
+      ],
+      "evidence": [
+        "A vendor XDF listing names KLX230/KLX300 Keihin ECU 21175-1728 (oldskulltuning, 2025-06).",
+        "The repo's own 2026-12-08 Kawasaki audit and its tuning-source survey place Ninja 250 / 300 / 400 images in Keihin/Denso territory (512 KB / 1 MB) via a third-party calibration vault's catalogue, which is a file-size and vendor lead, not a layout."
+      ],
+      "limits": [
+        "One vendor listing: no layout, size or checksum evidence.",
+        "Not implemented here in any form."
+      ],
+      "leads": [
+        "Ninja 250R FI",
+        "Ninja 300",
+        "Ninja 400",
+        "Z250"
+      ],
+      "leads_note": "These four are placed under kds_kline_diagnostic_only because that is the evidence for how they can be talked to. A third-party calibration vault catalogues their images as Keihin/Denso (512 KB / 1 MB), which is a file-size and vendor lead for their calibration family, not a layout and not a second placement."
+    },
+    {
+      "id": "kds_kline_diagnostic_only",
+      "name": "KDS / KDS2 K-Line diagnostics (no calibration evidence)",
+      "hardware": "mixed",
+      "years": "2006-2018 (source-listed)",
+      "part_prefixes": [],
+      "confidence": "source-reported",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "D-Tracker 125",
+        "KLX125",
+        "KLX250",
+        "KX250F",
+        "KX450F",
+        "Ninja 250R FI",
+        "Ninja 250L/RR",
+        "Ninja 300",
+        "Z250",
+        "Ninja 400",
+        "Z900",
+        "Ninja 1000",
+        "Vulcan 2000"
+      ],
+      "evidence": [
+        "KDS reads are sourced from iKawa (2006 ER-6n), aster94's Versys 650 profile, digitwolf/w230 and kawaduino, and are implemented read-only in guzzionboard/protocol/kawasaki_*.py and aster_kline.py.",
+        "A vendor application list (37 model labels) is what ties many of these models to KDS at all; it does not establish their ECU or calibration."
+      ],
+      "limits": [
+        "A diagnostic session proves sensors answer; it says nothing about where a map lives.",
+        "Several of these models may be carburetted or use a different interface entirely.",
+        "No memory read, no definition, no checksum."
+      ]
+    },
+    {
+      "id": "unresolved",
+      "name": "Hardware not established",
+      "hardware": null,
+      "years": null,
+      "part_prefixes": [],
+      "confidence": "unknown",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "Z800",
+        "Z250SL",
+        "Z400",
+        "ZX-14",
+        "ZX-14R Ninja",
+        "ZZR1400"
+      ],
+      "evidence": [],
+      "limits": [
+        "Z800, Z250SL and Z400: no gathered source identifies their ECU or calibration.",
+        "ZX-14, ZX-14R Ninja and ZZR1400: two gathered sources disagree on the vendor (Denso versus Mitsubishi Electric), so neither is asserted - see 'disputed'.",
+        "They are listed so the census is complete; being listed here is not a hardware claim."
+      ]
+    }
+  ],
+  "disputed": [
+    {
+      "models": [
+        "ZX-14",
+        "ZZR1400",
+        "ZX-14R Ninja"
+      ],
+      "claim": "ECU family",
+      "sources": [
+        "A cloning service lists Denso as used on the older ZX-14R (karmanauto).",
+        "The same source elsewhere says most Kawasaki ECUs are Mitsubishi Electric, and the 1400GTR/Concours (same engine family) is named among KIMS-immobiliser Mitsubishi models."
+      ],
+      "effect": "The family is not recorded here. A ZX-14 dump is therefore read with the Denso reader only if its own descriptor table is found, which is evidence from the file rather than from the model name."
+    },
+    {
+      "models": [
+        "ZX-10R Ninja"
+      ],
+      "claim": "ECU vendor for the 2004-2005 generation versus later generations",
+      "sources": [
+        "zx-10r.net reports the 2004-2005 ZX-10R as Mitsubishi SH7052-based.",
+        "karmanauto lists Denso as used on the older ZX-10R."
+      ],
+      "effect": "Recorded under Mitsubishi (the primary source dissects the board); the Denso reader is still the one used to test whether a dump carries a descriptor table."
+    }
+  ]
+}

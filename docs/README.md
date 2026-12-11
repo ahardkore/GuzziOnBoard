@@ -21,6 +21,7 @@ snapshots at the end. Start with the first group.
 | [Programming](PROGRAMMING.md) | What is enabled, what is blocked, and the acknowledgements in between |
 | [Physical validation](PHYSICAL_VALIDATION.md) | What counts as evidence, and what a validation record must contain |
 | [Checksum & decoder evidence](CHECKSUM_AND_DECODER_EVIDENCE.md) | Sources and pins behind each decoder |
+| [When a checksum does not exist](IN_IMAGE_CHECKSUM_ABSENCE.md) | "Nothing certifies the result" covers two different facts about the hardware, and how one of them is established |
 | [Prior art](PRIOR_ART.md) | What this project learned from, and what it did not copy |
 | [DynoAI and uploads](DYNOAI_AND_UPLOADS.md) | Why research binaries are in the repository and never served |
 | [ECU number research](ECU_NUMBER_RESEARCH.md) | Part, hardware and software identifiers, with attribution |
@@ -44,6 +45,9 @@ snapshots at the end. Start with the first group.
 | [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [TunerPro RE agent prompt](TUNERPRO_RE_PROMPT.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, the remaining TunerPro questions with an execution prompt, and the plugin contract |
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
 | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
+| [Denso dumps to definitions](DENSO_DUMP_TO_DEFINITION.md) | The descriptor table as the one place a Denso calibration names its own tables, what a draft from it can and cannot say, and what two images of one ECU prove |
+| [Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) | Why one part-number prefix is not one ECU: the six families, the Denso dump reader, and what each family can and cannot do |
+| [Auditing a definition](XDF_AUDIT.md) | What a third-party definition can be checked against before anyone edits a calibration with it, and why "it parses" is not evidence |
 | [Recommendation packages](RECOMMENDATION_PACKAGES.md) | The evidence format a map change must carry |
 | [Protocol updates](PROTOCOL_UPDATES.md) · [Hosted read sharing](HOSTED_READ_SHARING.md) · [Cloudflare deployment](CLOUDFLARE_DEPLOYMENT.md) | The signed-update and opt-in sharing paths |
 | [Offline toolkit](OFFLINE_TOOLKIT.md) · [Format tools](FORMAT_TOOLS.md) · [Bench calculators](BENCH_CALCULATORS.md) | Tools that never touch a motorcycle |

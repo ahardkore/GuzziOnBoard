@@ -127,16 +127,36 @@ def test_every_bundled_definition_family_is_routed_or_declared_an_orphan():
     assert bundled <= routed | orphaned, sorted(bundled - routed - orphaned)
 
 
-def test_buell_definitions_ship_but_are_reported_as_unmapped():
-    """Thirteen Buell definitions exist; the catalog maps no Buell vehicle."""
+def test_buell_definitions_now_have_a_profile_and_no_longer_orphan():
+    """Thirteen Buell definitions used to ship against no catalog vehicle.
+
+    The 2026-12-08 audit left them unmapped because no vehicle row existed and
+    inventing one would have been a fitment claim.  The Buell pass established
+    what the earlier one could not - the EEPROM page model and the absence of an
+    in-image checksum - so the files are now joined to ``buell_ddfi_eeprom``,
+    and the orphan list is empty.  If a family ever loses its profile again, the
+    orphan mechanism still has to catch it, which is what this pins.
+    """
     report = tune_readiness.readiness_report()
-    orphans = report["summary"]["orphan_definitions"]
-    buell = next(o for o in orphans if "Buell" in o["label"])
-    assert buell["definitions"] == len(tune_readiness.ORPHAN_FAMILIES[
-        "Buell DDFI EEPROM (BUExxD / B3RxD research adaptations)"
-    ])
-    assert buell["files"] and all(f.endswith(".xdf") for f in buell["files"])
-    assert "no vehicle mapping" in buell["reason"]
+    assert report["summary"]["orphan_definitions"] == []
+    buell = tune_readiness.make_readiness("Buell")
+    profile = buell["profiles"][0]
+    assert len(profile["definitions"]) == 14
+    assert profile["tunable_now"] is True
+
+
+def test_the_orphan_mechanism_still_reports_a_family_with_no_profile():
+    """An orphan must never vanish just because the list happens to be empty."""
+    assert tune_readiness.orphan_definitions() == []
+    saved = dict(tune_readiness.DEFINITION_FAMILIES)
+    try:
+        tune_readiness.DEFINITION_FAMILIES.pop("buell_ddfi_eeprom")
+        orphans = tune_readiness.orphan_definitions()
+        assert orphans and "Buell" in orphans[0]["label"]
+        assert orphans[0]["definitions"] == 14
+    finally:
+        tune_readiness.DEFINITION_FAMILIES.clear()
+        tune_readiness.DEFINITION_FAMILIES.update(saved)
 
 
 def test_checksum_status_separates_stored_values_from_program_frame_values():
@@ -412,7 +432,7 @@ def test_the_api_exposes_readiness_and_the_gap(api):
     status, body = api.get_tune_readiness({})
     assert status == 200 and body["summary"]["makes"] >= 19
     status, body = api.get_tune_definitions({})
-    assert status == 200 and body["gaps"]["count"] >= 7
+    assert status == 200 and body["gaps"]["count"] >= 6
 
 
 def test_every_tune_route_is_named_in_the_route_tables():
@@ -867,13 +887,36 @@ def test_the_msx125_profile_lists_both_of_its_providers():
     ]
 
 
-def test_a_profile_with_no_provider_keeps_the_old_verdict():
-    """Honda PGM-FI research definitions declare nothing; that is still a gap."""
+def test_a_profile_with_no_provider_still_gets_a_family_checksum():
+    """Honda's research definitions declare nothing, but Keihin stores a checksum.
+
+    This used to assert the opposite: with twelve definitions that declare no
+    checksum and no family-level algorithm, the whole 109-model PGM-FI family
+    stopped at ``edit``. The modulo-256 tail byte is a property of the images,
+    not of the definitions, so the family table resolves it - and the profile
+    is editable offline, blocked only by the closed flash gate.
+    """
     readiness = tune_readiness.profile_readiness("honda_pgmfi_research")
     checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
-    assert checksum["status"] == "unavailable"
-    assert "checksum" in {s["stage"] for s in readiness["stages"] if s["status"] == "unavailable"}
-    assert readiness["first_blocker"]["stage"] == "edit"
+    assert checksum["status"] == "available"
+    assert checksum["route"] == "in-image"
+    assert checksum["families"] == ["honda_keihin"]
+    edit = next(s for s in readiness["stages"] if s["stage"] == "edit")
+    assert edit["status"] == "offline"
+    assert tune_readiness.is_editable(readiness)
+    assert readiness["first_blocker"]["stage"] == "flash"
+
+
+def test_the_provider_route_is_still_preferred_over_the_family_table():
+    """The twelve adapted Honda families keep certifying through their provider.
+
+    The family table is a fallback for definitions that declare nothing. If it
+    ever won, those families would be certified by a weaker rule than the one
+    shipped for them.
+    """
+    readiness = tune_readiness.profile_readiness("honda_cbr1000rr_mel")
+    checksum = next(s for s in readiness["stages"] if s["stage"] == "checksum")
+    assert checksum["route"] == "provider"
 
 
 def test_the_marelli_tables_are_unchanged_by_the_provider_route():
@@ -1121,14 +1164,96 @@ def test_the_gap_report_still_means_no_definition_at_all():
     assert gap["count"] == len(gap["makes_without_definitions"])
 
 
+def test_the_bench_separates_routed_models_from_covered_ones(capsys):
+    """An editable family is not the same as a model with a table to open.
+
+    The headline used to read as though every model under an editable profile
+    were covered, which counted 50 Moto Guzzi models on 5AM as editable when the
+    archive's definitions name none of them by model.
+    """
+    from guzzionboard import tune_readiness
+    from scripts.tune_bench import main
+
+    assert main(["readiness"]) == 0
+    text = capsys.readouterr().out
+    summary = tune_readiness.readiness_report()["summary"]
+    routed = summary["models_routed_to_an_editable_family"]
+    named = summary["models_named_by_a_definition"]
+    assert named < routed, "the two counts have collapsed into one claim"
+    assert f"{routed} models are routed to an editable family" in text
+    assert f"{named} of them are named" in text
+
+    # The gap is real and specific, not a rounding difference.
+    guzzi = tune_readiness.make_readiness("Moto Guzzi")
+    assert guzzi["tunable_now"] is True
+    assert guzzi["model_count_named_by_a_definition"] < guzzi["model_count"]
+
+
+def test_a_shared_family_is_scanned_across_every_make_that_carries_it():
+    """The 15M holds both Moto Guzzi and Ducati rows; neither may hide the other.
+
+    A make-scoped vehicle query on a profile silently dropped every row from the
+    other make, which is how a definition naming the Ducati 750 SS reported no
+    models at all.
+    """
+    every = tune_readiness.models_named_by_a_definition("15m")
+    assert "750 SS" in every
+    # The make-scoped view still answers for its own make only.
+    assert "750 SS" in tune_readiness.models_named_by_a_definition("15m", "Ducati")
+    assert "750 SS" not in tune_readiness.models_named_by_a_definition("15m", "Moto Guzzi")
+
+
+def test_a_definition_covering_a_series_covers_its_trims():
+    """A label naming a series covers the catalog's trim variants of it.
+
+    The archive says "V7 III"; the catalog lists "V7 III Stone" and friends.
+    Coverage runs all-of-the-model's-name inside the definition's label, not the
+    reverse, because labels carry part numbers and version stamps.
+    """
+    named = tune_readiness.models_named_by_a_definition("miug3", "Moto Guzzi")
+    assert "V7 III (MIU G3)" in named
+    # ...and the reverse direction must not start crediting unrelated models:
+    # nothing named V7 III should make a V9 or a California look covered.
+    assert not any(m.startswith(("V9", "California")) for m in named)
+
+
+def test_every_declared_model_alias_is_exercised_by_a_bundled_definition():
+    """An alias that matches nothing is a wish, not evidence."""
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    matched: set[str] = set()
+    for profile_id in catalog.ecus:
+        for make in {v.make for v in catalog.vehicles if v.ecu == profile_id}:
+            matched.update(tune_readiness.models_named_by_a_definition(profile_id, make))
+    aliased = set(tune_readiness.MODEL_ALIASES)
+    # The alias is only load-bearing when the un-aliased name would not match.
+    assert aliased - matched == set(), sorted(aliased - matched)
+
+
+def test_a_definition_naming_a_model_is_matched_by_token_not_substring():
+    """'CB500X' must not be credited to a definition written for 'CB500F'."""
+    from guzzionboard import tune_readiness
+
+    named = tune_readiness.models_named_by_a_definition("honda_pgmfi_research", "Honda")
+    assert "CBR500R" in named
+    assert "MSX125" in named
+    # Nothing names a Super Cub or an Africa Twin, so they must not appear.
+    assert "Super Cub 110" not in named
+    assert "CRF1000 AFRICA TWIN" not in named
+    # Nor may a model be credited to a different displacement.
+    assert not any(m.startswith("CB500") and m == "CB500X" for m in named)
+
+
 def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
     from scripts.tune_bench import main
 
     assert main(["readiness"]) == 0
     text = capsys.readouterr().out
-    assert "10 editable offline" in text
-    assert "12 startable" in text
-    assert "BMW Motorrad       10 models  edit blocked: Magneti Marelli MBC1 (edit)" in text
+    assert "12 editable offline" in text
+    assert "14 startable" in text
+    bmw = next(l for l in text.splitlines() if l.startswith("BMW Motorrad"))
+    assert "edit blocked: Magneti Marelli MBC1 (edit)" in bmw
     assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
 
 
@@ -1484,3 +1609,231 @@ def test_the_bench_refuses_an_unattributed_payload(tmp_path, sandbox, capsys):
     }), encoding="utf-8")
     assert bench.main(["author", "--payload", str(payload), "--yes"]) == 1
     assert "provenance" in capsys.readouterr().err
+
+
+# -- attribution is evidence, not a folder name -----------------------------
+#
+# Two makes gained editable families in this pass and both rested on a claim
+# that lives outside this code: Piaggio's MIU1 checksum was recovered from the
+# writer, and four MIU G3 files name "Vespa GTS300" in their own text. Pin the
+# second here, because a file attributed to the wrong brand is exactly how a
+# readiness table starts overstating coverage.
+
+def test_vespa_gets_definitions_only_from_files_that_name_it():
+    from guzzionboard import maps
+
+    vespa = tune_readiness.make_readiness("Vespa")
+    files = {f for p in vespa["profiles"] for f in p["stages"][0].get("files", [])}
+    assert files, "Vespa has no definition at all"
+    for name in files:
+        text = (ROOT / "guzzionboard" / "xdfs" / "piaggio" / name).read_text(
+            encoding="ISO-8859-1", errors="replace").lower()
+        assert "vespa" in text, f"{name} is attributed to Vespa but never says so"
+
+
+def test_a_vespa_attribution_is_a_second_make_not_a_rewrite_of_the_first():
+    # The same file serves Piaggio and Vespa; adding Vespa must not have stolen
+    # the file from the make that already had it.
+    for name in ("MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf",
+                 "MIUG3_Piaggio_GTS300_V2_V1.03.xdf"):
+        for make in ("Piaggio", "Vespa"):
+            assert tune_readiness._row_belongs_to_make({"used_by": [
+                {"brand": "piaggio", "label": "x"}, {"brand": "vespa", "label": "y"},
+            ]}, make), (name, make)
+    piaggio = tune_readiness.make_readiness("Piaggio")
+    assert piaggio["tunable_now"] is True
+    assert "Marelli MIU G3" in piaggio["editable_families"]
+
+
+def test_miu1_is_editable_because_the_writer_supplies_the_checksum():
+    """"Piaggio cannot tune its MIU1 bikes" was true until the rule was read.
+
+    The edit stage needs a checksum *path*, and MIU1's had never been recovered
+    from IAWMIUWriter V0.01. This pins that the family is now routed: a model
+    that gains a definition must gain an edit stage, or the readiness table and
+    the definition archive disagree.
+    """
+    for make in ("Piaggio",):
+        profile = next(p for p in tune_readiness.make_readiness(make)["profiles"]
+                       if p["profile"] == "miu1")
+        assert profile["definitions"], "the MIU1 definition must still ship"
+        checksum = next(s for s in profile["stages"] if s["stage"] == "checksum")
+        edit = next(s for s in profile["stages"] if s["stage"] == "edit")
+        assert checksum["families"] == ["marelli_miu1"]
+        assert checksum["status"] == "report-only"
+        assert edit["status"] == "offline"
+        assert profile["tunable_now"] is True
+
+
+# -- a built capability is worthless if no make is wired to it --------------
+#
+# Five Honda profiles shipped a definition, a declared checksum and a
+# hash-scoped provider, and every one of them reached `edit: offline` with only
+# `flash` blocking - the tests already said so. No make pointed at them, so the
+# bikes were unreachable anyway. The lesson generalises, so it gets its own
+# guard rather than five bespoke assertions.
+
+def test_every_profile_a_catalogued_vehicle_points_at_is_routed():
+    """A vehicle whose ECU profile no make can reach is a dead catalog row."""
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    routed = {
+        profile["profile"]
+        for make in tune_readiness.readiness_report()["makes"]
+        for profile in make["profiles"]
+    }
+    # Profiles deliberately not routed: research/transport-only entries, and
+    # two real families with catalogued vehicles whose gap is recorded rather
+    # than wired (MIU G4 has no definition, the Kawasaki KDS profile is a
+    # decoder). They are excluded by name so a new one cannot slip in silently.
+    # `bikestudio_reference_only` is a part-fitment reference, not an ECU, and
+    # `honda_cbr600rr_2005` is a source-reported decoder lane with no
+    # definition; both are named here so their gaps are recorded, not hidden.
+    known_unrouted = {
+        "kawasaki_kds_research", "miug4", "bmw_can_research",
+        "bikestudio_reference_only", "honda_cbr600rr_2005",
+    }
+    missing = {
+        vehicle.ecu for vehicle in catalog.vehicles
+        if vehicle.ecu and vehicle.ecu not in routed and vehicle.ecu not in known_unrouted
+    }
+    assert missing == set()
+
+
+def test_every_honda_profile_with_a_provider_is_reachable():
+    """"Built, tested, blocked only on flash" must also mean "can be opened"."""
+    honda = tune_readiness.make_readiness("Honda")
+    reachable = {p["profile"] for p in honda["profiles"]}
+    for profile_id in (
+        "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
+        "honda_msx125_k26_sf", "honda_z125m_k0f",
+    ):
+        assert profile_id in reachable, f"{profile_id} ships a provider but no route"
+        profile = next(p for p in honda["profiles"] if p["profile"] == profile_id)
+        checksum = next(s for s in profile["stages"] if s["stage"] == "checksum")
+        assert checksum["route"] == "provider", profile_id
+        assert checksum["status"] == "available", profile_id
+        assert profile["first_blocker"]["stage"] == "flash", profile_id
+
+
+def test_an_aprilia_small_block_is_on_the_family_its_definition_is_written_for():
+    """A definition's device size must match the ECU the row points at.
+
+    RS4 125 and SX 125 were catalogued on ``miu1``, whose device is 0x50000,
+    while the only definitions naming them are MIU G3 files of 0x80000. Two
+    independent ECU lists give the RS4 125 as MIU G3 32M3G1, so the rows were
+    wrong - and a tuner following the catalog would have opened a profile for
+    hardware their bike does not have.
+    """
+    from guzzionboard import maps
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    for model in ("RS4 125", "SX 125"):
+        entry, profile = catalog.resolve(model, 2015 if model == "RS4 125" else 2019,
+                                         "Aprilia")
+        assert profile.id == "miug3", (model, profile.id)
+        assert entry.confidence in ("inferred", "documented")
+        assert "MIU G3" in entry.notes
+
+    # The definitions that name them are 0x80000 devices, not 0x50000.
+    for label in ("Aprilia RS4 125 CM088115 V1.02", "Aprilia SX125 464EA105 V1.00"):
+        row = next(r for r in tune_readiness.definitions_for_profile("miug3", "Aprilia")
+                   if r.get("label") == label)
+        path = maps.BUNDLED_XDF_DIR / row["vendor_path"]
+        assert maps.XdfFile.from_file(path).region_size == 0x80000, label
+
+    # Aprilia genuinely spans both families, so this is a reroute and not a
+    # blanket "all Aprilia small blocks are MIU G3".
+    on_miu1 = {v.model for v in catalog.vehicles
+               if v.make == "Aprilia" and v.ecu == "miu1"}
+    assert "RS4 125" not in on_miu1 and "SX 125" not in on_miu1
+
+
+def test_a_definition_applicability_statement_is_read_but_kept_out_of_the_named_count():
+    """A description saying a file *fits* a bike is coverage, not identity.
+
+    The 5AM that says "For 5am Ducati monster S2r, with one Lambda" does carry
+    tables for a Monster S2R - but it is not the S2R's calibration, so the
+    stronger "named by a definition" count must not absorb it.
+    """
+    coverage = tune_readiness.model_coverage("5am", "Ducati")
+    assert coverage.get("Monster S2R") == "applicable"
+    assert "Monster S2R" not in tune_readiness.models_named_by_a_definition("5am", "Ducati")
+
+    # ...and it does show up in the weaker, separately reported tier.
+    row = tune_readiness.make_readiness("Ducati")
+    assert "Monster S2R" in row["models_covered_by_applicability"]
+    assert "Monster S2R" not in row["models_named_by_a_definition"]
+
+
+def test_an_applicability_statement_must_name_the_model_exactly():
+    """Loosening this credited two different motorcycles to one another.
+
+    Allowing a statement to omit a displacement (the archive writes "Norge GT
+    8V" for the catalog's "Norge 1200 GT 8V") looked reasonable and was wrong:
+    it credited "Monster 1000 S" to a **Monster S4** file and "ST4 S" to an
+    **ST3 S** file, on the strength of one short shared word. A false "can open
+    this" is worse than a missed one, so exact naming is required and these
+    must stay out.
+    """
+    for profile_id, make, model, other in (
+        ("59m", "Ducati", "Monster 1000 S", "Ducati Monster S4 2002 96508702B V1.28"),
+        ("5am", "Ducati", "ST4 S (IAW 5AM)", "Ducati ST3 S ABS 96517506B V1.28"),
+        ("59m", "Ducati", "Monster S4 916", "Ducati Monster S4 2002 96508702B V1.28"),
+    ):
+        assert tune_readiness.model_coverage(profile_id, make).get(model) is None, (
+            f"{model} must not be credited via {other}"
+        )
+
+
+def test_a_model_needs_at_least_two_atoms_before_a_statement_can_cover_it():
+    """One common word must never sweep in a range.
+
+    Every Guzzi shares the word "Guzzi", and every Ducati "Ducati"; a statement
+    that only says so would otherwise claim an entire catalogue.
+    """
+    assert not tune_readiness._states_fit(frozenset({"ducati"}), frozenset({"ducati", "5am"}))
+    assert tune_readiness._states_fit(
+        frozenset({"monster", "s2r"}), frozenset({"for", "ducati", "monster", "s2r"})
+    )
+
+
+def test_a_mirrored_definition_is_joined_to_its_family_by_its_own_offsets():
+    """Ducati 900 SS: a definition from outside the GuzziDiag archive.
+
+    The file is a TunerPro mirror (author "916 RS", "For M 15 ECU"). It is not
+    from the archive this project vendors, so it has to earn its place on its
+    own merits: its tables must sit at this project's 15M offsets, shifted by
+    the 0x10000 base the 128 KiB dumps use. If they did not, the file would be
+    a Ducati definition for some other family and joining it to ``15m`` would
+    attach another bike's addresses.
+    """
+    from guzzionboard import maps
+
+    xdf = maps.XdfFile.from_file(maps.BUNDLED_XDF_DIR / "ducati/Ducati_M15_3.xdf")
+    declared = sorted({t.x.embedded.address for t in xdf.tables if t.x.embedded})
+    # The bundled 750SS 15M definition addresses the same tables at 0xAF87.
+    assert 0xAF87 + 0x10000 in declared, [hex(a) for a in declared]
+    assert 0xB027 + 0x10000 in declared
+
+    # It renders against a real 128 KiB Ducati dump, which the 15M family reads.
+    assert "900 SS" in tune_readiness.models_named_by_a_definition("15m", "Ducati")
+    profile = tune_readiness.profile_readiness("15m")
+    assert profile["tunable_now"] is True, "15m already certifies; the new file must not change that"
+
+
+def test_a_foreign_definition_does_not_become_a_checksum_claim():
+    """Joining a definition must not imply the checksum rule covers its image.
+
+    The 128 KiB Ducati dump is twice the 64 KiB size ``marelli_15x`` has been
+    verified at, and the rule does not reproduce its stored word. So the file is
+    named, the family stays editable, and the larger size is still unverified.
+    """
+    from guzzionboard import ecu_image_checksums as checksums
+
+    assert checksums.IAW15X_IMAGE_SIZE == 0x10000
+    # A 128 KiB image is not admitted by the rule at all - it must not silently
+    # be treated as a 64 KiB device with the tail ignored.
+    assert checksums.VERIFIERS["marelli_15x"](bytes(0x20000)) is None

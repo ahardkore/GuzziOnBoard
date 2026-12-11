@@ -1,7 +1,7 @@
 # Tuning, per motorcycle: what is editable, what blocks the flash, and how to build a tune
 
 GuzziOnBoard can edit a calibration image offline for twelve of the nineteen makes
-its catalog maps - 128 bundled definitions, 4,430 tables, a complete render/edit/
+its catalog maps - 130 bundled definitions, 4,461 tables, a complete render/edit/
 diff/build stack - and it can prove the resulting file's checksum for the families
 whose checksum lives *in* the image. It cannot program any of those ECUs, and this
 document exists mainly to keep those two sentences from being read as one.
@@ -235,6 +235,15 @@ Seven makes have profiles and vehicle mappings but no definition:
 Harley-Davidson (170 models), Kawasaki (46), Yamaha (21), Suzuki (13), Vespa (6),
 Royal Enfield (3) and Triumph (2). `definition_authoring` provides the two honest
 tools for closing that gap and deliberately not the third:
+
+**Kawasaki is the one brand where the gap is partially closed, and only for one
+family.** Its Denso SuperH/M32R era states its own table boundaries in a map
+lookup table, which `guzzionboard/denso_lookup.py` reads
+(`tune_bench.py denso` / `define`) - so a dump of that family reaches an authored
+definition without anyone inventing an address. Its RH850, Mitsubishi and Keihin
+families do not, and its families are enumerated in
+[Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) rather than being averaged into
+one number.
 
 - **`screen_image()` / `POST /api/tune/definitions/screen`** lists the regions of a
   dump with table-like entropy and the shapes that would fit them. It reports

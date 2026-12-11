@@ -60,7 +60,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `16m` | IAW 16M | Aprilia, Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
 | `59m` | Magneti Marelli IAW 59M | Ducati | no / unspecified | Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. |
 | `5am` | IAW 5AM | Aprilia, Ducati, Gilera, Moto Guzzi, Moto Morini | yes | The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. |
-| `7sm` | IAW 7SM | Aprilia, BMW Motorrad, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
+| `7sm` | IAW 7SM | Aprilia, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
 | `bikestudio_reference_only` | BikeStudio vehicle/ECU part reference (not an ECU family) | Honda, Yamaha | no / unspecified | No ECU memory protocol or programming implementation comes from part fitment data. |
 | `bmw_can_research` | BMW Motorrad CAN research (broadcast frames only) | BMW Motorrad | no / unspecified | No BMW memory-access sequence, geometry or security definition was recovered; this build refuses the operation. |
 | `delphi_mt05_kline_research` | Delphi MT05/MT05.2 K-Line KWP2000 (research) | ECU-only / no catalog mapping | no / unspecified | No memory access; seed/key fact cited only, not implemented. |
@@ -89,20 +89,22 @@ all six shared requirements above still apply. Search the profile ID in
 | `kawasaki_kds_research` | Kawasaki KDS K-Line (research) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_ninja650_2023_2026` | Kawasaki Ninja 650 / EX650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kawasaki_ninja7_hybrid` | Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported) | Kawasaki | no / unspecified | No source-established ECU programming, checksum, recovery or security access. |
+| `buell_ddfi_eeprom` | Buell DDFI EEPROM (BUEIB / DDFI-2 research) | Buell | no / unspecified | No transport and no programming by this profile. The EEPROM is editable offline and carries no in-image checksum, so an edit needs nothing recomputed. |
 | `kawasaki_versys650_2012` | Kawasaki Versys 650 2012 (source-reported KDS) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_z650_2023_2026` | Kawasaki Z650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kawasaki_zx6r_636_2024_2026` | Kawasaki Ninja ZX-6R (636) research (2024–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kmsk16_kline_research` | Keihin KMSK16 K-Line (research) | ECU-only / no catalog mapping | no / unspecified | Programming sequence not documented; security access is a supplier-specific secret not shipped. |
 | `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
-| `mbc1` | Magneti Marelli MBC1 | GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
-| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. |
-| `miug3` | Marelli MIU G3 | Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
+| `mbc1` | Magneti Marelli MBC1 | BMW Motorrad, GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
+| `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
+| `miug3` | Marelli MIU G3 | Aprilia, Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
 | `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
 | `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
 | `suzuki_dl650_2017_research` | Suzuki V-Strom DL650XAL7 2017 (SDS research) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_gsxr1000_2004` | Suzuki GSX-R1000 2004 (source-reported SDS) | Suzuki | no / unspecified | No memory or programming operations. |
+| `suzuki_hayabusa_gen2_research` | Suzuki Denso SuperH (GSX1300R 2008-2020 research pair) | Suzuki | no / unspecified | No transport and no programming: the two in-repo images were compared offline, and the edit between them is outside every declared calibration table. |
 | `suzuki_gsxr600_2011` | Suzuki GSX-R600 2011 (source-reported SDS) | Suzuki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `suzuki_sds_generic_research` | Suzuki SDS K-Line (ECU-only research) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_sds_gsxr_research` | Suzuki GSX-R / Hayabusa SDS (research) | Suzuki | no / unspecified | No memory or programming operations. |
@@ -119,10 +121,44 @@ all six shared requirements above still apply. Search the profile ID in
 The following is a count of XDF **catalog labels**, not verified image coverage.
 Some labels do not map one-to-one to ECU profiles, and a definition can list
 additional makes in its `used_by` entries. Consult each `catalog.json` entry
-and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only;
-they permit preview, not ordinary image builds. Nine narrowly scoped Honda
-checksum builders are available for exact source-image/XDF combinations, without
-permitting physical flashing. Definitions do not supply originals, validate
+and its provenance rather than joining on a similar-looking name. All 13 Buell and 12 of 21 Honda definitions are marked research-only. The twelve
+Honda research definitions are the ones behind `honda_pgmfi_research`; they now
+build as well as preview, because the family's own checksum rule was established
+on public factory images (below) rather than inferred from a definition that
+declares nothing.
+
+**Coverage is not the same as editability.** The readiness report now states both
+numbers: of the catalogued models under a make, how many are *routed to an
+editable family* and how many are *named by a definition*. Across the twelve
+editable makes that is **277 routed, 54 named**. The Guzzi 5AM profile is the
+clearest case - 50 models are routed to it, and its three bundled definitions
+name none of them by model.
+
+A fourth, weaker tier is reported separately: **4 models are covered by
+applicability only**. A definition's `<description>` sometimes states what the
+file *fits* - the 5AM that reads "For 5am Ducati monster S2r, with one Lambda",
+or the Morini file's "Moto Morini Corsaro 1200". Those tables will open against
+such a bike, but the file is a family layout, not that calibration, so they are
+counted apart from the 53 and never added to them. Reading descriptions is also
+where a rule had to be *rejected*: allowing a statement to omit a displacement -
+the archive writes "Norge GT 8V" for the catalog's "Norge 1200 GT 8V" - credited
+`Monster 1000 S` to a Monster S4 file and `ST4 S` to an ST3 S one, so an
+applicability statement now has to name the model exactly.
+
+Two rules make the "named" count honest rather than generous. Matching is
+whole-atom, so `CB500X` is never credited to a file written for `CB500F`; and it
+runs *coverage-first* - every atom of the model's name must appear inside one
+definition's label - because the archive names a series where the catalog lists
+trims (a definition labelled `V7 III` covers `V7 III Stone`). Where the archive
+spells a model differently (`MTS1000` for `Multistrada 1000 DS`, `S2-800R` for
+`Monster S2R 800`, `SC1000` for the SportClassic range) the mapping is an
+explicit `MODEL_ALIASES` entry naming the bundled file that exercises it, and a
+test fails if any alias matches nothing. A make-less query scans every make
+catalogued on a shared family, so the Ducati rows on the 15M are visible from
+the Guzzi side. Those bikes can be opened only once a definition
+exists for their calibration, which is a different gap from a missing checksum
+and is reported as such. Nine narrowly scoped Honda checksum builders remain available
+for exact source-image/XDF combinations, without permitting physical flashing. Definitions do not supply originals, validate
 checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
 open for each named definition family.
 
@@ -139,14 +175,14 @@ open for each named definition family.
 | buell | BUECB | 1 |
 | buell | BUEGB | 1 |
 | buell | BUEGC | 1 |
-| buell | BUEIA | 1 |
+| buell | BUEIA | 2 |
 | buell | BUEIB | 1 |
 | buell | BUEJA | 1 |
 | buell | BUEOD | 1 |
 | buell | BUEWD | 1 |
 | buell | BUEYD | 1 |
 | buell | BUEZD | 1 |
-| ducati | 15M | 2 |
+| ducati | 15M | 3 |
 | ducati | 16M | 1 |
 | ducati | 59M | 5 |
 | ducati | 5AM | 21 |
@@ -205,7 +241,12 @@ open for each named definition family.
   identity, full backup or safe flashing. See
   [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
 - **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
-  research does not identify a live ECU or prove a tuned image safe. Reproduce
+  research does not identify a live ECU or prove a tuned image safe. Yamaha is
+  now the strongest checksum row in this project - the MT algorithm is
+  implemented and upstream-confirmed on five named images - and it still has no
+  definition, no transport and no flash path, which is why its checksum stage
+  reads `available` while its edit stage stays `unavailable`. A checksum without
+  a definition is not a tunable bike. Reproduce
   against independently sourced authorized images and exact variants before
   making any broader claim. See [offline toolkit](OFFLINE_TOOLKIT.md) and
   [checksum evidence](CHECKSUM_AND_DECODER_EVIDENCE.md).
@@ -249,11 +290,26 @@ reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum
 is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
-Current shape: **19 makes, 39 make↔profile routes, 16 distinct ECU profiles
-carrying a definition, 12 makes with at least one definition, 10 makes that can
+Current shape: **20 makes, 63 make↔profile routes, 22 distinct ECU profiles
+carrying a definition, 14 makes with at least one definition, 12 makes that can
 also certify an edit, `flash_open: 0`.** A definition is what makes a make
 *startable*; editing and certifying additionally need a checksum path, and two
-makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. Those are
+makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. `Vespa` moved
+from `definition` to **flash** on 2026-12-09: four MIU G3 files name the Vespa
+GTS300 in their own text, so they are now attributed to it as well as to
+Piaggio, and Vespa's MIU1 half gains an edit stage from the recovered MIU1
+checksum (§3.4 of the GuzziDiag analysis).
+
+**Honda went from 4 routes to 9 on 2026-12-09, and no capability was added to
+make that true.** Five profiles - `honda_cb500_mjw`, `honda_crf110f_kyk`,
+`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_z125m_k0f` - already
+shipped a bundled definition whose declared checksum a hash-scoped provider
+already claimed; the tests already asserted each one reaches `edit: offline`
+with only `flash` blocking. What was missing was the route: no make pointed at
+them, so the catalogued CBR500R/CB500F/CB500X 2017-18, CRF110F, Grom 2013-15,
+Grom SF and Monkey 125 could not be opened at all. That is a join bug, not an
+evidence gap, and it is the kind that a coverage report cannot see while it
+counts families instead of routes. Those are
 reported as `edit` blocked rather than as editable, and the bench names the
 family so "author a definition" and "this family has no checksum path" stay
 distinguishable. The per-make counts below sum higher than 16 because a family is
@@ -263,35 +319,47 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | --- | ---: | ---: | ---: | --- |
 | Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
 | BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
-| Ducati | 4 | 4 | 49 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
+| Buell | 1 | 1 | 2 | **flash** — `buell_ddfi_eeprom`: the EEPROM has no in-image checksum, so nothing blocks an edit; only the write path is closed |
+| Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
-| Gilera | 2 | 2 | 5 | **flash** — `5am`, `15p` |
-| Honda | 4 | 4 | 96 | `edit` — `honda_pgmfi_research`, `honda_cb500_mgz_a03`, `honda_cbr1000rr_2012_us`, `honda_cbr1000rr_mel` |
+| Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
+| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles) |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
 | Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
-| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`<br>`edit` — `miu1` |
+| Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`, `miu1` (the MIU1 byte sum was recovered on 2026-12-09) |
 | Scomadi | 1 | 1 | 1 | **flash** — `miug3` |
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
-| Suzuki | 7 | 0 | 13 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research` |
+| Suzuki | 8 | 0 | 14 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research`, `suzuki_hayabusa_gen2_research` |
 | Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
-| Vespa | 1 | 0 | 6 | `definition` — `miug3` |
+| Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`edit` — `miu1` |
 | Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
-and it is `blocked` for every one of the 39 routes. `tune_bench.py readiness`
+and it is `blocked` for every one of the 63 routes. `tune_bench.py readiness`
 prints the same table from the same function, so this document cannot drift
 from the code without a test noticing.
 
 Notes that keep the table honest:
 
-- **Buell is an orphan on purpose.** Its 13 research definitions have no
-  catalog vehicle behind them, so they are counted under
-  `orphan_definitions()` rather than inflating a make row. Promoting them to a
-  fitment claim would need identity evidence this project does not have.
+- **Buell stopped being an orphan because its evidence improved.** Its 13
+  research definitions used to have no catalog vehicle behind them and were
+  counted under `orphan_definitions()`. The 2026-12 Buell pass established two
+  things the earlier audit could not - the EEPROM page model, and that the
+  hardware stores **no in-image calibration checksum** - so the files are joined
+  to `buell_ddfi_eeprom` and the orphan list is empty. The mechanism is now
+  computed from the join rather than a hardcoded list, and a test pops the
+  mapping to prove it still reports a family that loses its profile.
+- **A missing checksum is not always a gap in this project.** `absent` (the
+  hardware stores none - established over two independent images) and
+  `unimplemented` (a field exists, the algorithm does not) are recorded
+  separately in `catalog/in_image_checksum.json` and reported as
+  `not-applicable` versus `unavailable`. Buell is the one family in the first
+  group. Being wrong about that distinction is a safety problem in both
+  directions, so `absent` requires two images and a stated boundary.
 - **A definition is not a tune.** A definition means an image can be named and
   rendered; the `edit` stage additionally needs a checksum path, which is why
   MBC1, 16M, P8, P7 and MIU1 stop there even though they have definitions.

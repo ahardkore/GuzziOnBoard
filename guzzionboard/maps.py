@@ -513,6 +513,37 @@ def inverse_math(
     return raw, actual
 
 
+def _size_int(text: str | None) -> int | None:
+    """A ``<REGION size>``, correcting one hand-authoring mistake.
+
+    Three Honda definitions in the archive write a decimal magnitude under a
+    hex prefix - ``size="0x262144"`` where 262144 is decimal for 0x40000 (256
+    KiB), ``0x65536`` and ``0x8192`` likewise.  Read literally those are
+    2,498,884 / 415,030 / 33,170 bytes, which is not a size any PGM-FI image
+    has, and the practical consequence was backwards: a real 256 KiB MEL
+    calibration reported ``definition_matches_size: False`` while a
+    non-existent 2.5 MB file reported ``True``.
+
+    The correction is narrow on purpose.  A literal-hex size is rewritten only
+    when *every* decimal digit is one this parser knows to be wrong - the
+    string is made of decimal digits, reading them as decimal yields a power of
+    two of at least 1 KiB, and that value differs from the literal.  Anything
+    else, including a genuine ``0x100000``, is returned as written, so a real
+    declaration can never be silently reinterpreted.
+    """
+    if text is None:
+        return None
+    raw = str(text).strip()
+    value = _int(raw)
+    digits = raw[2:] if raw.lower().startswith("0x") else ""
+    if not digits.isdigit():
+        return value
+    as_decimal = int(digits, 10)
+    if as_decimal < 0x400 or as_decimal & (as_decimal - 1):
+        return value
+    return as_decimal if as_decimal != value else value
+
+
 def _int(text: str | None, default: int = 0) -> int:
     """XDF numbers are C-style: 0x1EEC0, 200702, -32."""
     if text is None:
@@ -529,7 +560,7 @@ def _int(text: str | None, default: int = 0) -> int:
 #: (``<baseoffset>-32768</baseoffset>``, 44 files) and every ``1.60``/``1.70``/
 #: ``1.80`` file uses the attribute form (``<BASEOFFSET offset subtract/>``,
 #: 84 files), with no exceptions in either direction.
-KNOWN_FORMAT_VERSIONS = {"1.50": "text", "1.60": "attribute",
+KNOWN_FORMAT_VERSIONS = {"1.40": "text", "1.50": "text", "1.60": "attribute",
                          "1.70": "attribute", "1.80": "attribute"}
 
 #: The variables a cell can supply to an item equation. `THAT(...)` reads a
@@ -1404,7 +1435,7 @@ class XdfFile:
                     xdf.authored_profile = line.strip()[len(AUTHORED_PROFILE_PREFIX):].strip()
         for region in header.findall("REGION"):
             if region.get("size"):
-                xdf.region_size = _int(region.get("size"))
+                xdf.region_size = _size_int(region.get("size"))
         xdf._read_base_offset(header)
         defaults = header.find("DEFAULTS")
         if defaults is not None:

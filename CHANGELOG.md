@@ -2,8 +2,25 @@
 
 ### Added
 
-- **109 Honda models become editable offline, from a checksum recovered off
-  public factory images.** `honda_pgmfi_research` had twelve bundled definitions
+- **"Editable" now says how many bikes a definition actually names.** The
+  readiness report counted every model routed to an editable profile as covered.
+  That read as "50 Moto Guzzi models are editable on 5AM" when the archive's three
+  5AM definitions name none of them by model, and as "109 Honda models" when the
+  twelve PGM-FI definitions name about nineteen. It now reports both numbers -
+  **277 models routed to an editable family, 70 named by a shipped definition** -
+  in the API payload, the summary line and every per-make row of `tune_bench
+  readiness`. Matching is by token against a definition's own `label`/`used_by`
+  text, so `CB500X` is not credited to a file written for `CB500F`.
+
+  This is a reporting fix, not a capability change: nothing became less editable,
+  and `flash` stays closed. What it does is stop the summary from being read as a
+  claim about specific motorcycles. The gap it exposes is the real one - most
+  catalogued models sit on a family this build can certify but have no definition
+  naming their calibration, which is a definition problem rather than a checksum
+  problem and is now visible as its own number.
+
+- **Honda's PGM-FI family becomes editable offline, from a checksum recovered
+  off public factory images.** `honda_pgmfi_research` had twelve bundled definitions
   and no checksum path, so the whole family - BeAT, Wave, Super Cub, PCX,
   Africa Twin, VFR1200, X-ADV, NC750 and 70 more - stopped at `edit`. Every one
   of those definitions declares nothing, so a checksum could only come from the

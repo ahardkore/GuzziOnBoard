@@ -102,6 +102,9 @@ def cmd_readiness(args) -> int:
     print(f"{summary['makes']} makes, {summary['tunable_offline']} editable offline, "
           f"{summary['startable']} startable (definition without a checksum path), "
           f"{summary['flash_open']} flash-open")
+    print(f"  {summary['models_routed_to_an_editable_family']} models are routed to an "
+          f"editable family; {summary['models_named_by_a_definition']} of them are named "
+          "by a shipped definition (that is the number with a table to open)")
     authored_only = summary.get("editable_on_authored_only") or []
     if authored_only:
         print(f"  of the editable ones, {len(authored_only)} depend on a definition "
@@ -120,7 +123,9 @@ def cmd_readiness(args) -> int:
             )
         else:
             verdict = ", ".join(make["editable_families"])
-        print(f"{make['make']:<16} {make['model_count']:>4} models  {verdict}")
+        named = make["model_count_named_by_a_definition"]
+        print(f"{make['make']:<16} {make['model_count']:>4} models "
+              f"({named:>3} named by a definition)  {verdict}")
         if not args.verbose:
             continue
         for profile in make["profiles"]:

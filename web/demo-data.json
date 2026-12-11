@@ -45338,6 +45338,18 @@
      "Marelli MIU G3",
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [
+     "Atlantic 500",
+     "Caponord 1200",
+     "Dorsoduro 1200",
+     "Mana 850",
+     "RSV4 Factory",
+     "RSV4 R",
+     "RSV4 RF",
+     "RSV4 RR",
+     "SRV 850"
+    ],
+    "model_count_named_by_a_definition": 9,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -45435,6 +45447,8 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -45740,6 +45754,8 @@
     "definition_families": [
      "Buell DDFI EEPROM (BUEIB / DDFI-2 research)"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -46497,6 +46513,32 @@
      "IAW 15M",
      "IAW 16M"
     ],
+    "models_named_by_a_definition": [
+     "Hypermotard 1100",
+     "Hypermotard 796",
+     "Monster 1000",
+     "Monster 1000 S",
+     "Monster 400",
+     "Monster 600",
+     "Monster 620",
+     "Monster 695",
+     "Monster 750",
+     "Monster 800",
+     "Monster S2R",
+     "Monster S2R 1000",
+     "Monster S2R 800",
+     "Monster S4 916",
+     "Monster S4R",
+     "Monster S4RS",
+     "Multistrada 1000 DS",
+     "Multistrada 1100",
+     "Multistrada 620",
+     "ST3",
+     "Streetfighter",
+     "Streetfighter 848",
+     "Superbike 1098R"
+    ],
+    "model_count_named_by_a_definition": 23,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -46631,6 +46673,8 @@
     "definition_families": [
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -46859,6 +46903,10 @@
      "IAW 5AM",
      "Magneti Marelli IAW 15P"
     ],
+    "models_named_by_a_definition": [
+     "Nexus 500"
+    ],
+    "model_count_named_by_a_definition": 1,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -47172,6 +47220,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -48202,6 +48252,28 @@
      "MSX125-K26-B13 / MSX125-K26-C31",
      "Z125M-K0F-A01"
     ],
+    "models_named_by_a_definition": [
+     "CB500F",
+     "CB500F (MJW)",
+     "CB500X (MJW)",
+     "CBR1000RR",
+     "CBR1000RR (MEL)",
+     "CBR1000RR (US)",
+     "CBR1000RR HRC",
+     "CBR500R",
+     "CBR500R (MJW)",
+     "CRF110F",
+     "CRF110F (KYK-D12)",
+     "CRF450R",
+     "MSX125",
+     "MSX125 / Grom (K26-911)",
+     "MSX125 / Grom SF (K26-B13/C31)",
+     "MSX125 GROM",
+     "Monkey 125 / Z125M (K0F-A01)",
+     "VFR1200F",
+     "Z125M"
+    ],
+    "model_count_named_by_a_definition": 19,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -48290,6 +48362,8 @@
     "definition_families": [
      "Magneti Marelli MBC1"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -48864,6 +48938,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": {
      "make": "Kawasaki",
      "recorded": true,
@@ -49157,6 +49233,8 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50131,6 +50209,17 @@
      "Magneti Marelli P8",
      "Magneti Marelli P7"
     ],
+    "models_named_by_a_definition": [
+     "Daytona RS",
+     "Quota 1100 ES",
+     "V11 Ballabio",
+     "V11 Cafe Sport",
+     "V11 Coppa Italia",
+     "V11 Le Mans",
+     "V11 Sport",
+     "V7 III (MIU G3)"
+    ],
+    "model_count_named_by_a_definition": 8,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -50296,6 +50385,12 @@
     "definition_families": [
      "IAW 5AM"
     ],
+    "models_named_by_a_definition": [
+     "1200 Sport",
+     "Corsaro 1200",
+     "Scrambler 1200"
+    ],
+    "model_count_named_by_a_definition": 3,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50716,6 +50811,15 @@
      "Magneti Marelli IAW 15P",
      "Magneti Marelli MIU1"
     ],
+    "models_named_by_a_definition": [
+     "Beverly 250 / 300 / 400 (MIU1)",
+     "Beverly 300 / 350 (MIU G3)",
+     "Beverly 500",
+     "Fly / Liberty 125-150 3V",
+     "MP3 250 / 300 / 400 (MIU1)",
+     "MP3 300 / 500 (MIU G3)"
+    ],
+    "model_count_named_by_a_definition": 6,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50787,6 +50891,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50880,6 +50986,8 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51319,6 +51427,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51491,6 +51601,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51707,6 +51819,10 @@
     "definition_families": [
      "Marelli MIU G3"
     ],
+    "models_named_by_a_definition": [
+     "GTS 300 (MIU G3)"
+    ],
+    "model_count_named_by_a_definition": 1,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51799,6 +51915,8 @@
     "authored_only_families": [],
     "editable_families": [],
     "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    }
@@ -51840,6 +51958,8 @@
    ],
    "profiles": 46,
    "with_definitions": 22,
+   "models_routed_to_an_editable_family": 277,
+   "models_named_by_a_definition": 70,
    "flash_open": 0,
    "unrouted_makes": [],
    "orphan_definitions": []
@@ -51851,6 +51971,6 @@
    "checksum",
    "flash"
   ],
-  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
  }
 }

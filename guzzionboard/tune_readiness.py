@@ -257,6 +257,63 @@ def _row_belongs_to_make(row: dict, make: str) -> bool:
     return False
 
 
+#: Words in a definition's label that describe the archive or the edit scope
+#: rather than a motorcycle, so they must not count as naming a model.
+_LABEL_NOISE = frozenset(
+    "honda ducati moto guzzi aprilia bmw kawasaki suzuki yamaha harley davidson "
+    "triumph royal enfield gasgas husqvarna malaguti gilera piaggio vespa scomadi "
+    "morini buell research only scoped offline adaptation the and for with "
+    "data settings datadings file filename title says verify before use endian "
+    "conflicts default".split()
+)
+
+
+def _model_tokens(model: str) -> frozenset[str]:
+    return frozenset(
+        token for token in re.split(r"[^a-z0-9]+", model.lower())
+        if len(token) > 2 and token not in _LABEL_NOISE and not token.isdigit()
+    )
+
+
+def _label_tokens(label: str) -> frozenset[str]:
+    return frozenset(
+        token for token in re.split(r"[^a-z0-9]+", label.lower())
+        if len(token) > 2 and token not in _LABEL_NOISE
+    )
+
+
+def models_named_by_a_definition(profile_id: str, make: str | None = None) -> list[str]:
+    """Catalogued models that some shipped definition actually names.
+
+    A profile being editable is a statement about the *family*, not about every
+    motorcycle routed to it.  The twelve Honda PGM-FI research definitions and
+    their nine adapted cousins name a particular calibration, and the other
+    seventy-odd models under that profile have no definition naming them at all.
+    Counting them as covered is how "109 editable models" gets said when the
+    definitions name twelve.
+
+    Matching is on the definition's own ``label``/``used_by`` text, which is
+    where the archive records what a file is for.  It is deliberately a token
+    comparison rather than a substring one: 'CB500X' must not match 'CB500F'.
+    """
+    catalog = load_catalog()
+    rows = definitions_for_profile(profile_id, make)
+    tokens: set[frozenset[str]] = set()
+    for row in rows:
+        tokens.add(_label_tokens(str(row.get("label") or "")))
+        for used in row.get("used_by") or []:
+            if isinstance(used, dict):
+                tokens.add(_label_tokens(str(used.get("label") or "")))
+    tokens.discard(frozenset())
+    named: list[str] = []
+    for model in sorted({v.model for v in catalog.vehicles
+                         if v.ecu == profile_id and (make is None or v.make == make)}):
+        wanted = _model_tokens(model)
+        if wanted and any(wanted & other for other in tokens):
+            named.append(model)
+    return named
+
+
 def definitions_for_profile(profile_id: str, make: str | None = None) -> list[dict]:
     """Bundled definitions authored for a profile's family, optionally per make.
 
@@ -853,6 +910,22 @@ def make_readiness(make: str) -> dict[str, Any]:
         ],
         "editable_families": [p["family"] for p in editable],
         "definition_families": [p["family"] for p in with_definitions],
+        # Being routed to an editable family and having a definition that names
+        # *this* bike are different claims, and only the second one means an
+        # operator can open a table for it.  Without this split the report reads
+        # as "every model under an editable profile is covered", which counted
+        # all 50 Guzzi models on 5AM as editable when the archive's definitions
+        # name none of them by model.
+        "models_named_by_a_definition": sorted({
+            model
+            for profile in profiles
+            for model in models_named_by_a_definition(profile["profile"], make)
+        }),
+        "model_count_named_by_a_definition": len({
+            model
+            for profile in profiles
+            for model in models_named_by_a_definition(profile["profile"], make)
+        }),
         "ecu_families": coverage,
         "blocked_families": [
             {"family": p["family"], "profile": p["profile"],
@@ -975,6 +1048,15 @@ def readiness_report() -> dict[str, Any]:
             "with_definitions": len({
                 p["profile"] for m in makes for p in m["profiles"] if p["definitions"]
             }),
+            # Routed to an editable family is not the same as having a
+            # definition that names the bike. This pair is reported so the
+            # first number can never be read as the second.
+            "models_routed_to_an_editable_family": sum(
+                m["model_count"] for m in catalogued_locally
+            ),
+            "models_named_by_a_definition": sum(
+                m["model_count_named_by_a_definition"] for m in catalogued_locally
+            ),
             "flash_open": 0,
             "unrouted_makes": unmapped_makes(),
             "orphan_definitions": orphan_definitions(),
@@ -982,9 +1064,11 @@ def readiness_report() -> dict[str, Any]:
         "stages": list(STAGES),
         "note": (
             "Offline editing means an image can be edited and checksum-repaired on "
-            "this machine. Flash is blocked for every family here because the "
-            "catalog's write gate is closed; nothing in this report authorizes a "
-            "write to an ECU."
+            "this machine. A model routed to an editable family is not necessarily "
+            "a model a definition names: 'models_named_by_a_definition' is the "
+            "smaller, honest count of bikes with a table to open. Flash is blocked "
+            "for every family here because the catalog's write gate is closed; "
+            "nothing in this report authorizes a write to an ECU."
         ),
     }
 

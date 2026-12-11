@@ -125,7 +125,16 @@ and its provenance rather than joining on a similar-looking name. All 13 Buell a
 Honda research definitions are the ones behind `honda_pgmfi_research`; they now
 build as well as preview, because the family's own checksum rule was established
 on public factory images (below) rather than inferred from a definition that
-declares nothing. Nine narrowly scoped Honda checksum builders remain available
+declares nothing.
+
+**Coverage is not the same as editability.** The readiness report now states both
+numbers: of the catalogued models under a make, how many are *routed to an
+editable family* and how many are *named by a definition*. Across the twelve
+editable makes that is **277 routed, 70 named**. The Guzzi 5AM profile is the
+clearest case - 50 models are routed to it, and its three bundled definitions
+name none of them by model. Those bikes can be opened only once a definition
+exists for their calibration, which is a different gap from a missing checksum
+and is reported as such. Nine narrowly scoped Honda checksum builders remain available
 for exact source-image/XDF combinations, without permitting physical flashing. Definitions do not supply originals, validate
 checksums, or authorize writes. Exact identity, semantic verification and the shared requirements remain
 open for each named definition family.
@@ -291,7 +300,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
-| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 109-model family is certified by the modulo-256 tail rule |
+| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (19 of those 96 are named by a definition in the table below) |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |

@@ -1164,6 +1164,45 @@ def test_the_gap_report_still_means_no_definition_at_all():
     assert gap["count"] == len(gap["makes_without_definitions"])
 
 
+def test_the_bench_separates_routed_models_from_covered_ones(capsys):
+    """An editable family is not the same as a model with a table to open.
+
+    The headline used to read as though every model under an editable profile
+    were covered, which counted 50 Moto Guzzi models on 5AM as editable when the
+    archive's definitions name none of them by model.
+    """
+    from guzzionboard import tune_readiness
+    from scripts.tune_bench import main
+
+    assert main(["readiness"]) == 0
+    text = capsys.readouterr().out
+    summary = tune_readiness.readiness_report()["summary"]
+    routed = summary["models_routed_to_an_editable_family"]
+    named = summary["models_named_by_a_definition"]
+    assert named < routed, "the two counts have collapsed into one claim"
+    assert f"{routed} models are routed to an editable family" in text
+    assert f"{named} of them are named" in text
+
+    # The gap is real and specific, not a rounding difference.
+    guzzi = tune_readiness.make_readiness("Moto Guzzi")
+    assert guzzi["tunable_now"] is True
+    assert guzzi["model_count_named_by_a_definition"] < guzzi["model_count"]
+
+
+def test_a_definition_naming_a_model_is_matched_by_token_not_substring():
+    """'CB500X' must not be credited to a definition written for 'CB500F'."""
+    from guzzionboard import tune_readiness
+
+    named = tune_readiness.models_named_by_a_definition("honda_pgmfi_research", "Honda")
+    assert "CBR500R" in named
+    assert "MSX125" in named
+    # Nothing names a Super Cub or an Africa Twin, so they must not appear.
+    assert "Super Cub 110" not in named
+    assert "CRF1000 AFRICA TWIN" not in named
+    # Nor may a model be credited to a different displacement.
+    assert not any(m.startswith("CB500") and m == "CB500X" for m in named)
+
+
 def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
     from scripts.tune_bench import main
 
@@ -1171,7 +1210,8 @@ def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
     text = capsys.readouterr().out
     assert "12 editable offline" in text
     assert "14 startable" in text
-    assert "BMW Motorrad       10 models  edit blocked: Magneti Marelli MBC1 (edit)" in text
+    bmw = next(l for l in text.splitlines() if l.startswith("BMW Motorrad"))
+    assert "edit blocked: Magneti Marelli MBC1 (edit)" in bmw
     assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
 
 

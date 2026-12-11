@@ -42069,6 +42069,44 @@
    "url": "../guzzionboard/xdfs/ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf"
   },
   {
+   "title": "Ducati 900 SS M",
+   "path": "guzzionboard/xdfs/ducati/Ducati_M15_3.xdf",
+   "version": "2",
+   "tables": 16,
+   "constants": 0,
+   "flags": 0,
+   "patches": 0,
+   "unsupported": 1,
+   "region_size": 65536,
+   "categories": [
+    "Fuel",
+    "Fuel Trims",
+    "Spark"
+   ],
+   "authored": false,
+   "review_status": "",
+   "authored_profile": "",
+   "filename": "Ducati_M15_3.xdf",
+   "brand": "ducati",
+   "brand_label": "Ducati",
+   "family": "15M",
+   "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
+   "fits": [
+    {
+     "brand": "ducati",
+     "brand_label": "Ducati",
+     "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)"
+    }
+   ],
+   "fits_brands": [
+    "Ducati"
+   ],
+   "catalogued": true,
+   "research_only": false,
+   "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Ducati/Ducati_M15_3.xdf",
+   "url": "../guzzionboard/xdfs/ducati/Ducati_M15_3.xdf"
+  },
+  {
    "title": "Magnetti Marelli IAW 15P GasGas 450",
    "path": "guzzionboard/xdfs/gasgas/15P_00_GasGas450_V1.02.xdf",
    "version": "1.02",
@@ -46378,16 +46416,33 @@
           "label": "Ducati M900 V1.0"
          }
         ]
+       },
+       {
+        "zip_filename": null,
+        "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Ducati/Ducati_M15_3.xdf",
+        "brand": "ducati",
+        "family": "15M",
+        "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
+        "xdf_filename": "Ducati_M15_3.xdf",
+        "vendor_path": "ducati/Ducati_M15_3.xdf",
+        "origin": "github-mirror:Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat@HEAD",
+        "used_by": [
+         {
+          "brand": "ducati",
+          "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)"
+         }
+        ]
        }
       ],
       "stages": [
        {
         "stage": "definition",
         "status": "available",
-        "definitions": 2,
+        "definitions": 3,
         "files": [
          "15M_Ducati_750SS_V2.28.xdf",
-         "15M_Ducati_M900_V1.0.xdf"
+         "15M_Ducati_M900_V1.0.xdf",
+         "Ducati_M15_3.xdf"
         ],
         "research_only": 0,
         "authored": 0,
@@ -46517,6 +46572,7 @@
      "1000 SS",
      "748",
      "750 SS",
+     "900 SS",
      "916",
      "GT 1000",
      "Hypermotard 1100",
@@ -46535,7 +46591,7 @@
      "Superbike 1198",
      "Superbike 848"
     ],
-    "model_count_named_by_a_definition": 20,
+    "model_count_named_by_a_definition": 21,
     "models_covered_by_applicability": [
      "Monster S2R",
      "Monster S4RS"
@@ -51968,7 +52024,7 @@
    "profiles": 46,
    "with_definitions": 22,
    "models_routed_to_an_editable_family": 277,
-   "models_named_by_a_definition": 53,
+   "models_named_by_a_definition": 54,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
    "unrouted_makes": [],

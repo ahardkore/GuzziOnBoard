@@ -1,1290 +1,1303 @@
 {
-  "moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_GuzziDiag_16k_V1.26.zip",
-    "origin_zip": "P7_GuzziDiag_16k_V1.26.zip",
-    "sha256": "bd51e7d279ecad4d538dfa226bb200888cb27ebf90c8fd657f6e3fb0a51506d1",
-    "title": "Moto Guzzi P7",
-    "author": "beard",
-    "version": "1.26",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15M_428_00_GuzziDiag_V2.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_428_00_GuzziDiag_V2.28.zip",
-    "origin_zip": "15M_428_00_GuzziDiag_V2.28.zip",
-    "sha256": "5f408a78e0cfd0b0bec7b60d6edcc75b07dbda83fab12dd52e993b5d5ecd1f3b",
-    "title": "15M for 61600.428.00",
-    "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
-    "version": "2.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15M_61600.381.00_Cali_V2.52.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_61600.381.00_Cali_V2.52.zip",
-    "origin_zip": "15M_61600.381.00_Cali_V2.52.zip",
-    "sha256": "ba93207e4b633043d92dfc084a54511b1f9e6d4d56bf17ff5a21531d0c09e8c0",
-    "title": "15M Marelli",
-    "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
-    "version": "2.47",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/15M_Ducati_750SS_V2.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_750SS_V2.28.zip",
-    "origin_zip": "15M_Ducati_750SS_V2.28.zip",
-    "sha256": "3558a069117c27fb3a620901e911d6f5e0dcb537c0d299a885a5f87cbccd56e6",
-    "title": "15M Marelli",
-    "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
-    "version": "2.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/15M_Ducati_M900_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_M900_V1.0.zip",
-    "origin_zip": "15M_Ducati_M900_V1.0.zip",
-    "sha256": "413b4cac8c62bc9dfef3a8416e42cee239c4f3a54273a932d6024dfef06c5dcc",
-    "title": "15M Marelli",
-    "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
-    "version": "2.29",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15M_EEPROM_V1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_EEPROM_V1.01.zip",
-    "origin_zip": "15M_EEPROM_V1.01.zip",
-    "sha256": "6590f27fd01b6b3a764fb2d5700bd47f5e5f0f5788a6e8139e09d1736e0678c7",
-    "title": "IAW 15x EEPROM",
-    "author": "Beard",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15M_GuzziDiag_V2.32.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_GuzziDiag_V2.32.zip",
-    "origin_zip": "15M_GuzziDiag_V2.32.zip",
-    "sha256": "29e5c2e9502d5f973ad25b2a509b5f02f1097a85d230210156901a0a92917806",
-    "title": "15M Marelli",
-    "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
-    "version": "2.32",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "gasgas/15P_00_GasGas450_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGas450_V1.02.zip",
-    "origin_zip": "15P_00_GasGas450_V1.02.zip",
-    "sha256": "0cb0657b5796ef8a2301a5ca7846daaff8c0fa1209b338d9cbd74f623e8db64f",
-    "title": "Magnetti Marelli IAW 15P GasGas 450",
-    "author": "Beard",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "gasgas/15P_00_GasGasFSR450_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGasFSR450_V1.02.zip",
-    "origin_zip": "15P_00_GasGasFSR450_V1.02.zip",
-    "sha256": "34b2572f263db467ab5bedbdc8b7817bcd70cad38ec43b9fe80b41d526322396",
-    "title": "Magnetti Marelli IAW 15P GasGas 450",
-    "author": "Beard",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/15P_1P0P_V1.03.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0P_V1.03.zip",
-    "origin_zip": "15P_1P0P_V1.03.zip",
-    "sha256": "3852ef3111fea96590062a960a11d392422f072c08eb11b442bf06853e2b0801",
-    "title": "Magnetti Marelli IAW 15P 1P10",
-    "author": "Beard Meinolf",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/15P_1P0T_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0T_V1.02.zip",
-    "origin_zip": "15P_1P0T_V1.02.zip",
-    "sha256": "03974e8cdd62533bdbdc16209ba9242c1836988d5e752a7514834561a07ba912",
-    "title": "Magnetti Marelli IAW 15P 1P0T",
-    "author": "Beard",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "aprilia/15P_1P0Z_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0Z_V1.02.zip",
-    "origin_zip": "15P_1P0Z_V1.02.zip",
-    "sha256": "dd63d9379b0f4bccb48226e8dbc73a4f926983b68a00e93582a689e6d08c268d",
-    "title": "Magnetti Marelli IAW 15P 1P10",
-    "author": "Beard",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "gilera/15P_1P10_V1.03.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P10_V1.03.zip",
-    "origin_zip": "15P_1P10_V1.03.zip",
-    "sha256": "a33ca048e09b62a3ee5c038490e856a29478eb736f91eebc8930135abbc59497",
-    "title": "Magnetti Marelli IAW 15P 1P10",
-    "author": "Beard Meinolf",
-    "version": "1.03",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "gasgas/15P_GasGasFE400_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_GasGasFE400_V1.00.zip",
-    "origin_zip": "15P_GasGasFE400_V1.00.zip",
-    "sha256": "bf7c3e973e73e714348800684d136da97d5e47cecae8edbef96e871770328d9e",
-    "title": "",
-    "author": "",
-    "version": "",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15RC_EEPROM_V1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_EEPROM_V1.01.zip",
-    "origin_zip": "15RC_EEPROM_V1.01.zip",
-    "sha256": "dee03d8b446f6a1d5c17317ef9faac9cdb1b3dcff2d11098fd049467572d899c",
-    "title": "IAW 15RC EEPROM",
-    "author": "Beard",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15RC_GuzziDiag_1100_V2.17.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_1100_V2.17.zip",
-    "origin_zip": "15RC_GuzziDiag_1100_V2.17.zip",
-    "sha256": "197a374ba2f3f374f418fe63bd35096f6d041a4b6a4211bce7af75ceb084e6e2",
-    "title": "IAW 15RC V11 / California 1100",
-    "author": "DiLo / Pauldaytona / Beard",
-    "version": "2.17",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/15RC_GuzziDiag_V7_V2.17.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_V7_V2.17.zip",
-    "origin_zip": "15RC_GuzziDiag_V7_V2.17.zip",
-    "sha256": "900221f3f0f5810994d758c609dbdfd4bd3b66d545eb85d341f36d6dbdca7902",
-    "title": "IAW 15RC V7",
-    "author": "DiLo / Pauldaytona / Beard",
-    "version": "2.17",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/16M_Duc748_916S_64k_V1.1.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_Duc748_916S_64k_V1.1.zip",
-    "origin_zip": "16M_Duc748_916S_64k_V1.1.zip",
-    "sha256": "6d455f36e53a81f15ba8a1e3e97ca6bd5bbfab00a2e19370a5d83b7bede2246c",
-    "title": "16M Ducati  748, SP, 916 Biposto",
-    "author": "Gerd J.",
-    "version": "1.1",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_32k_V1.23.zip",
-    "origin_zip": "16M_GuzziDiag_32k_V1.23.zip",
-    "sha256": "ffece2061a2dbf3a162a7af2d96b8937ea228070de4133d673d69bbc6e9a6e42",
-    "title": "Moto Guzzi 16M",
-    "author": "beard, gerdj",
-    "version": "1.23",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
-    "origin_zip": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
-    "sha256": "9de7a2101771ec50489ee3cc7af8f5ee7dd0d2496114832ab4152a7c4a195c15",
-    "title": "Moto Guzzi 16M",
-    "author": "beard",
-    "version": "1.21",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/16M_GuzziDiag_64k_V1.23.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.23.zip",
-    "origin_zip": "16M_GuzziDiag_64k_V1.23.zip",
-    "sha256": "cc17d9edd4d0aa4f620afb6a2b4715f04b8f1d836266f3ed58f3c0a7de963d7f",
-    "title": "Moto Guzzi 16M",
-    "author": "beard, gerdj",
-    "version": "1.23",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/59M_Ducati_1000SS_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_1000SS_V1.28.zip",
-    "origin_zip": "59M_Ducati_1000SS_V1.28.zip",
-    "sha256": "303894198e527d837699fc7cf5f57d4fdefaf4d64a9a41fec9170543ab7641d8",
-    "title": "59M Ducati 1000SS",
-    "author": "Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/59M_Ducati_ST4S_2003_1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_ST4S_2003_1.01.xdf.zip",
-    "origin_zip": "59M_Ducati_ST4S_2003_1.01.xdf.zip",
-    "sha256": "efb73aba4841e1720ce6c24a5ddc941c184416e8d4e2fbdd425116ad1667841d",
-    "title": "59M 2003 Ducati ST4S,800SS,1000SS",
-    "author": "Beard Meinolf",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/59M_Monster S4_2002_96508702B_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_2002_96508702B_V1.28.zip",
-    "origin_zip": "59M_Monster S4_2002_96508702B_V1.28.zip",
-    "sha256": "d1a66314a102dccb0d501e1de6e2cedf8b72112ff11c68fe62b3faa6793f082b",
-    "title": "59M",
-    "author": "Pauldaytona",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/59M_SS-800_28640671A_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_SS-800_28640671A_V1.28.zip",
-    "origin_zip": "59M_SS-800_28640671A_V1.28.zip",
-    "sha256": "a425ffe343add8f4a93b4d41559c32c0dd8a09745eb0a716094ad0119f1a10b2",
-    "title": "59M",
-    "author": "Pauldaytona",
-    "version": "1.27",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_1198SP_96520411B_2.2.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_1198SP_96520411B_2.2.zip",
-    "origin_zip": "5AM_1198SP_96520411B_2.2.zip",
-    "sha256": "29fdf7c3afa80a92c221ba74c369b9c73db9b31048ee6762af96b7f4d36ea3f8",
-    "title": "Ducati 1198",
-    "author": "Beard Pauldaytona / ZetaTre / Meinolf",
-    "version": "2.20",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "aprilia/5AM_Aprilia_SRV850_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_SRV850_V1.00.zip",
-    "origin_zip": "5AM_Aprilia_SRV850_V1.00.zip",
-    "sha256": "05a5611cc3cf0146f495c45a237cba205ae7bf4412726500bc1e6e06275eb28b",
-    "title": "5AM Aprilia SRV 850",
-    "author": "Meinolf",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_1098R_22C3_013_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098R_22C3_013_V1.28.zip",
-    "origin_zip": "5AM_Ducati_1098R_22C3_013_V1.28.zip",
-    "sha256": "0133ec9f61f3ba490f78fa22e7537d9ae47fd4e0acff31ef6d2c741af8d42d48",
-    "title": "Two Lambda1198 XDF",
-    "author": "Beard Pauldaytona",
-    "version": "1.27",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_1098_S_DP_V1.1.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098_S_DP_V1.1.zip",
-    "origin_zip": "5AM_Ducati_1098_S_DP_V1.1.zip",
-    "sha256": "9626ea8ec72e7449cdec6863ecc82d4093be6962549f42d949fadf877e02a347",
-    "title": "IAW 5AM file for Ducati 1098 Std + DP",
-    "author": "Pauldaytona, Gerd_J",
-    "version": "V1.1",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_1198S_3213_PQ58_V1.27.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
-    "origin_zip": "5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
-    "sha256": "78b8e0f77742498991bb2c52f3902a49691ab2a8f589669ac13825051a237778",
-    "title": "Two Lambda1198 XDF",
-    "author": "Beard Pauldaytona",
-    "version": "1.27",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_1198_328641831D_V1.27.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_328641831D_V1.27.zip",
-    "origin_zip": "5AM_Ducati_1198_328641831D_V1.27.zip",
-    "sha256": "76f7845bc7e8efc5abbe5faff153c7b163df032fa7c13d57d8ab799b4d873451",
-    "title": "Two Lambda 1198 XDF",
-    "author": "Beard Pauldaytona",
-    "version": "1.27",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_1198_DP_V1.27.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_DP_V1.27.zip",
-    "origin_zip": "5AM_Ducati_1198_DP_V1.27.zip",
-    "sha256": "b7d32dd2505374be1497bca37c8edbf7eda12b7722e523f4139ac60524450fa9",
-    "title": "IWA5AMHW610 96520311B XDF",
-    "author": "Beard Pauldaytona Bmo",
-    "version": "1.27",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
-    "origin_zip": "5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
-    "sha256": "33deb1a9b3efa9ca8eb2f6b2b5e21dc7cac7e402842cbf688c08e4d677cfac60",
-    "title": "IAW 5AM file for Ducati 848",
-    "author": "pauldaytona",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
-    "origin_zip": "5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
-    "sha256": "901c599ddf525d19b5b7603ef5a7e45df73798d76581ff1e6da64e1b8a047c01",
-    "title": "IAW 5AM file for Ducati 848",
-    "author": "pauldaytona",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_848_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_V1.0.zip",
-    "origin_zip": "5AM_Ducati_848_V1.0.zip",
-    "sha256": "ac6e7c95e83e41b42ffa3c8ffadc18f1e59547937a1401e42d1f885693282eea",
-    "title": "IAW 5AM file for Ducati 848",
-    "author": "",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_Hypermotard_1100_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Hypermotard_1100_V1.0.zip",
-    "origin_zip": "5AM_Ducati_Hypermotard_1100_V1.0.zip",
-    "sha256": "78e106977ef2b25c76e1fba31f98d2a12d184bdc2ca4ac592f9d2bbafb06bcf4",
-    "title": "IAW 5AM file for Ducati Hypermotard 1100",
-    "author": "Beard",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_MTS1000_HW103_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW103_V1.0.zip",
-    "origin_zip": "5AM_Ducati_MTS1000_HW103_V1.0.zip",
-    "sha256": "32d839df1db637fca1eefbd5e131e725cdbdf967b070fcbf6d74206e702f2007",
-    "title": "IAW 5AM file for Ducati 1098",
-    "author": "",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_MTS1000_HW610_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW610_V1.0.zip",
-    "origin_zip": "5AM_Ducati_MTS1000_HW610_V1.0.zip",
-    "sha256": "6fd3de622c0f465d5031bc7eb9c5952e92ccc2115aaffec19a4e1acb6636914a",
-    "title": "IAW 5AM file for Ducati MTS 1000 HW610",
-    "author": "",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_Multistrada_1100_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Multistrada_1100_V1.28.zip",
-    "origin_zip": "5AM_Ducati_Multistrada_1100_V1.28.zip",
-    "sha256": "d338d500fe096131660c0793efd5e9e146f5a806e93ab8c18b6eb32b72735fea",
-    "title": "5AM with one Lambda",
-    "author": "Pauldaytona Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_S2_1000R_DP_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_1000R_DP_V1.28.zip",
-    "origin_zip": "5AM_Ducati_S2_1000R_DP_V1.28.zip",
-    "sha256": "35cac57f7bd1ad5e64d14fce42471bc1853323f713013ff6131a0082a9769527",
-    "title": "5AM with one Lambda",
-    "author": "Pauldaytona Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_S2_800R_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_800R_V1.28.zip",
-    "origin_zip": "5AM_Ducati_S2_800R_V1.28.zip",
-    "sha256": "aa314426b9af61844853302274b5d869da60f1ee54fd517e13d70781eae3adc3",
-    "title": "5AM with one Lambda",
-    "author": "Pauldaytona Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
-    "origin_zip": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
-    "sha256": "f2d2957266f934dee9e1ab7437aeb8d77699854ce4e5613707fc2b35535a7e54",
-    "title": "IAW 5AM file for Ducati S4R HW610",
-    "author": "",
-    "version": "V1.0",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
-    "origin_zip": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
-    "sha256": "c1ff0fd526ed43024291ef9fd346a676c291dfcbf19ab40ac18adbef6526edce",
-    "title": "5AM Ducati (one Lambda) + corrections",
-    "author": "Impulsive_Duc Pauldaytona Beard",
-    "version": "1.35",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
-    "origin_zip": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
-    "sha256": "5af35df92a19c4d5a390c8ab3c3273dedd05e9a12c09099a4ac62e9e51ad8c85",
-    "title": "5AM Ducati (one Lambda) + corrections",
-    "author": "Impulsive_Duc Pauldaytona Beard",
-    "version": "1.32",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
-    "origin_zip": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
-    "sha256": "a0ef34eb75e691f9035cbe24267af69099b3060a1e1f160f545a58abcc7c17ac",
-    "title": "5AM Ducati (one Lambda) + corrections",
-    "author": "Impulsive_Duc Pauldaytona Beard",
-    "version": "1.35",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_SF_Serie_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SF_Serie_V1.28.zip",
-    "origin_zip": "5AM_Ducati_SF_Serie_V1.28.zip",
-    "sha256": "88beac656b4a274140d69d5768a530c686c6b91a524607a046769b90b23b32eb",
-    "title": "5AM with two Lambda",
-    "author": "Pauldaytona Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
-    "origin_zip": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
-    "sha256": "aa7f5fe591b4cfffa3026d854164db9ec52cadb8db1d9d7af7d512c70162931c",
-    "title": "5AM Ducati 2235SD01 96517506B",
-    "author": "Pauldaytona Beard",
-    "version": "1.28",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/5AM_EEPROM_V1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_EEPROM_V1.01.zip",
-    "origin_zip": "5AM_EEPROM_V1.01.zip",
-    "sha256": "6983f0d884bb2f327af2936e3b86666076241a281b32e762eb0eecfcb9bb21e7",
-    "title": "IAW5AM EEPROM",
-    "author": "Beard",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "gilera/5AM_Gilera_GP800_V1.05.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Gilera_GP800_V1.05.zip",
-    "origin_zip": "5AM_Gilera_GP800_V1.05.zip",
-    "sha256": "5e683b3ce16ce1b4039b5ed23c15dc5fef0f063e34623eb721acf3c3982bde54",
-    "title": "",
-    "author": "Beard",
-    "version": "1.05",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/5AM_GuzziDiag_One_Lambda_V1.41.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_One_Lambda_V1.41.zip",
-    "origin_zip": "5AM_GuzziDiag_One_Lambda_V1.41.zip",
-    "sha256": "a53f2a3cf772d61ebc5a071909363b449d96dbed69b3036f3b253080a173bac0",
-    "title": "5AM with one Lambda",
-    "author": "Beard Pauldaytona Meinolf John",
-    "version": "1.41",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_Two_Lambda_V1.40.zip",
-    "origin_zip": "5AM_GuzziDiag_Two_Lambda_V1.40.zip",
-    "sha256": "988369cc3db349043a91f014ccc1229224e4a71a5963a21c0726247c13047e6f",
-    "title": "Two Lambda Guzzi XDF",
-    "author": "Beard Pauldaytona Meinolf",
-    "version": "1.40",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "morini/5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
-    "origin_zip": "5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
-    "sha256": "378c0351bc4578cc49016530d629553c07443954f54a6f2742c239cb3667848f",
-    "title": "Two Lambda Morini Corsaroi XDF",
-    "author": "Beard Pauldaytona",
-    "version": "1.31",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "morini/5AM_Morini_Corsaro_V1.25.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_V1.25.zip",
-    "origin_zip": "5AM_Morini_Corsaro_V1.25.zip",
-    "sha256": "31874e90f98e80c18ee5ac7dfade0255dca6578eb7d72ec869fb465e45c194b9",
-    "title": "5AM Morini GP with one Lambda",
-    "author": "Beard Pauldaytona Meinolf",
-    "version": "1.25",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "morini/5AM_Morini_GP_2_Lambda_V1.22.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_GP_2_Lambda_V1.22.zip",
-    "origin_zip": "5AM_Morini_GP_2_Lambda_V1.22.zip",
-    "sha256": "c850ff147a77869235f769dbbd17629b373e84548b93fadf55023ba86f43a9b0",
-    "title": "5AM  Morini GP with two Lambda",
-    "author": "Beard Pauldaytona",
-    "version": "1.22",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "morini/5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
-    "origin_zip": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
-    "sha256": "b629ae6ce0ff499176ecc43b69b4ec281cb0afd64f4e7b9d09c67167691b5703",
-    "title": "5AM Morini GP with one Lambda",
-    "author": "Beard Pauldaytona Meinolf",
-    "version": "1.25",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_6404XXxx_V0.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6404XXxx_V0.15.zip",
-    "origin_zip": "7SM_RSV4_6404XXxx_V0.15.zip",
-    "sha256": "1635544a8b43ac677c9c406d50b889b6cca1d1f06d9596988996c890bdacdac6",
-    "title": "7SM Aprilia RSV4 2016",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.15",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "bmw/MBC1_BMW_C600_V1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_BMW_C600_V1.01.zip",
-    "origin_zip": "MBC1_BMW_C600_V1.01.zip",
-    "sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb",
-    "title": "BMW MBC1 00268L63/8543645",
-    "author": "meinolf",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "husqvarna/MBC1_Nuda_900_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_Nuda_900_V1.00.zip",
-    "origin_zip": "MBC1_Nuda_900_V1.00.zip",
-    "sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf",
-    "title": "Husqvarna MBC1",
-    "author": "meinolf / beard",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIU1_CM081701_22A3GS14_V0.03.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIU1_CM081701_22A3GS14_V0.03.zip",
-    "origin_zip": "MIU1_CM081701_22A3GS14_V0.03.zip",
-    "sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0",
-    "title": "MIU1 CM081701 22A3GS14",
-    "author": "beard",
-    "version": "0.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "aprilia/MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
-    "origin_zip": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
-    "sha256": "a8911c57248dbfde58a921855b38ee3de6f2da2e968e9f00741b58f43ed72643",
-    "title": "Aprilia SR Max 300ie",
-    "author": "beard pauldaytona",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "malaguti/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
-    "origin_zip": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
-    "sha256": "4b9d610e8f422eef6ddf701ff818cf84a394f3525ebf7b4c6e687d3bcda917dc",
-    "title": "MIUG3 Malaguti XTM 125",
-    "author": "beard",
-    "version": "1.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/MIUG3_MotoGuzzi_V7II_V1.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7II_V1.15.zip",
-    "origin_zip": "MIUG3_MotoGuzzi_V7II_V1.15.zip",
-    "sha256": "fbdbd06ad782b7aed667fb120f642e1865bd187edb0b63541d05012616299fe4",
-    "title": "Moto Guzzi MIUG3 V7 III",
-    "author": "beard pauldaytona meinolf",
-    "version": "1.15",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/MIUG3_MotoGuzzi_V7_V1.10.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7_V1.10.zip",
-    "origin_zip": "MIUG3_MotoGuzzi_V7_V1.10.zip",
-    "sha256": "6c64bf986dd8e44c1c7fd5ad87edffd79acc4ef966bb1f8212f68831b19b6d5b",
-    "title": "Moto Guzzi MIUG3 Nevada",
-    "author": "beard pauldaytona",
-    "version": "1.09",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_34B9BU42_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_34B9BU42_V1.00.zip",
-    "origin_zip": "MIUG3_Piaggio_34B9BU42_V1.00.zip",
-    "sha256": "b5621bbbdd9a2acca15fde59136b4415a30596ca261a9dcf2f408d2a26b9013f",
-    "title": "Piaggio Beverly 350 MIUG3 34B9BU42",
-    "author": "beard",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_4528BU53_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4528BU53_V1.00.zip",
-    "origin_zip": "MIUG3_Piaggio_4528BU53_V1.00.zip",
-    "sha256": "8ff0dad8befc19cc3e2d2d0501d265546fe5e448e482edda61e10358fd55975f",
-    "title": "Piaggio Beverly MIUG3",
-    "author": "beard",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
-    "origin_zip": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
-    "sha256": "cb30675ee31c3b90662083e9232eea271ad3180465dd2163f88147e2dee4064d",
-    "title": "Piaggio Fly 3V MIUG3",
-    "author": "gelos, beard, Paul",
-    "version": "1.04",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
-    "origin_zip": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
-    "sha256": "55efa7f44aeed8b2f1bc1dabea759913b999c1b53fe80c41fb848e62a70c9c61",
-    "title": "GTS300 MIUG3",
-    "author": "gelos, beard, pauldaytona",
-    "version": "1.04",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_Fly_3V_V1.01.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_Fly_3V_V1.01.zip",
-    "origin_zip": "MIUG3_Piaggio_Fly_3V_V1.01.zip",
-    "sha256": "aeba3bc30860b0e3e92ff9fb8b12e9b3a9ebeb0216674758ebabf51e1c852ddf",
-    "title": "Piaggio Fly 3V MIUG3",
-    "author": "beard",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
-    "origin_zip": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
-    "sha256": "fbab3ef70b8d72d4c7e1d04c06e2e15abcf282ea499b607dece2a91be8127aba",
-    "title": "GTS300 MIUG3",
-    "author": "gelos, beard, pauldaytona",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
-    "origin_zip": "MIUG3_Piaggio_GTS300_V2_V1.03.zip",
-    "sha256": "c953deca62585edefb229f02140bc09cb2df1e306357eafcbd554c0e8fda1407",
-    "title": "GTS300 MIUG3",
-    "author": "gelos, beard, pauldaytona",
-    "version": "1.03",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "scomadi/MIUG3_Scomadi_200_V0.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Scomadi_200_V0.02.zip",
-    "origin_zip": "MIUG3_Scomadi_200_V0.02.zip",
-    "sha256": "9551a6210691c7fa8c60e02216c9e307aad676e86f03c44788117e8564815470",
-    "title": "Scomadi 200",
-    "author": "beard",
-    "version": "0.02",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P8_GuzziDiag_32k_V1.30.zip",
-    "origin_zip": "P8_GuzziDiag_32k_V1.30.zip",
-    "sha256": "1957f3bb020b486be2d00db5fb1e20622a804322a95d21abfe21930c9734694b",
-    "title": "Moto Guzzi IAW P8",
-    "author": "beard, DesmoErnie",
-    "version": "1.30",
-    "imported_utc": "2026-10-06T02:20:17Z",
-    "verified_parse": true
-  },
-  "aprilia/5AM_Aprilia_GP850_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_GP850_V1.00.zip",
-    "origin_zip": "5AM_Aprilia_GP850_V1.00.zip",
-    "sha256": "5faa1272cf6b8f70a9811b26dcc2460db3bb967385e0808d0a60e6434fcf2e2d",
-    "title": "5AM Aprilia GP 850",
-    "author": "Meinolf",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/5AM_Aprilia_Mana_V1.38.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_Mana_V1.38.ZIP",
-    "origin_zip": "5AM_Aprilia_Mana_V1.38.ZIP",
-    "sha256": "188fd543b639a7e7260245773466598dce5261c641e4333581abdb4ba17ab82c",
-    "title": "5AM Aprilia Mana",
-    "author": "Meinolf",
-    "version": "1.38 long",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_Caponord_1200_1050Fxxx.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Caponord_1200_1050Fxxx.zip",
-    "origin_zip": "7SM_Caponord_1200_1050Fxxx.zip",
-    "sha256": "41fb9c0820c75d132040c6649939cd9435f605ecd2e0463952ec992296f28937",
-    "title": "7SM Aprilia Caponord 1200",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.12",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
-    "origin_zip": "7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
-    "sha256": "f9fda80b3ca9f86cf9925f248574f2006e811250de3938511a049253d4a82468",
-    "title": "7SM Aprilia Dorsoduro 1200",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.14",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
-    "origin_zip": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
-    "sha256": "c8eff6fd398959fda111a8282abcff0f9aa7175cc8ff5aafc34da2cf0fbc75ab",
-    "title": "7SM California 1400 Euro3 CM228201 HW100",
-    "author": "Meinolf",
-    "version": "1.04",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/7SM_MotoGuzzi_1400_EURO4_V1.04.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
-    "origin_zip": "7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
-    "sha256": "fb00ca5699a4487b5c08965e734a4c53d6984ddd08801f19ee947434f0f2e507",
-    "title": "7SM California 1400 Euro3 CM267201 HW310",
-    "author": "Meinolf",
-    "version": "1.04",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/7SM_MotoGuzzi_1400_MGX21_V0.14.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
-    "origin_zip": "7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
-    "sha256": "a53110225e0297fc8cc0d3b36c96ffd9e69e129e67343cedd30a9a2feeef9b2b",
-    "title": "7SM California 1400 CM267202_75B8C2AS MGX21",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.12",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
-    "origin_zip": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
-    "sha256": "ef3511291144681f3bad700d5513690f4f10c41e85fbe7b74f73fe3e4b231630",
-    "title": "7SM V85TT HW320",
-    "author": "Meinolf / beard",
-    "version": "1.07",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_40xxXXxx_V0.12.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_40xxXXxx_V0.12.zip",
-    "origin_zip": "7SM_RSV4_40xxXXxx_V0.12.zip",
-    "sha256": "7de8f76cf1c401183a206d1ca26ecab259414ed1a6cc123569d4352f7d17c266",
-    "title": "7SM Aprilia RSV4 2009",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.12",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_6403XXxx_V0.13.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6403XXxx_V0.13.zip",
-    "origin_zip": "7SM_RSV4_6403XXxx_V0.13.zip",
-    "sha256": "4fb3bd314bdf15121591c2726fdab2767f277d1c9bc4e409f5619da6b682556a",
-    "title": "7SM Aprilia RSV4 2015",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.13",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
-    "origin_zip": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
-    "sha256": "6ac6b4b2fa63a52a538ab0c9e4c520b4161c03ab0b94636cf1e59e8be9211cf1",
-    "title": "Aprilia RS4 125 MIUG3",
-    "author": "beard",
-    "version": "1.01",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
-    "origin_zip": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
-    "sha256": "10a4678a87dda463222f16fe0d4b9cfc0e7ac24034bf9ddb09bcbdedf0872ed1",
-    "title": "Aprilia RS4 MIUG3",
-    "author": "Gabro",
-    "version": "1.00",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "aprilia/MIUG3_Aprilia_SX125_464EA105_V1.00.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
-    "origin_zip": "MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
-    "sha256": "62493d3f683701ab2b8928a8e06a23447cacca444588daab841c064b2238b2e1",
-    "title": "Aprilia SX125 MIUG3 464EA105",
-    "author": "beard pauldaytona",
-    "version": "1.0",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/MIUG3_MotoGuzzi_V7III_V1.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7III_V1.15.zip",
-    "origin_zip": "MIUG3_MotoGuzzi_V7III_V1.15.zip",
-    "sha256": "27f7ab55a5655389e0457f9eba699d2c04f5ef58a13f1d1e77b022164e5c0f03",
-    "title": "Moto Guzzi MIUG3 V7 III",
-    "author": "beard pauldaytona meinolf",
-    "version": "1.15",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
-    "origin_zip": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
-    "sha256": "7e33bc2c719d06283f9cb06bd381fd6f2c389f86511029c9be0267e016e10e0c",
-    "title": "Moto Guzzi MIUG3 V9",
-    "author": "beard pauldaytona",
-    "version": "1.09",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "moto_guzzi/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
-    "origin_zip": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
-    "sha256": "80cefabf65f17f4448a18aeffcbfc3a5788baa6c5b4375734d79907acfafeb8a",
-    "title": "Moto Guzzi MIUG3 V9",
-    "author": "beard pauldaytona",
-    "version": "1.09",
-    "imported_utc": "2026-10-06T03:11:49Z",
-    "verified_parse": true
-  },
-  "ducati/59M_Monster S4_28640191B_V1.30.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_28640191B_V1.30.zip",
-    "origin_zip": "59M_Monster S4_28640191B_V1.30.zip",
-    "sha256": "d7232abe727eb4352e39ff1607db51905802a9fc1c9c4144a842576f732716e9",
-    "title": "59M",
-    "author": "Pauldaytona / beard",
-    "version": "1.30",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_1037AH01_V1.03.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1037AH01_V1.03.zip",
-    "origin_zip": "7SM_RSV4_1037AH01_V1.03.zip",
-    "sha256": "fadec499563171e09b524d19af3d4ba37359b8c98229c0ba41b36d5ad52898b3",
-    "title": "7SM Aprilia RSV4 2012",
-    "author": "Beetle, Beard, Pauldaytona, Meinolf",
-    "version": "1.03",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_1338XXxx_V0.14.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1338XXxx_V0.14.zip",
-    "origin_zip": "7SM_RSV4_1338XXxx_V0.14.zip",
-    "sha256": "2af2607b10aa75bb8397c5e187112f341d9f8390ae53332594d08da604eb90ae",
-    "title": "7SM Aprilia RSV4 2012",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.14",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_13A9XXxx_V0.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_13A9XXxx_V0.15.zip",
-    "origin_zip": "7SM_RSV4_13A9XXxx_V0.15.zip",
-    "sha256": "87bf77a4e0afce9c7dc6948ea9837e8283a70bd6d7ba9cd1455a08e68410f1da",
-    "title": "7SM Aprilia RSV4 2014",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.15",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_7614XXxx_V0.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7614XXxx_V0.15.zip",
-    "origin_zip": "7SM_RSV4_7614XXxx_V0.15.zip",
-    "sha256": "b652d4e52866d1d36baad16d0d01e8ce41e838e95828c420002f0e3ea1983e8b",
-    "title": "7SM Aprilia RSV4 76xxXXxx",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.15",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "aprilia/7SM_RSV4_7617XXxx_V0.15.xdf": {
-    "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7617XXxx_V0.15.zip",
-    "origin_zip": "7SM_RSV4_7617XXxx_V0.15.zip",
-    "sha256": "7b1beaa6ae174d7ad303ac8279a9d197c9b8cf88cec0f9cd0836f38986e497ca",
-    "title": "7SM Aprilia RSV4 7617XXxx",
-    "author": "Beetle, Beard, Pauldaytona",
-    "version": "0.15",
-    "imported_utc": "2026-10-06T03:30:10Z",
-    "verified_parse": true
-  },
-  "honda/CBR1000RR_2012_US.xdf": {
-    "source_url": "https://github.com/roccofz1/HondaECU/blob/dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109/definitions/xdf/CBR1000RR_2012_US.xdf",
-    "origin_zip": null,
-    "sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415",
-    "title": "CBR1000RR 2012 US",
-    "author": "Ryan Hope / HondaECU contributors (repository history)",
-    "version": "1.00",
-    "imported_utc": "2026-10-29",
-    "verified_parse": true,
-    "license": "GPL-3.0 repository license; see LICENSES/HondaECU-GPL-3.0.txt"
-  },
-  "honda/38770-MEL.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR1000RR_MEL_2006-2007/38770-MEL.xdf",
-    "sha256": "7a0a9acd5e721d534f79a44e4796bb1fe42441fbe1e16a5ee948e1718e4dfedf",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-MGZ.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MGZ_2013-2016/38770-MGZ.xdf",
-    "sha256": "9679717ea6fd44a8fda99e1bf161976a9a24d2f1dd5c30d8ee35cc9285329364",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-MJW.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MJW_2017-2018/38770-MJW.xdf",
-    "sha256": "c47afb4a22038150d9f9b04c285e5702b20116bccda74636c87f55a5bb16814d",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-KYK-D12.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF110F_KYK_2019/38770-KYK-D12.xdf",
-    "sha256": "0849ebc1173d206dc55ca1ed6ec614e7eb8477cdb9c6b899aa4316c059ac384d",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-MKE-DataSettings.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF450R_MKE_2017-2019/38770-MKE-DataSettings.xdf",
-    "sha256": "9c26e69f09bfbec507736c8e9b65b0e81fcab3beaedfb38a0c1f9916103590d6",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-K26-911.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2013-2016/38770-K26-911.xdf",
-    "sha256": "92bafa58e80e86092aac05e1849c0a478fc7ab96406de20dbd686462443590ee",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-K26-B13.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-B13.xdf",
-    "sha256": "0843dfa6f65ee9756bd5a860405fce48ed784a99e5502d4398911e518f4df95d",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-K26-C31.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-C31.xdf",
-    "sha256": "c9f20897170bfe1bd5638e9c3e77d3c0e4f50ff25f368d115c683b744fcce6a6",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/38770-K0F-A01.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/Z125M_K0F_2019/38770-K0F-A01.xdf",
-    "sha256": "6213d2281f9e519d12a71fedc397ed478f9e74cc72afce6eeef60dd7ba6864b1",
-    "title": "",
-    "author": "HondaECU contributors (repository-level attribution)",
-    "version": "",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
-  },
-  "honda/CB500_MGZ_A03_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MGZ_2013-2016/38770-MGZ.xdf",
-    "sha256": "8a40a493f0766bab53dfa74d4a34d4a473e126011eb770553ece598d88f61426",
-    "title": "CB500F / CBR500R MGZ-A03 research adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository)",
-    "note": "Changed missing-item byte-order default from little to big based on observed 800–9300 RPM axis in source A03 image; added checksum-provider declaration. No hardware validation."
-  },
-  "buell/BUEIB_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13",
-    "title": "BUEIB / BUEIC / B2RIB EEPROM four-map adaptation",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEGC_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "b417b91afa7566f3aac242864017c54f8b25357f96f065088d50fcf43c11170a",
-    "title": "BUEGC EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEIA_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "be63b340ce06195f08a573689bef92b6f4de6654b107d9cb28aac69cbe2688a2",
-    "title": "BUEIA EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEJA_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef",
-    "title": "BUEJA / BUEKA EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUECB_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2",
-    "title": "BUECB EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEGB_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1",
-    "title": "BUEGB EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/B3R1D_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "0cb59ea569e6f1cecaead7590314a82120bff3a67234f061dd665f4fa4b1e913",
-    "title": "B3R1D / BUE1D EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/B3R2D_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1",
-    "title": "B3R2D / BUE2D EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/B3R3D_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "53e13f881cc580e4b4acac308afb00f2f7b4cb9a28789540ae9252a2b133554e",
-    "title": "B3R3D / BUE3D EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEOD_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948",
-    "title": "BUEOD EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEWD_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "ee7f058de44f71a7f782affea117af6379da4d0cdb86de5e6511e73c7f6c9b8c",
-    "title": "BUEWD EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEYD_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac",
-    "title": "BUEYD EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "buell/BUEZD_source_research.xdf": {
-    "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
-    "sha256": "b0f228b84a559179122bb623302b2aab95abafa00fa9b9bed8b31cf25e4a4e64",
-    "title": "BUEZD EEPROM four-map source adaptation (research only)",
-    "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
-    "version": "0.1",
-    "verified_parse": true,
-    "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
-    "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
-  },
-  "honda/HONDA_VFR1200F_MGE_773.xdf": {
-    "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-773.xdf",
-    "sha256": "34c115c5989d38a8caf61b19212301e79cc2bed149efca59565ab1c750dde19a",
-    "title": "Honda VFR1200F 2010 NA 38770-MGE-773",
-    "author": "Alex Kovalevich",
-    "version": "1.0.0-RC1",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
-    "note": "Original source XDF unchanged; selected labels and scaling may be uncertain. No firmware bundled. Research only; GuzziOnBoard hardware untested."
-  },
-  "honda/HONDA_VFR1200F_MGE_701.xdf": {
-    "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-701.xdf",
-    "sha256": "e96e3c5727416417970d35838d5dd581aa3e87d388e2ecc2f332b11222e7eb7a",
-    "title": "Honda VFR1200F 2010 NA 38770-MGE-773",
-    "author": "Alex Kovalevich",
-    "version": "1.0.0-RC1",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
-    "note": "Filename MGE-701 conflicts with embedded title MGE-773; fitment unverified. Original source XDF unchanged; source values can be uncertain. No firmware bundled."
-  },
-  "honda/HONDA_VFR1200F_MGE_D41.xdf": {
-    "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-D41.xdf",
-    "sha256": "890d5d6408ad58abe2db95bed856ab6b05f3f353bd110d9ecc9f2fb9ec33bf57",
-    "title": "Honda VFR1200F 2013 German 38770-MGE-D41",
-    "author": "Alex Kovalevich",
-    "version": "1.0.0-RC1",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
-    "note": "Source title names a 2013 German MGE-D41; do not generalize. Original source XDF unchanged; source values can be uncertain. No firmware bundled."
-  },
-  "honda/CBR1000RR_MEL_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR1000RR_MEL_2006-2007/38770-MEL.xdf",
-    "sha256": "6e9a948646094ae3041374023dfebf8169059bfd25ea7b702366c7a2e6e20cd8",
-    "title": "CBR1000RR 2006-2007 MEL offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda MEL checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/CB500_MJW_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MJW_2017-2018/38770-MJW.xdf",
-    "sha256": "05ff5586cd5af3ac70ff6edd9ba64d201f64d05d9c71cdbaff0d4c99ae1fcc54",
-    "title": "CB500F / CBR500R 2017-2018 MJW offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda MJW checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/CRF110F_KYK_D12_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF110F_KYK_2019/38770-KYK-D12.xdf",
-    "sha256": "134c58736f713d283cbe8f496ace6a60ecd9ac90cc848b5a9c41824ed5511033",
-    "title": "CRF110F 2019 KYK-D12 offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda KYK-D12 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/MSX125_K26_911_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2013-2016/38770-K26-911.xdf",
-    "sha256": "3753460641a6aa64b2b2d0114a1efb81c68ce8a6324746b8a082e4dcbd6206ba",
-    "title": "MSX125 / Grom 2013-2015 K26-911 offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda K26-911 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/MSX125_K26_B13_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-B13.xdf",
-    "sha256": "7de3a66dc09c071cc5f59afcce3b2982066c5453ff8291f9826517db638b0752",
-    "title": "MSX125 / Grom SF 2016-2019 K26-B13 offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda K26-B13 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/MSX125_K26_C31_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-C31.xdf",
-    "sha256": "bea344590ea70b1eb9c051c03a5c3dfec9a97a6bbf59fcdde0dc69dddb248310",
-    "title": "MSX125 / Grom SF 2016-2019 K26-C31 offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda K26-C31 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  },
-  "honda/Z125M_K0F_A01_gob.xdf": {
-    "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/Z125M_K0F_2019/38770-K0F-A01.xdf",
-    "sha256": "ae9d8f7a9d107a19a478a04f339976759dcbe2e54d526d5e46c8e0cc04281946",
-    "title": "Monkey 125 / Z125M 2018-2021 K0F-A01 offline adaptation",
-    "author": "HondaECU contributors; adapted by GuzziOnBoard",
-    "version": "GuzziOnBoard 1",
-    "imported_utc": "2026-11-25",
-    "verified_parse": true,
-    "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
-    "note": "Added checksum-provider declaration (Honda K0F-A01 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
-  }
+ "moto_guzzi/P7_GuzziDiag_16k_V1.26.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_GuzziDiag_16k_V1.26.zip",
+  "origin_zip": "P7_GuzziDiag_16k_V1.26.zip",
+  "sha256": "bd51e7d279ecad4d538dfa226bb200888cb27ebf90c8fd657f6e3fb0a51506d1",
+  "title": "Moto Guzzi P7",
+  "author": "beard",
+  "version": "1.26",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15M_428_00_GuzziDiag_V2.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_428_00_GuzziDiag_V2.28.zip",
+  "origin_zip": "15M_428_00_GuzziDiag_V2.28.zip",
+  "sha256": "5f408a78e0cfd0b0bec7b60d6edcc75b07dbda83fab12dd52e993b5d5ecd1f3b",
+  "title": "15M for 61600.428.00",
+  "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
+  "version": "2.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15M_61600.381.00_Cali_V2.52.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_61600.381.00_Cali_V2.52.zip",
+  "origin_zip": "15M_61600.381.00_Cali_V2.52.zip",
+  "sha256": "ba93207e4b633043d92dfc084a54511b1f9e6d4d56bf17ff5a21531d0c09e8c0",
+  "title": "15M Marelli",
+  "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
+  "version": "2.47",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/15M_Ducati_750SS_V2.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_750SS_V2.28.zip",
+  "origin_zip": "15M_Ducati_750SS_V2.28.zip",
+  "sha256": "3558a069117c27fb3a620901e911d6f5e0dcb537c0d299a885a5f87cbccd56e6",
+  "title": "15M Marelli",
+  "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
+  "version": "2.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/15M_Ducati_M900_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_Ducati_M900_V1.0.zip",
+  "origin_zip": "15M_Ducati_M900_V1.0.zip",
+  "sha256": "413b4cac8c62bc9dfef3a8416e42cee239c4f3a54273a932d6024dfef06c5dcc",
+  "title": "15M Marelli",
+  "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
+  "version": "2.29",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15M_EEPROM_V1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_EEPROM_V1.01.zip",
+  "origin_zip": "15M_EEPROM_V1.01.zip",
+  "sha256": "6590f27fd01b6b3a764fb2d5700bd47f5e5f0f5788a6e8139e09d1736e0678c7",
+  "title": "IAW 15x EEPROM",
+  "author": "Beard",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15M_GuzziDiag_V2.32.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15M_GuzziDiag_V2.32.zip",
+  "origin_zip": "15M_GuzziDiag_V2.32.zip",
+  "sha256": "29e5c2e9502d5f973ad25b2a509b5f02f1097a85d230210156901a0a92917806",
+  "title": "15M Marelli",
+  "author": "916 RS / DiLo / pauldaytona / beard / Meinolf",
+  "version": "2.32",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "gasgas/15P_00_GasGas450_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGas450_V1.02.zip",
+  "origin_zip": "15P_00_GasGas450_V1.02.zip",
+  "sha256": "0cb0657b5796ef8a2301a5ca7846daaff8c0fa1209b338d9cbd74f623e8db64f",
+  "title": "Magnetti Marelli IAW 15P GasGas 450",
+  "author": "Beard",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "gasgas/15P_00_GasGasFSR450_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_00_GasGasFSR450_V1.02.zip",
+  "origin_zip": "15P_00_GasGasFSR450_V1.02.zip",
+  "sha256": "34b2572f263db467ab5bedbdc8b7817bcd70cad38ec43b9fe80b41d526322396",
+  "title": "Magnetti Marelli IAW 15P GasGas 450",
+  "author": "Beard",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/15P_1P0P_V1.03.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0P_V1.03.zip",
+  "origin_zip": "15P_1P0P_V1.03.zip",
+  "sha256": "3852ef3111fea96590062a960a11d392422f072c08eb11b442bf06853e2b0801",
+  "title": "Magnetti Marelli IAW 15P 1P10",
+  "author": "Beard Meinolf",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/15P_1P0T_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0T_V1.02.zip",
+  "origin_zip": "15P_1P0T_V1.02.zip",
+  "sha256": "03974e8cdd62533bdbdc16209ba9242c1836988d5e752a7514834561a07ba912",
+  "title": "Magnetti Marelli IAW 15P 1P0T",
+  "author": "Beard",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "aprilia/15P_1P0Z_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P0Z_V1.02.zip",
+  "origin_zip": "15P_1P0Z_V1.02.zip",
+  "sha256": "dd63d9379b0f4bccb48226e8dbc73a4f926983b68a00e93582a689e6d08c268d",
+  "title": "Magnetti Marelli IAW 15P 1P10",
+  "author": "Beard",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "gilera/15P_1P10_V1.03.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_1P10_V1.03.zip",
+  "origin_zip": "15P_1P10_V1.03.zip",
+  "sha256": "a33ca048e09b62a3ee5c038490e856a29478eb736f91eebc8930135abbc59497",
+  "title": "Magnetti Marelli IAW 15P 1P10",
+  "author": "Beard Meinolf",
+  "version": "1.03",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "gasgas/15P_GasGasFE400_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15P_GasGasFE400_V1.00.zip",
+  "origin_zip": "15P_GasGasFE400_V1.00.zip",
+  "sha256": "bf7c3e973e73e714348800684d136da97d5e47cecae8edbef96e871770328d9e",
+  "title": "",
+  "author": "",
+  "version": "",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15RC_EEPROM_V1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_EEPROM_V1.01.zip",
+  "origin_zip": "15RC_EEPROM_V1.01.zip",
+  "sha256": "dee03d8b446f6a1d5c17317ef9faac9cdb1b3dcff2d11098fd049467572d899c",
+  "title": "IAW 15RC EEPROM",
+  "author": "Beard",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15RC_GuzziDiag_1100_V2.17.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_1100_V2.17.zip",
+  "origin_zip": "15RC_GuzziDiag_1100_V2.17.zip",
+  "sha256": "197a374ba2f3f374f418fe63bd35096f6d041a4b6a4211bce7af75ceb084e6e2",
+  "title": "IAW 15RC V11 / California 1100",
+  "author": "DiLo / Pauldaytona / Beard",
+  "version": "2.17",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/15RC_GuzziDiag_V7_V2.17.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/15RC_GuzziDiag_V7_V2.17.zip",
+  "origin_zip": "15RC_GuzziDiag_V7_V2.17.zip",
+  "sha256": "900221f3f0f5810994d758c609dbdfd4bd3b66d545eb85d341f36d6dbdca7902",
+  "title": "IAW 15RC V7",
+  "author": "DiLo / Pauldaytona / Beard",
+  "version": "2.17",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/16M_Duc748_916S_64k_V1.1.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_Duc748_916S_64k_V1.1.zip",
+  "origin_zip": "16M_Duc748_916S_64k_V1.1.zip",
+  "sha256": "6d455f36e53a81f15ba8a1e3e97ca6bd5bbfab00a2e19370a5d83b7bede2246c",
+  "title": "16M Ducati  748, SP, 916 Biposto",
+  "author": "Gerd J.",
+  "version": "1.1",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/16M_GuzziDiag_32k_V1.23.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_32k_V1.23.zip",
+  "origin_zip": "16M_GuzziDiag_32k_V1.23.zip",
+  "sha256": "ffece2061a2dbf3a162a7af2d96b8937ea228070de4133d673d69bbc6e9a6e42",
+  "title": "Moto Guzzi 16M",
+  "author": "beard, gerdj",
+  "version": "1.23",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
+  "origin_zip": "16M_GuzziDiag_64k_V1.21-daytona-RS-Kit.zip",
+  "sha256": "9de7a2101771ec50489ee3cc7af8f5ee7dd0d2496114832ab4152a7c4a195c15",
+  "title": "Moto Guzzi 16M",
+  "author": "beard",
+  "version": "1.21",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/16M_GuzziDiag_64k_V1.23.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/16M_GuzziDiag_64k_V1.23.zip",
+  "origin_zip": "16M_GuzziDiag_64k_V1.23.zip",
+  "sha256": "cc17d9edd4d0aa4f620afb6a2b4715f04b8f1d836266f3ed58f3c0a7de963d7f",
+  "title": "Moto Guzzi 16M",
+  "author": "beard, gerdj",
+  "version": "1.23",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/59M_Ducati_1000SS_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_1000SS_V1.28.zip",
+  "origin_zip": "59M_Ducati_1000SS_V1.28.zip",
+  "sha256": "303894198e527d837699fc7cf5f57d4fdefaf4d64a9a41fec9170543ab7641d8",
+  "title": "59M Ducati 1000SS",
+  "author": "Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/59M_Ducati_ST4S_2003_1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Ducati_ST4S_2003_1.01.xdf.zip",
+  "origin_zip": "59M_Ducati_ST4S_2003_1.01.xdf.zip",
+  "sha256": "efb73aba4841e1720ce6c24a5ddc941c184416e8d4e2fbdd425116ad1667841d",
+  "title": "59M 2003 Ducati ST4S,800SS,1000SS",
+  "author": "Beard Meinolf",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/59M_Monster S4_2002_96508702B_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_2002_96508702B_V1.28.zip",
+  "origin_zip": "59M_Monster S4_2002_96508702B_V1.28.zip",
+  "sha256": "d1a66314a102dccb0d501e1de6e2cedf8b72112ff11c68fe62b3faa6793f082b",
+  "title": "59M",
+  "author": "Pauldaytona",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/59M_SS-800_28640671A_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_SS-800_28640671A_V1.28.zip",
+  "origin_zip": "59M_SS-800_28640671A_V1.28.zip",
+  "sha256": "a425ffe343add8f4a93b4d41559c32c0dd8a09745eb0a716094ad0119f1a10b2",
+  "title": "59M",
+  "author": "Pauldaytona",
+  "version": "1.27",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_1198SP_96520411B_2.2.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_1198SP_96520411B_2.2.zip",
+  "origin_zip": "5AM_1198SP_96520411B_2.2.zip",
+  "sha256": "29fdf7c3afa80a92c221ba74c369b9c73db9b31048ee6762af96b7f4d36ea3f8",
+  "title": "Ducati 1198",
+  "author": "Beard Pauldaytona / ZetaTre / Meinolf",
+  "version": "2.20",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "aprilia/5AM_Aprilia_SRV850_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_SRV850_V1.00.zip",
+  "origin_zip": "5AM_Aprilia_SRV850_V1.00.zip",
+  "sha256": "05a5611cc3cf0146f495c45a237cba205ae7bf4412726500bc1e6e06275eb28b",
+  "title": "5AM Aprilia SRV 850",
+  "author": "Meinolf",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_1098R_22C3_013_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098R_22C3_013_V1.28.zip",
+  "origin_zip": "5AM_Ducati_1098R_22C3_013_V1.28.zip",
+  "sha256": "0133ec9f61f3ba490f78fa22e7537d9ae47fd4e0acff31ef6d2c741af8d42d48",
+  "title": "Two Lambda1198 XDF",
+  "author": "Beard Pauldaytona",
+  "version": "1.27",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_1098_S_DP_V1.1.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1098_S_DP_V1.1.zip",
+  "origin_zip": "5AM_Ducati_1098_S_DP_V1.1.zip",
+  "sha256": "9626ea8ec72e7449cdec6863ecc82d4093be6962549f42d949fadf877e02a347",
+  "title": "IAW 5AM file for Ducati 1098 Std + DP",
+  "author": "Pauldaytona, Gerd_J",
+  "version": "V1.1",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_1198S_3213_PQ58_V1.27.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
+  "origin_zip": "5AM_Ducati_1198S_3213_PQ58_V1.27.zip",
+  "sha256": "78b8e0f77742498991bb2c52f3902a49691ab2a8f589669ac13825051a237778",
+  "title": "Two Lambda1198 XDF",
+  "author": "Beard Pauldaytona",
+  "version": "1.27",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_1198_328641831D_V1.27.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_328641831D_V1.27.zip",
+  "origin_zip": "5AM_Ducati_1198_328641831D_V1.27.zip",
+  "sha256": "76f7845bc7e8efc5abbe5faff153c7b163df032fa7c13d57d8ab799b4d873451",
+  "title": "Two Lambda 1198 XDF",
+  "author": "Beard Pauldaytona",
+  "version": "1.27",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_1198_DP_V1.27.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_1198_DP_V1.27.zip",
+  "origin_zip": "5AM_Ducati_1198_DP_V1.27.zip",
+  "sha256": "b7d32dd2505374be1497bca37c8edbf7eda12b7722e523f4139ac60524450fa9",
+  "title": "IWA5AMHW610 96520311B XDF",
+  "author": "Beard Pauldaytona Bmo",
+  "version": "1.27",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_848_22AELM26_28641571A_V1.1.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
+  "origin_zip": "5AM_Ducati_848_22AELM26_28641571A_V1.1.zip",
+  "sha256": "33deb1a9b3efa9ca8eb2f6b2b5e21dc7cac7e402842cbf688c08e4d677cfac60",
+  "title": "IAW 5AM file for Ducati 848",
+  "author": "pauldaytona",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_848_22aesma2_96519408B_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
+  "origin_zip": "5AM_Ducati_848_22aesma2_96519408B_V1.0.zip",
+  "sha256": "901c599ddf525d19b5b7603ef5a7e45df73798d76581ff1e6da64e1b8a047c01",
+  "title": "IAW 5AM file for Ducati 848",
+  "author": "pauldaytona",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_848_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_848_V1.0.zip",
+  "origin_zip": "5AM_Ducati_848_V1.0.zip",
+  "sha256": "ac6e7c95e83e41b42ffa3c8ffadc18f1e59547937a1401e42d1f885693282eea",
+  "title": "IAW 5AM file for Ducati 848",
+  "author": "",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_Hypermotard_1100_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Hypermotard_1100_V1.0.zip",
+  "origin_zip": "5AM_Ducati_Hypermotard_1100_V1.0.zip",
+  "sha256": "78e106977ef2b25c76e1fba31f98d2a12d184bdc2ca4ac592f9d2bbafb06bcf4",
+  "title": "IAW 5AM file for Ducati Hypermotard 1100",
+  "author": "Beard",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_MTS1000_HW103_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW103_V1.0.zip",
+  "origin_zip": "5AM_Ducati_MTS1000_HW103_V1.0.zip",
+  "sha256": "32d839df1db637fca1eefbd5e131e725cdbdf967b070fcbf6d74206e702f2007",
+  "title": "IAW 5AM file for Ducati 1098",
+  "author": "",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_MTS1000_HW610_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_MTS1000_HW610_V1.0.zip",
+  "origin_zip": "5AM_Ducati_MTS1000_HW610_V1.0.zip",
+  "sha256": "6fd3de622c0f465d5031bc7eb9c5952e92ccc2115aaffec19a4e1acb6636914a",
+  "title": "IAW 5AM file for Ducati MTS 1000 HW610",
+  "author": "",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_Multistrada_1100_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_Multistrada_1100_V1.28.zip",
+  "origin_zip": "5AM_Ducati_Multistrada_1100_V1.28.zip",
+  "sha256": "d338d500fe096131660c0793efd5e9e146f5a806e93ab8c18b6eb32b72735fea",
+  "title": "5AM with one Lambda",
+  "author": "Pauldaytona Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_S2_1000R_DP_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_1000R_DP_V1.28.zip",
+  "origin_zip": "5AM_Ducati_S2_1000R_DP_V1.28.zip",
+  "sha256": "35cac57f7bd1ad5e64d14fce42471bc1853323f713013ff6131a0082a9769527",
+  "title": "5AM with one Lambda",
+  "author": "Pauldaytona Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_S2_800R_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S2_800R_V1.28.zip",
+  "origin_zip": "5AM_Ducati_S2_800R_V1.28.zip",
+  "sha256": "aa314426b9af61844853302274b5d869da60f1ee54fd517e13d70781eae3adc3",
+  "title": "5AM with one Lambda",
+  "author": "Pauldaytona Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_S4R_996_Monster_HW610_V1.0.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
+  "origin_zip": "5AM_Ducati_S4R_996_Monster_HW610_V1.0.zip",
+  "sha256": "f2d2957266f934dee9e1ab7437aeb8d77699854ce4e5613707fc2b35535a7e54",
+  "title": "IAW 5AM file for Ducati S4R HW610",
+  "author": "",
+  "version": "V1.0",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
+  "origin_zip": "5AM_Ducati_SC1000_BIPOSTO_(Stock&DP)_S4RS_V1.35.zip",
+  "sha256": "c1ff0fd526ed43024291ef9fd346a676c291dfcbf19ab40ac18adbef6526edce",
+  "title": "5AM Ducati (one Lambda) + corrections",
+  "author": "Impulsive_Duc Pauldaytona Beard",
+  "version": "1.35",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
+  "origin_zip": "5AM_Ducati_SC1000_MONOPOSTO_(DP)_V1.35.zip",
+  "sha256": "5af35df92a19c4d5a390c8ab3c3273dedd05e9a12c09099a4ac62e9e51ad8c85",
+  "title": "5AM Ducati (one Lambda) + corrections",
+  "author": "Impulsive_Duc Pauldaytona Beard",
+  "version": "1.32",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
+  "origin_zip": "5AM_Ducati_SC1000_MONOPOSTO_(Stock)_PaulSmart_V1.35.zip",
+  "sha256": "a0ef34eb75e691f9035cbe24267af69099b3060a1e1f160f545a58abcc7c17ac",
+  "title": "5AM Ducati (one Lambda) + corrections",
+  "author": "Impulsive_Duc Pauldaytona Beard",
+  "version": "1.35",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_SF_Serie_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_SF_Serie_V1.28.zip",
+  "origin_zip": "5AM_Ducati_SF_Serie_V1.28.zip",
+  "sha256": "88beac656b4a274140d69d5768a530c686c6b91a524607a046769b90b23b32eb",
+  "title": "5AM with two Lambda",
+  "author": "Pauldaytona Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "ducati/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
+  "origin_zip": "5AM_Ducati_ST3s_ABS_06_DP_2235SD01_96517506B_V1.28.zip",
+  "sha256": "aa7f5fe591b4cfffa3026d854164db9ec52cadb8db1d9d7af7d512c70162931c",
+  "title": "5AM Ducati 2235SD01 96517506B",
+  "author": "Pauldaytona Beard",
+  "version": "1.28",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/5AM_EEPROM_V1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_EEPROM_V1.01.zip",
+  "origin_zip": "5AM_EEPROM_V1.01.zip",
+  "sha256": "6983f0d884bb2f327af2936e3b86666076241a281b32e762eb0eecfcb9bb21e7",
+  "title": "IAW5AM EEPROM",
+  "author": "Beard",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "gilera/5AM_Gilera_GP800_V1.05.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Gilera_GP800_V1.05.zip",
+  "origin_zip": "5AM_Gilera_GP800_V1.05.zip",
+  "sha256": "5e683b3ce16ce1b4039b5ed23c15dc5fef0f063e34623eb721acf3c3982bde54",
+  "title": "",
+  "author": "Beard",
+  "version": "1.05",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/5AM_GuzziDiag_One_Lambda_V1.41.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_One_Lambda_V1.41.zip",
+  "origin_zip": "5AM_GuzziDiag_One_Lambda_V1.41.zip",
+  "sha256": "a53f2a3cf772d61ebc5a071909363b449d96dbed69b3036f3b253080a173bac0",
+  "title": "5AM with one Lambda",
+  "author": "Beard Pauldaytona Meinolf John",
+  "version": "1.41",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/5AM_GuzziDiag_Two_Lambda_V1.40.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_GuzziDiag_Two_Lambda_V1.40.zip",
+  "origin_zip": "5AM_GuzziDiag_Two_Lambda_V1.40.zip",
+  "sha256": "988369cc3db349043a91f014ccc1229224e4a71a5963a21c0726247c13047e6f",
+  "title": "Two Lambda Guzzi XDF",
+  "author": "Beard Pauldaytona Meinolf",
+  "version": "1.40",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "morini/5AM_Morini_Corsaro_Two_Lambda_V1.34.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
+  "origin_zip": "5AM_Morini_Corsaro_Two_Lambda_V1.34.zip",
+  "sha256": "378c0351bc4578cc49016530d629553c07443954f54a6f2742c239cb3667848f",
+  "title": "Two Lambda Morini Corsaroi XDF",
+  "author": "Beard Pauldaytona",
+  "version": "1.31",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "morini/5AM_Morini_Corsaro_V1.25.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Corsaro_V1.25.zip",
+  "origin_zip": "5AM_Morini_Corsaro_V1.25.zip",
+  "sha256": "31874e90f98e80c18ee5ac7dfade0255dca6578eb7d72ec869fb465e45c194b9",
+  "title": "5AM Morini GP with one Lambda",
+  "author": "Beard Pauldaytona Meinolf",
+  "version": "1.25",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "morini/5AM_Morini_GP_2_Lambda_V1.22.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_GP_2_Lambda_V1.22.zip",
+  "origin_zip": "5AM_Morini_GP_2_Lambda_V1.22.zip",
+  "sha256": "c850ff147a77869235f769dbbd17629b373e84548b93fadf55023ba86f43a9b0",
+  "title": "5AM  Morini GP with two Lambda",
+  "author": "Beard Pauldaytona",
+  "version": "1.22",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "morini/5AM_Morini_Sport_GP_95_Scrambler_V1.25.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
+  "origin_zip": "5AM_Morini_Sport_GP_95_Scrambler_V1.25.zip",
+  "sha256": "b629ae6ce0ff499176ecc43b69b4ec281cb0afd64f4e7b9d09c67167691b5703",
+  "title": "5AM Morini GP with one Lambda",
+  "author": "Beard Pauldaytona Meinolf",
+  "version": "1.25",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_6404XXxx_V0.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6404XXxx_V0.15.zip",
+  "origin_zip": "7SM_RSV4_6404XXxx_V0.15.zip",
+  "sha256": "1635544a8b43ac677c9c406d50b889b6cca1d1f06d9596988996c890bdacdac6",
+  "title": "7SM Aprilia RSV4 2016",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.15",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "bmw/MBC1_BMW_C600_V1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_BMW_C600_V1.01.zip",
+  "origin_zip": "MBC1_BMW_C600_V1.01.zip",
+  "sha256": "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb",
+  "title": "BMW MBC1 00268L63/8543645",
+  "author": "meinolf",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "husqvarna/MBC1_Nuda_900_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_Nuda_900_V1.00.zip",
+  "origin_zip": "MBC1_Nuda_900_V1.00.zip",
+  "sha256": "fc4471b83033a6cdcf7a4421c50c0c5b00cc4202d150dca911ee3f224f7e95bf",
+  "title": "Husqvarna MBC1",
+  "author": "meinolf / beard",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIU1_CM081701_22A3GS14_V0.03.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIU1_CM081701_22A3GS14_V0.03.zip",
+  "origin_zip": "MIU1_CM081701_22A3GS14_V0.03.zip",
+  "sha256": "1ea0aec6f91bfec24dc427b070080c1ce5a52e903f00968105788df184b16ed0",
+  "title": "MIU1 CM081701 22A3GS14",
+  "author": "beard",
+  "version": "0.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "aprilia/MIUG3_Aprilia_SR_MAX_300ie_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
+  "origin_zip": "MIUG3_Aprilia_SR_MAX_300ie_V1.02.zip",
+  "sha256": "a8911c57248dbfde58a921855b38ee3de6f2da2e968e9f00741b58f43ed72643",
+  "title": "Aprilia SR Max 300ie",
+  "author": "beard pauldaytona",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "malaguti/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
+  "origin_zip": "MIUG3_Malaguti_4643AFC1_XTM125_V1.02.zip",
+  "sha256": "4b9d610e8f422eef6ddf701ff818cf84a394f3525ebf7b4c6e687d3bcda917dc",
+  "title": "MIUG3 Malaguti XTM 125",
+  "author": "beard",
+  "version": "1.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/MIUG3_MotoGuzzi_V7II_V1.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7II_V1.15.zip",
+  "origin_zip": "MIUG3_MotoGuzzi_V7II_V1.15.zip",
+  "sha256": "fbdbd06ad782b7aed667fb120f642e1865bd187edb0b63541d05012616299fe4",
+  "title": "Moto Guzzi MIUG3 V7 III",
+  "author": "beard pauldaytona meinolf",
+  "version": "1.15",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/MIUG3_MotoGuzzi_V7_V1.10.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7_V1.10.zip",
+  "origin_zip": "MIUG3_MotoGuzzi_V7_V1.10.zip",
+  "sha256": "6c64bf986dd8e44c1c7fd5ad87edffd79acc4ef966bb1f8212f68831b19b6d5b",
+  "title": "Moto Guzzi MIUG3 Nevada",
+  "author": "beard pauldaytona",
+  "version": "1.09",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_34B9BU42_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_34B9BU42_V1.00.zip",
+  "origin_zip": "MIUG3_Piaggio_34B9BU42_V1.00.zip",
+  "sha256": "b5621bbbdd9a2acca15fde59136b4415a30596ca261a9dcf2f408d2a26b9013f",
+  "title": "Piaggio Beverly 350 MIUG3 34B9BU42",
+  "author": "beard",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_4528BU53_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4528BU53_V1.00.zip",
+  "origin_zip": "MIUG3_Piaggio_4528BU53_V1.00.zip",
+  "sha256": "8ff0dad8befc19cc3e2d2d0501d265546fe5e448e482edda61e10358fd55975f",
+  "title": "Piaggio Beverly MIUG3",
+  "author": "beard",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+  "origin_zip": "MIUG3_Piaggio_4530xxxx_GTS300_V1.04.zip",
+  "sha256": "cb30675ee31c3b90662083e9232eea271ad3180465dd2163f88147e2dee4064d",
+  "title": "Piaggio Fly 3V MIUG3",
+  "author": "gelos, beard, Paul",
+  "version": "1.04",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_464CDABL_GTS300_V1.04.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+  "origin_zip": "MIUG3_Piaggio_464CDABL_GTS300_V1.04.zip",
+  "sha256": "55efa7f44aeed8b2f1bc1dabea759913b999c1b53fe80c41fb848e62a70c9c61",
+  "title": "GTS300 MIUG3",
+  "author": "gelos, beard, pauldaytona",
+  "version": "1.04",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_Fly_3V_V1.01.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_Fly_3V_V1.01.zip",
+  "origin_zip": "MIUG3_Piaggio_Fly_3V_V1.01.zip",
+  "sha256": "aeba3bc30860b0e3e92ff9fb8b12e9b3a9ebeb0216674758ebabf51e1c852ddf",
+  "title": "Piaggio Fly 3V MIUG3",
+  "author": "beard",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_GTS300_3417BN15_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+  "origin_zip": "MIUG3_Piaggio_GTS300_3417BN15_V1.00.zip",
+  "sha256": "fbab3ef70b8d72d4c7e1d04c06e2e15abcf282ea499b607dece2a91be8127aba",
+  "title": "GTS300 MIUG3",
+  "author": "gelos, beard, pauldaytona",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "piaggio/MIUG3_Piaggio_GTS300_V2_V1.03.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+  "origin_zip": "MIUG3_Piaggio_GTS300_V2_V1.03.zip",
+  "sha256": "c953deca62585edefb229f02140bc09cb2df1e306357eafcbd554c0e8fda1407",
+  "title": "GTS300 MIUG3",
+  "author": "gelos, beard, pauldaytona",
+  "version": "1.03",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "scomadi/MIUG3_Scomadi_200_V0.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Scomadi_200_V0.02.zip",
+  "origin_zip": "MIUG3_Scomadi_200_V0.02.zip",
+  "sha256": "9551a6210691c7fa8c60e02216c9e307aad676e86f03c44788117e8564815470",
+  "title": "Scomadi 200",
+  "author": "beard",
+  "version": "0.02",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/P8_GuzziDiag_32k_V1.30.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P8_GuzziDiag_32k_V1.30.zip",
+  "origin_zip": "P8_GuzziDiag_32k_V1.30.zip",
+  "sha256": "1957f3bb020b486be2d00db5fb1e20622a804322a95d21abfe21930c9734694b",
+  "title": "Moto Guzzi IAW P8",
+  "author": "beard, DesmoErnie",
+  "version": "1.30",
+  "imported_utc": "2026-10-06T02:20:17Z",
+  "verified_parse": true
+ },
+ "aprilia/5AM_Aprilia_GP850_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_GP850_V1.00.zip",
+  "origin_zip": "5AM_Aprilia_GP850_V1.00.zip",
+  "sha256": "5faa1272cf6b8f70a9811b26dcc2460db3bb967385e0808d0a60e6434fcf2e2d",
+  "title": "5AM Aprilia GP 850",
+  "author": "Meinolf",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/5AM_Aprilia_Mana_V1.38.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/5AM_Aprilia_Mana_V1.38.ZIP",
+  "origin_zip": "5AM_Aprilia_Mana_V1.38.ZIP",
+  "sha256": "188fd543b639a7e7260245773466598dce5261c641e4333581abdb4ba17ab82c",
+  "title": "5AM Aprilia Mana",
+  "author": "Meinolf",
+  "version": "1.38 long",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_Caponord_1200_1050Fxxx.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Caponord_1200_1050Fxxx.zip",
+  "origin_zip": "7SM_Caponord_1200_1050Fxxx.zip",
+  "sha256": "41fb9c0820c75d132040c6649939cd9435f605ecd2e0463952ec992296f28937",
+  "title": "7SM Aprilia Caponord 1200",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.12",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_Dorsoduro_1200_1338XXxx_V0.14.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
+  "origin_zip": "7SM_Dorsoduro_1200_1338XXxx_V0.14.zip",
+  "sha256": "f9fda80b3ca9f86cf9925f248574f2006e811250de3938511a049253d4a82468",
+  "title": "7SM Aprilia Dorsoduro 1200",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.14",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
+  "origin_zip": "7SM_MotoGuzzi_1400_1050_EURO3_V1.04.zip",
+  "sha256": "c8eff6fd398959fda111a8282abcff0f9aa7175cc8ff5aafc34da2cf0fbc75ab",
+  "title": "7SM California 1400 Euro3 CM228201 HW100",
+  "author": "Meinolf",
+  "version": "1.04",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/7SM_MotoGuzzi_1400_EURO4_V1.04.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
+  "origin_zip": "7SM_MotoGuzzi_1400_EURO4_V1.04.zip",
+  "sha256": "fb00ca5699a4487b5c08965e734a4c53d6984ddd08801f19ee947434f0f2e507",
+  "title": "7SM California 1400 Euro3 CM267201 HW310",
+  "author": "Meinolf",
+  "version": "1.04",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/7SM_MotoGuzzi_1400_MGX21_V0.14.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
+  "origin_zip": "7SM_MotoGuzzi_1400_MGX21_V0.14.zip",
+  "sha256": "a53110225e0297fc8cc0d3b36c96ffd9e69e129e67343cedd30a9a2feeef9b2b",
+  "title": "7SM California 1400 CM267202_75B8C2AS MGX21",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.12",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
+  "origin_zip": "7SM_MotoGuzzi_V85TT_7621XXxx_V1.07.zip",
+  "sha256": "ef3511291144681f3bad700d5513690f4f10c41e85fbe7b74f73fe3e4b231630",
+  "title": "7SM V85TT HW320",
+  "author": "Meinolf / beard",
+  "version": "1.07",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_40xxXXxx_V0.12.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_40xxXXxx_V0.12.zip",
+  "origin_zip": "7SM_RSV4_40xxXXxx_V0.12.zip",
+  "sha256": "7de8f76cf1c401183a206d1ca26ecab259414ed1a6cc123569d4352f7d17c266",
+  "title": "7SM Aprilia RSV4 2009",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.12",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_6403XXxx_V0.13.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_6403XXxx_V0.13.zip",
+  "origin_zip": "7SM_RSV4_6403XXxx_V0.13.zip",
+  "sha256": "4fb3bd314bdf15121591c2726fdab2767f277d1c9bc4e409f5619da6b682556a",
+  "title": "7SM Aprilia RSV4 2015",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.13",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/MIUG3_Aprilia_RS4_125_CM088115_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
+  "origin_zip": "MIUG3_Aprilia_RS4_125_CM088115_V1.02.zip",
+  "sha256": "6ac6b4b2fa63a52a538ab0c9e4c520b4161c03ab0b94636cf1e59e8be9211cf1",
+  "title": "Aprilia RS4 125 MIUG3",
+  "author": "beard",
+  "version": "1.01",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/MIUG3_Aprilia_RS4_125_CM227201_V1.02.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
+  "origin_zip": "MIUG3_Aprilia_RS4_125_CM227201_V1.02.zip",
+  "sha256": "10a4678a87dda463222f16fe0d4b9cfc0e7ac24034bf9ddb09bcbdedf0872ed1",
+  "title": "Aprilia RS4 MIUG3",
+  "author": "Gabro",
+  "version": "1.00",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "aprilia/MIUG3_Aprilia_SX125_464EA105_V1.00.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
+  "origin_zip": "MIUG3_Aprilia_SX125_464EA105_V1.00.zip",
+  "sha256": "62493d3f683701ab2b8928a8e06a23447cacca444588daab841c064b2238b2e1",
+  "title": "Aprilia SX125 MIUG3 464EA105",
+  "author": "beard pauldaytona",
+  "version": "1.0",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/MIUG3_MotoGuzzi_V7III_V1.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V7III_V1.15.zip",
+  "origin_zip": "MIUG3_MotoGuzzi_V7III_V1.15.zip",
+  "sha256": "27f7ab55a5655389e0457f9eba699d2c04f5ef58a13f1d1e77b022164e5c0f03",
+  "title": "Moto Guzzi MIUG3 V7 III",
+  "author": "beard pauldaytona meinolf",
+  "version": "1.15",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
+  "origin_zip": "MIUG3_MotoGuzzi_V9_4640xxxx_V1.09.zip",
+  "sha256": "7e33bc2c719d06283f9cb06bd381fd6f2c389f86511029c9be0267e016e10e0c",
+  "title": "Moto Guzzi MIUG3 V9",
+  "author": "beard pauldaytona",
+  "version": "1.09",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "moto_guzzi/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
+  "origin_zip": "MIUG3_MotoGuzzi_V9_464DVCAO_V1.09.zip",
+  "sha256": "80cefabf65f17f4448a18aeffcbfc3a5788baa6c5b4375734d79907acfafeb8a",
+  "title": "Moto Guzzi MIUG3 V9",
+  "author": "beard pauldaytona",
+  "version": "1.09",
+  "imported_utc": "2026-10-06T03:11:49Z",
+  "verified_parse": true
+ },
+ "ducati/59M_Monster S4_28640191B_V1.30.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/59M_Monster%20S4_28640191B_V1.30.zip",
+  "origin_zip": "59M_Monster S4_28640191B_V1.30.zip",
+  "sha256": "d7232abe727eb4352e39ff1607db51905802a9fc1c9c4144a842576f732716e9",
+  "title": "59M",
+  "author": "Pauldaytona / beard",
+  "version": "1.30",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_1037AH01_V1.03.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1037AH01_V1.03.zip",
+  "origin_zip": "7SM_RSV4_1037AH01_V1.03.zip",
+  "sha256": "fadec499563171e09b524d19af3d4ba37359b8c98229c0ba41b36d5ad52898b3",
+  "title": "7SM Aprilia RSV4 2012",
+  "author": "Beetle, Beard, Pauldaytona, Meinolf",
+  "version": "1.03",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_1338XXxx_V0.14.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_1338XXxx_V0.14.zip",
+  "origin_zip": "7SM_RSV4_1338XXxx_V0.14.zip",
+  "sha256": "2af2607b10aa75bb8397c5e187112f341d9f8390ae53332594d08da604eb90ae",
+  "title": "7SM Aprilia RSV4 2012",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.14",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_13A9XXxx_V0.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_13A9XXxx_V0.15.zip",
+  "origin_zip": "7SM_RSV4_13A9XXxx_V0.15.zip",
+  "sha256": "87bf77a4e0afce9c7dc6948ea9837e8283a70bd6d7ba9cd1455a08e68410f1da",
+  "title": "7SM Aprilia RSV4 2014",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.15",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_7614XXxx_V0.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7614XXxx_V0.15.zip",
+  "origin_zip": "7SM_RSV4_7614XXxx_V0.15.zip",
+  "sha256": "b652d4e52866d1d36baad16d0d01e8ce41e838e95828c420002f0e3ea1983e8b",
+  "title": "7SM Aprilia RSV4 76xxXXxx",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.15",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "aprilia/7SM_RSV4_7617XXxx_V0.15.xdf": {
+  "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/7SM_RSV4_7617XXxx_V0.15.zip",
+  "origin_zip": "7SM_RSV4_7617XXxx_V0.15.zip",
+  "sha256": "7b1beaa6ae174d7ad303ac8279a9d197c9b8cf88cec0f9cd0836f38986e497ca",
+  "title": "7SM Aprilia RSV4 7617XXxx",
+  "author": "Beetle, Beard, Pauldaytona",
+  "version": "0.15",
+  "imported_utc": "2026-10-06T03:30:10Z",
+  "verified_parse": true
+ },
+ "honda/CBR1000RR_2012_US.xdf": {
+  "source_url": "https://github.com/roccofz1/HondaECU/blob/dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109/definitions/xdf/CBR1000RR_2012_US.xdf",
+  "origin_zip": null,
+  "sha256": "c942ffc16e498985dba5592388e7cf6f2d23e2adde94fde825b52d1287141415",
+  "title": "CBR1000RR 2012 US",
+  "author": "Ryan Hope / HondaECU contributors (repository history)",
+  "version": "1.00",
+  "imported_utc": "2026-10-29",
+  "verified_parse": true,
+  "license": "GPL-3.0 repository license; see LICENSES/HondaECU-GPL-3.0.txt"
+ },
+ "honda/38770-MEL.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR1000RR_MEL_2006-2007/38770-MEL.xdf",
+  "sha256": "7a0a9acd5e721d534f79a44e4796bb1fe42441fbe1e16a5ee948e1718e4dfedf",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-MGZ.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MGZ_2013-2016/38770-MGZ.xdf",
+  "sha256": "9679717ea6fd44a8fda99e1bf161976a9a24d2f1dd5c30d8ee35cc9285329364",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-MJW.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MJW_2017-2018/38770-MJW.xdf",
+  "sha256": "c47afb4a22038150d9f9b04c285e5702b20116bccda74636c87f55a5bb16814d",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-KYK-D12.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF110F_KYK_2019/38770-KYK-D12.xdf",
+  "sha256": "0849ebc1173d206dc55ca1ed6ec614e7eb8477cdb9c6b899aa4316c059ac384d",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-MKE-DataSettings.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF450R_MKE_2017-2019/38770-MKE-DataSettings.xdf",
+  "sha256": "9c26e69f09bfbec507736c8e9b65b0e81fcab3beaedfb38a0c1f9916103590d6",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-K26-911.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2013-2016/38770-K26-911.xdf",
+  "sha256": "92bafa58e80e86092aac05e1849c0a478fc7ab96406de20dbd686462443590ee",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-K26-B13.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-B13.xdf",
+  "sha256": "0843dfa6f65ee9756bd5a860405fce48ed784a99e5502d4398911e518f4df95d",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-K26-C31.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-C31.xdf",
+  "sha256": "c9f20897170bfe1bd5638e9c3e77d3c0e4f50ff25f368d115c683b744fcce6a6",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/38770-K0F-A01.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/blob/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/Z125M_K0F_2019/38770-K0F-A01.xdf",
+  "sha256": "6213d2281f9e519d12a71fedc397ed478f9e74cc72afce6eeef60dd7ba6864b1",
+  "title": "",
+  "author": "HondaECU contributors (repository-level attribution)",
+  "version": "",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Source folder names a model/year; inspect exact software and checksum. Research preview only; no build or ECU programming is enabled."
+ },
+ "honda/CB500_MGZ_A03_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MGZ_2013-2016/38770-MGZ.xdf",
+  "sha256": "8a40a493f0766bab53dfa74d4a34d4a473e126011eb770553ece598d88f61426",
+  "title": "CB500F / CBR500R MGZ-A03 research adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository)",
+  "note": "Changed missing-item byte-order default from little to big based on observed 800–9300 RPM axis in source A03 image; added checksum-provider declaration. No hardware validation."
+ },
+ "buell/BUEIB_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "928b0fd1aa8fb8678b9ae63471e2bd05fc9b463bca7be36ca982c28dd0752b13",
+  "title": "BUEIB / BUEIC / B2RIB EEPROM four-map adaptation",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEGC_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "b417b91afa7566f3aac242864017c54f8b25357f96f065088d50fcf43c11170a",
+  "title": "BUEGC EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEIA_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "be63b340ce06195f08a573689bef92b6f4de6654b107d9cb28aac69cbe2688a2",
+  "title": "BUEIA EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEJA_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "f006a8c1f6cf7b549f1f470f8bb047892ebbc5dbbe2fb4848bf3c3bad6c3ccef",
+  "title": "BUEJA / BUEKA EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUECB_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "91dff2aaba72fa7e5201f3308fad15cc22a2550d4be9de9d15f6f3c9263e95f2",
+  "title": "BUECB EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEGB_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "83efa7c65b00904f6b06dbabc40b58afd30ee4c10f83032a3c975ecff2e421e1",
+  "title": "BUEGB EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/B3R1D_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "0cb59ea569e6f1cecaead7590314a82120bff3a67234f061dd665f4fa4b1e913",
+  "title": "B3R1D / BUE1D EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/B3R2D_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "e1654eba6dbd386c117d923556f8c51816089deaf785c0cc2892bf77690c34f1",
+  "title": "B3R2D / BUE2D EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/B3R3D_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "53e13f881cc580e4b4acac308afb00f2f7b4cb9a28789540ae9252a2b133554e",
+  "title": "B3R3D / BUE3D EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEOD_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "57002b8e13b0816ee880883c1947c66ceec75f7b3af373f841ada8de5bd56948",
+  "title": "BUEOD EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEWD_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "ee7f058de44f71a7f782affea117af6379da4d0cdb86de5e6511e73c7f6c9b8c",
+  "title": "BUEWD EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEYD_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "4f67f2e41db7265f77c4d3c93b5174790f25350255a8e63d2599c667b8ba88ac",
+  "title": "BUEYD EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "buell/BUEZD_source_research.xdf": {
+  "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
+  "sha256": "b0f228b84a559179122bb623302b2aab95abafa00fa9b9bed8b31cf25e4a4e64",
+  "title": "BUEZD EEPROM four-map source adaptation (research only)",
+  "author": "EcmDroid / XBTune, adapted by GuzziOnBoard",
+  "version": "0.1",
+  "verified_parse": true,
+  "license": "GPL-3.0; see docs/BUELL_DDFI_RESEARCH.md",
+  "note": "Adaptation of selected geometry, not a copy of the full database; synthetic tests only."
+ },
+ "honda/HONDA_VFR1200F_MGE_773.xdf": {
+  "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-773.xdf",
+  "sha256": "34c115c5989d38a8caf61b19212301e79cc2bed149efca59565ab1c750dde19a",
+  "title": "Honda VFR1200F 2010 NA 38770-MGE-773",
+  "author": "Alex Kovalevich",
+  "version": "1.0.0-RC1",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
+  "note": "Original source XDF unchanged; selected labels and scaling may be uncertain. No firmware bundled. Research only; GuzziOnBoard hardware untested."
+ },
+ "honda/HONDA_VFR1200F_MGE_701.xdf": {
+  "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-701.xdf",
+  "sha256": "e96e3c5727416417970d35838d5dd581aa3e87d388e2ecc2f332b11222e7eb7a",
+  "title": "Honda VFR1200F 2010 NA 38770-MGE-773",
+  "author": "Alex Kovalevich",
+  "version": "1.0.0-RC1",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
+  "note": "Filename MGE-701 conflicts with embedded title MGE-773; fitment unverified. Original source XDF unchanged; source values can be uncertain. No firmware bundled."
+ },
+ "honda/HONDA_VFR1200F_MGE_D41.xdf": {
+  "source_url": "https://github.com/AlexKovalevich/HondaECU/blob/db0a6cb8e516aac2406a231380c93e258c722b7c/xdfs/VFR1200F_38770-MGE-773/HONDA_VFR1200F_38770-MGE-D41.xdf",
+  "sha256": "890d5d6408ad58abe2db95bed856ab6b05f3f353bd110d9ecc9f2fb9ec33bf57",
+  "title": "Honda VFR1200F 2013 German 38770-MGE-D41",
+  "author": "Alex Kovalevich",
+  "version": "1.0.0-RC1",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository; author states he created and freely released the XDF)",
+  "note": "Source title names a 2013 German MGE-D41; do not generalize. Original source XDF unchanged; source values can be uncertain. No firmware bundled."
+ },
+ "honda/CBR1000RR_MEL_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR1000RR_MEL_2006-2007/38770-MEL.xdf",
+  "sha256": "6e9a948646094ae3041374023dfebf8169059bfd25ea7b702366c7a2e6e20cd8",
+  "title": "CBR1000RR 2006-2007 MEL offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda MEL checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/CB500_MJW_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CBR500R_MJW_2017-2018/38770-MJW.xdf",
+  "sha256": "05ff5586cd5af3ac70ff6edd9ba64d201f64d05d9c71cdbaff0d4c99ae1fcc54",
+  "title": "CB500F / CBR500R 2017-2018 MJW offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda MJW checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/CRF110F_KYK_D12_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/CRF110F_KYK_2019/38770-KYK-D12.xdf",
+  "sha256": "134c58736f713d283cbe8f496ace6a60ecd9ac90cc848b5a9c41824ed5511033",
+  "title": "CRF110F 2019 KYK-D12 offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda KYK-D12 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/MSX125_K26_911_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2013-2016/38770-K26-911.xdf",
+  "sha256": "3753460641a6aa64b2b2d0114a1efb81c68ce8a6324746b8a082e4dcbd6206ba",
+  "title": "MSX125 / Grom 2013-2015 K26-911 offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda K26-911 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/MSX125_K26_B13_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-B13.xdf",
+  "sha256": "7de3a66dc09c071cc5f59afcce3b2982066c5453ff8291f9826517db638b0752",
+  "title": "MSX125 / Grom SF 2016-2019 K26-B13 offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda K26-B13 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/MSX125_K26_C31_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/MSX125_K26_2016-2019/38770-K26-C31.xdf",
+  "sha256": "bea344590ea70b1eb9c051c03a5c3dfec9a97a6bbf59fcdde0dc69dddb248310",
+  "title": "MSX125 / Grom SF 2016-2019 K26-C31 offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda K26-C31 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "honda/Z125M_K0F_A01_gob.xdf": {
+  "source_url": "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952/xdfs/Z125M_K0F_2019/38770-K0F-A01.xdf",
+  "sha256": "ae9d8f7a9d107a19a478a04f339976759dcbe2e54d526d5e46c8e0cc04281946",
+  "title": "Monkey 125 / Z125M 2018-2021 K0F-A01 offline adaptation",
+  "author": "HondaECU contributors; adapted by GuzziOnBoard",
+  "version": "GuzziOnBoard 1",
+  "imported_utc": "2026-11-25",
+  "verified_parse": true,
+  "license": "GPL-3.0 (repository); see LICENSES/HondaECU-GPL-3.0.txt",
+  "note": "Added checksum-provider declaration (Honda K0F-A01 checksum) and unique deftitle for pinned stock calibration SHA-256 verification. Offline only; no hardware validation."
+ },
+ "ducati/Ducati_M15_3.xdf": {
+  "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Ducati/Ducati_M15_3.xdf",
+  "origin_zip": null,
+  "origin_repo": "Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat",
+  "origin_path": "Ducati/Ducati_M15_3.xdf",
+  "sha256": "0c9bbdfc71f8ad84483712db030fcd4121040c8b819f34c61265161ffb259d83",
+  "title": "Ducati 900 SS M",
+  "author": "916 RS",
+  "version": "3",
+  "note": "Not from the GuzziDiag archive. Mirror of a file the repository's own readme says was taken from the TunerPro website. Its tables sit at their 15M offsets plus 0x10000, and the bundled 15M definitions put the same tables at 0xAF87/0xB027, so it addresses the family this project already models.",
+  "imported_utc": "2026-12-11T00:00:00Z",
+  "verified_parse": true
+ }
 }

@@ -117,6 +117,30 @@ class _BoundedXmlTree(ET.TreeBuilder):
         return super().end(tag)
 
 
+#: Byte-order marks an XDF may start with.  ISO-8859-1 (what every bundled file
+#: uses) has no BOM, but an editor on Windows will happily save a definition as
+#: UTF-8-with-BOM or UTF-16, and decoding those as latin-1 turns the marker into
+#: mojibake that the XML parser then rejects at line 1, column 1.  A file is only
+#: treated as UTF-16 when it *starts* with that BOM, so a definition whose latin-1
+#: body happens to contain 0xFF is never reinterpreted.
+_UTF8_BOM = b"\xef\xbb\xbf"
+_UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
+
+
+def _decode_xdf(raw: bytes) -> str:
+    """Bytes to text, honouring a leading byte-order mark.
+
+    Every other byte sequence keeps the historical ISO-8859-1 reading, so this
+    changes no file that already parses.
+    """
+    if raw.startswith(_UTF8_BOM):
+        return raw[len(_UTF8_BOM):].decode("utf-8", "replace")
+    for bom in _UTF16_BOMS:
+        if raw.startswith(bom):
+            return raw.decode("utf-16", "replace")
+    return raw.decode("ISO-8859-1")
+
+
 def read_xdf_bytes(path: str | Path) -> bytes:
     """Read a bounded XDF once, preserving the bytes used for its digest."""
     try:
@@ -1396,7 +1420,7 @@ class XdfFile:
     def from_file(cls, path: str | Path) -> "XdfFile":
         path = Path(path)
         raw = read_xdf_bytes(path)
-        xdf = cls.from_string(raw.decode("ISO-8859-1"))
+        xdf = cls.from_string(_decode_xdf(raw))
         xdf.path = str(path)
         xdf.file_sha256 = hashlib.sha256(raw).hexdigest()
         return xdf
@@ -1405,6 +1429,12 @@ class XdfFile:
     def from_string(cls, text: str) -> "XdfFile":
         if not isinstance(text, str) or len(text) > MAX_XDF_BYTES:
             raise XdfError("XDF exceeds the 8 MiB definition limit or is not text")
+        # A caller that read the file itself hands us the decoded marker rather
+        # than bytes, so strip the two text forms of a BOM here as well.
+        if text.startswith("\ufeff"):
+            text = text[1:]
+        elif text.startswith("\ufffe") or text.startswith("\uffff"):
+            text = text[1:]
         # Entity expansion is not needed by XDF; standard predefined/numeric
         # XML entities still work. Reject all declarations before parsing.
         if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", text, re.IGNORECASE):

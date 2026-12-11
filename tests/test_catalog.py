@@ -440,7 +440,7 @@ def test_every_bundled_definition_family_has_a_vehicle_for_the_make_it_names():
 
 
 def test_every_bundled_definition_is_reachable_from_some_make():
-    """128 definitions shipped, 128 reachable: an unreachable one is dead weight.
+    """Every definition shipped is reachable: an unreachable one is dead weight.
 
     This is the join the Gilera GP 800 and Ducati Monster S4 rows were added to
     fix - and the check that would have caught them, because a bundled file

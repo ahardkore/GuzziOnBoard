@@ -1189,6 +1189,48 @@ def test_the_bench_separates_routed_models_from_covered_ones(capsys):
     assert guzzi["model_count_named_by_a_definition"] < guzzi["model_count"]
 
 
+def test_a_shared_family_is_scanned_across_every_make_that_carries_it():
+    """The 15M holds both Moto Guzzi and Ducati rows; neither may hide the other.
+
+    A make-scoped vehicle query on a profile silently dropped every row from the
+    other make, which is how a definition naming the Ducati 750 SS reported no
+    models at all.
+    """
+    every = tune_readiness.models_named_by_a_definition("15m")
+    assert "750 SS" in every
+    # The make-scoped view still answers for its own make only.
+    assert "750 SS" in tune_readiness.models_named_by_a_definition("15m", "Ducati")
+    assert "750 SS" not in tune_readiness.models_named_by_a_definition("15m", "Moto Guzzi")
+
+
+def test_a_definition_covering_a_series_covers_its_trims():
+    """A label naming a series covers the catalog's trim variants of it.
+
+    The archive says "V7 III"; the catalog lists "V7 III Stone" and friends.
+    Coverage runs all-of-the-model's-name inside the definition's label, not the
+    reverse, because labels carry part numbers and version stamps.
+    """
+    named = tune_readiness.models_named_by_a_definition("miug3", "Moto Guzzi")
+    assert "V7 III (MIU G3)" in named
+    # ...and the reverse direction must not start crediting unrelated models:
+    # nothing named V7 III should make a V9 or a California look covered.
+    assert not any(m.startswith(("V9", "California")) for m in named)
+
+
+def test_every_declared_model_alias_is_exercised_by_a_bundled_definition():
+    """An alias that matches nothing is a wish, not evidence."""
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    matched: set[str] = set()
+    for profile_id in catalog.ecus:
+        for make in {v.make for v in catalog.vehicles if v.ecu == profile_id}:
+            matched.update(tune_readiness.models_named_by_a_definition(profile_id, make))
+    aliased = set(tune_readiness.MODEL_ALIASES)
+    # The alias is only load-bearing when the un-aliased name would not match.
+    assert aliased - matched == set(), sorted(aliased - matched)
+
+
 def test_a_definition_naming_a_model_is_matched_by_token_not_substring():
     """'CB500X' must not be credited to a definition written for 'CB500F'."""
     from guzzionboard import tune_readiness
@@ -1673,3 +1715,37 @@ def test_every_honda_profile_with_a_provider_is_reachable():
         assert checksum["route"] == "provider", profile_id
         assert checksum["status"] == "available", profile_id
         assert profile["first_blocker"]["stage"] == "flash", profile_id
+
+
+def test_an_aprilia_small_block_is_on_the_family_its_definition_is_written_for():
+    """A definition's device size must match the ECU the row points at.
+
+    RS4 125 and SX 125 were catalogued on ``miu1``, whose device is 0x50000,
+    while the only definitions naming them are MIU G3 files of 0x80000. Two
+    independent ECU lists give the RS4 125 as MIU G3 32M3G1, so the rows were
+    wrong - and a tuner following the catalog would have opened a profile for
+    hardware their bike does not have.
+    """
+    from guzzionboard import maps
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog()
+    for model in ("RS4 125", "SX 125"):
+        entry, profile = catalog.resolve(model, 2015 if model == "RS4 125" else 2019,
+                                         "Aprilia")
+        assert profile.id == "miug3", (model, profile.id)
+        assert entry.confidence in ("inferred", "documented")
+        assert "MIU G3" in entry.notes
+
+    # The definitions that name them are 0x80000 devices, not 0x50000.
+    for label in ("Aprilia RS4 125 CM088115 V1.02", "Aprilia SX125 464EA105 V1.00"):
+        row = next(r for r in tune_readiness.definitions_for_profile("miug3", "Aprilia")
+                   if r.get("label") == label)
+        path = maps.BUNDLED_XDF_DIR / row["vendor_path"]
+        assert maps.XdfFile.from_file(path).region_size == 0x80000, label
+
+    # Aprilia genuinely spans both families, so this is a reroute and not a
+    # blanket "all Aprilia small blocks are MIU G3".
+    on_miu1 = {v.model for v in catalog.vehicles
+               if v.make == "Aprilia" and v.ecu == "miu1"}
+    assert "RS4 125" not in on_miu1 and "SX 125" not in on_miu1

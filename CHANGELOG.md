@@ -6,11 +6,21 @@
   readiness report counted every model routed to an editable profile as covered.
   That read as "50 Moto Guzzi models are editable on 5AM" when the archive's three
   5AM definitions name none of them by model, and as "109 Honda models" when the
-  twelve PGM-FI definitions name about nineteen. It now reports both numbers -
-  **277 models routed to an editable family, 70 named by a shipped definition** -
+  twelve PGM-FI definitions name sixteen. It now reports both numbers -
+  **277 models routed to an editable family, 53 named by a shipped definition** -
   in the API payload, the summary line and every per-make row of `tune_bench
-  readiness`. Matching is by token against a definition's own `label`/`used_by`
-  text, so `CB500X` is not credited to a file written for `CB500F`.
+  readiness`. Matching is by whole atom against a definition's own
+  `label`/`used_by` text, so `CB500X` is not credited to a file written for
+  `CB500F`, and it is coverage-first - the model's whole name must fit inside one
+  label - because the archive names a series (`V7 III`) where the catalog lists
+  trims (`V7 III Stone`). Archive spellings that differ from the catalog's
+  (`MTS1000`, `S2-800R`, `SC1000`) are explicit `MODEL_ALIASES` entries, each
+  exercised by a bundled file and pinned by a test that fails on an unused alias.
+
+  A make-less query now scans every make catalogued on a family. The 15M carries
+  both Moto Guzzi and Ducati rows, and filtering the vehicle query on the ECU
+  alone meant the Ducati `750 SS` was invisible from the Guzzi side while the
+  definition naming it sat right there.
 
   This is a reporting fix, not a capability change: nothing became less editable,
   and `flash` stays closed. What it does is stop the summary from being read as a
@@ -18,6 +28,18 @@
   catalogued models sit on a family this build can certify but have no definition
   naming their calibration, which is a definition problem rather than a checksum
   problem and is now visible as its own number.
+
+- **Two Aprilia 125s were catalogued on the wrong ECU family.** `RS4 125` and
+  `SX 125` sat on `miu1` (device 0x50000) while the only definitions that name
+  them are MIU G3 files of `0x80000` - so a tuner following the catalog would
+  open a profile for hardware the bike does not have, and the definitions were
+  unreachable from the models they were written for. Both move to `miug3` at
+  `inferred` confidence: an ECU/vehicle type list and a tuning vendor's map list
+  independently give the RS4 125 as Magneti Marelli MIU G3 32M3G1, and the two
+  bundled RS4 definitions (22 and 89 tables, `0x80000` each) load clean. This is
+  a reroute, not a blanket rule - the same sources put Aprilia's Scarabeo 125 on
+  MIU1, and Aprilia remains catalogued on both families. `SR Max 300` stays on
+  `miu1`: the sources that name the unit there are for the 2022 MY.
 
 - **Honda's PGM-FI family becomes editable offline, from a checksum recovered
   off public factory images.** `honda_pgmfi_research` had twelve bundled definitions

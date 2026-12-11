@@ -42,7 +42,9 @@
     "https://github.com/NetworkDir/moto-ecu-checksum/tree/43ccc5f3663e2a175b7217f802bc302830e6862b: offline Yamaha MT and Honda checksum research (README declares MIT)",
     "https://github.com/HagayBT/BMW-R1300GS-Smart-Backlight-Fog-Light-Controller/tree/a4c37ceabeea57bc7e97b51da345dd7b84e21596 (EasierCan, MIT): R1300GS 11-bit broadcast frame capture; matching IDs do not establish fitment",
     "Gilera GP 800 production years from the Gilera/Piaggio Group brand history and the GP 800 model page (2007-2012, 839 cc V-twin, EU3)",
-    "Ducati Monster S4 model years (2001-2002, 916 cc four-valve) from published Ducati Monster range references; the bundled 38770/59M XDFs are titled 'Monster S4 2002 96508702B' and 'Monster S4 28640191B'"
+    "Ducati Monster S4 model years (2001-2002, 916 cc four-valve) from published Ducati Monster range references; the bundled 38770/59M XDFs are titled 'Monster S4 2002 96508702B' and 'Monster S4 28640191B'",
+    "https://www.v-tuning.pl/plik/podglad/4986/ksuite-list.pdf - vehicle type list giving Aprilia RS4 125 2011-2017 as Magneti Marelli MIU G3 32M3G1, and Aprilia Scarabeo 125 i.e. as MIU 32MIU1.E",
+    "https://rexxeritalia.com/wp-content/uploads/2019/09/Lista-Mappe-Moto.pdf - Aprilia RS4 125 as Magneti Marelli MIU G3 32M3G1"
   ],
   "vehicles": [
     {
@@ -5887,18 +5889,18 @@
       "model": "RS4 125",
       "year_from": 2011,
       "year_to": 2016,
-      "ecu": "miu1",
-      "confidence": "unknown",
-      "notes": "Marelli MIU1 125 4T."
+      "ecu": "miug3",
+      "confidence": "inferred",
+      "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike."
     },
     {
       "make": "Aprilia",
       "model": "SX 125",
       "year_from": 2018,
       "year_to": 2020,
-      "ecu": "miu1",
-      "confidence": "unknown",
-      "notes": "Marelli MIU1 125 4T."
+      "ecu": "miug3",
+      "confidence": "inferred",
+      "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row."
     },
     {
       "make": "Aprilia",

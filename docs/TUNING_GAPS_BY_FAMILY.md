@@ -98,7 +98,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
 | `mbc1` | Magneti Marelli MBC1 | BMW Motorrad, GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
 | `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Scomadi, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
-| `miug3` | Marelli MIU G3 | Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
+| `miug3` | Marelli MIU G3 | Aprilia, Moto Guzzi, Piaggio, Vespa | no / unspecified | Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. |
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
 | `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
 | `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
@@ -130,9 +130,21 @@ declares nothing.
 **Coverage is not the same as editability.** The readiness report now states both
 numbers: of the catalogued models under a make, how many are *routed to an
 editable family* and how many are *named by a definition*. Across the twelve
-editable makes that is **277 routed, 70 named**. The Guzzi 5AM profile is the
+editable makes that is **277 routed, 53 named**. The Guzzi 5AM profile is the
 clearest case - 50 models are routed to it, and its three bundled definitions
-name none of them by model. Those bikes can be opened only once a definition
+name none of them by model.
+
+Two rules make the "named" count honest rather than generous. Matching is
+whole-atom, so `CB500X` is never credited to a file written for `CB500F`; and it
+runs *coverage-first* - every atom of the model's name must appear inside one
+definition's label - because the archive names a series where the catalog lists
+trims (a definition labelled `V7 III` covers `V7 III Stone`). Where the archive
+spells a model differently (`MTS1000` for `Multistrada 1000 DS`, `S2-800R` for
+`Monster S2R 800`, `SC1000` for the SportClassic range) the mapping is an
+explicit `MODEL_ALIASES` entry naming the bundled file that exercises it, and a
+test fails if any alias matches nothing. A make-less query scans every make
+catalogued on a shared family, so the Ducati rows on the 15M are visible from
+the Guzzi side. Those bikes can be opened only once a definition
 exists for their calibration, which is a different gap from a missing checksum
 and is reported as such. Nine narrowly scoped Honda checksum builders remain available
 for exact source-image/XDF combinations, without permitting physical flashing. Definitions do not supply originals, validate
@@ -300,7 +312,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 1 | 1 | 3 | **flash** — `15p` |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
-| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (19 of those 96 are named by a definition in the table below) |
+| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (18 of those 96 are named by a definition in the table below) |
 | Husqvarna | 1 | 1 | 1 | `edit` — `mbc1` |
 | Malaguti | 1 | 1 | 1 | **flash** — `miug3` |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |

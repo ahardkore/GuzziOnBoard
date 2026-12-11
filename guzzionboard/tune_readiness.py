@@ -263,23 +263,71 @@ _LABEL_NOISE = frozenset(
     "honda ducati moto guzzi aprilia bmw kawasaki suzuki yamaha harley davidson "
     "triumph royal enfield gasgas husqvarna malaguti gilera piaggio vespa scomadi "
     "morini buell research only scoped offline adaptation the and for with "
-    "data settings datadings file filename title says verify before use endian "
+    "data settings file filename title says verify before use endian "
     "conflicts default".split()
 )
 
 
-def _model_tokens(model: str) -> frozenset[str]:
-    return frozenset(
-        token for token in re.split(r"[^a-z0-9]+", model.lower())
-        if len(token) > 2 and token not in _LABEL_NOISE and not token.isdigit()
-    )
+def _atoms(text: str) -> frozenset[str]:
+    """Alpha/digit runs, so ``750SS``, ``750 SS`` and ``750-SS`` agree.
+
+    Splitting only on non-alphanumerics is not enough: the archive writes
+    ``Ducati 750SS`` where the catalog says ``750 SS``, and ``M900`` where it
+    says ``Monster 900``. Digit runs are kept (a displacement is part of a
+    model name), and letter runs are kept however short, because ``SS`` and
+    ``S`` are how the archive distinguishes variants.
+    """
+    pieces = re.findall(r"[a-z]+|[0-9]+", text.lower())
+    return frozenset(p for p in pieces if p not in _LABEL_NOISE)
 
 
-def _label_tokens(label: str) -> frozenset[str]:
-    return frozenset(
-        token for token in re.split(r"[^a-z0-9]+", label.lower())
-        if len(token) > 2 and token not in _LABEL_NOISE
-    )
+#: Catalog model name -> the atoms a definition uses for it, where the archive
+#: does not spell the model the way the catalog does.  Every entry is taken from
+#: a bundled file's own label, not from a guess:
+#:
+#: * ``Superbike 848`` -> the archive says ``Ducati 848``; "Superbike" is the
+#:   catalog's series label and appears in no definition name.
+#: * ``Multistrada 1000 DS`` -> ``Ducati MTS1000`` (MTS is Ducati's own code).
+#: * ``Monster S2R 800`` -> ``Ducati S2-800R``.
+#: * ``Sport 1000`` / ``Paul Smart 1000 LE`` -> ``Ducati SC1000`` (SportClassic),
+#:   with the PaulSmart variant named explicitly.
+#: * ``749 (IAW 5AM)`` -> the catalog appends the family to disambiguate a model
+#:   it lists twice; the definition says ``749``.
+#:
+#: This table only ever *adds* a name to a search. It cannot make a definition
+#: certify a bike: the checksum and the edit gate are unchanged by it.
+#: Each entry below is exercised by a bundled definition; a test refuses an
+#: alias that matches nothing, so this cannot accumulate wishful mappings.
+MODEL_ALIASES: dict[str, tuple[str, ...]] = {
+    "Superbike 848": ("848",),
+    "Superbike 1098": ("1098",),
+    "Superbike 1098R": ("1098r",),
+    "Superbike 1198": ("1198",),
+    "Multistrada 1000 DS": ("mts1000",),
+    "Multistrada 1100": ("mts1100",),
+    "Monster S2R 800": ("s2 800r",),
+    "Monster S2R 1000": ("s2 1000r",),
+    "Sport 1000": ("sc1000",),
+    "GT 1000": ("sc1000",),
+    "Paul Smart 1000 LE": ("sc1000 paulsmart",),
+}
+
+
+def _name_forms(model: str) -> list[frozenset[str]]:
+    """Every atom-set under which a definition might name ``model``.
+
+    Ordered: the model's own name first, then the generic alias, then the
+    model's own *described* name.  The last form strips a trailing parenthetical
+    something-in-parens - ``V7 III (MIU G3)`` - because that is how the catalog
+    disambiguates a model it lists under two families, not part of the name a
+    definition would use.
+    """
+    described = re.sub(r"\s*\([^)]*\)\s*$", "", model)
+    raw = [model] + list(MODEL_ALIASES.get(model, ()))
+    if described and described != model:
+        raw.append(described)
+    forms = [frozenset(_atoms(text)) for text in raw]
+    return [f for f in forms if f]
 
 
 def models_named_by_a_definition(profile_id: str, make: str | None = None) -> list[str]:
@@ -292,24 +340,36 @@ def models_named_by_a_definition(profile_id: str, make: str | None = None) -> li
     Counting them as covered is how "109 editable models" gets said when the
     definitions name twelve.
 
-    Matching is on the definition's own ``label``/``used_by`` text, which is
-    where the archive records what a file is for.  It is deliberately a token
-    comparison rather than a substring one: 'CB500X' must not match 'CB500F'.
+    Matching is coverage-first: every atom of a name form must appear in one
+    definition's label (or its ``used_by`` text).  Whole atoms, never
+    substrings, so ``CB500X`` is not credited to a file written for ``CB500F``.
+
+    The direction is *all of the model's name inside the definition's label*,
+    not the reverse, because the archive names a series where the catalog lists
+    trims: a definition labelled ``V7 III`` covers ``V7 III Stone``, ``V7 III
+    Special`` and so on, and one labelled ``RS4 125`` covers the catalog's
+    ``RS4 125``.  Requiring the definition's whole label instead would credit
+    almost nothing - labels carry part numbers and version stamps.
+
+    Without ``make`` this scans every make catalogued on the profile, because a
+    family is shared - the 15M carries both Moto Guzzi and Ducati rows, and a
+    make-scoped vehicle query silently dropped the Ducatis.
     """
     catalog = load_catalog()
     rows = definitions_for_profile(profile_id, make)
-    tokens: set[frozenset[str]] = set()
+    labels: list[frozenset[str]] = []
     for row in rows:
-        tokens.add(_label_tokens(str(row.get("label") or "")))
+        labels.append(_atoms(str(row.get("label") or "")))
         for used in row.get("used_by") or []:
             if isinstance(used, dict):
-                tokens.add(_label_tokens(str(used.get("label") or "")))
-    tokens.discard(frozenset())
+                labels.append(_atoms(str(used.get("label") or "")))
+    labels = [l for l in labels if l]
+
+    vehicles = [v for v in catalog.vehicles
+                if v.ecu == profile_id and (make is None or v.make == make)]
     named: list[str] = []
-    for model in sorted({v.model for v in catalog.vehicles
-                         if v.ecu == profile_id and (make is None or v.make == make)}):
-        wanted = _model_tokens(model)
-        if wanted and any(wanted & other for other in tokens):
+    for model in sorted({v.model for v in vehicles}):
+        if any(form <= other for form in _name_forms(model) for other in labels):
             named.append(model)
     return named
 

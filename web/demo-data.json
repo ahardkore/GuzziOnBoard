@@ -10550,11 +10550,11 @@
       "model": "RS4 125",
       "year_from": 2011,
       "year_to": 2016,
-      "ecu": "miu1",
+      "ecu": "miug3",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli MIU1 125 4T.",
-      "confidence": "unknown",
+      "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike.",
+      "confidence": "inferred",
       "label": "RS4 125 (2011-2016)",
       "can": {}
      }
@@ -10964,11 +10964,11 @@
       "model": "SX 125",
       "year_from": 2018,
       "year_to": 2020,
-      "ecu": "miu1",
+      "ecu": "miug3",
       "displacement": "",
       "tps": "",
-      "notes": "Marelli MIU1 125 4T.",
-      "confidence": "unknown",
+      "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row.",
+      "confidence": "inferred",
       "label": "SX 125 (2018-2020)",
       "can": {}
      }
@@ -18273,14 +18273,14 @@
     "model": "RS4 125",
     "year_from": 2011,
     "year_to": 2016,
-    "ecu": "miu1"
+    "ecu": "miug3"
    },
    {
     "make": "Aprilia",
     "model": "SX 125",
     "year_from": 2018,
     "year_to": 2020,
-    "ecu": "miu1"
+    "ecu": "miug3"
    },
    {
     "make": "Aprilia",
@@ -32692,11 +32692,11 @@
    "model": "RS4 125",
    "year_from": 2011,
    "year_to": 2016,
-   "ecu": "miu1",
+   "ecu": "miug3",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli MIU1 125 4T.",
-   "confidence": "unknown",
+   "notes": "Magneti Marelli MIU G3 32M3G1: two independent ECU/vehicle lists name the RS4 125 with that unit for 2011-2017, and the archive bundles two RS4 125 MIU G3 definitions (CM088115, CM227201) whose image size is 0x80000. The row was on miu1, whose device is 0x50000, so no MIU1 calibration could ever have been the right one for it. Confidence is 'inferred': the ECU part is sourced, but this project has not read the bike.",
+   "confidence": "inferred",
    "label": "RS4 125 (2011-2016)",
    "can": {}
   },
@@ -32705,11 +32705,11 @@
    "model": "SX 125",
    "year_from": 2018,
    "year_to": 2020,
-   "ecu": "miu1",
+   "ecu": "miug3",
    "displacement": "",
    "tps": "",
-   "notes": "Marelli MIU1 125 4T.",
-   "confidence": "unknown",
+   "notes": "Magneti Marelli MIU G3: the archive bundles 'Aprilia SX125 464EA105 V1.00' as a MIU G3 definition, and the SX 125 shares the RS4 125's 125cc 4T engine family. The row was on miu1 (0x50000) while the definition's device is 0x80000. Confidence is 'inferred' for the same reason as the RS4 row.",
+   "confidence": "inferred",
    "label": "SX 125 (2018-2020)",
    "can": {}
   },
@@ -45342,14 +45342,11 @@
      "Atlantic 500",
      "Caponord 1200",
      "Dorsoduro 1200",
-     "Mana 850",
-     "RSV4 Factory",
-     "RSV4 R",
-     "RSV4 RF",
-     "RSV4 RR",
-     "SRV 850"
+     "RS4 125",
+     "SRV 850",
+     "SX 125"
     ],
-    "model_count_named_by_a_definition": 9,
+    "model_count_named_by_a_definition": 6,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -46514,31 +46511,28 @@
      "IAW 16M"
     ],
     "models_named_by_a_definition": [
+     "1000 SS",
+     "748",
+     "750 SS",
+     "916",
+     "GT 1000",
      "Hypermotard 1100",
-     "Hypermotard 796",
-     "Monster 1000",
-     "Monster 1000 S",
-     "Monster 400",
-     "Monster 600",
-     "Monster 620",
-     "Monster 695",
-     "Monster 750",
-     "Monster 800",
-     "Monster S2R",
      "Monster S2R 1000",
      "Monster S2R 800",
-     "Monster S4 916",
      "Monster S4R",
-     "Monster S4RS",
      "Multistrada 1000 DS",
      "Multistrada 1100",
-     "Multistrada 620",
+     "Paul Smart 1000 LE",
      "ST3",
+     "ST4 S",
+     "Sport 1000",
      "Streetfighter",
-     "Streetfighter 848",
-     "Superbike 1098R"
+     "Superbike 1098",
+     "Superbike 1098R",
+     "Superbike 1198",
+     "Superbike 848"
     ],
-    "model_count_named_by_a_definition": 23,
+    "model_count_named_by_a_definition": 20,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -46904,9 +46898,10 @@
      "Magneti Marelli IAW 15P"
     ],
     "models_named_by_a_definition": [
+     "GP 800",
      "Nexus 500"
     ],
-    "model_count_named_by_a_definition": 1,
+    "model_count_named_by_a_definition": 2,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -48259,21 +48254,20 @@
      "CBR1000RR",
      "CBR1000RR (MEL)",
      "CBR1000RR (US)",
-     "CBR1000RR HRC",
      "CBR500R",
      "CBR500R (MJW)",
+     "CRF 110 F",
      "CRF110F",
      "CRF110F (KYK-D12)",
      "CRF450R",
      "MSX125",
      "MSX125 / Grom (K26-911)",
      "MSX125 / Grom SF (K26-B13/C31)",
-     "MSX125 GROM",
      "Monkey 125 / Z125M (K0F-A01)",
      "VFR1200F",
      "Z125M"
     ],
-    "model_count_named_by_a_definition": 19,
+    "model_count_named_by_a_definition": 18,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50211,15 +50205,11 @@
     ],
     "models_named_by_a_definition": [
      "Daytona RS",
-     "Quota 1100 ES",
-     "V11 Ballabio",
-     "V11 Cafe Sport",
-     "V11 Coppa Italia",
-     "V11 Le Mans",
-     "V11 Sport",
-     "V7 III (MIU G3)"
+     "MGX-21",
+     "V7 III (MIU G3)",
+     "V85 TT"
     ],
-    "model_count_named_by_a_definition": 8,
+    "model_count_named_by_a_definition": 4,
     "ecu_families": null,
     "blocked_families": [
      {
@@ -50385,12 +50375,8 @@
     "definition_families": [
      "IAW 5AM"
     ],
-    "models_named_by_a_definition": [
-     "1200 Sport",
-     "Corsaro 1200",
-     "Scrambler 1200"
-    ],
-    "model_count_named_by_a_definition": 3,
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -50812,14 +50798,10 @@
      "Magneti Marelli MIU1"
     ],
     "models_named_by_a_definition": [
-     "Beverly 250 / 300 / 400 (MIU1)",
-     "Beverly 300 / 350 (MIU G3)",
      "Beverly 500",
-     "Fly / Liberty 125-150 3V",
-     "MP3 250 / 300 / 400 (MIU1)",
-     "MP3 300 / 500 (MIU G3)"
+     "X9 500"
     ],
-    "model_count_named_by_a_definition": 6,
+    "model_count_named_by_a_definition": 2,
     "ecu_families": null,
     "blocked_families": []
    },
@@ -51959,7 +51941,7 @@
    "profiles": 46,
    "with_definitions": 22,
    "models_routed_to_an_editable_family": 277,
-   "models_named_by_a_definition": 70,
+   "models_named_by_a_definition": 53,
    "flash_open": 0,
    "unrouted_makes": [],
    "orphan_definitions": []

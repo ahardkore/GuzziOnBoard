@@ -120,8 +120,8 @@ def test_the_library_counts_the_document_quotes(definitions):
     guzzi = [x for x in definitions if "/moto_guzzi/" in str(x.path)]
     aprilia = [x for x in definitions if "/aprilia/" in str(x.path)]
 
-    assert len(definitions) == 129
-    assert sum(len(x.tables) for x in definitions) == 4446
+    assert len(definitions) == 130
+    assert sum(len(x.tables) for x in definitions) == 4461
     assert (len(guzzi), sum(len(x.tables) for x in guzzi)) == (24, 1244)
     assert (len(aprilia), sum(len(x.tables) for x in aprilia)) == (18, 961)
     assert sum(len(x.unsupported) for x in guzzi) == 15

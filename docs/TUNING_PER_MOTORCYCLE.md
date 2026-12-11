@@ -1,7 +1,7 @@
 # Tuning, per motorcycle: what is editable, what blocks the flash, and how to build a tune
 
 GuzziOnBoard can edit a calibration image offline for twelve of the nineteen makes
-its catalog maps - 129 bundled definitions, 4,446 tables, a complete render/edit/
+its catalog maps - 130 bundled definitions, 4,461 tables, a complete render/edit/
 diff/build stack - and it can prove the resulting file's checksum for the families
 whose checksum lives *in* the image. It cannot program any of those ECUs, and this
 document exists mainly to keep those two sentences from being read as one.

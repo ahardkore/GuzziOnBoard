@@ -2,6 +2,29 @@
 
 ### Added
 
+- **A Ducati 900 SS definition and a fuller Buell BUEIA definition, both from the
+  same unlicensed GitHub mirror - bundled on the owner's direction.** The policy
+  for this is now stated rather than inferred: an upstream repository that
+  declares no license is treated as open source here, which is the opposite of
+  the usual convention, so it is written down in
+  `docs/EXTERNAL_MOTORCYCLE_RESEARCH.md` and `docs/BUELL_DDFI_RESEARCH.md` where
+  the two files were previously recorded as deliberately not imported. Author
+  attribution (`916 RS` for the Ducati, Gunter Baumann / EcmSpy for the Buell) is
+  retained in `PROVENANCE.json` and in each definition's label.
+
+  The Buell file needed two recorded repairs before it would parse: fifteen
+  malformed `<max>V</min>` closers, and a missing `</XDFFORMAT>` - the published
+  copy is truncated. Both are listed in `PROVENANCE.json` along with the upstream
+  hash, so the shipped bytes can always be traced back to what the mirror served.
+  It carries 15 named tables at the same `0x1E6`/`0x206` map pair the bundled
+  BUEIA research definition uses, so it is the same EEPROM layout, four maps
+  instead of four unnamed ones. It is marked research-only like the other
+  thirteen Buell definitions, because the profile's write path is closed.
+
+  It is also the library's first `XDFFORMAT version="1.40"` file. That dialect
+  declares its address shift as text, like `1.50`, and is now in
+  `KNOWN_FORMAT_VERSIONS` with the audit test extended to it.
+
 - **A Ducati 900 SS definition, from outside the archive this project vendors.**
   `guzzionboard/xdfs/ducati/Ducati_M15_3.xdf` - title "Ducati 900 SS M", author
   "916 RS", "For M 15 ECU" - comes from a GitHub TunerPro mirror whose own readme

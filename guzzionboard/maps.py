@@ -560,7 +560,7 @@ def _int(text: str | None, default: int = 0) -> int:
 #: (``<baseoffset>-32768</baseoffset>``, 44 files) and every ``1.60``/``1.70``/
 #: ``1.80`` file uses the attribute form (``<BASEOFFSET offset subtract/>``,
 #: 84 files), with no exceptions in either direction.
-KNOWN_FORMAT_VERSIONS = {"1.50": "text", "1.60": "attribute",
+KNOWN_FORMAT_VERSIONS = {"1.40": "text", "1.50": "text", "1.60": "attribute",
                          "1.70": "attribute", "1.80": "attribute"}
 
 #: The variables a cell can supply to an item equation. `THAT(...)` reads a

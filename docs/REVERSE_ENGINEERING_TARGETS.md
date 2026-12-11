@@ -108,7 +108,7 @@ which is what the rest of this document already tries to do.
 | Asset | Where | Can still yield | Verdict |
 | --- | --- | --- | --- |
 | XDF parser, validator, applier, differ | `guzzionboard/maps.py` (3,225 lines) | Format facts: none new. Coverage facts: yes, cheaply | **Exhausted** for format work; keep it as the measuring instrument |
-| Bundled definition library | `guzzionboard/xdfs/` (129 files, 4,446 tables) | Address geometry of anything a definition names, including checksums | **Under-used.** See the 7SM finding below |
+| Bundled definition library | `guzzionboard/xdfs/` (130 files, 4,461 tables) | Address geometry of anything a definition names, including checksums | **Under-used.** See the 7SM finding below |
 | Log-to-correction analysis | `guzzionboard/map_analysis.py` | Correction proposals from a ride log | Working; the input is a log, not a reverse-engineering artefact |
 | Checksum verify/repair workbench | `guzzionboard/ecu_image_checksums.py`, 11 verify/repair families + 2 report-only | Recognition and repair for Bosch, Keihin, Dell'Orto, Continental, Yamaha, Italjet — plus, since §0, the Guzzi families the writers gave us: 7SM and 15M/15RC/15P verify + repair, 5x and MIU G3 report-only | **Working; covers the Guzzi families §0 recovered** |
 | Checksum plugin contract | `guzzionboard/checksums.py`, [plugins](CHECKSUM_PLUGINS.md) | Any algorithm a user supplies, process-isolated and fingerprinted | **The current unlock path**, and it needs no code from us |
@@ -120,7 +120,7 @@ which is what the rest of this document already tries to do.
 
 | Measure | Value |
 | --- | --- |
-| Bundled definitions / tables, whole library | 129 / 4,446 |
+| Bundled definitions / tables, whole library | 130 / 4,461 |
 | Moto Guzzi definitions / tables | 24 / 1,244 |
 | Aprilia definitions / tables (same ECU families) | 18 / 961 |
 | Unsupported items across the Guzzi definitions | 15 |

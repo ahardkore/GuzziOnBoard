@@ -1,7 +1,7 @@
 {
  "directory": "guzzionboard/xdfs",
- "definitions": 129,
- "tables": 4446,
+ "definitions": 130,
+ "tables": 4461,
  "xdfs": [
   {
    "path": "guzzionboard/xdfs/aprilia/15P_1P0Z_V1.02.xdf",
@@ -12849,6 +12849,203 @@
      "signed": false,
      "is_float": false,
      "equation": "X"
+    }
+   ]
+  },
+  {
+   "path": "guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf",
+   "filename": "BUEIA_V5_ecmspy.xdf",
+   "title": "BUE1D",
+   "version": "1.0",
+   "brand": "buell",
+   "brand_label": "Buell",
+   "family": "BUEIA",
+   "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+   "region_size": 1056,
+   "research_only": true,
+   "fits_brands": [
+    "Buell"
+   ],
+   "tables": [
+    {
+     "title": "Map 3D: Fuel Map Front",
+     "category": "",
+     "units": "",
+     "address": 744,
+     "rows": 12,
+     "cols": 13,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Fuel Map Rear",
+     "category": "",
+     "units": "",
+     "address": 900,
+     "rows": 12,
+     "cols": 13,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Timing Table Front",
+     "category": "",
+     "units": "",
+     "address": 544,
+     "rows": 10,
+     "cols": 10,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Map 3D: Timing Table Rear",
+     "category": "",
+     "units": "",
+     "address": 644,
+     "rows": 10,
+     "cols": 10,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Array: Dwell Duration",
+     "category": "",
+     "units": "",
+     "address": 459,
+     "rows": 17,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.031250)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction",
+     "category": "",
+     "units": "",
+     "address": 376,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*0.250000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Hold Duration",
+     "category": "",
+     "units": "",
+     "address": 384,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Ramp-In Duration",
+     "category": "",
+     "units": "",
+     "address": 380,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction Ramp-Out Duration",
+     "category": "",
+     "units": "",
+     "address": 388,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Array: Spark Advance Reduction RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 368,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Fuel Map Load Axis",
+     "category": "",
+     "units": "",
+     "address": 506,
+     "rows": 12,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Fuel Map RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 518,
+     "rows": 13,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Startup Enrichment Temperature Axis",
+     "category": "",
+     "units": "",
+     "address": 88,
+     "rows": 4,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(-40.000000)"
+    },
+    {
+     "title": "Axis: Timing Table Load Axis",
+     "category": "",
+     "units": "",
+     "address": 476,
+     "rows": 10,
+     "cols": 1,
+     "size_bits": 8,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
+    },
+    {
+     "title": "Axis: Timing Table RPM Axis",
+     "category": "",
+     "units": "",
+     "address": 486,
+     "rows": 10,
+     "cols": 1,
+     "size_bits": 16,
+     "signed": false,
+     "is_float": false,
+     "equation": "(X*1.000000)+(0.000000)"
     }
    ]
   },

@@ -1299,5 +1299,23 @@
   "note": "Not from the GuzziDiag archive. Mirror of a file the repository's own readme says was taken from the TunerPro website. Its tables sit at their 15M offsets plus 0x10000, and the bundled 15M definitions put the same tables at 0xAF87/0xB027, so it addresses the family this project already models.",
   "imported_utc": "2026-12-11T00:00:00Z",
   "verified_parse": true
+ },
+ "buell/BUEIA_V5_ecmspy.xdf": {
+  "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+  "origin_zip": null,
+  "origin_repo": "Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat",
+  "origin_path": "Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+  "sha256": "473c293613285439b322e8a1e48d9fcf79e933653218c586e65ab4dd4375f13e",
+  "upstream_sha256": "97c6d98a8df60ed24ed53213be45fa51a9d9a1d3d5d19f9a456efe47b92f5e08",
+  "title": "BUE1D",
+  "author": "(c) 2010-2012, Gunter Baumann (gunter@ecmspy.com)",
+  "version": "5",
+  "modifications": [
+   "repaired 15 malformed '<max>V</min>' closers to '</max>' - TunerPro's own tag, no value changed",
+   "appended the missing '</XDFFORMAT>' root close - the published file is truncated"
+  ],
+  "note": "Unlicensed upstream repository, bundled on the project owner's direction (unlicensed is treated as open source). Author attribution retained. Its two map addresses 0x1E6/0x206 are the same pair the bundled BUEIA research definition uses, so it is the same EEPROM layout with 15 named tables instead of 4.",
+  "imported_utc": "2026-12-11T00:00:00Z",
+  "verified_parse": true
  }
 }

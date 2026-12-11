@@ -175,7 +175,7 @@ open for each named definition family.
 | buell | BUECB | 1 |
 | buell | BUEGB | 1 |
 | buell | BUEGC | 1 |
-| buell | BUEIA | 1 |
+| buell | BUEIA | 2 |
 | buell | BUEIB | 1 |
 | buell | BUEJA | 1 |
 | buell | BUEOD | 1 |

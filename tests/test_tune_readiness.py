@@ -141,7 +141,7 @@ def test_buell_definitions_now_have_a_profile_and_no_longer_orphan():
     assert report["summary"]["orphan_definitions"] == []
     buell = tune_readiness.make_readiness("Buell")
     profile = buell["profiles"][0]
-    assert len(profile["definitions"]) == 13
+    assert len(profile["definitions"]) == 14
     assert profile["tunable_now"] is True
 
 
@@ -153,7 +153,7 @@ def test_the_orphan_mechanism_still_reports_a_family_with_no_profile():
         tune_readiness.DEFINITION_FAMILIES.pop("buell_ddfi_eeprom")
         orphans = tune_readiness.orphan_definitions()
         assert orphans and "Buell" in orphans[0]["label"]
-        assert orphans[0]["definitions"] == 13
+        assert orphans[0]["definitions"] == 14
     finally:
         tune_readiness.DEFINITION_FAMILIES.clear()
         tune_readiness.DEFINITION_FAMILIES.update(saved)

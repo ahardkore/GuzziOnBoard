@@ -40718,6 +40718,40 @@
    "url": "../guzzionboard/xdfs/buell/BUEGC_source_research.xdf"
   },
   {
+   "title": "BUE1D",
+   "path": "guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf",
+   "version": "1.0",
+   "tables": 15,
+   "constants": 93,
+   "flags": 78,
+   "patches": 0,
+   "unsupported": 0,
+   "region_size": 1056,
+   "categories": [],
+   "authored": false,
+   "review_status": "",
+   "authored_profile": "",
+   "filename": "BUEIA_V5_ecmspy.xdf",
+   "brand": "buell",
+   "brand_label": "Buell",
+   "family": "BUEIA",
+   "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+   "fits": [
+    {
+     "brand": "buell",
+     "brand_label": "Buell",
+     "label": "BUEIA ECM IDs; verify independently"
+    }
+   ],
+   "fits_brands": [
+    "Buell"
+   ],
+   "catalogued": true,
+   "research_only": true,
+   "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+   "url": "../guzzionboard/xdfs/buell/BUEIA_V5_ecmspy.xdf"
+  },
+  {
    "title": "Buell BUEIA EEPROM maps (research)",
    "path": "guzzionboard/xdfs/buell/BUEIA_source_research.xdf",
    "version": "0.1",
@@ -45603,6 +45637,23 @@
         "research_only": true
        },
        {
+        "zip_filename": null,
+        "source_url": "https://github.com/Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat/blob/HEAD/Buell/BUEIA_ECU/Software/BUEIA_V5.xdf",
+        "brand": "buell",
+        "family": "BUEIA",
+        "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
+        "xdf_filename": "BUEIA_V5_ecmspy.xdf",
+        "vendor_path": "buell/BUEIA_V5_ecmspy.xdf",
+        "origin": "github-mirror:Snoman002/Engine-Tune-Repository-TunerPro-EFIlive-TunerCat@HEAD",
+        "used_by": [
+         {
+          "brand": "buell",
+          "label": "BUEIA ECM IDs; verify independently"
+         }
+        ],
+        "research_only": true
+       },
+       {
         "source_url": "https://github.com/kz6fittycent/XBTune/tree/c592b11b17e1a3cd5f55f8bc726f2890d892d63b",
         "brand": "buell",
         "family": "BUEIA",
@@ -45712,7 +45763,7 @@
        {
         "stage": "definition",
         "status": "available",
-        "definitions": 13,
+        "definitions": 14,
         "files": [
          "B3R1D_source_research.xdf",
          "B3R2D_source_research.xdf",
@@ -45720,6 +45771,7 @@
          "BUECB_source_research.xdf",
          "BUEGB_source_research.xdf",
          "BUEGC_source_research.xdf",
+         "BUEIA_V5_ecmspy.xdf",
          "BUEIA_source_research.xdf",
          "BUEIB_source_research.xdf",
          "BUEJA_source_research.xdf",
@@ -45728,7 +45780,7 @@
          "BUEYD_source_research.xdf",
          "BUEZD_source_research.xdf"
         ],
-        "research_only": 13,
+        "research_only": 14,
         "authored": 0,
         "authored_files": []
        },

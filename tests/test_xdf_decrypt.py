@@ -131,7 +131,7 @@ def _fetch(name: str) -> bytes:
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(api, headers=headers)
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+    with urllib.request.urlopen(request, timeout=60) as response:
         document = json.loads(response.read())
     return base64.b64decode(document["content"])
 

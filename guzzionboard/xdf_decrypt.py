@@ -96,7 +96,7 @@ def is_plain_xdf(raw: bytes) -> bool:
 
 
 def _md5(data: bytes) -> bytes:
-    return hashlib.md5(data).digest()  # noqa: S324 - the format's own KDF, not a security choice
+    return hashlib.md5(data).digest()
 
 
 def _rc4(key: bytes, data: bytes) -> bytes:

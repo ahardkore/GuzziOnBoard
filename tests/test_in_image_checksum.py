@@ -304,3 +304,69 @@ def test_an_implemented_algorithm_never_reads_as_not_implemented(monkeypatch):
     assert status["route"] == "in-image-unrouted"
     assert "wiring gap" in status["reason"]
     assert "not implemented" not in status["reason"]
+
+
+# -- what an algorithm claim does and does not cover -----------------------
+
+def test_covers_sizes_without_an_algorithm_is_refused(tmp_path, monkeypatch):
+    """A size is a claim about verification, so it needs something verified."""
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0,
+             method="a published algorithm ported and tested synthetically",
+             basis="a published algorithm naming five images",
+             limits=[], covers_sizes=[1048576])])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="needs an algorithm"):
+        in_image_checksum.load_verdicts()
+
+
+def test_uncovered_without_an_algorithm_is_refused(tmp_path, monkeypatch):
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0,
+             method="a published algorithm ported and tested synthetically",
+             basis="a published algorithm naming five images",
+             limits=[], uncovered=["some other calibration"])])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="without one"):
+        in_image_checksum.load_verdicts()
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0,
+             method="a published algorithm ported and tested synthetically",
+             basis="a published algorithm naming five images",
+             limits=[], algorithm="yamaha_mt", uncovered=["some other calibration"])])
+    verdict = in_image_checksum.load_verdicts()[0]
+    assert verdict.uncovered == ("some other calibration",)
+
+
+def test_a_negative_size_is_refused(tmp_path, monkeypatch):
+    _catalog(tmp_path, monkeypatch, [
+        _row(verdict="unimplemented", images_checked=0,
+             method="a published algorithm ported and tested synthetically",
+             basis="a published algorithm naming five images",
+             limits=[], algorithm="yamaha_mt", covers_sizes=[-1])])
+    with pytest.raises(in_image_checksum.ChecksumEvidenceError, match="positive byte counts"):
+        in_image_checksum.load_verdicts()
+
+
+def test_the_shipped_yamaha_verdict_admits_what_it_does_not_cover():
+    """The one thing that must not be lost: 'Yamaha' is not one checksum.
+
+    ``yamaha_mt`` is verified on the MT family's 1 MiB and 896 KiB images.  The
+    Aerox calibration is also 1 MiB and is *refused* by that very rule, so the
+    registry has to say so out loud rather than let the size imply coverage.
+    """
+    verdict = in_image_checksum.verdict_for("yamaha_kline_research")
+    assert verdict is not None and verdict.algorithm == "yamaha_mt"
+    assert 1048576 in verdict.covers_sizes
+    assert verdict.uncovered, "the Aerox case must be recorded as uncovered"
+    assert any("Aerox" in item for item in verdict.uncovered)
+
+
+def test_the_yamaha_rule_refuses_an_image_without_its_software_id_trailer():
+    """The mechanism behind the entry above, exercised on synthetic bytes."""
+    from guzzionboard import ecu_image_checksums
+
+    # Refusal is reported as None (no verdict at all because there is no trailer),
+    # not as False: the rule never got as far as summing anything.
+    image = b"\x00" * (1024 * 1024)
+    assert ecu_image_checksums.verify_yamaha_mt(image) is None
+    # 0xFF fill at the end is the Aerox shape; there is no ID to gate on.
+    assert ecu_image_checksums.verify_yamaha_mt(image[:-24] + b"\xff" * 24) is None

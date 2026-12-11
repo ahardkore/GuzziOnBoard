@@ -141,6 +141,27 @@ def _decode_xdf(raw: bytes) -> str:
     return raw.decode("ISO-8859-1")
 
 
+def _open_definition(raw: bytes, path: str | Path) -> tuple[bytes, str | None]:
+    """The XML bytes for a definition file, unwrapping TunerPro encryption.
+
+    A plain file comes back unchanged and reports ``None``.  An encrypted one is
+    opened with the published built-in seed in :mod:`guzzionboard.xdf_decrypt`,
+    which is the only reason these files are readable at all; one that seed does
+    not open is a normal :class:`XdfError`, not a crash and not a guess.
+    """
+    from . import xdf_decrypt  # local: decryption is not on the hot path
+
+    if xdf_decrypt.is_plain_xdf(raw):
+        return raw, None
+    if not xdf_decrypt.is_encrypted(raw):
+        return raw, None           # let the parser report what it actually sees
+    try:
+        opened = xdf_decrypt.decrypt(raw)
+    except xdf_decrypt.DecryptError as exc:
+        raise XdfError(f"{Path(path).name}: {exc}") from exc
+    return opened.data, opened.method
+
+
 def read_xdf_bytes(path: str | Path) -> bytes:
     """Read a bounded XDF once, preserving the bytes used for its digest."""
     try:
@@ -1297,7 +1318,11 @@ class XdfFile:
     review_status: str = ""
     #: The catalog profile the authoring tool was told this file describes.
     authored_profile: str = ""
-    file_sha256: str = ""  # fingerprint of the bytes actually parsed
+    file_sha256: str = ""  # fingerprint of the file on disk
+    #: ``None`` for a plain definition; otherwise how an encrypted one was
+    #: unwrapped (``built-in-seed`` today). A definition that needed opening is
+    #: still a third-party file, and reads are not a provenance claim.
+    decryption: str | None = None
     region_size: int | None = None
     base_offset: int = 0
     base_subtract: bool = False
@@ -1420,9 +1445,15 @@ class XdfFile:
     def from_file(cls, path: str | Path) -> "XdfFile":
         path = Path(path)
         raw = read_xdf_bytes(path)
+        source_sha256 = hashlib.sha256(raw).hexdigest()
+        raw, method = _open_definition(raw, path)
         xdf = cls.from_string(_decode_xdf(raw))
         xdf.path = str(path)
-        xdf.file_sha256 = hashlib.sha256(raw).hexdigest()
+        # The digest stays the digest of the file on disk, so provenance is
+        # unchanged for plain definitions; an encrypted file keeps its own
+        # digest and records that it was unwrapped.
+        xdf.file_sha256 = source_sha256
+        xdf.decryption = method
         return xdf
 
     @classmethod

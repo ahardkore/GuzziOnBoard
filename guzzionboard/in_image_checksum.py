@@ -56,6 +56,14 @@ class Verdict:
     #: Set when this project ships a working implementation of the family's
     #: algorithm.  ``absent`` and ``unimplemented`` both leave it empty.
     algorithm: str = ""
+    #: Byte sizes the algorithm above was actually verified on.  Empty means the
+    #: record makes no size claim, which is the honest state for a port tested
+    #: only against upstream's images.
+    covers_sizes: tuple[int, ...] = ()
+    #: Evidence that the family's hardware ships more than one checksum layout.
+    #: A definition added for one of these is NOT covered by the family verdict,
+    #: however good the algorithm is: the same make can carry a different rule.
+    uncovered: tuple[str, ...] = ()
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +74,8 @@ class Verdict:
             "evidence": list(self.evidence),
             "limits": list(self.limits),
             "algorithm": self.algorithm or None,
+            "covers_sizes": list(self.covers_sizes),
+            "uncovered": list(self.uncovered),
             "claim": (
                 "this hardware stores no image checksum: an edited EEPROM needs "
                 "nothing recomputed, and nothing in this project can certify one"
@@ -126,10 +136,26 @@ def load_verdicts() -> list[Verdict]:
             if algorithm not in ecu_image_checksums.VERIFIERS:
                 raise ChecksumEvidenceError(
                     f"{family}: {algorithm!r} is not a verifier this build ships")
+        covers_sizes = []
+        for size in row.get("covers_sizes") or ():
+            if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+                raise ChecksumEvidenceError(
+                    f"{family}: covers_sizes must be positive byte counts, got {size!r}")
+            covers_sizes.append(size)
+        uncovered = tuple(str(item) for item in row.get("uncovered") or ())
+        if covers_sizes and not algorithm:
+            raise ChecksumEvidenceError(
+                f"{family}: covers_sizes names what an algorithm was verified on, "
+                "so it needs an algorithm")
+        if uncovered and not algorithm:
+            raise ChecksumEvidenceError(
+                f"{family}: 'uncovered' qualifies an algorithm claim and means "
+                "nothing without one")
         out.append(Verdict(family=family, verdict=verdict, images_checked=images,
                            method=method, evidence=evidence,
                            limits=tuple(str(item) for item in row.get("limits") or ()),
-                           algorithm=algorithm))
+                           algorithm=algorithm,
+                           covers_sizes=tuple(covers_sizes), uncovered=uncovered))
     return out
 
 
@@ -151,6 +177,9 @@ def summary() -> dict[str, Any]:
         # A subset of the line above, listed apart because it is the only case
         # where "unimplemented" would understate this build: the algorithm runs.
         "implemented": {v.family: v.algorithm for v in verdicts if v.algorithm},
+        # Families whose algorithm does not cover every image the make ships.
+        "partially_covered": {v.family: list(v.uncovered)
+                              for v in verdicts if v.uncovered},
         "minimum_images_for_absent": MIN_IMAGES_FOR_ABSENT,
         "note": (
             "'absent' is a claim about the hardware and is held to a higher bar "

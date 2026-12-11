@@ -242,8 +242,16 @@ def cmd_checksums(args) -> int:
         print(f"\n  {verdict.family:<28} {verdict.verdict:<14} "
               f"({label}, {verdict.images_checked} image(s) scanned)")
         print(f"    {verdict.as_dict()['claim']}")
+        if verdict.covers_sizes:
+            sizes = ", ".join(f"{size:,} B" for size in verdict.covers_sizes)
+            print(f"    verified on: {sizes}")
         for limit in verdict.limits:
             print(f"    limit: {limit}")
+        # The part a size would otherwise hide: same make, same size, and the
+        # rule still refuses it.  Reported apart from `limits` so it is not
+        # mistaken for a caveat on the algorithm itself.
+        for item in verdict.uncovered:
+            print(f"    NOT covered: {item}")
     print("\nA family with no verdict here is neither scanned nor claimed; it "
           "reads as 'unavailable' at the checksum stage, which is the honest "
           "state of not having looked.")

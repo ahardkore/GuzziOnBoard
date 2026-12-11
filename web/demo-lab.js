@@ -6853,6 +6853,162 @@
     return { groups: selected, omitted_groups: Math.max(0, all.length - 100) };
   }
 
+  /* -- cadence monitoring (port of guzzionboard/can_monitor.py) ---------- */
+  /* Same thresholds as the Python module, because the hosted demo and the
+   * workstation must not disagree about what counts as a fault. */
+  var MON_MIN_FRAMES = 8, MON_WINDOWS = 10, MON_MIN_WINDOW_FRAMES = 3,
+      MON_RATE_TOLERANCE = 0.5, MON_MIN_SILENCE_SHARE = 0.15,
+      MON_MIN_WINDOWS_PRESENT = 3, MON_SUSTAINED = 2, MON_GAP_RATIO = 1.6;
+
+  function monMedian(values) {
+    if (!values.length) return 0;
+    var ordered = values.slice().sort(function (a, b) { return a - b; });
+    var n = ordered.length;
+    return n % 2 ? ordered[(n - 1) / 2] : (ordered[n / 2 - 1] + ordered[n / 2]) / 2;
+  }
+
+  function monitorCadence(frames) {
+    var usable = (frames || []).filter(function (f) { return f.data && f.data.length >= 1 && f.data.length <= 8; });
+    var empty = { schema: 'guzzionboard.can-monitor/v1', frames: 0, span_seconds: null,
+      windows: MON_WINDOWS, min_frames: MON_MIN_FRAMES, ids: [], evaluated: 0,
+      findings: [], limits: MON_LIMITS };
+    if (!usable.length) { empty.unavailable = 'the capture has no classic (1-8 byte) frames'; return empty; }
+    var stamps = usable.map(function (f) { return f.timestamp; });
+    var distinct = {}; stamps.forEach(function (t) { distinct[t] = 1; });
+    if (Object.keys(distinct).length < 2) {
+      empty.unavailable = 'the capture has no usable timestamps: every frame carries the same clock, '
+        + 'so cadence and disappearance cannot be measured - export with timestamps '
+        + '(candump -tz, SavvyCAN native CSV) and try again';
+      return empty;
+    }
+    var start = Math.min.apply(null, stamps), end = Math.max.apply(null, stamps), span = end - start;
+    if (!(span > 0)) { empty.unavailable = "the capture's timestamps do not span an interval"; return empty; }
+
+    var byId = {};
+    usable.forEach(function (f) { (byId[f.id] = byId[f.id] || []).push(f); });
+    var windowS = span / MON_WINDOWS, summaries = [], findings = [];
+
+    Object.keys(byId).map(Number).sort(function (a, b) { return a - b; }).forEach(function (id) {
+      var group = byId[id].slice().sort(function (a, b) { return a.timestamp - b.timestamp; });
+      var first = group[0].timestamp, last = group[group.length - 1].timestamp;
+      function unevaluated(reason) {
+        summaries.push({ id: '0x' + id.toString(16).toUpperCase(), frames: group.length,
+          first_s: +first.toFixed(6), last_s: +last.toFixed(6), baseline_hz: null,
+          evaluated: false, reason: reason });
+      }
+      if (group.length < MON_MIN_FRAMES) {
+        unevaluated('only ' + group.length + ' frame(s): fewer than the ' + MON_MIN_FRAMES
+          + ' needed to establish a cadence');
+        return;
+      }
+      var gaps = [];
+      for (var g = 1; g < group.length; g++) {
+        var gap = group[g].timestamp - group[g - 1].timestamp;
+        if (gap > 0) gaps.push(gap);
+      }
+      gaps.sort(function (a, b) { return a - b; });
+      var typicalGap = gaps.length ? monMedian(gaps) : 0;
+      var baseline = typicalGap > 0 ? 1 / typicalGap : 0;
+      if (gaps.length && typicalGap > 0) {
+        var q25 = gaps[Math.floor(gaps.length / 4)], q75 = gaps[Math.floor(3 * gaps.length / 4)];
+        var gapRatio = q25 > 0 ? q75 / q25 : Infinity;
+        if (gapRatio > MON_GAP_RATIO) {
+          unevaluated('arrival gaps vary ' + gapRatio.toFixed(1) + 'x between the 25th and 75th '
+            + 'percentile - event-driven or otherwise aperiodic, so a cadence change cannot be '
+            + 'told from its normal behaviour');
+          return;
+        }
+      }
+      var counts = [];
+      for (var w = 0; w < MON_WINDOWS; w++) counts.push(0);
+      group.forEach(function (f) {
+        var idx = Math.floor((f.timestamp - start) / windowS);
+        counts[Math.min(Math.max(idx, 0), MON_WINDOWS - 1)]++;
+      });
+      var present = [];
+      counts.forEach(function (c, i) { if (c >= MON_MIN_WINDOW_FRAMES) present.push(i); });
+      if (present.length < MON_MIN_WINDOWS_PRESENT) {
+        unevaluated('arrives in ' + present.length + ' window(s) with at least ' + MON_MIN_WINDOW_FRAMES
+          + ' frames - too irregular or too rare to have a cadence');
+        return;
+      }
+      var rates = {};
+      present.forEach(function (i) { rates[i] = counts[i] / windowS; });
+      summaries.push({ id: '0x' + id.toString(16).toUpperCase(), frames: group.length,
+        first_s: +first.toFixed(6), last_s: +last.toFixed(6),
+        baseline_hz: +baseline.toFixed(3), evaluated: true, reason: '' });
+
+      if (present.length < MON_WINDOWS) {
+        var lastPresent = Math.max.apply(null, present);
+        var silentTail = (MON_WINDOWS - 1) - lastPresent, tailShare = silentTail / MON_WINDOWS;
+        if (silentTail && tailShare >= MON_MIN_SILENCE_SHARE) {
+          findings.push({ kind: 'disappearance', id: '0x' + id.toString(16).toUpperCase(),
+            detail: 'established at about ' + baseline.toFixed(2) + ' Hz, then absent for the last '
+              + Math.round(tailShare * 100) + '% of the capture',
+            evidence: { baseline_hz: +baseline.toFixed(3), last_seen_s: +(last - start).toFixed(6),
+              capture_s: +span.toFixed(6), silent_windows: silentTail, windows: MON_WINDOWS } });
+          return;
+        }
+      }
+      var direction = {};
+      present.forEach(function (i) {
+        var ratio = baseline ? rates[i] / baseline : 0;
+        if (ratio > 1 + MON_RATE_TOLERANCE) direction[i] = 1;
+        else if (ratio < 1 - MON_RATE_TOLERANCE) direction[i] = -1;
+      });
+      var runs = [], k = 0;
+      while (k < MON_WINDOWS) {
+        var sign = direction[k] || 0;
+        if (!sign) { k++; continue; }
+        var runStart = k;
+        while (k < MON_WINDOWS && (direction[k] || 0) === sign) k++;
+        runs.push([runStart, k - runStart, sign]);
+      }
+      var sustained = runs.filter(function (r) { return r[1] >= MON_SUSTAINED; });
+      if (sustained.length) {
+        sustained.sort(function (a, b) { return b[1] - a[1]; });
+        var chosen = sustained[0], indices = [];
+        for (var n = chosen[0]; n < chosen[0] + chosen[1]; n++) {
+          if (direction[n] === chosen[2]) indices.push(n);
+        }
+        var value = monMedian(indices.map(function (i) { return rates[i]; }));
+        var word = chosen[2] > 0 ? 'faster' : 'slower';
+        var held = chosen[1] >= MON_WINDOWS / 2 ? 'the rest of the capture' : 'baseline';
+        findings.push({ kind: 'rate-change', id: '0x' + id.toString(16).toUpperCase(),
+          detail: value.toFixed(2) + ' Hz for ' + chosen[1] + ' consecutive windows (from '
+            + (chosen[0] + 1) + ' of ' + MON_WINDOWS + '), '
+            + Math.round(Math.abs(value / baseline - 1) * 100) + '% ' + word + ' than the '
+            + baseline.toFixed(2) + ' Hz it held for ' + held,
+          evidence: { baseline_hz: +baseline.toFixed(3), window_hz: +value.toFixed(3),
+            first_window: chosen[0] + 1, windows_agreeing: chosen[1], windows: MON_WINDOWS,
+            ratio: +(value / baseline).toFixed(3) } });
+        return;
+      }
+      var fastest = Math.max.apply(null, present.map(function (i) { return rates[i]; }));
+      var slowest = Math.min.apply(null, present.map(function (i) { return rates[i]; }));
+      var spread = slowest ? fastest / slowest : Infinity;
+      if (spread > 3 || baseline <= 0) {
+        summaries[summaries.length - 1] = { id: '0x' + id.toString(16).toUpperCase(),
+          frames: group.length, first_s: +first.toFixed(6), last_s: +last.toFixed(6),
+          baseline_hz: +baseline.toFixed(3), evaluated: false,
+          reason: 'cadence varies by ' + spread.toFixed(1) + 'x between windows without any '
+            + 'sustained shift - this identifier is not periodic, so a rate change cannot be '
+            + 'told from its normal behaviour' };
+      }
+    });
+
+    return { schema: 'guzzionboard.can-monitor/v1', frames: usable.length,
+      span_seconds: +span.toFixed(3), windows: MON_WINDOWS, min_frames: MON_MIN_FRAMES,
+      ids: summaries, evaluated: summaries.filter(function (s2) { return s2.evaluated; }).length,
+      findings: findings, limits: MON_LIMITS };
+  }
+  var MON_LIMITS = [
+    'This is a statement about a log, not about a motorcycle: a silent identifier may be a sensor that is not fitted, a node that booted before the capture began, or a real failure - one capture cannot tell them apart.',
+    'Cadence is compared with each identifier\'s own baseline inside the same capture, so a fault present from the first frame looks like normal behaviour. Compare against a known-good capture of the same bike instead.',
+    'Only identifiers with a periodic presence are judged. Event-driven and user-input frames are reported as unevaluated rather than as faults.',
+    'Nothing here decodes a payload, identifies a vehicle, or authorises transmission. A rate change says a counter moved, not what it means.'
+  ];
+
   D.register('POST', '/api/tools/canlog', function (body) {
     if (body.path && !body.text) {
       throw bad('the hosted demo has no disk: paste the capture lines instead '
@@ -6861,6 +7017,7 @@
     }
     if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can') throw bad('unknown offline telemetry decoder');
     if (body.byte_stats !== undefined && typeof body.byte_stats !== 'boolean') throw bad('byte statistics setting must be true or false');
+    if (body.monitor_cadence !== undefined && typeof body.monitor_cadence !== 'boolean') throw bad('cadence monitoring setting must be true or false');
     if (body.byte_stats && (typeof body.filter_ids !== 'string' || !body.filter_ids.trim())) throw bad('byte statistics require an explicit CAN ID filter');
     var parsed = parseCanText(String(body.text || ''));
     var total = parsed.frames.length, filter = body.filter_ids || '';
@@ -6890,6 +7047,7 @@
     if (body.decoder === 'triumph_can') result.decoder = decodeTriumphCanCapture(parsed.frames);
     if (body.decoder === 'zero_sr_battery_can') result.decoder = decodeZeroSrBatteryCanCapture(parsed.frames);
     if (body.byte_stats) result.byte_stats = summarizeCanBytes(parsed.frames);
+    if (body.monitor_cadence) result.monitor = monitorCadence(parsed.frames);
     result.format = parsed.format;
     result.notes = parsed.warnings.concat(result.notes);
     result.analysed_in = 'browser';
@@ -7291,6 +7449,7 @@
     hardwareStrings: hardwareStrings, parseXml: parseXml, parseXdf: parseXdf,
     renderXdf: renderXdf, diffXdf: diffXdf, applyXdfChanges: applyXdfChanges, suggestAddressBase: suggestAddressBase,
     parseCanText: parseCanText, analyseCanFrames: analyseCanFrames,
+    monitorCadence: monitorCadence,
     tyreCircumference: tyreCircumference, renderTriggerWav: renderTriggerWav,
     buildReport: buildReport, reportText: reportText, verdicts: VERDICTS,
     plausibility: plausibility, applyComms: applyComms,

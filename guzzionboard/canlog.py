@@ -675,13 +675,16 @@ OFFLINE_DECODERS = {
 
 
 def _capture_report(frames: list[CanFrame], fmt: str, warnings: list[str], ids: str,
-                    decoder: str = "", byte_stats: bool = False) -> dict:
+                    decoder: str = "", byte_stats: bool = False,
+                    monitor_cadence: bool = False) -> dict:
     if decoder not in ("", *OFFLINE_DECODERS):
         raise CanLogError("unknown offline telemetry decoder")
     if not isinstance(byte_stats, bool):
         raise CanLogError("byte statistics setting must be true or false")
     if byte_stats and (not isinstance(ids, str) or not ids.strip()):
         raise CanLogError("byte statistics require an explicit CAN ID filter")
+    if not isinstance(monitor_cadence, bool):
+        raise CanLogError("cadence monitoring setting must be true or false")
     total = len(frames)
     frames = filter_capture(frames, ids)
     result = analyze_frames(frames)
@@ -691,6 +694,11 @@ def _capture_report(frames: list[CanFrame], fmt: str, warnings: list[str], ids: 
     result["traffic"] = summarize_traffic(frames)
     if byte_stats:
         result["byte_stats"] = summarize_payload_bytes(frames)
+    if monitor_cadence:
+        # Imported here: the monitor is only needed when a caller asks for it,
+        # and this module is on the server's import path.
+        from .can_monitor import monitor as monitor_cadence_report
+        result["monitor"] = monitor_cadence_report(frames)
     if decoder:
         module = importlib.import_module(f".{OFFLINE_DECODERS[decoder]}", __package__)
         result["decoder"] = module.decode_capture(frames)
@@ -701,14 +709,18 @@ def _capture_report(frames: list[CanFrame], fmt: str, warnings: list[str], ids: 
     return result
 
 
-def analyze_capture_file(path: str | Path, ids: str = "", decoder: str = "", byte_stats: bool = False) -> dict:
+def analyze_capture_file(path: str | Path, ids: str = "", decoder: str = "",
+                         byte_stats: bool = False, monitor_cadence: bool = False) -> dict:
     frames, fmt, warnings = parse_capture_file(path)
-    return _capture_report(frames, fmt, warnings, ids, decoder, byte_stats)
+    return _capture_report(frames, fmt, warnings, ids, decoder, byte_stats,
+                           monitor_cadence)
 
 
-def analyze_capture_text(text: str, ids: str = "", decoder: str = "", byte_stats: bool = False) -> dict:
+def analyze_capture_text(text: str, ids: str = "", decoder: str = "",
+                         byte_stats: bool = False, monitor_cadence: bool = False) -> dict:
     frames, fmt, warnings = parse_capture(text)
-    return _capture_report(frames, fmt, warnings, ids, decoder, byte_stats)
+    return _capture_report(frames, fmt, warnings, ids, decoder, byte_stats,
+                           monitor_cadence)
 
 
 #: For docs and the UI: how to take the capture in the first place.

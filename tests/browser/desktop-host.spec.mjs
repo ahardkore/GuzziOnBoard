@@ -228,6 +228,25 @@ test('desktop host offers the offline Ducati decoder and manual shim worksheet',
   expect(page.failures).toEqual([]);
 });
 
+test('desktop host reports a CAN node that goes quiet', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-view="discovery"]').click();
+  await page.locator('#canlogText').locator('..').locator('summary').click();
+  /* 0x100 beats for ten seconds; 0x1A0 beats for five and stops, which is the
+   * disappearance the monitor exists to name. */
+  const lines = [];
+  for (let i = 0; i < 1000; i += 1) lines.push(`(${(i * 0.01).toFixed(6)}) can0 100#0000000000000000`);
+  for (let i = 0; i < 100; i += 1) lines.push(`(${(i * 0.05).toFixed(6)}) can0 1A0#0000000000000000`);
+  await page.locator('#canlogText').fill(lines.join('\n'));
+  await page.locator('#canlogMonitor').check();
+  await page.locator('#canlogPasteBtn').click();
+  await expect(page.locator('#canlogOut')).toContainText('Cadence monitoring');
+  await expect(page.locator('#canlogOut')).toContainText('went quiet');
+  await expect(page.locator('#canlogOut')).toContainText('0x1A0');
+  await expect(page.locator('#canlogOut')).toContainText('not about a motorcycle');
+  expect(page.failures).toEqual([]);
+});
+
 test('desktop host displays filtered offline CAN byte statistics', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-view="discovery"]').click();

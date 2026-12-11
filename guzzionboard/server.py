@@ -2825,9 +2825,13 @@ class Api:
             return 400, {"error": "a capture 'path' or pasted 'text' is required"}
         try:
             if path:
-                result = canlog.analyze_capture_file(path, body.get("filter_ids", ""), body.get("decoder", ""), body.get("byte_stats", False))
+                result = canlog.analyze_capture_file(
+                    path, body.get("filter_ids", ""), body.get("decoder", ""),
+                    body.get("byte_stats", False), body.get("monitor_cadence", False))
             else:
-                result = canlog.analyze_capture_text(str(text), body.get("filter_ids", ""), body.get("decoder", ""), body.get("byte_stats", False))
+                result = canlog.analyze_capture_text(
+                    str(text), body.get("filter_ids", ""), body.get("decoder", ""),
+                    body.get("byte_stats", False), body.get("monitor_cadence", False))
         except canlog.CanLogError as exc:
             return 400, {"error": str(exc)}
         return 200, result

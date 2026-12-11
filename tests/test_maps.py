@@ -983,7 +983,7 @@ def test_every_bundled_dropped_item_is_explained_by_its_own_declaration():
                 unaddressed.append((path.name, item["title"]))
             else:
                 other.append(item["title"])
-    assert len(unaddressed) == 22
+    assert len(unaddressed) == 23
     assert other == ["Spark Trim Engine Temperatur B5D7"]
 
 

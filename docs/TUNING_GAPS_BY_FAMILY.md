@@ -130,7 +130,7 @@ declares nothing.
 **Coverage is not the same as editability.** The readiness report now states both
 numbers: of the catalogued models under a make, how many are *routed to an
 editable family* and how many are *named by a definition*. Across the twelve
-editable makes that is **277 routed, 53 named**. The Guzzi 5AM profile is the
+editable makes that is **277 routed, 54 named**. The Guzzi 5AM profile is the
 clearest case - 50 models are routed to it, and its three bundled definitions
 name none of them by model.
 
@@ -182,7 +182,7 @@ open for each named definition family.
 | buell | BUEWD | 1 |
 | buell | BUEYD | 1 |
 | buell | BUEZD | 1 |
-| ducati | 15M | 2 |
+| ducati | 15M | 3 |
 | ducati | 16M | 1 |
 | ducati | 59M | 5 |
 | ducati | 5AM | 21 |

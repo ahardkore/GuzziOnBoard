@@ -81,7 +81,7 @@ loading a definition.
 The XDF & ROM view describes one definition at a time because a table needs an
 image to show values. Finding the definition needs none of that, so
 `guzzionboard/maps.py::library_index()` publishes a table-level index of all 128
-bundled definitions — 4,430 tables with title, category, units, address, shape,
+bundled definitions — 4,446 tables with title, category, units, address, shape,
 cell type and the XDF's own math string, and no cell values.
 
 - Desktop: `GET /api/maps/library` parses the library live, so a definition

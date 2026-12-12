@@ -1,0 +1,2389 @@
+diff --git a/docs/audits/2026-12-12-biketune-app-analysis.md b/docs/audits/2026-12-12-biketune-app-analysis.md
+new file mode 100644
+index 0000000..bea35df
+--- /dev/null
++++ b/docs/audits/2026-12-12-biketune-app-analysis.md
+@@ -0,0 +1,816 @@
++# Biketune (`app.biketune`) — independent app analysis — 2026-12-12
++
++Scope: the shipped iOS application `app.biketune` (App Store id `6766461235`), its Android
++sibling on Google Play, and the public infrastructure it talks to (`biketune.app`,
++`assist.biketune.app`). This is a black-box **reconstruction from public evidence**: store
++metadata, vendor documentation, the vendor's own web surface, and the app's screenshots.
++No IPA, APK, device, adapter, or network capture was available to this analysis. Every
++statement below is labelled by how it is known, and the boundaries of the evidence are
++stated in [§16](#16-confidence-and-limitations) rather than hidden.
++
++**What this is not.** It is not a security assessment, a licence to redistribute assets, or
++a claim that the app behaves as documented at runtime. It is a map of what the app _is_,
++how it is _built_, how its protocol stack must work internally, and which questions only a
++binary or a bike can answer.
++
++## Contents
++
++- [1. Summary](#1-summary)
++- [2. Evidence base](#2-evidence-base)
++- [3. Product model and commercial structure](#3-product-model-and-commercial-structure)
++- [4. Feature inventory](#4-feature-inventory)
++- [5. Vehicle coverage](#5-vehicle-coverage)
++- [6. Adapters, cables, and transports](#6-adapters-cables-and-transports)
++- [7. System architecture](#7-system-architecture)
++- [8. Diagnostic stack](#8-diagnostic-stack)
++- [9. Biketune Assist (LLM subsystem)](#9-biketune-assist-llm-subsystem)
++- [10. Data, telemetry, and privacy](#10-data-telemetry-and-privacy)
++- [11. Security and trust surface](#11-security-and-trust-surface)
++- [12. UX and information architecture](#12-ux-and-information-architecture)
++- [13. Version timeline](#13-version-timeline)
++- [14. Competitive position](#14-competitive-position)
++- [15. Inconsistencies and open questions](#15-inconsistencies-and-open-questions)
++- [16. Confidence and limitations](#16-confidence-and-limitations)
++- [17. Recommended next evidence](#17-recommended-next-evidence)
++- [18. References](#18-references)
++
++## 1. Summary
++
++Biketune is a **motorcycle diagnostic client** for iOS and Android. The phone is the
++display and the user interface; an off-the-shelf OBD-II adapter is the physical layer; the
++motorcycle's own control units are the diagnostic servers. The app is the equivalent, for a
++phone, of a dealer workshop tool: it reads fault memory, streams live measurement values,
++resets the service reminder, writes coding, runs adaptations and actuator tests, and reads
++tyre-pressure sensors.
++
++The distinguishing product decisions, all `[Observed]` in the store listing and vendor
++docs:
++
++| Decision                                | Evidence                                                                                                                                                                                                            |
++| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| **BMW-first, other makes second**       | ~121 BMW models with the full feature set; Ducati/Honda/Triumph are marked _Preview_/_Beta_ with no coding; KTM/GasGas are covered by generic OBD-II only.                                                          |
++| **Reading is free, writing is paid**    | Fault codes, live values, programming info, service data and TPMS read-out are free. Service reset, clearing, coding, adaptations, actuator tests, TPMS pairing are a **one-time** $14.99 _Pro_ unlock.             |
++| **No subscription for the tool**        | Explicit in the listing: "No subscription needed for the diagnostic tools." The only subscription is the optional AI assistant.                                                                                     |
++| **Phone-local diagnostics**             | Garage, sessions, adapter logs and the diagnostic library stay on the device. A server is needed only to unlock the encrypted library (App Attest), for crash/analytics telemetry, and for Assist.                  |
++| **LLM assistant as a separate product** | _Biketune Assist_, $4.99/month with a one-week trial, is a chat that quotes the rider's manual with page numbers and can read the bike on request. Server side is a **Mastra** application (`assist.biketune.app`). |
++| **Adapter-tier gating**                 | The app deliberately degrades by adapter class: budget BLE dongles get service + codes; "coding-grade" adapters (UCSI-2100, OBDLink CX, vLinker BM+) get coding and every feature.                                  |
++
++Identity and scale `[Observed]`: bundle id `app.biketune`; seller **Enum ehf** on the App
++Store (© 2026 Birkir Gudjonsson) and **Liquid ehf** on Google Play and in the Terms of
++Service (kt. 491026‑0730, Reykjavík, Iceland); version **1.11** published 2026‑11‑27;
++211.7 MB; iOS 16.4+; 12 languages; 4.7★ from 114 ratings; 1K+ Play installs; in‑app
++purchases **Biketune Pro $14.99** and **Biketune Assist $4.99**.
++
++## 2. Evidence base
++
++Legend used throughout:
++
++- `[Observed]` — stated by a vendor-controlled or store-controlled page cited here.
++- `[Derived]` — arithmetic or direct composition of observed facts.
++- `[Inferred]` — the only architecture consistent with the observations, stated as such.
++- `[Unknown]` — not established by available evidence.
++
++| Source                                                                         | What it establishes                                                                                                                        | Retrieved  |
++| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
++| App Store product page (`apps.apple.com/us/app/biketune/id6766461235`)         | Description, ratings/reviews, version history, privacy labels, IAP list, languages, size, compatibility                                    | 2026‑12‑12 |
++| iTunes Lookup API (`itunes.apple.com/lookup?id=6766461235&country=us`)         | Machine-readable metadata: `bundleId`, `version`, `releaseDate`, `currentVersionReleaseDate`, `fileSizeBytes`, `sellerUrl`, language codes | 2026‑12‑12 |
++| Google Play listing (`play.google.com/store/apps/details?id=app.biketune`)     | Android parity, developer entity, data-safety declaration, install count, Wi‑Fi adapter claim                                              | 2026‑12‑12 |
++| `biketune.app` (home, features, pricing, FAQ)                                  | Product model, free/Pro/Assist split, demo mode, support-report flow                                                                       | 2026‑12‑12 |
++| `biketune.app/bikes.html`, `/bmw/`, `/ktm/`, `/bike/bmw-r1250gs-k50/`          | Model inventory (7 makes, 352 models), per-bike capability matrix and control-unit list                                                    | 2026‑12‑12 |
++| `biketune.app/how-to/bmw-r1250gs-coding/`, `how-to/` index                     | Exact in-app navigation for a coding write, adapter requirements, per-bike guide set                                                       | 2026‑12‑12 |
++| `biketune.app/compatibility.html`                                              | Adapter ranking, chip families, cable map, per-adapter capability tiers                                                                    | 2026‑12‑12 |
++| `biketune.app/changelog.html`                                                  | Vendor-side release history (differs from the App Store's — see §15)                                                                       | 2026‑12‑12 |
++| `biketune.app/privacy`, `biketune.app/terms.html`, `biketune.app/support.html` | Processing purposes, SDK inventory, server topology, purchase and refund semantics                                                         | 2026‑12‑12 |
++| `assist.biketune.app/`                                                         | Server identity: page title **"Mastra Studio"**, sign-in gate                                                                              | 2026‑12‑12 |
++| `biketune.app/sitemap.xml`                                                     | Full public URL graph (how-to and bike pages; no `.well-known` entries)                                                                    | 2026‑12‑12 |
++| App marketing screenshots (`assets/screens/*.webp`)                            | Visual design, navigation chrome, fault-code taxonomy, service-reset screen                                                                | 2026‑12‑12 |
++| Public protocol literature (Codox, EdiabasLib)                                 | BMW bus and protocol naming used in §8, cited inline                                                                                       | 2026‑12‑12 |
++
++Two vendor-controlled hosts were **not** reachable as documents for this analysis:
++`/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` returned fetch
++errors, so universal links and Android app links are `[Unknown]`.
++
++## 3. Product model and commercial structure
++
++Three tiers, `[Observed]` on the pricing section of `biketune.app` and the store listing:
++
++| Tier                | Price                              | Unlocks                                                                                                                                                                                                                                                                                                                                      |
++| ------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| Free                | $0                                 | Fault codes with plain-language descriptions and share-as-report, live sensor values, programming info (VIN, I-level, option codes), freeze frame, service data read-out, tyre pressures and sensor status, garage with service/fault history, demo mode, compatibility check, support report                                                |
++| **Biketune Pro**    | **$14.99 once**                    | Service reminder reset (date + distance, and the bike clock where the bike needs it), clearing fault codes, coding, adaptations, actuator tests and guided procedures (ABS bleeding, throttle-body sync, suspension/windscreen/idle calibration), TPMS sensor pairing, control-unit browser, live-data charts, data explorer and raw console |
++| **Biketune Assist** | **$4.99/month**, first 7 days free | LLM chat grounded in the rider's manual for the exact model, guide library (72 articles), photo questions, and bike reads on request. Separate from Pro; no Family Sharing                                                                                                                                                                   |
++
++`[Derived]` consequences of that structure:
++
++- Pro is a **non-consumable entitlement** bound to the Apple ID / Google account, restorable,
++  Family‑Sharing eligible on iOS, and **platform-specific** (a purchase on iPhone does not
++  unlock Android). Entitlement state must therefore be read via StoreKit 2 / Play Billing on
++  start and cached locally for offline use.
++- Assist is an **auto-renewable subscription** whose cost is justified by per-answer
++  server inference. Its existence is why the app has an account/session layer at all,
++  even though the diagnostic tool can be used without an account.
++- Because Assist can read the bike ("asks before it reads"), the app must support a
++  **device-side tool execution path driven by a server conversation** — a materially larger
++  attack surface than a pure chat client (see §9 and §11).
++
++Support economics `[Observed]`: refunds are store-side; the vendor asks users to send an
++in-app compatibility report first, receives a short code, and claims a two-week fix-or-refund
++policy. That flow is itself a product feature — the **compatibility check** is a per-feature
++self-test against the user's bike and adapter, run before purchase.
++
++## 4. Feature inventory
++
++### 4.1 Diagnostic surface
++
++| Feature                     | Behaviour `[Observed]`                                                                                                                                                                                                                                         | Tier                         |
++| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
++| Fault codes                 | Engine + instrument cluster by default; every unit under Pro. Grouped into **Happening now**, **Stored**, **Events/Info memory**, each with plain-language description and control-unit prefix (e.g. `3A13E1 DME: Clutch switch, implausible switch position`) | Free (read) / Pro (clear)    |
++| Fault clearing              | "Clear now empties the store it shows" — clearing targets the fault store presented, not a blanket wipe                                                                                                                                                        | Pro                          |
++| Fault reports               | Scan → **Share** → formatted report with bike details (model, VIN, odometer, chassis), codes grouped by unit, descriptions; built on device, shared via system share sheet                                                                                     | Free                         |
++| Live data                   | RPM, coolant, intake and oil temperature, lean angle, twist grip, battery voltage and more; ~10× more values per unit since 1.10; metric/imperial; sensor picker; play/pause; only on-screen values are polled                                                 | Free (values) / Pro (charts) |
++| Dashboard                   | Curated live gauge set                                                                                                                                                                                                                                         | Free                         |
++| Freeze frame                | Standard OBD-II freeze frame, where supported                                                                                                                                                                                                                  | Free                         |
++| All sensors                 | Full sensor catalogue per unit, including values that read zero                                                                                                                                                                                                | Free                         |
++| Programming info            | VIN, control-unit names, part numbers, software (I-level) history, ECU software history                                                                                                                                                                        | Free                         |
++| Service data                | Next service date and distance stored in the cluster, odometer, bike clock                                                                                                                                                                                     | Free (read)                  |
++| Service reset               | Set date + distance; sync bike clock to phone; "reset everything"; "update next service mileage/date" individually                                                                                                                                             | Pro                          |
++| Tyre pressure               | Read pressures and sensor status; pair/enter/delete sensor IDs                                                                                                                                                                                                 | Free (read) / Pro (pairing)  |
++| Coding                      | Plain-language options per unit, presets, backup before write, per-block validation, restore from backup                                                                                                                                                       | Pro, BMW only                |
++| Adaptations                 | Read and reset learned values                                                                                                                                                                                                                                  | Pro                          |
++| Actuator tests / procedures | ABS bleed (guided, per pump cycle, front and rear circuits), throttle-body sync, DDC/Dynamic ESA suspension calibration, windscreen calibration, idle calibration                                                                                              | Pro                          |
++| Control units               | Per-unit browser across the bike; fault codes, live data, coding and tests for each                                                                                                                                                                            | Pro (beyond engine/cluster)  |
++| Data explorer + console     | Read any DID/identifier and send raw requests                                                                                                                                                                                                                  | Pro                          |
++| ECU software history        | Service/software history per unit                                                                                                                                                                                                                              | Free                         |
++| Compatibility check         | Tests each feature on the bike + adapter, returns **Full / Partial / Not supported** per connection                                                                                                                                                            | Free                         |
++| Demo mode                   | Simulated BMW S 1000 R (chassis K63) answers on every screen, Pro included; "nothing is written anywhere"                                                                                                                                                      | Free                         |
++
++### 4.2 Non-diagnostic app features
++
++Garage (multiple bikes with service and fault history), trips/ride sessions recorded locally,
++shareable fault reports, six alternate app icons (added in 1.11), 12-language UI, adapter
++logs, "beta updates" channel toggle, Sign in with Apple (iOS) / Google (Android) for backup,
++export/delete-all in Settings, open-source licence list.
++
++## 5. Vehicle coverage
++
++### 5.1 Inventory `[Observed]`
++
++`bikes.html` reports **7 makes, 352 models**. Per-make counts on the same page:
++
++| Make      | Models | Depth of support                                                                         |
++| --------- | ------ | ---------------------------------------------------------------------------------------- |
++| BMW       | 121    | Full: codes, live data, service reset, coding, adaptations, actuator tests               |
++| Ducati    | 67     | Preview/Beta: codes, live data, service functions; **no coding**                         |
++| Honda     | 68     | Preview/Beta: codes, live data, adaptations; no coding; needs an STN adapter with K-line |
++| KTM       | 57     | Generic OBD-II: codes, live data                                                         |
++| Triumph   | 34     | Preview/Beta: codes, live data, adaptations; no coding                                   |
++| Husqvarna | 4      | Nuda 900, Nuda 900 R, TR650 Strada, TR650 Terra (BMW-era): codes + ABS brake bleeding    |
++| GasGas    | 1      | Generic OBD-II                                                                           |
++
++`[Derived]` two consistency checks that both pass:
++
++- BMW + Husqvarna = 125 (BMW-era Husqvarna is routed through the BMW diagnostic stack).
++- Ducati + Honda + Triumph = 67 + 68 + 34 = **169**, which is exactly the "169 more models"
++  figure in the 1.11 App Store release notes. KTM + GasGas = 58, the Pierer Mobility pair,
++  both carried by standard OBD-II only.
++
++### 5.2 BMW generation coverage `[Observed]`
++
++The listing claims coverage "from the pre-CAN K-line bikes to current models": S 1000 RR/R/XR,
++M 1000 R/RR, R 1200/1250/1300 GS and RT, R nineT, R 12, R 18, F 650/700/750/800/850/900,
++G 310, K 1200/1300/1600, C and CE scooters, air- and oilhead boxers, and BMW-era Husqvarna.
++Changelog adds the 2004–2013 R 1200 generation and pre-2018 F 800 twins over K-line, and
++"classic boxers and F-twins".
++
++The per-bike pages expose a capability matrix at model granularity. Example — **R 1250 GS
++(K50), 2011–2023**, 11 control units `[Observed]`:
++
++| Area                | Unit (BMW short name)           | Fault codes | Live data | Coding |
++| ------------------- | ------------------------------- | ----------- | --------- | ------ |
++| Engine              | Engine DME / BMS                | Free        | Free      | Yes    |
++| Brakes              | ABS                             | Pro         | Pro       | —      |
++| Suspension          | Electronic suspension ESA / DDC | Pro         | Pro       | —      |
++| Driver assistance   | Radar ACC                       | Pro         | Pro       | —      |
++| Instrument cluster  | KOMBI                           | Free        | Pro       | Yes    |
++| Body/chassis        | ZFE / BC                        | Pro         | Pro       | Yes    |
++| Function satellite  | FSA                             | Pro         | Pro       | —      |
++| Security            | Anti-theft alarm DWA            | Pro         | Pro       | Yes    |
++| Immobiliser/keyless | EWS / SLZ                       | Pro         | Pro       | —      |
++| Tyres               | RDC (tyre-pressure monitor)     | Pro         | Pro       | Yes    |
++| Audio/navigation    | TPM (telematics)                | Pro         | Pro       | —      |
++
++`[Inferred]` from that table: the client is **not** a generic OBD-II scanner with extensions —
++it addresses BMW ECUs by their workshop short names and supports BMW-specific coding on
++KOMBI, ZFE/BC, DWA+RDC and RDC, i.e. it speaks the manufacturer's diagnostic dialect, not
++just ISO 15031/14229.
++
++### 5.3 Coverage caveats `[Observed]`
++
++- **Secure Coding 2.0** excludes coding on the R 1300 range, CE 02 and many 2025 models.
++- Coding availability is per unit **and per software level**: a software update can lock a
++  unit that was previously codable.
++- Several old models are read-only in the matrix (e.g. K 1100/K 1200 LT, R 1100: "Programming
++  info: yes", everything else "no" or "Not supported").
++- Honda requires an STN-chip adapter with K-line (OBDLink MX+, or LX on Android only).
++- Ducati/Honda/Triumph data "comes from workshop tools and is not yet proven on every bike"
++  — the vendor states this plainly, which is the honest way to ship a beta dataset.
++
++## 6. Adapters, cables, and transports
++
++### 6.1 Adapter tiers `[Observed]`
++
++| Tier         | Adapters                                                                                                                                        | Capability                                                                                           |
++| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
++| Coding grade | UniCarScan UCSI‑2100 (WGSoft, BLE), OBDLink CX (STN2310, BLE), OBDLink MX+ (STN2255, Bluetooth Classic/MFi), vLinker BM+ (BLE)                  | Every feature including coding and adaptations                                                       |
++| Service      | Veepeak OBDCheck BLE/BLE+ (BLE), Vgate iCar Pro BT4.0 (advertises as `IOS-Vlink`), NEXAS NexLink, vLinker MC+ (BLE + Classic, `vLinker MC-IOS`) | Service reset, fault codes, live data; coding "slow path" on Veepeak, "less tested" on MC+           |
++| Not viable   | Unbranded "v1.5"/"v2.1" ELM327 clones                                                                                                           | Often cannot hold a session with a BMW bike                                                          |
++| Generic      | Any ELM327-class Wi‑Fi or Bluetooth adapter                                                                                                     | Standard OBD-II on non-BMW makes; Wi‑Fi accepted (a user review reports success with a Wi‑Fi dongle) |
++
++`[Derived]` the ranking is a **throughput** ranking, not a brand ranking. Coding writes are
++ISO‑TP multi-frame transfers to a single ECU followed by a read-back; the vendor states this
++directly ("coding needs an adapter that sends long messages reliably"). Slow clones drop
++frames, so the app must treat adapter identity and measured throughput as inputs to what it
++offers on the "compatibility" screen.
++
++### 6.2 Sockets and cables `[Observed]`
++
++| Bike socket                                                      | Converter                                                 | Notes                                                                                                                              |
++| ---------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
++| BMW round 10-pin (under seat; also some liquid-cooled R 1200 GS) | 10-pin → 16-pin OBD2 cable, wired for both K-line and CAN | On pre-2013 K-line bikes the **clock** write needs a coding-grade adapter and the service date is only right once the clock is set |
++| Euro 5 6-pin ISO 19689                                           | 6-pin → 16-pin cable                                      | Adds no features                                                                                                                   |
++| Ducati 4-pin / Honda 4-pin and 6-pin                             | 4/6-pin → 16-pin cables                                   | Honda K-line additionally requires an STN adapter                                                                                  |
++| Anything else                                                    | 16-pin socket with open pigtail wires                     | Hand-wired using the bike's wiring diagram                                                                                         |
++
++The cable catalogue matters architecturally: it tells us the app assumes **only the ISO
++16-pin pinout** and that the bike-side pin mapping (K-line on 7/15, CAN on 6/14, plus
++manufacturer-specific pins) is handled by passive cables.
++
++### 6.3 Transport matrix `[Observed + Inferred]`
++
++| Platform | BLE                 | Bluetooth Classic                                                                  | Wi‑Fi                                                                 | Evidence                                                                                                     |
++| -------- | ------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
++| iOS      | Yes (CoreBluetooth) | Yes, **MFi-certified only** (OBDLink MX+; 1.7 "Bluetooth Classic adapters… added") | Yes (user review: Wi‑Fi dongle worked)                                | 1.7 notes; developer reply "The LX can't connect to an iPhone. A Bluetooth LE adapter like your Veepeak can" |
++| Android  | Yes                 | Yes                                                                                | Yes (changelog: "Bluetooth LE, classic Bluetooth and Wi‑Fi adapters") | Google Play changelog                                                                                        |
++
++`[Inferred]` the iOS Classic path must use **ExternalAccessory** (MFi protocol strings in
++`UISupportedExternalAccessoryProtocols`) because non-MFi SPP dongles are invisible to iOS
++third-party apps. The Play listing's separate mention of Wi‑Fi indicates a **Network.framework
++/ raw TCP socket** transport on port 35000 (the ELM327 Wi‑Fi convention) or a vendor-specific
++port — the port itself is `[Unknown]`.
++
++## 7. System architecture
++
++### 7.1 Component view `[Inferred from observed stack markers]`
++
++```text
++┌────────────────────────── phone (React Native / Expo) ──────────────────────────┐
++│ UI: Garage · Diagnose · Guides · Assist chat          (dark, 3-tab + Assist)   │
++│ ─────────────────────────────────────────────────────────────────────────────  │
++│ Domain: bikes/models · capability matrix · fault-code library · coding schema   │
++│         encrypted offline library (BMW names, DTC text, sensors, coding opts)  │
++│ ─────────────────────────────────────────────────────────────────────────────  │
++│ Session: connect · detect bike (VIN/ECU list) · compatibility tier · scan plan  │
++│ ─────────────────────────────────────────────────────────────────────────────  │
++│ Protocol: ELM327/STN command layer → ISO-TP → UDS / KWP2000 / BMW jobs / OBD-II │
++│ ─────────────────────────────────────────────────────────────────────────────  │
++│ Transports: BLE GATT · ExternalAccessory (MFi) · TCP (Wi-Fi)                    │
++│ Storage: local DB + iCloud KVS (iOS) / Drive appDataFolder (Android)           │
++└───────────────┬──────────────────────────────────────────────┬─────────────────┘
++                │ adapter (OBD-II)                             │ HTTPS
++        ┌───────▼────────┐                       ┌─────────────▼──────────────────┐
++        │  motorcycle    │                       │ biketune.app backend           │
++        │  ECUs: DME/KOMBI│                      │  · App Attest library unlock   │
++        │  ABS/ZFE/DWA/…  │                      │  · support reports + codes     │
++        └────────────────┘                      │  · Assist (Mastra agent server)│
++                                                │      → OpenRouter → LLM        │
++                                                └─────────────┬──────────────────┘
++                                                              │ telemetry
++                                          Sentry · Firebase Crashlytics · GA4 · EAS Observe
++```
++
++### 7.2 Why this shape is the only consistent one
++
++- **React Native/Expo.** The privacy policy names **Expo** EAS Observe for start-up and
++  screen-load timings, and references the Firebase config flag
++  `$RNFirebaseAnalyticsWithoutAdIdSupport = true`, which is a React Native Firebase build
++  setting. The Android and iOS apps share behaviour and release notes. `[Observed]`
++- **Native transport modules.** BLE, MFi Classic and TCP cannot come from the managed Expo
++  layer; the app must ship config plugins / prebuild native code plus the iOS Bluetooth usage
++  description and (Android 11 and older) the location permission that the policy describes.
++  `[Inferred]`
++- **A protocol engine of their own.** ELM327 adapters expose an AT-command shell over a byte
++  stream; the app has to frame ISO‑TP, implement per-ECU diagnostic jobs, and translate the
++  results into its own model. The "data explorer / raw console" feature is direct evidence
++  that a generic request layer exists beneath the friendly screens. `[Observed + Inferred]`
++- **An encrypted, server-unlocked data pack.** The privacy policy states the app "proves to
++  our server that it is a genuine, unmodified install" **to unlock the app's encrypted
++  diagnostic library**. That is a deliberate anti-redistribution design: the valuable IP
++  (fault-code text, sensor tables, coding option schemas, per-model capability matrices) is
++  not plainly present in the bundle the user downloads. `[Observed]`
++- **An account layer that is optional for diagnostics but required for cloud features.**
++  Sign in with Apple on iOS (iCloud key-value store) and Google on Android (hidden
++  `appDataFolder` in Drive). Backup is Apple/Google infrastructure, not vendor servers.
++  `[Observed]`
++
++### 7.3 Storage and sync `[Observed]`
++
++| Data                                                                                      | Where                                                                         | Sync          |
++| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------- |
++| Garage, adapter pairings, diagnostic read-outs, trips, adapter logs                       | On device                                                                     | Local DB      |
++| Bike list, service log, fault-code history, saved adapters, latest coding backup per unit | Private iCloud key-value store (iOS, if signed in)                            | Apple         |
++| Same set                                                                                  | Hidden app-data folder of the user's own Google Drive (Android, if signed in) | Google        |
++| Assist threads                                                                            | Vendor server, tied to an anonymous install id                                | Vendor        |
++| Crash/analytics                                                                           | Sentry / Crashlytics / GA4 / Expo                                             | Vendor + SaaS |
++
++`[Inferred]` the local store is a relational or key-value database (Expo SQLite or a native
++DB) because the app supports history, per-bike joins between scans and services, and
++server-side "latest coding backup per unit" semantics. The exact engine is `[Unknown]`
++without the binary.
++
++### 7.4 Identity and trust boundaries `[Observed + Inferred]`
++
++- **Purchase identity:** StoreKit/Play Billing; no vendor-side account needed.
++- **Backup identity:** Apple/Google account, brokered by the platform.
++- **Assist identity:** anonymous install identifier on the vendor server; no name or Apple ID
++  attached to conversations.
++- **Device integrity:** App Attest (iOS) / Play Integrity or Android key attestation
++  (Android) is used **as a licence check for the library**, not as an app-wide gate.
++  `[Observed]`
++
++This separation is good design and also tells an analyst where to look: the interesting
++perimeter is the **library-unlock endpoint** and the **Assist agent**, not the diagnostics.
++
++## 8. Diagnostic stack
++
++### 8.1 Layers `[Inferred, with observed feature constraints]`
++
++| Layer                 | What the app must implement                                                                                                                                                       | Evidence forcing it                                                                                                                              |
++| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
++| Physical/transport    | BLE GATT write/notify with MTU handling; MFi SPP; TCP                                                                                                                             | Adapter catalogue; 1.7 Classic support; Wi‑Fi support                                                                                            |
++| Adapter command layer | ELM327/STN AT shell: echo/line-feed suppression, protocol selection, header and **extended addressing** (`ATCEA`-class) for BMW CAN, timeouts, retries, "adapter locked" recovery | "Rejected command often means a cheap clone"; auto-reconnect; switching adapters mid-connect; "no response usually means ignition off"           |
++| Framing               | ISO 15765-2 (ISO-TP) segmentation for multi-frame requests/responses; K-line framing for pre-CAN bikes                                                                            | "Coding needs an adapter that sends long messages reliably"; clock write needs a coding-grade adapter on K-line                                  |
++| Session/application   | BMW UDS services for modern units, KWP2000 for older, BMW job-based sequences for coding/actuators, ISO 15031 (OBD-II) for generic bikes and for the freeze frame                 | Per-unit coding; adaptations; actuator tests; freeze frame; "secure coding" refusals                                                             |
++| Presentation          | Bike profile → expected ECU list → scan plan → per-unit capability gating → plain-language model                                                                                  | "Biketune now knows exactly which control units your bike should have and checks only those — one clean pass instead of hammering every address" |
++
++`[Observed]` the BMW protocol names implied by that stack, for orientation: **K-line**
++(ISO 9141/KWP 2000, BMW's DS2-era "single-wire" bus, used on air/oilheads and the 2004–2013
++R 1200 / pre-2018 F 800 generation), **D-CAN** (ISO 15765-4 on pins 6/14, BMW uses extended
++addressing), and **BMW-FAST**, the job/result dialect that BMW's own EDIABAS tooling speaks.
++Independent BMW tools document exactly this split: K-line up to ~2007, D-CAN after, with
++`ATCEA` extended addressing on CAN; UDS and DoIP for the newest platforms
++[3](https://codox.app/), [1](https://github.com/uholeschak/ediabaslib). The app's own
++"Unit identification", "I-level" and per-unit job sets sit in that tradition.
++
++### 8.2 Connect and scan sequence `[Observed flow + Inferred implementation]`
++
++1. User plugs in the adapter with ignition **off**; app connects at the transport layer.
++2. App requests the adapter's identity and firmware (`ATI`, `AT@1`-class) and classifies it
++   into the compatibility tiers of §6.1.
++3. User turns ignition on and sets the kill switch to run (documented user step). The app
++   verifies battery voltage (the UI shows `12.5 V` next to the connection pill) and that the
++   bus answers.
++4. **Bike detection:** read VIN and/or the responding ECU set, map chassis code (K63, K50, …)
++   to a profile, then poll only the units that profile lists.
++5. **Compatibility tier** per feature (Full / Partial / Not supported) is computed and shown;
++   unsupported operations are not offered.
++6. Scan results populate the Diagnose screen; per-unit reads happen lazily when a unit is
++   opened (observed navigation: Diagnose → Control units → unit).
++
++### 8.3 Fault memory model `[Observed]`
++
++Codes are presented in three buckets — **Happening now**, **Stored**, **Events** — with an
++icon per severity and a control-unit prefix in the text (`DME:`, `Instrument panel:`,
++`Instrument cluster:`). This is the German fault-memory model (current / stored / event
++memory), not the OBD-II single-list model, and "Clear now empties the store it shows" means
++the client sends the **per-store clear** command rather than a global clear. `[Derived]`
++Note `E11480`-style identifiers (instrument-panel hex) alongside `3A13E1` (DME) and classic
++`P`-codes for generic OBD-II bikes: a **multi-namespace code registry** with per-unit
++description text is required, and it must live in the encrypted library.
++
++### 8.4 Service reset `[Observed]`
++
++Screen fields: odometer, "Service in" distance, "Next service date", "Bike clock", then
++actions _Reset everything_ / _Update next service mileage_ / _Update next service date_ /
++_Sync bike clock to phone_. `[Derived]` implementation consequences:
++
++- The cluster (KOMBI) stores a **relative** distance-to-service and an absolute date; the app
++  converts "next at 17,000 km" against the current odometer.
++- The bike clock may need an explicit write for the date to display correctly, which is why
++  the screen exposes it — and why pre-2013 K-line bikes may need a coding-grade adapter to
++  set it.
++- A review reports that back-dating the service date failed and only "today" was accepted
++  (`TivoR1`, 2024 G 310 GS); the vendor asked for a report. That is a real-world constraint
++  signal: some clusters validate the date window.
++- The vendor claims a write is reported honestly when the cluster does not confirm it
++  ("…when the cluster doesn't confirm a write, the app tells you honestly instead of
++  guessing"), i.e. the app **reads back** after writing rather than assuming success.
++
++### 8.5 Coding pipeline `[Observed]`
++
++The public how-to gives the exact sequence, which is effectively a specification:
++
++1. Ignition off → plug adapter → ignition on + kill switch to run.
++2. Diagnose → **Control units** → pick unit.
++3. Tap **Coding**: the app checks the unit accepts coding and **takes a backup first**.
++4. Change settings (plain-language options, presets).
++5. **Write coding** → **Write**.
++6. Power-cycle the bike and verify.
++
++Observed safety mechanics layered on top across versions:
++
++| Mechanic                                                         | Version   | Meaning                                                             |
++| ---------------------------------------------------------------- | --------- | ------------------------------------------------------------------- |
++| Unit version identification before settings are shown            | 1.8       | Reads the ECU's software identity to choose the right coding schema |
++| Backup before write, restore from unit screen                    | 1.3 / 1.8 | Backups are per unit, "latest" is what syncs                        |
++| Per-block validation, write-next-only-if-accepted                | 1.10      | Streaming chunked writes with a checkpoint per block                |
++| Automatic rollback of original coding if a unit refuses a change | 1.10      | Verified rollback path, with a user-facing explanation              |
++| Read-back after write                                            | 1.9/1.10  | Confidence rather than fire-and-forget                              |
++| Refusal on BMW Secure Coding 2.0 / locked units                  | listing   | Signed-coding check detected per unit                               |
++
++`[Inferred]` the presence of "presets", "plain-language options", and a per-unit schema means
++the coding model is a **typed option catalogue** (tire-pressure unit, DRL, turn-signal
++comfort, thresholds in bar/psi, heating steps, alarm beep/flash) compiled to per-unit coding
++blocks at write time — not free-form hex editing. The "data explorer" and "raw console"
++exist for exactly the cases the catalogue does not cover.
++
++### 8.6 Actuator tests and guided procedures `[Observed]`
++
++ABS brake bleeding is a **stateful, guided sequence** with per-pump-cycle prompts for front
++and rear circuits; suspension calibration targets DDC/Dynamic ESA; throttle-body sync,
++windscreen calibration, idle calibration and unnamed actuator tests are exposed per bike.
++`[Derived]` these are step machines that hold a diagnostic session open, actuate, wait, and
++expect user confirmation between steps — the riskiest UX in the app, and the reason the Terms
++of Service devote their opening section to physical actuation.
++
++### 8.7 Per-make approach `[Inferred from the observed matrix]`
++
++| Make                     | Engine                                                                                 | Coding                      | Confidence                              |
++| ------------------------ | -------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------- |
++| BMW                      | BMW job/UDS/KWP engine over K-line or D-CAN                                            | Yes, per-unit, BMW-specific | Highest (121 models, 1.0–1.10 maturity) |
++| Husqvarna (BMW era)      | BMW-style, 2 models + ABS bleed                                                        | No                          | Medium                                  |
++| Ducati / Triumph / Honda | Manufacturer diagnostic protocols over the same adapter (workshop-tool-derived tables) | No                          | Declared Beta                           |
++| KTM / GasGas             | ISO 15031 OBD-II + manufacturer PIDs where exposed                                     | No                          | Declared generic                        |
++
++The make split is the clearest evidence that this is a **table-driven diagnostic engine**:
++adding a make means adding profiles, ECU lists, code text and job definitions — exactly the
++content that lives in the encrypted library.
++
++### 8.8 Checksums: the three places a checksum can gate a connection
++
++This section exists because "the app needs a checksum to talk to some bikes" is a claim that
++can mean three different things in this stack, and they live in different layers. They are
++listed in the order a connection passes through them.
++
++**A. Per-frame message checksum (K-line buses only).** Every ELM327 dongle is expected to
++close a K-line ISO 9141 / ISO 14230 frame with a checksum byte, and the ECU rejects or ignores
++frames with a bad one. The standard is a plain **8-bit sum of all preceding bytes, modulo
++256**; the ECU's reply frame carries the same field, and validating it is the receiver's job
++[5](https://t1.daumcdn.net/cfile/tistory/185AC1204B2741234D), [2](https://nyet.org/cars/info/KWP2000/14230-2s.pdf).
++Old BMW bikes (the air/oilheads, Funduros, K 1100/K 1200 RS/LT and other DS2-era machines the
++app calls its "dedicated legacy profile") use **DS2** — an _XOR_ checksum over the frame,
++`[address][length][data…][xor]` — before they ever speak KWP2000; BMW Motorrad's own
++BMS-K-era ECUs then use the ISO 14230 sum [2](http://markgardnergibson.com/BMW/protocol.html),
++[1](https://github.com/handmade0octopus/ds2). `[Derived]` On a current ELM327 this is
++transparent (the firmware appends CS for `ATSP3/ATSP5`), which is why even a budget dongle can
++read codes on a K-line bike. It stops being transparent when the dongle mis-detects the
++protocol or when an unbranded clone's firmware mishandles CS — exactly the "cheap clones often
++do not connect to BMW bikes" class of failure the vendor documents.
++
++**B. Adapter-clone / long-message gating (CAN buses).** Not a checksum byte, but the app's
++own gate: BMW writes over D-CAN need **extended addressing** and multi-frame transfers, and
++the vendor states that cheaper clones "skip extended-addressing, so BMW writes will not work
++on them" and that coding "needs an adapter that sends long messages reliably"
++[3](https://play.google.com/store/apps/details?id=app.biketune). `[Derived]` If a user hears
++"the app needs a checksum to connect", this is the more likely real cause: a UDS reply that
++fails its frame check or never completes, surfaced by the app as a bus/parse error rather than
++a missing checksum.
++
++**C. Coding-data validity (the checksum that genuinely blocks writes).** This is the strongest
++sense of the claim and the one Biketune calls **BMW Secure Coding 2.0**. BMW PROTECTED coding
++units validate _what_ is written — not just the values but whether the coding data carries the
++required cryptographic protection and matches the ECU, its CAFD and its software state; an ECU
++can silently refuse coding that fails validation
++[4](https://bmwhelper.com/news/bmw-secure-coding-2-what-it-is-why-it-exists-and-how-to-work-with-it).
++Observed Biketune behaviour matches the mechanism exactly: coding availability is **per unit and
++per software level**, a software update "can lock a unit that was open before", R 1300 range /
++CE 02 / many 2025 models are excluded, and 1.10 added a verified read-back plus rollback when
++a unit refuses a change. `[Derived]` That refusal path _is_ the app's checksum surface: the
++unit validates the block, and the app's job is to generate an acceptably protected block or
++report that it cannot.
++
++| Layer                             | Scope                               | Typical symptom                                   | Where it lives                                           |
++| --------------------------------- | ----------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
++| A. Frame CS (sum/XOR)             | Every request/response on K-line    | No answer, garbage, intermittent connects         | Adapter firmware, plus the app's K-line protocol profile |
++| B. Clone/extended-addressing gate | BMW CAN writes                      | "Not supported" tier, bus errors on cheap dongles | Adapter capability layer of the app                      |
++| C. Coding-data validation         | Protected units (Secure Coding 2.0) | Unit refuses write; app rolls back and explains   | Coding layer of the app, per unit/schema                 |
++
++`[Inferred]` for a reconstruction, (A) belongs to the transport profile, (B) to the adapter
++capability model of §6.1, and (C) to the coding pipeline of §8.5. Only (C) changes which bikes
++can be _written to_; (A) and (B) change whether a session opens at all.
++
++## 9. Biketune Assist (LLM subsystem)
++
++`[Observed]` unless marked.
++
++**Product.** A chat inside the app, plus a guide library (72 articles; search by fault code).
++It answers from the rider's manual for the exact BMW model **with the page number**, can
++look at a photo (and picks up to four still frames from a video on device), and can read the
++bike when asked. In 1.11 it also resets the service reminder with Pro, after confirmation,
++and shows findings in a card.
++
++**Topology.**
++
++```text
++app ──HTTPS──▶ assist.biketune.app (Mastra agent server) ──▶ OpenRouter ──▶ model
++                     │
++                     └── threads keyed to an anonymous install id
++```
++
++The host serves **Mastra Studio** — the page title is literally "Mastra Studio" and it requires
++a sign-in — so the backend is a Mastra (TypeScript agent framework) deployment. Mastra's
++documented primitives (agents, tools, workflows, memory, evals) map one-to-one onto what
++Assist needs: a tool inventory, per-conversation memory, and evaluation runs against manual
++answers [2](https://mastra.ai/docs/studio/deployment), [1](https://ai-tldr.dev/learn/agent-frameworks/lightweight-typed-frameworks/what-is-mastra/).
++
++**Guardrails, as declared by the vendor:**
++
++- Assist "asks before it reads" the bike; reads are explicit, per request.
++- "The only thing it can change is clearing fault codes, and only when you ask for it and
++  confirm it. It does not perform service resets, coding, adaptations or actuator tests."
++  (Service reset is described as arriving with 1.11 under Pro, so the current Terms text lags
++  the release notes — see §15.)
++- VIN is truncated to its **last seven characters** before being sent.
++- Photos are **resized and re-encoded on device**, stripping the camera's location tag; video
++  is never uploaded.
++- Engine-sound analysis runs **on the phone**; only derived measurements are sent.
++- Conversations are stored server-side, tied to an anonymous install id, deletable per
++  thread, and "not used to train models".
++
++**`[Inferred]` execution model.** Because the bike is reachable only over Bluetooth from the
++phone, any "Assist, read the fault codes" turn must round-trip through the app: the server
++proposes a tool call, the app performs the ECU read and returns the result, and the model
++answers. That means a **client-side tool executor with its own allow-list** is part of the
++attack surface, and the privacy policy's claim that Assist cannot code implies that allow-list
++excludes write tools. The transport (SSE, WebSocket, or long-poll) is `[Unknown]`.
++
++**Honesty as a feature.** The vendor documents failure modes explicitly ("Where it has no
++figure for your bike it is built to say so instead of supplying one"), publishes a
++"wrong answer" support path, and repeats that Assist can be confidently wrong. For a
++safety-adjacent domain (torque figures, brake procedures) that framing is appropriate.
++
++## 10. Data, telemetry, and privacy
++
++`[Observed]` from the privacy policy, the App Store privacy labels, and the Play data-safety
++declaration. The three sources are broadly consistent.
++
++| Processor / SDK                                 | Purpose                                      | Data                                                                                                                                                                                                                    | Notes                                                                                                                             |
++| ----------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
++| Vendor backend                                  | Library unlock (App Attest / Play Integrity) | Device-generated key, integrity verdict                                                                                                                                                                                 | No personal data                                                                                                                  |
++| Vendor backend                                  | Support reports (user-initiated)             | Bike model, adapter, app version, recent adapter traffic **which can include VIN and fault codes**                                                                                                                      | Returns a short code                                                                                                              |
++| Vendor backend + **OpenRouter**                 | Assist                                       | Messages, photo frames, requested bike readings, last-7 VIN                                                                                                                                                             | Threads stored; no training                                                                                                       |
++| **Sentry**                                      | Crashes/errors                               | Stack trace, device/OS/app, short navigation log, recent adapter commands with VIN removed; user id/email/name when signed in; **Session Replay 10% of sessions, 100% of error sessions**                               | Largest single data sink                                                                                                          |
++| **Firebase Crashlytics** (Android)              | Crashes                                      | Plus bike model and year                                                                                                                                                                                                |                                                                                                                                   |
++| **Firebase Analytics / GA4**                    | Product analytics                            | Coarse events: app opened, onboarding started, bike model selected, adapter connection started/completed, scan started/completed **with fault-code count**, service reset started/completed, purchase started/completed | No-IDFA build (`$RNFirebaseAnalyticsWithoutAdIdSupport`), IDFV install-scoped, no ATT prompt, no names/VIN/plate/GPS/DTC payloads |
++| **Expo EAS Observe**                            | Performance                                  | Cold-start and screen-load timings, device model, OS, app version, random install id, server names contacted at startup                                                                                                 |                                                                                                                                   |
++| **Apple Search Ads attribution** (`AdServices`) | Campaign attribution                         | Coarse install token → campaign/org/keyword group                                                                                                                                                                       | No IDFA, no ATT                                                                                                                   |
++| Apple / Google                                  | Purchases, iCloud / Drive backup             | Entitlement, backup payload                                                                                                                                                                                             | Platform-side                                                                                                                     |
++
++Design observations `[Derived]`:
++
++- The vendor splits **diagnostic privacy** (nothing leaves the phone) from **operational
++  telemetry** (crash/analytics), and says so with unusual specificity — including the exact
++  Firebase build flag. That specificity is verifiable against a binary and is the strongest
++  single claim to check first.
++- The **support report is the privacy weak point by design**: it deliberately uploads recent
++  adapter traffic, and therefore possibly a VIN and fault codes. It is user-initiated and
++  code-mediated, which is a reasonable trade, but it means "we never see your VIN" is true
++  only for users who never send a report.
++- **Session Replay at 100% of error sessions** on a screen that can show VIN, odometer,
++  garage contents and fault text is a material privacy decision. Sentry masks by default, but
++  masking rules are configuration, not architecture, and are `[Unknown]` here.
++- Play declares "No data shared with third parties" while the privacy policy names Sentry,
++  Firebase, Expo, OpenRouter and Apple Search Ads. That is consistent only under Google's
++  definition of "shared" (transfer to a third party **for their own use**); processors acting
++  on the developer's behalf are excluded. Worth knowing when reading data-safety badges.
++
++## 11. Security and trust surface
++
++Stated as observations plus architectural reasoning; no vulnerabilities are claimed and none
++were tested.
++
++| Surface                             | Observation / reasoning                                                                                  | Consequence                                                                                                                                                                                                                                                                             |
++| ----------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| **Library unlock**                  | App Attest proves a genuine install; the library is encrypted at rest                                    | Content IP (DTC text, coding schemas, capability matrices) is not trivially extractable from the bundle. Attestation raises the cost of cloning the dataset. It does **not** make the app tamper-proof on a jailbroken device (`[Inferred]`, standard App Attest limitation).           |
++| **First-launch online requirement** | "The app needs an internet connection the first time you open it. After that, diagnostics work offline." | Deliberate availability trade: if the unlock service is down, new installs cannot diagnose. A user with a dead bike and a new phone is the failure case.                                                                                                                                |
++| **Assist server**                   | Mastra Studio is deployed on the same host as the Assist API                                             | Studio exposes agents, workflows and tools, and is gated by a sign-in; agents assume an authentication/authorisation model independent of the app's store entitlement. `[Inferred]` the app must present its own token, because App Store receipt validation does not happen on-device. |
++| **Device-side tool execution**      | Assist triggers ECU reads                                                                                | A compromised or replayed conversation could, in principle, drive reads. Writes are excluded by design; `[Unknown]` whether the client allow-list is the only control.                                                                                                                  |
++| **Adapter input parsing**           | The app parses a byte stream from an untrusted, user-supplied dongle                                     | Classic parser-exposure surface (lengths, line endings, prompts, firmware quirks). The "clone detection" and recovery features show the vendor treats adapters as hostile-ish.                                                                                                          |
++| **Write-path safety**               | Backup → per-block validate → read-back → rollback                                                       | The best-documented safety design in the product. The residual risk is the one the Terms name: a coding write can leave a unit unable to validate its configuration.                                                                                                                    |
++| **Third-party SDK data**            | Sentry (with replay), Firebase, Expo, OpenRouter                                                         | Each is an outbound data path with its own credentials baked into the app; `[Unknown]` without the binary.                                                                                                                                                                              |
++| **Deep links**                      | No `apple-app-site-association` or `assetlinks.json` could be retrieved                                  | Universal links / app links are `[Unknown]`; if they exist they widen the input surface into the app (`biketune://` handlers).                                                                                                                                                          |
++| **Local data at rest**              | Garage and backups on device                                                                             | `[Unknown]` whether iOS Data Protection / Android encrypted storage protects coding backups; nothing in the policy claims encryption.                                                                                                                                                   |
++
++Trust-relevant vendor claims that _are_ checkable later, and therefore worth checking: the
++no-IDFA build flag, the absence of `AdSupport.framework`, VIN redaction in crash logs, the
++photo re-encode, and network egress destinations. All require the binary or a capture.
++
++## 12. UX and information architecture
++
++`[Observed]` from screenshots and the how-to pages.
++
++- **Shell:** a three-item bottom bar — _Garage_, _Diagnose_, _Guides_ — with the Assist chat
++  bubble as a fourth, separate circular control; a floating **connection pill** (adapter name
++  - `Disconnect`) sits above the bar and persists across screens, so the session is global,
++    not per-screen.
++- **Connection state is explicit:** green `Connected` / `Ignition on` / voltage chips in the
++  bike header (e.g. `K63` chassis badge). The app surfaces the two facts that actually break
++  diagnostics — ignition off, weak battery — before the user opens a feature.
++- **Per-feature readiness dots:** green = checked on this bike, grey = not checked yet. This
++  is the compatibility check surfaced inline, and it is the single most distinctive UI idea in
++  the product: it replaces "it might work" with "we tested it on your bike".
++- **Diagnose** is a vertical list of tasks with icons: Fault codes, Dashboard, Live data, All
++  sensors, Freeze frame, Programming info, Control units, Tyre pressure. Locked rows are
++  upsell entry points.
++- **Fault codes** groups by fault store with count summary ("2 fault codes on 2 control units
++  · 1 happening now, 1 stored"), per-row severity icon, unit prefix, and a status label.
++  Toolbar: filter, share, clear.
++- **Service reset** shows current values, then numbered service actions, with the destructive
++  one first and separated from the field updates.
++- **Visual language:** near-black background, one accent colour (amber/orange for
++  diagnostics, red only for destructive actions), large controls, SF-style typography, and
++  metric/imperial awareness throughout. The demo bike is a red S 1000 R (`K63`) — a
++  deliberate "you are connected to something real" affordance.
++- **Localisation:** 12 languages, including Icelandic (the vendor's home market) and Korean
++  (added 1.9). Number/date formatting is region-aware ("Dates show in your language and
++  region").
++
++`[Derived]` the IA implies a **single global session object** with per-feature capability
++flags, and screens that can all be entered in demo mode — a design that is friendly to
++reconstruction, because the entire UI tree can be enumerated without a motorcycle.
++
++## 13. Version timeline
++
++`[Observed]` `currentVersionReleaseDate` = 2026‑11‑27, `releaseDate` (first availability) =
++2026‑05‑07, `version` = 1.11. The two changelogs disagree on some dates and numbers; the App
++Store history is treated as authoritative for iOS and the differences are noted in §15.
++
++| Version | App Store date    | Headline                                                                                                                                                                                                                                        |
++| ------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| 1.0     | 2026-04-22 (site) | Codes, live data, freeze frame, programming info; service reset, clear, adaptations, actuator tests with Pro; demo mode and compatibility check                                                                                                 |
++| 1.1     | 2026-05-13        | Service reset on hexhead boxers and pre-CAN K-bikes; in-app BLE discovery; auto-reconnect; beta channel                                                                                                                                         |
++| 1.2     | 2026-05-20        | Legacy K-bike service reset (MRKOMBI/KWP2000); clock sync; auto-reconnect                                                                                                                                                                       |
++| 1.3     | 2026-05-30        | Live engine data, offline library, coding in plain language, ECU-aware scanning, clone detection; M 1000 R, S 1000 XR, R 1300 family                                                                                                            |
++| 1.4     | 2026-06-04        | Shareable fault reports, plain-language error messages, more translation                                                                                                                                                                        |
++| 1.5     | 2026-06-17        | Guided ABS brake bleeding, equipment/option read-out, clearer actuator tests, faster live data                                                                                                                                                  |
++| 1.5.1   | 2026-06-18        | Bug-fix release after a bad build                                                                                                                                                                                                               |
++| 1.6     | 2026-06-20        | Stability apology release (public incident acknowledgement)                                                                                                                                                                                     |
++| 1.7     | 2026-07-08        | Bluetooth Classic adapters (OBDLink MX+)                                                                                                                                                                                                        |
++| 1.8     | 2026-08-06        | Coding redesign (20+ options, presets, backups), better fault docs, adaptations/live-data names, TPMS and actuator redesign, 2024+ F 800 GS                                                                                                     |
++| 1.9     | 2026-09-30        | K-line for 2004–2013 R 1200 and pre-2018 F 800, STN service-reset fixes, honest write confirmation, Korean (12 languages)                                                                                                                       |
++| 1.10    | 2026-11-05        | Fault-store grouping, ~10× live values + sensor picker, per-block coding validation + rollback, DDC/ESA suspension calibration, TPMS sensor editing, K-line coding/ABS for pre-2013, optional Apple sign-in later, memory/start-up improvements |
++| 1.11    | 2026-11-27        | Ducati/Honda/Triumph (169 models, Preview), six alternate app icons, TPMS unit correctness on coded clusters, BMW fault-code description links restored                                                                                         |
++
++`[Derived]` the release cadence (11 feature releases in ~7 months) plus an explicit
++apology release is the signature of a **single fast-moving maintainer** with a beta channel
++and heavy user-report-driven support, not a large team or a formal QA gate.
++
++## 14. Competitive position
++
++`[Observed]` comparison points, `[Derived]` framing.
++
++|          | Biketune                                       | GS-911 (Hexcode)                        | MotoScan         | BimmerCode/BimmerLink   | Dealer tool        |
++| -------- | ---------------------------------------------- | --------------------------------------- | ---------------- | ----------------------- | ------------------ |
++| Hardware | Any OBD-II dongle                              | Proprietary interface                   | Any OBD dongle   | Any OBD dongle          | Proprietary        |
++| Platform | iPhone + Android                               | Windows/app + Wi-Fi device              | Android + iOS    | iPhone/Android          | Windows            |
++| Cost     | Free read; $14.99 once; $4.99/mo optional AI   | Hardware purchase (several hundred USD) | Low-cost app     | Low-cost app            | Per-visit          |
++| Strength | Price, UX, LLM help, phone-only                | Deepest, oldest, most trusted           | Cheap, broad BMW | Car focus, coding depth | Authority          |
++| Weakness | Young, single maintainer, beta secondary makes | Cost, clunky UX                         | Dated UX         | Not motorcycle-specific | Cost, availability |
++
++The App Store's review corpus is small but unusually specific — a G 310 GS owner resetting the
++service reminder with a Veepeak, an R 1200 RT owner cycling ABS with a vLinker, a rider
++disabling auto-cancelling indicators via coding — and the developer replies with technical
++corrections ("The LX can't connect to an iPhone"). `[Observed]` That pattern (technical
++founder, public replies, fast fixes) is consistent with the cadence analysis above and is the
++app's main competitive moat besides price.
++
++## 15. Inconsistencies and open questions
++
++These are real, evidenced discrepancies — not nitpicks. Each is a place where the public
++story does not yet line up, and each is resolvable with binary or capture evidence.
++
++| #   | Observation                                                                                                                                                                               | Impact                                                                                                             |
++| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
++| 1   | **Entity changes between stores**: App Store seller `Enum ehf` (© Birkir Gudjonsson); Google Play developer `Liquid ehf`; Terms of Service: `Liquid ehf`, kt. 491026‑0730                 | Purchase and support accountability differ by platform; reviewers should know which entity contracts with the user |
++| 2   | **"Preview" vs "Beta"**: App Store says Preview, the website badges say Beta                                                                                                              | Cosmetic but signals a documentation split                                                                         |
++| 3   | **Changelogs disagree**: site has 1.0–1.8 with different dates (1.1 May 10 vs May 13; 1.3 content differs) and no 1.9–1.11; App Store has 1.0–1.11 with 1.5.1 and 1.6                     | The site changelog is not the iOS record; release notes cannot be used to date features without care               |
++| 4   | **Terms of Service lag**: Terms say Assist's only write is fault-code clearing and it "does not perform service resets", while 1.11 notes say Assist resets the service reminder with Pro | Legal text does not describe shipped behaviour; a user reading the Terms gets the wrong safety model               |
++| 5   | **First-release date**: iTunes `releaseDate` 2026‑05‑07 vs site "First release 22 April 2026"                                                                                             | Typical review/live-date gap; affects nothing functional                                                           |
++| 6   | **Play data safety**: "No data shared with third parties" vs named Sentry/Firebase/Expo/OpenRouter processors                                                                             | Definitional, but materially changes what a reader concludes                                                       |
++| 7   | **Assist platform split**: Play listing advertises Assist, while the support page says Assist is "available on iPhone for now, and Android is next"                                       | One of the two is stale                                                                                            |
++| 8   | **Support page claims Wi‑Fi adapters generically while iOS Bluetooth Classic is MFi-only**                                                                                                | Users buy the wrong dongle; the vendor documents this only in reply to reviews                                     |
++| 9   | **Coding exclusion list changes with model year** (Secure Coding 2.0: R 1300, CE 02, "many 2025 models")                                                                                  | Capability is a moving target tied to BMW software levels                                                          |
++
++Open technical questions that public evidence cannot answer:
++
++1. What exactly is in the encrypted library, and what format/schema (SQLite, JSON, protobuf)?
++2. Which UDS services and BMW job set does the client use per generation, and how is
++   extended addressing negotiated per adapter?
++3. What is the Assist transport, and is the device-side tool allow-list enforced client-side,
++   server-side, or both?
++4. Does the app validate the App Store receipt locally, server-side, or both?
++5. Is the local database encrypted at rest, and are coding backups protected?
++6. What are the actual Wi‑Fi port and the MFi protocol string?
++7. Which JS runtime ships (Hermes), and how much of the protocol engine is JS vs native?
++8. Are universal links / app links configured at all?
++
++## 16. Confidence and limitations
++
++**Strong (multiple independent observations):** product model and tiers; feature inventory;
++adapter tiers and cable map; vehicle counts and the 169/352 arithmetic; BMW control-unit
++matrix; coding workflow and safety mechanics; SDK inventory and processing purposes; Mastra
++backend; 12 languages; version history; real-world review behaviour.
++
++**Moderate (single source or inference from strong signals):** Expo/React Native as the
++framework (named in the privacy policy, not in a binary); the per-make protocol split;
++encrypted-library contents as "the tables and text"; ISO-TP and AT-shell layers (forced by
++the hardware, not observed); the device-side Assist tool executor.
++
++**Weak / unknown:** every byte-level protocol detail; storage engines; transport internals;
++security control implementation; entitlement enforcement; session-replay masking; deep-link
++configuration; anything about performance or memory beyond vendor claims.
++
++**Not done here:** no IPA/APK acquired, no decompilation, no device or adapter, no packet
++capture, no account created, no purchase made, no third-party asset redistributed. Direct
++TLS access from the analysis sandbox to arbitrary hosts was blocked, so web evidence was
++gathered through the analysis fetch tool and Apple's public lookup API; this is noted because
++it bounds what "the site said" can mean.
++
++**Reconstruction status.** This document is a _reconstruction plan at the system level_: it
++identifies every component, the contracts between them, and the evidence still required at
++each boundary. It is not a runnable reconstruction, and it deliberately does not guess
++protocol constants — guessing there is how reverse-engineering documents become wrong.
++
++## 17. Recommended next evidence
++
++Ordered by information gained per unit of effort. All of these are analyses of software the
++user is entitled to possess, using REA's own tools; none require modifying the app.
++
++1. **IPA inventory (highest value).** With the user's own purchased IPA:
++   `rea open-binary <path.ipa>`, then `project-apple-application-graph` over the inventory
++   Evidence. Confirms: Expo/RN bundle layout, Hermes, native BLE/MFi/TCP modules, Firebase
++   and Sentry frameworks, `NSBluetoothAlwaysUsageDescription`, MFi protocol strings, embedded
++   entitlements, and the presence or absence of `AdSupport.framework` (the no-IDFA claim).
++2. **Android APK via the JADX route.** The Play build is reachable with standard tooling and
++   is often easier: `rea inspect-android-package` reaches resources, manifest permissions
++   (`BLUETOOTH_SCAN/CONNECT`, `ACCESS_FINE_LOCATION`, `INTERNET`), and — critically — strings
++   and asset files that the iOS encrypted-library design may leave in plain sight on Android.
++3. **Demo-mode UI enumeration.** The app runs every screen without hardware. A simulator run
++   plus the native UI bridge yields the complete screen tree, labels, and locked/unlocked
++   states — a full IA map without a motorcycle.
++4. **Assist traffic capture.** Point a test device at a mitmproxy instance using REA's capture
++   tooling, then exercise Assist with a harmless question. Establishes the transport, the
++   auth model, the tool-call schema, and what the server sends back — the least-documented
++   subsystem in this analysis.
++5. **Adapter bus capture.** With a bike and a dongle, log the AT/UDS exchange for identify →
++   read codes → reset service on one known model. This converts §8 from inference to
++   protocol truth and produces the first public record of the app's K-line behaviour.
++6. **Store-API and site diffing.** Version 1.12+ release notes, the `bikes.html` counts, and
++   the sitemap are cheap, high-signal change detectors for a single-maintainer product; a
++   monthly diff would track capability growth (new makes, Secure Coding changes).
++
++Each item closes specific rows in §15 and specific claims in §11; none of them should be
++attempted by distributing the app or its extracted assets.
++
++## 18. References
++
++Primary (vendor / store):
++
++- App Store: https://apps.apple.com/us/app/biketune/id6766461235
++- iTunes Lookup API: https://itunes.apple.com/lookup?id=6766461235&country=us
++- Google Play: https://play.google.com/store/apps/details?id=app.biketune
++- Product site: https://biketune.app/ · bikes https://biketune.app/bikes.html ·
++  compatibility https://biketune.app/compatibility.html · changelog
++  https://biketune.app/changelog.html · support https://biketune.app/support.html ·
++  privacy https://biketune.app/privacy · terms https://biketune.app/terms.html ·
++  sitemap https://biketune.app/sitemap.xml
++- Bike page example: https://biketune.app/bike/bmw-r1250gs-k50/ ·
++  how-to example: https://biketune.app/how-to/bmw-r1250gs-coding/
++- Assist host: https://assist.biketune.app/
++
++Secondary (external, for protocol and framework context only):
++
++- [3] Codox, BMW & MINI diagnostics — K-line vs D-CAN, `ATCEA` extended addressing, UDS/DoIP:
++  https://codox.app/
++- [1] EdiabasLib — BMW EDIABAS protocols (D-CAN, BMW-FAST, KWP2000, DS2):
++  https://github.com/uholeschak/ediabaslib
++- [2] Mastra Studio deployment documentation: https://mastra.ai/docs/studio/deployment
++- [1] Mastra framework overview (agents, tools, workflows, memory, evals):
++  https://ai-tldr.dev/learn/agent-frameworks/lightweight-typed-frameworks/what-is-mastra/
++
++Companion documents in this directory:
++
++- [`2026-12-12-biketune-ios-surface.md`](2026-12-12-biketune-ios-surface.md) — App Store
++  metadata table and per-version release notes, transcribed for offline reference.
++- [`2026-12-12-biketune-reconstruction.md`](2026-12-12-biketune-reconstruction.md) — the
++  component-by-component reconstruction plan, required evidence per component, and the
++  reconstruction's obligation ledger.
+diff --git a/docs/audits/2026-12-12-biketune-checksum-code.md b/docs/audits/2026-12-12-biketune-checksum-code.md
+new file mode 100644
+index 0000000..f09a3ef
+--- /dev/null
++++ b/docs/audits/2026-12-12-biketune-checksum-code.md
+@@ -0,0 +1,145 @@
++# Finding the checksum code in Biketune
++
++Companion to [`2026-12-12-biketune-app-analysis.md`](2026-12-12-biketune-app-analysis.md)
++§8.8. This is the practical answer to "the app needs a checksum to connect to some bikes —
++where is that code?" It contains the two tools you need, in order, and the rule for deciding
++which checksum you are actually looking for.
++
++## First: decide which checksum you mean
++
++The stack has three independent checksum-like gates, and they fail differently. Guessing wrong
++sends you into the wrong file for a day.
++
++| If the symptom is…                                              | You are looking for…                                    | Risk of confusion                                                                |
++| --------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- |
++| A K-line bike never answers, or answers garbage                 | **A. Frame checksum** (sum/XOR)                         | Low — this lives in the adapter and the K-line profile                           |
++| A cheap dongle works for reads but BMW writes "not supported"   | **B. Adapter gate** (extended addressing / multi-frame) | Medium — no checksum byte is involved, despite the symptom                       |
++| A write is attempted and the unit refuses or the app rolls back | **C. Coding-data validation** (Secure Coding 2.0)       | High — this is the one people call "the checksum", and it is the interesting one |
++
++Details and protocol background are in §8.8. If you are not sure, run the hunt below and read
++what it finds — the signal names tell you which of the three you hit.
++
++## Step 1 — get a readable copy of the app
++
++Static text search needs the package bytes. You must supply your own copy.
++
++- **Android (best first target):** an `.xapk` / `.apk` you own. The hunt now takes the `.xapk`
++  directly — no manual extraction — and reports package identity, ABIs, assets and every
++  signal inside the nested APKs.
++- **iOS:** only from a device you own, with your own Apple ID. An `.ipa` is a zip:
++  `unzip -q app.ipa -d app/`. **App Store IPAs are FairPlay-encrypted**, so the Mach-O binary
++  will not yield readable strings until it is decrypted by a tool on a jailbroken device —
++  which is out of scope for this guide. The JS/assets may still be readable.
++
++Do not proceed if you do not own a copy. Do not redistribute what you extract.
++
++### Where the analysis sandbox can and cannot download from
++
++Verified on 2026-12-12, so a transfer does not fail unexplained:
++
++| Host                                                                            | Reachable from the sandbox shell | Note                                                                          |
++| ------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------- |
++| `github.com` (repo archives, API)                                               | **Yes**                          | ~20 MB/s measured; `git` over HTTPS works                                     |
++| `codeload.github.com`                                                           | **Yes**                          | archive tarballs                                                              |
++| `api.github.com`                                                                | **Yes**                          | releases/lookup                                                               |
++| `registry.npmjs.org`, `pypi.org`                                                | **Yes**                          | package metadata                                                              |
++| `github.com/.../releases/download/...` (measured on this account's own release) | **No**                           | `302` to `release-assets.githubusercontent.com`, blocked at TLS               |
++| `raw.githubusercontent.com`, `objects.githubusercontent.com`                    | **No**                           | blocked at TLS                                                                |
++| `apkpure.com`, `d.apkpure.com`, `download.apkpure.com`, `image.winudf.com`      | **No**                           | every APKPure host blocked at TLS (page text readable through the fetch tool) |
++| `www.icloud.com`, `drive.google.com`, `0x0.st`                                  | **No**                           | blocked at TLS                                                                |
++
++`[Observed]` A file-share or mirror link renders as a page (name, size, owner) but does not
++transfer the bytes, and every mirror tested redirects to a blocked CDN. **`git clone` is the
++only working large-file path**, with one hard constraint: **GitHub rejects any single file over
++100 MB**, so a 178.6 MB XAPK must be split before it can be committed.
++
++```bash
++# on the machine that holds the package
++split -b 90m Biketune_1.11.0_APKPure.xapk bt-part-
++sha256sum Biketune_1.11.0_APKPure.xapk > bt-part.sha256
++# commit bt-part-* into a (preferably private) repo, push, then share the clone URL
++```
++
++Reassembly is `cat bt-part-* > app.xapk`, verified against the SHA-256 published by the mirror:
++`0fc53c2b5f33f945c6dea2fb5739e0432c98a5048d6d567af01fe1d54e1a7c43` (APKPure, 1.11.0). A
++smaller handover that answers the checksum question on its own is the decompiled code only:
++`unzip` the inner `base.apk` and supply `classes*.dex`, normally a fraction of the package size
++and under the 100 MB limit as a single file.
++
++## Step 2 — run the static hunt
++
++```bash
++node scripts/biketune-checksum-hunt.mjs /abs/path/to/Biketune_1.11.0_APKPure.xapk
++node scripts/biketune-checksum-hunt.mjs /abs/path/to/Biketune_1.11.0_APKPure.xapk --json > hits.json
++```
++
++The `.xapk` route needs no manual extraction. A plain `.apk`, `.ipa` or an already-extracted
++directory works the same way. `--json` gives per-signal counts plus the full hit list; use it
++when the console output truncates at eight hits per signal.
++
++It walks the tree, scans text-like files, and ranks hits by how directly they answer the
++question. Signal names map to the table above:
++
++| Signal            | Meaning                                         | Next step                                          |
++| ----------------- | ----------------------------------------------- | -------------------------------------------------- |
++| `coding-checksum` | checksum/CRC math in the bundle                 | Open the hit; look at what calls it before a write |
++| `secure-coding`   | Secure Coding 2.0 / signature-required path     | This is gate **C**; trace the refusal branch       |
++| `ds2-xor`         | DS2 XOR framing                                 | Gate **A** for old BMWs; compare to `ds2Checksum`  |
++| `k-line`          | KWP / ISO 14230 / ISO 9141 / BMW-FAST profile   | Gate **A** for the whole legacy profile            |
++| `adapter-framing` | ELM327 AT commands, extended addressing, ISO-TP | Gate **B**; the adapter capability model           |
++| `coding-block`    | coding pipeline, CAFD/NCD terminology           | The context around gate **C**                      |
++
++A hit is a **lead, not proof**. Confirm by following the call site to the write, not by the
++identifier's name.
++
++## Step 3 — prove the algorithm with the toolkit
++
++When the hunt shows a checksum function, reproduce it and check it against known-good frames
++before you trust your reading:
++
++```bash
++node scripts/biketune-checksums.mjs --selftest
++node scripts/biketune-checksums.mjs --k-line 81 12 f1 81 05   # ISO 14230 sum
++node scripts/biketune-checksums.mjs --ds2 12 05 04 01         # DS2 XOR
++```
++
++The two primitives are the published standards:
++
++- **K-line (ISO 9141-2 / ISO 14230-2):** 8-bit sum of all preceding bytes, modulo 256.
++- **BMW DS2:** XOR of all preceding bytes, over `[address][length][data…]`.
++
++If the extracted code does something _else_ — a CRC, a table lookup, a keyed hash — that is a
++finding worth recording, and it points at gate **C**, not **A**. Do not "fix" the code to
++match the standard; record the difference.
++
++## Step 4 — confirm behaviour without a bike
++
++The app has a demo mode that runs every screen with a simulated bike. Use it to confirm which
++gate is being hit: a locked or failing write in demo mode is produced by the app's own coding
++layer, so the error you see names the layer. This is read-only and needs no adapter.
++
++## What this will not get you
++
++- **The contents of the encrypted library.** It is downloaded and unlocked after App Attest, so
++  a static search of the shipped bundle will not find the fault text, sensor tables, coding
++  schemas or capability matrices. That is design, not an oversight (§11).
++- **A working write path on a protected unit.** Knowing the checksum does not make a Secure
++  Coding 2.0 unit accept data; it validates cryptographic protection and vehicle context (§8.8
++  gate C).
++- **Protocol constants for a bike you have not captured.** One bike's capture is one bike.
++
++## Ethics and scope
++
++These tools read, compute and report. They do not patch, re-sign, or bypass anything. Find the
++checksum to **understand and reconstruct behaviour** and to fix your own adapter problems — not
++to circumvent BMW's coding protection or to redistribute the vendor's data. If a step would
++require defeating a protection measure, stop; that is outside this analysis.
++
++## Suggested order if you have one evening
++
++1. Extract the Android APK and run the hunt. Close the framework/transport/encryption questions.
++2. Run `--selftest`, then compare the bundle's checksum functions to the two primitives.
++3. Open the `secure-coding` hits and read the refusal branch — that is the code you are
++   actually curious about.
++4. Only then, if you want protocol truth for a specific bike, capture one session on your own
++   bike and adapter (§17, item 5 of the analysis).
+diff --git a/docs/audits/2026-12-12-biketune-checksum-findings.md b/docs/audits/2026-12-12-biketune-checksum-findings.md
+new file mode 100644
+index 0000000..98012a2
+--- /dev/null
++++ b/docs/audits/2026-12-12-biketune-checksum-findings.md
+@@ -0,0 +1,192 @@
++# Biketune checksum findings — from the shipped 1.11.0 bundle — 2026-12-12
++
++**What this is.** Static findings from the real, verified Android build of Biketune 1.11.0,
++answering the question "the app requires a checksum to connect to certain motorcycles."
++Everything below is quoted from the shipped artifact, not inferred from documentation.
++
++**Provenance.** XAPK `Biketune_1.11.0_APKPure.xapk`, 187,277,340 bytes, SHA-256
++`0fc53c2b5f33f945c6dea2fb5739e0432c98a5048d6d567af01fe1d54e1a7c43` — **matches the hash published
++by APKPure** before the bundle was opened. Inner `app.biketune.apk` (126 MB) contains
++`assets/index.android.bundle` (15.9 MB), the **unencrypted React Native JavaScript bundle**.
++The per-make data packs (`assets_library_packs_*db.enc`) remain encrypted; the code does not.
++
++**Method.** Read-only static string extraction from the JS bundle. No execution, no patching,
++no emulator. Quoted strings are the app's own literals.
++
++---
++
++## 1. Short answer
++
++There are **two different checksums**, and they do different jobs:
++
++|                              | Where                                        | Algorithm                                                              | What it gates                                                          |
++| ---------------------------- | -------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
++| **A. K-line frame checksum** | Adapter/ELM327 layer on pre-CAN BMW (K-line) | ELM327 internal, driven by `ATFCSM0`                                   | Whether a frame is accepted at all — i.e. **whether the bike answers** |
++| **B. Coding signature page** | Per-control-unit coding write                | Unit's own validation signature over coding pages (`signCodingBlocks`) | Whether a **write** is accepted                                        |
++
++Your phrasing — "connections to certain motorcycles require a checksum" — is **A**. The
++certain motorcycles are the **K-line** ones, and the checksum is not computed by Biketune at
++all: it is delegated to the ELM327 with `ATFCSM0`.
++
++## 2. The actual connect sequence `[Observed]`
++
++The literal command set appears contiguously in the bundle:
++
++```
++ATFCSD6030FF08   ATFCSH6F1   ATFCSM0
++ATIIA            ATL0        ATPC
++ATSH6F1          ATST60      ATSW
++ATWM81           ATZ
++```
++
++Decoded (ELM327 semantics):
++
++| Command          | Meaning                                                                   | Role in "requires a checksum"                                              |
++| ---------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
++| `ATFCSH6F1`      | Flow-control **header** = `6F1` (target `6`, source `F1`)                 | sets the addressing for the FC frame                                       |
++| `ATFCSD6030FF08` | Flow-control **data** = `60 30 FF 08` (ISO-TP CTS, block size 0, STmin 8) | multi-frame pacing                                                         |
++| `ATFCSM0`        | Flow-control mode **0 = user-defined**                                    | **ELM327 now uses the user-supplied FC frame instead of synthesising one** |
++| `ATSH6F1`        | Set header to `6F1`                                                       | tester → ECU physical addressing                                           |
++| `ATST60`         | Set timeout ≈ `60` × 4 ms ≈ **384 ms**                                    | ECU must answer inside this                                                |
++| `ATSW`           | Set wake-up interval                                                      | K-line keep-alive                                                          |
++| `ATWM81`         | Wake-up message = `81`                                                    | the **K-line wake/init** byte                                              |
++| `ATPC`           | Protocol close                                                            | reset adapter state between attempts                                       |
++| `ATZ`            | Adapter reset                                                             | cold start                                                                 |
++
++**This is the checksum story.** On K-line the tester must present a valid frame; `ATFCSM0`
++puts the ELM327 in user-defined flow-control mode with an explicit `ATFCSH`/`ATFCSD` pair rather
++than letting the firmware guess. A clone that accepts `ATFCSM0` but ignores `ATFCSH`/`ATFCSD` —
++or that silently drops back to auto mode — will _appear_ to connect and then never get an
++answer from the unit. That is exactly the "cheap clones do not connect to BMW bikes" failure.
++
++The app also **verifies** the adapter took the configuration: the bundle contains anchored
++reply validators, so a non-conforming dongle is rejected rather than misused:
++
++```
++^ATCEA[0-9A-F]*$      ^ATIIA([0-9A-F]{2})$
++^ATSW[0-9A-F]+$       ^ATWM[0-9A-F]+$
++^ATSH([0-9A-F]+)$     ^ATSP([0-9A-C])$
++```
++
++And it reports the failure in plain language, with the protocol named:
++
++> `Switch adapter has no K-line support (ATSP5 rejected)`
++
++`ATSP5` = ISO 9141 / K-line. So **the app explicitly tests for K-line and refuses to continue**
++on an adapter that cannot do it.
++
++## 3. The K-line handshake `[Observed]`
++
++The two probe identifiers found in the bundle are the K-line session openers:
++
++| Literal              | Meaning                                                                                                    | Where it appears                                                 |
++| -------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
++| `1A 80`              | KWP2000 `StartDiagnosticSession`-style probe / **ECU identification** request used as a "who are you" test | `"the ABS did not identify as the same unit (1A 80)"`            |
++| `StartCommunication` | ISO 14230 **StartCommunication** service (the 5-baud/fast-init K-line opener)                              | `"This control unit did not answer 1A 80 or StartCommunication"` |
++
++Note the second message: a unit that fails to answer **either** opener is reported as
++unreachable. That is the app's own definition of "connection requires a valid checksum" — the
++frame carrying `StartCommunication` must be checksummed correctly or the unit never leaves
++init, and the app surfaces that as a _no answer_, not as a checksum error.
++
++## 4. The coding signature (the other checksum) `[Observed]`
++
++Coding writes carry a **signature page** the unit validates:
++
++```
++signCodingBlocks: no content data
++signCodingBlocks: signAddresses must name the signature page(s)
++```
++
++Related functions located in the bundle: `?anon_2_commitSignedCodingSession`,
++`?anon_2_verifyToolApprovalSignature`, `?anon_0_maybeSignApproval`,
++`?anon_2_probeSecurityAccess`, `?anon_0_launchExternalLinkAndroidSecurityAccess`,
++`?anon_2_commitCodingSession`, `?anon_2_commitCodingTransaction`, `?anon_2_captureCodingBackup`.
++
++The bundle's own user-facing messages state the model precisely:
++
++> This backup does not match the control unit's own **validation signature**. Coding data is
++> missing or was altered, so the control unit would reject it.
++
++> This control unit stores its coding signature in a way the app cannot safely rewrite yet, so
++> coding is read only.
++
++And the ordering guarantee, which is the design principle behind the whole write path:
++
++> so a bad write is caught before the signature that depends on it is written
++
++**What this means:** the signature is _inside the coding data_, in a dedicated page
++(`signature page(s)`), computed by the unit over the other coding pages. Biketune does not
++forge it — it must produce coding content whose signature the unit will accept, or it degrades
++to `coding is read only`. This is the mechanism the marketing copy calls **BMW Secure Coding
++2.0**, surfaced in the data model as `isSecureCoding2Cafd` / `CodingCapability`.
++
++`[Derived]` this is also why the write path is _block-ordered_: the signature page depends on
++the content pages, so it must be written last, after each content block has been read back and
++confirmed.
++
++## 5. The four checksum algorithms the app actually names `[Observed]`
++
++Distinct from the write signature, the bundle ships **diagnostic-table annotations** for
++_checksummed sensor/actuator payloads_:
++
++| Literal                                                                                                | Applies to                                   |
++| ------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
++| `CRC8_SAE_J1850 checksum over D0 to D6 (see Key tab)`                                                  | Ducati (Panigale V4 MotoGP/SBK WCRC context) |
++| `CRC8_SAE_J1850 checksum over D1 to D7 (see Key tab)`                                                  | Ducati, second layout                        |
++| `CRC8_SAE_J1850 checksum over D1 to D7 (see Key tab)` (alt phrasing, `awesome checksum over D1 to D7`) | repeated in the table metadata               |
++
++`[Derived]` So for **Ducati** the app documents `CRC8_SAE_J1850` over a 7-byte window, with the
++byte offset varying by record layout (`D0–D6` vs `D1–D7`), and a "Key tab" the user is told to
++consult. This is a _data_ checksum in the diagnostic tables, not the K-line frame checksum and
++not the coding signature — a third, separate thing.
++
++> **Note on the algorithm latitude:** `CRC8_SAE_J1850` conventionally uses polynomial `0x1D`
++> with init `0xFF` and final XOR `0xFF`. That is the standard meaning of the name; the exact
++> parameters used by Biketune are **not established** by strings alone and must be confirmed
++> from the encrypted packs or a bus capture.
++
++## 6. How this maps onto the three gates in the analysis
++
++The analysis document (§8.8) predicted three checksum-like gates. The bundle confirms all
++three and adds a fourth:
++
++| Gate                           | Predicted       | Confirmed by                                                                          |
++| ------------------------------ | --------------- | ------------------------------------------------------------------------------------- |
++| A. Frame checksum              | yes             | `ATFCSM0` + `ATFCSH6F1` + `ATFCSD6030FF08`; `ATSP5` K-line test; `ATSW`/`ATWM81` wake |
++| B. Adapter capability          | yes             | reply validators; "has no K-line support" refusal                                     |
++| C. Coding validation           | yes             | `signCodingBlocks`, `signAddresses`, "validation signature", `isSecureCoding2Cafd`    |
++| **D. Data checksum in tables** | _not predicted_ | `CRC8_SAE_J1850 over D0–D6 / D1–D7` (Ducati)                                          |
++
++## 7. What remains unknown
++
++- The **encrypted packs** (`hondadb.enc` 41 MB, `ducatidb.enc` 13.7 MB, `bmwdb.enc` 13.5 MB,
++  `triumphdb.enc` 2.8 MB, `keysv2db.enc` 1.4 MB) were not decrypted; they hold the fault text,
++  sensor tables and coding schemas. Strings in the JS bundle _describe_ their contents, but the
++  data itself is gated (§11 of the analysis).
++- Whether `signCodingBlocks` **computes** or merely **places** the signature page. The strings
++  show it requires page addresses; they do not prove a local signing algorithm. A bus capture of
++  one coding write would settle it.
++- Exact `CRC8_SAE_J1850` parameters as used in the Ducati tables.
++- The `K0\d\d` regexes in the reply validators suggest **adapter-internal key/baud codes**; their
++  meaning was not resolved.
++
++## 8. Reproduction
++
++```bash
++# parts on main (Targets/ + root), 13 volumes, 115.1 MB packed
++python3 -c "import py7zr; py7zr.SevenZipFile('full.7z').extractall('out')"
++sha256sum out/biketune.xapk     # must equal 0fc53c2b...4e1a7c43
++unzip -p out/biketune.xapk app.biketune.apk > app.apk
++unzip -p app.apk assets/index.android.bundle > bundle.js   # 15.9 MB, plaintext
++grep -o 'ATFCSD[0-9A-F]*' bundle.js                          # checksum/flow-control config
++grep -o 'signCodingBlocks[^"]*' bundle.js                    # signature-page gate
++grep -o 'CRC8_SAE_J1850[^"]*' bundle.js                      # data checksums
++```
++
++## 9. Standing caveats
++
++This is analysis of **your own copy** for **understanding and repair** — not for circumventing
++BMW's coding protection. The coding signature is a safety and anti-tamper mechanism; the finding
++that Biketune degrades to read-only rather than forging it is a positive result, and nothing
++here should be used to defeat it. The encrypted packs are the vendor's IP and were not touched.
+diff --git a/docs/audits/2026-12-12-biketune-ios-surface.md b/docs/audits/2026-12-12-biketune-ios-surface.md
+new file mode 100644
+index 0000000..499ae72
+--- /dev/null
++++ b/docs/audits/2026-12-12-biketune-ios-surface.md
+@@ -0,0 +1,239 @@
++# Biketune (iOS) — store surface and metadata reference — 2026-12-12
++
++Companion to [`2026-12-12-biketune-app-analysis.md`](2026-12-12-biketune-app-analysis.md).
++This file is a working reference: machine and human store facts, the per-version release-note
++gist, the review corpus summary, and the cross-store differences. It records what the stores
++say on 2026-12-12 so later changes can be diffed against it. Marketing prose is summarised,
++not reproduced; short quotations are used where the exact wording matters.
++
++## 1. Machine-readable identity
++
++From `itunes.apple.com/lookup?id=6766461235&country=us` `[Observed]`:
++
++| Field                                | Value                                                              |
++| ------------------------------------ | ------------------------------------------------------------------ |
++| `trackName`                          | Biketune                                                           |
++| `trackId`                            | 6766461235                                                         |
++| `bundleId`                           | `app.biketune`                                                     |
++| `version`                            | 1.11                                                               |
++| `currentVersionReleaseDate`          | 2026-11-27T17:53:11Z                                               |
++| `releaseDate`                        | 2026-05-07T07:00:00Z                                               |
++| `fileSizeBytes`                      | 211,691,520 (211.7 MB)                                             |
++| `minimumOsVersion`                   | 16.4                                                               |
++| `sellerName` / `artistName`          | Enum ehf                                                           |
++| `artistId`                           | 1650944094                                                         |
++| `sellerUrl`                          | https://biketune.app                                               |
++| `primaryGenreName` / `genreIds`      | Utilities / 6002                                                   |
++| `price` / `currency`                 | 0.00 / USD (free with IAP)                                         |
++| `averageUserRatingForCurrentVersion` | 4.7368 (114 ratings)                                               |
++| `trackContentRating`                 | 4+                                                                 |
++| `languageCodesISO2A`                 | NL, EN, FR, DE, IS, IT, JA, KO, PL, PT, RU, ES                     |
++| `supportedDevices`                   | iPhone 5s → iPhone 18 class, all iPads, iPod touch 6/7 (universal) |
++| `features`                           | `iosUniversal`                                                     |
++| `isVppDeviceBasedLicensingEnabled`   | true                                                               |
++
++`[Observed]` supplemental from the App Store page:
++
++| Field                 | Value                                                                                                                 |
++| --------------------- | --------------------------------------------------------------------------------------------------------------------- |
++| Seller / copyright    | Enum ehf · © 2026 Birkir Gudjonsson                                                                                   |
++| Category / age        | Utilities · 4+                                                                                                        |
++| Languages (display)   | English + 11 more (Dutch, French, German, Icelandic, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish) |
++| Compatibility         | iOS/iPadOS 16.4+, macOS 12.0+ on M1+, visionOS 1.0+ (designed for iPad; not verified for macOS)                       |
++| In-app purchases      | **Biketune Pro — $14.99**, **Biketune Assist — $4.99**                                                                |
++| Family Sharing        | Supported (Pro; Assist is excluded)                                                                                   |
++| Accessibility         | "The developer has not yet indicated which accessibility features this app supports"                                  |
++| Related apps carousel | GS-911wifi, MotoScan, MotoPhix, AdMore Connect, SCHUBERTH SC2, Tech-Air, LookOver                                     |
++
++## 2. Cross-store developer identity `[Observed]`
++
++|                | App Store         | Google Play                                                                                                                        |
++| -------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
++| Developer name | Enum ehf          | Liquid ehf                                                                                                                         |
++| Developer id   | 1650944094        | 6492253436214116437                                                                                                                |
++| Category       | Utilities         | Auto & Vehicles                                                                                                                    |
++| Installs       | —                 | 1K+                                                                                                                                |
++| Last update    | 1.11, 2026-11-27  | listed 2026-11-26                                                                                                                  |
++| Rating         | 4.7 (114)         | not shown in fetched page                                                                                                          |
++| Content rating | 4+                | Everyone                                                                                                                           |
++| Data safety    | label table below | "No data shared with third parties"; collects personal info, financial info + 5 others; encrypted in transit; deletion requestable |
++
++The Terms of Service names **Liquid ehf** (kt. 491026‑0730, Reykjavík) as the contracting
++entity, which matches the Play developer, not the App Store seller. See analysis §15 item 1.
++
++## 3. iOS privacy labels `[Observed]`
++
++**Data linked to you**, purpose _App Functionality_:
++
++| Category     | Data types                           |
++| ------------ | ------------------------------------ |
++| Purchases    | Purchase history                     |
++| Contact info | Email address, name                  |
++| User content | Photos or videos, other user content |
++| Identifiers  | User ID                              |
++| Diagnostics  | Crash data, performance data         |
++
++**Data not linked to you**, purpose _Analytics_: usage data → product interaction.
++
++These labels correspond to Sign in with Apple (contact info), Assist (photos, content),
++Sentry/Firebase (diagnostics), GA4 (product interaction) and StoreKit (purchases). The
++labels do **not** mention "other diagnostic data" even though support reports can carry VIN
++and fault codes — presumably because that upload is user-initiated and transient.
++
++## 4. Feature claims (listing, summarised)
++
++**Free:** engine and instrument-cluster fault codes with plain-language descriptions and a
++shareable mechanic report; live sensor values in metric or imperial; programming info (VIN,
++control-unit names, part numbers); next service date and distance; tyre pressures and sensor
++status; garage with service and fault history; compatibility check; demo mode.
++
++**Pro (one-time):** service reset including bike clock; clearing codes; coding with plain
++language options (units, DRL, TPMS thresholds) and a pre-write backup; adaptations; guided
++procedures (ABS bleeding, throttle-body sync, suspension/windscreen calibration, actuator
++tests); TPMS sensor pairing; every control unit.
++
++**Assist (subscription):** manual-grounded chat with page citations for the exact BMW model;
++reads fault codes and live values; asks before touching the bike; monthly with first week
++free.
++
++**Bikes claimed:** BMW from pre-CAN K-line to current — S 1000 RR/R/XR, M 1000 R/RR,
++R 1200/1250/1300 GS and RT, R nineT, R 12, R 18, F 650/700/750/800/850/900, G 310,
++K 1200/1300/1600, C and CE scooters, air/oilhead boxers, BMW-era Husqvarna. Coding excluded
++on **BMW Secure Coding 2.0** (R 1300 range, CE 02, many 2025 models). Ducati, Honda and
++Triumph (Preview, 169 models) get codes, live data and service functions, no coding.
++
++**Adapters claimed:** coding-grade = UniCarScan UCSI‑2100, OBDLink CX, OBDLink MX+,
++vLinker BM+; service-grade = most BLE adapters (Veepeak OBDCheck BLE+, Vgate iCar Pro,
++vLinker MC+); clones often fail on BMW; round 10-pin socket needs a 10→16-pin cable.
++
++**Privacy claim (verbatim, worth checking against a binary):** "Your garage, sessions and
++adapter logs stay on your phone… No advertising SDKs and no cross-app tracking." and "The app
++needs an internet connection the first time you open it. After that, diagnostics work
++offline."
++
++**Disclaimer:** not affiliated with BMW Motorrad, Ducati, Honda or Triumph; model and
++chassis names describe compatibility only.
++
++## 5. Release-note gist, iOS (1.0 → 1.11)
++
++App Store dates are authoritative here. Each row is the substance of the note, condensed.
++
++| v     | Date       | Substance                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
++| ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| 1.11  | 2026-11-27 | Ducati/Honda/Triumph added (169 models, "Preview", workshop-tool-derived, unproven on every bike); six alternate app icons; TPMS unit correctness on coded clusters; BMW fault-code description links restored                                                                                                                                                                                                                                                                  |
++| 1.10  | 2026-11-05 | Fault codes grouped into Happening now / Stored / Info memory; "Clear now empties the store it shows"; ~10× live values per unit + sensor picker; per-block coding validation with automatic restore of original coding on refusal; DDC/Dynamic ESA suspension calibration; TPMS pair/enter/delete; coding and live data for pre-2013 K-line; optional Apple sign-in later in Settings → Account for iCloud backup; adapters show photo + capability; less memory, faster start |
++| 1.9   | 2026-09-30 | K-line support for 2004–2013 R 1200 (GS/RT/R/ST/S) and pre-2018 F 800 (round-plug cable required); service-reset fixes on OBDLink MX+/STN; date and clock writes fixed; honest failure when cluster does not confirm a write; Korean added (12 languages); first-launch blank-page bug fixed; vLinker MC+ verified on a real bike                                                                                                                                               |
++| 1.8   | 2026-08-06 | Coding redesigned: 20+ options, presets, safer editing, backups; fault codes gain detailed documentation; adaptations and live data show proper names/units; TPMS, actuator tests and ECU software history redesigned; 2024+ F 800 GS supported; reliability and performance work                                                                                                                                                                                               |
++| 1.7   | 2026-07-08 | Bluetooth Classic adapters (OBDLink MX+ and other compatible) alongside BLE                                                                                                                                                                                                                                                                                                                                                                                                     |
++| 1.6   | 2026-06-20 | Public apology for a regression shipped in the previous build; stability fix; "should not have made it into production"                                                                                                                                                                                                                                                                                                                                                         |
++| 1.5.1 | 2026-06-18 | Incident-fix release                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
++| 1.5   | 2026-06-17 | Guided brake bleeding with step-by-step pump-cycle prompts; equipment configuration read-out (factory options); clearer actuator-test names; live data faster with smarter polling, pause/play; broader bike coverage                                                                                                                                                                                                                                                           |
++| 1.4   | 2026-06-04 | Share a scan as a clean readable report (bike details, VIN, odometer, chassis, codes by unit with status and description; built on device, shared via system sheet); plain-language error guidance (no response = ignition off; bus error = adapter/ignition/wrong profile; rejected command = clone that cannot keep up) with technical detail one tap away; more translation across 11 languages                                                                              |
++| 1.3   | 2026-05-30 | Live engine data (RPM, coolant, intake and oil temperature, lean angle, twist grip, metric/imperial); offline library of model names, fault descriptions, sensor lists and coding options; coding in plain language with TPMS thresholds in bar or psi; ECU-aware scanning (only units the bike has); clone detection, adapter switching mid-connect, lock-up recovery; M 1000 R, S 1000 XR, R 1300 family; tidier year ranges                                                  |
++| 1.2   | 2026-05-20 | Service reset for legacy BMW K-bikes (MRKOMBI / KWP2000): clock sync, next service date, mileage, reset-everything; automatic Bluetooth reconnect with "Reconnecting…" indicator; over-the-air update cadence with beta channel; one-tap BLE scan                                                                                                                                                                                                                               |
++| 1.1   | 2026-05-13 | Service reset on hexhead boxers and pre-CAN K-bikes; find a BLE adapter inside the app; reconnect when the adapter drops; turn on beta updates in Settings → About                                                                                                                                                                                                                                                                                                              |
++| 1.0   | 2026-04/05 | Fault codes, live data, freeze frame and programming info for BMW and OBD-II bikes; service reset, fault clearing, adaptations and actuator tests with Pro; demo mode and compatibility check                                                                                                                                                                                                                                                                                   |
++
++`[Observed]` two notes that matter architecturally:
++
++- The 1.4 note contains the best public description of the **error taxonomy** (no response →
++  ignition; bus error → adapter/ignition/profile; rejected command → clone). A reconstruction
++  should treat these three classes as first-class typed errors.
++- The 1.9 note's "the app tells you honestly instead of guessing" and the 1.10 "writes your
++  original coding back and tells you what happened" are **verification-after-write** semantics,
++  not best-effort writes.
++
++## 6. Site changelog vs store changelog `[Observed]`
++
++The website changelog (last fetched 2026-12-12) covers "1.0" through "1.8" plus an Android
++entry, and **omits 1.9, 1.10 and 1.11**. Its dates and contents differ from the App Store for
++1.1 and 1.2 (e.g. site 1.2 is "Refreshed design and languages · 19 May 2026"; App Store 1.2
++is the legacy K-bike service reset). The site also groups 1.8 as "July to September 2026".
++The site's Android section describes Google sign-in → Drive backup, BLE/classic/Wi‑Fi
++adapters and separate Pro purchases per platform.
++
++Practical rule for future work: **use the App Store history for iOS facts, the Play listing
++for Android facts, and the site only for product positioning.**
++
++## 7. Review corpus summary `[Observed]`
++
++Five reviews visible on the listing page, all with developer replies. Themes, not verbatim:
++
++| Reviewer       | Bike            | Content                                                                                                                                     | Developer reply gist                                                                                                 |
++| -------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
++| Les Hall       | G 310 GS        | Tried an OBDLink **LX** first; it did not work with iOS; a cheap Veepeak BLE dongle worked and the app then ran the service reset           | "The LX can't connect to an iPhone. A Bluetooth LE adapter like your Veepeak can."                                   |
++| TivoR1         | 2024 G 310 GS   | Reset service date and mileage with an old **Wi‑Fi** Foseal dongle; could not back-date the service date (error), only "today" was accepted | "Try the earlier date again on the latest version. If it fails, send a compatibility report from Settings, Adapter…" |
++| bitter printer | BMW             | Praised power and simplicity; disabled **comfort turn-signal auto-cancel** via coding; praised support                                      | Confirms the coding change works                                                                                     |
++| EntraCO        | BMW (two bikes) | Bought to cycle ABS modules during brake flush; got more than expected; likes phone-only workflow                                           | —                                                                                                                    |
++| piewars123     | 2014 R 1200 RT  | vLinker + OBD adapter; cycled ABS during a brake flush and reset the service reminder; cheaper than GS-911                                  | Thanks; notes the adapter/bike detail helps other RT owners                                                          |
++
++`[Derived]` what these reviews establish that the marketing does not:
++
++1. **Wi‑Fi dongles work on iOS** (contradicting the adapter guide's BLE/Classic framing).
++2. **OBDLink LX does not work on iPhone** (BLE vs Classic/SPP confusion is the single most
++   common buyer error).
++3. **Date validation exists** on at least the G 310 cluster — a back-dated service can be
++   rejected.
++4. **Coding changes have real user-visible outcomes** (auto-cancelling indicators disabled),
++   matching the "Timed Turn-Signal Cancel / Comfort Turn Signal" options listed on the
++   R 1250 GS coding page.
++5. **ABS cycling during a brake flush is a mainstream use case**, not a niche one.
++
++## 8. Android build surface (APKPure mirror, 1.11.0)
++
++`[Observed]` on 2026-12-12 from the APKPure listing for `app.biketune`. Useful because the
++Android build exposes manifest facts the iOS listing cannot, and because it publishes the
++integrity values needed to check any supplied package.
++
++| Field                 | Value                                                              |
++| --------------------- | ------------------------------------------------------------------ |
++| Version / size / date | 1.11.0 · 178.6 MB · 2026-12-08                                     |
++| Architecture          | `arm64-v8a` only (no armeabi or x86 splits listed)                 |
++| Package               | `app.biketune`                                                     |
++| Signature (SHA-1)     | `ec8199c77d25a2d21cb0dc40e1e04127eec56a67`                         |
++| XAPK SHA-256          | `0fc53c2b5f33f945c6dea2fb5739e0432c98a5048d6d567af01fe1d54e1a7c43` |
++| APK SHA-1             | `a864b384b823a894194f2d38a256f5e48e18d0f6`                         |
++| App licence           | "Required" — `com.android.vending.CHECK_LICENSE` is declared       |
++
++Version history with sizes `[Observed]`: 1.9.1 = 151.7 MB (2026-10-16), 1.10.0 = 162.1 MB
++(2026-11-10), 1.11.0 = 178.6 MB (2026-12-08). `[Derived]` +27 MB across two releases is
++consistent with shipping the 169-model Ducati/Honda/Triumph dataset in 1.11.
++
++**The 40 declared permissions, grouped by what they imply** `[Derived]`:
++
++| Cluster         | Permissions                                                                                   | Reading                                                                                |
++| --------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
++| Bluetooth       | `BLUETOOTH`, `BLUETOOTH_ADMIN`, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`                         | Both legacy and Android 12+ BLE/Classic paths; matches the BLE + Classic adapter claim |
++| Network         | `INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`                                    | Library unlock, telemetry, Assist; Wi‑Fi adapter sockets                               |
++| Continuity      | `FOREGROUND_SERVICE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `POST_NOTIFICATIONS`             | Explains the 1.7 claim that trips and garage changes save while the phone is locked    |
++| Assist media    | `CAMERA`, `MODIFY_AUDIO_SETTINGS`                                                             | Photo/video questions and the engine-sound recording path                              |
++| Legacy storage  | `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE`                                             | Pre-scoped-storage file handling (reports, exports)                                    |
++| UI              | `VIBRATE`, `SYSTEM_ALERT_WINDOW`                                                              | Haptics; the overlay permission is the one to explain — see below                      |
++| Identity        | `USE_BIOMETRIC`, `USE_FINGERPRINT`                                                            | An app-lock feature that the store copy never mentions                                 |
++| Billing/push    | `com.android.vending.BILLING`, `c2dm.permission.RECEIVE`, `BIND_GET_INSTALL_REFERRER_SERVICE` | Pro purchase, FCM, install attribution                                                 |
++| Launcher badges | Samsung, HTC, Sony, Huawei, Oppo, `me.everything` badge permissions                           | A notification-badge helper library, not product behaviour                             |
++| Framework       | `app.biketune.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`                                       | React Native / Expo internal receiver guard; corroborates the Expo inference in §7.2   |
++
++**Two things worth flagging** `[Derived]`:
++
++1. `SYSTEM_ALERT_WINDOW` is unusual for a diagnostic app and is not explained by any public
++   feature description. It permits drawing over other apps. Plausibly a live-data overlay or a
++   debug tool from a bundled library; `[Unknown]` without the binary, and worth resolving before
++   repeating the "no cross-app tracking" framing as a complete statement about the Android build.
++2. `CHECK_LICENSE` plus APKPure's "licence required" note means the Android build performs a Play
++   licensing check, independently of the App Attest path used for the iOS library unlock. So the
++   two platforms gate differently: Attest/Integrity for data, licensing for purchase.
++
++**Store-date discrepancy** `[Observed]`: the same 1.11.0 build is dated 2026-11-27 on the App
++Store, 2026-11-26 on Google Play, and 2026-12-08 on APKPure. The mirror date is a republication
++date, not a release; see §15 item 3 for the broader changelog divergence.
++
++## 9. Store-page details worth re-checking later
++
++- The "What's New" block and the version-history block can diverge; both were read here and
++  agree on 1.11.
++- The listing's accessibility row is still empty — unusual for a v1.11 app with 4.7 stars.
++- The related-apps carousel (GS-911wifi, MotoScan, MotoPhix) is a useful proxy for the
++  competitive set the store itself considers closest.
++- App Store promotional text can be A/B-tested and change without a version bump; diff the
++  description, not just the version number.
+diff --git a/docs/audits/2026-12-12-biketune-reconstruction.md b/docs/audits/2026-12-12-biketune-reconstruction.md
+new file mode 100644
+index 0000000..a94e2ad
+--- /dev/null
++++ b/docs/audits/2026-12-12-biketune-reconstruction.md
+@@ -0,0 +1,251 @@
++# Biketune — reconstruction and verification plan — 2026-12-12
++
++Companion to [`2026-12-12-biketune-app-analysis.md`](2026-12-12-biketune-app-analysis.md).
++That document describes what the app is. This one describes **how to reconstruct it**, with
++the REA toolchain this repository ships, and — more importantly — what each reconstruction
++step is allowed to claim and when it must stop.
++
++The whole point of a reconstruction plan is to keep three things separate that are easy to
++confuse: (a) what we observed, (b) what we can rebuild from observation, and (c) what only
++the binary or a motorcycle can tell us. The plan below is written so that no step silently
++promotes (b) or (c) into (a).
++
++## 1. Reconstruction scope decision
++
++Before running anything, decide what is being reconstructed. The three defensible scopes are
++different products and need different evidence:
++
++| Scope                                              | Deliverable                                                                         | Minimum evidence                                                                   | Authority                                                    |
++| -------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
++| **A. Behavioural model** (this document's default) | A component map, contracts, state machines and feature matrix that explains the app | Public store/vendor evidence; demo-mode UI; no binary needed for the top-level map | Read-only analysis                                           |
++| **B. Protocol reimplementation**                   | A client that can talk to the same bikes over the same adapters                     | A bus capture from a real bike + adapter, or a Binary's protocol layer             | Needs a target and an adapter; write authority is the user's |
++| **C. Full reimplementation**                       | A runnable app with the same feature set                                            | All of B, plus the data tables (which are encrypted and server-gated)              | Needs its own datasets; see §7                               |
++
++Writing this down matters because the encrypted library makes scope C **not reachable by
++decompilation alone** — the fault-code text, sensor tables, coding schemas and capability
++matrices are delivered encrypted and unlocked by App Attest. A clone cannot be produced by
++extracting the app; it requires independently sourced automotive data. Say so early.
++
++## 2. Component inventory and required evidence
++
++Each row is a component of the reconstruction, the public evidence that already fixes its
++contract, and the evidence still required to implement it faithfully.
++
++| #   | Component                        | Contract fixed by public evidence                                                                                           | Still required                                                                         | REA route                                                            |
++| --- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
++| C1  | App shell + navigation           | 3-tab shell + Assist bubble, connection pill, per-feature readiness dots, demo mode (`assets/screens/*.webp`, how-to pages) | Exact route names, state ownership, locked-row behaviour                               | Demo-mode UI enumeration (simulator + native UI bridge)              |
++| C2  | Bike profile & capability matrix | Per-model pages give units, free/Pro split, coding availability, adapter requirement (`/bike/<slug>/`)                      | Schema, how 352 models are keyed, how chassis codes map to profiles                    | IPA/APK bundle inventory; asset strings                              |
++| C3  | Fault-code registry              | Three fault stores, unit-prefixed codes, plain-language text, shareable report                                              | Actual code→text data, unit addressing, per-store clear commands                       | Encrypted library (blocked) or independent DTC sourcing              |
++| C4  | Live-data catalogue              | ~10× values per unit since 1.10, sensor picker, only on-screen values polled                                                | PID/DID tables per ECG, scaling, units                                                 | Binary + bus capture                                                 |
++| C5  | Diagnostic transport             | BLE / MFi Classic / TCP; adapter identity shown as `IOS-Vlink`, `vLinker BM-IOS`                                            | GATT service/characteristic UUIDs, MTU handling, port                                  | IPA/APK inventory; bus/network capture                               |
++| C6  | Adapter command layer            | AT shell, clone detection, lock-up recovery, protocol profiles per adapter                                                  | Exact AT sequences, timing, retry policy                                               | Bus capture (ble→UART) is the only clean source                      |
++| C7  | Framing (ISO-TP / K-line)        | Multi-frame writes required for coding; K-line needs coding-grade adapters for clock writes                                 | Addressing mode per generation, block sizes, timeouts                                  | Bus capture on a known bike                                          |
++| C8  | Session/ECU engine               | ECU-aware scanning; per-unit jobs; UDS/KWP/BMW job sets; secure-coding refusal                                              | Service IDs, job encodings, session handling, security access                          | Bus capture + binary                                                 |
++| C9  | Service reset                    | Fields, four actions, read-back confirmation                                                                                | Cluster request encoding per generation; date-window validation seen in a G 310 review | Bus capture on one bike; review-driven edge cases                    |
++| C10 | Coding pipeline                  | Backup → per-block validate → write → read-back → rollback on refusal; presets; per-unit schema                             | Option→block compilation, checksum/signature handling, Secure Coding 2.0 detection     | Binary + bus capture                                                 |
++| C11 | Actuator/guided procedures       | ABS bleed front/rear circuits, DDC/ESA calibration, throttle sync, windscreen, idle                                         | Step state machines and safe ordering                                                  | Binary; vendor guide pages; never guess actuation order              |
++| C12 | TPMS                             | Read pressures/status; pair/enter/delete sensor IDs                                                                         | Sensor ID encoding per RDC generation                                                  | Bus capture                                                          |
++| C13 | Garage/history/storage           | Local DB; iCloud KVS per-unit coding backup; Drive appDataFolder on Android                                                 | Schema, migration history                                                              | IPA/APK; on-device DB inspection (user's own device)                 |
++| C14 | Entitlements                     | StoreKit/Play Billing; non-consumable Pro; platform-specific                                                                | Local caching, offline grace, restore semantics                                        | Binary; store sandbox testing                                        |
++| C15 | Library unlock                   | App Attest / Play Integrity gates an encrypted data pack                                                                    | Format, key handling, offline cache policy                                             | Binary (read-only static analysis)                                   |
++| C16 | Assist client                    | Chat, photos (4 frames from video), bike-read tools behind an allow-list, anonymous install id, VIN last-7                  | Transport, tool schema, confirm UI, server auth                                        | Traffic capture (mitmproxy) + Mastra API shapes                      |
++| C17 | Assist server                    | Mastra deployment at `assist.biketune.app` (Studio gated by sign-in)                                                        | Agent/tool/workflow layout, model routing via OpenRouter, retention                    | Traffic capture + vendor-stated behaviour only; Studio is auth-gated |
++| C18 | Telemetry                        | Sentry (+replay 10%/100%), Crashlytics, GA4 (no-IDFA build), EAS Observe                                                    | Init parameters, DSNs, masking config                                                  | Binary: static inspection of SDK config and entitlements             |
++| C19 | Localisation                     | 12 languages; adapter messages, fault messages, ABS readings translated                                                     | String catalogue location                                                              | Bundle inventory (`*.lproj`, `values-*`)                             |
++| C20 | Design system                    | Dark theme, amber/red semantics, SF-like type, large touch targets                                                          | Tokens, spacing, iconography                                                           | Screenshots + simulator UI tree                                      |
++
++## 3. Evidence ladder
++
++Use the strongest available evidence for each claim, and record which rung produced it.
++
++| Rung | Evidence                                | What it can support                                                                      | What it cannot                                          |
++| ---- | --------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------- |
++| 0    | Store listing, vendor docs, screenshots | Behavioural model, pricing, feature matrix                                               | Protocol, internals, actual runtime                     |
++| 1    | Demo-mode UI tree from a simulator      | Screen inventory, labels, locked states, navigation                                      | Anything requiring a bike                               |
++| 2    | Static bundle inspection (IPA/APK)      | Modules, frameworks, permissions, entitlements, SDK config, string tables, asset formats | Live protocol values, server behaviour                  |
++| 3    | Bus capture (bike + adapter)            | Exact AT/UDS/KWP bytes for the captured model                                            | Behaviour on other models; safety of untested actuation |
++| 4    | Server traffic capture                  | Transport, auth, tool schema, retention                                                  | Server-internal logic                                   |
++| 5    | Independent automotive data             | Fault text, coding schemas, sensor tables for a reimplementation                         | That they match Biketune's own tables                   |
++
++A claim at rung 0 must not be written as rung 3, and a single-model rung-3 capture must not be
++generalised to the 121-model BMW matrix. Every per-model claim needs its own capture or an
++explicit "unverified for other models" note — this is the same rule the vendor applies in its
++own "Preview" labelling, and it is the right standard here too.
++
++## 4. Tool routing in this repository
++
++The route below uses REA's shipped commands; consult `docs/` for the authoritative flags and
++`rea --help` for the current surface.
++
++```bash
++# C2/C5/C13/C15/C16/C18/C19 — static iOS structure (user's own purchased IPA)
++rea open-binary /path/to/app.ipa --json
++rea project-apple-application-graph '{"inventory_evidence":[<inventory_artifact Evidence>]}'
++# Look for: Payload/App.app layout, Hermes/*.framework, Expo modules, native BLE/MFi/TCP
++# modules, Firebase*/Sentry* frameworks, UISupportedExternalAccessoryProtocols,
++# NSBluetoothAlwaysUsageDescription, and AdSupport.framework (should be absent).
++
++# C5/C18 — Android parity, often the easier static target
++rea inspect-android-package /path/to/app.apk --json
++# Manifest permissions, SDK config (Firebase/gms), assets, string resources.
++
++# C1 — demo-mode UI enumeration (read-only; simulator)
++# Start the app in Demo mode, then use the native UI bridge to dump the element tree per
++# screen. No writes, no adapter.
++
++# C3/C4/C6/C7/C8/C9/C10/C11/C12 — protocol truth
++# Requires: one known bike + one known adapter + a passive capture point.
++# Use bridge/mitmproxy for TCP dongles; for BLE, capture on the host UART side or with a
++# dedicated sniffer. Record adapter identity first: the tier gates what the app will attempt.
++
++# C16/C17 — Assist traffic (user's own account, harmless question)
++# mitmproxy with the app's certificate; capture: request/response, tool definitions,
++# confirmation flow, and what the server echoes back. Do not capture other users' data.
++```
++
++Rules that apply to every route above:
++
++- **Read-only first.** No step in this plan requires modifying, patching, or re-signing the
++  app. If a step would, it is out of scope for a reconstruction and belongs to a separate,
++  explicitly authorised investigation.
++- **Own your targets.** IPA/APK of a paid app you purchased, your own device, your own
++  account, your own bike. No captured data from other users.
++- **Do not redistribute assets.** The library, the screenshots, the bike images and the
++  adapter photos are the vendor's. A reconstruction reproduces **behaviour and contracts**,
++  not artwork or text.
++- **Never guess actuation order.** ABS bleed, suspension calibration and coding writes are
++  the three places where a wrong reconstruction damages hardware. If the capture is missing,
++  the component is "unknown", not "approximated".
++
++## 5. Contract sketch (what a reimplementation must satisfy)
++
++These are the interfaces the public evidence is sufficient to fix. They are written as
++behavioural contracts, not as code, because the byte-level details are not yet known.
++
++**5.1 Session contract**
++
++```text
++connect(adapter) -> { adapter_identity, adapter_class, transport }
++identify() -> { vin, chassis_code, model_profile, ecu_list, software_levels }
++capability(feature) -> Full | Partial | NotSupported
++read(feature, target) -> Result<data, TypedError>
++write(feature, target, payload) -> Result<Confirmation, TypedError>
++```
++
++`TypedError` must distinguish at least: `NoResponse` (ignition off), `BusError` (adapter /
++ignition / wrong profile), `RejectedCommand` (clone or unsupported), `UnitRefused` (coding
++validation), `Timeout`, `AdapterLost`. The vendor's 1.4 note enumerates the first three
++explicitly; the last three follow from the coding and reconnect notes.
++
++**5.2 Write contract** — a write is not complete when bytes are sent:
++
++```text
++backup(unit) -> snapshot            # before first write, per unit
++for block in plan(unit, settings):
++    validate(block) -> accepted | refused
++    if refused: restore(snapshot); report(reason)     # automatic rollback
++write(block) if accepted
++verify(unit) -> confirmed | unconfirmed               # read-back, never assume
++```
++
++**5.3 Fault memory contract** — three stores per unit, with per-store clear:
++
++```text
++read_faults(unit) -> { current: [], stored: [], events: [] }
++clear(unit, store) -> Result<(), TypedError>   # store-scoped, never a blanket wipe
++```
++
++**5.4 Assist tool contract** — the least-documented boundary:
++
++```text
++tool: read_fault_codes(bike)      confirm_required = true
++tool: read_live_value(bike, id)   confirm_required = true
++tool: read_service_data(bike)     confirm_required = true
++tool: clear_fault_codes(bike)     confirm_required = true   # only write the app performs
++# absent by design: service reset, coding, adaptations, actuator tests
++```
++
++If a rung-4 capture shows any write tool beyond `clear_fault_codes`, that is a finding worth
++publishing — the Terms of Service make a clear claim to the contrary.
++
++## 6. Verification matrix
++
++A reconstruction claim is verified when the check in this table passes. "Blocked" means the
++evidence needed is not obtainable without a binary, a bike, or an account.
++
++| Claim                                 | Check                                                                                                                                          | Status                               |
++| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
++| Framework is Expo/React Native        | Bundle contains `ExpoModulesProvider`/`EX*` frameworks or `expo` module record; Hermes binary present                                          | Blocked (no IPA)                     |
++| No advertising ID                     | `AdSupport.framework` not linked; binary lacks `ASIdentifierManager` symbols; `$RNFirebaseAnalyticsWithoutAdIdSupport` present in config/plist | Blocked                              |
++| BLE + MFi + TCP transports exist      | CoreBluetooth usage strings; `UISupportedExternalAccessoryProtocols`; `Network`/socket symbols                                                 | Blocked                              |
++| Library is encrypted and server-gated | Embedded asset is high-entropy/encrypted; App Attest symbol/entitlement present; unlock call at first launch                                   | Blocked                              |
++| Three-store fault model               | Bus capture shows distinct read responses per store and a store-scoped clear                                                                   | Blocked (no bike)                    |
++| Coding backup/rollback                | Bus capture shows read → write → read-back and a restore write on induced refusal                                                              | Blocked                              |
++| Assist backend is Mastra              | Server headers/routes consistent with Mastra; Studio page already observed                                                                     | Partly verified (rung 0: page title) |
++| Assist write allow-list               | Capture shows only `clear_fault_codes` as a mutating tool                                                                                      | Blocked (no account)                 |
++| 352-model / 7-make inventory          | `bikes.html` counts and per-make sums                                                                                                          | Verified (rung 0)                    |
++| 169 = Ducati + Honda + Triumph        | Arithmetic on published counts                                                                                                                 | Verified (rung 0)                    |
++| Service-reset read-back               | Capture shows a read after write on a cluster write                                                                                            | Blocked                              |
++
++Only two rows are verified, and both are arithmetic on public pages. That is the honest state
++of this analysis — and the reason the plan exists rather than a fabricated protocol spec.
++
++## 7. What cannot be reconstructed from the app
++
++These are the honest limits, and a clone attempt hits them all:
++
++1. **The automotive data.** Fault text, sensor tables, coding option schemas, per-model
++   capability matrices. Encrypted, server-unlocked, and in any case derived from BMW workshop
++   information. Reimplementing the app is not the same as reimplementing the data, and the
++   data is most of the value.
++2. **Per-model safety knowledge.** Which coding block is safe to touch on which software
++   level, and which actuator sequence is valid for a given ABS generation. This is
++   field-verified knowledge accumulated through user reports; it is not in the bundle.
++3. **Store and attestation trust.** A reimplementation cannot claim App Attest integrity, and
++   cannot legitimately unlock the vendor's library. Any attempt to do so is outside
++   reconstruction and into circumvention — do not.
++4. **The server-side agent.** Assist's value is the manual corpus plus retrieval plus prompt
++   design; a capture reveals the interface, not the corpus.
++
++A legitimate reconstruction therefore targets **scope A** fully, **scope B** for a specific
++bike with a capture, and treats **scope C** as a new product that must source its own data.
++
++## 8. Obligation ledger
++
++Each open obligation with its owner, the evidence that closes it, and what must not be claimed
++until it closes.
++
++| ID  | Obligation                                                       | Closes with                              | Until then, do not claim                                            |
++| --- | ---------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------- |
++| O1  | Confirm framework and JS runtime                                 | Rung 2 bundle inspection                 | "It is React Native" as fact (it is inference from Expo/EAS naming) |
++| O2  | Confirm transport implementations                                | Rung 2 (frameworks, plist, entitlements) | "Wi‑Fi port N", "MFi protocol string X"                             |
++| O3  | Recover fault-code/clear encodings                               | Rung 3 capture                           | Any protocol byte sequence                                          |
++| O4  | Recover service-reset encodings and date rules                   | Rung 3 capture                           | That a back-date is always accepted/rejected                        |
++| O5  | Recover coding pipeline behaviour                                | Rung 3 capture with induced refusal      | That rollback works as described beyond the vendor note             |
++| O6  | Recover actuator step machines                                   | Rung 3 capture, one procedure at a time  | Any actuation order                                                 |
++| O7  | Map Assist transport and tools                                   | Rung 4 capture                           | That the allow-list is client-only or server-only                   |
++| O8  | Verify telemetry claims (no IDFA, VIN redaction, replay masking) | Rung 2 + a redacted rung-4 capture       | "No tracking" or "VIN removed" as verified fact                     |
++| O9  | Resolve entity/changelog/ToS inconsistencies                     | Fresh store/vendor pages                 | A single authoritative vendor identity                              |
++| O10 | Verify per-make coverage claims                                  | Rung 3 per make, or vendor confirmation  | That Ducati/Honda/Triumph work on a given bike                      |
++
++The ledger is deliberately conservative. It is cheaper to leave a row open than to publish a
++protocol detail that a rider then trusts while working on brakes.
++
++## 9. Order of work
++
++If this plan is executed, do it in this order — each step makes the next cheaper, and the
++first three need nothing but a laptop:
++
++1. **O1/O2** static bundle inventory (iOS + Android). Half a day, closes the framework,
++   transport, permissions, SDK and encryption questions.
++2. **C1** demo-mode UI enumeration. One session, produces the full screen and state map.
++3. **C20** design tokens from screenshots + UI tree. Cheap, and needed for any prototype.
++4. **O7** Assist capture with the user's own account. One session, closes the least-documented
++   subsystem.
++5. **O3/O4** one-bike capture: identify → codes → service reset on a well-understood model
++   (an R 1250 GS or a G 310 GS, both heavily represented in reviews).
++6. **O5/O6** only after O3/O4 are solid, and never on a bike that is not expendable.
++7. **O9/O10** keep current by diffing the store pages and `bikes.html` counts monthly.
++
++Everything that touches the motorcycle stays last, and nothing that touches it is written down
++as a recommendation until it has been captured end-to-end.
+diff --git a/scripts/biketune-checksum-hunt.mjs b/scripts/biketune-checksum-hunt.mjs
+new file mode 100644
+index 0000000..7dbb0e8
+--- /dev/null
++++ b/scripts/biketune-checksum-hunt.mjs
+@@ -0,0 +1,441 @@
++#!/usr/bin/env node
++/**
++ * Locate checksum code in a Biketune app package.
++ *
++ * This is a static, read-only search. It answers "where in this package would a
++ * checksum live?" and prints path:line context for each hit. It does not run
++ * the app, does not modify the package, and does not establish that any hit is
++ * the gateway for a specific bike.
++ *
++ *   node scripts/biketune-checksum-hunt.mjs /abs/path/to/app.xapk
++ *   node scripts/biketune-checksum-hunt.mjs /abs/path/to/app.apk --json
++ *   node scripts/biketune-checksum-hunt.mjs /abs/path/to/extracted/app
++ *
++ * An XAPK (APKPure/APKMirror bundle) is an outer zip whose members are APKs.
++ * The search reaches those APKs and their jar/dex members without extracting to
++ * disk, and reports package identity, native ABIs and the asset inventory. A
++ * plain .apk, .ipa or directory is scanned directly. Encrypted library assets
++ * will not match plain text by design; see §11 of the Biketune analysis.
++ */
++
++import { readFile, readdir, stat } from "node:fs/promises";
++import { basename, extname, join, relative } from "node:path";
++import { inflateRawSync } from "node:zlib";
++
++const TEXT_EXTENSIONS = new Set([
++  ".js",
++  ".mjs",
++  ".cjs",
++  ".ts",
++  ".json",
++  ".plist",
++  ".strings",
++  ".txt",
++  ".xml",
++  ".kt",
++  ".java",
++  ".swift",
++  ".m",
++  ".mm",
++  ".h",
++]);
++
++/** Exact-extracted binary members worth turning into strings. */
++const STRING_MEMBER = /\.(dex|so|arsc)$/u;
++const STRING_MEMBER_NAME = /(^|\/)(AndroidManifest\.xml)$/u;
++
++/** Signals worth ranking, in rough order of how directly they answer the question. */
++const SIGNALS = [
++  {
++    id: "secure-coding",
++    weight: 6,
++    pattern:
++      /(secure[-_ ]?coding\s*2|signature[-_ ]?required|authenticat(?:e|ion)[-_ ]?coding|protected[-_ ]?coding)/iu,
++    note: "BMW Secure Coding path: the check that refuses writes (gate C)",
++  },
++  {
++    id: "coding-checksum",
++    weight: 5,
++    pattern: /(checksum|check_sum|chkSum|crc16|crc32|crc8|adler32)/iu,
++    note: "checksum/CRC math, likely the coding or frame integrity layer",
++  },
++  {
++    id: "coding-block",
++    weight: 4,
++    pattern:
++      /(coding|secu(?:re)?coding|co(?=di)(?:dier|ding)|SG_CODIEREN|CAFD|NCD|CODIERDATEN)/iu,
++    note: "coding pipeline or BMW coding-data terminology",
++  },
++  {
++    id: "ds2-xor",
++    weight: 4,
++    pattern: /(\bds2\b|\bxor\b|xorChecksum|xor_checksum)/iu,
++    note: "DS2-era K-line framing (XOR over the frame)",
++  },
++  {
++    id: "k-line",
++    weight: 3,
++    pattern: /(k[-_ ]?line|kwp|iso[-_ ]?14230|iso[-_ ]?9141|bmw[-_ ]?fast)/iu,
++    note: "K-line / KWP / legacy protocol profile",
++  },
++  {
++    id: "adapter-framing",
++    weight: 2,
++    pattern:
++      /(elm327|\bat\s?(sp|cea|cfc|fcs|sh)|extended[-_ ]?address|isotp|iso[-_ ]?15765)/iu,
++    note: "adapter command and framing layer",
++  },
++];
++
++const MAX_MEMBER_BYTES = 96 * 1024 * 1024;
++const MAX_NESTING = 4;
++
++const u16 = (buffer, offset) => buffer.readUInt16LE(offset);
++const u32 = (buffer, offset) => buffer.readUInt32LE(offset);
++
++/** Minimal central-directory reader: enough for APK/XAPK inspection, no deps. */
++const readZipEntries = (buffer) => {
++  let endOfCentralDirectory = -1;
++  for (let offset = buffer.length - 22; offset >= 0; offset -= 1) {
++    if (u32(buffer, offset) === 0x06054b50) {
++      endOfCentralDirectory = offset;
++      break;
++    }
++    if (buffer.length - offset > 65_557) break;
++  }
++  if (endOfCentralDirectory === -1) throw new Error("not a zip archive");
++  const count = u16(buffer, endOfCentralDirectory + 10);
++  let cursor = u32(buffer, endOfCentralDirectory + 16);
++  const entries = [];
++  for (let index = 0; index < count; index += 1) {
++    if (cursor + 46 > buffer.length) break;
++    if (u32(buffer, cursor) !== 0x02014b50) break;
++    const method = u16(buffer, cursor + 10);
++    const compressedSize = u32(buffer, cursor + 20);
++    const uncompressedSize = u32(buffer, cursor + 24);
++    const nameLength = u16(buffer, cursor + 28);
++    const extraLength = u16(buffer, cursor + 30);
++    const commentLength = u16(buffer, cursor + 32);
++    const localOffset = u32(buffer, cursor + 42);
++    entries.push({
++      name: buffer.toString("utf8", cursor + 46, cursor + 46 + nameLength),
++      method,
++      compressedSize,
++      uncompressedSize,
++      localOffset,
++    });
++    cursor += 46 + nameLength + extraLength + commentLength;
++  }
++  return entries;
++};
++
++const readZipMember = (buffer, entry) => {
++  if (entry.compressedSize > MAX_MEMBER_BYTES) return null;
++  const nameLength = u16(buffer, entry.localOffset + 26);
++  const extraLength = u16(buffer, entry.localOffset + 28);
++  const start = entry.localOffset + 30 + nameLength + extraLength;
++  // The slice length is the stored byte count: equal to uncompressedSize for
++  // "stored" entries and to compressedSize for deflated ones.
++  const storedSize =
++    entry.method === 0 ? entry.uncompressedSize : entry.compressedSize;
++  const raw = buffer.subarray(start, start + storedSize);
++  try {
++    if (entry.method === 0) return raw;
++    if (entry.method === 8) return inflateRawSync(raw);
++  } catch {
++    return null;
++  }
++  return null;
++};
++
++/**
++ * Printable-ASCII string runs. Written as a scan rather than a regex so the
++ * source contains no literal control characters (an escaped range inside a
++ * regex literal is easy to write as real control bytes by accident).
++ */
++const ASCII_MIN = 0x20;
++const ASCII_MAX = 0x7e;
++const MIN_RUN = 6;
++
++const printableRuns = (text) => {
++  const runs = [];
++  let current = "";
++  for (const character of text) {
++    const code = character.codePointAt(0);
++    if (code >= ASCII_MIN && code <= ASCII_MAX) {
++      current += character;
++      continue;
++    }
++    if (current.length >= MIN_RUN) runs.push(current);
++    current = "";
++  }
++  if (current.length >= MIN_RUN) runs.push(current);
++  return runs;
++};
++
++/** Pull printable runs out of a binary member (dex, .so, arsc, AXML pool). */
++const extractStrings = (buffer) => printableRuns(buffer.toString("utf8"));
++
++/** Tokenize text that already looks printable (plain-text manifest, XML). */
++const extractManifestStrings = (text) =>
++  Array.isArray(text) ? text : printableRuns(text);
++
++const isStringMember = (name) =>
++  STRING_MEMBER.test(name) || STRING_MEMBER_NAME.test(name);
++
++const isTextMember = (name) =>
++  TEXT_EXTENSIONS.has(extname(name).toLowerCase()) ||
++  /(^|\/)(AndroidManifest\.xml|resources\.arsc)$/u.test(name);
++
++/**
++ * Report package identity without a full AXML parser: the string pool carries
++ * the package name and the declared permissions.
++ */
++const describePackage = (files) => {
++  const manifestKey = [...files.keys()].find((key) =>
++    key.endsWith("AndroidManifest.xml"),
++  );
++  const manifest = manifestKey ? files.get(manifestKey) : null;
++  if (!manifest) return null;
++
++  // AXML pools hold bare tokens, but hand-written or partially decoded
++  // manifests may carry prefixes, so consider every whitespace-delimited token.
++  const runs = extractManifestStrings(manifest);
++  const tokens = [
++    ...new Set(runs.flatMap((run) => run.split(/\s+/u)).filter(Boolean)),
++  ];
++  return {
++    manifest: manifestKey,
++    packageName:
++      tokens.find(
++        (value) =>
++          /^[a-z][a-z0-9_]*\.[a-z0-9_.]+$/u.test(value) && !value.includes("/"),
++      ) ?? null,
++    permissions: tokens
++      .filter((value) => /^android\.permission\./u.test(value))
++      .slice(0, 40),
++  };
++};
++
++/** Recursively scan one zip buffer (xapk → apk → jar), collecting text members. */
++const scanArchive = (buffer, prefix, archives, files, depth = 0) => {
++  let entries;
++  try {
++    entries = readZipEntries(buffer);
++  } catch {
++    return;
++  }
++  const names = entries.map((entry) => entry.name);
++  archives.push({
++    path: prefix || "(root)",
++    members: entries.length,
++    apks: names.filter((name) => name.endsWith(".apk")),
++    jars: names.filter((name) => name.endsWith(".jar")).length,
++    dex: names.filter((name) => name.endsWith(".dex")),
++    abis: [...new Set(names.filter((name) => name.startsWith("lib/")))].slice(
++      0,
++      24,
++    ),
++    assets: names.filter((name) => name.startsWith("assets/")).slice(0, 60),
++    so: names.filter((name) => name.endsWith(".so")).slice(0, 40),
++  });
++
++  for (const entry of entries) {
++    if (entry.name.endsWith("/")) continue;
++    const label = prefix ? `${prefix}!/${entry.name}` : entry.name;
++    const nestedArchive = /\.(apk|jar|zip)$/u.test(entry.name);
++    if (nestedArchive && depth < MAX_NESTING) {
++      const nested = readZipMember(buffer, entry);
++      if (nested) scanArchive(nested, label, archives, files, depth + 1);
++      continue;
++    }
++    const isManifest = entry.name.endsWith("AndroidManifest.xml");
++    if (!isTextMember(entry.name) && !isStringMember(entry.name) && !isManifest)
++      continue;
++    const bytes = readZipMember(buffer, entry);
++    if (!bytes) continue;
++    // AXML is a binary chunk format that embeds a UTF-8 string pool, so it is
++    // tokenized as strings even when a hand-written fixture makes it look like
++    // plain text. Plain code/text members are split into lines instead.
++    files.set(
++      label,
++      isManifest || isStringMember(entry.name)
++        ? extractStrings(bytes)
++        : bytes.toString("utf8").split("\n"),
++    );
++  }
++};
++
++const walk = async (directory, files = []) => {
++  for (const entry of await readdir(directory, { withFileTypes: true })) {
++    const path = join(directory, entry.name);
++    if (entry.isDirectory()) {
++      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
++      await walk(path, files);
++    } else files.push(path);
++  }
++  return files;
++};
++
++const scanDirectory = async (root) => {
++  const files = new Map();
++  for (const path of (await walk(root)).filter((file) =>
++    TEXT_EXTENSIONS.has(extname(file).toLowerCase()),
++  )) {
++    const size = (await stat(path)).size;
++    if (size > MAX_MEMBER_BYTES) continue;
++    const text = await readFile(path, "utf8").catch(() => null);
++    if (text === null) continue;
++    files.set(
++      relative(root, path),
++      path.endsWith("AndroidManifest.xml")
++        ? extractManifestStrings(text)
++        : text.split("\n"),
++    );
++  }
++  return files;
++};
++
++const collectHits = (files) => {
++  const hits = [];
++  for (const [file, lines] of files) {
++    for (const signal of SIGNALS) {
++      for (const [index, line] of lines.entries()) {
++        if (line.length > 400 || !signal.pattern.test(line)) continue;
++        hits.push({
++          signal: signal.id,
++          weight: signal.weight,
++          note: signal.note,
++          file,
++          line: index + 1,
++          excerpt: line.trim().slice(0, 200),
++        });
++      }
++    }
++  }
++  return hits.sort(
++    (a, b) =>
++      b.weight - a.weight || a.file.localeCompare(b.file) || a.line - b.line,
++  );
++};
++
++const REPORT_LIMITATIONS = [
++  "Static text search; minified identifiers and bytecode may hide checksum logic.",
++  "Encrypted library assets will not match plain text by design.",
++  "A hit is a lead, not proof that the code gates a specific bike.",
++  "Binary members are scanned as printable strings, not decompiled.",
++];
++
++const main = async () => {
++  const args = process.argv.slice(2);
++  const json = args.includes("--json");
++  const target = args.find((arg) => !arg.startsWith("--"));
++  if (!target) {
++    console.error(
++      "usage: biketune-checksum-hunt.mjs <app.xapk|app.apk|dir> [--json]",
++    );
++    return 1;
++  }
++
++  const archives = [];
++  const files = new Map();
++  let mode = "directory";
++
++  const info = await stat(target).catch(() => null);
++  if (!info) {
++    console.error(`Not found: ${target}`);
++    return 1;
++  }
++  if (info.isDirectory()) {
++    for (const [path, lines] of await scanDirectory(target))
++      files.set(path, lines);
++  } else {
++    mode = extname(target).toLowerCase().replace(".", "") || "file";
++    scanArchive(await readFile(target), "", archives, files);
++    if (files.size === 0) {
++      console.error(
++        `${target} is not a readable zip package. Expected an .xapk, .apk, .ipa or a directory.`,
++      );
++      return 1;
++    }
++  }
++
++  if (args.includes("--debug"))
++    console.error(
++      `debug: ${files.size} members\n` +
++        [...files.keys()]
++          .map((key) => `  ${key} (${files.get(key).length} lines)`)
++          .join("\n"),
++    );
++  const pkg = describePackage(files);
++  if (args.includes("--debug"))
++    console.error(`debug: package = ${JSON.stringify(pkg, null, 2)}`);
++  const hits = collectHits(files);
++  const payload = {
++    target: basename(target),
++    mode,
++    package: pkg,
++    archives,
++    files_scanned: files.size,
++    hit_count: hits.length,
++    by_signal: hits.reduce((totals, hit) => {
++      totals[hit.signal] = (totals[hit.signal] ?? 0) + 1;
++      return totals;
++    }, {}),
++    hits,
++    limitations: REPORT_LIMITATIONS,
++  };
++
++  if (json) {
++    console.log(JSON.stringify(payload, null, 2));
++    return hits.length === 0 ? 1 : 0;
++  }
++
++  console.log(`target: ${payload.target}  (${mode})`);
++  if (pkg?.packageName) console.log(`package: ${pkg.packageName}`);
++  if (pkg?.permissions?.length)
++    console.log(`permissions: ${pkg.permissions.slice(0, 8).join(", ")}`);
++  for (const archive of archives) {
++    console.log(
++      `\n## archive ${archive.path} — ${archive.members} members, ` +
++        `${archive.apks.length} apk, ${archive.dex.length} dex, ${archive.jars} jar`,
++    );
++    if (archive.abis.length) console.log(`   abis: ${archive.abis.join(" ")}`);
++    if (archive.so.length)
++      console.log(`   .so: ${archive.so.slice(0, 8).join(" ")}`);
++    if (archive.assets.length)
++      console.log(`   assets: ${archive.assets.slice(0, 10).join(" ")}`);
++  }
++  console.log(`\nScanned ${files.size} text/string members.`);
++
++  if (hits.length === 0) {
++    console.log(
++      "No signals found. Try --json, or decompile the dex with jadx.",
++    );
++    return 1;
++  }
++
++  const bySignal = new Map();
++  for (const hit of hits) {
++    if (!bySignal.has(hit.signal)) bySignal.set(hit.signal, []);
++    bySignal.get(hit.signal).push(hit);
++  }
++  for (const [signal, signalHits] of bySignal) {
++    console.log(
++      `\n## ${signal} (${signalHits.length}) — ${signalHits[0].note}`,
++    );
++    for (const hit of signalHits.slice(0, 8))
++      console.log(`  ${hit.file}:${hit.line}  ${hit.excerpt}`);
++    if (signalHits.length > 8)
++      console.log(`  … ${signalHits.length - 8} more (use --json)`);
++  }
++  console.log(
++    "\nNext: open the secure-coding and coding-checksum hits, find the transform that\n" +
++      "precedes a write, then read §8.8 of docs/audits/2026-12-12-biketune-app-analysis.md.",
++  );
++  return 0;
++};
++
++main().then((code) => {
++  if (code !== undefined) process.exitCode = code;
++});
+diff --git a/scripts/biketune-checksums.mjs b/scripts/biketune-checksums.mjs
+new file mode 100644
+index 0000000..3665335
+--- /dev/null
++++ b/scripts/biketune-checksums.mjs
+@@ -0,0 +1,135 @@
++#!/usr/bin/env node
++/**
++ * Checksum primitives for the motorcycle diagnostic protocols described in
++ * docs/audits/2026-12-12-biketune-app-analysis.md §8.8.
++ *
++ * Standalone by design: no imports, no build step, so it can be run against an
++ * adapter log or a replay tool without dragging in the repository runtime.
++ *
++ *   node scripts/biketune-checksums.mjs --selftest
++ *   node scripts/biketune-checksums.mjs --k-line 81 12 f1 81 05
++ *   node scripts/biketune-checksums.mjs --ds2 12 04 00
++ *
++ * The algorithms are the published standards; the vectors are examples printed
++ * in public documentation of BMW's DS2 and ISO 9141/14230 framing. This tool
++ * computes checksums. It does not implement Biketune, and knowing a checksum
++ * byte does not make a protected BMW unit accept a coding write.
++ */
++
++const args = process.argv.slice(2);
++
++/** Sum of the bytes modulo 256, as defined by ISO 9141-2 / ISO 14230-2 §4.3. */
++export const kLineChecksum = (bytes) =>
++  bytes.reduce((sum, byte) => (sum + byte) & 0xff, 0);
++
++/** XOR of the bytes, as used by BMW DS2 frames. */
++export const ds2Checksum = (bytes) =>
++  bytes.reduce((xor, byte) => xor ^ byte, 0);
++
++const parse = (values) =>
++  values.map((value) => {
++    const byte = Number.parseInt(value, 16);
++    if (!Number.isInteger(byte) || byte < 0 || byte > 0xff)
++      throw new Error(`Not a hex byte: ${value}`);
++    return byte;
++  });
++
++const hex = (byte) => byte.toString(16).padStart(2, "0");
++
++/**
++ * Test vectors transcribed from public protocol documentation. Each one is an
++ * independent published example, so a failure here means the primitive is wrong,
++ * not that the fixture drifted.
++ */
++const VECTORS = [
++  // ISO 9141-2: header bytes 66/68 + cmdlen, destination, source, data, CS.
++  // arashn/obdii-reader wiki: service 1, PID 0 request is 68 6A F1 01 00.
++  {
++    name: "ISO 9141-2 request header+data",
++    kind: "k-line",
++    bytes: [0x68, 0x6a, 0xf1, 0x01, 0x00],
++    expected: 0xc4,
++  },
++  // ISO 14230-2 §4.3: CS is the 8-bit sum series of all preceding bytes.
++  {
++    name: "ISO 14230 sum wraps modulo 256",
++    kind: "k-line",
++    bytes: [0x81, 0x12, 0xf1, 0x81, 0x05],
++    expected: 0x0a,
++  },
++  // BMW DS2: [12][05][04][01][CS] where CS is the XOR of the preceding bytes.
++  {
++    name: "DS2 read-fault-codes frame",
++    kind: "ds2",
++    bytes: [0x12, 0x05, 0x04, 0x01],
++    expected: 0x12,
++  },
++  // BMW DS2: [12][04][00][CS] addresses Motronic 0x12 with command 0x00.
++  {
++    name: "DS2 short command frame",
++    kind: "ds2",
++    bytes: [0x12, 0x04, 0x00],
++    expected: 0x16,
++  },
++  // BMW DS2 ECU reply: [12][06][A0][00][00][CS].
++  {
++    name: "DS2 reply frame",
++    kind: "ds2",
++    bytes: [0x12, 0x06, 0xa0, 0x00, 0x00],
++    expected: 0xb4,
++  },
++];
++
++const runSelfTest = () => {
++  const failures = [];
++  for (const vector of VECTORS) {
++    const actual =
++      vector.kind === "ds2"
++        ? ds2Checksum(vector.bytes)
++        : kLineChecksum(vector.bytes);
++    const ok = actual === vector.expected;
++    if (!ok) failures.push({ ...vector, actual });
++    const frame = [...vector.bytes, actual].map(hex).join(" ");
++    console.log(
++      `${ok ? "ok  " : "FAIL"} ${vector.name.padEnd(34)} ${frame}` +
++        (ok ? "" : `  (expected ${hex(vector.expected)})`),
++    );
++  }
++  if (failures.length > 0) {
++    console.error(`\n${failures.length} of ${VECTORS.length} vectors failed`);
++    return 1;
++  }
++  console.log(`\n${VECTORS.length} vectors passed`);
++  return 0;
++};
++
++const main = () => {
++  if (args.length === 0 || args.includes("--help")) {
++    console.log(
++      "usage: biketune-checksums.mjs --selftest | --k-line <hex…> | --ds2 <hex…>",
++    );
++    return args.length === 0 ? 1 : 0;
++  }
++  if (args[0] === "--selftest") return runSelfTest();
++
++  const flag = args[0];
++  const compute =
++    flag === "--k-line" ? kLineChecksum : flag === "--ds2" ? ds2Checksum : null;
++  if (!compute) {
++    console.error(`Unknown option: ${flag}`);
++    return 1;
++  }
++  try {
++    const bytes = parse(args.slice(1));
++    const checksum = compute(bytes);
++    console.log(
++      `${[...bytes, checksum].map(hex).join(" ")}   (checksum ${hex(checksum)})`,
++    );
++    return 0;
++  } catch (error) {
++    console.error(error.message);
++    return 1;
++  }
++};
++
++if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = main();
+diff --git a/tests/unit/audits/biketuneChecksumHunt.test.ts b/tests/unit/audits/biketuneChecksumHunt.test.ts
+new file mode 100644
+index 0000000..3e3bc22
+--- /dev/null
++++ b/tests/unit/audits/biketuneChecksumHunt.test.ts
+@@ -0,0 +1,84 @@
++import { execFile } from "node:child_process";
++import { mkdtemp, rm, writeFile } from "node:fs/promises";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { promisify } from "node:util";
++
++import { afterEach, describe, expect, it } from "vitest";
++
++const run = promisify(execFile);
++const script = "scripts/biketune-checksum-hunt.mjs";
++
++let workspace;
++
++afterEach(async () => {
++  if (workspace) await rm(workspace, { recursive: true, force: true });
++  workspace = undefined;
++});
++
++const hunt = async (args) => {
++  try {
++    const { stdout } = await run("node", [script, ...args], {
++      cwd: process.cwd(),
++    });
++    return JSON.parse(stdout);
++  } catch (error) {
++    // The hunt exits 1 when it finds no signals, but still prints JSON.
++    if (typeof error.stdout === "string" && error.stdout.trim().startsWith("{"))
++      return JSON.parse(error.stdout);
++    throw error;
++  }
++};
++
++describe("biketune checksum hunt", () => {
++  it("reports package identity and ranked signals from a directory", async () => {
++    workspace = await mkdtemp(join(tmpdir(), "hunt-"));
++    await writeFile(
++      join(workspace, "AndroidManifest.xml"),
++      [
++        "PACKAGE app.biketune",
++        "PERMISSION android.permission.BLUETOOTH_SCAN",
++        "",
++      ].join("\n"),
++    );
++    await writeFile(
++      join(workspace, "CodingBlock.kt"),
++      "fun xorChecksum(b: ByteArray) = b.fold(0) { a, v -> a xor v.toInt() }\n",
++    );
++
++    const report = await hunt([workspace, "--json"]);
++
++    expect(report.mode).toBe("directory");
++    expect(report.package.packageName).toBe("app.biketune");
++    expect(report.package.permissions).toContain(
++      "android.permission.BLUETOOTH_SCAN",
++    );
++    expect(report.by_signal["coding-checksum"]).toBeGreaterThan(0);
++    expect(report.by_signal["ds2-xor"]).toBeGreaterThan(0);
++    // Ranking: the secure-coding signal outranks adapter framing.
++    expect(report.hits[0].weight).toBeGreaterThanOrEqual(
++      report.hits.at(-1).weight,
++    );
++  });
++
++  it("fails closed with an explanation for a non-zip file", async () => {
++    workspace = await mkdtemp(join(tmpdir(), "hunt-"));
++    const file = join(workspace, "broken.xapk");
++    await writeFile(file, "not a zip");
++
++    await expect(
++      run("node", [script, file], { cwd: process.cwd() }),
++    ).rejects.toMatchObject({
++      code: 1,
++    });
++  });
++
++  it("reports limitations instead of claiming proof", async () => {
++    workspace = await mkdtemp(join(tmpdir(), "hunt-"));
++    await writeFile(join(workspace, "note.txt"), "kLineChecksum\n");
++
++    const report = await hunt([workspace, "--json"]);
++
++    expect(report.limitations.join(" ")).toMatch(/not proof/u);
++  });
++});
+diff --git a/tests/unit/audits/biketuneChecksums.test.ts b/tests/unit/audits/biketuneChecksums.test.ts
+new file mode 100644
+index 0000000..8f4ef0d
+--- /dev/null
++++ b/tests/unit/audits/biketuneChecksums.test.ts
+@@ -0,0 +1,32 @@
++import { describe, expect, it } from "vitest";
++
++import {
++  ds2Checksum,
++  kLineChecksum,
++} from "../../../scripts/biketune-checksums.mjs";
++
++/**
++ * These vectors are published examples, not values produced by Biketune. They
++ * pin the two published algorithms the app's K-line path must match; they do
++ * not establish what Biketune itself sends.
++ */
++describe("motorcycle K-line checksum primitives", () => {
++  it("matches a published ISO 9141-2 request frame", () => {
++    expect(kLineChecksum([0x68, 0x6a, 0xf1, 0x01, 0x00])).toBe(0xc4);
++  });
++
++  it("matches the ISO 14230 modulo-256 sum series", () => {
++    expect(kLineChecksum([0x81, 0x12, 0xf1, 0x81, 0x05])).toBe(0x0a);
++  });
++
++  it("matches published BMW DS2 frames", () => {
++    expect(ds2Checksum([0x12, 0x05, 0x04, 0x01])).toBe(0x12);
++    expect(ds2Checksum([0x12, 0x04, 0x00])).toBe(0x16);
++    expect(ds2Checksum([0x12, 0x06, 0xa0, 0x00, 0x00])).toBe(0xb4);
++  });
++
++  it("wraps at 8 bits rather than growing", () => {
++    expect(kLineChecksum([0xff, 0x02])).toBe(0x01);
++    expect(ds2Checksum([0xff, 0xff])).toBe(0x00);
++  });
++});

@@ -70,6 +70,9 @@ jobs:
           done
           exit $fail
 
+      - name: Frame checksum research tests
+        run: node --test tests/unit/audits/*.test.mjs
+
       - name: Static type check (advisory)
         continue-on-error: true
         run: |

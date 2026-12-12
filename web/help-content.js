@@ -772,6 +772,18 @@
       tags: ['wideband', 'afr', 'lambda', 'innovate', 'zeitronix', 'aem', 'stoich', 'e85', 'transfer function'],
     },
     {
+      id: 'frame-checksum-research', name: 'Frame checksum comparison', category: 'telemetry',
+      view: 'tools', selector: '#frameChecksumResearch',
+      summary: 'Compare a byte in a captured frame with a user-selected sum, XOR or CRC-8/SAE-J1850 over a selected range, entirely offline.',
+      steps: [
+        'Paste the captured bytes as two-digit hexadecimal values separated by spaces.',
+        'Select the algorithm and the zero-based inclusive data range, then select the stored checksum byte outside that range.',
+        'Compare and record both the calculated and observed bytes alongside the source of the capture.',
+      ],
+      caution: 'A match can be coincidental. It does not identify a vehicle or protocol, validate an image or authorize flashing. No vehicle traffic is sent.',
+      tags: ['checksum', 'frame', 'crc8', 'j1850', 'xor', 'sum', 'ducati', 'research'],
+    },
+    {
       id: 'frame-lab', name: 'J1939 & ISO-TP frame lab', category: 'telemetry',
       view: 'tools', selector: '#frameLabPanel',
       summary: 'Decodes extended CAN identifiers as J1939 (priority, PGN, source address), segments and reassembles ISO-TP payloads, and composes or validates KWP2000 requests.',

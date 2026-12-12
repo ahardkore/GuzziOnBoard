@@ -50,7 +50,7 @@ packages = [
 
 [tool.setuptools.package-data]
 "guzzionboard.catalog" = ["*.json", "ecus/*.json"]
-"guzzionboard" = ["xdfs/*.json", "xdfs/*/*.xdf", "xdfs/*/*.XDF"]
+"guzzionboard" = ["xdfs/*.json", "xdfs/*/*.xdf", "xdfs/*/*.XDF", "xdf_corrections.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

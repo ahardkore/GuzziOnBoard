@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 import math
 import operator
 import re
@@ -160,6 +161,64 @@ def _open_definition(raw: bytes, path: str | Path) -> tuple[bytes, str | None]:
     except xdf_decrypt.DecryptError as exc:
         raise XdfError(f"{Path(path).name}: {exc}") from exc
     return opened.data, opened.method
+
+
+#: Corrections to addresses in vendored definitions, keyed by the upstream
+#: file's sha256. A vendored XDF stays byte-identical to the zip it came from -
+#: that is a tested invariant, see ``tests/test_vendor_mirror.py`` - so a
+#: defective address is corrected here at load time instead of by editing the
+#: file. Every group names the table by uniqueid and records what the address
+#: was, what it should be, and the evidence for the change.
+XDF_CORRECTIONS_PATH = Path(__file__).with_name("xdf_corrections.json")
+
+
+def load_corrections() -> dict[str, dict]:
+    """The correction groups by upstream sha256, or an empty map if unreadable.
+
+    A missing or malformed record must not stop a definition from loading: the
+    definitions are still readable, and ``validate_definition`` reports the
+    address on its own.
+    """
+    try:
+        with XDF_CORRECTIONS_PATH.open(encoding="utf-8") as handle:
+            groups = json.load(handle).get("corrections")
+    except (OSError, ValueError):
+        return {}
+    return groups if isinstance(groups, dict) else {}
+
+
+def apply_corrections(xdf: "XdfFile", sha256: str) -> list[dict]:
+    """Apply the recorded address corrections for this exact file, in place.
+
+    Returns what was applied, so the caller can say so rather than have a
+    definition quietly differ from the file on disk.
+    """
+    applied: list[dict] = []
+    group = load_corrections().get(sha256)
+    if not group:
+        return applied
+    by_id = {str(table.uniqueid): table for table in xdf.tables}
+    for override in group.get("overrides") or []:
+        table = by_id.get(str(override.get("uniqueid")))
+        if table is None or table.embedded is None:
+            continue
+        declared = _int(override.get("declared"), 0)
+        corrected = _int(override.get("corrected"), 0)
+        # Only ever move an address that is still the mistyped one: if the
+        # upstream file changes, the sha256 stops matching, and if the address
+        # no longer reads as declared, this correction has been overtaken.
+        if table.embedded.address != declared:
+            continue
+        table.embedded.address = corrected
+        applied.append({
+            "uniqueid": str(table.uniqueid),
+            "title": table.title,
+            "declared": f"0x{declared:X}",
+            "corrected": f"0x{corrected:X}",
+            "reason": " ".join(override.get("reason") or []),
+        })
+    xdf.corrections = applied
+    return applied
 
 
 def read_xdf_bytes(path: str | Path) -> bytes:
@@ -1319,6 +1378,10 @@ class XdfFile:
     #: The catalog profile the authoring tool was told this file describes.
     authored_profile: str = ""
     file_sha256: str = ""  # fingerprint of the file on disk
+    #: Address corrections applied at load time from ``xdf_corrections.json``,
+    #: each recording what the file declared and what it was changed to. Empty
+    #: for every definition whose file needed no correction.
+    corrections: list[dict] = field(default_factory=list)
     #: ``None`` for a plain definition; otherwise how an encrypted one was
     #: unwrapped (``built-in-seed`` today). A definition that needed opening is
     #: still a third-party file, and reads are not a provenance claim.
@@ -1454,6 +1517,7 @@ class XdfFile:
         # digest and records that it was unwrapped.
         xdf.file_sha256 = source_sha256
         xdf.decryption = method
+        apply_corrections(xdf, source_sha256)
         return xdf
 
     @classmethod
@@ -3036,6 +3100,45 @@ class XdfFile:
                     "fatal", "region-bounds",
                     f"0x{offset:X}..0x{end - 1:X} exceeds region "
                     f"size 0x{self.region_size:X}", name,
+                )
+        # An address corrected at load time is reported rather than hidden: the
+        # file on disk still says the old value, so anyone comparing the two
+        # needs to know which one this app is reading.
+        for correction in self.corrections:
+            add(
+                "ok", "address-corrected",
+                f"the file declares {correction['declared']}, which cannot be "
+                f"read; this app uses {correction['corrected']} - "
+                f"{correction['reason']}",
+                correction["title"],
+            )
+        # Some Marelli definitions label each table with its own address - the
+        # title reads "C7 B6 06 Legend TPS10 B" for the table at 0x7B606, the
+        # leading byte being the flash segment rather than part of the offset.
+        # That makes the title an independent statement of where the table lives,
+        # and it is worth checking against the address actually declared: the
+        # author types the address twice, so a slip in one of them is visible
+        # without an image.  The defect this catches is real - MBC1_BMW_C600
+        # declared 0xC7B606 for a title reading "C7 B6 06", mixing the segment
+        # byte into the offset and pointing 12 MB outside a 512 KiB file.  The
+        # region-bounds check above already rejects that; this one says why, and
+        # catches the same slip when it happens to land back inside the file.
+        segment_title = re.compile(r"^([0-9A-F]{2}) ([0-9A-F]{2}) ([0-9A-F]{2})\b")
+        for table in self.tables:
+            match = segment_title.match(table.title or "")
+            if match is None or table.embedded is None:
+                continue
+            declared = table.embedded.address
+            implied = int("".join(match.groups()), 16) & 0xFFFFF
+            if declared != implied:
+                add(
+                    "fatal", "title-address",
+                    f"the title names address 0x{implied:X} but the table "
+                    f"declares 0x{declared:X}; the segment byte in the title is "
+                    "not part of the offset (difference "
+                    f"0x{declared ^ implied:X}) - the address was mistyped, and "
+                    "the table would be read from the wrong place",
+                    table.title,
                 )
         for flag in self.flags:
             if flag.embedded is None:

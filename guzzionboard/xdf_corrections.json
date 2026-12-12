@@ -1,0 +1,42 @@
+{
+  "_readme": [
+    "Corrections to addresses in vendored definitions, applied when a definition is",
+    "loaded. Vendored XDFs stay byte-identical to their upstream zip - that is a",
+    "tested invariant - so a defective address is corrected here rather than by",
+    "editing the file.",
+    "",
+    "Each group is keyed by the upstream file's sha256, so a correction can only",
+    "ever apply to the exact file it was written against. An override names the",
+    "table by uniqueid (not by title, which the author may also have mistyped) and",
+    "states what the address was, what it should be, and why. A definition whose",
+    "sha256 is not listed here is never modified.",
+    "",
+    "Only add an entry when the intended address is provable from the file itself -",
+    "from a title that states it, from the neighbouring tables, or from geometry",
+    "that lands exactly on the next table. An address that is merely impossible is",
+    "left for validate_definition() to report; it is not guessed at."
+  ],
+  "corrections": {
+    "99510771a9792b06b575aacd38166c4b23d0952455b62222527a63b30f5b9dcb": {
+      "vendor_path": "bmw/MBC1_BMW_C600_V1.01.xdf",
+      "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/MBC1_BMW_C600_V1.01.zip",
+      "author": "meinolf",
+      "overrides": [
+        {
+          "uniqueid": "0x1FE7",
+          "title": "C7 B6 06 Legend TPS10 B",
+          "declared": "0xC7B606",
+          "corrected": "0x7B606",
+          "reason": [
+            "the title states the address: its leading byte is the flash segment,",
+            "not part of the offset, and all 68 segment-titled tables in the",
+            "library follow that rule; 0xC7B606 is the title's digits with the",
+            "segment byte left on, 12 MB outside the file's own 0x80000 region",
+            "the neighbours are 0x7B5F2 and 0x7B61A, and 10 rows of 16 bits from",
+            "0x7B606 ends exactly at 0x7B61A"
+          ]
+        }
+      ]
+    }
+  }
+}

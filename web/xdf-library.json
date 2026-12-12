@@ -12017,7 +12017,7 @@
      "title": "C7 B6 06 Legend TPS10 B",
      "category": "Tunable / Read only",
      "units": "°TPS",
-     "address": 13088262,
+     "address": 505350,
      "rows": 10,
      "cols": 1,
      "size_bits": 16,

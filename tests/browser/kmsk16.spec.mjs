@@ -117,7 +117,7 @@ test('a request and a negative response are both readable', async ({ page }) => 
 });
 
 test('the bench counts the two new panels and filters by their brands', async ({ page }) => {
-  await expect(page.locator('#toolsCountBadge')).toHaveText('48 of 48 tools');
+  await expect(page.locator('#toolsCountBadge')).toHaveText('49 of 49 tools');
   await expect(page.locator('[data-brand-heading="ktm"] [data-brand-count]')).toContainText('1 tool');
   await expect(page.locator('[data-brand-heading="husqvarna"] [data-brand-count]')).toContainText('1 tool');
   await page.locator('#toolsBrandSelect').selectOption('ktm');

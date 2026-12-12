@@ -21,6 +21,7 @@ snapshots at the end. Start with the first group.
 | [Programming](PROGRAMMING.md) | What is enabled, what is blocked, and the acknowledgements in between |
 | [Physical validation](PHYSICAL_VALIDATION.md) | What counts as evidence, and what a validation record must contain |
 | [Checksum & decoder evidence](CHECKSUM_AND_DECODER_EVIDENCE.md) | Sources and pins behind each decoder |
+| [Biketune patch integration](BIKETUNE_PATCH_INTEGRATION.md) | Imported research limitations, corrections, and offline frame comparison |
 | [When a checksum does not exist](IN_IMAGE_CHECKSUM_ABSENCE.md) | "Nothing certifies the result" covers two different facts about the hardware, and how one of them is established |
 | [Prior art](PRIOR_ART.md) | What this project learned from, and what it did not copy |
 | [DynoAI and uploads](DYNOAI_AND_UPLOADS.md) | Why research binaries are in the repository and never served |

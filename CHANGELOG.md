@@ -2,6 +2,12 @@
 
 ### Added
 
+- **Offline frame checksum comparison and Biketune research review.** Compare a
+  selected byte range using sum-8, XOR or CRC-8/SAE-J1850 without ECU I/O. The
+  imported research is unverified and its CAN flow-control/K-line conflation is
+  corrected in `docs/BIKETUNE_PATCH_INTEGRATION.md`. No vehicle support, coding,
+  image-checksum provider or flash path was enabled on these strings alone.
+
 - **A Ducati 900 SS definition and a fuller Buell BUEIA definition, both from the
   same unlicensed GitHub mirror - bundled on the owner's direction.** The policy
   for this is now stated rather than inferred: an upstream repository that

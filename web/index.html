@@ -859,7 +859,7 @@
         </div>
         <div class="organizer-head-actions">
           <button type="button" class="btn small" id="toolsFocusModeBtn" title="Switch between 2-column grid bench and single-tool focus pane">2-Column Bench</button>
-          <span class="pill ghost" id="toolsCountBadge">48 of 48 tools</span>
+          <span class="pill ghost" id="toolsCountBadge">49 of 49 tools</span>
         </div>
       </div>
       <div class="organizer-bar" id="toolsOrganizer">
@@ -985,6 +985,15 @@
       <div class="toolbar"><button class="btn" id="multiResearchDecode">Decode locally</button><button class="btn small" id="multiResearchClear">Clear</button></div>
       <pre id="multiResearchOut" class="small" aria-live="polite"></pre>
       <p class="muted small">Interpretations are candidate values, not proof of vehicle fitment or frame authenticity. Sources are treated as open for use and modification whether or not a license is stated; if an author advises otherwise, the affected material can be modified or removed later. <a href="https://github.com/ahardkore/GuzziOnBoard/blob/main/docs/EXTERNAL_MOTORCYCLE_RESEARCH.md" target="_blank" rel="noopener">Sources, licenses and limitations</a>.</p>
+    </article>
+
+    <article class="panel" id="frameChecksumResearch" data-tool-cat="telemetry" data-tool-brand="general">
+      <h2>Frame checksum comparison · offline research</h2>
+      <p class="muted small">Compare a selected checksum with a byte in a captured frame. Choose the algorithm and zero-based inclusive data range yourself; no automatic vehicle or protocol identification. CRC-8/SAE-J1850 uses poly 1D, init FF, xorout FF, no reflection. Some Ducati table strings mention D0–D6 or D1–D7, but exact layouts and parameters are unverified. A match may be coincidental and does not validate an ECU image or authorize flashing. Nothing is transmitted or modified.</p>
+      <label class="field"><span>Captured bytes (two-digit hex separated by spaces)</span><textarea id="frameChecksumBytes" rows="2" maxlength="768" placeholder="68 6A F1 01 00 C4"></textarea></label>
+      <div class="toolbar"><label>Algorithm <select id="frameChecksumAlgorithm"><option value="sum8">Sum modulo 256</option><option value="xor">XOR</option><option value="j1850">CRC-8/SAE-J1850</option></select></label>
+      <label>Start byte <input type="number" id="frameChecksumStart" value="0" min="0" step="1"></label><label>End byte (inclusive) <input type="number" id="frameChecksumEnd" value="4" min="0" step="1"></label><label>Stored byte <input type="number" id="frameChecksumPosition" value="5" min="0" step="1"></label><button class="btn" id="frameChecksumCompare">Compare locally</button></div>
+      <pre id="frameChecksumOut" class="small" aria-live="polite">No comparison.</pre>
     </article>
 
     <article class="panel" id="etvResearch" data-tool-cat="calibration" data-tool-brand="general">
@@ -3031,6 +3040,7 @@
 <script src="xdf-finder.js"></script>
 <script src="wideband-lab.js"></script>
 <script src="frame-lab.js"></script>
+<script src="frame-checksum-research.js"></script>
 <script src="mlg-import.js"></script>
 <script src="dbc-lab.js"></script>
 <script src="obd-explorer.js"></script>

@@ -6115,6 +6115,22 @@ function renderCanlog(result) {
     ${result.byte_stats.groups.map((group) => `<h4>${esc(group.id)} · ${group.extended ? '29-bit' : '11-bit'} · ${esc(group.direction)}</h4>
       <p class="small">${group.frames} frame(s) · lengths ${esc(group.lengths.join(', '))} · ${group.skipped_frames} empty or oversized frame(s) skipped</p>
       <div class="table-wrap"><table><thead><tr><th>Byte (1-based)</th><th>Samples</th><th>Min</th><th>Max</th><th>Changes</th><th>Observed varying bits</th></tr></thead><tbody>${group.bytes.map((byte) => `<tr><td>${byte.index}</td><td>${byte.samples}</td><td>${hexByte(byte.minimum)}</td><td>${hexByte(byte.maximum)}</td><td>${byte.changes}</td><td>${hexByte(byte.varying_mask)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</details>` : '';
+  const monitored = result.monitor ? (() => {
+    const m = result.monitor;
+    if (m.unavailable) {
+      return `<div class="gate-card bad"><h4>Cadence monitoring unavailable</h4><p class="small">${esc(m.unavailable)}</p></div>`;
+    }
+    const rows = m.findings.length
+      ? m.findings.map((f) => `<tr><td>${esc(f.kind === 'disappearance' ? 'went quiet' : 'rate change')}</td><td><code>${esc(f.id)}</code></td><td>${esc(f.detail)}</td></tr>`).join('')
+      : `<tr><td colspan="3" class="muted">No cadence change or disappearance was observed.</td></tr>`;
+    const unevaluated = m.ids.filter((row) => !row.evaluated);
+    return `<details class="gate-card ${m.findings.length ? 'warn' : ''}" open><summary>Cadence monitoring · ${m.evaluated} of ${m.ids.length} identifier(s) judged</summary>
+      <p class="small">Each identifier is compared with its own typical arrival rate across ${m.windows} equal windows of the ${esc(m.span_seconds)} s capture. ${m.frames} frame(s). A sustained change needs ${2} consecutive windows; an identifier arriving fewer than ${m.min_frames} times, or irregularly, is left unjudged rather than called healthy.</p>
+      <div class="table-wrap"><table><thead><tr><th>Observation</th><th>Identifier</th><th>Detail</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${unevaluated.length ? `<p class="small muted">Not judged: ${unevaluated.map((row) => `<code>${esc(row.id)}</code> (${esc(row.reason)})`).join(' · ')}</p>` : ''}
+      ${m.limits.map((limit) => `<p class="muted small">${esc(limit)}</p>`).join('')}
+    </details>`;
+  })() : '';
   const decoded = result.decoder ? `<div class="gate-card warn"><h4>${result.decoder.profile === 'harley_hdlan_community' ? 'Harley HDLAN community decoder (best-effort)' : result.decoder.profile === 'yamaha_r9_2026' ? 'Yamaha R9 2026 research decoder' : result.decoder.profile === 'kawasaki_kds3_can' ? 'Kawasaki KDS3 CAN research decoder' : result.decoder.profile === 'ktm_690_can_broadcast' ? 'KTM 690 CAN research decoder' : result.decoder.profile === 'triumph_can_broadcast' ? 'Triumph CAN research decoder' : result.decoder.profile === 'zero_sr_battery_can_broadcast' ? 'Zero SR battery CAN research decoder' : 'Ducati Mitsubishi research decoder'} · offline only</h4>
     <p class="small">${result.decoder.profile === 'harley_hdlan_community' ? 'Not vehicle identification. HDLAN RPM and layouts are tentative in the source.' : result.decoder.profile === 'yamaha_r9_2026' ? 'Not vehicle identification. One source motorcycle; no physical test of this integration.' : result.decoder.profile === 'kawasaki_kds3_can' ? 'Not vehicle identification. Single forum observation set; candidate-grade.' : result.decoder.profile === 'ktm_690_can_broadcast' ? 'Not vehicle identification. Single 690 Enduro R observation set; candidate-grade.' : result.decoder.profile === 'triumph_can_broadcast' ? 'Not vehicle identification. Sniffing notes + one forum set; candidate-grade.' : result.decoder.profile === 'zero_sr_battery_can_broadcast' ? 'Not vehicle identification. DBC-derived candidate decode; emulator TX not implemented.' : 'Not vehicle identification or a Guzzi profile.'} Verify each signal against the exact vehicle and raw data. ${result.decoder.recognized_frames} matching frame(s); ${result.decoder.invalid_length_frames} invalid-length and ${result.decoder.ignored_tx_frames} transmitted frame(s) ignored; ${result.decoder.omitted_events} additional events omitted. Unknown directions may include transmitted frames.</p>
     <div class="table-wrap"><table><thead><tr><th>Time (s)</th><th>ID / direction</th><th>Raw bytes</th><th>Candidate values</th></tr></thead><tbody>${result.decoder.events.map((event) => `<tr><td>${esc(event.timestamp)}</td><td>${esc(event.id)} / ${esc(event.direction)}</td><td><code>${esc(event.raw)}</code></td><td>${Object.entries(event.values).map(([key, value]) => `${esc(key)}: ${esc(value)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div></div>` : '';
@@ -6129,7 +6145,7 @@ function renderCanlog(result) {
     </div>`;
 
   if (!result.diagnostic_traffic_found) {
-    out.innerHTML = head + decoded + byteStats
+    out.innerHTML = head + decoded + byteStats + monitored
       + traffic + result.notes.map((n) => `<p class="muted small">${esc(n)}</p>`).join('');
     return;
   }
@@ -6140,7 +6156,7 @@ function renderCanlog(result) {
        Enter <code>${esc(p.request_id)}</code> / <code>${esc(p.response_id)}</code>
        only for virtual rehearsal${p.extended ? ' (29-bit)' : ''}. A capture candidate alone does not validate a physical ECU profile.</p>`;
 
-  out.innerHTML = head + decoded + byteStats + traffic
+  out.innerHTML = head + decoded + byteStats + monitored + traffic
     + result.pairs.map((p, i) => `
       <div class="gate-card ${i === 0 ? 'ok' : ''}">
         <h4>${i === 0 ? 'Best candidate: ' : ''}request <code>${esc(p.request_id)}</code>
@@ -6174,12 +6190,12 @@ async function analyseCanlog(body) {
 $('#canlogBtn').onclick = () => {
   const path = $('#canlogPath').value.trim();
   if (!path) return toast('Give the path of a capture file.', 'bad');
-  analyseCanlog({ path, filter_ids: $('#canlogFilter').value.trim(), decoder: $('#canlogDecoder').value, byte_stats: $('#canlogByteStats').checked });
+  analyseCanlog({ path, filter_ids: $('#canlogFilter').value.trim(), decoder: $('#canlogDecoder').value, byte_stats: $('#canlogByteStats').checked, monitor_cadence: $('#canlogMonitor').checked });
 };
 $('#canlogPasteBtn').onclick = () => {
   const text = $('#canlogText').value.trim();
   if (!text) return toast('Paste some capture lines first.', 'bad');
-  analyseCanlog({ text, filter_ids: $('#canlogFilter').value.trim(), decoder: $('#canlogDecoder').value, byte_stats: $('#canlogByteStats').checked });
+  analyseCanlog({ text, filter_ids: $('#canlogFilter').value.trim(), decoder: $('#canlogDecoder').value, byte_stats: $('#canlogByteStats').checked, monitor_cadence: $('#canlogMonitor').checked });
 };
 
 /* ---------------------------------------------- K-Line capture analysis */

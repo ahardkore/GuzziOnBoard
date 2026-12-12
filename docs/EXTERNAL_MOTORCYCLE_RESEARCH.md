@@ -24,6 +24,8 @@ Standing License policy: a source is treated as open for use and modification wh
 | [ECU Studio AI](https://github.com/PCTestAdmin/ECU-Studio-AI), `af590074bafc7077ba12b080b80f44d553c24e99` | GPL-3.0 measured-confidence, evidence-ranked detection and image/definition checks provide a useful research direction. | Published benchmarks refer to its listed ECU families, not Guzzi validation. No detection or checksum code copied; no heuristic map locations promoted to safe Guzzi definitions. |
 | [XDFDecrypt](https://github.com/NetworkDir/XDFDecrypt) | TunerPro can save a definition encrypted: signature `05 22 97`, `0x108`-byte header, RC4 under an MD5 key, and the plaintext is recognisable XML. This source recovers the format and publishes a built-in seed. **Implemented here as an independent port** in `guzzionboard/xdf_decrypt.py`, wired into `maps.XdfFile.from_file` so an encrypted definition reads instead of failing; `tests/test_xdf_decrypt.py` pins it against the two real files below. | No license declared. Only the format facts were reimplemented - no code copied, no file redistributed. The port reproduces the published built-in seed and **nothing else**: no password list, no brute force, and it does not remove `<modifypassword>` (that guards another author's edit lock). A file the seed does not open is refused. |
 | [YAMAHA-AEROX-XDF--BIN](https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN), `e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d` | Two encrypted Aerox definitions plus two 1 MiB images (`BBP-H594A-01`, `-11`). Used as the **proof** that the decryptor above works on real files: both definitions decrypt with the built-in seed to 75368 bytes, parse into 36 named tables (Fuel Eeprom/TPS/IAP, Ignition Timing, Pressure Maps), and every table lies inside the 1 MiB image. Both definitions carry identical addresses - one layout for two calibrations. | No license declared, so no definition was bundled and no image is redistributed; the test fetches from the pinned commit or skips. The images are **not** editable material here: the two calibrations differ in only 23 bytes, most of them ASCII build strings (`X30STD-191224-50`) and a `BBP1` marker, and the differing in-table bytes were never shown to be a tuning change. See the checksum entry below before treating this as coverage. |
+| [XenoBrex](https://github.com/xeno-hf/XenoBrex) | An unofficial aRacer RC X tuning tool (GPL-3.0) with a genuinely careful pattern worth noting: it imports the vendor's XTune definitions rather than shipping them, requires a **full read and backup before it opens the write path**, and auto-writes a changed table about 1.2 s after the edit stops. Reading only. | **Closed as out of scope.** aRacer is a Taiwanese aftermarket **standalone** ECU brand, not a factory ECU on any of the 20 makes in this catalog, so there is no bike here for it to make editable. Its definition files are the vendor's and are deliberately not bundled even by the upstream project. The backup-before-write pattern is already how this project gates a write, so nothing is imported. |
+| [OpenM3C](https://github.com/hardlinetek/OpenM3C), `HEAD` 2026-12-11 | An independent Continental M3C CAN flasher for KTM/Husqvarna/GasGas TPI, and the first **second implementation** of the M3C descriptor checksum this project has been able to compare against. Its `crates/m3c-core/src/checksum.rs` describes exactly what `guzzionboard/ecu_image_checksums.verify_continental_m3c` already implements: `FFFFFFFF`-prefixed descriptors on `0x100` boundaries, a stored big-endian CRC-16/MODBUS, a range count, and `(start,end)` pairs of banked `0x00PPWWWW` addresses, one running CRC across all ranges. Its own test vector `crc16_modbus(b"123456789") == 0x4B37` matches ours, now pinned by `tests/test_marelli_checksums.py`. **Reading only** - no flashing code, no seed-key table and no firmware imported. | No license declared. Its README states the tool is experimental, requires an `MC9S12XE` BDM programmer to recover a failed write, and **does not contain the Continental seed-key algorithm** - it needs a 4-byte static key taken from an existing 256 KiB read of the same ECU. So it neither supplies a key we lack nor authorises a write here. The agreement is on the *checksum*, which confirms our port; it does not move M3C past `definition` in the readiness report. |
 | [TunerPro definition index](https://www.tunerpro.net/downloadBinDefs.htm) | Index links to Ducati M15 and, for Moto Guzzi and others, the GuzziDiag definitions already catalogued in this project. | The page itself warns that most definitions are unverified and identifies different contributors. No additional files imported; inspect each file's provenance and terms and verify exact software fit before use. |
 
 ## Inspecting raw CAN-byte changes
@@ -42,6 +44,45 @@ capture or split it first; otherwise different buses may be mixed. Direction can
 also be unknown, in which case incoming and outgoing traffic may be combined.
 Correlations and changed bits are not proof of function, ECU fitment or safe
 transmission, and this feature does not connect to hardware.
+
+## Monitoring cadence: a node that went quiet, or one that is flooding
+
+In **Discovery → CAN identifier discovery**, select **Monitor cadence** and
+analyse a capture **that has timestamps**. This is the one CAN question this
+project can answer without any signal definition, because it asks only *when*
+frames arrived, never what they mean.
+
+For every identifier the monitor compares its arrival rate against that
+identifier's own typical cadence in the same capture, across ten equal windows:
+
+* **went quiet** - the identifier was established as periodic and then absent
+  for the tail of the capture (at least 15% of it). A node dropping off the bus
+  mid-session is the commonest real fault a log alone can show.
+* **rate change** - a run of at least two consecutive windows far outside the
+  identifier's baseline (more than 50% faster or slower), reported per window
+  rather than averaged, so a short flood is not smoothed away.
+
+It deliberately declines three things:
+
+* it does **not** guess a timeline. A capture whose timestamps are all zero
+  (the parser substitutes `0.0` when a format has no clock) reports that cadence
+  cannot be measured instead of inventing rates;
+* it does **not** judge what has no cadence. An identifier with fewer than eight
+  frames, or whose arrival gaps vary more than 1.6× between the 25th and 75th
+  percentile, is listed as **not judged** with the reason - event frames and
+  rider input are legitimately irregular, and cannot be "missing";
+* it does **not** call a quiet identifier a fault. A sensor this bike does not
+  have, a node that booted before the capture started, and a real failure are
+  indistinguishable from one log.
+
+The baseline comes from the capture itself, so a fault already present in the
+first frame reads as normal behaviour. Compare against a known-good capture of
+the same motorcycle instead of trusting a single log.
+
+The implementation is `guzzionboard/can_monitor.py`, pinned by
+`tests/test_can_monitor.py`; the hosted demo carries an independent port in
+`web/demo-lab.js` with the same thresholds, and `tests/demo_browser_check.mjs`
+asserts both reach the same verdict.
 
 ## Using the offline decoder
 

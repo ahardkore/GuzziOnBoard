@@ -1047,6 +1047,39 @@ check('the standard pair is recognised as standard',
 check('tester present cadence is measured',
   canlog.payload.pairs[0].tester_present_interval_s === 1);
 
+/* Cadence monitoring in the hosted demo must reach the same verdict as
+ * guzzionboard/can_monitor.py. The thresholds are duplicated in demo-lab.js, so
+ * this is the check that keeps the two copies honest. */
+function cadenceLines(id, hz, seconds, start) {
+  const lines = [], step = 1 / hz;
+  for (let i = 0; i < Math.floor(hz * seconds); i += 1) {
+    lines.push(`(${(start + i * step).toFixed(6)}) can0 ${id}##${'00'.repeat(8)}`.replace('##', '#'));
+  }
+  return lines;
+}
+const monitored = await post('/api/tools/canlog', {
+  text: [...cadenceLines('100', 100, 10, 0), ...cadenceLines('1A0', 20, 5, 0)].join('\n'),
+  monitor_cadence: true,
+});
+check('the demo reports a node that goes quiet',
+  monitored.payload.monitor.findings.length === 1
+  && monitored.payload.monitor.findings[0].kind === 'disappearance'
+  && monitored.payload.monitor.findings[0].id === '0x1A0');
+check('the demo leaves an identifier that kept talking unjudged-as-faulty',
+  monitored.payload.monitor.findings.every((f) => f.id !== '0x100'));
+
+const steadyCadence = await post('/api/tools/canlog', {
+  text: cadenceLines('100', 100, 10, 0).join('\n'),
+  monitor_cadence: true,
+});
+check('steady traffic produces no finding in the demo',
+  steadyCadence.payload.monitor.findings.length === 0
+  && steadyCadence.payload.monitor.evaluated === 1);
+check('the demo refuses a non-boolean cadence setting',
+  (await post('/api/tools/canlog', {
+    text: cadenceLines('100', 100, 2, 0).join('\n'), monitor_cadence: 'yes',
+  })).status === 400);
+
 const kline = await post('/api/tools/klinelog', {
   text: ['0.000 tx 80 10 F1 02 21 30 1D',
     '0.020 rx 80 F1 10 04 61 30 0B B8',

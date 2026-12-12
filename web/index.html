@@ -2184,6 +2184,7 @@
         <label class="inline">Filter IDs (hex, optional) <input id="canlogFilter" type="text" placeholder="7E0, 7E8" size="24"></label>
         <label class="inline">Offline decoder <select id="canlogDecoder"><option value="">None</option><option value="ducati_panigale_mitsubishi">Ducati Mitsubishi (research only)</option><option value="harley_hdlan_community">Harley HDLAN community (best-effort)</option><option value="yamaha_r9_2026">Yamaha R9 2026 (source-specific research)</option><option value="kawasaki_kds3_can">Kawasaki KDS3-era CAN (forum candidates)</option><option value="ktm_690_can">KTM 690 CAN (research candidates)</option><option value="triumph_can">Triumph CAN (research candidates)</option><option value="zero_sr_battery_can">Zero SR battery CAN (research candidates)</option></select></label>
         <label class="inline"><input id="canlogByteStats" type="checkbox"> Summarize raw byte changes</label>
+        <label class="inline"><input id="canlogMonitor" type="checkbox"> Monitor cadence (silent or flooding nodes)</label>
       </div>
       <div class="toolbar" id="canlogFileControls">
         <label class="inline">Capture path <input type="text" id="canlogPath" placeholder="~/captures/session.csv" size="36"></label>
@@ -2191,6 +2192,7 @@
         <button class="btn primary" id="canlogBtn">Analyse capture</button>
       </div>
       <p class="muted small">Raw byte statistics require an ID filter. Use a single-bus capture: bus/interface is not retained. Values are observations, not decoded signals or proof of vehicle compatibility.</p>
+      <p class="muted small">Cadence monitoring needs a capture with timestamps. It compares each identifier against its own typical arrival rate and reports a node that went quiet or changed speed. It does not decode anything, and a silent identifier may simply be a sensor this bike does not have.</p>
       <p class="muted small">The optional Ducati and Harley decoders use different source-described layouts and do not identify a vehicle or authorize transmission. HarleyDroid EVO describes its HDLAN mappings as best-effort and model/year-dependent, with tentative RPM. Check raw bytes against the exact vehicle.</p>
       <details class="advanced">
         <summary>or paste a few lines</summary>

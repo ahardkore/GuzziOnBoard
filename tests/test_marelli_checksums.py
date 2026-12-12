@@ -443,3 +443,34 @@ def test_verify_image_reports_program_frame_families_without_an_ok_verdict():
     records = cs.verify_image(bytes(0x50000))
     assert 'marelli_5x' in records
     assert 'ok' not in records['marelli_5x']
+
+
+def test_the_m3c_crc_matches_the_standard_modbus_vector():
+    """An independent M3C implementation must agree on the same bytes.
+
+    ``hardlinetek/OpenM3C`` verifies Continental M3C images with CRC-16/MODBUS
+    over its descriptors and asserts ``0x4B37`` for ``b"123456789"``
+    (``crates/m3c-core/src/checksum.rs``). That is the canonical check value for
+    the algorithm, so this pins that our own table-driven version is the same
+    CRC and not merely a CRC that happens to match on our fixtures.
+    """
+    from guzzionboard.ecu_image_checksums import _crc16_modbus
+
+    assert _crc16_modbus(b"123456789", [(0, 8)]) == 0x4B37
+
+
+def test_m3c_descriptors_are_found_only_in_a_size_that_fits_a_page_multiple():
+    """A size is not an identity: the descriptor walk refuses what cannot be one.
+
+    ``OpenM3C`` fixes the M3C flash size at 256 KiB. This project's walker is
+    deliberately looser (it accepts any power-of-two multiple of the 0x4000 page),
+    so the constraint worth stating is the one both agree on - the geometry.
+    """
+    from guzzionboard.ecu_image_checksums import _find_continental_m3c, _m3c_to_offset
+
+    # A 256 KiB buffer of markers with no descriptor table finds nothing.
+    assert _find_continental_m3c(b"\xff" * 0x40000) == []
+    # A banked address maps into the window, and one outside it does not.
+    assert _m3c_to_offset(0x00E08000, 0x40000) == 0
+    assert _m3c_to_offset(0x00E07FFF, 0x40000) == -1
+    assert _m3c_to_offset(0x01008000, 0x40000) == -1

@@ -1,0 +1,206 @@
+From 363d7ee1e2715fe0f1bdbb7158a40c7977c6ae95 Mon Sep 17 00:00:00 2001
+From: REA Agent <agent@arena.local>
+Date: Sat, 12 Dec 2026 21:56:10 +0000
+Subject: [PATCH 2/2] docs: open the archives the first pass left closed, and
+ close them
+
+The 53-part MTune installer and the 16-part VCM Suite archive are now
+reassembled and read, so the second pass reaches every file in Targets/.
+
+No new algorithm, but the negatives are now structural instead of provisional:
+
+* VCM Suite reassembly fixed the encrypted-start-header problem and revealed a
+  different wall - the two CABs are high-entropy, and cab1 is exactly
+  10,000,000 B where the archive declares 116,496,891, so the committed copy is
+  truncated.  Unreadable regardless of parsing.
+* MaxxECU.exe is Eazfuscator-obfuscated, but the unobfuscated metadata is
+  informative: per-frame CRC, fwChecksum and serialNumberChecksum as identity
+  attributes, ERROR_CRCMISSMATCH - and no named image-checksum export.  174
+  .MaxxECUsave files parse to 14,976 setting names and no memory-image record.
+  The 55 .firmware payloads are bare base64 with no container and no trailing
+  CRC, decoding to encrypted/compressed bytes.
+* the 7SM Tuono image is byte-identical to the vendored copy (SHA-256 680517fb),
+  so it adds no coverage - but its two checksum words were reproduced by an
+  independent implementation, which is the strongest confirmation of that rule
+  available and worth recording.
+* 2003_xb9_stock.txt is 3,558 B on disk yet still only 1,138 data bytes; the
+  extra size is hex formatting.  Previously thought to be truncation being
+  repaired.
+* the BUE2D .xpr is a raw EEPROM, not aftermarket XML.  BUE2D.xml's page table
+  (40 + 14x256 + 172) accounts for all 3,796 bytes exactly.  With the geometry
+  known, byte/LE16/BE16 sums over all 153 page boundaries and the full CRC-16
+  catalogue are negative - and the 8B FF 74 FF once read as a checksum pair is
+  the page-0 header tail after the calibration ID.
+---
+ docs/NEW_TARGETS_2026-12-12.md | 158 +++++++++++++++++++++++++++++++++
+ 1 file changed, 158 insertions(+)
+
+diff --git a/docs/NEW_TARGETS_2026-12-12.md b/docs/NEW_TARGETS_2026-12-12.md
+index b705293..531935a 100644
+--- a/docs/NEW_TARGETS_2026-12-12.md
++++ b/docs/NEW_TARGETS_2026-12-12.md
+@@ -105,3 +105,161 @@ the missing material is a **tool that computes** a given family's checksum, or
+ two real images of one ECU. TuneECU proves where that material is likely to be
+ for Triumph and Royal Enfield — and also that it will be server-side. A licence
+ is not something this project can acquire by reading an installer.
++
++---
++
++# Second pass: the 53-part installers and the MTune application
++
++The first pass above opened the loose files. The archives were left alone; they
++are now reassembled and opened too, so that nothing in `Targets/` remains
++unexamined. Short version: **no new algorithm, and the reason is now structural
++rather than "not looked at yet".** Three specific prior beliefs are corrected.
++
++## What was actually run
++
++| artifact | parts | size on disk | opened how |
++|---|---|---|---|
++| `MTune-Installer-1.162.7z.001…053` | 53 | 523,539,861 B | `py7zr`, 5,128 entries |
++| `VCM Suite (Beta).7z.001…016` | 16 | 156,222,797 B | `py7zr`, then `cabarchive` |
++
++The `Biketune_*.xapk.2.7z.001…010` set (10 × 10 MB) was not reassembled; it is
++the same APK the earlier TuneECU work already closed as a runtime-download
++client with no checksum routine in the binary.
++
++## VCM Suite: reassembly worked, the payload did not
++
++`VCM Suite (Beta).7z.001` previously had an **encrypted 7z start header**, which
++is why it could not be opened at all. With all sixteen parts present the archive
++opens cleanly and lists 57 entries — a WiX MSI with `cab1.cab` (116,496,891 B)
++and `cab2.cab` (38,373,282 B).
++
++Both CABs are **high-entropy from the first byte** (`21 6d 06 fe…`,
++`bb b5 d1 62…`), not `MSCF`. They are not CABs in plaintext, so there is no file
++list to walk and no binary to read. `cab1.cab` is also exactly 10,000,000 bytes
++while the 7z declares 116,496,891 — the committed `Targets` archive is itself
++**truncated**. Conclusion: VCM Suite cannot be read from this copy, and no
++amount of further parsing will change that.
++
++## MTune / MaxxECU: a real application, deliberately unreadable
++
++`MaxxECU.exe` is 8,503,160 B of managed code. It is **Eazfuscator-obfuscated**:
++every user string is `#=z…`, and the type/method tables use non-standard row
++layouts, so `#~` parsing desynchronises before reaching `TypeDef`.
++
++That is not a guess about the tooling — the surviving *unobfuscated* metadata
++says what kind of program this is:
++
++```
++<Data>k__BackingField, <CRC>k__BackingField
++build, fwVersion, hwVersion, hwSystemBits, hwLevel, serial, checksum, specialFWBits
++serialChecksum, FormatUniqueNumber, FormatSerialNumberChecksum
++fwChecksum, serialNumberChecksum, hardware label, ERROR_CRCMISSMATCH
++```
++
++So MaxxECU frames carry a per-frame CRC and the ECU reports `fwChecksum` /
++`serialNumberChecksum` as *identity attributes*. There is **no export named
++`CalculateChecksum` / `VerifyChecksum` / `CorrectChecksum`** — i.e. the image
++arithmetic is not a named, isolated function the way the TunerPro plug-ins are.
++
++The tuning data itself confirms the closed model. 174 `.MaxxECUsave` files were
++extracted and parsed: 2,011,980 `ECUSettingsItem` entries, 14,976 distinct
++setting names, and **no memory-image, flash-block or checksum record**. The only
++checksum-adjacent field is `ECU Lock Com CRC`, a tuning flag. MaxxECU saves
++describe *settings*, not a binary to verify.
++
++### Firmware, and why it cannot be measured
++
++55 firmware payloads ship with the installer, e.g.
++`MaxxECU.1.159.19312.firmware` (1,771,648 B). They are **pure base64 with no
++container, no length prefix and no trailing CRC** — decoding yields 1,328,736 B
++of high-entropy data, i.e. the payload is encrypted or compressed before
++encoding. There is no plaintext image to run a checksum over, so the
++`fwChecksum` field above cannot be reproduced from what is shipped.
++
++## Corrected: the 7SM image and this round
++
++`Targets/Indv files/hw310-6404DB51-2016Tuono-stock.bin` is **not new**:
++SHA-256 `680517fb…` is byte-identical to
++`guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin`, already in
++the tree and already pinned by
++`tests/test_marelli_checksums.py::test_iaw7sm_rule_reproduces_the_stock_hw310_read`.
++
++It was, however, worth verifying against the rule rather than the test, because
++this is the only production 7SM image available. Both words reproduce exactly,
++by an implementation that does not reuse the module:
++
++```
++stored   0x8B00 @ 0x8FF9A   computed 0x8B00
++stored   0x74FF @ 0x8FF9C   computed 0xFFFF - 0x8B00 = 0x74FF
++ranges   0x6000..0x7FFF  +  0x18000..0xAFFFF, checksum words read as zero, sum - 1
++gate     LE16 at 4*i == 0x1FA for i = 1..20 : pass
++label    IAW7SMHW310 (identification block)
++```
++
++So the 7SM algorithm is **confirmed** on real hardware data, not merely
++consistent with a disassembly. No coverage changes from it: Aprilia and Moto
++Guzzi were already `tunable_offline`.
++
++## Corrected: `2003_xb9_stock.txt` is still partial
++
++The file is 3,558 B in `Targets/` against the 1,138 B previously read, which
++looked like a truncation being repaired. It is not. Parsing its `Reihe:` blocks
++gives **1,138 data bytes regardless** — the extra size is the hex formatting,
++and rows 3 and 6 stop at 90 and 24 bytes. There is still no complete `BUECB050`
++page, so still no field to test.
++
++## New: the BUE2D `.xpr` is a raw EEPROM, and the geometry now checks out
++
++`BUE2D_M31EC332-…Euro market (side stand, catalytic converter).xpr` (3,796 B,
++SHA-256 `cd2d1663…`) was previously dismissed with the other `.MaxxECUsave`
++files as aftermarket XML. It is not XML — it is binary, and it is the Buell ECMspy
++EEPROM that `experiments/tuning-installers/fixtures/synthetic-ecmspy-payload/databases/BUE2D.xml`
++describes. That XML's page table is the key that was missing:
++
++```
++page 0  : 40 bytes
++pages 1-14 : 256 bytes each
++page 15 : 172 bytes
++            40 + 14*256 + 172 = 3,796  ==  len(.xpr) exactly
++```
++
++The `.xpr` is that layout concatenated: page 0 at `0x000`, page *n* at
++`40 + (n-1)*256`, and the calibration string `M31EC332` at `0x24` inside page 0.
++The 4 bytes that were once read as a checksum pair (`8B FF 74 FF`, i.e.
++`0xFF8B` / `0xFF74`) are in fact **the tail of the page-0 header** at `0x24..0x27`,
++directly after the calibration ID — the same constants that made a mis-scoped
++7SM comparison look like a hit earlier. They are header bytes, not a sum.
++
++Tested and negative, so this is not re-run later:
++
++* byte, LE16 and BE16 sums over every page-aligned region (all 153 boundaries,
++  both the `total == field` and `total + field ≡ 0` conventions), against every
++  2-byte field in the image: 1,249,200 raw hits, which is simply the number of
++  chances — none is at a structurally meaningful position;
++* the same for whole-image and page-0-only models, in all three widths
++  (`0x6F4A` / `0x3E85` / `0x7AC5` for the whole image) — none reproduces a
++  stored word;
++* the full CRC-16 catalogue (`scripts/crc16_sweep.VARIANTS`, 15 variants) over
++  the whole image and page 0 — no match.
++
++The negative is now meaningful in a way it was not before, because the geometry
++is *known* and correct. What is missing is the same thing missing everywhere
++else: a tool, or a second image, that demonstrates which region Buell sums.
++
++## What this pass changes
++
++Nothing in the coverage numbers — `tunable_offline` is 13 before and after, and
++should be. What changes is the map of what is left:
++
++| target | status after this pass | do not retry |
++|---|---|---|
++| VCM Suite | truncated + encrypted CABs | re-parsing the archive |
++| MTune / MaxxECU | obfuscated, closed, firmware encrypted | metadata parsing, firmware sums |
++| Biketune | same APK class as TuneECU | reassembly |
++| 7SM image | duplicate; rule confirmed | expecting new coverage |
++| `2003_xb9_stock.txt` | still 1,138 bytes of data | reading it again |
++| BUE2D `.xpr` | geometry known; all sums negative | additive/CRC search **unless** a Buell tool or second image arrives |
++
++The one genuinely useful thing that came out of it belongs to REA rather than
++GOB: `stored_sum_candidates` now refuses to run away (see the accompanying
++commit), because this pass is what made the size of that search concrete.
+-- 
+2.39.5
+

@@ -240,3 +240,27 @@ def test_malformed_extended_support_bitmap_does_not_authorize_or_cache():
     assert t.conn.sent == [bytes.fromhex('01 00'), bytes.fromhex('01 20')]
     assert 0x20 not in s.session.support_pages
     s.disconnect()
+
+
+def test_read_scaled_returns_a_unit_carrying_value():
+    """The generic OBD session can scale a reply, not just hand back bytes.
+
+    The scaling is standard SAE J1979; the bike-independent part is that the
+    session will not present a raw array as if it were decoded.
+    """
+    transport = FakeTransport([b'\x41\x0c\x1a\xf8'])
+    session = ObdCanSession(transport.open())
+    # The session honours the ECU's own support bitmap, so a PID is only
+    # reachable once the ECU has advertised it.
+    session.supported = {0x0C}
+    result = session.read_scaled(0x0C)
+    assert result['name'] == 'Engine RPM'
+    assert result['value'] == pytest.approx(1726.0)
+    assert result['unit'] == 'RPM'
+    assert transport.conn.sent[-1] == b'\x01\x0c'
+
+
+def test_read_scaled_refuses_a_pid_it_cannot_scale():
+    session = ObdCanSession(FakeTransport([]).open())
+    with pytest.raises(ProtocolError):
+        session.read_scaled(0x99)

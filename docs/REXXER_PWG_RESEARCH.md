@@ -1,51 +1,136 @@
 # Rexxer PWG III — installer extraction
 
-`SetupRexxer-EVO-User.exe` is an Inno Setup 5.4.2 installer for **PWG III**
-(the ProgrammersWorkshop "PWG" suite), Rexxer's EVO user edition. Extraction
-is covered by the workspace toolchain recipe (`innoextract`, mplabsorg fork
-commit `34f65747`); the payload is 32 entries. This page records what the
-payload contains and what was verified from its bytes — it is installer
-forensics, not a description of any live service.
+`SetupRexxer-EVO-User.exe` is an Inno Setup **5.4.2** installer for **PWG III**
+(the ProgrammersWorkshop "PWG" suite), Rexxer's EVO user edition. This page
+records what the payload contains and what was verified from its bytes — it is
+installer forensics, not a description of any live service.
 
-## What ships
+**Provenance.** `SetupRexxer-EVO-User.exe`, 2,556,112 bytes, SHA-256
+`0b1b33d5…9c0e`. Extracted with `scripts/extract_inno5_installer.py`; 28 `zlb`
+blocks, 27 decode to 21 managed .NET assemblies and 5 text resources.
+`PWGChecksum.dll` is block 008, 11,782 bytes, SHA-256
+`d9cb83383923f0be4a75c19f445b5dc844d065bd455552c4d43b135f90d86cd3`, PDB path
+`D:\Source\PWGIII\PWGChecksum\obj\x86\Release\PWGChecksum.pdb`.
 
-The suite's checksum work lives in **`PWGChecksum.dll`** (11.5 KiB, PDB path
-`D:\Source\PWGIII\PWGChecksum\Release\PWGChecksum.pdb`). The original
-report says it exports **84 `get_<ecu>` getters**, plus CRC and section-error
-constants. It calls the following names the family inventory. **Count discrepancy:**
-the prose reports 84 getters, but the table contains 108 distinct names. The
-underlying extracted DLL is not available in this checkout to reconcile the two;
-treat the table as reported leads, not a verified 108-export census:
+## Correction — the previous family table was not the DLL's
+
+This page previously carried a 108-name table (with prose claiming 84) and
+called the discrepancy "unresolved". It is now resolved, and the answer is that
+**the table was not read from this DLL at all**. Checking all 109 backticked
+`get_*` names in that table against the managed metadata of the shipped
+`PWGChecksum.dll`:
+
+| | count |
+| --- | ---: |
+| getters actually declared in the DLL | **83** |
+| names the old table claimed | 109 |
+| claimed names that exist in the DLL | **0** |
+| real getters that were missing from the old table | **83** |
+
+The old table's names (`get_bosch_motronic_5.2`, `get_marelli_4aa`,
+`get_marelli_4mj`, `get_siemens_simos_3.1`, …) do not appear anywhere in the
+payload. The real names have no dots and a different vocabulary
+(`get_bosch_edc15_vag`, `get_marelli_iaw7SM`, `get_siemens_ms41`, …). Whatever
+the old table was, it was not this installer's export list, and it was shipped
+to the workspace UI as if it were. It has been replaced with the measured
+census below.
+
+## The measured census — 88 methods, 83 of them getters
+
+`PWGCHECKSUM.CKS` declares **88 methods**: 83 `get_<family>` getters, plus
+`CalcolaChecksum`, `SetDLLPath`, `SetDLLPath_DS`, and two constructors.
+`CalcolaChecksum` is a single `switch` over 83 `call` edges — every getter is a
+dispatch target, so the census is the dispatch table, not a string scan.
 
 | Vendor | Families |
 | --- | --- |
-| Bosch | `get_bosch_motronic_5.2`, `get_bosch_motronic_7.0`, `get_bosch_motronic_7.5`, `get_bosch_motronic_7.6`, `get_bosch_motronic_7.9`, `get_bosch_motronic_7.10`, `get_bosch_motronic_7.11`, `get_bosch_motronic_8.x`, `get_bosch_motronic_10.x`, `get_bosch_motronic_11`, `get_bosch_motronic_12`, `get_bosch_motronic_16`, `get_bosch_motronic_me7.5`, `get_bosch_motronic_me7.1`, `get_bosch_motronic_me7.8`, `get_bosch_motronic_me7.9`, `get_bosch_motronic_me7.11`, `get_bosch_motronic_me7.12`, `get_bosch_motronic_me7.9x`, `get_bosch_motronic_me7.11x`, `get_bosch_motronic_me9`, `get_bosch_motronic_me9.1`, `get_bosch_motronic_me9.7`, `get_bosch_motronic_med7.5`, `get_bosch_motronic_med9.5.10`, `get_bosch_motronic_med9.1`, `get_bosch_motronic_med9.5`, `get_bosch_motronic_med17`, `get_bosch_edc16c1`, `get_bosch_edc16c31`, `get_bosch_edc16c34`, `get_bosch_edc16u1`, `get_bosch_edc16u31`, `get_bosch_edc16u34`, `get_bosch_edc17cp10`, `get_bosch_edc17cp14`, `get_bosch_edc17cp20`, `get_bosch_edc17cp24`, `get_bosch_edc17cp49`, `get_bosch_edc17cp50`, `get_bosch_edc17cp74`, `get_bosch_mg1cs002`, `get_bosch_mg1cs003`, `get_bosch_mg1cs004`, `get_bosch_mg1cs005`, `get_bosch_mg1cs012`, `get_bosch_mg1uc008`, `get_bosch_mg1uc010`, `get_bosch_mevd1710`, `get_bosch_mevd1723`, `get_bosch_me7.10_x10xe`, `get_bosch_eds15.x`, `get_bosch_eds16.x` |
-| Siemens | `get_siemens_simos_3.1`, `get_siemens_simos_3.2`, `get_siemens_simos_5.2`, `get_siemens_simos_7.1`, `get_siemens_simos_7.3`, `get_siemens_simos_8`, `get_siemens_simos_8.4`, `get_siemens_simos_8.5`, `get_siemens_simos_10`, `get_siemens_simos_11`, `get_siemens_ske2xx`, `get_siemens_sw10sw20` |
-| Marelli | `get_marelli_4aa`, `get_marelli_4bb`, `get_marelli_4ab`, `get_marelli_4mj`, `get_marelli_4mk`, `get_marelli_4mm`, `get_marelli_4pb`, `get_marelli_4pp`, `get_marelli_4pr`, `get_marelli_4ps`, `get_marelli_mjd6f3`, `get_marelli_iaf` |
-| Continental / VDO | `get_continental_sid2000`, `get_continental_sid2010`, `get_continental_sid2020`, `get_continental_sid3000`, `get_continental_sid3010`, `get_continental_sid3020`, `get_continental_sid3030`, `get_continental_s3000` |
-| Denso | `get_denso_70f`, `get_denso_sh705` |
-| Delco | `get_delco_0pa6`, `get_delco_552`, `get_delco_6e8`, `get_delco_6ez`, `get_delco_6ezx` |
-| Delphi | `get_delphi_dt17`, `get_delphi_dt18`, `get_delphi_dt48`, `get_delphi_dt50` |
-| Melco | `get_melco_340` |
-| Eldor | `get_eldor_nemesis` |
-| Visteon | `get_visteon_dc101`, `get_visteon_dc409` |
-| MEMS | `get_mems_2_0`, `get_mems_2_0e` |
-| Trionic | `get_trionic_8`, `get_trionic_8_2` |
-| KTM | `get_ktm_2_1`, `get_ktm_2_2` |
-| Triumph | `get_triumph_2_2` |
-| ds | `get_ds_1_0` |
+| Bosch | `get_bosch_edc15`, `get_bosch_edc15_vag`, `get_bosch_edc15_dde3`, `get_bosch_edc15_fal`, `get_bosch_edc15_jeep`, `get_bosch_edc15_mercedes`, `get_bosch_edc16`, `get_bosch_edc16_bmw`, `get_bosch_edc16_plus_bmw`, `get_bosch_edc17`, `get_bosch_edc17_bmw`, `get_bosch_edc17_land_rover`, `get_bosch_edc17_volvo`, `get_bosch_dme7_1_bmw`, `get_bosch_me7_2_porsche`, `get_bosch_me7_3_2_ferrari`, `get_bosch_me7_8_porsche`, `get_bosch_me7_8_2_porsche`, `get_bosch_me7_9_10_fal`, `get_bosch_me7_x_vag`, `get_bosch_me9_2_bmw`, `get_bosch_me9_x_opel`, `get_bosch_me17_8_3_jaguar_landrover`, `get_bosch_med9_1_5_vag`, `get_bosch_med9_5_vag`, `get_bosch_med9_6_1_ferrari`, `get_bosch_med17_ducati`, `get_bosch_med17_ford`, `get_bosch_medv17x_psa_vag`, `get_bosch_medv17x_vag_tprot`, `get_bosch_mev1746_bmw`, `get_bosch_mss60_65_bmw`, `get_bosch_mss70_msv70_bmw`, `get_bosch_msv80_msd80_bmw`, `get_bosch_mv946_bmw`, `get_bosch_bmsk` |
+| Marelli | `get_marelli_iaw15M`, `get_marelli_iaw5SM`, `get_marelli_iaw7SM`, `get_marelli_8gxx`, `get_marelli_mjd`, `get_marelli_mj8DF` |
+| Siemens | `get_siemens_ms41`, `get_siemens_ms42`, `get_siemens_ms43`, `get_siemens_ms45`, `get_siemens_ms46`, `get_siemens_mss50_52_54`, `get_siemens_sid201`, `get_siemens_sid208`, `get_siemens_sid802_sid804_sid901_ford`, `get_siemens_simos10_vag`, `get_siemens_simos12_simos18_vag`, `get_siemens_sdi3`, `get_siemens_ppd_vag` |
+| Continental / VDO | `get_continental_M3C_ducati`, `get_continental_sdi6_7_8_9_porsche`, `get_continental_sid902_ford`, `get_continental_ems24xx_ford`, `get_continental_5wy8_ford`, `get_continental_sim2k_24x_kia` |
+| Denso | `get_denso_toyota`, `get_denso_sh705x_denso`, `get_denso_necnbd_toyota`, `get_denso_land_rover`, `get_denso_opel`, `get_denso_mitsubishi`, `get_denso_vea_volvo`, `get_mazda_denso` |
+| Delphi | `get_delphi_dcm_3_5_ford`, `get_delphi_dcm6_2_vag` |
+| Delco | `get_delco_exx_opel`, `get_delco_e98_opel` |
+| Melco | `get_melco_ducati` |
+| Eldor | `get_eldor_mvagusta` |
+| Visteon | `get_visteon_dcu102` |
+| MEMS | `get_mems_td5` |
+| Trionic | `get_trionic_78_saab` |
+| KTM | `get_KTM` |
+| Triumph | `get_triumph_all` |
+| Ford | `get_eecv6_ford` |
+| Lotus | `get_efi_lotus` |
+| John Deere | `get_phoenix_john_deere` |
 
-## References and what they mean
+## The two that matter here: `iaw7SM` and `iaw5SM`
 
-`PWGChecksum.dll` imports **`Cktrl.dll`**, which the installer does not
-ship — the control layer lives outside this payload, so the getters are
-inventory, not a callable stack. **`PWGECUInterface.dll` does not appear
-anywhere in the installer** (payload or extracted tree); an earlier note
-that listed it has been corrected — the interface layer is not part of this
-package at all.
+The census contains `get_marelli_iaw7SM` and `get_marelli_iaw5SM` — the exact
+two Marelli families GuzziOnBoard computes program-frame checksums for. That is
+a real corroboration of the family split this project already implements, and it
+was previously invisible because the old table listed neither.
 
-Nothing here loads, executes or validates any of these families; the names
-are what the shipped DLL declares, read from its export table and strings.
-Whether a given `get_<ecu>` actually computes a correct checksum for its
-ECU is exactly the question `docs/CHECKSUM_PLUGINS.md` keeps open, and it
-is not settled by the installer's own inventory.
+It is worth being precise about what it does **not** buy:
+
+* Every one of the 83 getters has `il_size = 0`. They are `extern` P/Invoke
+  properties — the dispatcher is in IL, the arithmetic is not.
+* The single native import is **`Cktrl.dll`**, and `Cktrl.dll` is **not in this
+  installer**. `SetDLLPath` / `SetDLLPath_DS` only point the loader at it.
+* So Dimsport's own checksum length is supplied *to* the native layer, not
+  derived here. The suite's only region-length symbol is the flat token
+  `CKS_LENGHT`, alongside `Errore checksum` / `Verifica checksum in corso...`
+  and `get_IDS_VERIFY_CKS` / `get_ERR_CKS`.
+
+The 7SM and 5SM regions in `guzzionboard/xdfs/checksum_regions.json` remain
+this project's own derivations. Nothing in this Installer supplies them, and
+no `get_<ecu>` here was ever executed.
+
+## Access control is a remote call, not a local algorithm
+
+PWG III does have a seed/key unlock, and it is **not** implemented locally.
+`PWGService.dll` and its generated `PWGService.XmlSerializers.dll` carry an
+ASMX/SOAP service reference (`PWGService.ServiceReference.pwg3service`) pointed
+at `http://www.alientech.to/`. Three operations are the access control:
+
+```
+Int64 getseed()                                   // fetch the ECU seed
+Int32 auth(System.String, Byte[])                 // submit the key
+UInt32 unlock(System.String, UInt32, Byte[])      // unlock the ECU
+```
+
+They sit beside the licence and credit operations (`get_lic`, `assign_lic`,
+`trasfer_credit`, `get_cred_pro`, `get_cred_coder`, `generate_cfg_coder`). The
+tool asks the vendor for a key; it does not compute one. That is a licence
+boundary, not a technical one, and it is stated here as a fact about the
+architecture rather than as a gap in this project's capability.
+
+## What ships
+
+The payload also carries `PWGCommand.dll` (the transport: `HidLibrary` USB HID,
+section-based transfer guarded by CRC32, with `ERR_CKS` / `ERR_CRC` /
+`SECTION_MISMATCH` / `SECTION_NOT_SUPPORTED_FOR_WRITE` outcomes), `PWGUser.exe`,
+`PWGResources.dll`, `PWGCommonResources.dll`, ten satellite resource
+assemblies, `Updater.exe`, and Italian/English language tables.
+
+Rexxer's own subsystem names, from `PWGCommand`'s metadata:
+
+```
+PWGCOMMAND  PWGSERVICE  PWGSTRUCTURE  PWGTEMPLATE  PWGDATALOGGING
+PWGBACKUPDEFS  PWGVEHICLELIST  PWGTYPE  PWGU  PWGIII
+```
+
+**`PWGECUInterface.dll` does not appear anywhere in the installer**, in the
+payload or the extracted tree. `Cktrl.dll` appears exactly once, as an import
+string inside `PWGChecksum.dll` itself — it is not shipped, so it is expected to
+arrive by another route.
+
+## Limits
+
+* The census is metadata, not behaviour. No `get_<ecu>` was called, and whether
+  any computes a correct checksum for its ECU is still open — that question lives
+  in `docs/CHECKSUM_PLUGINS.md` and is not settled by an inventory.
+* Blocks 2, 3, 5 and 6 of the container are truncated mid-stream and decode to
+  partial assemblies; every fact above comes from blocks 008 (checksum),
+  007 (command), 009 (resources), 010 (service), 012 (serializers) and 002,
+  all of which decode completely.
+* Nothing here is integrated into a reader, writer or protocol. `iaw7SM` being
+  *named* changes no number in `tune_readiness.readiness_report()`.

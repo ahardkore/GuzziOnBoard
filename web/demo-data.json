@@ -52173,6 +52173,38 @@
    "checksum",
    "flash"
   ],
+  "checksum_corroboration": {
+   "7sm": [
+    {
+     "vendor": "rexxer-pwg3",
+     "product": "Rexxer EVO User (PWG III, Dimsport)",
+     "source_module": "PWGChecksum.dll",
+     "computed_in_installer": false,
+     "vendor_name": "get_marelli_iaw7SM",
+     "in_image": true
+    }
+   ],
+   "5am": [
+    {
+     "vendor": "rexxer-pwg3",
+     "product": "Rexxer EVO User (PWG III, Dimsport)",
+     "source_module": "PWGChecksum.dll",
+     "computed_in_installer": false,
+     "vendor_name": "get_marelli_iaw5SM",
+     "in_image": false
+    }
+   ],
+   "15m": [
+    {
+     "vendor": "rexxer-pwg3",
+     "product": "Rexxer EVO User (PWG III, Dimsport)",
+     "source_module": "PWGChecksum.dll",
+     "computed_in_installer": false,
+     "vendor_name": "get_marelli_iaw15M",
+     "in_image": true
+    }
+   ]
+  },
   "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
  }
 }

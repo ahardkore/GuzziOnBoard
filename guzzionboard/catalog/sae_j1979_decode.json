@@ -1,0 +1,217 @@
+{
+  "schema": "guzzionboard.sae-j1979-decode/v1",
+  "note": "SAE J1979 Mode 01 scaling for the PIDs the generic OBD paths request. Read from the channel catalog embedded in TunerPro RT 6.0.540's ELM327PlugIn.dll (105 rows, one per channel), itself the trade's transcription of the published SAE J1979 formula table. Only the rows for PIDs GuzziOnBoard actually requests are carried here. Every value is the standard SAE scaling - this catalog adds no vendor interpretation and no bike-specific claim: a PID answered by a Guzzi still has to be checked against the dash or a known-good capture before it is trusted.",
+  "source": {
+    "artifact": "ELM327PlugIn.dll",
+    "from": "SetupTunerProRT_v6_0_540.exe",
+    "installer_sha256": "741b0a1c",
+    "catalog_rows_in_module": 105,
+    "documentation": "docs/REXXER_PWG_GAP.md",
+    "corroborates": "SAE J1979 / ISO 15031-5 Mode 01 scaling, which is a published standard; the module is a transcription, not an authority"
+  },
+  "columns": {
+    "bytes": "reply payload length the ECU must return for this PID",
+    "unsigned": "true when the raw field is read big-endian unsigned; false when the same bytes are signed",
+    "divisor": "integer divisor applied after widening to a float, or null",
+    "offset": "constant added after the divide",
+    "factor": "constant multiplier applied after the divide and offset, or null",
+    "unit": "engineering unit of the result"
+  },
+  "pids": [
+    {
+      "pid": 4,
+      "name": "Calculated Engine Load",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": 2.55,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "%"
+    },
+    {
+      "pid": 5,
+      "name": "Coolant Temperature",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": -40.0,
+      "factor": null,
+      "unit": "C"
+    },
+    {
+      "pid": 6,
+      "name": "Short Term Fuel Trim Bank 1",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": 1.28,
+      "offset": -100.0,
+      "factor": null,
+      "unit": "%"
+    },
+    {
+      "pid": 11,
+      "name": "Intake Manifold Pressure",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "kPa"
+    },
+    {
+      "pid": 12,
+      "name": "Engine RPM",
+      "bytes": 2,
+      "unsigned": true,
+      "divisor": 4.0,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "RPM"
+    },
+    {
+      "pid": 13,
+      "name": "Vehicle Speed",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "km/h"
+    },
+    {
+      "pid": 14,
+      "name": "Timing Advance",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": 2.0,
+      "offset": -64.0,
+      "factor": null,
+      "unit": "deg",
+      "note": "SAE J1979: X/2-64. The raw field is unsigned; the formula carries the -64."
+    },
+    {
+      "pid": 15,
+      "name": "Intake Air Temperature",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": -40.0,
+      "factor": null,
+      "unit": "C"
+    },
+    {
+      "pid": 17,
+      "name": "Throttle Position",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": 2.55,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "%"
+    },
+    {
+      "pid": 31,
+      "name": "Run Time Since Start",
+      "bytes": 2,
+      "unsigned": true,
+      "divisor": null,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "s"
+    },
+    {
+      "pid": 47,
+      "name": "Fuel Level",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": 2.55,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "%"
+    },
+    {
+      "pid": 51,
+      "name": "Barometric Pressure",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "kPa"
+    },
+    {
+      "pid": 66,
+      "name": "Control Module Voltage",
+      "bytes": 2,
+      "unsigned": true,
+      "divisor": 1000.0,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "V"
+    },
+    {
+      "pid": 92,
+      "name": "Engine Oil Temperature",
+      "bytes": 1,
+      "unsigned": true,
+      "divisor": null,
+      "offset": -40.0,
+      "factor": null,
+      "unit": "C"
+    },
+    {
+      "pid": 94,
+      "name": "Engine Fuel Rate",
+      "bytes": 2,
+      "unsigned": true,
+      "divisor": 20.0,
+      "offset": 0.0,
+      "factor": null,
+      "unit": "L/h"
+    }
+  ],
+  "alternate_units": [
+    {
+      "pid": 5,
+      "unit": "F",
+      "factor": 1.8,
+      "offset_after": 32.0
+    },
+    {
+      "pid": 15,
+      "unit": "F",
+      "factor": 1.8,
+      "offset_after": 32.0
+    },
+    {
+      "pid": 92,
+      "unit": "F",
+      "factor": 1.8,
+      "offset_after": 32.0
+    },
+    {
+      "pid": 13,
+      "unit": "mph",
+      "factor": 0.621371,
+      "offset_after": 0.0
+    },
+    {
+      "pid": 11,
+      "unit": "psi",
+      "factor": 0.145038,
+      "offset_after": 0.0
+    },
+    {
+      "pid": 51,
+      "unit": "psi",
+      "factor": 0.145038,
+      "offset_after": 0.0
+    },
+    {
+      "pid": 94,
+      "unit": "gal/h",
+      "factor": 0.264172,
+      "offset_after": 0.0
+    }
+  ]
+}

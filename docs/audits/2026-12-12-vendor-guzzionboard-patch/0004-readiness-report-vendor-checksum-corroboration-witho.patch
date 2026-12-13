@@ -1,0 +1,221 @@
+From 210b71f64f14f4aac1e89b68ad3c237ef7887b04 Mon Sep 17 00:00:00 2001
+From: REA audit <audit@example.invalid>
+Date: Sat, 12 Dec 2026 18:44:42 +0000
+Subject: [PATCH 4/6] readiness: report vendor checksum corroboration without
+ counting it
+
+Rexxer's PWGChecksum.dll declares get_marelli_iaw7SM, iaw5SM and iaw15M -- the
+three Marelli families this project already computes or routes. Until now that
+agreement lived only in prose, because nothing machine-readable recorded it.
+
+Adds catalog/vendor_checksum_corroboration.json, keyed by this project's
+definition family id, carrying the vendor name, the module and its sha256, and
+a computed_in_installer flag that is False for Rexxer because every getter is
+extern and Cktrl.dll is not shipped. readiness_report() surfaces it in its own
+top-level 'checksum_corroboration' key, outside 'summary', so it can never be
+read as a count of working checksums.
+
+The distinction the catalog exists to keep: a vendor naming a family is evidence
+that a checksum exists and that someone computes it. It supplies no region, no
+algorithm, no store address and no test vector. No stage of the build consults
+it. The 5AM entry is marked in_image:false because it agrees with
+FAMILY_CHECKSUMS that the value travels in the programming frame.
+
+tunable_offline 12, profiles 46, flash_open 0 -- unchanged, and a test asserts
+the corroboration stays out of every count.
+---
+ .../vendor_checksum_corroboration.json        | 42 +++++++++++++
+ guzzionboard/tune_readiness.py                | 63 +++++++++++++++++++
+ tests/test_tune_readiness.py                  | 45 +++++++++++++
+ 3 files changed, 150 insertions(+)
+ create mode 100644 guzzionboard/catalog/vendor_checksum_corroboration.json
+
+diff --git a/guzzionboard/catalog/vendor_checksum_corroboration.json b/guzzionboard/catalog/vendor_checksum_corroboration.json
+new file mode 100644
+index 0000000..b826253
+--- /dev/null
++++ b/guzzionboard/catalog/vendor_checksum_corroboration.json
+@@ -0,0 +1,42 @@
++{
++  "schema": "guzzionboard.vendor-checksum-corroboration/v1",
++  "note": "Which third-party tuning tools name a checksum for which ECU family, read from the bytes of their shipped installers. This is EVIDENCE THAT A FAMILY'S CHECKSUM EXISTS AND IS COMPUTED BY SOMEONE, and nothing more: it supplies no region, no algorithm, no store address and no test vector. It never feeds a build. Its one use is to answer 'does this project's family split match what the trade does', which was previously unanswerable outside GuzziOnBoard's own reasoning. A family listed here with bytes:false is named by the vendor and still not computed here.",
++  "vendors": [
++    {
++      "vendor": "rexxer-pwg3",
++      "product": "Rexxer EVO User (PWG III, Dimsport)",
++      "installer": "SetupRexxer-EVO-User.exe",
++      "installer_bytes": 2556112,
++      "installer_sha256": "0b1b33d5d8c760a10e29d6d45a6bf93d17cef62915e179ca5c5feb178bdd9c0e",
++      "computed_in_installer": false,
++      "why_not": "Every getter is an extern P/Invoke property (il_size = 0). The single native import is Cktrl.dll, which the installer does not ship. The suite's only region-length symbol is the flat token CKS_LENGHT, so the length is supplied to the native layer rather than derived.",
++      "source_module": {
++        "name": "PWGChecksum.dll",
++        "bytes": 11782,
++        "sha256": "d9cb83383923f0be4a75c19f445b5dc844d065bd455552c4d43b135f90d86cd3",
++        "method_count": 88,
++        "getter_count": 83,
++        "documentation": "docs/REXXER_PWG_RESEARCH.md"
++      },
++      "families": [
++        {
++          "family": "7sm",
++          "vendor_name": "get_marelli_iaw7SM",
++          "in_image": true,
++          "documents": "docs/REXXER_PWG_RESEARCH.md"
++        },
++        {
++          "family": "5am",
++          "vendor_name": "get_marelli_iaw5SM",
++          "in_image": false,
++          "note": "Named by the vendor alongside iaw7SM. GuzziOnBoard sends the 5AM value in the programming frame, so in_image is false here for the same reason it is false in FAMILY_CHECKSUMS: nothing is stored on disk to certify."
++        },
++        {
++          "family": "15m",
++          "vendor_name": "get_marelli_iaw15M",
++          "in_image": true
++        }
++      ]
++    }
++  ]
++}
+diff --git a/guzzionboard/tune_readiness.py b/guzzionboard/tune_readiness.py
+index a9c89c1..0d0e628 100644
+--- a/guzzionboard/tune_readiness.py
++++ b/guzzionboard/tune_readiness.py
+@@ -28,6 +28,7 @@ renders is not a licence to program an ECU, and the API says so in the payload.
+ """
+ from __future__ import annotations
+ 
++import json
+ import re
+ from functools import lru_cache
+ from pathlib import Path
+@@ -1279,6 +1280,61 @@ def family_coverage(make: str) -> dict[str, Any] | None:
+     }
+ 
+ 
++_CORROBORATION_PATH = (
++    Path(__file__).resolve().parent / "catalog" / "vendor_checksum_corroboration.json"
++)
++
++
++@lru_cache(maxsize=1)
++def vendor_checksum_corroboration() -> dict[str, Any]:
++    """Which third-party tools name a checksum for which family, by family id.
++
++    Keyed by this project's family id, so a caller holding a profile can look up
++    whether the trade computes a checksum for it. This is corroboration that a
++    checksum *exists and is computed by someone*, and nothing else: the catalog
++    it reads supplies no region, algorithm, store address or test vector, and no
++    stage of the build consults it. A family present here with ``in_image`` false
++    is named by the vendor and still sends its value in the programming frame,
++    which is the same split ``FAMILY_CHECKSUMS`` draws.
++    """
++    try:
++        raw = json.loads(_CORROBORATION_PATH.read_text(encoding="utf-8"))
++    except (OSError, ValueError):
++        return {"vendors": [], "families": {}}
++    by_family: dict[str, list[dict[str, Any]]] = {}
++    for vendor in raw.get("vendors") or ():
++        identity = {
++            "vendor": vendor.get("vendor"),
++            "product": vendor.get("product"),
++            "source_module": (vendor.get("source_module") or {}).get("name"),
++            "computed_in_installer": bool(vendor.get("computed_in_installer")),
++        }
++        for entry in vendor.get("families") or ():
++            family = entry.get("family")
++            if not family:
++                continue
++            by_family.setdefault(str(family), []).append({
++                **identity,
++                "vendor_name": entry.get("vendor_name"),
++                "in_image": bool(entry.get("in_image")),
++            })
++    return {"vendors": [v.get("vendor") for v in raw.get("vendors") or ()],
++            "families": by_family}
++
++
++def checksum_corroboration(profile_id: str) -> list[dict[str, Any]]:
++    """Third-party corroboration for a profile's family, or an empty list.
++
++    The catalog is keyed by this project's *definition family* id (``7sm``,
++    ``5am``, ``15m``), which is also the profile id for those families, so the
++    lookup is direct.  ``checksum_families`` is deliberately not used here: it
++    answers a different question (which in-image *algorithm* runs) and returns
++    names like ``marelli_7sm`` that are not keys in this catalog.
++    """
++    table = vendor_checksum_corroboration()["families"]
++    return [dict(hit, family=profile_id) for hit in table.get(profile_id, ())]
++
++
+ def readiness_report() -> dict[str, Any]:
+     """Every make the catalog maps, with each stage's verdict and blocker."""
+     catalog = load_catalog()
+@@ -1320,6 +1376,13 @@ def readiness_report() -> dict[str, Any]:
+             "orphan_definitions": orphan_definitions(),
+         },
+         "stages": list(STAGES),
++        # Corroboration is reported next to the counts, never folded into them:
++        # a vendor naming a family does not make this project compute it, and
++        # nothing here changes tunable_offline.
++        "checksum_corroboration": {
++            family: entries
++            for family, entries in vendor_checksum_corroboration()["families"].items()
++        },
+         "note": (
+             "Offline editing means an image can be edited and checksum-repaired on "
+             "this machine. A model routed to an editable family is not necessarily "
+diff --git a/tests/test_tune_readiness.py b/tests/test_tune_readiness.py
+index 0b51f73..a4ecbdd 100644
+--- a/tests/test_tune_readiness.py
++++ b/tests/test_tune_readiness.py
+@@ -1959,3 +1959,48 @@ def test_the_bench_says_which_calibrations_an_algorithm_does_not_cover(capsys):
+     yamaha = families["yamaha_kline_research"]
+     assert yamaha["covers_sizes"] == [1048576, 917504]
+     assert yamaha["uncovered"]
++
++
++def test_vendor_corroboration_is_evidence_and_never_a_count():
++    """A vendor naming a family must not move any readiness number.
++
++    Rexxer's PWGChecksum.dll declares get_marelli_iaw7SM / iaw5SM / iaw15M. The
++    catalog records that as corroboration only: it supplies no region, no
++    algorithm and no test vector, and the report keeps it in its own section.
++    """
++    from guzzionboard import tune_readiness as tr
++
++    report = tr.readiness_report()
++    before = report["summary"]
++    # Its own top-level section, deliberately outside "summary" so it cannot be
++    # mistaken for a count of anything.
++    corroboration = report["checksum_corroboration"]
++    assert set(corroboration) == {"7sm", "5am", "15m"}
++
++    seven = corroboration["7sm"][0]
++    assert seven["vendor_name"] == "get_marelli_iaw7SM"
++    # The vendor computes it somewhere; this installer does not ship the code.
++    assert seven["computed_in_installer"] is False
++
++    # The 5AM entry must agree with FAMILY_CHECKSUMS that its value is not on disk.
++    assert corroboration["5am"][0]["in_image"] is False
++    assert "5am" in tr.FAMILY_CHECKSUMS
++
++    # No stage consults corroboration, so the headline numbers are untouched.
++    assert before["tunable_offline"] == 12
++    assert before["flash_open"] == 0
++    # And the corroboration is not folded into any count: every summary field is
++    # a number, a list of names or a mapping of its own, never a checksum entry.
++    assert "checksum_corroboration" not in before
++
++
++def test_checksum_corroboration_lookup_is_by_family_id():
++    from guzzionboard import tune_readiness as tr
++
++    assert tr.checksum_corroboration("7sm")[0]["vendor"] == "rexxer-pwg3"
++    # A profile with no corroboration reports none rather than borrowing another.
++    assert tr.checksum_corroboration("miug3") == []
++    # checksum_families answers a different question and returns algorithm names,
++    # which are deliberately not keys in the corroboration catalog.
++    assert tr.checksum_families("7sm") == ["marelli_7sm"]
++    assert "marelli_7sm" not in tr.vendor_checksum_corroboration()["families"]

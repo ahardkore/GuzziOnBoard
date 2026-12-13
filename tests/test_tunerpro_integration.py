@@ -111,7 +111,15 @@ def test_complete_buell_decodes_are_available_in_ui():
     assert 'id="buellRuntimeFull"' in html and 'id="buellImportFull"' in html
 
 
-def test_rexxer_reference_is_current_and_preserves_count_conflict():
+def test_rexxer_reference_is_current_and_matches_the_measured_census():
+    """The index is rebuilt from the doc and pinned to the DLL's method census.
+
+    83 getters + CalcolaChecksum + SetDLLPath + SetDLLPath_DS + two constructors
+    = 88 methods, read from the shipped PWGChecksum.dll (11,782 B, sha256
+    d9cb8338...). The previous 108-name table shared no name with this DLL; the
+    families it claimed (get_marelli_4aa, get_bosch_motronic_5.2, ...) must stay
+    out, including any that only ever existed in that table.
+    """
     import importlib.util
 
     spec = importlib.util.spec_from_file_location('rexxer_index', ROOT / 'scripts/build_rexxer_reference.py')
@@ -120,10 +128,17 @@ def test_rexxer_reference_is_current_and_preserves_count_conflict():
     raw = (ROOT / 'web/rexxer-reference.json').read_text(encoding='utf-8')
     assert raw == module.build()
     data = json.loads(raw)
-    assert data['reported_prose_count'] == 84
-    assert data['table_count'] == len(data['entries']) == 108
-    assert len({item['name'] for item in data['entries']}) == 108
-    assert any(item['name'] == 'get_marelli_4aa' for item in data['entries'])
+    assert data['getter_count'] == len(data['entries']) == 83
+    assert data['method_count'] == 88
+    assert len({item['name'] for item in data['entries']}) == 83
+    assert data['dll']['bytes'] == 11782
+    assert data['dll']['sha256'] == 'd9cb83383923f0be4a75c19f445b5dc844d065bd455552c4d43b135f90d86cd3'
+    names = {item['name'] for item in data['entries']}
+    # The two Marelli families this project computes program-frame checksums for.
+    assert {'get_marelli_iaw7SM', 'get_marelli_iaw5SM'} <= names
+    # Names from the withdrawn table must not resurface.
+    for stale in ('get_marelli_4aa', 'get_bosch_motronic_5.2', 'get_siemens_simos_3.1'):
+        assert stale not in names
 
 
 def test_rexxer_browser_search():

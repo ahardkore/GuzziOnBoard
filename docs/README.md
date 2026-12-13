@@ -63,7 +63,8 @@ snapshots at the end. Start with the first group.
 | [GuzziDiag binary analysis](GUZZIDIAG_BINARY_ANALYSIS.md) | The closed writers read: every family's checksum algorithm, per family, with addresses |
 | [Honda VFR research](HONDA_VFR_RESEARCH.md) | Source-scoped reads and what remains unimplemented |
 | [Buell DDFI research](BUELL_DDFI_RESEARCH.md) | The Delphi-derived Buell path |
-| [Rexxer PWG III](REXXER_PWG_RESEARCH.md) | What the Rexxer installer ships: the `PWGChecksum.dll` ECU-family getters and its out-of-payload references |
+| [Vendor tool gap analysis](REXXER_PWG_GAP.md) | What opening Rexxer, TunerPro and EcmSpy changed here, and the parts that measured zero |
+| [Rexxer PWG III](REXXER_PWG_RESEARCH.md) | What the Rexxer installer ships: the measured 83-getter `PWGChecksum.dll` census (including the Marelli `iaw7SM`/`iaw5SM` entries), the remote Alientech seed/key, and the out-of-payload `Cktrl.dll` |
 | [BikeStudio reference](BIKESTUDIO_REFERENCE.md) · [ECUbus Pro research](ECUBUS_PRO_RESEARCH.md) · [rusEFI and Power Vision](RUSEFI_AND_POWERVISION_RESEARCH.md) | Third-party tool references and their limits |
 | [Atlas-inspired workspace](ATLAS_INSPIRED_WORKSPACE.md) | Where the workspace layout came from |
 

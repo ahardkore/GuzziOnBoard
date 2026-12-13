@@ -9,8 +9,10 @@ global.fetch = async url => { assert.equal(url, 'rexxer-reference.json'); return
 require('../web/rexxer-reference.js');
 (async () => {
   await e.rexxerLoad.handlers.click();
-  assert.match(e.rexxerOut.textContent, /108 distinct entries; source prose says 84/);
-  e.rexxerSearch.value = 'marelli_4aa'; e.rexxerSearch.handlers.input();
-  assert.match(e.rexxerOut.textContent, /1 match/); assert.match(e.rexxerOut.textContent, /get_marelli_4aa/);
-  assert.doesNotMatch(e.rexxerOut.textContent, /get_bosch_mg1/);
+  assert.match(e.rexxerOut.textContent, /83 getters of 88 methods/);
+  e.rexxerSearch.value = 'iaw7SM'; e.rexxerSearch.handlers.input();
+  assert.match(e.rexxerOut.textContent, /1 match/); assert.match(e.rexxerOut.textContent, /get_marelli_iaw7SM/);
+  // The families the old, fabricated table claimed must not appear anywhere.
+  e.rexxerSearch.value = 'motronic_5.2'; e.rexxerSearch.handlers.input();
+  assert.match(e.rexxerOut.textContent, /0 match/);
 })().catch(e => {console.error(e); process.exitCode = 1;});

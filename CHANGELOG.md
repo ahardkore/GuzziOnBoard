@@ -2,6 +2,12 @@
 
 ### Added
 
+- **Offline definitions for Suzuki GSX-R1000 32990-48L00 and Yamaha Aerox 155.**
+  These recovered files are unreviewed, separate from the bundled XDF catalog,
+  and selectable in the guided workflow. Readiness includes KTM and reports
+  table conflicts. A separate Triumph Keihin reader decodes raw fuel and
+  ignition tables offline. No ECU write path was enabled.
+
 - **Offline frame checksum comparison and Biketune research review.** Compare a
   selected byte range using sum-8, XOR or CRC-8/SAE-J1850 without ECU I/O. The
   imported research is unverified and its CAN flow-control/K-line conflation is

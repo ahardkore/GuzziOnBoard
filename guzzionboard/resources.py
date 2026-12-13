@@ -152,6 +152,24 @@ def data_root() -> Path:
     return user_home() / DATA_DIR_NAME
 
 
+def recovered_xdf_dir() -> Path:
+    """Definitions rebuilt from an attributable dump, shipped with the project.
+
+    Kept apart from ``authored-xdfs`` for the same reason that directory is kept
+    apart from the bundled library: the three tiers make different claims.  A
+    bundled definition is reviewed; an *authored* one was written by the
+    authoring tool against a profile; a **recovered** one was reconstructed from
+    a dump held elsewhere and is shipped read-only, so it is present for every
+    user rather than living in one user's home directory.
+
+    These files carry their own provenance - the ``AUTHORED, NOT REVIEWED``
+    marker and an ``AUTHORED FOR PROFILE:`` id parsed back out of the
+    description - so a recovered definition stays labelled after it is copied,
+    and nothing here can be mistaken for the reviewed archive.
+    """
+    return Path(__file__).resolve().parent / "recovered-xdfs"
+
+
 def sessions_dir() -> Path:
     return data_root() / "sessions"
 

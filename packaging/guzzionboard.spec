@@ -63,6 +63,7 @@ ICON = Path(
 datas = [
     (str(ROOT / "web"), "web"),
     (str(ROOT / "guzzionboard" / "catalog"), "guzzionboard/catalog"),
+    (str(ROOT / "guzzionboard" / "recovered-xdfs"), "guzzionboard/recovered-xdfs"),
     (str(ROOT / "guzzionboard" / "xdfs"), "guzzionboard/xdfs"),
     (str(ROOT / "vendor"), "vendor"),
     (str(SPEC_ROOT / "icons" / "guzzionboard.png"), "packaging/icons"),

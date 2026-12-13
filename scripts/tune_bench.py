@@ -107,8 +107,8 @@ def cmd_readiness(args) -> int:
           "by a shipped definition (that is the number with a table to open)")
     authored_only = summary.get("editable_on_authored_only") or []
     if authored_only:
-        print(f"  of the editable ones, {len(authored_only)} depend on a definition "
-              f"authored on this machine: {', '.join(authored_only)}")
+        print(f"  of the editable ones, {len(authored_only)} depend on an unreviewed "
+              f"authored or recovered definition: {', '.join(authored_only)}")
     print()
     for make in report["makes"]:
         if not make["startable"]:

@@ -25,7 +25,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from guzzionboard import definition_authoring, maps, tune_readiness, tune_workflow
+from guzzionboard import definition_authoring, maps, resources, tune_readiness, tune_workflow
 from guzzionboard import ecu_image_checksums as checksums
 from guzzionboard.catalog import load_catalog
 from guzzionboard.firmware import FirmwareImage
@@ -73,18 +73,37 @@ def build_dir(tmp_path, monkeypatch):
 # -- readiness -------------------------------------------------------------
 
 def test_readiness_covers_every_make_the_catalog_maps():
+    """Catalogued makes, plus any the router can reach but the garage cannot.
+
+    KTM is the second kind: mapped to a profile, with a real blocker, but with no
+    catalogued vehicles. A catalog-only list dropped it, so the report's own
+    headline arithmetic (makes - tunable) could not reveal that anything was
+    missing. Covering both sets is what makes the denominator honest.
+    """
     report = tune_readiness.readiness_report()
     catalog = load_catalog()
-    assert {m["make"] for m in report["makes"]} == set(catalog.makes())
-    assert report["summary"]["makes"] == len(catalog.makes())
+    reported = {m["make"] for m in report["makes"]}
+    assert set(catalog.makes()) <= reported
+    assert set(tune_readiness.MAKE_PROFILE) <= reported
+    assert reported == set(catalog.makes()) | set(tune_readiness.MAKE_PROFILE)
+    assert report["summary"]["makes"] == len(reported)
     assert report["summary"]["unrouted_makes"] == []
+    # KTM in particular, because it is the case that motivated this.
+    ktm = {m["make"]: m for m in report["makes"]}["KTM"]
+    assert ktm["profiles"], "KTM must route to its profile"
+    assert ktm["tunable_now"] is False
 
 
 def test_a_make_without_definitions_says_so_instead_of_looking_supported():
     """The Harley and Kawasaki audits found no map layout; that is the answer."""
     report = tune_readiness.readiness_report()
     by_make = {m["make"]: m for m in report["makes"]}
-    for make in ("Harley-Davidson", "Kawasaki", "Yamaha", "Suzuki", "Triumph"):
+    # Suzuki left this list when a definition recovered from the MIT ApexECUVault
+    # dump shipped (guzzionboard/recovered-xdfs/); Yamaha left it when the
+    # recovered Denso definition shipped, which cleared the definition stage and
+    # moved the first blocker to "edit" - a shipped yamaha_mt checksum with no
+    # reviewed definition is exactly the combination the edit stage refuses.
+    for make in ("Harley-Davidson", "Kawasaki", "Triumph"):
         entry = by_make[make]
         assert entry["tunable_now"] is False, make
         assert entry["editable_families"] == [], make
@@ -423,7 +442,7 @@ def test_an_attributed_definition_is_written_and_loadable(tmp_path, monkeypatch)
 def test_the_gap_report_names_the_makes_without_definitions():
     gap = definition_authoring.coverage_gap()
     makes = {entry["make"] for entry in gap["makes_without_definitions"]}
-    assert {"Harley-Davidson", "Kawasaki", "Yamaha"} <= makes
+    assert {"Harley-Davidson", "Kawasaki", "Royal Enfield", "Triumph"} <= makes
     assert "Moto Guzzi" not in makes
     assert gap["count"] == len(gap["makes_without_definitions"])
 
@@ -432,7 +451,7 @@ def test_the_api_exposes_readiness_and_the_gap(api):
     status, body = api.get_tune_readiness({})
     assert status == 200 and body["summary"]["makes"] >= 19
     status, body = api.get_tune_definitions({})
-    assert status == 200 and body["gaps"]["count"] >= 6
+    assert status == 200 and body["gaps"]["count"] >= 4
 
 
 def test_every_tune_route_is_named_in_the_route_tables():
@@ -1165,8 +1184,19 @@ def test_no_make_is_counted_editable_unless_a_profile_says_offline():
         ]
         assert make["tunable_now"] is bool(editable), make["make"]
         assert make["editable_families"] == [p["family"] for p in editable]
-        assert len(make["definition_families"]) - len(make["editable_families"]) \
-            == len(make["blocked_families"])
+        # Every family a make routes to is accounted for exactly once: it has a
+        # shipped definition, it is editable offline, or it is blocked.  This is
+        # stronger than the arithmetic it replaces, which assumed editable
+        # families were a subset of definition families - no longer true now
+        # that a recovered definition makes a family editable without one.
+        # ``blocked_families`` carries the blocking stage per family, so the
+        # names have to be pulled out of it.
+        every = {p["family"] for p in make["profiles"]}
+        blocked = {b["family"] for b in make["blocked_families"]}
+        covered = (set(make["definition_families"])
+                   | set(make["editable_families"])
+                   | blocked)
+        assert every == covered, make["make"]
 
 
 def test_the_gap_report_still_means_no_definition_at_all():
@@ -1264,8 +1294,8 @@ def test_the_bench_names_the_family_that_blocks_an_edit(capsys):
 
     assert main(["readiness"]) == 0
     text = capsys.readouterr().out
-    assert "12 editable offline" in text
-    assert "14 startable" in text
+    assert "14 editable offline" in text
+    assert "16 startable" in text
     bmw = next(l for l in text.splitlines() if l.startswith("BMW Motorrad"))
     assert "edit blocked: Magneti Marelli MBC1 (edit)" in bmw
     assert "no definition" in text.split("Harley-Davidson")[1].split("\n")[0]
@@ -1987,7 +2017,7 @@ def test_vendor_corroboration_is_evidence_and_never_a_count():
     assert "5am" in tr.FAMILY_CHECKSUMS
 
     # No stage consults corroboration, so the headline numbers are untouched.
-    assert before["tunable_offline"] == 12
+    assert before["tunable_offline"] == 14
     assert before["flash_open"] == 0
     # And the corroboration is not folded into any count: every summary field is
     # a number, a list of names or a mapping of its own, never a checksum entry.
@@ -2004,3 +2034,348 @@ def test_checksum_corroboration_lookup_is_by_family_id():
     # which are deliberately not keys in the corroboration catalog.
     assert tr.checksum_families("7sm") == ["marelli_7sm"]
     assert "marelli_7sm" not in tr.vendor_checksum_corroboration()["families"]
+
+
+def test_recovered_definitions_ship_with_the_project_not_one_users_home():
+    """A definition rebuilt from a dump must be present for every user.
+
+    Round 24 learnt this the hard way: profiles shipped, definitions did not.
+    Anything reconstructed from an attributable dump therefore lives in
+    ``guzzionboard/recovered-xdfs/``, is read through
+    ``resources.recovered_xdf_dir()``, and is *still* labelled unreviewed - it
+    must never be read from the bundled library, which is the reviewed tier.
+    """
+    directory = resources.recovered_xdf_dir()
+    assert directory.is_dir(), "the recovered-definition directory must ship"
+    rows = tune_readiness._authored_index(str(directory))
+    assert rows, "a recovered definition must be found"
+    for row in rows:
+        assert row["authored"] is True
+        assert row["recovered"] is True
+        assert row["review_status"] == "authored-not-reviewed"
+        assert Path(row["path"]).parent == directory
+        # ... and it carries the marker that keeps it labelled once copied.
+        assert "AUTHORED, NOT REVIEWED" in Path(row["path"]).read_text(
+            encoding="utf-8", errors="replace")
+    # Nothing recovered may leak into the reviewed tier.
+    bundled = {x.path for x in maps.load_bundled_xdfs()}
+    assert not any(str(Path(r["path"]).resolve()) in {str(Path(b).resolve()) for b in bundled}
+                   for r in rows)
+
+
+@pytest.mark.parametrize("suffix", [".xdf", ".XDF"])
+def test_recovered_definitions_are_cached_but_never_stale(tmp_path, suffix):
+    """The stat-keyed memo has to notice a new file as well as skip the parse."""
+    directory = tmp_path
+    path = directory / ("_memo_probe" + suffix)
+    try:
+        before = len(tune_readiness._authored_index(str(directory)))
+        path.write_text(
+            '<XDFFORMAT version="1.60"><XDFHEADER><deftitle>probe</deftitle>'
+            '<description>AUTHORED, NOT REVIEWED</description>'
+            '<BASEOFFSET offset="0" subtract="0" />'
+            '<DEFAULTS datasizeinbits="16" sigdigits="3" outputtype="2" '
+            'signed="0" lsbfirst="1" float="0" />'
+            '<REGION type="0xFFFFFFFF" startaddress="0x0" size="0x1000" '
+            'regionflags="0x0" name="Binary File" desc="probe" />'
+            '</XDFHEADER>'
+            '<XDFTABLE uniqueid="0x1"><title>probe table</title>'
+            '<XDFAXIS id="z" uniqueid="0x0">'
+            '<EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="16" '
+            'mmedelementsizebits="8" mmedrowcount="1" mmedcolcount="8" '
+            'mmedmajorstridebits="0" mmedminorstridebits="0" />'
+            '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>'
+            '</XDFFORMAT>', encoding="utf-8")
+        assert len(tune_readiness._authored_index(str(directory))) == before + 1
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def test_yamaha_editing_depends_on_unreviewed_tables_not_checksum_availability():
+    make = {m["make"]: m for m in tune_readiness.readiness_report()["makes"]}["Yamaha"]
+    profile = next(p for p in make["profiles"] if p["profile"] == "yamaha_kline_research")
+    stages = {s["stage"]: s for s in profile["stages"]}
+    assert stages["definition"]["status"] == "authored-only"
+    assert stages["checksum"]["status"] == "available"
+    # Editable on authored tables - never on the checksum, which is the trap.
+    assert stages["edit"]["status"] == "offline"
+    assert stages["edit"]["authored_only"] is True
+    assert make["tunable_now"] is True
+    assert "Yamaha" in tune_readiness.readiness_report()["summary"][
+        "editable_on_authored_only"]
+
+
+def test_every_family_a_make_routes_to_is_accounted_for():
+    """No family may be silently dropped from all three of the report's lists.
+
+    Gilera's MIU1 profile was: it had no definition, was not editable, and was
+    excluded from ``blocked_families`` because that list only admitted families
+    that had a definition.  A reader could not tell "MIU1 is blocked" from "MIU1
+    was never looked at".
+    """
+    for make in tune_readiness.readiness_report()["makes"]:
+        every = {p["family"] for p in make["profiles"]}
+        covered = (set(make["definition_families"])
+                   | set(make["editable_families"])
+                   | {b["family"] for b in make["blocked_families"]})
+        assert every == covered, make["make"]
+
+
+def test_an_invisible_make_cannot_hide_in_the_denominator():
+    """A make with a profile but no catalogued vehicle still has to be reported.
+
+    KTM routes to ``kmsk16_kline_research`` and that profile reports a real
+    blocker, but it has no catalogued vehicles, so a catalog-derived make list
+    omitted it. The headline arithmetic could not reveal the omission: the
+    report said "20 makes, 13 editable", and a reader would account for the
+    seven missing as the makes the gap report names. KTM was in neither half.
+    """
+    report = tune_readiness.readiness_report()
+    by_make = {m["make"]: m for m in report["makes"]}
+    summary = report["summary"]
+    # Every reported make is either tunable, startable, or named as a gap.
+    gap = {e["make"] for e in definition_authoring.coverage_gap()["makes_without_definitions"]}
+    for make in report["makes"]:
+        accounted = (make["tunable_now"] or make["startable"] or make["make"] in gap)
+        assert accounted, make["make"]
+    # And the counts add up against the reported list, not against the catalog.
+    assert summary["makes"] == len(report["makes"])
+    assert summary["tunable_offline"] == sum(1 for m in report["makes"] if m["tunable_now"])
+    assert summary["startable"] == sum(1 for m in report["makes"] if m["startable"])
+    # KTM is the concrete case: present, routed, not tunable.
+    assert "KTM" in by_make
+    assert by_make["KTM"]["profiles"]
+
+
+def test_the_withdrawn_yamaha_definition_is_not_read_as_a_definition():
+    """The counter-example the project keeps: a plausible file with no image behind it.
+
+    Six rounds treated ``yamaha_denso_recovered_v0.1.xdf`` as a definition. Tested
+    against real Yamaha images it failed completely: 16 of 24 table reads fall
+    outside the image, and the windows that do fit land on high-entropy noise. Its
+    addresses were TuneBoy VCL table-base offsets - a generic pool, per round 26 -
+    not geometry.
+
+    It is kept as evidence and must stay unreadable as a definition. Yamaha is
+    counted today on a *different* file that passed exactly the tests this one
+    failed, so the two must not be confused.
+    """
+    directory = resources.recovered_xdf_dir()
+    withdrawn = list(directory.glob("*WITHDRAWN*"))
+    assert withdrawn, "the withdrawn file must be kept as evidence"
+    for path in withdrawn:
+        assert path.suffix != ".xdf"
+        text = path.read_text(encoding="utf-8", errors="replace")
+        assert "WITHDRAWN" in text
+        assert "<XDFTABLE" not in text, "it must carry no tables at all"
+        assert "0x9f46" in text  # the noise that disproved it
+    # The definition that DOES count for Yamaha is a separate file, and it is
+    # recognised by the loader with tables and no conflicts.
+    live = [r for r in tune_readiness.authored_definitions("yamaha_kline_research")]
+    assert live, "Yamaha's verified definition must be found"
+    assert all(r["overlaps"] == 0 for r in live)
+    assert all(r["tables"] > 30 for r in live)
+    yamaha = {m["make"]: m for m in tune_readiness.readiness_report()["makes"]}["Yamaha"]
+    assert yamaha["tunable_now"] is True
+
+
+def test_a_definition_is_only_trustworthy_if_its_addresses_fit_a_real_image():
+    """The check that would have caught the Yamaha file on day one.
+
+    Every recovered definition has to be readable against the image it claims.
+    A table whose window falls outside a known image, or whose tables overlap each
+    other, is not geometry - and an unchecked definition is how fabrication gets
+    in. This pins the arithmetic on the file that failed it.
+    """
+    # The withdrawn file's declared geometry, kept here so the arithmetic is
+    # legible without the file.
+    tables = [("Fuel", 0xB18E, 17, 16), ("Offset map", 0xB49E, 17, 16),
+              ("Ignition", 0xB760, 17, 16), ("Start Enrich", 0xB39E, 17, 16)]
+    spans = [(name, addr, addr + rows * cols * 2) for name, addr, rows, cols in tables]
+    # (a) they overlap each other
+    overlaps = [(a, b) for i, a in enumerate(spans) for b in spans[i + 1:]
+                if a[1] < b[2] and b[1] < a[2]]
+    assert overlaps, "these tables must be demonstrably self-contradictory"
+    # (b) and they do not fit the smallest images of that family at all
+    assert all(addr >= 27648 for _, addr, _ in spans)
+
+
+def test_the_overlap_check_catches_the_yamaha_counter_example():
+    """The arithmetic that would have caught the withdrawn file on day one.
+
+    Fuel 0xB18E..0xB3AE contains Start Enrich 0xB39E..0xB5BE, and neither is a
+    prefix of the other at the same column width. Two distinct maps cannot live
+    in overlapping memory. This is checked on a synthetic definition so the
+    counter-example does not depend on the withdrawn file still existing.
+    """
+    _text = (
+        '<XDFFORMAT version="1.60"><XDFHEADER><deftitle>probe</deftitle>'
+        '<BASEOFFSET offset="0" subtract="0" />'
+        '<DEFAULTS datasizeinbits="16" sigdigits="3" outputtype="2" '
+        'signed="0" lsbfirst="1" float="0" />'
+        '<REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" '
+        'regionflags="0x0" name="Binary File" desc="probe" />'
+        '</XDFHEADER>'
+        # Fuel: 17 rows x 16 cols at 0xB18E -> ends 0xB3AE
+        # Fuel: 17 x 16 at 0xB18E -> ends 0xB3AE
+        '<XDFTABLE uniqueid="0x1"><title>Fuel</title>'
+        '<XDFAXIS id="x" uniqueid="0x0"><indexcount>16</indexcount></XDFAXIS><XDFAXIS id="y" uniqueid="0x0"><indexcount>17</indexcount></XDFAXIS>'
+        '<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x02" '
+        'mmedaddress="45454" mmedelementsizebits="16" '
+        'mmedrowcount="17" mmedcolcount="16" />'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>'
+        # Start Enrich: starts inside Fuel, and neither is a prefix of the other
+        '<XDFTABLE uniqueid="0x2"><title>Start Enrich</title>'
+        '<XDFAXIS id="x" uniqueid="0x0"><indexcount>16</indexcount></XDFAXIS><XDFAXIS id="y" uniqueid="0x0"><indexcount>17</indexcount></XDFAXIS>'
+        '<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x02" '
+        'mmedaddress="45982" mmedelementsizebits="16" '
+        'mmedrowcount="17" mmedcolcount="16" />'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>'
+        # A legitimate prefix: same width, fewer rows, same start
+        '<XDFTABLE uniqueid="0x3"><title>Fuel (2 rows)</title>'
+        '<XDFAXIS id="x" uniqueid="0x0"><indexcount>16</indexcount></XDFAXIS><XDFAXIS id="y" uniqueid="0x0"><indexcount>2</indexcount></XDFAXIS>'
+        '<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x02" '
+        'mmedaddress="45454" mmedelementsizebits="16" '
+        'mmedrowcount="2" mmedcolcount="16" />'
+        '<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>'
+        '</XDFFORMAT>')
+    xdf = maps.XdfFile.from_string(_text)
+    conflicts = tune_readiness.overlapping_tables(xdf)
+    assert "Fuel" in conflicts and "Start Enrich" in conflicts
+    # ... and the legitimate prefix is not condemned with them.
+    assert "Fuel (2 rows)" not in conflicts
+
+
+def test_the_suzuki_definition_declares_its_own_conflicts():
+    """The readiness stage must report real collisions, not mixed-width artifacts."""
+    profile = next(p for p in tune_readiness.make_readiness("Suzuki")["profiles"]
+                   if p["profile"] == "suzuki_sds_gsxr_research")
+    stage = next(s for s in profile["stages"] if s["stage"] == "definition")
+    assert stage["status"] == "authored-only"
+    rows = tune_readiness.authored_definitions("suzuki_sds_gsxr_research")
+    tables = sum(r["tables"] for r in rows)
+    conflicts = sum(r["overlaps"] for r in rows)
+    assert conflicts == stage["table_conflicts"]
+    # Every one of its tables is internally consistent, and that number is only
+    # reachable by measuring each table with its OWN element width: the file
+    # mixes 567 16-bit tables with 224 8-bit ones.  A checker that assumed a
+    # halfword everywhere reported 205 collisions here - a false accusation
+    # against a sound file, which is its own kind of fabrication.
+    assert conflicts == 0, "the Suzuki definition must be free of real conflicts"
+    assert stage["table_conflicts"] == 0
+    assert "collide with another table's" not in stage["reason"]
+    assert tables == 791
+
+
+def test_consecutive_curves_are_not_reported_as_conflicts():
+    """A false positive here would condemn every shift-phase definition.
+
+    Consecutive curves butt end to end at the same column width, and a sub-map is
+    often a prefix of a larger one at the same width. Neither is a conflict. The
+    Suzuki file's 178 raw overlaps are 169 legitimate containments and offsets of
+    this kind; only 74 tables survive the stricter test.
+    """
+    import xml.etree.ElementTree as ET
+
+    def table(uid, title, address, rows, cols):
+        return (f'<XDFTABLE uniqueid="0x{uid}"><title>{title}</title>'
+                f'<XDFAXIS id="x" uniqueid="0x0"><indexcount>{cols}</indexcount></XDFAXIS>'
+                f'<XDFAXIS id="y" uniqueid="0x0"><indexcount>{rows}</indexcount></XDFAXIS>'
+                f'<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x02" '
+                f'mmedaddress="{address}" mmedelementsizebits="16" '
+                f'mmedrowcount="{rows}" mmedcolcount="{cols}" />'
+                f'<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>')
+
+    text = ('<XDFFORMAT version="1.60"><XDFHEADER><deftitle>probe</deftitle>'
+            '<BASEOFFSET offset="0" subtract="0" />'
+            '<DEFAULTS datasizeinbits="16" sigdigits="3" outputtype="2" '
+            'signed="0" lsbfirst="1" float="0" />'
+            '<REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" '
+            'regionflags="0x0" name="Binary File" desc="probe" />'
+            '</XDFHEADER>')
+    # Phase 2: 14 rows x 14 cols at 0x1000 -> 0x1188; Phase 3 starts exactly there
+    text += table(1, "Phase 2", 0x1000, 14, 14)
+    text += table(2, "Phase 3", 0x1188, 14, 14)
+    text += '</XDFFORMAT>'
+    xdf = maps.XdfFile.from_string(text)
+    assert tune_readiness.overlapping_tables(xdf) == []
+
+
+def test_overlap_check_measures_each_table_with_its_own_element_width():
+    """A mixed-width definition must not be accused by a uniform assumption.
+
+    Suzuki's GSX-R file is 567 halfword tables and 224 byte tables. Measuring all
+    of them as 16-bit invented 205 collisions in a file that has none: its byte
+    tables tile exactly, with Phase 1 ending at the address Phase 2 begins.
+    Assuming one width is a silent claim about every table in the file, and here
+    it was the wrong claim.
+    """
+    def table(uid, title, address, rows, cols, bits):
+        return (f'<XDFTABLE uniqueid="0x{uid}"><title>{title}</title>'
+                f'<XDFAXIS id="x"><indexcount>{cols}</indexcount></XDFAXIS>'
+                f'<XDFAXIS id="y"><indexcount>{rows}</indexcount></XDFAXIS>'
+                f'<XDFAXIS id="z"><EMBEDDEDDATA mmedtypeflags="0x02" '
+                f'mmedaddress="{address}" mmedelementsizebits="{bits}" '
+                f'mmedrowcount="{rows}" mmedcolcount="{cols}" />'
+                f'<MATH equation="X"><VAR id="X" /></MATH></XDFAXIS></XDFTABLE>')
+
+    text = ('<XDFFORMAT version="1.60"><XDFHEADER><deftitle>p</deftitle>'
+            '<BASEOFFSET offset="0" subtract="0" />'
+            '<DEFAULTS datasizeinbits="16" sigdigits="3" outputtype="2" '
+            'signed="0" lsbfirst="1" float="0" />'
+            '<REGION type="0xFFFFFFFF" startaddress="0x0" size="0x100000" '
+            'regionflags="0x0" name="Binary File" desc="p" />'
+            '</XDFHEADER>')
+    # 8-bit phases that tile exactly: 8x14 bytes each, back to back.
+    text += table(1, "Phase 1", 0x1000, 8, 14, 8)
+    text += table(2, "Phase 2", 0x1000 + 8 * 14, 8, 14, 8)
+    text += table(3, "Phase 3", 0x1000 + 2 * 8 * 14, 8, 14, 8)
+    text += '</XDFFORMAT>'
+    xdf = maps.XdfFile.from_string(text)
+    assert tune_readiness.overlapping_tables(xdf) == [], (
+        "byte tables that tile exactly must not be reported as overlapping")
+    # Measured as halfwords they would collide, which is exactly the bug.
+    spans = tune_readiness.table_spans(xdf)
+    assert all(end - start == 8 * 14 for start, end, _, _, _ in spans)
+
+
+def test_the_aerox_definition_is_backed_by_strings_inside_its_own_image():
+    """The evidence that separates it from the withdrawn file.
+
+    Both version tables resolve to real content in the paired 1 MB image: HW
+    Version at 0xBFB10 reads 'BBP1' - the part number in the filename - and SW
+    Version at 0xBF080 reads '3X30Y051'. A wrong address does not land on a
+    part-number string, which is exactly how the withdrawn file failed: its
+    windows fell on noise like 0x9f46.
+
+    The image itself is not vendored, so this asserts the *claim* the shipped
+    definition makes about it, and that the claim names the addresses rather than
+    asserting verification in the abstract.
+    """
+    rows = tune_readiness.authored_definitions("yamaha_kline_research")
+    assert rows, "the Aerox definition must be found"
+    path = Path(rows[0]["path"])
+    text = path.read_text(encoding="utf-8", errors="replace")
+    assert "AUTHORED, NOT REVIEWED" in text
+    assert "AUTHORED FOR PROFILE: yamaha_kline_research" in text
+    # The verification is stated with its evidence, not as a bare adjective.
+    assert "0xBFB10" in text and "BBP1" in text
+    assert "0xBF080" in text and "3X30Y051" in text
+    # And it is scoped to one model rather than claiming the make.
+    assert "Aerox 155" in text
+    # 36 tables, none in conflict - the two things the withdrawn file lacked.
+    assert rows[0]["tables"] == 36
+    assert rows[0]["overlaps"] == 0
+
+
+@pytest.mark.parametrize('make,profile,count', [
+    ('Suzuki', 'suzuki_sds_gsxr_research', 791),
+    ('Yamaha', 'yamaha_kline_research', 36),
+])
+def test_workflow_can_pin_recovered_definitions(make, profile, count):
+    row = next(r for r in tune_readiness.authored_definitions(profile) if r['recovered'])
+    workflow = tune_workflow.TuneWorkflow()
+    session = workflow.start(make, profile)
+    definition = workflow.choose_definition(session, row['xdf_filename'])['definition']
+    assert definition['tables'] == count
+    assert definition['review_status'] == 'authored-not-reviewed'

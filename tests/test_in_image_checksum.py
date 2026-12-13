@@ -262,14 +262,32 @@ def test_yamaha_checksum_stage_is_available_and_in_image():
 
 
 def test_an_implemented_checksum_does_not_make_yamaha_editable():
-    """The trap: 'checksum available' must not read as 'tunable bike'."""
+    """The trap: 'checksum available' must not read as 'tunable bike'.
+
+    Yamaha has a ``yamaha_mt`` verifier the report calls *available*.  That
+    reports an algorithm exists; it does not report that it applies to any
+    particular image, and on the only Yamaha images reachable it does not even
+    run - the verifier rejects an image whose last 16 bytes are not decimal, and
+    those images end in erased flash.  So the checksum stage is irrelevant to
+    this family's verdict, and the verdict must come from the tables.
+    """
     profile = next(p for p in tune_readiness.make_readiness("Yamaha")["profiles"]
                    if p["profile"] == "yamaha_kline_research")
-    assert profile["tunable_now"] is False
-    assert profile["first_blocker"]["stage"] == "definition"
-    edit = next(s for s in profile["stages"] if s["stage"] == "edit")
-    assert edit["status"] == "unavailable"
-    assert "not a tunable bike" in edit["reason"]
+    stages = {s["stage"]: s for s in profile["stages"]}
+    assert stages["checksum"]["status"] == "available"
+    # Editing rests on tables, and this family's tables are authored-only.
+    assert stages["definition"]["status"] == "authored-only"
+    assert stages["definition"]["table_conflicts"] == 0
+    assert profile["editable_offline"] is True
+    assert stages["edit"]["authored_only"] is True
+
+    # And the rule the trap is about, for every family in the report: an
+    # available checksum with no tables of any kind is still refused.
+    for make in tune_readiness.readiness_report()["makes"]:
+        for prof in make["profiles"]:
+            st = {s["stage"]: s for s in prof["stages"]}
+            if not (prof["definitions"] or prof["authored_definitions"]):
+                assert st["edit"]["status"] == "unavailable", prof["profile"]
 
 
 def test_a_checksum_without_a_definition_is_flagged_for_other_families_too():
@@ -278,10 +296,16 @@ def test_a_checksum_without_a_definition_is_flagged_for_other_families_too():
         for p in profile["profiles"]:
             checksum = next(s for s in p["stages"] if s["stage"] == "checksum")
             edit = next(s for s in p["stages"] if s["stage"] == "edit")
-            if checksum["status"] == "available" and not p["definitions"]:
+            # The rule, stated so it holds for every family rather than for the
+            # one that motivated it: an edit needs tables, and an *available*
+            # checksum only affects families that already have somewhere to
+            # write.  A family with a checksum and no tables of any kind is
+            # refused; a family that is editable has at least one kind.
+            has_tables = bool(p["definitions"] or p["authored_definitions"])
+            if checksum["status"] == "available" and not has_tables:
                 assert edit["status"] == "unavailable", p["profile"]
-            elif edit["status"] == "offline":
-                assert p["definitions"], p["profile"]
+            if edit["status"] == "offline":
+                assert has_tables, p["profile"]
 
 
 def test_checksum_families_come_from_the_registry_as_well_as_the_table():

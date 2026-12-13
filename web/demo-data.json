@@ -45051,6 +45051,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -45266,6 +45267,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -45385,6 +45387,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -45464,6 +45467,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -45579,6 +45583,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -45903,6 +45908,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -46368,6 +46374,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -46503,6 +46510,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -46607,6 +46615,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -46675,6 +46684,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -46842,6 +46852,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -46942,6 +46953,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -47017,6 +47029,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -47071,6 +47084,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -47098,7 +47112,14 @@
     "model_count_named_by_a_definition": 2,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Magneti Marelli MIU1",
+      "profile": "miu1",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Harley-Davidson",
@@ -47333,6 +47354,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -47396,6 +47418,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -47414,7 +47437,20 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Harley Delphi CAN identity (research)",
+      "profile": "harley_delphi_can_uds",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
+      "profile": "harley_j1850_harleydroid",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Honda",
@@ -47759,6 +47795,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -47837,6 +47874,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -47916,6 +47954,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -47995,6 +48034,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48074,6 +48114,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48153,6 +48194,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48232,6 +48274,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48330,6 +48373,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48409,6 +48453,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -48538,6 +48583,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -48566,6 +48612,84 @@
       "profile": "mbc1",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     }
+    ]
+   },
+   {
+    "make": "KTM",
+    "brand": "ktm",
+    "models": [],
+    "model_count": 0,
+    "profiles": [
+     {
+      "profile": "kmsk16_kline_research",
+      "family": "Keihin KMSK16 K-Line (research)",
+      "display_name": "Keihin KMSK16 K-Line (candidate capture decode)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "reason": "Programming sequence not documented; security access is a supplier-specific secret not shipped."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Keihin KMSK16 K-Line (research)",
+      "profile": "kmsk16_kline_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -48678,6 +48802,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -48741,6 +48866,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -48804,6 +48930,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -48867,6 +48994,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -48930,6 +49058,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -48993,6 +49122,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -49056,6 +49186,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -49119,6 +49250,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -49337,7 +49469,56 @@
       "ZZR1400"
      ]
     },
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Kawasaki Versys 650 2012 (source-reported KDS)",
+      "profile": "kawasaki_versys650_2012",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "2006 Kawasaki ER-6n KDS (source-reported)",
+      "profile": "kawasaki_er6n_2006",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki KDS3-era CAN broadcast (research)",
+      "profile": "kawasaki_kds3_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki KDS K-Line (ECU-only research)",
+      "profile": "kawasaki_kds_generic_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki Ninja 650 / EX650 research (2023–2026)",
+      "profile": "kawasaki_ninja650_2023_2026",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki Ninja 7 Hybrid KWP-on-CAN (source-reported)",
+      "profile": "kawasaki_ninja7_hybrid",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki Z650 research (2023–2026)",
+      "profile": "kawasaki_z650_2023_2026",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki Ninja ZX-6R (636) research (2024–2026)",
+      "profile": "kawasaki_zx6r_636_2024_2026",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Malaguti",
@@ -49412,6 +49593,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -49617,6 +49799,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -49736,6 +49919,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -49871,6 +50055,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -49974,6 +50159,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -50093,6 +50279,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -50193,6 +50380,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -50261,6 +50449,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -50329,6 +50518,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "edit",
@@ -50380,6 +50570,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -50438,6 +50629,12 @@
       "profile": "p7",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "Marelli 11MP",
+      "profile": "11mp",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -50566,6 +50763,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -50785,6 +50983,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -50916,6 +51115,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -50987,6 +51187,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -51072,6 +51273,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51090,7 +51292,14 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Generic OBD-II 11-bit CAN (opt-in)",
+      "profile": "generic_obd_can_11bit",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Scomadi",
@@ -51164,6 +51373,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -51253,6 +51463,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51304,6 +51515,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51355,6 +51567,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51406,6 +51619,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51457,6 +51671,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51508,6 +51723,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51525,13 +51741,18 @@
       "stages": [
        {
         "stage": "definition",
-        "status": "missing",
+        "status": "authored-only",
         "definitions": 0,
-        "files": [],
+        "files": [
+         "suzuki_gsxr1000_32990-48L00_v0.1.xdf"
+        ],
         "research_only": 0,
-        "authored": 0,
-        "authored_files": [],
-        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+        "authored": 1,
+        "authored_files": [
+         "suzuki_gsxr1000_32990-48L00_v0.1.xdf"
+        ],
+        "table_conflicts": 0,
+        "reason": "no reviewed definition ships for this ECU family; the only tables available come from an authored, unreviewed definition, and every address in it is the author's claim"
        },
        {
         "stage": "image",
@@ -51541,9 +51762,9 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
-        "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "status": "offline",
+        "authored_only": true,
+        "reason": "named tables can be rendered, edited and diffed offline; nothing certifies the result, because this family ships no checksum implementation and the definition declares none"
        },
        {
         "stage": "checksum",
@@ -51558,12 +51779,28 @@
         "reason": "No memory or programming operations."
        }
       ],
-      "tunable_now": false,
-      "authored_definitions": [],
+      "tunable_now": true,
+      "editable_offline": true,
+      "authored_definitions": [
+       {
+        "xdf_filename": "suzuki_gsxr1000_32990-48L00_v0.1.xdf",
+        "family": "",
+        "profile": "suzuki_sds_gsxr_research",
+        "title": "Suzuki GSX-R1000 M7 32990-48L00 (32990-48L00) - ported from Hayabusa Gen3 (auto)",
+        "tables": 791,
+        "brand": "",
+        "review_status": "authored-not-reviewed",
+        "authored": true,
+        "recovered": true,
+        "research_only": false,
+        "catalogued": false,
+        "overlaps": 0
+       }
+      ],
       "first_blocker": {
-       "stage": "definition",
-       "status": "missing",
-       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       "stage": "checksum",
+       "status": "unavailable",
+       "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
       }
      },
      {
@@ -51610,6 +51847,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51619,16 +51857,63 @@
      }
     ],
     "unmapped": false,
-    "tunable_now": false,
-    "startable": false,
-    "authored_only_families": [],
-    "editable_families": [],
+    "tunable_now": true,
+    "startable": true,
+    "authored_only_families": [
+     "Suzuki GSX-R / Hayabusa SDS (research)"
+    ],
+    "editable_families": [
+     "Suzuki GSX-R / Hayabusa SDS (research)"
+    ],
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Suzuki GSX-R1000 2004 (source-reported SDS)",
+      "profile": "suzuki_gsxr1000_2004",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki SV650 2003–2005 (source-reported SDS)",
+      "profile": "suzuki_sv650_2003",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "2007 Suzuki SV650AK7 SDS (source-reported)",
+      "profile": "suzuki_sv650ak7_2007",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki V-Strom DL650XAL7 2017 (SDS research)",
+      "profile": "suzuki_dl650_2017_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki GSX-R600 2011 (source-reported SDS)",
+      "profile": "suzuki_gsxr600_2011",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki SDS K-Line (ECU-only research)",
+      "profile": "suzuki_sds_generic_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki Denso SuperH (GSX1300R 2008-2020 research pair)",
+      "profile": "suzuki_hayabusa_gen2_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Triumph",
@@ -51683,6 +51968,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51734,6 +52020,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51785,6 +52072,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -51803,7 +52091,26 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "2009 Triumph Bonneville 865 EFI (source-reported)",
+      "profile": "triumph_bonneville_865_2009",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Triumph CAN broadcast (research)",
+      "profile": "triumph_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "2012 Triumph Daytona 675 Keihin (source-reported)",
+      "profile": "triumph_daytona_675_2012",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Vespa",
@@ -51946,6 +52253,7 @@
        }
       ],
       "tunable_now": true,
+      "editable_offline": true,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "flash",
@@ -52000,6 +52308,7 @@
        }
       ],
       "tunable_now": false,
+      "editable_offline": false,
       "authored_definitions": [],
       "first_blocker": {
        "stage": "definition",
@@ -52024,7 +52333,14 @@
     "model_count_named_by_a_definition": 1,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Magneti Marelli MIU1",
+      "profile": "miu1",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Yamaha",
@@ -52064,13 +52380,18 @@
       "stages": [
        {
         "stage": "definition",
-        "status": "missing",
+        "status": "authored-only",
         "definitions": 0,
-        "files": [],
+        "files": [
+         "yamaha_aerox155_bbp_h594a_v0.1.xdf"
+        ],
         "research_only": 0,
-        "authored": 0,
-        "authored_files": [],
-        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+        "authored": 1,
+        "authored_files": [
+         "yamaha_aerox155_bbp_h594a_v0.1.xdf"
+        ],
+        "table_conflicts": 0,
+        "reason": "no reviewed definition ships for this ECU family; the only tables available come from an authored, unreviewed definition, and every address in it is the author's claim"
        },
        {
         "stage": "image",
@@ -52080,9 +52401,9 @@
        },
        {
         "stage": "edit",
-        "status": "unavailable",
-        "authored_only": false,
-        "reason": "the yamaha_mt checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
+        "status": "offline",
+        "authored_only": true,
+        "reason": "named tables can be rendered, edited and diffed offline"
        },
        {
         "stage": "checksum",
@@ -52100,20 +52421,40 @@
         "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
        }
       ],
-      "tunable_now": false,
-      "authored_definitions": [],
+      "tunable_now": true,
+      "editable_offline": true,
+      "authored_definitions": [
+       {
+        "xdf_filename": "yamaha_aerox155_bbp_h594a_v0.1.xdf",
+        "family": "",
+        "profile": "yamaha_kline_research",
+        "title": "Fuel",
+        "tables": 36,
+        "brand": "",
+        "review_status": "authored-not-reviewed",
+        "authored": true,
+        "recovered": true,
+        "research_only": false,
+        "catalogued": false,
+        "overlaps": 0
+       }
+      ],
       "first_blocker": {
-       "stage": "definition",
-       "status": "missing",
-       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       "stage": "flash",
+       "status": "blocked",
+       "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
       }
      }
     ],
     "unmapped": false,
-    "tunable_now": false,
-    "startable": false,
-    "authored_only_families": [],
-    "editable_families": [],
+    "tunable_now": true,
+    "startable": true,
+    "authored_only_families": [
+     "Yamaha K-Line research (MT / YZF / XSR / Tracer)"
+    ],
+    "editable_families": [
+     "Yamaha K-Line research (MT / YZF / XSR / Tracer)"
+    ],
     "definition_families": [],
     "models_named_by_a_definition": [],
     "model_count_named_by_a_definition": 0,
@@ -52123,8 +52464,8 @@
    }
   ],
   "summary": {
-   "makes": 20,
-   "tunable_offline": 12,
+   "makes": 21,
+   "tunable_offline": 14,
    "tunable_makes": [
     "Aprilia",
     "Buell",
@@ -52137,10 +52478,15 @@
     "Moto Morini",
     "Piaggio",
     "Scomadi",
-    "Vespa"
+    "Suzuki",
+    "Vespa",
+    "Yamaha"
    ],
-   "editable_on_authored_only": [],
-   "startable": 14,
+   "editable_on_authored_only": [
+    "Suzuki",
+    "Yamaha"
+   ],
+   "startable": 16,
    "startable_makes": [
     "Aprilia",
     "BMW Motorrad",
@@ -52155,11 +52501,13 @@
     "Moto Morini",
     "Piaggio",
     "Scomadi",
-    "Vespa"
+    "Suzuki",
+    "Vespa",
+    "Yamaha"
    ],
-   "profiles": 46,
+   "profiles": 47,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 278,
+   "models_routed_to_an_editable_family": 313,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -52205,6 +52553,6 @@
     }
    ]
   },
-  "note": "Offline editing means an image can be edited and checksum-repaired on this machine. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+  "note": "Offline editing does not guarantee checksum repair for a specific image. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
  }
 }

@@ -1,0 +1,42 @@
+{
+  "schema": "guzzionboard.vendor-checksum-corroboration/v1",
+  "note": "Which third-party tuning tools name a checksum for which ECU family, read from the bytes of their shipped installers. This is EVIDENCE THAT A FAMILY'S CHECKSUM EXISTS AND IS COMPUTED BY SOMEONE, and nothing more: it supplies no region, no algorithm, no store address and no test vector. It never feeds a build. Its one use is to answer 'does this project's family split match what the trade does', which was previously unanswerable outside GuzziOnBoard's own reasoning. A family listed here with bytes:false is named by the vendor and still not computed here.",
+  "vendors": [
+    {
+      "vendor": "rexxer-pwg3",
+      "product": "Rexxer EVO User (PWG III, Dimsport)",
+      "installer": "SetupRexxer-EVO-User.exe",
+      "installer_bytes": 2556112,
+      "installer_sha256": "0b1b33d5d8c760a10e29d6d45a6bf93d17cef62915e179ca5c5feb178bdd9c0e",
+      "computed_in_installer": false,
+      "why_not": "Every getter is an extern P/Invoke property (il_size = 0). The single native import is Cktrl.dll, which the installer does not ship. The suite's only region-length symbol is the flat token CKS_LENGHT, so the length is supplied to the native layer rather than derived.",
+      "source_module": {
+        "name": "PWGChecksum.dll",
+        "bytes": 11782,
+        "sha256": "d9cb83383923f0be4a75c19f445b5dc844d065bd455552c4d43b135f90d86cd3",
+        "method_count": 88,
+        "getter_count": 83,
+        "documentation": "docs/REXXER_PWG_RESEARCH.md"
+      },
+      "families": [
+        {
+          "family": "7sm",
+          "vendor_name": "get_marelli_iaw7SM",
+          "in_image": true,
+          "documents": "docs/REXXER_PWG_RESEARCH.md"
+        },
+        {
+          "family": "5am",
+          "vendor_name": "get_marelli_iaw5SM",
+          "in_image": false,
+          "note": "Named by the vendor alongside iaw7SM. GuzziOnBoard sends the 5AM value in the programming frame, so in_image is false here for the same reason it is false in FAMILY_CHECKSUMS: nothing is stored on disk to certify."
+        },
+        {
+          "family": "15m",
+          "vendor_name": "get_marelli_iaw15M",
+          "in_image": true
+        }
+      ]
+    }
+  ]
+}

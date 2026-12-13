@@ -1,0 +1,35 @@
+{
+  "schema": "guzzionboard.checksum-regions/v1",
+  "note": "Measured <XDFCHECKSUM> geometry for vendored definitions that declare none. Applied at load time so the vendored file stays byte-identical to the upstream mirror that tests/test_vendor_mirror.py pins.",
+  "regions": [
+    {
+      "vendor_path": "aprilia/7SM_RSV4_6404XXxx_V0.15.xdf",
+      "family": "marelli_7sm",
+      "title": "marelli_7sm",
+      "regions": [
+        {
+          "data_start": 24576,
+          "data_end": 32767,
+          "store_address": 589722,
+          "store_size_bits": 8,
+          "calculation_method": 1
+        },
+        {
+          "data_start": 98304,
+          "data_end": 720895,
+          "store_address": 589722,
+          "store_size_bits": 8,
+          "calculation_method": 1
+        }
+      ],
+      "evidence": {
+        "image": "hw310-6404DB51-2016Tuono-stock.bin",
+        "image_bytes": 720896,
+        "image_sha256": "680517fbe4aef526e938bb3e0c2671416d7a673d14f352beceec9f851425fe4a",
+        "method": "located by repairing a deliberately damaged copy and recording which bytes moved; the address agrees independently with IAW7SM_SUM_OFFSET and the GuzziDiag writer disassembly",
+        "ranges_note": "two windows, not one span: _iaw7sm_sum skips 0x8000..0x17FFF, and a byte changed in that gap does not move the sum, so declaring 0x6000..0xAFFFF as a single window would overstate the range",
+        "corroboration": "IAW7SM_SUM_RANGES already enumerates exactly these two ranges in guzzionboard/ecu_image_checksums.py"
+      }
+    }
+  ]
+}

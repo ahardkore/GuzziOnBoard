@@ -26,6 +26,31 @@ export const kLineChecksum = (bytes) =>
 export const ds2Checksum = (bytes) =>
   bytes.reduce((xor, byte) => xor ^ byte, 0);
 
+/**
+ * Compare a 7-Zip archive's declared end against the bytes that are present.
+ * The start header stores the next-header offset and size as little-endian
+ * UInt64 values at offsets 12 and 20. The absolute end is 32 + offset + size.
+ * Return null for a non-7z, short, or unrepresentably large header rather than
+ * making a truncation claim from malformed input.
+ */
+export const sevenZipTruncation = (buffer) => {
+  const signature = [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c];
+  if (!Buffer.isBuffer(buffer) || buffer.length < 32) return null;
+  if (signature.some((byte, index) => buffer[index] !== byte)) return null;
+
+  const declaredEnd =
+    buffer.readBigUInt64LE(12) + 32n + buffer.readBigUInt64LE(20);
+  if (declaredEnd > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+
+  const declaredEndBytes = Number(declaredEnd);
+  return {
+    present: buffer.length,
+    declaredEnd: declaredEndBytes,
+    missing: Math.max(0, declaredEndBytes - buffer.length),
+    truncated: declaredEndBytes > buffer.length,
+  };
+};
+
 const parse = (values) =>
   values.map((value) => {
     const byte = Number.parseInt(value, 16);

@@ -1,0 +1,120 @@
+From 02e29fbc6f2caefb5ed5997c81e7eda002a2feeb Mon Sep 17 00:00:00 2001
+From: agent <a@b>
+Date: Sat, 12 Dec 2026 20:26:17 +0000
+Subject: [PATCH 1/2] tests: isolate the data root, and measure Suzuki's
+ missing checksum
+
+The suite read the operator's real ~/.guzzionboard, so a definition somebody
+had authored for themselves - for a make the suite asserts is unsupported -
+silently rewrote the numbers it pins.  With a Suzuki draft in that directory,
+readiness reported 13 tunable makes against an in-test assertion of 12, and a
+checkout passed or failed depending on whose laptop it ran on.  An autouse
+fixture now points the data root at a temporary directory; tests that want a
+different root still set it, and the two that need the *default* path delete
+the variable, which still wins because the attribute is read per call.
+
+Also pins a negative that matters for the next attempt: neither committed
+Hayabusa image carries a trailer byte-sum, LE/BE word-sum, negated byte-sum or
+CRC-32 half at any of the last 64 even offsets, over five plausible starts.
+Zero candidates on both files (not one of two), so Suzuki's checksum cannot be
+inferred from this pair and must come from a disassembly.
+---
+ tests/conftest.py                    | 20 +++++++++++-
+ tests/test_hayabusa_research_pair.py | 46 ++++++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/tests/conftest.py b/tests/conftest.py
+index 3ea6659..02eb994 100644
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -10,7 +10,7 @@ from types import SimpleNamespace
+ 
+ import pytest
+ 
+-from guzzionboard import confirmations, read_sharing
++from guzzionboard import confirmations, read_sharing, resources
+ from guzzionboard.catalog import load_catalog
+ from guzzionboard.firmware import FirmwareImage
+ from guzzionboard.safety import Mode
+@@ -20,6 +20,24 @@ from guzzionboard.sessionlog import SessionLog
+ TOKEN = "t" * 40
+ 
+ 
++@pytest.fixture(autouse=True)
++def _isolated_data_root(tmp_path_factory, monkeypatch):
++    """Keep the suite off the operator's real ``~/.guzzionboard``.
++
++    Readiness, the definition library and the tune workflow all read a per-user
++    data root, and nothing here used to point it somewhere disposable.  A
++    definition the operator had authored for themselves - for a make the suite
++    asserts is unsupported - then rewrote the counts the suite pins, so the same
++    checkout passed or failed depending on whose laptop it ran on.  A test that
++    wants a data root of its own still overrides this with ``monkeypatch``;
++    a test that wants the *default* path deletes the variable, which wins here
++    because the attribute is read at call time.
++    """
++    root = tmp_path_factory.mktemp("data-root")
++    monkeypatch.setenv(resources.HOME_ENV, str(root))
++    return root
++
++
+ @pytest.fixture
+ def shared(tmp_path, monkeypatch):
+     monkeypatch.setenv('GOB_SHARE_READ_VALIDATIONS', '1')
+diff --git a/tests/test_hayabusa_research_pair.py b/tests/test_hayabusa_research_pair.py
+index b75c901..5bb51bc 100644
+--- a/tests/test_hayabusa_research_pair.py
++++ b/tests/test_hayabusa_research_pair.py
+@@ -128,3 +128,49 @@ def test_the_descriptor_chain_ends_where_the_bytes_stop_being_descriptors(stock)
+     for entry in entries:
+         for address in (entry.x_address, entry.y_address, entry.z_address):
+             assert address is None or address < len(stock)
++
++
++def test_no_simple_trailer_checksum_exists_in_this_pair():
++    """A trailer byte/word sum cannot certify these images, and that is measured.
++
++    Suzuki is blocked at the checksum stage exactly as Kawasaki is, so the
++    obvious cheap win is to declare a trailer Sum16 the way the Yamaha and
++    Buell verdicts were reached.  It is not there.  For both committed 1 MiB
++    images this walks every 2-byte field in the last 64 bytes and asks whether
++    that stored word equals a byte sum, a LE/BE 16-bit word sum, a negated
++    byte sum, or either half of a CRC-32 over the image prefix.  Zero
++    candidates on both files means there is no geometry to key a rule on - not
++    "one of them failed" - so no Suzuki checksum should be implemented from
++    this evidence, and a future one must cite a real disassembly.
++    """
++    import zlib
++
++    def candidates(image: bytes) -> set[tuple]:
++        found: set[tuple] = set()
++        n = len(image)
++        for off in range(n - 64, n - 1):
++            stored = (image[off] | (image[off + 1] << 8),
++                      (image[off] << 8) | image[off + 1])
++            for start in (0, 0x100, 0x1000, 0x4000, 0x8000):
++                body = image[start:off]
++                computed = {
++                    "sum8": sum(body) & 0xFFFF,
++                    "sum8_not": (~sum(body)) & 0xFFFF,
++                    "sum16_le": sum(body[i] | (body[i + 1] << 8)
++                                    for i in range(0, len(body) - 1, 2)) & 0xFFFF,
++                    "sum16_be": sum((body[i] << 8) | body[i + 1]
++                                    for i in range(0, len(body) - 1, 2)) & 0xFFFF,
++                    "crc32_lo": zlib.crc32(body) & 0xFFFF,
++                    "crc32_hi": (zlib.crc32(body) >> 16) & 0xFFFF,
++                }
++                for endian, value in zip(("le", "be"), stored):
++                    for name, value2 in computed.items():
++                        if value2 == value:
++                            found.add((off - n, start, endian, name))
++        return found
++
++    stock = STOCK.read_bytes()
++    edited = EDITED.read_bytes()
++    assert len(stock) == len(edited) == 0x100000
++    assert candidates(stock) == set()
++    assert candidates(edited) == set()
+-- 
+2.39.5
+

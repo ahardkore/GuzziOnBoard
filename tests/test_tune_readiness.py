@@ -846,17 +846,31 @@ HONDA_CHECKSUM_ROUTES = {
 }
 
 
+#: The one definition whose checksum comes from the measured overlay rather
+#: than from its own bytes. It is listed apart so a second overlay entry has to
+#: be justified here instead of quietly widening the tripwire.
+MEASURED_CHECKSUM_ROUTE = {"7SM_RSV4_6404XXxx_V0.15.xdf": ["marelli_7sm"]}
+
+
 def test_every_declared_checksum_in_the_library_resolves_to_a_shipped_provider():
     declared = {
         Path(x.path).name: x.checksums
         for x in maps.load_bundled_xdfs() if x.checksums
     }
-    assert set(declared) == set(HONDA_CHECKSUM_ROUTES)
+    assert set(declared) == set(HONDA_CHECKSUM_ROUTES) | set(MEASURED_CHECKSUM_ROUTE)
+
     for filename, names in declared.items():
-        provider = tune_readiness.provider_for_checksum_names(names)
-        assert provider is not None, f"{filename} declares {names} with no provider"
-        assert provider.provider_id == HONDA_CHECKSUM_ROUTES[filename]
-        assert provider.supports(names)
+        if filename in HONDA_CHECKSUM_ROUTES:
+            provider = tune_readiness.provider_for_checksum_names(names)
+            assert provider is not None, f"{filename} declares {names} with no provider"
+            assert provider.supports(names)
+            assert provider.provider_id == HONDA_CHECKSUM_ROUTES[filename]
+        else:
+            # The measured route resolves to the built-in family verifier, not
+            # to a hash-scoped Honda provider: it is keyed by algorithm family.
+            provider = tune_readiness.provider_for_checksums(names)
+            assert provider.supports(names)
+            assert provider.provider_id == "builtin-ecu-image-checksum"
 
 
 @pytest.mark.parametrize("profile,provider", [
@@ -1945,3 +1959,48 @@ def test_the_bench_says_which_calibrations_an_algorithm_does_not_cover(capsys):
     yamaha = families["yamaha_kline_research"]
     assert yamaha["covers_sizes"] == [1048576, 917504]
     assert yamaha["uncovered"]
+
+
+def test_vendor_corroboration_is_evidence_and_never_a_count():
+    """A vendor naming a family must not move any readiness number.
+
+    Rexxer's PWGChecksum.dll declares get_marelli_iaw7SM / iaw5SM / iaw15M. The
+    catalog records that as corroboration only: it supplies no region, no
+    algorithm and no test vector, and the report keeps it in its own section.
+    """
+    from guzzionboard import tune_readiness as tr
+
+    report = tr.readiness_report()
+    before = report["summary"]
+    # Its own top-level section, deliberately outside "summary" so it cannot be
+    # mistaken for a count of anything.
+    corroboration = report["checksum_corroboration"]
+    assert set(corroboration) == {"7sm", "5am", "15m"}
+
+    seven = corroboration["7sm"][0]
+    assert seven["vendor_name"] == "get_marelli_iaw7SM"
+    # The vendor computes it somewhere; this installer does not ship the code.
+    assert seven["computed_in_installer"] is False
+
+    # The 5AM entry must agree with FAMILY_CHECKSUMS that its value is not on disk.
+    assert corroboration["5am"][0]["in_image"] is False
+    assert "5am" in tr.FAMILY_CHECKSUMS
+
+    # No stage consults corroboration, so the headline numbers are untouched.
+    assert before["tunable_offline"] == 12
+    assert before["flash_open"] == 0
+    # And the corroboration is not folded into any count: every summary field is
+    # a number, a list of names or a mapping of its own, never a checksum entry.
+    assert "checksum_corroboration" not in before
+
+
+def test_checksum_corroboration_lookup_is_by_family_id():
+    from guzzionboard import tune_readiness as tr
+
+    assert tr.checksum_corroboration("7sm")[0]["vendor"] == "rexxer-pwg3"
+    # A profile with no corroboration reports none rather than borrowing another.
+    assert tr.checksum_corroboration("miug3") == []
+    # checksum_families answers a different question and returns algorithm names,
+    # which are deliberately not keys in the corroboration catalog.
+    assert tr.checksum_families("7sm") == ["marelli_7sm"]
+    assert "marelli_7sm" not in tr.vendor_checksum_corroboration()["families"]

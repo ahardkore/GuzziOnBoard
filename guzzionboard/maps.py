@@ -187,6 +187,100 @@ def load_corrections() -> dict[str, dict]:
     return groups if isinstance(groups, dict) else {}
 
 
+CHECKSUM_REGIONS_PATH = Path(__file__).with_name("xdfs") / "checksum_regions.json"
+
+
+def load_checksum_regions() -> dict[str, dict]:
+    """Measured checksum regions, keyed by vendored definition path.
+
+    A missing or malformed file must not stop a definition from loading: an
+    absent overlay means "nothing measured", which is the same state as before
+    the overlay existed.
+    """
+    try:
+        with CHECKSUM_REGIONS_PATH.open(encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    # A document whose root is a list, a string or null is well-formed JSON and
+    # still the wrong shape. ``.get`` on it raises AttributeError, which is not
+    # a ValueError -- so it is checked here rather than caught, because a
+    # corrupted overlay must produce "nothing measured", not a failed load.
+    rows = payload.get("regions") if isinstance(payload, dict) else None
+    out: dict[str, dict] = {}
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        vendor_path = str(row.get("vendor_path") or "").strip()
+        if vendor_path:
+            out[vendor_path] = row
+    return out
+
+
+def apply_checksum_regions(xdf: "XdfFile", path: str | Path) -> list[dict]:
+    """Attach a measured ``<XDFCHECKSUM>`` region to a definition that lacks one.
+
+    The vendored definition is a verbatim third-party file and stays that way;
+    this supplies the geometry it does not state, from an authored overlay. It
+    is deliberately conservative:
+
+    * it never touches a definition that already declares a checksum -- a file
+      that states its own geometry outranks anything measured elsewhere;
+    * it does nothing unless the overlay actually names this file;
+    * what it attached is recorded on the object, so a caller can report it
+      instead of the definition appearing to have always said so.
+    """
+    applied: list[dict] = []
+    if xdf.checksums:
+        return applied
+    try:
+        relative = Path(path).resolve().relative_to(
+            Path(__file__).resolve().parent).as_posix()
+    except ValueError:
+        return applied
+    # The overlay is keyed by the library path, which is relative to the package
+    # and begins with "xdfs/".
+    entry = load_checksum_regions().get(relative.removeprefix("xdfs/"))
+    if not isinstance(entry, dict):
+        return applied
+    regions = entry.get("regions")
+    for region in regions if isinstance(regions, list) else []:
+        if not isinstance(region, dict):
+            continue
+        title = str(entry.get("title") or entry.get("family") or "")
+        # Every field has to be stated. ``_int(None)`` would read as 0, which
+        # would declare a region at address zero -- a wrong answer that looks
+        # like a real one. An entry that does not say where is not an entry.
+        required = ("data_start", "data_end", "store_address")
+        if any(region.get(key) is None for key in required):
+            continue
+        try:
+            record = {
+                "title": title,
+                "plugin_id": "",
+                "data_start": _int(region.get("data_start")),
+                "data_end": _int(region.get("data_end")),
+                "store_address": _int(region.get("store_address")),
+                "store_size_bits": _int(region.get("store_size_bits")),
+                "calculation_method": _int(region.get("calculation_method")),
+                # Named apart from a declared region so nothing downstream can
+                # mistake a measurement for what the file said.
+                "source": "measured overlay",
+                "evidence": dict(entry.get("evidence") or {}),
+            }
+        except XdfError:
+            # A half-written or hand-edited entry must cost the definition its
+            # measured region, not its ability to load. Skipping is reported by
+            # ``applied`` staying short; it is never silently a partial record.
+            continue
+        xdf.checksum_regions.append(record)
+        xdf.measured_checksum_regions.append(record)
+        applied.append(record)
+    if applied:
+        xdf.checksums.append(str(entry.get("title") or entry.get("family") or ""))
+    return applied
+
+
 def apply_corrections(xdf: "XdfFile", sha256: str) -> list[dict]:
     """Apply the recorded address corrections for this exact file, in place.
 
@@ -1408,6 +1502,11 @@ class XdfFile:
     #: <XDFCHECKSUM>/<REGION> declarations, as written: where the file says
     #: a calibration checksum lives. Titles alone say nothing about that.
     checksum_regions: list[dict] = field(default_factory=list)
+    #: Regions attached at load time from ``checksum_regions.json`` because the
+    #: file declared none. Kept apart from ``checksum_regions`` so a report can
+    #: say which geometry the definition itself stated and which was measured
+    #: elsewhere -- a measurement is not a declaration.
+    measured_checksum_regions: list[dict] = field(default_factory=list)
     unsupported: list[dict] = field(default_factory=list)
 
     #: A title that claims to be a checksum, in the spellings the bundled
@@ -1518,6 +1617,7 @@ class XdfFile:
         xdf.file_sha256 = source_sha256
         xdf.decryption = method
         apply_corrections(xdf, source_sha256)
+        apply_checksum_regions(xdf, path)
         return xdf
 
     @classmethod

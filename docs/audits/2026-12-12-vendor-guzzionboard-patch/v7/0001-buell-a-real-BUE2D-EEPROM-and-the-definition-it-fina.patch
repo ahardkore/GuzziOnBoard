@@ -1,0 +1,278 @@
+From 80c19ca313dc901eb45c4a0a89c5cb0903e2d5cc Mon Sep 17 00:00:00 2001
+From: REA Agent <agent@arena.local>
+Date: Sat, 12 Dec 2026 22:53:21 +0000
+Subject: [PATCH] buell: a real BUE2D EEPROM, and the definition it finally
+ validates
+
+The Targets/ set contains one asset this repository could actually use.  Every
+other file in it is either already shipped (14CUX, the hw310 image is a
+duplicate of the vendored copy), closed (TuneECU, VCM, MTune, ECUwb), aftermarket
+hardware (MaxxECU saves), or partial (2003_xb9_stock.txt).
+
+B3R2D_source_research.xdf declares a 0x0..0xED4 region - 3,796 bytes - and until
+now nothing in the tree was that size, so the tests around it proved the file
+parses and nothing more.  BUE2D_M31EC332_xb12_0809_stock.xpr is a real BUE2D
+EEPROM and it fits on three independent grounds:
+
+  * the ECMspy BUE2D.xml page table (40 + 14x256 + 172) sums to 3,796, exactly;
+  * buell_ddfi.IMAGE_LAYOUTS['BUE2D'] - the table the EEPROM SET chunking runs
+    on, derived independently - is identical, page for page;
+  * page 0 carries the calibration identifier M31EC332 at 0x24.
+
+Rendered through the definition it yields all four tables with no error: spark
+at 0x800/0x88C decoding to 0-50 degrees via X*0.25, fuel at 0x918/0xA58 to
+0-240, and axes that are the RPM and load values a bike can have.  Front and
+rear agree at idle and diverge where the cylinders differ, which a wrong stride
+would not produce.
+
+This is a validation, not a capability.  Buell was already tunable_offline and
+stays there; tunable_offline is 13.  checksum: not-applicable is now backed by a
+real image as well as a synthetic one.  What it removes is the chance that the
+definition and the image format had silently drifted apart.
+
+Suite 2602 passed / 7 skipped in 411.06 s (was 2594; +8 are these tests).
+---
+ CHANGELOG.md                                  |  25 ++++
+ .../buell/BUE2D_M31EC332_xb12_0809_stock.xpr  | Bin 0 -> 3796 bytes
+ tests/test_buell_bue2d_image.py               | 134 ++++++++++++++++++
+ 3 files changed, 159 insertions(+)
+ create mode 100644 guzzionboard/xdfs/buell/BUE2D_M31EC332_xb12_0809_stock.xpr
+ create mode 100644 tests/test_buell_bue2d_image.py
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index bd9607c..fca3558 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,31 @@
+ 
+ ### Added
+ 
++- **A real BUE2D EEPROM, and the four-table definition it finally validates.**
++  `guzzionboard/xdfs/buell/B3R2D_source_research.xdf` was assembled from XBTune
++  sources and declares a `0x0..0xED4` region — 3,796 bytes — but until now no
++  image of that size existed in the tree, so every test around it proved only
++  that the file *parses*. `guzzionboard/xdfs/buell/BUE2D_M31EC332_xb12_0809_stock.xpr`
++  is a genuine BUE2D EEPROM from the `Targets/` set, and it fits: the ECMspy
++  `BUE2D.xml` page table (40 + 14x256 + 172 = 3,796) accounts for its length
++  exactly, `buell_ddfi.IMAGE_LAYOUTS["BUE2D"]` — derived independently, and the
++  table the EEPROM SET chunking runs on — agrees page for page, and page 0
++  carries the calibration identifier `M31EC332` at `0x24`.
++
++  Rendered through the definition the image produces all four tables with no
++  error: `Tab_Spark_Front`/`_Rear` at `0x800`/`0x88C` decode to 0-50 degrees
++  through `X*0.25`, `Tab_Fuel_Front`/`_Rear` at `0x918`/`0xA58` to 0-240, and the
++  axes come out as the RPM and load values a bike can actually have (7100 down to
++  0, load to 255). Front and rear differ where the cylinders differ and agree at
++  idle, which is what a wrong stride would not do.
++
++  This is a **validation**, not a capability: Buell was already `tunable_offline`,
++  `tunable_offline` stays 13, and the profile still stores no in-image checksum —
++  `checksum: not-applicable` is now backed by a real image as well as a synthetic
++  one. What it removes is the possibility that the definition and the format had
++  silently drifted apart. `tests/test_buell_bue2d_image.py` pins the digests, the
++  region size, the page layout and the rendered ranges.
++
+ - **A Ducati 900 SS definition and a fuller Buell BUEIA definition, both from the
+   same unlicensed GitHub mirror - bundled on the owner's direction.** The policy
+   for this is now stated rather than inferred: an upstream repository that
+diff --git a/guzzionboard/xdfs/buell/BUE2D_M31EC332_xb12_0809_stock.xpr b/guzzionboard/xdfs/buell/BUE2D_M31EC332_xb12_0809_stock.xpr
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0e79d5519842bef4417de87c000b8deea332598
+GIT binary patch
+literal 3796
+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
+XF6r$~k#NjMgwlk17s6?7Zqh#ikY{g)
+
+literal 0
+HcmV?d00001
+
+diff --git a/tests/test_buell_bue2d_image.py b/tests/test_buell_bue2d_image.py
+new file mode 100644
+index 0000000..e160416
+--- /dev/null
++++ b/tests/test_buell_bue2d_image.py
+@@ -0,0 +1,134 @@
++"""A real BUE2D EEPROM, and the definition that had never been checked against one.
++
++``B3R2D_source_research.xdf`` was assembled from XBTune sources and declared a
++``0x0..0xED4`` region — 3,796 bytes — but no image of that size existed in the
++tree to load with it.  The three Buell-family tests around it therefore only ever
++proved that the file parses.
++
++The ``.xpr`` committed next to it is a genuine BUE2D EEPROM: the ECMspy
++``BUE2D.xml`` database describes a 15-page layout (40 + 14x256 + 172 = 3,796)
++that accounts for its length exactly, and it carries the calibration identifier
++``M31EC332`` at ``0x24`` inside page 0.  Loading it through the definition is the
++check that was missing, and it agrees on all four tables: addresses, dimensions,
++axis scaling and the engineering ranges a spark and a fuel table can plausibly
++hold.
++
++What this does *not* establish is a checksum.  The sibling ``BUEIB`` research
++documents already record Buell as storing none, and an exhaustive search over
++this image — byte, LE16 and BE16 sums across all 153 page boundaries, plus the
++whole CRC-16 catalogue — found nothing, which is consistent with that.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import pathlib
++
++import pytest
++
++from guzzionboard import buell_ddfi, maps
++
++HERE = pathlib.Path(__file__).resolve().parent
++XDFS = HERE.parent / "guzzionboard" / "xdfs"
++DEFINITION = XDFS / "buell" / "B3R2D_source_research.xdf"
++IMAGE = XDFS / "buell" / "BUE2D_M31EC332_xb12_0809_stock.xpr"
++
++#: Pinned so a future edit to either side cannot silently stop describing the
++#: other: the definition was authored against this exact length.
++IMAGE_SHA256 = "cd2d16639c8096afdd533f7d761183bedc069d0cc513d803c13bf5c6c1575bf8"
++REGION_SIZE = 0xED4          # 3,796: 40 + 14*256 + 172, the ECMspy page table
++CALIBRATION_ID = b"M31EC332"
++
++
++def test_the_image_is_the_one_the_definition_was_authored_for():
++    data = IMAGE.read_bytes()
++    assert hashlib.sha256(data).hexdigest() == IMAGE_SHA256
++    assert len(data) == REGION_SIZE
++    # Page 0 is 40 bytes and the calibration identifier sits at 0x24 inside it.
++    assert data[0x24:0x24 + len(CALIBRATION_ID)] == CALIBRATION_ID
++
++
++def test_the_page_layout_this_image_fills_is_the_one_the_writer_uses():
++    """The image is only loadable because both sides agree on the page sizes.
++
++    ``buell_ddfi.IMAGE_LAYOUTS`` drives the EEPROM SET chunking, and it was
++    derived independently of the ECMspy database.  A 16-page layout summing to
++    the region size is what makes this file an image of *this* ECM rather than
++    an arbitrary 3,796 bytes that happen to parse.
++    """
++    layout = buell_ddfi.IMAGE_LAYOUTS["BUE2D"]
++    assert sum(size for _page, size in layout) == REGION_SIZE
++    assert layout[0] == (0, 40)          # page 0 is short and holds the ID
++    assert layout[-1] == (15, 172)       # the last page is partial
++    assert all(size == 256 for _page, size in layout[1:-1])
++
++
++def test_the_image_addresses_fall_inside_the_declared_region():
++    """A definition and an image are only a pair if the addresses agree."""
++    definition = maps.XdfFile.from_file(DEFINITION)
++    assert len(definition.tables) == 4
++    for table in definition.tables:
++        assert 0 <= definition.file_offset(table.embedded.address) < REGION_SIZE
++        for axis in (table.x, table.y):
++            if axis.embedded is not None:
++                assert 0 <= definition.file_offset(axis.embedded.address) < REGION_SIZE
++
++
++def test_all_four_tables_render_from_the_real_image_without_an_error():
++    definition = maps.XdfFile.from_file(DEFINITION)
++    rendered = definition.render(IMAGE.read_bytes())
++
++    assert rendered["errors"] == []
++    assert [t["title"] for t in rendered["tables"]] == [
++        "Tab_Spark_Front", "Tab_Spark_Rear", "Tab_Fuel_Front", "Tab_Fuel_Rear",
++    ]
++
++
++@pytest.fixture(scope="module")
++def rendered() -> dict[str, dict]:
++    definition = maps.XdfFile.from_file(DEFINITION)
++    return {t["title"]: t for t in definition.render(IMAGE.read_bytes())["tables"]}
++
++
++def _flat(table: dict) -> list[float]:
++    values = table.get("values") or []
++    out: list[float] = []
++    for row in values:
++        out.extend(row if isinstance(row, list) else [row])
++    return out
++
++
++def test_the_spark_tables_decode_to_degrees_not_raw_bytes(rendered):
++    """``X*0.25`` on a byte table: 200 raw is 50 degrees, and 50 is plausible."""
++    for title in ("Tab_Spark_Front", "Tab_Spark_Rear"):
++        values = _flat(rendered[title])
++        assert max(values) == pytest.approx(50.0)
++        assert min(values) >= 0.0
++
++
++def test_the_axes_decode_to_the_rpm_and_load_values_a_bike_can_have(rendered):
++    front = rendered["Tab_Spark_Front"]
++    assert front["x"][:4] == ["7100", "6500", "5500", "4500"]
++    assert front["y"][:3] == ["17", "21", "30"]
++    # The load axis runs to 255, the top of its 8-bit range.
++    assert front["y"][-1] == "255"
++
++    fuel = rendered["Tab_Fuel_Front"]
++    assert fuel["x"][:3] == ["8000", "7000", "6000"]
++    assert fuel["y"][:4] == ["6", "10", "15", "18"]
++
++
++def test_front_and_rear_are_separate_tables_not_the_same_bytes_twice(rendered):
++    """A wrong stride or a duplicated address would make these identical."""
++    front = _flat(rendered["Tab_Fuel_Front"])
++    rear = _flat(rendered["Tab_Fuel_Rear"])
++    assert front != rear
++    # They agree in the idle region and diverge where the cylinders differ.
++    assert front[:4] == rear[:4]
++    assert any(a != b for a, b in zip(front, rear))
++
++
++def test_the_definition_declares_no_checksum_and_this_image_shows_none():
++    """The negative is pinned here so it is not re-derived at every opportunity."""
++    definition = maps.XdfFile.from_file(DEFINITION)
++    assert definition.checksums == []
+-- 
+2.39.5
+

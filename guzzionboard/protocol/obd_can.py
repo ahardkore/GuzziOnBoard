@@ -6,6 +6,7 @@ PID definitions reuse the existing Daytona profile's standard SAE scaling.
 """
 from __future__ import annotations
 
+from . import j1979
 from .kwp2000 import NegativeResponse, ProtocolError
 
 
@@ -108,6 +109,29 @@ class ObdCanSession:
                                       if bitmap[i // 8] & (0x80 >> (i % 8)))
                 self.support_pages.add(base)
         return self.request(bytes([1, local_id]))[2:]
+
+    def read_scaled(self, pid, *, unit=None):
+        """Read one PID and scale it with SAE J1979, or refuse if unscalable.
+
+        The scaling is standard and the assertion is correspondingly small: this
+        returns what the standard formula makes of the bytes the ECU sent. It is
+        not a claim that the ECU answers this PID correctly, or that the sensor
+        behind it reads true. PIDs outside the shipped table are refused here so
+        a caller cannot mistake a raw array for a decoded value.
+        """
+        if pid not in j1979.supported_pids():
+            raise ProtocolError(f'PID 0x{pid:02X} has no SAE J1979 scaling in this build')
+        return j1979.decode_reply(self.request(bytes([1, pid])), unit=unit)
+
+    def read_scaled_all(self, pids, *, unit=None):
+        """Read several PIDs, scaling each and reporting the ones that fail."""
+        replies = {}
+        for pid in pids:
+            try:
+                replies[pid] = self.request(bytes([1, pid]))
+            except ProtocolError:
+                continue          # unsupported here; reported by the support bitmap anyway
+        return j1979.decode_all(replies, unit=unit)
 
     def read_stored_codes(self):
         reply = self.request(b'\x03')

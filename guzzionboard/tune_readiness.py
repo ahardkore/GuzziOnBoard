@@ -28,6 +28,7 @@ renders is not a licence to program an ECU, and the API says so in the payload.
 """
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -834,6 +835,111 @@ def _checksum_status(profile_id: str, definitions: list[dict] | None = None) -> 
     }
 
 
+
+#: The three families whose checksum is transmitted in the programming frame
+#: rather than stored in the image. The label is built from the constants in
+#: ``ecu_image_checksums`` rather than restated, because two of the three were
+#: wrong when they were hand-written (5AM claimed a range ending at the region
+#: end, MIU1 claimed a window one byte short of its own).
+_PROGRAM_FRAME_ALGORITHMS = {
+    "marelli_5x": (
+        f"byte sum 0x{ecu_image_checksums.IAW5X_SUM_START:04X}.."
+        + " / ".join(
+            f"0x{end:04X}" for end in ecu_image_checksums.IAW5X_SUM_WINDOWS.values()
+        )
+        + " (31 01 program frame)"
+    ),
+    "marelli_miu1": (
+        f"byte sum 0x{ecu_image_checksums.MIU1_SUM_START:05X}.."
+        f"0x{ecu_image_checksums.MIU1_SUM_END:05X} (31 01 program frame)"
+    ),
+    "marelli_miug3": (
+        f"byte sum 0x{ecu_image_checksums.MIUG3_SUM_START:05X}.."
+        f"0x{ecu_image_checksums.MIUG3_SUM_END:05X} (31 01 program frame)"
+    ),
+}
+
+
+def program_frame_checksum(image: bytes) -> dict:
+    """Compute the program-frame checksum for an image, without claiming a verdict.
+
+    Five families store no checksum in the image: the value is computed from the
+    flash payload and sent in the ``31 01`` routine-control frame that precedes
+    the write. That means the value can be *computed* and shown, but an edited
+    image can never be verified offline -- only the ECU can accept or reject the
+    frame -- so ``verifiable_offline`` is always ``False`` here and must stay so.
+
+    More than one family can recognise the same bytes. A ``0x50000`` image is a
+    valid 5AM window *and* a valid MIU1 window (the latter when it carries the
+    MIU1 upload magic), and the two sums differ. Choosing one silently would
+    report a number that belongs to a different ECU, so an ambiguous image
+    returns every candidate and no ``computed`` value.
+    """
+    image = bytes(image)
+    candidates = []
+    for name, fn in ecu_image_checksums.PROGRAM_FRAME_CHECKS.items():
+        result = fn(image)
+        if not result:
+            continue
+        records = ecu_image_checksums._records_list(result)
+        if not records:
+            continue
+        candidate = {
+            "algorithm": name,
+            "label": _PROGRAM_FRAME_ALGORITHMS.get(name, name),
+            "verifiable_offline": False,
+        }
+        first = records[0]
+        if isinstance(first, dict):
+            candidate["computed"] = first.get("computed")
+            candidate["start"] = first.get("start")
+            candidate["end"] = first.get("end")
+            if first.get("caveat"):
+                candidate["caveat"] = first["caveat"]
+        candidates.append(candidate)
+
+    if not candidates:
+        return {
+            "algorithm": None,
+            "label": None,
+            "computed": None,
+            "verifiable_offline": False,
+            "candidates": [],
+            "reason": (
+                "no program-frame family recognises this image, so there is "
+                "nothing to compute; an image is only in this route when its "
+                "family sends the checksum in the programming frame"
+            ),
+        }
+    if len(candidates) > 1:
+        return {
+            "algorithm": None,
+            "label": None,
+            "computed": None,
+            "verifiable_offline": False,
+            "ambiguous": True,
+            "candidates": candidates,
+            "reason": (
+                "more than one program-frame family recognises these bytes ("
+                + ", ".join(c["algorithm"] for c in candidates)
+                + ") and their sums differ, so no single value is reported; "
+                "the image does not identify its own ECU"
+            ),
+        }
+    only = candidates[0]
+    return {
+        **only,
+        "ambiguous": False,
+        "candidates": candidates,
+        "reason": (
+            "this family's checksum is sent in the programming frame rather "
+            "than stored in the image, so the value can be computed and shown "
+            "but an edited image cannot be verified offline -- only the ECU "
+            "can confirm it, when it accepts or rejects the frame"
+        ),
+    }
+
+
 def _write_gate(profile) -> dict:
     memory = profile.memory or {}
     writable = bool(memory.get("write_supported"))
@@ -1174,6 +1280,61 @@ def family_coverage(make: str) -> dict[str, Any] | None:
     }
 
 
+_CORROBORATION_PATH = (
+    Path(__file__).resolve().parent / "catalog" / "vendor_checksum_corroboration.json"
+)
+
+
+@lru_cache(maxsize=1)
+def vendor_checksum_corroboration() -> dict[str, Any]:
+    """Which third-party tools name a checksum for which family, by family id.
+
+    Keyed by this project's family id, so a caller holding a profile can look up
+    whether the trade computes a checksum for it. This is corroboration that a
+    checksum *exists and is computed by someone*, and nothing else: the catalog
+    it reads supplies no region, algorithm, store address or test vector, and no
+    stage of the build consults it. A family present here with ``in_image`` false
+    is named by the vendor and still sends its value in the programming frame,
+    which is the same split ``FAMILY_CHECKSUMS`` draws.
+    """
+    try:
+        raw = json.loads(_CORROBORATION_PATH.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"vendors": [], "families": {}}
+    by_family: dict[str, list[dict[str, Any]]] = {}
+    for vendor in raw.get("vendors") or ():
+        identity = {
+            "vendor": vendor.get("vendor"),
+            "product": vendor.get("product"),
+            "source_module": (vendor.get("source_module") or {}).get("name"),
+            "computed_in_installer": bool(vendor.get("computed_in_installer")),
+        }
+        for entry in vendor.get("families") or ():
+            family = entry.get("family")
+            if not family:
+                continue
+            by_family.setdefault(str(family), []).append({
+                **identity,
+                "vendor_name": entry.get("vendor_name"),
+                "in_image": bool(entry.get("in_image")),
+            })
+    return {"vendors": [v.get("vendor") for v in raw.get("vendors") or ()],
+            "families": by_family}
+
+
+def checksum_corroboration(profile_id: str) -> list[dict[str, Any]]:
+    """Third-party corroboration for a profile's family, or an empty list.
+
+    The catalog is keyed by this project's *definition family* id (``7sm``,
+    ``5am``, ``15m``), which is also the profile id for those families, so the
+    lookup is direct.  ``checksum_families`` is deliberately not used here: it
+    answers a different question (which in-image *algorithm* runs) and returns
+    names like ``marelli_7sm`` that are not keys in this catalog.
+    """
+    table = vendor_checksum_corroboration()["families"]
+    return [dict(hit, family=profile_id) for hit in table.get(profile_id, ())]
+
+
 def readiness_report() -> dict[str, Any]:
     """Every make the catalog maps, with each stage's verdict and blocker."""
     catalog = load_catalog()
@@ -1215,6 +1376,13 @@ def readiness_report() -> dict[str, Any]:
             "orphan_definitions": orphan_definitions(),
         },
         "stages": list(STAGES),
+        # Corroboration is reported next to the counts, never folded into them:
+        # a vendor naming a family does not make this project compute it, and
+        # nothing here changes tunable_offline.
+        "checksum_corroboration": {
+            family: entries
+            for family, entries in vendor_checksum_corroboration()["families"].items()
+        },
         "note": (
             "Offline editing means an image can be edited and checksum-repaired on "
             "this machine. A model routed to an editable family is not necessarily "

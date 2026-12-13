@@ -37,22 +37,41 @@ def _guzzi_and_aprilia(definitions) -> list:
             if "/moto_guzzi/" in str(x.path) or "/aprilia/" in str(x.path)]
 
 
-def test_no_guzzi_or_aprilia_definition_declares_a_checksum_region(definitions):
-    """The checksum route is driven by `<XDFCHECKSUM>`; these families have none.
+def test_no_guzzi_or_aprilia_file_states_checksum_geometry_of_its_own(definitions):
+    """The vendored files stayed untouched; the one region here was measured.
 
-    If this fails, a definition now carries checksum geometry and the
-    "no geometry to act on" claim in docs/REVERSE_ENGINEERING_TARGETS.md has to
-    be rewritten - and the workbench may now have something to run against.
+    The original form of this test asserted that *no* Guzzi/Aprilia definition
+    carried geometry at all, and it was true while the 7SM file declared
+    nothing. The Aprilia 7SM definition now has geometry, so the honest claim is
+    the narrower one that still matters: no vendored file in these families
+    declares ``<XDFCHECKSUM>`` itself. Anything attached came from the authored
+    overlay, and ``measured_checksum_regions`` is what distinguishes the two.
     """
-    declaring = [Path(x.path).name for x in _guzzi_and_aprilia(definitions)
-                 if x.checksum_regions]
-    assert declaring == []
+    for definition in _guzzi_and_aprilia(definitions):
+        assert definition.measured_checksum_regions or not definition.checksum_regions, (
+            f"{Path(definition.path).name} carries geometry the overlay did not provide"
+        )
+        text = Path(definition.path).read_bytes().decode("ISO-8859-1")
+        assert "XDFCHECKSUM" not in text, (
+            f"{Path(definition.path).name} now declares <XDFCHECKSUM> in its own bytes"
+        )
 
 
-def test_the_library_declares_exactly_one_checksum_region(definitions):
-    """One, and it is a Honda. The document quotes this count."""
-    with_regions = [Path(x.path).name for x in definitions if x.checksum_regions]
-    assert with_regions == ["CBR1000RR_2012_US.xdf"]
+def test_the_library_declares_two_checksum_regions_and_both_are_explained(definitions):
+    """One Honda region in its own bytes, one measured for the Aprilia 7SM.
+
+    Both used to be one. The count is asserted rather than derived so a third
+    declaration has to be justified where it is added, not discovered later.
+    """
+    with_regions = sorted(Path(x.path).name for x in definitions if x.checksum_regions)
+    assert with_regions == [
+        "7SM_RSV4_6404XXxx_V0.15.xdf",
+        "CBR1000RR_2012_US.xdf",
+    ]
+    by_name = {Path(x.path).name: x for x in definitions}
+    # The Honda states its own; the Aprilia's was measured elsewhere.
+    assert by_name["CBR1000RR_2012_US.xdf"].measured_checksum_regions == []
+    assert len(by_name["7SM_RSV4_6404XXxx_V0.15.xdf"].measured_checksum_regions) == 2
 
 
 def test_only_the_7sm_definitions_name_a_checksum(definitions):

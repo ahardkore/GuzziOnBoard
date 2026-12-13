@@ -1,0 +1,575 @@
+From e8c44902e86af19d2e69da33a5a72da49a0173fe Mon Sep 17 00:00:00 2001
+From: agent <a@b>
+Date: Sat, 12 Dec 2026 21:27:12 +0000
+Subject: [PATCH] tunerpro: a third-party plug-in whose sum scope differs, and
+ a dispatcher
+
+docs/DYNOAI_AND_UPLOADS.md said of 14CUX_CHECKSUM.ZIP 'the DLL was not run'.
+It has now been read, and it is not the stock calculator.  Robert Fleming's
+14CUX 2.0 accumulates a byte sum and SKIPS the byte at the store address
+(0x1000123d); the stock TPChecksumPlugin.dll sums the whole declared range
+including it.  The two fixed points differ by one - stock wants sum+field == 0,
+14CUX wants sum+field == 1 - so a field repaired by one is rejected by the other.
+
+Three grounds agree on the formula: the disassembly, the DLL's own .rdata
+strings ('257 - (DATA SUM MOD 256)' and the bank-copy variant), and the
+arithmetic identity 257-N == (1-N) & 0xFF.  Implements both calculators, the
+4 KiB bank copy from data_start to data_start-0x4000, and verify_declared_region
+to dispatch a declared <XDFCHECKSUM><REGION> by its pluginmoduleid - raising on
+a GUID nobody has read instead of defaulting to the stock scope.
+
+This does not unblock a motorcycle family: 14CUX is the Rover V8 Lucas ECU and
+is in no catalog.  It adds a working provider and a correct dispatch, and the
+docs say exactly that rather than counting it.
+
+Also records the new Targets/ set: TuneECU carries the right brands but names
+mapList.dat/mapRev.dat as runtime downloads and is R8-obfuscated, VCM and MTune
+are encrypted 7z, and the MaxxECU saves are aftermarket standalone data.
+---
+ docs/NEW_TARGETS_2026-12-12.md | 107 ++++++++++++++
+ docs/README.md                 |   1 +
+ guzzionboard/tunerpro.py       | 257 +++++++++++++++++++++++++++++++++
+ tests/test_tunerpro_plugins.py | 136 +++++++++++++++++
+ 4 files changed, 501 insertions(+)
+ create mode 100644 docs/NEW_TARGETS_2026-12-12.md
+
+diff --git a/docs/NEW_TARGETS_2026-12-12.md b/docs/NEW_TARGETS_2026-12-12.md
+new file mode 100644
+index 0000000..b705293
+--- /dev/null
++++ b/docs/NEW_TARGETS_2026-12-12.md
+@@ -0,0 +1,107 @@
++# What the new target set contains, and what it is worth
++
++`Targets/` on `main` (committed 2026-12-12) is 156 MB of tuning tools. This is
++the record of opening each one and deciding what it can and cannot contribute,
++so the next round does not decompress 156 MB to reach the same answers.
++
++Short version: **one real algorithm was recovered, and it is not for a
++motorcycle family this project supports.** Everything else is either runtime-
++downloaded data, an aftermarket ECU with no catalogued make, or encrypted.
++
++## 14CUX_CHECKSUM.ZIP — the one that paid
++
++`Targets/Indv files/14CUX_CHECKSUM.ZIP` (6,131 bytes) contains
++`14CUX_CHECKSUM2.0.dll` (8,192 bytes) and `14cux.xdf`. The DLL is a TunerPro
++checksum plug-in presenting the same four `MMCS*` exports as the stock one, and
++it was previously assessed in this repository as *"The DLL was not run"* —
++`docs/DYNOAI_AND_UPLOADS.md:97`. It has now been read.
++
++**Algorithm, from three independent grounds that agree:**
++
++| ground | statement |
++|---|---|
++| disassembly | accumulator cleared, each byte added and masked `0xFF` (`0x10001249`/`0x1000124b`), skipping the byte at `[eax+0x1c]` (`0x1000123d`) |
++| the DLL's own `.rdata` | `0x2178` — `257 - (DATA SUM MOD 256)` |
++| the second calculator | `0x21b8` — `257 - (DATA SUM MOD 256) + COPY LOWER  MAPS TO UPPER CHIP ADDRESSES` |
++
++`257 - N` and `(1 - N) & 0xFF` are the same byte, so the recovered formula and
++the stock plug-in's `twos` transform agree on arithmetic while disagreeing on
++**scope**:
++
++- **stock `TPChecksumPlugin.dll`** sums the whole declared range, *including* the
++  stored field. Its fixed point is `sum + field ≡ 0 (mod 256)`.
++- **14CUX 2.0** *excludes* the field. Its fixed point is `sum + field ≡ 1`.
++
++A field repaired by one is therefore rejected by the other, and a definition
++naming this plug-in must not be computed with `calculate_sum10`. That is now
++`tunerpro.OTHER_CALCULATOR_PLUGINS`, keyed by the GUID the XDF declares
++(`1aa2c65a-…`), with `calculate_sum8_excluding_store`, a matching
++`verify_/repair_sum8_excluding_store`, and `verify_declared_region` to dispatch a
++declared `<XDFCHECKSUM><REGION>` to whichever calculator its `pluginmoduleid`
++names. An unread GUID raises rather than defaulting to the stock scope.
++
++The bank-copy variant is implemented too: 4 KiB from `data_start` down to
++`data_start - 0x4000` (`0x10001233`/`0x10001236`), performed before the store.
++
++**Why this does not move a motorcycle family.** 14CUX is the Rover V8 Lucas
++ECU. It is not a make in the catalog and never will be, so this adds a
++**working checksum provider and a correct dispatch mechanism** without unblocking
++BMW, Kawasaki, Triumph or the rest. It is stated that way rather than counted.
++
++## TuneECU.apk — right brands, no algorithms
++
++19 MB APK, and the git blob is truncated at 12,598,198 bytes with **no zip
++central directory**, so it will not open as an APK. The local headers still
++yield `classes.dex` (6,186,748 bytes), which parsed cleanly enough to read the
++string table and class list.
++
++It *is* the right coverage — the dex carries `Triumph/`, `Triumph/mapRev.dat`,
++`Moto Guzzi/`, `Aprilia/`, `Ducati/`, `KTM/`, and a real protocol layer in
++`com/tuneecu/m` (180 methods) with `ERR_CHECKSUM`, `ERR_AUTHENTIFY`,
++`ERR_PSESSION`, `ERR_RECOVERY`. But every protocol method is R8-obfuscated to
++single letters, and more decisively the app names **data files it downloads at
++runtime** — `mapList.dat`, `mapRev.dat`, `Conf.dat`, `basic_files.dat`,
++`link.dat` — none of which are in the APK. The algorithms and the map database
++live on the vendor's server behind a licence, the same shape as Rexxer's SOAP
++`getseed`/`unlock`. Nothing was recovered, and a full APK would not change that.
++
++## VCM Suite / VCM Live / Biketune / MTune — encrypted, not attempted
++
++`VCM Suite` is 16 parts totalling 156 MB; the first two parts were fetched and
++the 7z **start header is encrypted** (the 32-byte start-header blob does not
++decode to a usable `nextHeaderOffset`), so no file list is reachable without the
++password. The same applies to VCM Live (14 parts) and MTune (53 parts). Part
++sizing (10,000,000 bytes) plus `Biketune … .xapk 2.7z.001` suggests these were
++archived in pieces by the same tool; the `.xapk` name also suggests the Biketune
++item is an Android bundle rather than a Windows tool. None were pursued further.
++
++## The MaxxECU saves — real data, wrong family
++
++`KawasakiZX14withMAPsync.MaxxECUsave` and
++`SuzukiGSXR1100GSF1200550ccPetrol.MaxxECUsave` are UTF-16 XML `MaxxECUSettingsFile`
++documents: `ECUHWVersion 9`, `EcuHWType RACE`, 13,799 `ECUSettingsItem` entries
++and 1,484 `DynamicTable`s carrying real memory addresses
++(`DynamicMemoryAddress="27"`, axes with `AxisDataSource`). There is also an
++`ECU Lock Com CRC` setting.
++
++This is genuine tuning data — but for **MaxxECU**, an aftermarket standalone
++ECU. A Kawasaki ZX-14 with a MaxxECU is not a Kawasaki OEM ECU, so nothing here
++applies to `kawasaki_*` profiles, which describe the factory KDS/Keihin units.
++It is useful as a description of what a modern standalone exposes, not as a
++definition for a catalogued profile.
++
++## The other individual files
++
++| file | what it is | worth |
++|---|---|---|
++| `2003_xb9_stock.txt` | Buell `BUECB050 09-17-01`, 1,138 bytes as hex text | a partial dump, not the 1,206-byte EEPROM page; no checksum field to test |
++| `hw310-6404DB51-2016Tuono-stock.bin` | the 7SM stock image already in the tree | duplicate — the checksum it exercises was recovered earlier |
++| `System.*.dll` ×8 | .NET framework assemblies | packaging residue, no ECU content |
++
++## What would actually move a blocked family
++
++Unchanged from `docs/CHECKSUM_MATERIAL_SEARCH.md`, and this round sharpens it:
++the missing material is a **tool that computes** a given family's checksum, or
++two real images of one ECU. TuneECU proves where that material is likely to be
++for Triumph and Royal Enfield — and also that it will be server-side. A licence
++is not something this project can acquire by reading an installer.
+diff --git a/docs/README.md b/docs/README.md
+index c49e3a5..3b9bbc6 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -47,6 +47,7 @@ snapshots at the end. Start with the first group.
+ | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
+ | [Authored definition accounting](AUTHORED_DEFINITION_ACCOUNTING.md) | Which stage an unreviewed definition moves, why clearing `definition` does not clear the next gate, and the measured Suzuki checksum negative |
+ | [Checksum material search](CHECKSUM_MATERIAL_SEARCH.md) | Which families are blocked on a checksum, every rule that was tested and ruled out, and the blank-file certification it uncovered |
++| [New targets, 2026-12-12](NEW_TARGETS_2026-12-12.md) | What the 156 MB of submitted tuning tools contains: the 14CUX checksum plug-in that was read, and the four that could not be |
+ | [Denso dumps to definitions](DENSO_DUMP_TO_DEFINITION.md) | The descriptor table as the one place a Denso calibration names its own tables, what a draft from it can and cannot say, and what two images of one ECU prove |
+ | [Kawasaki ECU families](KAWASAKI_ECU_FAMILIES.md) | Why one part-number prefix is not one ECU: the six families, the Denso dump reader, and what each family can and cannot do |
+ | [Auditing a definition](XDF_AUDIT.md) | What a third-party definition can be checked against before anyone edits a calibration with it, and why "it parses" is not evidence |
+diff --git a/guzzionboard/tunerpro.py b/guzzionboard/tunerpro.py
+index 533ea68..bf558fe 100644
+--- a/guzzionboard/tunerpro.py
++++ b/guzzionboard/tunerpro.py
+@@ -805,6 +805,263 @@ def calculate_sum10(
+     return total
+ 
+ 
++#: Third-party plug-ins that do *not* behave like the stock calculator, with the
++#: evidence for each difference.  A definition names a ``pluginmoduleid``; when
++#: that GUID is here, the stock arithmetic is the wrong function to call.
++#:
++#: The distinction that matters is whether the stored field is inside the summed
++#: range.  The stock ``TPChecksumPlugin.dll`` walks the whole declared range and
++#: never skips the field - the inconvenient answer recorded above.  Robert
++#: Fleming's 14CUX plug-in (2.0, shipped with the Rover 14CUX definition and
++#: vendored here as ``docs/14CUX_CHECKSUM.ZIP``) does the opposite: it skips the
++#: store address by `cmp ecx, [eax+0x1c]; je` at ``0x1000123d`` before adding.
++#: On the stock calculator a stored field inside the range is summed, so the
++#: stored value can only ever be ``1 - (sum_without_field + stored)``; the two
++#: implementations therefore disagree by exactly the stored byte, and a repair
++#: written by one is rejected by the other.
++OTHER_CALCULATOR_PLUGINS: dict[str, dict[str, Any]] = {
++    "1aa2c65a-a034-4574-9f87-3f55fe02bbbb": {
++        "title": "14CUX TunerPro Checksum Plug-in 2.0",
++        "author": "Robert Fleming",
++        "calculator": "sum8_excluding_store",
++        "shipped_in": "docs/14CUX_CHECKSUM.ZIP (14CUX_CHECKSUM2.0.dll, 8192 bytes)",
++        "dll_sha256": (
++            "849f399125f2f03b798fccf8f63b726e6916a518e9021389c4fc379ed1c43fe6"
++        ),
++        "xdf_sha256": (
++            "8463aa93b4de5312e0cecca7adc2793568fd3f12d408c2ce0a35b7d7a162c3ed"
++        ),
++        "confirmation": (
++            "MMCSCalculateChecksum at 0x10001190; the accumulate loop clears "
++            "edx, adds each byte and masks with 0xff (0x10001249/0x1000124b), "
++            "skipping the byte at [eax+0x1c] (0x1000123d). Store half: 8 bits "
++            "writes 1-sum (0x100012a3-0x100012af), 16 and 32 bits write the raw "
++            "accumulator. Two calculators are declared, and the second "
++            "(0x21a0) additionally copies 0x4000 bytes from data_start to "
++            "data_start-0x4000 (0x10001233-0x10001236)."
++        ),
++        "own_strings": (
++            "same DLL, .rdata 0x2178 '257 - (DATA SUM MOD 256)' and 0x21b8 "
++            "'257 - (DATA SUM MOD 256) + COPY LOWER  MAPS TO UPPER CHIP "
++            "ADDRESSES' - the vendor's own description of the SUM8 METHOD, "
++            "agreeing with the disassembly and with 257-N == (1-N) & 0xFF"
++        ),
++    },
++}
++
++#: Calculator methods this project can compute, keyed by the name a
++#: definition's ``pluginmoduleid`` selects.
++CALCULATOR_METHODS = ("sum8_excluding_store", "sum8_excluding_store_copy_bank")
++
++
++def calculate_sum8_excluding_store(
++    image: bytes, start: int, end: int, store_address: int
++) -> int:
++    """``sum(image[start:end+1]) - image[store_address]``, modulo 256.
++
++    Transcribed from the 14CUX plug-in's accumulate loop at ``0x10001230``: it
++    clears the accumulator, walks ``data_start..data_end`` inclusive, and at each
++    byte compares the cursor with the store address and skips the add when they
++    match. The result is the value the plug-in complements at store time.
++
++    This is deliberately *not* the stock ``calculate_sum10``. Use it only when a
++    definition names :data:`OTHER_CALCULATOR_PLUGINS`; on a stock-plug-in
++    definition the stored field is part of the sum and this function subtracts it
++    away.
++    """
++    if start < 0 or start > end or end >= len(image):
++        raise ValueError(
++            f"data region {start:#x}..{end:#x} is out of bounds for a "
++            f"{len(image):#x}-byte image"
++        )
++    if not start <= store_address <= end:
++        raise ValueError(
++            f"store address {store_address:#x} is not inside {start:#x}..{end:#x}"
++        )
++    return (sum(image[start:end + 1]) - image[store_address]) & 0xFF
++
++
++def verify_sum8_excluding_store(
++    image: bytes,
++    *,
++    data_start: int,
++    data_end: int,
++    store_address: int,
++    store_size_bits: int = 8,
++    mode: int | None = None,
++) -> Sum10Check:
++    """Compute the 14CUX calculator and compare it with the stored field.
++
++    ``mode`` is the definition's ``calculationmethod``. Method 0 ("CHECKSUM
++    ONLY") stores the raw accumulator; method 1 ("CHECKSUM AND BIN STACK")
++    stores the same value. The 8-bit store is the complement
++    (``257 - N`` == ``(1 - N) & 0xFF``), which is also exactly the stock
++    plug-in's ``twos`` transform, so only the sum scope differs between the two
++    DLLs; 16- and 32-bit stores keep the accumulator untransformed.
++    """
++    total = calculate_sum8_excluding_store(image, data_start, data_end, store_address)
++    width = store_size_bits // 8
++    if store_size_bits not in (8, 16, 32):
++        raise ValueError("store_size_bits must be 8, 16 or 32")
++    if mode not in (None, 0, 1):
++        raise ValueError(f"unknown 14CUX calculationmethod {mode!r}")
++    expected = ((1 - total) & 0xFF) if store_size_bits == 8 else total
++    stored = int.from_bytes(
++        image[store_address:store_address + width], "little"
++    )
++    return Sum10Check(
++        computed=expected,
++        stored=stored,
++        ok=stored == (expected & ((1 << store_size_bits) - 1)),
++        store_in_range=True,
++        note=(
++            "sum8_excluding_store: the field at "
++            f"{store_address:#x} is excluded from the sum, unlike the stock "
++            "TPChecksumPlugin.dll which would include it"
++        ),
++    )
++
++
++def repair_sum8_excluding_store(
++    image: bytes | bytearray,
++    *,
++    data_start: int,
++    data_end: int,
++    store_address: int,
++    store_size_bits: int = 8,
++    mode: int | None = None,
++    copy_bank: bool = False,
++) -> bytearray:
++    """Return a copy with the 14CUX field (and optional bank copy) applied.
++
++    ``copy_bank`` performs the second calculator's second half: 4 KiB copied from
++    ``data_start`` down to ``data_start - 0x4000`` (``mov bl,[esi+ecx]`` /
++    ``mov [esi+ecx-0x4000],bl`` at ``0x10001233``/``0x10001236``). The copy
++    happens on low map addresses before the sum is stored, so an image is
++    repaired in one pass - but note the loop runs until ``data_end``, which means
++    the moved bytes are themselves summed.
++
++    Only the declared field (and, with ``copy_bank``, the destination bank) is
++    allowed to change; a caller can diff the result to see exactly what moved.
++    """
++    out = bytearray(image)
++    if copy_bank:
++        if data_start < 0x4000:
++            raise ValueError(
++                f"bank copy needs data_start >= 0x4000, got {data_start:#x}"
++            )
++        out[data_start - 0x4000:data_start] = out[data_start:data_start + 0x4000]
++    total = calculate_sum8_excluding_store(bytes(out), data_start, data_end, store_address)
++    width = store_size_bits // 8
++    value = ((1 - total) & 0xFF) if store_size_bits == 8 else total
++    out[store_address:store_address + width] = (
++        value & ((1 << store_size_bits) - 1)
++    ).to_bytes(width, "little")
++    return out
++
++
++def calculator_for_plugin(plugin_id: str) -> str:
++    """Which calculator a definition's ``pluginmoduleid`` selects.
++
++    ``stock`` means the vendored ``TPChecksumPlugin.dll`` arithmetic in
++    :func:`calculate_sum10` (the field is summed). Anything in
++    :data:`OTHER_CALCULATOR_PLUGINS` names its own calculator. An unknown GUID
++    returns ``"unknown"`` rather than a default: the bundled definitions name the
++    stock plug-in or no plug-in at all, so a GUID nobody has read is a new
++    algorithm, and guessing "stock" for it would apply the wrong sum scope.
++    """
++    key = (plugin_id or "").strip().lower()
++    if not key:
++        return "stock"
++    if key in OTHER_CALCULATOR_PLUGINS:
++        return OTHER_CALCULATOR_PLUGINS[key]["calculator"]
++    if key in STOCK_PLUGIN_IDS:
++        return "stock"
++    return "unknown"
++
++
++#: Plugin GUIDs known to mean the stock accumulator. TunerPro's own
++#: ``TPChecksumPlugin.dll`` is the reference; definitions in the library either
++#: leave ``pluginmoduleid`` empty or carry one of these.
++STOCK_PLUGIN_IDS: frozenset[str] = frozenset({
++    # The all-zero GUID a hand-written XDF picks when no module is chosen; the
++    # Honda research definitions in this tree do that, and the stock rule is what
++    # their stored byte satisfies.
++    "00000000-0000-0000-0000-000000000000",
++    "49524f4e-504f-4e59-524b-000000000000",
++})
++
++
++def verify_declared_region(
++    image: bytes, region: dict[str, Any]
++) -> Sum10Check:
++    """Dispatch one ``<XDFCHECKSUM><REGION>`` to the calculator its GUID selects.
++
++    Raises ``ValueError`` for a plug-in nobody has read, because the alternative
++    is applying the stock sum scope to an algorithm that may not share it.
++    """
++    plugin_id = str(region.get("plugin_id") or "")
++    calculator = calculator_for_plugin(plugin_id)
++    start = region.get("data_start")
++    end = region.get("data_end")
++    store = region.get("store_address")
++    if start is None or end is None or store is None:
++        raise ValueError(
++            "region does not declare datastart, dataend and storeaddress"
++        )
++    bits = region.get("store_size_bits") or 8
++    method = region.get("calculation_method")
++    if calculator == "sum8_excluding_store":
++        return verify_sum8_excluding_store(
++            image, data_start=start, data_end=end, store_address=store,
++            store_size_bits=bits, mode=method,
++        )
++    if calculator == "stock":
++        mode = {0: "sum", 1: "twos", 2: "ones"}.get(method or 0, "sum")
++        # The stock plug-in sums the stored field, so its verdict against an
++        # image whose field is stale can never come out `ok` - the stored byte
++        # is part of the sum it compares. When the transform is `twos` or
++        # `ones`, an 8-bit store gives an equivalent closed form: zero the field,
++        # sum, then store the complement, which is what the stock loop computes
++        # once its own correction is written back. Report that as the computed
++        # value rather than a number the caller cannot use.
++        if bits == 8 and start <= store <= end:
++            # What the host actually checks: after the plug-in writes its
++            # correction, recomputing gives `twos` == 0 (equivalently, the raw
++            # sum is 0). That is the fixed point, and it is what "verified"
++            # means for a field inside the summed range.
++            current = calculate_sum10(bytes(image), start, end, bits, mode=mode)
++            stored = image[store]
++            if mode == "sum":
++                # The stock fixed point is sum + field == 0 (mod 256); the 14CUX
++                # plug-in's is sum + field == 1, which is why its string says
++                # "257 - ..." and this one is simply the negation.
++                value = (-(sum(image[start:end + 1]) - stored)) & 0xFF
++            else:
++                zeroed = bytearray(image)
++                zeroed[store] = 0
++                value = calculate_sum10(bytes(zeroed), start, end, bits, mode=mode) & 0xFF
++            return Sum10Check(
++                computed=value,
++                stored=stored,
++                ok=(current & 0xFF) == 0,
++                store_in_range=True,
++                note=(
++                    "stock plug-in, field inside the summed range: `computed` is "
++                    "the byte to store, and `ok` is the host's own test - "
++                    f"recomputing after the write gives {mode} low byte 0"
++                ),
++            )
++        return verify_sum10(
++            image, data_start=start, data_end=end, store_address=store,
++            store_size_bits=bits, data_size_bits=bits, mode=mode,
++        )
++    raise ValueError(
++        f"plug-in {plugin_id!r} selects calculator {calculator!r}, which this "
++        "build has not read; refusing to apply the stock sum scope to it"
++    )
++
++
+ def verify_sum10(
+     image: bytes,
+     *,
+diff --git a/tests/test_tunerpro_plugins.py b/tests/test_tunerpro_plugins.py
+index 1f3f591..0dc4e30 100644
+--- a/tests/test_tunerpro_plugins.py
++++ b/tests/test_tunerpro_plugins.py
+@@ -723,3 +723,139 @@ def test_the_fifth_export_is_a_handshake_calculate_refuses_without():
+     assert hs["calculate_guard_error"] == 0x80004001
+     # E_NOTIMPL, not the "wrong struct size" code the same function returns.
+     assert hs["calculate_guard_error"] != 0x80070666
++
++
++# --------------------------------------------------------------------------
++# The 14CUX calculator: a third-party plug-in that does NOT match the stock one
++# --------------------------------------------------------------------------
++
++FOURTEEN_CUX_ZIP = ROOT / "docs" / "14CUX_CHECKSUM.ZIP"
++FOURTEEN_CUX_GUID = "1aa2c65a-a034-4574-9f87-3f55fe02bbbb"
++
++
++def test_the_third_party_calculator_is_registered_apart_from_the_stock_one():
++    """A definition naming this GUID must not be computed with SUM1.0.
++
++    The stock plug-in sums the whole declared range, stored field included. The
++    14CUX plug-in skips the field. On the one XDF in the library that declares a
++    checksum (Honda, field at 0x3FFF8 inside 0..0x3FFFF) the two disagree by
++    exactly the stored byte, so silently using either would be wrong half the
++    time.
++    """
++    entry = tunerpro.OTHER_CALCULATOR_PLUGINS[FOURTEEN_CUX_GUID]
++    assert entry["calculator"] == "sum8_excluding_store"
++    assert entry["calculator"] in tunerpro.CALCULATOR_METHODS
++
++
++@pytest.mark.skipif(not FOURTEEN_CUX_ZIP.exists(), reason="vendored plug-in absent")
++def test_the_vendored_plugin_states_the_formula_the_disassembly_gives():
++    """The DLL's own description strings are the second ground for the algorithm.
++
++    Reading them costs nothing and they are the vendor's statement, not ours:
++    '257 - (DATA SUM MOD 256)' and the bank-copy variant. ``257 - N`` and
++    ``(1 - N) & 0xFF`` are the same byte, which is why the recovered formula and
++    the stock plug-in's ``twos`` transform agree while their sum scopes do not.
++    """
++    with zipfile.ZipFile(FOURTEEN_CUX_ZIP) as z:
++        blob = z.read("14CUX_CHECKSUM2.0.dll")
++    assert b"257 - (DATA SUM MOD 256)" in blob
++    assert b"COPY LOWER  MAPS TO UPPER CHIP ADDRESSES" in blob
++    assert b"14CUX TunerPro Checksum Plug-in 2.0" in blob
++
++    # The two formulas agree on every byte value, which is why the recovery is
++    # consistent with the disassembly's `neg`-style store.
++    for total in range(256):
++        assert (257 - total) & 0xFF == (1 - total) & 0xFF
++
++
++def test_the_14cux_sum_skips_the_store_address_and_the_stock_sum_does_not():
++    """The one behavioural difference, measured rather than asserted in prose."""
++    image = bytearray(b"\xFF" * 0x8000)
++    for i in range(0x4000, 0x8000):
++        image[i] = (i * 7 + 3) & 0xFF
++    image[0x7FEB] = 0
++
++    cux = tunerpro.calculate_sum8_excluding_store(bytes(image), 0x4000, 0x7FFF, 0x7FEB)
++    whole = sum(image[0x4000:0x8000]) & 0xFF
++    assert cux == whole, "with the field zeroed the two scopes must agree"
++
++    image[0x7FEB] = 0x5A
++    cux = tunerpro.calculate_sum8_excluding_store(bytes(image), 0x4000, 0x7FFF, 0x7FEB)
++    whole = sum(image[0x4000:0x8000]) & 0xFF
++    # The 14CUX sum is unmoved by what is stored; the stock sum moves by exactly
++    # the stored byte, so the two disagree by that byte and no other.
++    # 0x7FFF is inclusive in the declaration, so slicing to it would drop a byte.
++    assert cux == ((sum(image[0x4000:0x8000]) - image[0x7FEB]) & 0xFF)
++    assert (whole - cux) & 0xFF == 0x5A
++    assert tunerpro.calculate_sum10(bytes(image), 0x4000, 0x7FFF, 8, mode="sum") & 0xFF == whole
++
++
++def test_the_14cux_repair_touches_only_the_field_it_declares():
++    image = bytearray(b"\xFF" * 0x8000)
++    for i in range(0x4000, 0x8000):
++        image[i] = (i * 11 + 5) & 0xFF
++    kwargs = dict(data_start=0x4000, data_end=0x7FFF, store_address=0x7FEB,
++                  store_size_bits=8, mode=1)
++
++    repaired = tunerpro.repair_sum8_excluding_store(bytes(image), **kwargs)
++    assert tunerpro.verify_sum8_excluding_store(bytes(repaired), **kwargs).ok
++    changed = {i for i, (a, b) in enumerate(zip(image, repaired)) if a != b}
++    assert changed == {0x7FEB}, changed
++
++
++def test_the_bank_copy_variant_moves_exactly_one_bank():
++    """The second calculator copies 0x4000 bytes down before storing the sum."""
++    image = bytearray(b"\xFF" * 0x8000)
++    for i in range(0x4000, 0x8000):
++        image[i] = (i * 13 + 7) & 0xFF
++    kwargs = dict(data_start=0x4000, data_end=0x7FFF, store_address=0x7FEB,
++                  store_size_bits=8, mode=1)
++
++    plain = tunerpro.repair_sum8_excluding_store(bytes(image), **kwargs)
++    banked = tunerpro.repair_sum8_excluding_store(bytes(image), copy_bank=True, **kwargs)
++    # Only the target bank differs between the two repairs.
++    assert banked[:0x4000] == bytes(image[0x4000:0x8000])
++    assert banked[0x4000:] == plain[0x4000:0x7FEB] + plain[0x7FEB:0x7FEC] + plain[0x7FEC:]
++    assert tunerpro.verify_sum8_excluding_store(bytes(banked), **kwargs).ok
++
++
++def test_the_dispatcher_refuses_a_plugin_nobody_has_read():
++    """An unread GUID must not silently fall back to the stock sum scope."""
++    region = {"plugin_id": "11111111-2222-3333-4444-555555555555",
++              "data_start": 0, "data_end": 0xFF, "store_address": 0xFE,
++              "store_size_bits": 8, "calculation_method": 0}
++    with pytest.raises(ValueError, match="has not read"):
++        tunerpro.verify_declared_region(bytes(0x100), region)
++
++
++def test_the_two_calculators_have_different_fixed_points():
++    """Stock makes sum+field == 0; the 14CUX plug-in makes it 1.
++
++    That is the whole difference between "the negation" and the vendor's own
++    "257 - (DATA SUM MOD 256)", and it is why a field repaired by one is rejected
++    by the other - not a rounding difference, a different equation.
++    """
++    size, start, end, store = 0x400, 0, 0x3FF, 0x3F8
++    image = bytearray(b"\xFF") * size
++    for i in range(size):
++        image[i] = (i * 5 + 1) & 0xFF
++
++    stock = tunerpro.verify_declared_region(bytes(image), {
++        "plugin_id": "49524f4e-504f-4e59-524b-000000000000",
++        "data_start": start, "data_end": end, "store_address": store,
++        "store_size_bits": 8, "calculation_method": 0})
++    image[store] = stock.computed
++    assert tunerpro.verify_declared_region(bytes(image), {
++        "plugin_id": "49524f4e-504f-4e59-524b-000000000000",
++        "data_start": start, "data_end": end, "store_address": store,
++        "store_size_bits": 8, "calculation_method": 0}).ok
++    assert sum(image[start:end + 1]) & 0xFF == 0, "stock fixed point is zero"
++
++    fourteen = tunerpro.repair_sum8_excluding_store(
++        bytes(image), data_start=start, data_end=end, store_address=store,
++        store_size_bits=8, mode=1)
++    assert sum(fourteen[start:end + 1]) & 0xFF == 1, (
++        "the 14CUX fixed point is one, not zero"
++    )
++    # The byte the two produce differs by exactly one for the same image.
++    assert (fourteen[store] - image[store]) & 0xFF == 1
+-- 
+2.39.5
+

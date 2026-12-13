@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { ds2Checksum, kLineChecksum } from '../../../scripts/biketune-checksums.mjs';
+import { ds2Checksum, kLineChecksum, sevenZipTruncation } from '../../../scripts/biketune-checksums.mjs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { researchFrameChecksum, researchFrameCompare, researchFrameBytes } = require('../../../web/frame-checksum-research.js');
@@ -21,6 +21,36 @@ test('CLI rejects missing and malformed hex bytes', () => {
   for (const args of [['--ds2'], ['--k-line', '01oops'], ['--ds2', '0x12'], ['--ds2', '100']]) {
     assert.notEqual(spawnSync('node', ['scripts/biketune-checksums.mjs', ...args]).status, 0);
   }
+});
+
+test('7-Zip truncation uses the declared next-header end', () => {
+  const header = (offset, size) => {
+    const bytes = Buffer.alloc(32);
+    Buffer.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]).copy(bytes);
+    bytes.writeBigUInt64LE(BigInt(offset), 12);
+    bytes.writeBigUInt64LE(BigInt(size), 20);
+    return bytes;
+  };
+
+  const incomplete = sevenZipTruncation(header(16, 8));
+  assert.deepEqual(incomplete, {
+    present: 32,
+    declaredEnd: 56,
+    missing: 24,
+    truncated: true,
+  });
+
+  const complete = Buffer.alloc(56);
+  header(16, 8).copy(complete);
+  assert.deepEqual(sevenZipTruncation(complete), {
+    present: 56,
+    declaredEnd: 56,
+    missing: 0,
+    truncated: false,
+  });
+  assert.equal(sevenZipTruncation(Buffer.from('PK\\x03\\x04not a 7z file')), null);
+  assert.equal(sevenZipTruncation(Buffer.alloc(8)), null);
+  assert.equal(sevenZipTruncation(header(Number.MAX_SAFE_INTEGER, 1)), null);
 });
 
 test('frame lab compares explicit ranges only', () => {

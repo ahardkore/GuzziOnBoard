@@ -8073,10 +8073,10 @@ const tuneFlow = (() => {
     const stoppedAtEdit = rows.filter((row) => !row.editable);
     const authoredOnly = summary.editable_on_authored_only || [];
     host.innerHTML = `<p class="small">${esc(String(editableCount))} of `
-      + `${esc(String(summary.makes ?? '?'))} makes can render, edit and certify a tune offline`
+      + `${esc(String(summary.makes ?? '?'))} makes have tables for offline editing`
       + (authoredOnly.length
-        ? `, ${esc(String(authoredOnly.length))} of them only because a definition was `
-          + `authored here (${esc(authoredOnly.join(', '))}) and nothing certifies the result`
+        ? `, ${esc(String(authoredOnly.length))} of them only with unreviewed `
+          + `definitions (${esc(authoredOnly.join(', '))}) and nothing certifies the result`
         : '')
       + `. ${esc(String(startableCount))} can start a session, because a definition is all a `
       + 'session needs until the edit stage. '
@@ -8141,7 +8141,9 @@ const tuneFlow = (() => {
           || (profile.authored_definitions || []).length)
         .map((profile) => `<option value="${esc(make.make + '|' + profile.profile)}">`
           + `${esc(make.make)} &middot; ${esc(profile.family)} (${esc(profile.profile)})`
-          + `${(profile.definitions || []).length ? '' : ' &middot; authored here, unreviewed'}`
+          + `${(profile.definitions || []).length ? ''
+            : profile.authored_definitions.some((row) => row.recovered)
+              ? ' &middot; recovered, unreviewed' : ' &middot; authored here, unreviewed'}`
           + '</option>'));
     host.innerHTML = '<div class="toolbar">'
       + '<label class="inline">Make and ECU <select id="tuneMakeProfile">'
@@ -8188,7 +8190,7 @@ const tuneFlow = (() => {
       + definitions.map((row) => `<option value="${esc(row.xdf_filename)}">`
         + `${esc(row.xdf_filename)}${row.research_only ? ' (research only)' : ''}</option>`).join('')
       + authored.map((row) => `<option value="${esc(row.xdf_filename)}">`
-        + `${esc(row.xdf_filename)} (authored, not reviewed)</option>`).join('')
+        + `${esc(row.xdf_filename)} ${row.recovered ? '(recovered, not reviewed)' : '(authored, not reviewed)'}</option>`).join('')
       + '</select></label>'
       + '<button type="button" class="btn primary" id="tuneDefinitionBtn">Pin definition</button>'
       + '</div>'

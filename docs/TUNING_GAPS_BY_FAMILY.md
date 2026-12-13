@@ -241,12 +241,8 @@ open for each named definition family.
   identity, full backup or safe flashing. See
   [Honda VFR research](HONDA_VFR_RESEARCH.md) and [XDF library](XDF_LIBRARY.md).
 - **Yamaha MT / Bajaj RS200 / CFMoto Bosch**: offline source-scoped checksum
-  research does not identify a live ECU or prove a tuned image safe. Yamaha is
-  now the strongest checksum row in this project - the MT algorithm is
-  implemented and upstream-confirmed on five named images - and it still has no
-  definition, no transport and no flash path, which is why its checksum stage
-  reads `available` while its edit stage stays `unavailable`. A checksum without
-  a definition is not a tunable bike. Reproduce
+  research does not identify a live ECU or prove a tuned image safe. The Yamaha
+  MT checksum evidence does not cover the recovered Aerox definition. Reproduce
   against independently sourced authorized images and exact variants before
   making any broader claim. See [offline toolkit](OFFLINE_TOOLKIT.md) and
   [checksum evidence](CHECKSUM_AND_DECODER_EVIDENCE.md).
@@ -290,11 +286,15 @@ reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum
 is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
-Current shape: **20 makes, 63 make↔profile routes, 22 distinct ECU profiles
-carrying a definition, 14 makes with at least one definition, 12 makes that can
-also certify an edit, `flash_open: 0`.** A definition is what makes a make
-*startable*; editing and certifying additionally need a checksum path, and two
-makes (BMW Motorrad, Husqvarna) ship only MBC1, which has neither. `Vespa` moved
+As of 2026-12-13: **21 makes, 65 make↔profile routes, 16 makes with a
+startable session, 14 with offline editing, `flash_open: 0`.** The definition
+column below counts only the bundled library (22 distinct profiles). Suzuki
+and Yamaha are startable solely on unreviewed recovered definitions. Neither
+file establishes checksum coverage for a specific image or make-wide fitment.
+The standalone Triumph Keihin reader is not an editable XDF. BMW Motorrad
+and Husqvarna ship only MBC1, which lacks a checksum path.
+
+`Vespa` moved
 from `definition` to **flash** on 2026-12-09: four MIU G3 files name the Vespa
 GTS300 in their own text, so they are now attributed to it as well as to
 Piaggio, and Vespa's MIU1 half gains an edit stage from the recovered MIU1
@@ -315,7 +315,7 @@ family so "author a definition" and "this family has no checksum path" stay
 distinguishable. The per-make counts below sum higher than 16 because a family is
 shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 
-| Make | Profiles | With a definition | Models | Where the workflow stops |
+| Make | Profiles | With a bundled definition | Models | Where the workflow stops |
 | --- | ---: | ---: | ---: | --- |
 | Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
 | BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
@@ -332,14 +332,15 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Scomadi | 1 | 1 | 1 | **flash** — `miug3` (row moved off `miu1` on 2026-12-11: the MIU1 file the old note named is not in the mirror) |
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
+| KTM | 1 | 0 | 0 | `definition` — `kmsk16_kline_research`. This row did not appear in the readiness report until 2026-12-13: the report built its make list from the catalog, and KTM has no catalogued vehicles, so a mapped profile with a real blocker was invisible while the summary still counted a fixed 20 makes. |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
-| Suzuki | 8 | 0 | 14 | `definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_sds_gsxr_research`, `suzuki_hayabusa_gen2_research` |
+| Suzuki | 8 | 0 | 14 | `checksum` — `suzuki_sds_gsxr_research` (GSX-R1000 32990-48L00 only)<br>`definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_hayabusa_gen2_research` |
 | Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
 | Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`edit` — `miu1` |
-| Yamaha | 1 | 0 | 21 | `definition` — `yamaha_kline_research` |
+| Yamaha | 1 | 0 | 21 | **flash** — `yamaha_kline_research` (offline tables for Aerox 155 only) |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
-and it is `blocked` for every one of the 63 routes. `tune_bench.py readiness`
+and it is `blocked` for every one of the 65 routes. `tune_bench.py readiness`
 prints the same table from the same function, so this document cannot drift
 from the code without a test noticing.
 

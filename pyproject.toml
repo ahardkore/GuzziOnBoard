@@ -44,13 +44,15 @@ packages = [
     "guzzionboard.protocol",
     "guzzionboard.transports",
     "guzzionboard.catalog",
+    "guzzionboard.xdfs",
+    "guzzionboard.xdfs.triumph",
     # The UI, copied here by setup.py's build_py hook (see setup.py).
     "guzzionboard.web",
 ]
 
 [tool.setuptools.package-data]
 "guzzionboard.catalog" = ["*.json", "ecus/*.json"]
-"guzzionboard" = ["xdfs/*.json", "xdfs/*/*.xdf", "xdfs/*/*.XDF", "xdf_corrections.json"]
+"guzzionboard" = ["recovered-xdfs/*.xdf", "recovered-xdfs/*.txt", "xdfs/*.json", "xdfs/*/*.xdf", "xdfs/*/*.XDF", "xdf_corrections.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

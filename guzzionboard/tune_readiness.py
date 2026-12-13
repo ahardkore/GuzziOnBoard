@@ -34,7 +34,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from . import ecu_image_checksums, in_image_checksum, maps
+from . import ecu_image_checksums, in_image_checksum, maps, resources
 from .catalog import ecu_family_document, load_catalog
 from .checksums import ChecksumProvider, ChecksumUnavailable
 
@@ -479,21 +479,23 @@ def definitions_for_profile(profile_id: str, make: str | None = None) -> list[di
 
 
 def _authored_index(directory: str) -> list[dict]:
-    """Every authored definition the user directory holds, parsed.
+    """Cache unreviewed definition metadata until the directory contents change."""
+    return [dict(row) for row in
+            _authored_index_cached(directory, _directory_signature(directory))]
 
-    The completeness message this report prints says to "author one from an
-    attributable dump", so a definition produced that way has to be reachable or
-    the advice is a loop.  Deliberately **not** cached: a definition authored a
-    moment ago has to be visible to the next readiness call, and caching the
-    directory is how one authored through the API would have stayed invisible
-    until the process restarted.  The parses are memoised by
-    :func:`guzzionboard.maps.load_bundled_xdfs` for the shipped library; this
-    directory is small and changes exactly when it matters.
 
-    The rows are carried as their own list: these files are not bundled, not
-    catalogued and not reviewed, and nothing here may make them look like the
-    archive.
-    """
+def _directory_signature(directory: str) -> tuple:
+    try:
+        return tuple(sorted(
+            (p.name, p.stat().st_size, p.stat().st_mtime_ns)
+            for p in Path(directory).glob("*.[xX][dD][fF]")
+        ))
+    except OSError:
+        return ("<missing>",)
+
+
+@lru_cache(maxsize=64)
+def _authored_index_cached(directory: str, _signature: tuple) -> tuple[dict, ...]:
     rows: list[dict] = []
     for xdf in maps.load_xdfs(directory):
         if not xdf.path:
@@ -509,10 +511,88 @@ def _authored_index(directory: str) -> list[dict]:
             "brand": info.get("brand", ""),
             "review_status": xdf.review_status,
             "authored": True,
+            "recovered": Path(directory) == resources.recovered_xdf_dir(),
             "research_only": False,
             "catalogued": bool(info.get("catalogued")),
+            # An unreviewed definition has to declare how much of itself is
+            # internally consistent, because nothing else vouches for it.
+            "overlaps": len(overlapping_tables(xdf)),
         })
-    return rows
+    return tuple(rows)
+
+
+def _conflict_note(rows: list[dict]) -> str:
+    """The sentence a reader needs when a recovered file disagrees with itself.
+
+    Stated next to the stage rather than buried, because "editable offline" over
+    a file with colliding tables would otherwise read as more than it is.
+    """
+    conflicts = sum(row.get("overlaps", 0) for row in rows)
+    if not conflicts:
+        return ""
+    tables = sum(row.get("tables", 0) for row in rows)
+    return (
+        f"; {conflicts} of its {tables} tables declare windows that collide with "
+        "another table's, so those rows cannot all be right - the rest are "
+        "internally consistent"
+    )
+
+
+def table_spans(xdf) -> list[tuple[int, int, int, int, str]]:
+    """Every addressed table as ``(start, end, rows, cols, title)``, sorted.
+
+    The width of a cell is **per table**: a definition may mix 8- and 16-bit
+    elements, and assuming a halfword everywhere invented 205 collisions in a
+    file that has none.  The Suzuki GSX-R definition is 567 halfword tables and
+    224 byte tables, and once each is measured with its own element size its
+    windows tile exactly - Phase 1 ends where Phase 2 begins.  Getting this wrong
+    in the conservative direction would have condemned a sound definition, which
+    is its own kind of fabrication.
+    """
+    spans = []
+    for table in xdf.tables:
+        embedded = table.embedded
+        if embedded is None or embedded.address is None:
+            continue
+        size_bits = embedded.size_bits or xdf.default_size_bits or 8
+        size = embedded.rows * embedded.cols * size_bits // 8
+        spans.append((embedded.address, embedded.address + size,
+                      embedded.rows, embedded.cols, table.title))
+    return sorted(spans)
+
+
+def overlapping_tables(xdf) -> list[str]:
+    """Tables whose declared windows collide with another table's.
+
+    A definition can overlap itself legitimately, and getting this test wrong
+    would condemn a sound file: consecutive shift-phase curves butt end to end,
+    and a sub-map is often a prefix of a larger one.  So two cases are allowed -
+    identical grid geometry, and one grid being the other with fewer rows at the
+    same column width.  Everything else is a genuine conflict, and a definition
+    whose tables disagree about where they live cannot be trusted about any of
+    them.
+
+    This is the check that would have caught the withdrawn Yamaha file on the
+    day it shipped, where Fuel 0xB18E-0xB3AE contained Start Enrich 0xB39E-0xB5BE
+    and no relationship between the two justified it.
+    """
+    spans = table_spans(xdf)
+    conflicts: set[str] = set()
+    for index, (start, end, rows, cols, title) in enumerate(spans):
+        for (start2, end2, rows2, cols2, title2) in spans[index + 1:]:
+            if start2 >= end:
+                break
+            # Overlap is only legitimate when both start at the same address, so
+            # one is a prefix of the other at the same column width (a sub-map
+            # carved out of a bigger map).  Two tables of *identical* geometry
+            # where the second starts partway into the first are a shifted
+            # duplicate, not a prefix - that was the Yamaha file's actual defect
+            # (Fuel 0xB18E + 544 bytes against Start Enrich 0xB39E), and an
+            # earlier version of this rule waved it through on equal widths.
+            if not (start == start2 and cols == cols2):
+                conflicts.add(title)
+                conflicts.add(title2)
+    return sorted(conflicts)
 
 
 def authored_definitions(profile_id: str) -> list[dict]:
@@ -529,11 +609,24 @@ def authored_definitions(profile_id: str) -> list[dict]:
         for row in definitions_for_profile(profile_id)
     }
     out = [
-        row for row in _authored_index(str(maps.authored_xdf_dir()))
+        row
+        for directory in _definition_dirs()
+        for row in _authored_index(str(directory))
         if row["xdf_filename"] not in bundled
         and (row["profile"] == profile_id or (row["family"] and row["family"] in families))
     ]
-    return sorted(out, key=lambda row: str(row["xdf_filename"]))
+    return sorted(out, key=lambda row: (str(row["xdf_filename"]), str(row.get("path") or "")))
+
+
+def _definition_dirs() -> tuple[Path, ...]:
+    """Every directory an unreviewed definition can be read from.
+
+    ``authored-xdfs`` is the per-user tool output; ``recovered-xdfs`` is what
+    ships for definitions rebuilt from an attributable dump.  Both are kept out
+    of the bundled library for the same reason - neither is reviewed - and both
+    are read here so an authored or recovered definition counts the same way.
+    """
+    return (maps.authored_xdf_dir(), resources.recovered_xdf_dir())
 
 
 def checksum_families(profile_id: str) -> list[str]:
@@ -990,11 +1083,12 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
             "research_only": 0,
             "authored": len(authored),
             "authored_files": [row["xdf_filename"] for row in authored],
+            "table_conflicts": sum(row.get("overlaps", 0) for row in authored),
             "reason": (
-                "no definition ships for this ECU family; the only tables available "
+                "no reviewed definition ships for this ECU family; the only tables available "
                 "come from an authored, unreviewed definition, and every address in "
                 "it is the author's claim"
-            ),
+            ) + _conflict_note(authored),
         }
     else:
         definition_stage = {
@@ -1038,13 +1132,11 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         bool(definitions)
         and checksum["status"] in ("available", "report-only", "not-applicable")
     ) or (bool(authored) and not definitions)
-    # ...but an implemented algorithm is only half of an edit: the other half is
-    # a definition that names a table.  Yamaha is the case that makes this worth
-    # stating - its checksum is confirmed on five named images and ported here,
-    # and the project has no Yamaha table at all.  A user reading
-    # "checksum available" must not conclude the family is editable.
+    # An implemented algorithm alone cannot make a profile editable. Conversely,
+    # authored-only editing does not establish that an algorithm applies to the
+    # image (e.g. an Aerox definition and the Yamaha MT checksum provider).
     checksum_without_definition = (
-        checksum["status"] == "available" and not definitions
+        checksum["status"] == "available" and not definitions and not authored
         and checksum.get("route") == "in-image"
     )
     checksum_without_definition_reason = (
@@ -1091,9 +1183,14 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         "confidence": profile.confidence,
         "definitions": definitions,
         "stages": stages,
-        # A shipped definition is the ordinary case; authored-only still means a
-        # table can be named, which is what this flag answers.
+        # Whether *any* table can be named for this profile - a shipped
+        # definition is the ordinary case, authored/recovered counts too.  This
+        # is a weaker question than the make-level ``tunable_now``, which also
+        # needs the edit stage to be offline; ``editable_offline`` below is the
+        # per-profile answer to that stronger one, so the two levels cannot be
+        # read against each other and disagree.
         "tunable_now": bool(definitions or authored),
+        "editable_offline": edit_stage["status"] == "offline",
         "authored_definitions": authored,
         "first_blocker": (
             {"stage": blocked["stage"], "status": blocked["status"],
@@ -1187,8 +1284,13 @@ def make_readiness(make: str) -> dict[str, Any]:
             {"family": p["family"], "profile": p["profile"],
              "stage": (p["first_blocker"] or {}).get("stage"),
              "reason": (p["first_blocker"] or {}).get("reason", "")}
+            # Any family that is not editable is accounted for here, whether or
+            # not a definition exists: "routes to a family with no tables at
+            # all" is a blocker the report should name, not one it should drop.
+            # Gilera's MIU1 profile was previously in none of the three lists,
+            # so the report silently lost it.
             for p in profiles
-            if (p["definitions"] or p.get("authored_definitions")) and not is_editable(p)
+            if not is_editable(p)
         ],
     }
 
@@ -1336,9 +1438,20 @@ def checksum_corroboration(profile_id: str) -> list[dict[str, Any]]:
 
 
 def readiness_report() -> dict[str, Any]:
-    """Every make the catalog maps, with each stage's verdict and blocker."""
+    """Every make with a profile, with each stage's verdict and blocker.
+
+    The list is the union of the catalogued makes and the makes this module can
+    route at all.  They are not the same set, and the difference is a make that
+    is invisible: KTM is mapped to ``kmsk16_kline_research`` and reports a real
+    blocker, but it has no catalogued vehicles, so a catalog-derived list
+    dropped it entirely - the report said "20 makes" while 21 were mapped, and
+    the headline arithmetic could not reveal the missing one.  A make that a
+    visitor cannot find in the garage still belongs in the readiness report,
+    because that is the report that is supposed to say why.
+    """
     catalog = load_catalog()
-    makes = [make_readiness(make) for make in catalog.makes()]
+    routed = set(catalog.makes()) | set(MAKE_PROFILE)
+    makes = [make_readiness(make) for make in sorted(routed)]
     catalogued_locally = [m for m in makes if m["tunable_now"]]
     startable = [m for m in makes if m["startable"]]
     return {
@@ -1384,8 +1497,8 @@ def readiness_report() -> dict[str, Any]:
             for family, entries in vendor_checksum_corroboration()["families"].items()
         },
         "note": (
-            "Offline editing means an image can be edited and checksum-repaired on "
-            "this machine. A model routed to an editable family is not necessarily "
+            "Offline editing does not guarantee checksum repair for a specific image. "
+            "A model routed to an editable family is not necessarily "
             "a model a definition names: 'models_named_by_a_definition' is the "
             "smaller, honest count of bikes with a table to open. "
             "'models_covered_by_applicability' is the weaker tier: a definition "

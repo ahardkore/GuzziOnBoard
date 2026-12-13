@@ -218,19 +218,23 @@ class TuneWorkflow:
             )
         from . import maps as maps_module
 
-        resolved = next(
-            (x for x in maps_module.available_xdfs()
-             if x.path and str(x.path).rsplit("/", 1)[-1] == reference),
-            None,
-        )
-        if resolved is None:
+        # Recovered files live outside the reviewed library. Pin the exact
+        # reported file rather than a same-named local override.
+        if by_name[reference].get("recovered"):
+            path = by_name[reference]["path"]
+        else:
+            path = next(
+                (x.path for x in maps_module.available_xdfs()
+                 if x.path and Path(x.path).name == reference), None,
+            )
+        if not path:
             raise WorkflowError(f"{reference!r} is catalogued but not readable on disk")
-        raw = read_xdf_bytes(resolved.path)
+        raw = read_xdf_bytes(path)
         digest = _sha256(raw)
         # Parse the same bytes that were hashed: a file edited between two reads
         # must not leave a session whose hash describes a different definition.
         xdf = XdfFile.from_string(raw.decode("ISO-8859-1"))
-        xdf.path = str(resolved.path)
+        xdf.path = str(path)
         session.definition = reference
         session.definition_sha256 = digest
         session.xdf = xdf
@@ -249,7 +253,7 @@ class TuneWorkflow:
                 "research_only": bool(by_name[reference].get("research_only")),
                 "authored": bool(by_name[reference].get("authored")),
                 "review_status": str(by_name[reference].get("review_status") or ""),
-                "fitment": fitment(resolved.path),
+                "fitment": fitment(path),
             },
             "status": session.status(),
         }

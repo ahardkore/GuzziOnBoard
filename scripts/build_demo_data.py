@@ -198,8 +198,18 @@ def build() -> dict:
         # What can be tuned per make, and which stage blocks the rest. Derived
         # from the catalog and the definition library, so the hosted view cannot
         # claim an edit path the desktop build does not have.
-        "tune_readiness": readiness_report(),
+        "tune_readiness": _demo_readiness(),
     }
+
+
+def _demo_readiness() -> dict:
+    report = readiness_report()
+    for make in report["makes"]:
+        for profile in make["profiles"]:
+            for row in profile["authored_definitions"]:
+                # The static demo has no access to the build host's filesystem.
+                row.pop("path", None)
+    return report
 
 
 def render(data: dict) -> str:

@@ -9,7 +9,10 @@ line-length = 100
 # delivered rather than reformatted, so they are outside this lint gate too.
 # experiments/tuning-installers is the imported, hash-indexed REA evidence
 # archive; preserve its source bytes and validate it with its dedicated gate.
-extend-exclude = ["vendor", "build", "dist", "web", "cloudflare", "reports", "experiments/tuning-installers"]
+# work/ is the raw GuzziDiag research workspace preserved alongside the
+# integration: its prototype sketch is intentionally not part of the package,
+# so its lint status is not part of the application gate.
+extend-exclude = ["vendor", "build", "dist", "web", "cloudflare", "reports", "experiments/tuning-installers", "work"]
 
 [lint]
 # Deliberately a correctness gate, not a style revolution: every rule selected

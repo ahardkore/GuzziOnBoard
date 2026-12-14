@@ -254,3 +254,18 @@ with the motorcycle or ECU manufacturers or the authors of GuzziDiag.
 
 
 **Suzuki SV650 research:** The desktop includes source-scoped read-only K-Line polling for the 2007 SV650AK7 (candidate sensor conversions) and the 2003–2005 SV650 (raw snapshot only). The upstream AK7 author warns that some conversions are inaccurate; neither integration has been physically tested here. Neither provides ECU memory reading or tuning. See `docs/EXTERNAL_MOTORCYCLE_RESEARCH.md` for sources and limits.
+
+### PowerTRONIC calibration inspection
+
+The **Harley aftermarket .cdat · local tune editor** in Tools provides a fully
+local open → inspect → edit → validate → export research-copy loop for aftermarket
+files vendor-labelled X440/X440X. It is not stock Harley Delphi tuning. Burning
+stays in R-Tune V4; no hardware contact is made by this feature.
+
+Read-only offline `.cdat` inspection is also available through
+`python -m guzzionboard inspect-ecu-tune /absolute/path/map.cdat --json`
+and the local workstation API. See [format, patch review and limitations](docs/POWERTRONIC_CDAT.md).
+Synthetic-tested only; no ECU writes, flashing or fitment verification.
+
+PowerTRONIC and R-Tune names describe format provenance and the vendor workflow;
+they are trademarks of their respective owners. No affiliation or endorsement is implied.

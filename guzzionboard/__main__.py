@@ -70,11 +70,28 @@ def build_parser() -> argparse.ArgumentParser:
         "--version", action="version",
         version=f"%(prog)s {__version__}",
     )
+    commands = parser.add_subparsers(dest="command")
+    inspect = commands.add_parser("inspect-ecu-tune", help="read-only PowerTRONIC V4 .cdat inspection")
+    inspect.add_argument("path", help="absolute local calibration path")
+    inspect.add_argument("--component-id")
+    inspect.add_argument("--json", action="store_true", help="emit JSON (also the default)")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "inspect-ecu-tune":
+        import json
+
+        from .ecu_tune import inspect_ecu_tune
+
+        try:
+            result = inspect_ecu_tune(args.path, args.component_id)
+        except (ValueError, OSError) as exc:
+            print(f"Calibration inspection failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
     if args.desktop or args.selftest:
         # Both live in the desktop module, which owns the window, the export
         # folder and the installation checks. Imported here so the browser

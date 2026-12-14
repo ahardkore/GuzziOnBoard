@@ -2568,7 +2568,7 @@
       <p class="muted small">Writing is an opt-in, not a hidden feature. It stays refused until every precondition below is green &mdash; including the hardware-family check on the named image: an HW1xx file never goes into an HW3xx ECU.</p>
       <details class="advanced" id="writerUnlockDetails">
         <summary><b>Implemented hardware writer gate</b> <span class="pill ghost" id="writerUnlockBadge">Locked</span></summary>
-        <p class="muted small">For ECUs whose KWP2000/CAN write sequence is implemented in code (e.g. Marelli IAW 5AM 19-block KWP2000 writer) without full bench flash sign-off, unlock the physical writer explicitly after verifying an external bench recovery path and backup.</p>
+        <p class="muted small">A reviewed source-documented path can authorize hardware programming without a GuzziOnBoard bench test. Authorization is bound to the ECU, region and reviewed wire configuration; it does not permit engine-running writes. Exact identity/image checks, backup, recovery planning and per-write confirmation still apply. Other implemented paths remain explicitly unverified.</p>
         <div class="toolbar acknowledgement-toolbar">
           <label class="check"><input type="checkbox" id="writerAckCheck"> <span id="writerAckText">I have an external recovery plan and accept unverified ECU write risk</span></label>
           <button type="button" class="btn danger" id="unlockWriterBtn">Unlock hardware writer</button>

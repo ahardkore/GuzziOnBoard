@@ -2236,6 +2236,19 @@ class Api:
         }
 
     def post_programming_unlock_writer(self, body: dict) -> tuple[int, dict]:
+        if body.get("basis") == "documented-source":
+            with self.ws._lock:
+                service = self._programming()
+                authorization = service.authorize_source_writer(
+                    body.get("acknowledgement", ""), body.get("region", "flash"),
+                )
+                if body.get("allow_unverified_keys"):
+                    self.ws.gate.accept_unverified_key_risk(True)
+                return 200, {"source_write_authorization": authorization,
+                             "unverified_hardware_writes_enabled": self.ws.gate.allow_unverified_hardware_writes,
+                             "unverified_keys_accepted": self.ws.gate.allow_unverified_keys}
+        if body.get("basis") not in (None, "unverified"):
+            return 400, {"error": "Unknown writer authorization basis"}
         self.ws.gate.enable_unverified_hardware_writes(
             str(body.get("acknowledgement") or "")
         )

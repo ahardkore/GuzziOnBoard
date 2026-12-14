@@ -216,6 +216,11 @@ check('every hosted-demo API route has a browser implementation',
   Object.keys(context.window.GUZZI_DEMO.localOnly).length === 0,
   Object.keys(context.window.GUZZI_DEMO.localOnly).join(', '));
 
+const cdatDemo = await post('/api/tools/ecu-tune', {path: '/not-a-real-file.cdat'});
+check('the demo refuses local-path cdat inspection and points to the local file editor',
+  cdatDemo.status === 501 && cdatDemo.payload.code === 'demo_local_only'
+  && /file picker/.test(cdatDemo.payload.error));
+
 const tunerproDemo = await post('/api/tools/tunerpro', {kind: 'adx', data_base64: 'PEFEWEZPUk1BVC8+'});
 check('the hosted demo explicitly refuses TunerPro inspection',
   tunerproDemo.status === 501 && tunerproDemo.payload.code === 'demo_local_only');
@@ -444,6 +449,12 @@ const progEnable = await post('/api/programming/enable', {
 });
 check('programming can be armed with the exact acknowledgement',
   progEnable.payload.programming_enabled === true);
+const runningGate = await post('/api/memory/check-write', { region: 'flash' });
+check('programming refuses a running engine in the demo too',
+  runningGate.payload.allowed === false
+  && runningGate.payload.checks.some(c => c.name === 'engine-off' && !c.passed));
+await post('/api/sim/engine', { running: false });
+await api('/api/live');
 const gate = await post('/api/memory/check-write', { region: 'flash' });
 check('arming programming unblocks the write', gate.payload.allowed === true,
   gate.payload.reason);

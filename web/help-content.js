@@ -1915,7 +1915,7 @@
 <ol start="10">
   <li>Open <b>4 · Write</b>. Every row is a precondition with its own reason string. Nothing is hidden behind “advanced”.</li>
   <li>Turn on programming for this session (it is opt-in and time-limited) with the acknowledgement <code>I have a verified backup and accept the risk</code>.</li>
-  <li>If the family has an implemented writer that is not bench-verified (for example the IAW 5AM KWP2000 writer), unlock it explicitly with <code>I have an external recovery plan and accept unverified ECU write risk</code>. Unlocking a writer raises the effective capability for this session <b>only</b>; it does not touch the catalog on disk.</li>
+  <li>For the reviewed 5AM flash contract, authorize the documented-source path explicitly; a GuzziOnBoard bench test is not a prerequisite. The separate legacy experimental unlock uses <code>I have an external recovery plan and accept unverified ECU write risk</code>. Unlocking a writer raises the effective capability for this session <b>only</b>; it does not touch the catalog on disk.</li>
   <li>Build a confirmation token and verify it. Tokens are single-use; any material change invalidates them.</li>
   <li>Press <b>Write</b>. The session is held exclusively: enter programming session, security access, transfer block by block, then read back and compare.</li>
   <li>Afterwards, re-read the region and compare it to the image you sent. A write that is not read back is not verified.</li>
@@ -2307,7 +2307,7 @@
 <tr><td>Profile <code>image_size</code></td><td>327,680 bytes (320 KiB, <code>0x50000</code>)</td></tr>
 <tr><td>Read blocks</td><td>19 flash blocks, skipped blocks reported explicitly</td></tr>
 <tr><td>Approximate read time</td><td>~20 minutes at 10,400 baud</td></tr>
-<tr><td>Readback verification</td><td>15 blocks compared after a write</td></tr>
+<tr><td>Readback verification</td><td>Complete readback required; unread blocks make verification incomplete</td></tr>
 </tbody></table>
 <p>The 320 KiB file is the GuzziDiag/IAW5xReader <b>full dump</b>: a 0x4000 bootloader prefix plus the 304 KiB calibration. Attesting one slices <code>[0x4000:0x50000]</code> and reports <i>sliced_from_full_dump</i>. A 304 KiB file is used as-is. Both are accepted; the hash recorded is of the bytes actually used.</p>
 
@@ -2368,8 +2368,11 @@
   <li>KWP2000 fast init at 10,400 baud, physical addressing, tester <code>0xF1</code> → ECU <code>0x10</code>.</li>
   <li>Diagnostic session <code>0x81</code>; <code>0x85</code> is rejected with NRC <code>0x22</code> outside programming.</li>
   <li>Parameter scalings decoded from a live capture on a real bike: 38 of the 79 answerable identifiers are served as live channels.</li>
-  <li>19-block flash read from <code>0x4000</code>, 311,296 bytes, with explicit skipped-block reporting.</li>
-  <li>SecurityAccess via the documented <code>5am_util</code> key sequence.</li>
+</ul>
+<h3>Source-derived programming research (not capture-verified by this project)</h3>
+<ul>
+  <li>Region-shaped flash read from <code>0x4000</code>, 311,296 bytes. The normal physical path leaves four blocks unread and reports placeholders; an explicitly confirmed all-block attempt is experimental.</li>
+  <li>SecurityAccess via the documented <code>5am_util</code> key sequence; no GuzziOnBoard bench validation.</li>
 </ul>
 
 <h3>The write path</h3>
@@ -2378,7 +2381,7 @@
   <li>Built image validated for size, structure and hardware family.</li>
   <li>Calibration checksum handled by the declared provider, if the XDF declares one.</li>
   <li>Programming session enabled for the session; the implemented writer unlocked with the recovery acknowledgement because it is not bench-verified by this project.</li>
-  <li>Single-use token, then block transfer and a 15-block readback comparison.</li>
+  <li>Single-use token, then block transfer and readback. A partial readback is incomplete and never certified as verified.</li>
 </ol>
 
 <h3>What is still unknown</h3>
@@ -2652,7 +2655,7 @@ def verify(image: bytes, context: dict) -&gt; bool:
 <p>Identical bytes do not prove completeness, correct layout or restorability. Two identical bad reads are still a bad backup.</p>
 
 <h3>Readback is part of the write</h3>
-<p>After writing, the workstation re-reads the region and compares it block by block (15 blocks on the 5AM). A write without readback is not verified, and the session log records both the transfer and the comparison result.</p>
+<p>After writing, the workstation re-reads the region and compares it block by block; unread placeholder blocks make verification incomplete. A write without readback is not verified, and the session log records both the transfer and the comparison result.</p>
 
 <h3>Hashes you will see</h3>
 <ul>
@@ -2699,6 +2702,7 @@ def verify(image: bytes, context: dict) -&gt; bool:
 <h3>Exact acknowledgements</h3>
 <table class="help-table"><thead><tr><th>When</th><th>What you must state, verbatim</th></tr></thead><tbody>
 <tr><td>Enabling programming for a session</td><td><code>I have a verified backup and accept the risk</code></td></tr>
+<tr><td>Authorizing the reviewed 5AM source path</td><td><code>I accept the documented source path, stopped-engine operation and recovery risk</code></td></tr>
 <tr><td>Unlocking an implemented but unverified hardware writer</td><td><code>I have an external recovery plan and accept unverified ECU write risk</code></td></tr>
 <tr><td>Attesting an external full backup</td><td><code>I confirm this file is a verified full backup from this exact ECU</code></td></tr>
 <tr><td>Building a modified calibration</td><td><code>I understand modified maps can damage the engine and accept responsibility</code></td></tr>
@@ -2735,7 +2739,7 @@ def verify(image: bytes, context: dict) -&gt; bool:
   <li><b>Confirmation token</b> — built from the exact operation (region, image hash, checks) and verified once.</li>
   <li><b>Exclusive session</b> — the ECU session is held; no live polling or other commands run concurrently.</li>
   <li><b>Enter programming session</b> → SecurityAccess (documented key sequence or a provider) → RequestDownload (0x34) → TransferData (0x36) → RequestTransferExit (0x37).</li>
-  <li><b>Readback</b> — the region is re-read and compared block by block (15 blocks on 5AM).</li>
+  <li><b>Readback</b> — the region is re-read and compared block by block; unread placeholder blocks prevent successful verification.</li>
   <li><b>Record</b> — decision, token, hashes, byte ranges, readback result and any failure are written to the session log.</li>
 </ol>
 
@@ -2748,7 +2752,7 @@ def verify(image: bytes, context: dict) -&gt; bool:
 </ul>
 
 <h3>What is implemented on hardware now</h3>
-<p>Only the read path is bench-verified for the IAW 5AM. The write sequence exists, is simulator-tested, and requires the unverified-writer acknowledgement. Other families either have no write sequence or are explicitly blocked with a reason in their catalog entry.</p>`,
+<p>The IAW 5AM diagnostic scalings are capture-backed, not a GuzziOnBoard bench-verified flash workflow. Its reviewed source-documented flash path can be authorized explicitly without a local bench test. Engine stopped, compatible image, backup and per-write confirmation remain required. Any unread readback blocks prevent verified success; other families are not authorized by analogy.</p>`,
     },
     {
       id: 'safety-recovery', title: 'Recovery: plan it before you need it', category: 'safety',

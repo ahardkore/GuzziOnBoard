@@ -408,12 +408,13 @@ It describes a file; it does not claim that any ECU would accept one.
 
 `GuzziCanDiag V0.02` is the only artifact that covers MIU G4 and 11MP, the two
 "no public definition" families in `catalog/ecus/miug4.json` and `11mp.json`.
-It is an ELM327/STN command generator over a 38400-baud serial link
-(`0x1C200` = 115200 pushed at `0x478b09`, `0x9600` = 38400 in the same
-builder), and it does **not** implement UDS or KWP-over-CAN: it maps the
-K-line-era local-identifier idea onto ISO 9141 physical addressing, which is
-why the board's note that "ISO-TP transport alone does not establish UDS/KWP
-services" is exactly right.
+It is an ELM327/STN command generator. Static code contains serial-baud
+constants and adapter commands; they are not a captured ECU session. The
+original version of this section incorrectly equated ELM selector 6 with
+ISO 9141-2. **2026-12-14 correction:** selector 6 denotes ISO 15765-4
+11-bit CAN/500 kbit/s; selector 3 denotes ISO 9141-2. This fixes the selector
+interpretation, not proof of actual target transport or application dialect.
+See the [audit and pinned source](audits/2026-12-14-tuning-code-research-audit.md).
 
 ### 5.1 Adapter handshake
 
@@ -434,11 +435,11 @@ names (`0x4550d6`, `0x45606a`, `0x456414`, `0x45608e`) are `Vgate`,
 `OBD Solutions`, `STMFR`, `VTPROI`, `VTP2 33` — the STN1110/STM32 clones the
 docs already say are required.
 
-`ATSP 6` is *not* ISO 15765-4; in ELM327 numbering `6` is ISO 9141-2. So this
-tool talks **ISO 9141 / KWP2000 on 11-bit CAN IDs `0x7A0`/`0x7A8`** with ELM's
-protocol-6 framing, not ISO-TP. That single fact explains why every attempt to
-infer ISO-TP addressing for MIU G4 / 11MP failed, and it is the most portable
-finding about those two families.
+`ATSP 6` selects standard ELM ISO 15765-4 11-bit CAN/500 kbit/s, not
+ISO 9141-2. The observed `0x7A0`/`0x7A8` filter strings are source-tool
+configuration, not verified physical ECU identifiers. Do not derive a working
+ISO-TP/UDS or KWP session from these strings alone. Adapter dialect variants,
+actual traffic, and ECU-specific payload semantics remain to be corroborated.
 
 ### 5.2 The MIU G4 / 11MP application layer
 
@@ -592,17 +593,12 @@ Stored-data snapshots are written to `_MIUG4_StoredData.bin` (`0x4558fa`) and
 `_11MP_StoredData.bin` (`0x455946`), and the model selector switches on the
 strings `MIUG4` (`0x4559ba`) and `11MP` (`0x45643e`).
 
-**What this settles for the two blocked families.** `catalog/ecus/miug4.json`
-and `11mp.json` both say "no CAN identifier pair, no addressing mode … physical
-sessions blocked". The identifier pair is `0x7A0`/`0x7A8`, the transport is
-ELM protocol 6 (ISO 9141 on those IDs, 38400 baud at the adapter) and the
-application is KWP2000 with local identifiers in `0x30`–`0xA1`. That is enough
-to *name* the layer. It is still **not** enough to unblock a session: this tool
-never reads or writes memory (`0x23`/`0x34`/`0x36`/`0x37` do not appear in its
-service set), so memory geometry for MIU G4 / 11MP remains absent, and no
-identifier here carries a scaling. Both catalogs should keep
-`physical_supported: false` but can replace "unknown-can-application" with the
-named stack and drop the "no public capture" sentence.
+**What this settles for the two blocked families.** The static tool contains
+`0x7A0`/`0x7A8` adapter filters, ELM selector 6 and the service builders above.
+It does not settle target transport, application interpretation, calibration
+memory geometry, identifier scaling, authorization, write acceptance or recovery.
+Both profiles retain `physical_supported: false`. The archived research copy
+under `docs/re/` is historical and retains its original, superseded interpretation.
 
 ---
 

@@ -5,7 +5,7 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2017-2021",
-  "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-02: the transport and application layer are now named from static analysis of GuzziCanDiag V0.02, which is the only published tool that talks to this family. It is an ELM327/STN command generator that selects ELM protocol 6 - ISO 9141-2, NOT ISO 15765-4 - and addresses 0x7A0/0x7A8 with ATSH/ATCRA after ATZ, ATE 0, ATSP 6 and STP 33 (STN) or ATP2 33 (Vgate) dialect selection. The application is KWP2000 (22 read-by-local-identifier, 2E write, 31 routine control, 30/2F input-output control, 14 clear, 18/19 read DTC) with local identifiers 0x30-0xA1. This explains why ISO-TP addressing inference failed: the transport was never ISO-TP. Physical sessions remain blocked because no memory geometry (0x23/0x34/0x36/0x37 do not appear in GuzziCanDiag's service set) and no identifier scaling are published.",
+  "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
   "can": {
     "interface": "elm327-serial",
     "channel": "serial",
@@ -17,7 +17,7 @@
       "STN": "STP 33",
       "Vgate": "ATP2 33"
     },
-    "note": "Recovered from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. ELM protocol 6 is ISO 9141-2 on those 11-bit IDs, so this is not ISO-TP and not UDS. Adapter-side baud is set by the tool (115200 requested @0x478b09); the CAN bitrate is not stated by the tool and is not claimed here."
+    "note": "Recovered adapter commands from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. Standard selector 6 is ISO 15765-4 11-bit CAN/500 kbit/s, but no actual ECU transport or bitrate is verified here. STN/Vgate dialect selection and serial baud settings are source-tool observations, not ECU compatibility evidence."
   },
   "session": {
     "protocol": "kwp2000-over-elm-protocol-6",

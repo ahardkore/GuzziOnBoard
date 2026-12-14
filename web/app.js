@@ -2697,6 +2697,9 @@ function renderMemoryCapabilities(data) {
   if (c.ecu === 'harley_delphi_can_uds') rows.push(['Separate experimental tool', 'Tools → Harley Delphi CAN live memory: source-scoped read and reviewed tune write using a user-supplied authorized capture. Authentication sends an opaque download; synthetic-tested only.']);
   if (c.write_blocked_reason) rows.push(['Why not writable', esc(c.write_blocked_reason)]);
   if (c.hardware_note) rows.push(['Hardware notes', esc(c.hardware_note)]);
+  if (c.fresh_pre_write_identity_required) rows.push(['Final identity check', 'Fresh 5AM hardware/software identifiers must match the identified session before programming. Missing or changed identifiers revoke the old backup authorization; identical identifiers do not prove a unique physical ECU.']);
+  if (c.fresh_pre_write_voltage_required) rows.push(['Final power check', 'A fresh 5AM battery-voltage reply must meet the configured minimum before entering programming. Failed, malformed or low-voltage replies refuse the write; a prior dashboard reading is insufficient.']);
+  if (c.fresh_pre_write_rpm_required) rows.push(['Final engine-state check', 'A fresh 5AM RPM reply must be exactly zero immediately before entering the programming session. Failed or malformed replies refuse the write; cached stopped state is insufficient.']);
   if (c.partial_read_note) rows.push(['Partial read warning', esc(c.partial_read_note)]);
 
   $('#memCaps').innerHTML = rows
@@ -2727,7 +2730,8 @@ function renderMemoryCapabilities(data) {
   }).join('');
 
   const canRead = c.read_supported;
-  const writerUnlocked = Boolean(c.unverified_hardware_writer_unlocked);
+  const sourceAuthorization = c.source_write_authorization || {};
+  const writerUnlocked = Boolean(c.unverified_hardware_writer_unlocked || sourceAuthorization.enabled);
   $('#backupBtn').disabled = !canRead || c.research_read_only || (!!c.partial_read_note && !writerUnlocked);
   $('#readBtn').disabled = !canRead;
   const showExtra5am = c.ecu === '5am' && !c.simulated && !!c.partial_read_note;
@@ -2736,8 +2740,11 @@ function renderMemoryCapabilities(data) {
   $('#validateBtn').disabled = false;
 
   // Implemented hardware writer unlock gate & external verified backup attestation
-  fw.writerAck = c.unverified_writer_acknowledgement
-    || 'I have an external recovery plan and accept unverified ECU write risk';
+  const previousWriterAck = fw.writerAck;
+  fw.useSourceWriter = !c.simulated && Boolean(sourceAuthorization.eligible);
+  fw.writerAck = fw.useSourceWriter ? c.source_writer_acknowledgement
+    : (c.unverified_writer_acknowledgement || 'I have an external recovery plan and accept unverified ECU write risk');
+  if (previousWriterAck !== fw.writerAck && $('#writerAckCheck')) $('#writerAckCheck').checked = false;
   fw.externalBackupAck = c.external_backup_acknowledgement
     || 'I confirm this file is a verified full backup from this exact ECU';
   if ($('#writerAckText')) $('#writerAckText').textContent = fw.writerAck;
@@ -2751,20 +2758,22 @@ function renderMemoryCapabilities(data) {
     const unlockBtn = $('#unlockWriterBtn');
     const lockBtn = $('#lockWriterBtn');
     const statusOut = $('#writerUnlockOut');
-    const isUnlocked = Boolean(c.unverified_hardware_writes_enabled);
+    const isUnlocked = Boolean(c.unverified_hardware_writes_enabled || sourceAuthorization.enabled);
     if (badge) {
       badge.textContent = c.simulated
         ? (isUnlocked ? 'Unlocked (sim)' : 'Simulated ECU')
         : (isUnlocked ? 'Unlocked' : (c.implemented_writer_available ? 'Locked · available' : 'N/A'));
       badge.className = `pill ${isUnlocked ? 'warn' : 'ghost'}`;
     }
-    if (unlockBtn) unlockBtn.disabled = isUnlocked;
+    if (unlockBtn) { unlockBtn.disabled = isUnlocked || !c.implemented_writer_available; unlockBtn.textContent = fw.useSourceWriter ? 'Authorize documented source path' : 'Unlock hardware writer'; }
     if (lockBtn) lockBtn.disabled = !isUnlocked;
     if (!c.write_supported && c.implemented_writer_available) {
       writerDetails.open = true;
     }
     if (statusOut) {
-      statusOut.textContent = isUnlocked
+      statusOut.textContent = fw.useSourceWriter
+        ? `${sourceAuthorization.enabled ? 'Authorized' : 'Eligible'} · documented-source 5AM flash path. GuzziOnBoard bench testing is not a prerequisite. Engine stopped, compatible image, backup, programming enable and one-use token are still required. Default physical readback is partial and cannot certify a complete write. Source: ${sourceAuthorization.source}`
+        : isUnlocked
         ? `Implemented hardware writer unlocked for regions: ${(c.implemented_writer_regions || []).join(', ') || 'flash'}. Verified backup and safety token still required.`
         : (c.implemented_writer_available
           ? `Implemented protocol writer available for regions: ${(c.implemented_writer_regions || []).join(', ')}. Currently gated behind explicit operator unlock.`
@@ -2779,6 +2788,8 @@ function renderMemoryCapabilities(data) {
         <h4>Unfinished write on ${esc(region)} — phase “${esc(v.phase)}”</h4>
         <ul>${(v.recovery || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
         ${v.backup ? `<p class="small">Backup: <code>${esc(v.backup)}</code></p>` : ''}
+        ${v.verification?.readback_path ? `<p class="small">Readback evidence: <code>${esc(v.verification.readback_path)}</code> · sha256 <code>${esc(v.verification.readback_sha256 || '')}</code></p>` : ''}
+        ${(v.verification?.incomplete_reasons || []).length ? `<p class="small">Acquisition limits: ${v.verification.incomplete_reasons.map(esc).join('; ')}</p>` : ''}
       </div>`);
   $('#checkpointOut').innerHTML = pending.join('');
 
@@ -2920,9 +2931,13 @@ function renderMemoryProgress(job) {
         ${d.identity?.['ECM ID candidate'] ? `<p>ECM ID candidate: <code>${esc(d.identity['ECM ID candidate'])}</code> · part candidate: <code>${esc(d.identity['Source part candidate'] || 'unknown')}</code></p>` : ''}
         ${d.identity?.['Source ID conflict'] ? `<p><b>Source conflict:</b> ${esc(d.identity['Source ID conflict'])}</p>` : ''}
         ${d.meta?.source_id_table_status ? `<p class="small">${esc(d.meta.source_id_table_status)} · ${esc(d.meta.id_offset_basis || '')}</p>` : ''}
-        ${r.verified !== undefined
-          ? `<p>Two reads compared: <b>${r.verified ? 'identical' : 'DIFFERENT'}</b>
-             (${r.attempts} attempts)</p>` : ''}
+        ${r.verification
+          ? `<p>Write readback: <b>${r.verified ? 'matched target' : 'not verified'}</b>.</p>
+             <p class="small">Readback evidence: <code>${esc(r.verification.readback_path || '')}</code></p>
+             <p class="small">Flash persistence after power cycling was not verified.</p>`
+          : r.verified !== undefined
+            ? `<p>Two reads compared: <b>${r.verified ? 'identical' : 'DIFFERENT'}</b>
+               (${r.attempts} attempts)</p>` : ''}
         ${r.path ? `<p>Saved to <code>${esc(r.path)}</code></p>` : ''}
         ${d.checksums ? `<p class="small">${d.checksums.length.toLocaleString()} bytes ·
           sum16 0x${d.checksums.sum16.toString(16).toUpperCase()} ·
@@ -3298,11 +3313,13 @@ if ($('#unlockWriterBtn')) {
       await api('/api/programming/unlock-writer', {
         method: 'POST',
         body: {
+          basis: fw.useSourceWriter ? 'documented-source' : 'unverified',
+          region: 'flash',
           acknowledgement: fw.writerAck || 'I have an external recovery plan and accept unverified ECU write risk',
           allow_unverified_keys: Boolean(keyChk?.checked),
         },
       });
-      toast('Implemented hardware writer unlocked for this session (audited).', 'warn');
+      toast(fw.useSourceWriter ? 'Documented source path authorized for this session; not a bench-tested claim.' : 'Implemented hardware writer unlocked for this session (audited).', 'warn');
       await loadMemory();
     } catch (err) { toast(err.message, 'bad'); }
   };
@@ -8088,7 +8105,11 @@ const tuneFlow = (() => {
           + 'build would produce a file nothing can certify. '
         : '')
       + `${esc(String(summary.flash_open ?? 0))} of ${esc(String(summary.profiles ?? '?'))} `
-      + 'profiles have an open flash gate. Startable makes: '
+      + 'profiles have an open default flash gate. '
+      + ((summary.source_authorizable_profiles || []).length
+        ? `Documented-source session authorization is available for ${esc(summary.source_authorizable_profiles.join(', '))}; a local bench test is not a prerequisite. `
+        : '')
+      + 'Startable makes: '
       + esc(rows.map((row) => row.make).join(', ') || 'none')
       + '. Everything else is listed in Firmware &rarr; Maps with the stage that blocks it.</p>'
       // A profile count is not an ECU count. Where the server has a recorded

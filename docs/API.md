@@ -201,3 +201,12 @@ Cloudflare Worker are separate services with their own two endpoints
 (`POST /v1/confirmations`, `GET /protocol-update.json`); they never proxy
 this API.
 
+
+### Source-documented writer authorization
+
+`POST /api/programming/unlock-writer` also accepts `basis: "documented-source"`,
+`region: "flash"` and the exact source acknowledgement. It grants only the matching
+reviewed ECU/region/wire contract, not programming enable or an ECU write.
+`GET /api/memory` returns eligibility, enabled status, source and contract SHA-256
+in `capabilities.source_write_authorization`. Lock-writer revokes both grant types.
+See [source-backed tuning](SOURCE_BACKED_TUNING.md) for limits and an example.

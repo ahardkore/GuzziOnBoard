@@ -29,6 +29,7 @@ def test_the_kline_factory_does_not_import_pyserial_at_module_import():
 
 
 def test_a_device_that_cannot_be_opened_says_which_device():
+    pytest.importorskip("serial", reason="Device-open behavior requires optional pyserial")
     with pytest.raises(TransportError, match="cannot open"):
         kline_transport(device="/dev/guzzionboard-does-not-exist").open()
 

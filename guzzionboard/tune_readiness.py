@@ -23,8 +23,9 @@ Every verdict here is derived from artifacts already in the tree:
 Nothing here promotes a capability.  The two stage names are deliberately
 narrow: ``offline-edit`` means an image can be edited and checksum-repaired on
 this machine, and ``flash`` is reported as ``blocked`` whenever the catalog's own
-write gate is closed - which, today, is every ECU family.  A definition that
-renders is not a licence to program an ECU, and the API says so in the payload.
+write gate is closed. Reviewed-source session authorization is reported
+separately from this default gate and from hardware-test status. A definition
+that renders is not a licence to program an ECU.
 """
 from __future__ import annotations
 
@@ -1036,11 +1037,22 @@ def program_frame_checksum(image: bytes) -> dict:
 def _write_gate(profile) -> dict:
     memory = profile.memory or {}
     writable = bool(memory.get("write_supported"))
+    from .source_tuning import authorization
+
+    source = authorization(profile)
     return {
         "stage": "flash",
         "status": "open" if writable else "blocked",
         "write_supported": writable,
-        "reason": memory.get("write_blocked_reason") or (
+        # Static inventory is not the connected session gate. Eligibility must
+        # not be counted as an open gate or hide outstanding readback limits.
+        "source_write_authorization": source,
+        "session_authorization_available": source["eligible"],
+        "reason": ("Closed by default; the reviewed 5am_util flash contract can be "
+                   "explicitly authorized in the connected session without a local bench test. "
+                   "Engine-off, image, backup and per-write gates still apply; default "
+                   "physical readback is incomplete." if source["eligible"] else
+                   memory.get("write_blocked_reason")) or (
             "no write path is declared for this profile"
         ),
     }
@@ -1484,7 +1496,15 @@ def readiness_report() -> dict[str, Any]:
             "models_covered_by_applicability": sum(
                 len(m["models_covered_by_applicability"]) for m in catalogued_locally
             ),
-            "flash_open": 0,
+            "flash_open": len({
+                p["profile"] for m in makes for p in m["profiles"]
+                if any(s["stage"] == "flash" and s["status"] == "open" for s in p["stages"])
+            }),
+            "source_authorizable_profiles": sorted({
+                p["profile"] for m in makes for p in m["profiles"]
+                if any(s["stage"] == "flash" and s.get("session_authorization_available")
+                       for s in p["stages"])
+            }),
             "unrouted_makes": unmapped_makes(),
             "orphan_definitions": orphan_definitions(),
         },
@@ -1504,7 +1524,8 @@ def readiness_report() -> dict[str, Any]:
             "'models_covered_by_applicability' is the weaker tier: a definition "
             "whose own description says it fits the bike, without being "
             "calibrated to it. Flash is blocked "
-            "for every family here because the catalog's write gate is closed; "
+            "by default where the catalog write gate is closed; reviewed source "
+            "eligibility is reported separately and does not require a local bench test. "
             "nothing in this report authorizes a write to an ECU."
         ),
     }

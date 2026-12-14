@@ -5,7 +5,7 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2019-2026",
-  "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-02: GuzziCanDiag V0.02 handles 11MP with the same stack as MIU G4 - ELM protocol 6 (ISO 9141-2, not ISO-TP) on 0x7A0/0x7A8, KWP2000 application, stored-data snapshot written to _11MP_StoredData.bin. Physical sessions remain blocked: the tool exposes no memory service, so no read or write geometry exists to claim.",
+  "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
   "can": {
     "interface": "elm327-serial",
     "channel": "serial",

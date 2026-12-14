@@ -147,8 +147,21 @@ def prepare_from_read(evidence: ReadEvidence, target_path: object) -> Plan:
     return replace(plan, single_read_backup=evidence.backup_path)
 
 
+def source_authorization(plan: Plan) -> dict:
+    """Existing SET authority is source-derived, not a local bench-test claim."""
+    return {
+        'basis': 'documented-source', 'operation': 'normal-page-map-axis-set',
+        'ecm_id': plan.version[:5], 'version': plan.version, 'mode': plan.mode,
+        'engine_running_allowed': False, 'gob_hardware_tested': False,
+        'bench_test_required_for_authorization': False,
+        'source': 'https://github.com/kz6fittycent/XBTune/blob/dee79084c93b2a310df9e82d44df42a93983c5a9/crates/xbtune-core/src/burn.rs',
+        'upstream_bike_test_reported': plan.version[:5] == 'BUEIB',
+        'scope': 'Source-defined fuel/spark map and axis bytes only; no page zero or firmware flash.',
+    }
+
+
 def describe(plan: Plan) -> dict:
-    return {'version': plan.version, 'xdf': plan.xdf, 'base_path': plan.base_path,
+    return {'authorization': source_authorization(plan), 'version': plan.version, 'xdf': plan.xdf, 'base_path': plan.base_path,
             'target_path': plan.target_path, 'base_sha256': hashlib.sha256(plan.base).hexdigest(),
             'target_sha256': hashlib.sha256(plan.target).hexdigest(),
             'changes': [{'offset': i, 'before': plan.base[i], 'after': plan.target[i]} for i in plan.changes],
@@ -266,7 +279,7 @@ def execute(plan: Plan) -> dict:
                 actual = buell_ddfi._exchange(conn, ecm, bytes((0x52, offset, page, size)))
                 if actual != target:
                     raise TransportError(f'Readback mismatch for page {page}, offset {offset}.')
-            return {'version': plan.version, 'backup_path': backup, 'backup_sha256': hashlib.sha256(live).hexdigest(),
+            return {'authorization': source_authorization(plan), 'version': plan.version, 'backup_path': backup, 'backup_sha256': hashlib.sha256(live).hexdigest(),
                     'target_sha256': hashlib.sha256(plan.target).hexdigest(), 'chunks_written': len(chunks),
                     'edited_bytes': len(plan.changes), 'synthetic_tested': True,
                     'single_read': plan.single_read_backup is not None,

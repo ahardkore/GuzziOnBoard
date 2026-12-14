@@ -1,6 +1,8 @@
 """Central safety policy.
 
-Every operation that can change the state of a motorcycle passes through here.
+The workstation diagnostic/programming path passes through this policy.
+Separate experimental Tools clients use their own confirmations and guards;
+they do not inherit this gate.
 The gate is wired into :class:`~guzzionboard.protocol.kwp2000.KWP2000Session`
 as its ``write_guard``, so the check cannot be bypassed by calling a service
 method directly - the frame simply never reaches the transport.
@@ -30,7 +32,7 @@ class Mode(str, Enum):
     SIMULATOR = "simulator"   # no hardware; writes are pointless but harmless
     READ_ONLY = "read_only"   # hardware attached, observation only
     SERVICE = "service"       # actuator tests and adaptation resets
-    PROGRAMMING = "programming"  # memory writes; not enabled in this build
+    PROGRAMMING = "programming"  # memory writes; explicit per-session enable
 
 
 #: Risk classes, used to decide how much evidence an operation needs.
@@ -165,6 +167,8 @@ class SafetyGate:
     #: a verified backup/base map, programming mode, and single-use write tokens.
     allow_unverified_hardware_writes: bool = False
     unverified_writer_acknowledgement: str = ""
+    #: Exact ECU/region/catalog-wire contract accepted for source-backed writing.
+    source_documented_writer: tuple[str, str, str] | None = None
     #: The mode a session was in before programming was enabled, so
     #: :meth:`disable_programming` can put it back.  Enabling programming is
     #: precisely the act that puts the session into programming mode.
@@ -575,6 +579,7 @@ class SafetyGate:
         )
 
     def disable_unverified_hardware_writes(self) -> None:
+        self.source_documented_writer = None
         self.allow_unverified_hardware_writes = False
         self.unverified_writer_acknowledgement = ""
         self.invalidate_confirmations()

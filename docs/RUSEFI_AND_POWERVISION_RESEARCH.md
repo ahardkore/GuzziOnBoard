@@ -1,5 +1,14 @@
 # rusEFI and Power Vision source review
 
+> **Runtime status update, 2026-12-14:** reviewed source paths can authorize their
+> exact hardware operation without a local GuzziOnBoard bench test. The 5AM
+> flash contract has a new explicit session grant; existing Buell normal-page
+> map/axis SET now reports source provenance. This does not promote other
+> Marelli families, full Buell firmware, or engine-running writes. See
+> [current authorization and remaining limits](SOURCE_BACKED_TUNING.md) and
+> [updated tuning gaps](TUNING_GAPS_BY_FAMILY.md). Evidence below retains its
+> original research scope/date.
+
 ## rusEFI: an aftermarket ECU, not the factory Delphi ECU
 
 [rusEFI at 5359cc971b60a9a0ee3f0f2a870dbb64f0ad36ef](https://github.com/rusefi/rusefi/tree/5359cc971b60a9a0ee3f0f2a870dbb64f0ad36ef)

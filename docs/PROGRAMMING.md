@@ -5,6 +5,10 @@ it refuses to do, and exactly which missing piece of information causes each
 refusal. Nothing here is aspirational: if the code cannot do something, the
 reason is named.
 
+For the reviewed 5AM flash contract, **source documentation can authorize hardware
+programming without a GuzziOnBoard bench test**. See [source-backed authorization](SOURCE_BACKED_TUNING.md)
+for the implemented opt-in, exact scope and readback limitations.
+
 ## The short version
 
 | Operation | State |
@@ -16,7 +20,7 @@ reason is named.
 | Read EEPROM, non-5AM families | Generic framework only; no incomplete family profile declares a hardware capability. |
 | Backup with verification | Simulated flow tested. Physical 5AM partial reads cannot be marked verified backups or stored as base maps. |
 | Image validation | Fully working. |
-| Write / erase / program | 5AM source-sequence code is simulator-tested, but not a complete physical workflow. Hardware writing remains disabled; readback across a rate change, unserved-block contents, final program completion and recovery are unresolved. |
+| Write / erase / program | 5AM source-sequence code is simulator-tested, but not a complete physical workflow. Hardware writing is disabled by default, but a separate per-session acknowledgement unlocks the implemented unverified 5AM writer. This is experimental, not physical approval; incomplete readback fails verification and recovery remains unresolved. |
 | Write verification by read-back | Simulator-tested; not established on physical GuzziOnBoard integrations. |
 | Interrupted-write recovery | Checkpoints and advice exist; actual hardware recovery is not established. |
 
@@ -31,13 +35,28 @@ it is an incomplete one.
 Writing is now a capability with preconditions rather than a prohibition. The
 preconditions are:
 
-1. The catalog declares a `verified-*` programming definition for the family —
-   **or the session runs against the built-in simulator**, whose capability set
-   is proven in the test suite and flagged as simulated wherever it surfaces
-   (the catalogue profile itself is never loosened; a hardware session still
-   finds check one red).
-2. The ECU has been identified.
-3. A backup exists **and was verified by reading it twice**.
+1. An implemented, declared writable path exists (or the simulator overlay
+   supplies one). Explicit acceptance can authorize the reviewed documented-source
+   5AM flash contract without a local bench test. A separate acknowledgement can
+   unlock an implemented-but-unverified hardware writer for the session. The on-disk
+   catalog is not changed. Acknowledgement is not bench approval.
+2. The ECU has been identified and the gate's observed engine state is stopped.
+   For 5AM, a fresh `1A 80` response must first match the captured Drawing,
+   Hardware, Omologation and Software fields. The mutable Tester field is
+   excluded. Changed or unavailable identity revokes stale backup/writer
+   authorization; matching labels do not prove a unique physical ECU.
+   Running or unknown engine state is refused, including when an older token
+   exists. For 5AM, the writer additionally requests a fresh two-byte RPM
+   value (`21 30`) under the diagnostic lock after image preflight and before
+   entering the programming session. Only exactly zero passes; no reply,
+   malformed reply or even cranking-speed nonzero RPM refuses the write.
+   This is a point-in-time check, not continuous engine monitoring.
+   The writer then refreshes battery voltage using `21 3C`; a failed, malformed
+   or below-minimum reading refuses before programming. This applies the
+   existing configured voltage minimum and is not continuous power monitoring.
+3. A backup exists and was verified by dual read, **or** the operator explicitly
+   attested a separately obtained full backup. External attestation is an
+   operator assertion, not an acquisition verified by this application.
 3b. A **base map** is on file for this exact ECU and is still intact — the
    original verified calibration, kept in `~/.guzzionboard/basemaps/` and
    re-hashed before every write (see *Base maps* below).
@@ -56,12 +75,13 @@ preconditions are:
    token first, and it is part of the decision the UI renders before the
    confirmation dialog.
 
-Eight green lights and the write proceeds. Seven and it does not. The remaining
-red light on every Guzzi family today is the first one, and that is an
-evidence problem, not a policy one. For the 5AM the key algorithm and write sequence are transcribed and
-simulator-tested. Upstream onboard-logger reports a completed write on a Guzzi
-5AM, but GuzziOnBoard itself has not been bench tested and its physical read
-is partial, so that upstream result does not establish a working restore here.
+Every applicable check must pass before transmission. For the 5AM, upstream
+source supports research on the sequence, not a GuzziOnBoard physical approval.
+The default physical read remains partial. A readback with any unread synthetic
+blocks now leaves a `verify_incomplete` checkpoint and raises verification
+failure rather than returning `ok: true, verified: true`. There is no automatic
+retry, rollback or recovery. This is stopped-engine programming, not live tuning
+while the engine is running.
 
 ## Rehearsing the whole thing on the simulator
 
@@ -220,8 +240,10 @@ uncertain, not success. These are synthetic-tested adaptations, **not a
 GuzziOnBoard hardware test**. The upstream Python flasher was documented as
 not yet wired into that project; the reported real write used 5am_util.
 
-The physical writer remains disabled. In addition to the missing full backup,
-readback after the write-speed session needs a correctly restarted link and
+The physical writer remains disabled by default but can be explicitly
+source-authorized without a local bench prerequisite. A complete acquired backup
+and verification loop is still absent: readback after the write-speed session
+needs a correctly restarted link and
 final program completion is not established for every ECU. Recovery is not
 established; do not treat the checkpoint advice as a proven recovery procedure.
 

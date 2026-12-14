@@ -171,6 +171,7 @@ def test_a_complete_flash_round_trip_at_the_webpage_s_pleasure(api):
                      "transport": "simulator"})
     api.post_connect({"mode": "simulator"})
     api.get_identify({})
+    api.post_sim_engine({"running": False})
     api.get_live({})
     api.post_checklist({"accepted": True})
     api.post_security_unverified({"accept": True})

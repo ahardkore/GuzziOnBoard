@@ -450,7 +450,7 @@ def test_experimental_writers_gated_and_wellformed():
     with pytest.raises(PermissionError):
         xw.honda_k25_clear_dtc(confirm_token='nope')
     f = xw.kwp2000_write_data_by_identifier(0xF190, b'\x01\x02', confirm_token=T)
-    assert f[0] == 0x80 and f[4] == 0x3B and f[5:7] == b'\xF1\x90' and f[-1] == (sum(f[3:-1]) & 0xFF)
+    assert f[0] == 0x80 and f[4] == 0x3B and f[5:7] == b'\xF1\x90' and f[-1] == (sum(f[:-1]) & 0xFF)
     s = xw.uds_request_seed(1, confirm_token=T)
     assert s == bytes([0x02, 0x27, 0x01])
     k = xw.uds_send_key(1, b'\xDE\xAD', confirm_token=T)
@@ -569,13 +569,13 @@ def test_iaw_5am_experimental_write_builders():
     assert w.iaw5am_key_from_seed(bytes.fromhex('27882789'), confirm_token=TOK).hex().upper() == 'DA78692 7'.replace(' ', '')
     assert w.iaw5am_key_from_seed(bytes.fromhex('3CA93CAA'), confirm_token=TOK).hex().upper() == '0E816927'
     sess = w.write_session_frames(confirm_token=TOK)
-    assert sess[0][1:5] == bytes([0x10, 0xF1, 0x02, 0x85])  # tgt 10, src F1, len, sid 85
+    assert sess[0][1:5] == bytes([0x10, 0xF1, 0x03, 0x10])  # tgt 10, src F1, len, sid 10
     sec = w.security_access_frames(bytes.fromhex('27882789'), confirm_token=TOK)
     assert sec[0][4] == 0x27 and sec[1][4] == 0x27 and sec[1][5] == 0x02 and sec[1][6:-1] == bytes.fromhex('DA786927')
     image = bytearray(0x50000); image[0x4000:0x4002] = b'\xAA\xBB'
     plan = w.full_write_plan(bytes(image), bytes.fromhex('3CA93CAA'), confirm_token=TOK)
     sids = [f[4] for f in plan]
-    assert sids[:4] == [0x85, 0x83, 0x27, 0x27] and 0x34 in sids and 0x36 in sids and sids[-2:] == [0x31, 0x33]
+    assert sids[:4] == [0x10, 0x83, 0x27, 0x27] and 0x34 in sids and 0x36 in sids and sids[-2:] == [0x31, 0x33]
     chunks = [f for f in plan if f[4] == 0x36]
     assert all(len(f) - 6 <= 254 for f in chunks) and len(chunks) > 1
     patched = w.patch_local_image(bytes(image), 0x4000, b'\x01\x02', confirm_token=TOK)

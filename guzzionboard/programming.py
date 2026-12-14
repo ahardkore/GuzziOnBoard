@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import secrets
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -71,6 +72,7 @@ from .firmware import (
 from .protocol.kwp2000 import NegativeResponse, ProtocolError, Service
 from .safety import Check, Decision, Mode, Risk, SafetyGate, SafetyViolation
 from .security import SecurityUnavailable, best_provider
+from .storage import atomic_write
 
 
 def default_image_dir() -> Path:
@@ -209,15 +211,41 @@ class ProgrammingService:
         if memory.get("write_supported") and spec.get("writable"):
             return True
         write_spec = self.spec.get("write") or {}
+        if not isinstance(write_spec, dict) or write_spec.get("region", "flash") != region_name:
+            return False
         return bool(
             isinstance(write_spec, dict)
             and any(k in write_spec for k in ("session", "erase", "request_download", "program", "records"))
         )
 
+    def source_write_authorization(self, region_name: str = "flash") -> dict:
+        from .source_tuning import authorization, grant_key
+
+        report = authorization(self.profile, region_name)
+        report["enabled"] = bool(report["eligible"] and
+                                 self.gate.source_documented_writer == grant_key(report))
+        return report
+
+    def authorize_source_writer(self, acknowledgement: str, region_name: str = "flash") -> dict:
+        from .source_tuning import ACKNOWLEDGEMENT, grant_key
+
+        if not isinstance(region_name, str) or region_name != "flash":
+            raise ProgrammingError("The documented source path authorizes flash only")
+        report = self.source_write_authorization(region_name)
+        if acknowledgement != ACKNOWLEDGEMENT:
+            raise ProgrammingError(f"Repeat exactly: {ACKNOWLEDGEMENT}")
+        grant = grant_key(report)
+        self.gate.source_documented_writer = grant
+        self.gate.invalidate_confirmations()
+        accepted = self.source_write_authorization(region_name)
+        self.log.action("source_documented_writer_enabled", accepted)
+        return accepted
+
     def _writer_unlocked(self, region_name: str = "flash") -> bool:
         return bool(
-            self.gate.allow_unverified_hardware_writes
-            and self.has_implemented_writer(region_name)
+            self.has_implemented_writer(region_name)
+            and (self.gate.allow_unverified_hardware_writes
+                 or self.source_write_authorization(region_name)["enabled"])
         )
 
     def regions(self) -> dict[str, Region]:
@@ -239,6 +267,8 @@ class ProgrammingService:
             ) from None
 
     def capabilities(self) -> dict:
+        from .source_tuning import ACKNOWLEDGEMENT
+
         memory = self.profile.memory or {}
         regions = self.regions()
         implemented_regions = [
@@ -261,11 +291,17 @@ class ProgrammingService:
             "write_blocked_reason": (
                 "" if effective_write else memory.get("write_blocked_reason", "")
             ),
+            "source_write_authorization": self.source_write_authorization(),
+            "fresh_pre_write_rpm_required": self.profile.id == "5am",
+            "fresh_pre_write_voltage_required": self.profile.id == "5am",
+            "fresh_pre_write_identity_required": self.profile.id == "5am",
+            "source_writer_acknowledgement": ACKNOWLEDGEMENT,
             "implemented_writer_available": bool(implemented_regions),
             "implemented_writer_regions": implemented_regions,
             "unverified_hardware_writes_enabled": bool(
                 self.gate.allow_unverified_hardware_writes
             ),
+            "hardware_writer_unlocked": unlocked_any,
             "unverified_hardware_writer_unlocked": unlocked_any,
             "unverified_writer_acknowledgement": self.gate.UNVERIFIED_WRITER_ACKNOWLEDGEMENT,
             "external_backup_acknowledgement": self.EXTERNAL_BACKUP_ACKNOWLEDGEMENT,
@@ -808,7 +844,7 @@ class ProgrammingService:
             and self.diag.transport.is_physical
             and attempt_5am_skipped_blocks
             and experimental_confirmation
-            and self.gate.allow_unverified_hardware_writes
+            and self._writer_unlocked(region_name)
         )
         if self.profile.id == "5am" and self.diag.transport.is_physical and not full_physical_5am:
             raise ProgrammingError("The physical 5AM source-derived read is partial and cannot create a verified backup or base map; use Read for an experimental image")
@@ -1017,9 +1053,12 @@ class ProgrammingService:
         if not source_file.is_file():
             raise ProgrammingError(f"backup file does not exist: {source_file}")
         loaded = FirmwareImage.from_file(source_file)
-        if loaded.meta.get("synthetic_blocks"):
+        if (loaded.meta.get("synthetic_blocks")
+                or loaded.meta.get("extra_blocks_attempted")
+                or loaded.meta.get("verified_backup") is False):
             raise ProgrammingError(
-                "cannot attest a partial research read with synthetic 0xFF placeholder blocks"
+                "cannot attest a partial or experimental research read as a verified backup; "
+                "an empty unread-block list does not prove acquisition or address association"
             )
         raw_bytes = bytes(loaded.data)
         full_size = int((self.profile.memory or {}).get("image_size") or 0)
@@ -1167,9 +1206,13 @@ class ProgrammingService:
         decision = self.gate.evaluate(
             f"write:{region_name}", Risk.IRREVERSIBLE,
             profile=eval_profile, capability="memory_write",
+            requires_engine_off=True,
             image_hardware=image_hardware,
             image_embedded_hardware=image_embedded,
             additional_checks=(
+                Check("source-contract", self.gate.source_documented_writer is None
+                      or self.source_write_authorization(region_name)["enabled"],
+                      "Accepted source contract no longer matches this ECU/region; lock and review again"),
                 Check("write-supported", effective_write,
                       "" if effective_write else str(memory.get("write_blocked_reason") or "no ECU writer enabled for this profile")),
                 Check("writable-region", bool(region and region.writable),
@@ -1193,6 +1236,109 @@ class ProgrammingService:
         with self.diag._lock:
             return self._write_region_locked(image, token, region_name, progress=progress,
                                              allow_unverified_key=allow_unverified_key)
+
+    def _confirm_identity_before_write(self) -> dict | None:
+        """Compare fresh 5AM stable identity fields without resetting a good backup.
+
+        The final Tester field is writer bookkeeping, not hardware/software
+        identity. Matching these fields is not a unique physical-unit identity.
+        """
+        if self.profile.id != "5am":
+            return None
+        expected = self.diag.identity.raw if self.diag.identity else b""
+        try:
+            raw = self.diag._require().read_ecu_identification(0x80)
+            self.diag._touch()
+        except Exception:
+            raw = None
+        if (not isinstance(raw, bytes) or len(raw) != 55
+                or not isinstance(expected, bytes) or len(expected) != 55
+                or raw[:44] != expected[:44]):
+            self.diag.identity = None
+            state = self.gate.state
+            state.identified = False
+            state.ecu_hardware = ""
+            state.ecu_confidence = "unknown"
+            state.engine_running = None
+            state.battery_v = None
+            state.verified_backup = False
+            state.backup_path = ""
+            state.base_map = False
+            state.base_map_path = ""
+            self.gate.disable_unverified_hardware_writes()
+            self.log.action("programming_identity_refused", {
+                "reason": "fresh stable identity missing, malformed or changed"})
+            raise ProgrammingError(
+                "Fresh 5AM identity is missing, malformed or changed; re-identify the ECU "
+                "and establish its backup before authorizing another write")
+        observation = {"option": 0x80, "stable_fields_sha256": hashlib.sha256(raw[:44]).hexdigest(),
+                       "matched_fields": ["Drawing", "Hardware", "Omologation", "Software"],
+                       "scope": "pre-programming-session", "unique_unit_identity_proven": False}
+        self.log.action("programming_identity_observed", observation)
+        return observation
+
+    def _confirm_stopped_engine_before_write(self) -> dict | None:
+        """Refresh 5AM RPM under the diagnostic lock before changing sessions.
+
+        This uses the existing captured 21 30 diagnostic, not a guessed read
+        inside the programming session. Exact zero is required: the dashboard's
+        >200 RPM running heuristic must not admit a cranking engine to erase.
+        """
+        if self.profile.id != "5am":
+            return None
+        self.gate.state.engine_running = None
+        try:
+            raw = self.diag._require().read_data_by_local_id(0x30)
+            self.diag._touch()
+        except Exception:
+            self.gate.invalidate_confirmations()
+            self.log.action("programming_rpm_refused", {"reason": "fresh RPM read failed"})
+            raise ProgrammingError("Fresh 5AM RPM read failed; no programming session started") from None
+        if not isinstance(raw, bytes) or len(raw) != 2:
+            self.gate.invalidate_confirmations()
+            self.log.action("programming_rpm_refused", {"reason": "invalid RPM response"})
+            raise ProgrammingError("Fresh 5AM RPM response must contain exactly two bytes")
+        rpm = int.from_bytes(raw, "big")
+        self.gate.state.engine_running = rpm != 0
+        observation = {"rpm": rpm, "raw_hex": raw.hex(), "local_id": 0x30,
+                       "scope": "pre-programming-session", "engine_stopped": rpm == 0}
+        self.log.action("programming_rpm_observed", observation)
+        if rpm != 0:
+            self.gate.invalidate_confirmations()
+            raise ProgrammingError(f"Fresh 5AM RPM is {rpm}; engine must be completely stopped")
+        return observation
+
+    def _confirm_power_before_write(self) -> dict | None:
+        """Refresh the existing 5AM 21 3C voltage channel before programming.
+
+        Keep the configured SafetyGate minimum; this is a freshness check, not
+        a newly inferred vendor voltage window or proof of stable future power.
+        """
+        if self.profile.id != "5am":
+            return None
+        self.gate.state.battery_v = None
+        try:
+            raw = self.diag._require().read_data_by_local_id(0x3C)
+            self.diag._touch()
+        except Exception:
+            self.gate.invalidate_confirmations()
+            self.log.action("programming_voltage_refused", {"reason": "fresh voltage read failed"})
+            raise ProgrammingError("Fresh 5AM battery voltage read failed; no programming session started") from None
+        if not isinstance(raw, bytes) or len(raw) not in (1, 2):
+            self.gate.invalidate_confirmations()
+            self.log.action("programming_voltage_refused", {"reason": "invalid voltage response"})
+            raise ProgrammingError("Fresh 5AM battery voltage response must contain one or two value bytes")
+        volts = int.from_bytes(raw, "big") / 10
+        self.gate.state.battery_v = volts
+        observation = {"battery_v": volts, "minimum_v": self.gate.min_battery_v,
+                       "raw_hex": raw.hex(), "local_id": 0x3C,
+                       "scope": "pre-programming-session"}
+        self.log.action("programming_voltage_observed", observation)
+        if not volts >= self.gate.min_battery_v:
+            self.gate.invalidate_confirmations()
+            raise ProgrammingError(
+                f"Fresh 5AM battery voltage is {volts} V; needs >= {self.gate.min_battery_v} V")
+        return observation
 
     def _write_region_locked(
         self, image: FirmwareImage, token: str, region_name: str, *,
@@ -1274,10 +1420,19 @@ class ProgrammingService:
                 raise ProgrammingError("no checksum form for this upload encoding")
             program_checksum = iaw5am_upload_checksum(image.data)
 
+        # Final live diagnostic observations before any programming-session transition.
+        identity_observation = self._confirm_identity_before_write()
+        engine_observation = self._confirm_stopped_engine_before_write()
+        power_observation = self._confirm_power_before_write()
+
         checkpoint = self._checkpoint_path(region_name)
         self._write_checkpoint(
             checkpoint,
             {"phase": "starting", "region": region_name,
+             "pre_write_identity_observation": identity_observation,
+             "pre_write_engine_observation": engine_observation,
+             "pre_write_power_observation": power_observation,
+             "source_write_authorization": self.source_write_authorization(region_name),
              "erase_may_have_started": False, "image_sha256": image.sha256,
              "backup": self.gate.state.backup_path,
              "base_map": self.gate.state.base_map_path,
@@ -1319,34 +1474,62 @@ class ProgrammingService:
             finally:
                 session.write_guard = self.gate.session_guard()
 
+            # Distinguish accepted programming commands from verified contents.
+            self._write_checkpoint(checkpoint, {
+                "phase": "program_confirmed", "programming_sequence_completed": True,
+            })
             # 4. verify by reading it back
             self._emit("verify", 0, region.size, "reading back")
-            readback = self.read_region(
-                region_name,
-                progress=progress,
-                allow_unverified_key=self._unverified_key_accepted(allow_unverified_key),
-            )
-            synthetic_blocks = list(readback.meta.get("synthetic_blocks") or [])
-            if synthetic_blocks == [2, 3, 4, 5] and len(readback.data) == len(image.data) == 0x4C000:
-                # Physical 5AM source-derived read skips blocks 2..5
-                # (offsets 0x4000..0x14000 inside the 0x4C000 flash region).
-                # Verify every served block byte-for-byte against ``image``.
-                served_diffs = sum(
-                    a != b
-                    for idx, (a, b) in enumerate(zip(readback.data, image.data))
-                    if not (0x4000 <= idx < 0x14000)
+            try:
+                readback = self.read_region(
+                    region_name,
+                    progress=progress,
+                    allow_unverified_key=self._unverified_key_accepted(allow_unverified_key),
                 )
-                if served_diffs:
-                    diff = {"changed_bytes": served_diffs, "unverified_blocks": synthetic_blocks}
-                    self._write_checkpoint(
-                        checkpoint, {"phase": "verify_failed", "diff": diff}
-                    )
-                    raise VerificationFailed(
-                        f"Write verification FAILED: {served_diffs} readable bytes "
-                        "differ from what was sent. DO NOT power the ECU down. "
-                        f"Retry the write, or restore {self.gate.state.backup_path}."
-                    )
-            elif not readback.matches(image):
+            except Exception as exc:
+                self._write_checkpoint(checkpoint, {"phase": "verify_unavailable"})
+                raise VerificationFailed(
+                    "Write verification UNAVAILABLE after the programming command sequence. "
+                    "ECU contents and persistence are not verified. Do not retry automatically; "
+                    "preserve the backup and diagnose the read/session restart failure.") from exc
+            # Retain the actual response artifact even when verification fails.
+            # A later investigator must not have to repeat an erase to see it.
+            readback_path = readback.save(
+                self.image_dir / f"{self.profile.id}-{region_name}-readback-{secrets.token_hex(8)}.bin")
+            synthetic_blocks = list(readback.meta.get("synthetic_blocks") or [])
+            incomplete_reasons = []
+            if synthetic_blocks:
+                incomplete_reasons.append(f"unread blocks {synthetic_blocks}")
+            if readback.source != "read":
+                incomplete_reasons.append("readback is not a normal acquired memory read")
+            if readback.meta.get("extra_blocks_attempted"):
+                incomplete_reasons.append("experimental block attempts do not prove address association")
+            if readback.meta.get("verified_backup") is False:
+                incomplete_reasons.append("reader explicitly disclaims verified acquisition")
+            if readback.ecu_id != self.profile.id or readback.region != region_name:
+                incomplete_reasons.append("readback ECU/region does not match the write")
+            if len(readback.data) != len(image.data):
+                incomplete_reasons.append("readback length does not cover the target")
+            verification = {
+                "readback_path": str(readback_path), "readback_sha256": readback.sha256,
+                "target_sha256": image.sha256, "target_bytes": image.size,
+                "readback_bytes": readback.size, "byte_equal": readback.matches(image),
+                "acquisition_complete": not incomplete_reasons,
+                "incomplete_reasons": incomplete_reasons,
+                "unverified_blocks": synthetic_blocks,
+                "persistence_after_power_cycle_verified": False,
+            }
+            self._write_checkpoint(checkpoint, {"verification": verification})
+            self.log.action("write_readback_evidence", verification)
+            if incomplete_reasons:
+                self._write_checkpoint(checkpoint, {
+                    "phase": "verify_incomplete", "unverified_blocks": synthetic_blocks,
+                })
+                raise VerificationFailed(
+                    "Write verification INCOMPLETE: " + "; ".join(incomplete_reasons)
+                    + f". Readback retained at {readback_path}. Do not retry automatically. "
+                    "Retain the backup and obtain a complete, address-associated readback.")
+            if not readback.matches(image):
                 diff = readback.diff(image)
                 self._write_checkpoint(
                     checkpoint, {"phase": "verify_failed", "diff": diff}
@@ -1364,12 +1547,22 @@ class ProgrammingService:
                     "region": region_name,
                     "sha256": image.sha256,
                     "verified": True,
+                    "verification": verification,
+                    "pre_write_identity_observation": identity_observation,
+                    "pre_write_engine_observation": engine_observation,
+                    "pre_write_power_observation": power_observation,
+                    "source_write_authorization": self.source_write_authorization(region_name),
                     **({"partial_readback_unverified_blocks": synthetic_blocks} if synthetic_blocks else {}),
                 },
             )
             return {
                 "ok": True, "region": region_name, "verified": True,
+                "verification": verification,
                 "sha256": image.sha256, "bytes": image.size,
+                "pre_write_identity_observation": identity_observation,
+                "pre_write_engine_observation": engine_observation,
+                "pre_write_power_observation": power_observation,
+                "source_write_authorization": self.source_write_authorization(region_name),
                 **({"partial_readback_unverified_blocks": synthetic_blocks} if synthetic_blocks else {}),
             }
 
@@ -1528,11 +1721,16 @@ class ProgrammingService:
         if path.is_file():
             try:
                 existing = json.loads(path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                existing = {}
+            except (json.JSONDecodeError, UnicodeError) as exc:
+                raise ProgrammingError("Unreadable programming checkpoint; preserve it and resolve the recovery state before writing") from exc
+            if not isinstance(existing, dict) or not isinstance(existing.get("phase"), str):
+                raise ProgrammingError("Invalid programming checkpoint; preserve it and resolve the recovery state before writing")
+        if data.get("phase") == "starting":
+            # A new attempt must not inherit old error/readback/diff fields.
+            existing = {}
         existing.update(data)
         existing["updated_at"] = time.time()
-        path.write_text(json.dumps(existing, indent=2, default=str), encoding="utf-8")
+        atomic_write(path, json.dumps(existing, indent=2, default=str).encode("utf-8"))
 
     def pending_checkpoint(self, region_name: str = "flash") -> dict | None:
         """An interrupted write, if there is one."""
@@ -1541,9 +1739,11 @@ class ProgrammingService:
             return None
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return None
-        if data.get("phase") in ("complete", None):
+        except (json.JSONDecodeError, UnicodeError) as exc:
+            raise ProgrammingError("Unreadable programming checkpoint; recovery state is unknown") from exc
+        if not isinstance(data, dict) or not isinstance(data.get("phase"), str):
+            raise ProgrammingError("Invalid programming checkpoint; recovery state is unknown")
+        if data.get("phase") == "complete":
             return None
         data["recovery"] = self.recovery_advice(data.get("phase", ""))
         return data
@@ -1558,6 +1758,16 @@ class ProgrammingService:
             "starting": ["The erase was not yet requested; writer records may have changed."],
             "failed_before_erase": ["The erase was not requested; writer records may have changed. Diagnose the failure before retrying."],
             "erase_requested": ["The erase may have started even if no reply arrived. The ECU may not have a valid program."],
+            "program_confirmed": [
+                "Programming commands completed, but contents and persistence are not verified. Do not ride or retry automatically.",
+            ],
+            "verify_unavailable": [
+                "Programming commands completed but readback could not be acquired. Diagnose the link/session restart before any retry; contents and persistence are unknown.",
+            ],
+            "verify_incomplete": [
+                "Some flash blocks were not read; matching the observed blocks does not verify the whole write.",
+                "Do not ride or retry automatically. Preserve the backup and obtain a complete readback with ECU-specific bench/recovery assistance.",
+            ],
             "failed_after_erase_requested": ["The erase may have started; the ECU may not have a valid program. Do not ride. Seek model-specific recovery assistance."],
             "erased": [
                 "The region was erased but not written. The ECU will not run.",

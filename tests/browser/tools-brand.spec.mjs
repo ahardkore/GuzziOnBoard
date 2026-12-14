@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 
 test('the bench is grouped into general tools first, then one group per brand', async ({ page }) => {
   await expect(page.locator('#toolsBrandSelect')).toBeVisible();
-  await expect(page.locator('#toolsCountBadge')).toHaveText('49 of 49 tools');
+  await expect(page.locator('#toolsCountBadge')).toHaveText('50 of 50 tools');
   await expect(page.locator('#toolsBrandBadge')).toHaveText('All brands');
 
   const headings = page.locator('#tools > [data-brand-heading]');
@@ -65,11 +65,11 @@ test('every manufacturer keeps at least the modules it documents', async ({ page
 test('the Brand dropdown narrows the bench to one manufacturer', async ({ page }) => {
   await page.locator('#toolsBrandSelect').selectOption('harley');
   const visible = page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)');
-  await expect(visible).toHaveCount(4);
+  await expect(visible).toHaveCount(5);
   const ids = await visible.evaluateAll((panels) => panels.map((panel) => panel.id).sort());
-  expect(ids).toEqual(['centurionResearch', 'harleyMemory', 'harleyRegion', 'pvvEditor']);
-  await expect(page.locator('#toolsCountBadge')).toHaveText('4 of 49 tools');
-  await expect(page.locator('#toolsBrandBadge')).toHaveText('Harley-Davidson · 4 tools');
+  expect(ids).toEqual(['cdatEditor', 'centurionResearch', 'harleyMemory', 'harleyRegion', 'pvvEditor']);
+  await expect(page.locator('#toolsCountBadge')).toHaveText('5 of 50 tools');
+  await expect(page.locator('#toolsBrandBadge')).toHaveText('Harley-Davidson · 5 tools');
   await expect(page.locator('#tools > [data-brand-heading]:not(.hidden)')).toHaveCount(1);
   await expect(page.locator('[data-brand-heading="harley"]')).toBeVisible();
   await expect(page.locator('[data-brand-heading="general"]')).toBeHidden();
@@ -84,7 +84,7 @@ test('the Brand dropdown narrows the bench to one manufacturer', async ({ page }
   await expect(page.locator('#toolsBrandBadge')).toHaveText('General · 26 tools');
 
   await page.locator('#toolsBrandSelect').selectOption('all');
-  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(49);
+  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(50);
 });
 
 test('an "Only <brand>" heading button filters and clears the brand', async ({ page }) => {
@@ -96,7 +96,7 @@ test('an "Only <brand>" heading button filters and clears the brand', async ({ p
   // Pressing the same toggle again returns to every brand.
   await page.locator('[data-brand-heading="yamaha"] [data-brand-only="yamaha"]').click();
   await expect(page.locator('#toolsBrandSelect')).toHaveValue('all');
-  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(49);
+  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(50);
 });
 
 test('brand, category and search combine, and an empty combination says so', async ({ page }) => {
@@ -119,12 +119,12 @@ test('brand, category and search combine, and an empty combination says so', asy
   await page.locator('#toolsSearchClear').click();
   await expect(page.locator('#toolsBrandSelect')).toHaveValue('all');
   await expect(page.locator('#toolsSearchInput')).toHaveValue('');
-  await expect(page.locator('#toolsCountBadge')).toHaveText('49 of 49 tools');
+  await expect(page.locator('#toolsCountBadge')).toHaveText('50 of 50 tools');
 });
 
 test('a Tools menu command clears any active brand filter before jumping', async ({ page }) => {
   await page.locator('#toolsBrandSelect').selectOption('harley');
-  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(4);
+  await expect(page.locator('#tools > article.panel[data-tool-cat]:not(.hidden)')).toHaveCount(5);
 
   await page.locator('#toolsMenuBtn').click();
   await page.locator('[data-menu-tool="#gearingPanel"]').click();
@@ -146,9 +146,9 @@ test('the Help center groups its tool directory by brand and filters with its ow
   await page.locator('#helpBrandSelect').selectOption('harley');
   await expect(page.locator('#helpToolDirectory [data-help-brand-group]')).toHaveCount(1);
   const cards = page.locator('#helpToolDirectory [data-help-tool-card]');
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(5);
   const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.helpToolCard).sort());
-  expect(ids).toEqual(['centurion-research', 'harley-memory', 'harley-region', 'pvv-editor']);
+  expect(ids).toEqual(['centurion-research', 'harley-cdat', 'harley-memory', 'harley-region', 'pvv-editor']);
 
   await page.locator('#helpBrandSelect').selectOption('all');
   await expect(page.locator('#helpToolDirectory [data-help-brand-group]')).toHaveCount(BRANDS.length + 1);

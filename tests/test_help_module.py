@@ -335,7 +335,7 @@ def test_tools_bench_tags_every_panel_with_a_brand(index_html: str, content: str
     tools_section = index_html[index_html.index('id="tools"'):]
     tools_section = tools_section[:tools_section.index("</section>")]
     panels = re.findall(r"<article[^>]*data-tool-cat=\"[a-z-]+\"[^>]*>", tools_section)
-    assert len(panels) == 49, len(panels)
+    assert len(panels) == 50, len(panels)
     tagged = {}
     for panel in panels:
         pid = re.search(r'id="([^"]+)"', panel).group(1)
@@ -395,7 +395,7 @@ def test_the_bench_and_help_lists_stay_in_step(content: str):
 def test_help_tool_entries_carry_the_brand_of_their_bench_panel(content: str):
     brands = set(_brand_ids(content))
     tagged = dict(re.findall(r"id: '([a-z0-9-]+)', name: '[^']+', category: '[a-z]+', brand: '([a-z0-9-]+)'", content))
-    assert len(tagged) == 23, sorted(tagged)
+    assert len(tagged) == 24, sorted(tagged)
     assert set(tagged.values()) <= brands
     assert tagged["harley-memory"] == "harley"
     assert tagged["honda-vfr-checksum"] == "honda"

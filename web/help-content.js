@@ -582,6 +582,14 @@
       tags: ['jetdrive', 'dynojet', 'dyno', 'multicast', 'afr', 'overlay'],
     },
     {
+      id: 'harley-cdat', name: 'Harley aftermarket .cdat · local tune editor', category: 'calibration', brand: 'harley',
+      view: 'tools', selector: '#cdatEditor',
+      summary: 'Open, inspect, edit, validate and export a private aftermarket calibration research copy locally.',
+      steps: ['Select your local .cdat file; no upload occurs.', 'Choose any component and edit raw zero-padded cells. Display columns do not establish table dimensions.', 'Review and validate changes, confirm research-only scope, then export a separate copy. Burning stays in R-Tune V4.'],
+      caution: 'Vendor-labelled X440/X440X aftermarket scope only. No stock Harley support, fitment, checksum or safety verification. No hardware contact. Synthetic tests only.',
+      tags: ['harley', 'x440', 'x440x', 'cdat', 'aftermarket', 'offline', 'tune', 'editor'],
+    },
+    {
       id: 'harley-memory', name: 'Harley Delphi CAN · experimental live memory', category: 'hardware', brand: 'harley',
       view: 'tools', selector: '#harleyMemory',
       summary: 'Source-scoped candidate Delphi CAN memory read and 16 KiB tune write on a SocketCAN channel.',

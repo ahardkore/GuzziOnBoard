@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict');
+const C = require('../web/cdat-editor.js');
+const doc = {deviceConfigVersion:'CFPT4000003',maps:[{componentId:'10001',componentType:'table',midPoint:'1000.0',formulaeConversion:'X/10,XXXX.X',tableStart:['01000','01010']}]};
+const text = JSON.stringify(doc, null, 2) + '\r\n';
+assert.deepEqual(C.decode(C.encode(text)).document, doc);
+assert.deepEqual(C.encode(C.decode(C.encode(text)).text), C.encode(text));
+const edited = C.edit(doc, '10001', 1, '01020');
+assert.equal(doc.maps[0].tableStart[1], '01010');
+assert.deepEqual(C.changes(doc, edited), [{component:'10001',cell:1,before:'01010',after:'01020'}]);
+assert.equal(C.decode(C.encode(JSON.stringify(edited))).document.maps[0].tableStart[1], '01020');
+for (const v of ['-1000','123','１２３４５','1e003','123456']) assert.throws(() => C.edit(doc,'10001',0,v));
+assert.throws(() => C.edit(doc,'99999',0,'01000'));
+assert.throws(() => C.decode(C.encode('{"maps":[],"maps":[]}')));
+assert.throws(() => C.decode(C.encode(JSON.stringify({...doc, extra:true}))));
+assert.throws(() => C.validate({...doc, maps:[doc.maps[0],doc.maps[0]]}));
+assert.throws(() => C.decode(new Uint8Array([255 ^ 121])));
+assert.throws(() => C.decode(new Uint8Array(C.MAX_BYTES + 1)));
+console.log('cdat codec, validation, immutable edits and export round-trip passed');

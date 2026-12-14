@@ -78,7 +78,7 @@ Honda source-scoped research reads, automatic candidate XDF review and offline c
 
 | Area | Current scope |
 | --- | --- |
-| Marelli profiles | A catalog of Moto Guzzi and selected Ducati/Aprilia applications, with capability and confidence gates. The 5AM path has published capture evidence; GuzziOnBoard's physical integration has not been validated on a bike. |
+| Marelli profiles | A catalog of Moto Guzzi and selected Ducati/Aprilia applications, with capability and confidence gates. The 5AM flash path can be explicitly session-authorized against its reviewed 5am_util contract without a local bench prerequisite. Fresh stable-identity, exact-zero RPM and battery-voltage preflights, compatible image, backup and per-write gates remain. Default readback is partial, so it cannot certify a complete write; GuzziOnBoard hardware-test status remains false. See [source-backed tuning](docs/SOURCE_BACKED_TUNING.md) and the [5AM completion ledger](docs/5AM_COMPLETION.md). |
 | Kawasaki, Suzuki and Triumph | Source-informed read-only paths for the 2006 Kawasaki ER-6n, 2012 Versys 650, 2011 Suzuki GSX-R600, a raw snapshot attempt for the 2004 GSX-R1000, Ninja 7 Hybrid 2024+ (CAN), and 2012 Triumph Daytona 675. Another 37 source-listed Kawasaki model labels can attempt raw KDS reads; compatibility is not guaranteed. Sensor interpretations can be uncertain; the GuzziOnBoard integrations have synthetic tests, not physical validation. |
 | Kawasaki ZX-6R and 650 | 2024–2026 ZX-6R (636), 2023–2026 Ninja 650 and Z650 research entries and source-labelled ECU-number leads. The Z650 vendor year descriptions conflict. No live diagnostics or flashing are enabled for these entries. |
 | Harley-Davidson | Read-only J1850/ELM327 and Delphi CAN identity/raw-DID research profiles; 121 J1850 and 80 CAN source-listed Harley model labels can select those attempts from Garage, plus offline J1850 and best-effort HDLAN capture analysis. Linux SocketCAN can also observe source-scoped Harley HDLAN broadcasts without application CAN transmissions. These diagnostic integrations do not provide fault clearing, memory reading or flashing. A separate experimental Tools panel can use one source-scoped Delphi CAN tune or calibration read to automatically save a research original and open review for a 16 KiB tune write, using a user-supplied authorized authentication capture. It does not re-read the original immediately before writing; checksum, recovery and universal fitment are unknown. Authentication itself sends an opaque download and may alter ECU state. All of these live integrations have synthetic tests only, not hardware testing. Delphi user-XDF research edits are not checksum-verified or flash-ready. |
@@ -254,3 +254,18 @@ with the motorcycle or ECU manufacturers or the authors of GuzziDiag.
 
 
 **Suzuki SV650 research:** The desktop includes source-scoped read-only K-Line polling for the 2007 SV650AK7 (candidate sensor conversions) and the 2003–2005 SV650 (raw snapshot only). The upstream AK7 author warns that some conversions are inaccurate; neither integration has been physically tested here. Neither provides ECU memory reading or tuning. See `docs/EXTERNAL_MOTORCYCLE_RESEARCH.md` for sources and limits.
+
+### PowerTRONIC calibration inspection
+
+The **Harley aftermarket .cdat · local tune editor** in Tools provides a fully
+local open → inspect → edit → validate → export research-copy loop for aftermarket
+files vendor-labelled X440/X440X. It is not stock Harley Delphi tuning. Burning
+stays in R-Tune V4; no hardware contact is made by this feature.
+
+Read-only offline `.cdat` inspection is also available through
+`python -m guzzionboard inspect-ecu-tune /absolute/path/map.cdat --json`
+and the local workstation API. See [format, patch review and limitations](docs/POWERTRONIC_CDAT.md).
+Synthetic-tested only; no ECU writes, flashing or fitment verification.
+
+PowerTRONIC and R-Tune names describe format provenance and the vendor workflow;
+they are trademarks of their respective owners. No affiliation or endorsement is implied.

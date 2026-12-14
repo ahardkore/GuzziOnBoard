@@ -3247,7 +3247,7 @@
     var profile = currentProfile();
     var region = body.region || 'flash';
     var opts = {
-      profile: profile, capability: 'memory_write',
+      profile: profile, capability: 'memory_write', requires_engine_off: true,
       writer_unlocked: !!(hasImplementedWriter(profile) && WS.gate.allow_unverified_writers),
     };
     if (body.path) {
@@ -3396,7 +3396,7 @@
     // (HW1xx into HW3xx, or any other mix) bricks the ECU, and this demo
     // refuses it the same way the installed workstation does.
     var decision = WS.gate.evaluate('write:' + region, 'irreversible', {
-      profile: profile, capability: 'memory_write',
+      profile: profile, capability: 'memory_write', requires_engine_off: true,
       writer_unlocked: !!(hasImplementedWriter(profile) && WS.gate.allow_unverified_writers),
       image_hardware: image.identity && image.identity.Hardware
         ? String(image.identity.Hardware) : '',
@@ -7417,6 +7417,10 @@
 
   // The hosted demo has no server-side PE32/ADX inspector. Never forward a
   // selected file to a remote service or pretend that it was inspected.
+  D.register('POST', '/api/tools/ecu-tune', function () {
+    throw httpError(501, 'Path-based .cdat inspection needs a local workstation. Use the local file picker in the aftermarket .cdat editor; files are never uploaded.', 'demo_local_only');
+  });
+
   D.register('POST', '/api/tools/tunerpro', function () {
     throw httpError(501, 'TunerPro file inspection needs a connected local workstation; the hosted demo does not inspect or upload files.', 'demo_local_only');
   });

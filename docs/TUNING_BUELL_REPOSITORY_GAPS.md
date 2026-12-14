@@ -1,5 +1,14 @@
 # Buell: repository-backed gap investigation
 
+> **Runtime status update, 2026-12-14:** reviewed source paths can authorize their
+> exact hardware operation without a local GuzziOnBoard bench test. The 5AM
+> flash contract has a new explicit session grant; existing Buell normal-page
+> map/axis SET now reports source provenance. This does not promote other
+> Marelli families, full Buell firmware, or engine-running writes. See
+> [current authorization and remaining limits](SOURCE_BACKED_TUNING.md) and
+> [updated tuning gaps](TUNING_GAPS_BY_FAMILY.md). Evidence below retains its
+> original research scope/date.
+
 Date: 2026-12-07. **Source questions narrowed; operational completeness not claimed.**
 No downloaded module/application, ECU transport or vendor runtime was executed.
 Two hash-pinned, reviewed Python methods were executed only with in-memory stubs.

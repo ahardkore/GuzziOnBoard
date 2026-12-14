@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "verified-capture",
   "years": "2005-2016",
-  "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md \u00a78), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); write_supported stays false against hardware.",
+  "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md \u00a78), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
   "kline": {
     "baud": 10400,
     "init": "fast",
@@ -59,7 +59,7 @@
     "image_size": 327680,
     "read_supported": true,
     "write_supported": false,
-    "write_blocked_reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then.",
+    "write_blocked_reason": "Disabled by default. The reviewed 5am_util flash path can be authorized explicitly on its documented-source basis without a GuzziOnBoard bench test. Exact image/hardware checks, stopped engine, backup, recovery planning, programming enable and a one-use token still apply. Default physical readback is partial and cannot prove a complete write; recovery and power-loss behavior remain unverified.",
     "approx_read_minutes": 20,
     "security_access": true,
     "hardware_note": "Readable on the bench: 12V on pins 4 and 17, ground on 10 and 34, K-Line on pin 16. Use a battery tender if the ECU is still on the bike.",
@@ -114,6 +114,7 @@
         "note": "Physical path follows 5am_util and onboard-logger block selection; the four skipped blocks are placeholders, not evidence of their contents. Simulation models a separate contiguous reader."
       },
       "write": {
+        "region": "flash",
         "confidence": "documented",
         "session": {
           "start": [

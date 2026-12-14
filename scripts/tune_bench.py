@@ -137,7 +137,13 @@ def cmd_readiness(args) -> int:
     for orphan in summary["orphan_definitions"]:
         print(f"\nunmapped: {orphan['label']} - {orphan['definitions']} definitions, "
               "no vehicle mapping")
-    print("\nFlash is blocked for every family. Nothing here authorizes an ECU write.")
+    source_profiles = summary.get("source_authorizable_profiles") or []
+    if source_profiles:
+        print("\nDocumented-source session authorization available: " + ", ".join(source_profiles))
+        print("  Local bench testing is not a prerequisite. The default catalog gate stays closed;")
+        print("  engine-off, compatible image, backup and per-write gates still apply.")
+        print("  Default physical 5AM readback is incomplete, not verified success.")
+    print("\nThis static inventory does not enable a connected-session ECU write.")
     return 0
 
 

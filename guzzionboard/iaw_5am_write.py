@@ -26,8 +26,8 @@ PROFILE = 'iaw_5am_experimental_write'
 
 ECU_ADDRESS = 0x10
 TESTER_ADDRESS = 0xF1
-# single-byte KWP length field caps payload at 254 incl. SID: 2 hdr bytes -> 252 data bytes per 36 frame
-TRANSFER_CHUNK = 252
+# A long KWP frame holds one service byte and up to 254 encoded data bytes.
+TRANSFER_CHUNK = 254
 
 
 def iaw5am_key_from_seed(seed: bytes, *, confirm_token: str) -> bytes:
@@ -41,8 +41,8 @@ def write_session_frames(*, confirm_token: str) -> list[bytes]:
     """Start write diagnostic session + access-timing parameters."""
     _gate(confirm_token)
     return [
-        _kwp2000_frame(0x85, b'\x03', address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token),
-        _kwp2000_frame(0x83, b'\x1E\x02\x0A\x14\x00', address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token),
+        _kwp2000_frame(0x10, b'\x85\x03', address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token),
+        _kwp2000_frame(0x83, b'\x03\x1E\x02\x0A\x14\x00', address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token),
     ]
 
 
@@ -57,7 +57,7 @@ def security_access_frames(seed: bytes, *, confirm_token: str) -> list[bytes]:
 
 
 def identification_frames(tester_code: bytes, reflash_date: bytes, *, confirm_token: str) -> list[bytes]:
-    """3B 98 20 writer identification + 3B 99 20 reflash date (e.g. b'20180101')."""
+    """3B 98 20 writer identification + 3B 99 20 reflash date (e.g. bytes.fromhex('180101'))."""
     _gate(confirm_token)
     return [
         _kwp2000_frame(0x3B, b'\x98\x20' + bytes(tester_code), address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token),
@@ -77,21 +77,19 @@ def erase_frames(*, confirm_token: str) -> list[bytes]:
 def download_frame(address: int, size: int, *, confirm_token: str) -> bytes:
     """34 RequestDownload for the flash region (default 0x4000, 0x4C000)."""
     _gate(confirm_token)
-    return _kwp2000_frame(0x34, b'\x00\x40\x00' + address.to_bytes(3, 'big') + size.to_bytes(3, 'big'),
+    return _kwp2000_frame(0x34, address.to_bytes(3, 'big') + b'\x33' + size.to_bytes(3, 'big'),
                           address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token)
 
 
 def transfer_data_frames(blob: bytes, *, confirm_token: str) -> list[bytes]:
-    """36 TransferData frames, chunked with block counters (252 data bytes each to fit the length byte)."""
+    """36 followed directly by up to 254 encoded bytes; no block counter."""
     _gate(confirm_token)
     blob = bytes(blob)
     frames = []
-    counter = 1
     for off in range(0, len(blob), TRANSFER_CHUNK):
         chunk = blob[off:off + TRANSFER_CHUNK]
-        frames.append(_kwp2000_frame(0x36, bytes([len(chunk) + 1, counter & 0xFF]) + chunk,
+        frames.append(_kwp2000_frame(0x36, chunk,
                                      address=TESTER_ADDRESS, target=ECU_ADDRESS, confirm_token=confirm_token))
-        counter += 1
     return frames
 
 
@@ -121,8 +119,8 @@ def patch_local_image(image: bytes, offset: int, data: bytes, *, confirm_token: 
             'checksum16': firmware.iaw5am_upload_checksum(patched), 'offset': offset, 'length': len(data)}
 
 
-def full_write_plan(image: bytes, seed: bytes, tester_code: bytes = b'GuzziOnBoard',
-                    reflash_date: bytes = b'20180101', *, confirm_token: str) -> list[bytes]:
+def full_write_plan(image: bytes, seed: bytes, tester_code: bytes = b'',
+                    reflash_date: bytes = b'\x18\x01\x01', *, confirm_token: str) -> list[bytes]:
     """Ordered experimental frame list for the documented 5AM write sequence."""
     _gate(confirm_token)
     blob = firmware.iaw5am_upload_blob(image)

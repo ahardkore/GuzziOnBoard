@@ -2379,3 +2379,45 @@ def test_workflow_can_pin_recovered_definitions(make, profile, count):
     definition = workflow.choose_definition(session, row['xdf_filename'])['definition']
     assert definition['tables'] == count
     assert definition['review_status'] == 'authored-not-reviewed'
+
+
+def test_source_authorizable_flash_is_distinct_from_an_open_default_gate():
+    report = tune_readiness.readiness_report()
+    assert report['summary']['source_authorizable_profiles'] == ['5am']
+    assert report['summary']['flash_open'] == 0
+    for make in report['makes']:
+        for profile in make['profiles']:
+            flash = next(s for s in profile['stages'] if s['stage'] == 'flash')
+            eligible = profile['profile'] == '5am'
+            assert flash['session_authorization_available'] is eligible
+            assert flash['source_write_authorization']['eligible'] is eligible
+            assert not flash['source_write_authorization']['gob_hardware_tested']
+            assert flash['status'] == 'blocked'
+            if eligible:
+                assert 'without a local bench test' in flash['reason']
+                assert 'incomplete' in flash['reason']
+
+
+def test_readiness_source_eligibility_fails_closed_on_contract_drift():
+    from copy import deepcopy
+    from dataclasses import replace
+
+    from guzzionboard.catalog import load_catalog
+
+    original = load_catalog(overlays=False).ecu('5am')
+    profile = replace(original, memory=deepcopy(original.memory))
+    profile.memory['programming']['write']['chunk'] = 252
+    flash = tune_readiness._write_gate(profile)
+    assert not flash['session_authorization_available']
+    assert flash['status'] == 'blocked'
+
+
+def test_readiness_cli_explains_source_authority_without_opening_the_gate(capsys):
+    from scripts.tune_bench import main
+
+    assert main(['readiness', '--make', 'Moto Guzzi']) == 0
+    text = capsys.readouterr().out
+    assert 'Documented-source session authorization available: 5am' in text
+    assert 'Local bench testing is not a prerequisite' in text
+    assert 'incomplete, not verified success' in text
+    assert 'does not enable a connected-session ECU write' in text

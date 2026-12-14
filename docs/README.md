@@ -18,6 +18,8 @@ snapshots at the end. Start with the first group.
 
 | Guide | Read it for |
 | --- | --- |
+| [5AM completion ledger](5AM_COMPLETION.md) | Implemented flash workflow, remaining source-evidence blockers and exact source receipts |
+| [Source-backed tuning authorization](SOURCE_BACKED_TUNING.md) | Which reviewed source paths can authorize hardware writing without a local bench prerequisite |
 | [Programming](PROGRAMMING.md) | What is enabled, what is blocked, and the acknowledgements in between |
 | [Physical validation](PHYSICAL_VALIDATION.md) | What counts as evidence, and what a validation record must contain |
 | [Checksum & decoder evidence](CHECKSUM_AND_DECODER_EVIDENCE.md) | Sources and pins behind each decoder |
@@ -44,6 +46,7 @@ snapshots at the end. Start with the first group.
 | Guide | Read it for |
 | --- | --- |
 | [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [TunerPro RE agent prompt](TUNERPRO_RE_PROMPT.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, the remaining TunerPro questions with an execution prompt, and the plugin contract |
+| [PowerTRONIC .cdat editor](POWERTRONIC_CDAT.md) | Local aftermarket file editing, inspection CLI/API, X440/X440X scope and limitations |
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
 | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
 | [Denso dumps to definitions](DENSO_DUMP_TO_DEFINITION.md) | The descriptor table as the one place a Denso calibration names its own tables, what a draft from it can and cannot say, and what two images of one ECU prove |
@@ -169,3 +172,7 @@ makes still have no definition.
 The `scripts/test_*.py` modules beside the auditors are their standard-library
 regression suite; `python3 -m unittest discover -s scripts -p 'test_*.py'` runs
 them, and CI runs the same command.
+
+## Latest audit
+
+- [2026-12-14 code and tuning-research audit](audits/2026-12-14-tuning-code-research-audit.md): confirmed defects, fixes, immutable source pins and exact-target advancement priorities.

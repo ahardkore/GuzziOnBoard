@@ -417,3 +417,21 @@ is repaired and no write occurs during handoff. The separate write review and
 explicit confirmation still apply, including the single-read, identity,
 checksum, power, uncertain-state and recovery limitations above. The browser
 workflow is synthetic-tested with a mocked ECU API, not a physical Harley.
+
+## Aftermarket `.cdat` local tune editor
+
+Tools → **Harley aftermarket .cdat · local tune editor** implements the offline
+open → decode → inspect → edit → validate → export-private-copy loop. Scope is
+PowerTRONIC V4 aftermarket files vendor-labelled for **X440/X440X**, not stock
+Harley Delphi or other Harley models. The reference corpus filename reported by
+the source research is `Harley-Davidson-440_440X-WithoutQS.cdat`; it is not bundled
+here. Files contain no model-year or fitment identifiers, and filename labels do
+not establish fitment or quickshifter state.
+
+Tables, index vectors and scalar cells are editable as raw decimal strings, with
+before/after review and schema validation. The browser processes selected files
+locally without uploading them. Export produces a separate research copy and
+never overwrites the imported file. No serial/CAN connection, ECU writes or OEM
+flash path is involved; burning stays in the vendor's R-Tune V4 USB workflow.
+See [format, editor behavior and limits](POWERTRONIC_CDAT.md). This path is separate
+from the J1850 diagnostics, Delphi CAN and XDF research workflows above.

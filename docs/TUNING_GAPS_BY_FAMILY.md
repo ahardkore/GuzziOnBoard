@@ -1,14 +1,38 @@
 # Tuning research gaps by motorcycle and ECU family
 
-Inventory date: 2026-12-07. This is a source-tree research inventory, not a
+Inventory updated: 2026-12-14. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 60 catalog profiles, including generic and
+It covers every one of the 62 catalog profiles, including generic and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
 fitment conclusion; unmapped profiles must not be inferred to fit a vehicle.
 See [catalog schema](CATALOG_SCHEMA.md), [XDF library](XDF_LIBRARY.md),
 [programming](PROGRAMMING.md) and [physical validation](PHYSICAL_VALIDATION.md).
+
+
+## Gaps closed since the original inventory
+
+These are implementation changes, not new physical-validation claims:
+
+| Area | Closed / available now | Still open |
+| --- | --- | --- |
+| 5AM authorization | Reviewed 5am_util flash path can be explicitly session-authorized without a local bench prerequisite; grants are ECU/region/contract-bound and revocable | Default readback omits four blocks; complete verification, reconnect/persistence and recovery remain unproven |
+| 5AM protocol correctness | Source-matched session/timing/download/chunk defaults; KWP header-inclusive checksum and bounded builders | No claim of exact equivalence to every GuzziDiag binary or other Marelli family |
+| Write outcome integrity | Incomplete readback reports verification failure; engine-running/unknown state refuses programming, including stale-token reuse | 5AM now makes an additional fresh exact-zero RPM query before programming; continuous monitoring and other generic-family refresh policies remain absent |
+| 5AM final engine preflight | Fresh captured RPM diagnostic under the session lock before the programming transition; nonzero/malformed/missing reply refuses before erase, clears stale stop evidence and invalidates confirmations | Point-in-time only; no engine-start interlock or continuous programming-session RPM monitor |
+| 5AM final identity preflight | Fresh `1A 80` stable fields compared before RPM/power and programming; changed/malformed/failed identity revokes stale identity, backup and writer authorization | Identical labels cannot distinguish two physical ECUs; operator must establish backup ownership |
+| 5AM final power preflight | Fresh captured battery-voltage channel checked against the configured minimum after RPM and before the programming transition; failed/malformed/low readings refuse before erase and invalidate confirmations | No continuous power monitoring, new upper-voltage policy, charger guarantee or recovery behavior |
+| 5AM verification/recovery evidence | Research-only/experimental reads cannot certify writes or be laundered through backup attestation; retained readback files and crash-safe checkpoints distinguish command completion, unavailable readback and incomplete acquisition | Complete address-associated acquisition, post-write link restart and a documented interrupted-write recovery sequence remain source-evidence blockers; see [completion ledger](5AM_COMPLETION.md) |
+| Readiness inventory | API/workflow summary separates source-authorizable profiles from default-open flash gates; contract drift fails closed | Inventory eligibility is not connected-session permission |
+| Buell map/axis SET | Existing bounded source-derived writer reports explicit authorization provenance, exact version/mode and independent hardware-test status | Full firmware/page-zero writes, recovery and GOB physical validation not supplied |
+| Harley aftermarket PowerTRONIC V4 | Local `.cdat` editing/export for the documented corpus; vendor R-Tune V4 remains the burning path | No serial/CAN/OEM write support or universal Harley fitment implied |
+| MIU G4 / 11MP transport research | Active catalog selector corrected to CAN 11-bit 500 kbit/s (ELM selector 6) | Geometry, applicable complete sessions and physical memory implementation remain absent |
+
+See [source-backed tuning](SOURCE_BACKED_TUNING.md) and the
+[dated audit and follow-up](audits/2026-12-14-tuning-code-research-audit.md).
+Historical research receipts describe evidence at their original date; they do
+not supersede the current runtime registry or claim more ECU coverage.
 
 ## Evidence needed for a tuning workflow
 
@@ -28,10 +52,12 @@ or an XDF exists. These are research priorities, **not permission to write**:
 4. Independently establish calibration checksum **and**, where applicable,
    signatures/authentication, bootloader admission and image boundaries. A
    checksum match or a local research copy does not prove fitment or flash safety.
-5. Before considering physical programming, establish exact write/session
-   sequence, voltage and engine-state requirements, recovery after interruption,
-   independent readback, and controlled bench/hardware validation. No such
-   validation is claimed by this project. Offline/simulator tests do not prove it.
+5. For physical programming, match the exact documented write/session sequence
+   and its voltage and engine-state requirements. A reviewed third-party path can
+   authorize the matching operation **without a local GuzziOnBoard bench test**.
+   Report recovery, power-loss behavior and complete readback as separate gaps;
+   source authority does not imply those have been demonstrated. Offline tests
+   do not become physical test results.
 6. Validate proposed calibration changes against measured wideband/dyno data,
    mechanical limits, drivability and applicable law with qualified supervision.
    No supplied map or algorithm constitutes a safe tune recommendation.
@@ -59,7 +85,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `15rc` | IAW 15RC | Moto Guzzi | no / unspecified | Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented. |
 | `16m` | IAW 16M | Aprilia, Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
 | `59m` | Magneti Marelli IAW 59M | Ducati | no / unspecified | Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. |
-| `5am` | IAW 5AM | Aprilia, Ducati, Gilera, Moto Guzzi, Moto Morini | yes | The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. |
+| `5am` | IAW 5AM | Aprilia, Ducati, Gilera, Moto Guzzi, Moto Morini | yes | Implemented: source-backed session authorization for the pinned 5am_util flash contract, independent of local bench status. Still open: complete physical readback, reconnect/persistence and recovery/power-loss behavior. Engine stopped only. |
 | `7sm` | IAW 7SM | Aprilia, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
 | `bikestudio_reference_only` | BikeStudio vehicle/ECU part reference (not an ECU family) | Honda, Yamaha | no / unspecified | No ECU memory protocol or programming implementation comes from part fitment data. |
 | `bmw_can_research` | BMW Motorrad CAN research (broadcast frames only) | BMW Motorrad | no / unspecified | No BMW memory-access sequence, geometry or security definition was recovered; this build refuses the operation. |
@@ -340,7 +366,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Yamaha | 1 | 0 | 21 | **flash** — `yamaha_kline_research` (offline tables for Aerox 155 only) |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
-and it is `blocked` for every one of the 65 routes. `tune_bench.py readiness`
+and the default catalog gate is `blocked` for every route. The 5AM source-authorizable session path is reported separately; default-blocked does not mean no implemented writer. `tune_bench.py readiness`
 prints the same table from the same function, so this document cannot drift
 from the code without a test noticing.
 

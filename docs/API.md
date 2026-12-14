@@ -152,6 +152,7 @@ Each is gated by the safety layer described in
 | `POST /api/tools/buell-ddfi` | `post_tools_buell_ddfi` | Explicit TTL serial Buell version, runtime or bounded EEPROM GET; `import`, `archive-publish` and `archive-restore` are offline file actions with no port and no confirmation. answers `error`, `token`, `expires_seconds`, `read_token`, `original_path`, `original_verified`, `map_xdf`, `saved_path`, `archive_sha256` |
 | `POST /api/tools/tunerpro` | `post_tools_tunerpro` | Inspect user-supplied PE32 plug-in or UTF-8 ADX bytes (base64, max 2 MiB) as data; never execute a DLL or contact an ECU; answers `kind`, `sha256`, `result`, `validation`, `note` |
 | `POST /api/tools/harley-memory` | `post_tools_harley_memory` | Explicit opt-in source-scoped Delphi memory research, local only.; answers `error`, `token`, `expires_seconds` |
+| `POST /api/tools/ecu-tune` | `post_tools_ecu_tune` | Read-only local PowerTRONIC .cdat inspection; accepts absolute `path` and optional five-digit `component_id`; returns artifact SHA-256, component statistics and optional raw cells. No ECU access or writes. See [format and limits](POWERTRONIC_CDAT.md). |
 | `POST /api/tools/rusefi-read` | `post_tools_rusefi_read` | Explicit aftermarket rusEFI reads and separately reviewed calibration burn.; answers `error`, `token`, `expires_seconds` |
 | `POST /api/tools/yamaha-mt03-listen` | `post_tools_yamaha_mt03_listen` | Receive one bounded Yamaha dashboard stream window; send no request.; answers `error` |
 | `POST /api/tools/klinelog` | `post_tools_klinelog` | Characterise a K-Line capture: which local identifiers answered?; answers `error` |
@@ -200,3 +201,12 @@ Cloudflare Worker are separate services with their own two endpoints
 (`POST /v1/confirmations`, `GET /protocol-update.json`); they never proxy
 this API.
 
+
+### Source-documented writer authorization
+
+`POST /api/programming/unlock-writer` also accepts `basis: "documented-source"`,
+`region: "flash"` and the exact source acknowledgement. It grants only the matching
+reviewed ECU/region/wire contract, not programming enable or an ECU write.
+`GET /api/memory` returns eligibility, enabled status, source and contract SHA-256
+in `capabilities.source_write_authorization`. Lock-writer revokes both grant types.
+See [source-backed tuning](SOURCE_BACKED_TUNING.md) for limits and an example.

@@ -29,8 +29,10 @@ def _gate(confirm_token: str) -> None:
 def _kwp2000_frame(service: int, payload: bytes, address: int = 0xF1, target: int = 0x10, *, confirm_token: str) -> bytes:
     """KWP2000 header (fmt 0x80): [fmt, target, source, len, sid, ...payload, cs]."""
     _gate(confirm_token)
+    if len(payload) > 254:
+        raise ValueError('KWP payload plus service must fit a one-byte length')
     body = bytes([0x80, target, address, len(payload) + 1, service]) + bytes(payload)
-    return body + bytes([sum(body[3:]) & 0xFF])  # checksum over len..payload
+    return body + bytes([sum(body) & 0xFF])  # checksum includes the addressed header
 
 
 def kwp2000_write_data_by_identifier(did: int, data: bytes, *, confirm_token: str) -> bytes:
@@ -44,10 +46,12 @@ def kwp2000_write_memory_by_address(address: int, data: bytes, *, confirm_token:
 
 
 def uds_frame(service: int, payload: bytes, *, confirm_token: str) -> bytes:
-    """UDS single-frame-ish builder: [len, sid, ...payload] (no transport)."""
+    """Classic CAN ISO-TP single-frame builder (no transport or segmentation)."""
     _gate(confirm_token)
     body = bytes([service]) + bytes(payload)
-    return bytes([len(body) & 0x3F]) + body
+    if len(body) > 7:
+        raise ValueError('UDS payload needs ISO-TP segmentation; single-frame limit is 7 bytes')
+    return bytes([len(body)]) + body
 
 
 def uds_request_seed(level: int, *, confirm_token: str) -> bytes:
@@ -67,9 +71,17 @@ def uds_routine_control(routine_id: int, control_type: int = 1, *, confirm_token
 
 def uds_request_download(data_format: int, address: int, size: int, *, confirm_token: str) -> bytes:
     """0x34 RequestDownload (experimental flash-session entry)."""
-    n = max(1, (size.bit_length() + 7) // 8)
-    return uds_frame(0x34, bytes([data_format, n, n]) + address.to_bytes(n, 'big') + size.to_bytes(n, 'big'),
-                     confirm_token=confirm_token)
+    _gate(confirm_token)
+    if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
+        raise ValueError('Download address must be nonnegative and size positive')
+    address_bytes = max(1, (address.bit_length() + 7) // 8)
+    size_bytes = max(1, (size.bit_length() + 7) // 8)
+    if address_bytes > 15 or size_bytes > 15:
+        raise ValueError('UDS address/size widths exceed the ALFID nibbles')
+    alfid = (size_bytes << 4) | address_bytes
+    return uds_frame(0x34, bytes([data_format, alfid]) + address.to_bytes(address_bytes, 'big')
+                     + size.to_bytes(size_bytes, 'big'), confirm_token=confirm_token)
+
 
 
 def honda_k25_clear_dtc(*, confirm_token: str) -> bytes:

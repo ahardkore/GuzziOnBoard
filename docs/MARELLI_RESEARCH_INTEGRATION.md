@@ -1,5 +1,14 @@
 # Marelli research in the workstation
 
+> **Runtime status update, 2026-12-14:** reviewed source paths can authorize their
+> exact hardware operation without a local GuzziOnBoard bench test. The 5AM
+> flash contract has a new explicit session grant; existing Buell normal-page
+> map/axis SET now reports source provenance. This does not promote other
+> Marelli families, full Buell firmware, or engine-running writes. See
+> [current authorization and remaining limits](SOURCE_BACKED_TUNING.md) and
+> [updated tuning gaps](TUNING_GAPS_BY_FAMILY.md). Evidence below retains its
+> original research scope/date.
+
 The Tools → General → Marelli offline protocol research panel integrates selected
 results from `reports/marelli-security/COVERAGE.md`. Its analysis runs in the browser, including in the packaged workstation. The
 local, text-only evidence bundle is loaded on demand; the research scripts and

@@ -508,7 +508,10 @@ class SimulatedEcu:
         producer = inverse.get(param.key)
         value = producer() if producer else 0
 
-        length = param.length or (2 if abs(value) > 0xFF or param.signed else 1)
+        # Captured 5AM RPM is a two-byte word even when stopped.
+        # Do not shrink the simulated response to one byte at low RPM.
+        length = (2 if self.profile.id == "5am" and param.key == "rpm"
+                  else param.length or (2 if abs(value) > 0xFF or param.signed else 1))
         try:
             return int(value).to_bytes(length, "big", signed=param.signed)
         except OverflowError:

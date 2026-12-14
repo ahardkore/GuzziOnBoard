@@ -30,7 +30,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2019-2026",
-     "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-02: GuzziCanDiag V0.02 handles 11MP with the same stack as MIU G4 - ELM protocol 6 (ISO 9141-2, not ISO-TP) on 0x7A0/0x7A8, KWP2000 application, stored-data snapshot written to _11MP_StoredData.bin. Physical sessions remain blocked: the tool exposes no memory service, so no read or write geometry exists to claim.",
+     "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -281,7 +281,7 @@
      "transport": "kline",
      "confidence": "verified-capture",
      "years": "2005-2016",
-     "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); write_supported stays false against hardware.",
+     "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
      "capabilities": [
       "actuators",
       "discover",
@@ -317,7 +317,7 @@
       "image_size": 327680,
       "read_supported": true,
       "write_supported": false,
-      "write_blocked_reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then.",
+      "write_blocked_reason": "Disabled by default. The reviewed 5am_util flash path can be authorized explicitly on its documented-source basis without a GuzziOnBoard bench test. Exact image/hardware checks, stopped engine, backup, recovery planning, programming enable and a one-use token still apply. Default physical readback is partial and cannot prove a complete write; recovery and power-loss behavior remain unverified.",
       "approx_read_minutes": 20,
       "security_access": true,
       "hardware_note": "Readable on the bench: 12V on pins 4 and 17, ground on 10 and 34, K-Line on pin 16. Use a battery tender if the ECU is still on the bike.",
@@ -372,6 +372,7 @@
         "note": "Physical path follows 5am_util and onboard-logger block selection; the four skipped blocks are placeholders, not evidence of their contents. Simulation models a separate contiguous reader."
        },
        "write": {
+        "region": "flash",
         "confidence": "documented",
         "session": {
          "start": [
@@ -2333,7 +2334,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2017-2021",
-     "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-02: the transport and application layer are now named from static analysis of GuzziCanDiag V0.02, which is the only published tool that talks to this family. It is an ELM327/STN command generator that selects ELM protocol 6 - ISO 9141-2, NOT ISO 15765-4 - and addresses 0x7A0/0x7A8 with ATSH/ATCRA after ATZ, ATE 0, ATSP 6 and STP 33 (STN) or ATP2 33 (Vgate) dialect selection. The application is KWP2000 (22 read-by-local-identifier, 2E write, 31 routine control, 30/2F input-output control, 14 clear, 18/19 read DTC) with local identifiers 0x30-0xA1. This explains why ISO-TP addressing inference failed: the transport was never ISO-TP. Physical sessions remain blocked because no memory geometry (0x23/0x34/0x36/0x37 do not appear in GuzziCanDiag's service set) and no identifier scaling are published.",
+     "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2362,7 +2363,7 @@
        "STN": "STP 33",
        "Vgate": "ATP2 33"
       },
-      "note": "Recovered from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. ELM protocol 6 is ISO 9141-2 on those 11-bit IDs, so this is not ISO-TP and not UDS. Adapter-side baud is set by the tool (115200 requested @0x478b09); the CAN bitrate is not stated by the tool and is not claimed here."
+      "note": "Recovered adapter commands from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. Standard selector 6 is ISO 15765-4 11-bit CAN/500 kbit/s, but no actual ECU transport or bitrate is verified here. STN/Vgate dialect selection and serial baud settings are source-tool observations, not ECU compatibility evidence."
      },
      "session": {
       "protocol": "kwp2000-over-elm-protocol-6",
@@ -18622,7 +18623,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2019-2026",
-    "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-02: GuzziCanDiag V0.02 handles 11MP with the same stack as MIU G4 - ELM protocol 6 (ISO 9141-2, not ISO-TP) on 0x7A0/0x7A8, KWP2000 application, stored-data snapshot written to _11MP_StoredData.bin. Physical sessions remain blocked: the tool exposes no memory service, so no read or write geometry exists to claim.",
+    "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -19012,7 +19013,7 @@
     "transport": "kline",
     "confidence": "verified-capture",
     "years": "2005-2016",
-    "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); write_supported stays false against hardware.",
+    "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
     "capabilities": [
      "actuators",
      "discover",
@@ -19048,7 +19049,7 @@
      "image_size": 327680,
      "read_supported": true,
      "write_supported": false,
-     "write_blocked_reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then.",
+     "write_blocked_reason": "Disabled by default. The reviewed 5am_util flash path can be authorized explicitly on its documented-source basis without a GuzziOnBoard bench test. Exact image/hardware checks, stopped engine, backup, recovery planning, programming enable and a one-use token still apply. Default physical readback is partial and cannot prove a complete write; recovery and power-loss behavior remain unverified.",
      "approx_read_minutes": 20,
      "security_access": true,
      "hardware_note": "Readable on the bench: 12V on pins 4 and 17, ground on 10 and 34, K-Line on pin 16. Use a battery tender if the ECU is still on the bike.",
@@ -19103,6 +19104,7 @@
        "note": "Physical path follows 5am_util and onboard-logger block selection; the four skipped blocks are placeholders, not evidence of their contents. Simulation models a separate contiguous reader."
       },
       "write": {
+       "region": "flash",
        "confidence": "documented",
        "session": {
         "start": [
@@ -23710,7 +23712,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2017-2021",
-    "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-02: the transport and application layer are now named from static analysis of GuzziCanDiag V0.02, which is the only published tool that talks to this family. It is an ELM327/STN command generator that selects ELM protocol 6 - ISO 9141-2, NOT ISO 15765-4 - and addresses 0x7A0/0x7A8 with ATSH/ATCRA after ATZ, ATE 0, ATSP 6 and STP 33 (STN) or ATP2 33 (Vgate) dialect selection. The application is KWP2000 (22 read-by-local-identifier, 2E write, 31 routine control, 30/2F input-output control, 14 clear, 18/19 read DTC) with local identifiers 0x30-0xA1. This explains why ISO-TP addressing inference failed: the transport was never ISO-TP. Physical sessions remain blocked because no memory geometry (0x23/0x34/0x36/0x37 do not appear in GuzziCanDiag's service set) and no identifier scaling are published.",
+    "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -23739,7 +23741,7 @@
       "STN": "STP 33",
       "Vgate": "ATP2 33"
      },
-     "note": "Recovered from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. ELM protocol 6 is ISO 9141-2 on those 11-bit IDs, so this is not ISO-TP and not UDS. Adapter-side baud is set by the tool (115200 requested @0x478b09); the CAN bitrate is not stated by the tool and is not claimed here."
+     "note": "Recovered adapter commands from GuzziCanDiag V0.02 (@0x478c0a-0x478d57): ATZ, ATE 0, ATSP 6, ATSH 7A0, ATCRA 7A8. Standard selector 6 is ISO 15765-4 11-bit CAN/500 kbit/s, but no actual ECU transport or bitrate is verified here. STN/Vgate dialect selection and serial baud settings are source-tool observations, not ECU compatibility evidence."
     },
     "session": {
      "protocol": "kwp2000-over-elm-protocol-6",
@@ -45047,7 +45049,25 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+        "source_write_authorization": {
+         "basis": "documented-source",
+         "eligible": true,
+         "ecu": "5am",
+         "region": "flash",
+         "contract_sha256": "52dc92d8696c9bed804ba87f58fd262a1a9ce2775e1088c9c80e9af9d12fabb2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": "https://github.com/denandz/5am_util/blob/73ba179513bf750004e9e06e6262d94d6c300260/main.c",
+         "reason": "Reviewed 5am_util flash-programming sequence; explicit session acceptance required.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": true,
+        "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
        }
       ],
       "tunable_now": true,
@@ -45056,7 +45076,7 @@
       "first_blocker": {
        "stage": "flash",
        "status": "blocked",
-       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
       }
      },
      {
@@ -45263,6 +45283,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "7sm",
+         "region": "flash",
+         "contract_sha256": "18428aca01b5df54c6b7f2de77174f596bbedecc641b553216cd91cb1514d099",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
        }
       ],
@@ -45383,6 +45421,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -45463,6 +45519,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15p",
+         "region": "flash",
+         "contract_sha256": "f9981e2c21327ff1d524d9f0cadd9a1eb721719c5d515b938fa6292644bd3fa3",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -45579,6 +45653,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "mbc1",
+         "region": "flash",
+         "contract_sha256": "c5a2f566a1f01bb985def56b9d0ea3279ff4059cca432d3981840b12a1e0a872",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented."
        }
       ],
@@ -45904,6 +45996,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "buell_ddfi_eeprom",
+         "region": "flash",
+         "contract_sha256": "58386b493c417ab346560f756eab20f33c25bf06ca0cca89057169ed0b2322b8",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No transport is implemented for this profile. A public implementation writes this EEPROM, and the image model is established here, but writing a calibration to a motorcycle is gated on evidence this project does not have."
        }
       ],
@@ -46370,7 +46480,25 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+        "source_write_authorization": {
+         "basis": "documented-source",
+         "eligible": true,
+         "ecu": "5am",
+         "region": "flash",
+         "contract_sha256": "52dc92d8696c9bed804ba87f58fd262a1a9ce2775e1088c9c80e9af9d12fabb2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": "https://github.com/denandz/5am_util/blob/73ba179513bf750004e9e06e6262d94d6c300260/main.c",
+         "reason": "Reviewed 5am_util flash-programming sequence; explicit session acceptance required.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": true,
+        "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
        }
       ],
       "tunable_now": true,
@@ -46379,7 +46507,7 @@
       "first_blocker": {
        "stage": "flash",
        "status": "blocked",
-       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
       }
      },
      {
@@ -46506,6 +46634,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "59m",
+         "region": "flash",
+         "contract_sha256": "71f58aaa8c1fd91cfd3b8a9720819f7449c147cfaf130dd0d2b0b72039ae1318",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the model-selected 5x key path, logical read/download windows and transfer builders. The complete model-selected writer/session graph and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -46611,6 +46757,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15m",
+         "region": "flash",
+         "contract_sha256": "02c55ba15793037cd6557cc8c2df43dc0e77f0974340d1c9a03ea8d136cebe90",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -46680,6 +46844,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "16m",
+         "region": "flash",
+         "contract_sha256": "480f16fe320d53dd3f360aeb6fdbc6895f6ebff1902adae2273f4ec298b0f828",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
        }
       ],
@@ -46848,6 +47030,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15p",
+         "region": "flash",
+         "contract_sha256": "f9981e2c21327ff1d524d9f0cadd9a1eb721719c5d515b938fa6292644bd3fa3",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -46949,7 +47149,25 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+        "source_write_authorization": {
+         "basis": "documented-source",
+         "eligible": true,
+         "ecu": "5am",
+         "region": "flash",
+         "contract_sha256": "52dc92d8696c9bed804ba87f58fd262a1a9ce2775e1088c9c80e9af9d12fabb2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": "https://github.com/denandz/5am_util/blob/73ba179513bf750004e9e06e6262d94d6c300260/main.c",
+         "reason": "Reviewed 5am_util flash-programming sequence; explicit session acceptance required.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": true,
+        "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
        }
       ],
       "tunable_now": true,
@@ -46958,7 +47176,7 @@
       "first_blocker": {
        "stage": "flash",
        "status": "blocked",
-       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
       }
      },
      {
@@ -47025,6 +47243,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15p",
+         "region": "flash",
+         "contract_sha256": "f9981e2c21327ff1d524d9f0cadd9a1eb721719c5d515b938fa6292644bd3fa3",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -47080,6 +47316,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miu1",
+         "region": "flash",
+         "contract_sha256": "542a478e9f2d99548767f1dd1bbdca895d4b6c95c9059601bae408a26d6359a7",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
        }
       ],
@@ -47350,6 +47604,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "harley_delphi_can_uds",
+         "region": "flash",
+         "contract_sha256": "0ba15bd843cb1d7237b196c618462b69b022e9db0276adb0d00fa9f2163478d0",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source memory access needs a vehicle-specific opaque download payload and identity/fitment are unresolved."
        }
       ],
@@ -47414,6 +47686,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "harley_j1850_harleydroid",
+         "region": "flash",
+         "contract_sha256": "21ac758698473c30724f2a1da3b304aedcb213f99ab32fbcddc8b2e26efc4adb",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "HarleyDroid diagnostic queries do not implement ECU calibration reading or programming."
        }
       ],
@@ -47791,6 +48081,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_pgmfi_research",
+         "region": "flash",
+         "contract_sha256": "6d8c6b207ffba770e5029e3dee23a070f527a3a5f5a2cd07fc0de9014f26bd31",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No ECU memory read or write in this profile."
        }
       ],
@@ -47870,6 +48178,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_cb500_mgz_a03",
+         "region": "flash",
+         "contract_sha256": "1fbd60dc152c3404f412d2f75b64c9c9df1e055d7ab0e30ae8e956a0aa66f002",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -47950,6 +48276,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_cbr1000rr_2012_us",
+         "region": "flash",
+         "contract_sha256": "cbabc9d402da117d8ffd965c13781a31e3a3b8cdaee7d3a8092a8a483f8d37e5",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48030,6 +48374,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_cbr1000rr_mel",
+         "region": "flash",
+         "contract_sha256": "0a024cbbcac58558530b2a8ba282106f5d7f2b8bc08dacb371f77df58f883955",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48110,6 +48472,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_cb500_mjw",
+         "region": "flash",
+         "contract_sha256": "a1d188b57dd06e5fb0f977133251b6145c1c84abfd308247fba2bc0a01f31b40",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48190,6 +48570,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_crf110f_kyk",
+         "region": "flash",
+         "contract_sha256": "2880efa32c625a7ba9f0f9a5b983041d381a6fe995172cb82233393b702f4b18",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48270,6 +48668,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_msx125_k26_911",
+         "region": "flash",
+         "contract_sha256": "212656cea99b734579f5090c955d6bc74b03c55dd0b54ef69b05349cd8afbbd8",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48369,6 +48785,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_msx125_k26_sf",
+         "region": "flash",
+         "contract_sha256": "15a7befab6da88b06404da33f9c59feae9604b13071e09db497812d15d4b9f40",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48449,6 +48883,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_z125m_k0f",
+         "region": "flash",
+         "contract_sha256": "f816c92e5aa3da5f98f27a5c347086cc6e9110948389b613cbfdc3acf88cbb8a",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline image editing does not implement ECU programming."
        }
       ],
@@ -48579,6 +49031,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "mbc1",
+         "region": "flash",
+         "contract_sha256": "c5a2f566a1f01bb985def56b9d0ea3279ff4059cca432d3981840b12a1e0a872",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented."
        }
       ],
@@ -48661,6 +49131,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kmsk16_kline_research",
+         "region": "flash",
+         "contract_sha256": "bdd12420c6cbca0849120c77df5542aac4b7b768ca2db07598cca8492dbafd70",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Programming sequence not documented; security access is a supplier-specific secret not shipped."
        }
       ],
@@ -48798,6 +49286,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_versys650_2012",
+         "region": "flash",
+         "contract_sha256": "1540e4527eef6fef9b6a7aa343e1b1c46f41f43104355c088eee7022929dda4a",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No source-specific ECU memory access, checksums or programming implemented."
        }
       ],
@@ -48862,6 +49368,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_er6n_2006",
+         "region": "flash",
+         "contract_sha256": "6d9b38ba346726435c536022f990f81d7b4c86040951b94794467bcb560abcf6",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Research-only profile; programming and checksum verification are not implemented."
        }
       ],
@@ -48926,6 +49450,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_kds3_can_research",
+         "region": "flash",
+         "contract_sha256": "e0b1f7691b4a1a38f0c468a7096f15ac1cf53ced200217514356307f61ee4cd4",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Broadcast only; no ECU memory access."
        }
       ],
@@ -48990,6 +49532,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_kds_generic_research",
+         "region": "flash",
+         "contract_sha256": "b4438888c991374b6344a632126d9f37148f7abea9ae67f4cb7fc04380ce6315",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No source-specific ECU memory access, checksums or programming implemented."
        }
       ],
@@ -49054,6 +49614,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_ninja650_2023_2026",
+         "region": "flash",
+         "contract_sha256": "d4e06af5c4205966a538dd1caff93027976ad9bdcf3068b597ef384a12db6528",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
        }
       ],
@@ -49118,6 +49696,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_ninja7_hybrid",
+         "region": "flash",
+         "contract_sha256": "bd5db623cbbc48184484251fbf274f2b7afbaaaf8f25faf1d15c264b04720163",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No source-established ECU programming, checksum, recovery or security access."
        }
       ],
@@ -49182,6 +49778,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_z650_2023_2026",
+         "region": "flash",
+         "contract_sha256": "353c1007cea655b1c41b28fb37f7aca4678ce384522e4b8c7bc3af6ab9b41059",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
        }
       ],
@@ -49246,6 +49860,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_zx6r_636_2024_2026",
+         "region": "flash",
+         "contract_sha256": "07e08851cae0e44a66b3a703b165fec4abd52818089187ca840939ea5b5f1964",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No applicable memory protocol, validated definition, checksum or recovery path is integrated."
        }
       ],
@@ -49589,6 +50221,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -49795,7 +50445,25 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+        "source_write_authorization": {
+         "basis": "documented-source",
+         "eligible": true,
+         "ecu": "5am",
+         "region": "flash",
+         "contract_sha256": "52dc92d8696c9bed804ba87f58fd262a1a9ce2775e1088c9c80e9af9d12fabb2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": "https://github.com/denandz/5am_util/blob/73ba179513bf750004e9e06e6262d94d6c300260/main.c",
+         "reason": "Reviewed 5am_util flash-programming sequence; explicit session acceptance required.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": true,
+        "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
        }
       ],
       "tunable_now": true,
@@ -49804,7 +50472,7 @@
       "first_blocker": {
        "stage": "flash",
        "status": "blocked",
-       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
       }
      },
      {
@@ -49915,6 +50583,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "7sm",
+         "region": "flash",
+         "contract_sha256": "18428aca01b5df54c6b7f2de77174f596bbedecc641b553216cd91cb1514d099",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented."
        }
       ],
@@ -50051,6 +50737,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -50155,6 +50859,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15rc",
+         "region": "flash",
+         "contract_sha256": "203cd52121b08d8e3fe7b1569bf3459e19b5d0dbd353e580e598a6c10f87130d",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -50275,6 +50997,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15m",
+         "region": "flash",
+         "contract_sha256": "02c55ba15793037cd6557cc8c2df43dc0e77f0974340d1c9a03ea8d136cebe90",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -50376,6 +51116,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "16m",
+         "region": "flash",
+         "contract_sha256": "480f16fe320d53dd3f360aeb6fdbc6895f6ebff1902adae2273f4ec298b0f828",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi 16M. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
        }
       ],
@@ -50445,6 +51203,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "p8",
+         "region": "flash",
+         "contract_sha256": "6a8411caf45b959975d1d831aa6f850cc1b4b47edbcebd346b26f0b6bcce9293",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip."
        }
       ],
@@ -50514,6 +51290,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "p7",
+         "region": "flash",
+         "contract_sha256": "04fb9c25743243ac55186f24a9a7731c8fcae99e60e6cbb09322c13c4d23ef78",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip."
        }
       ],
@@ -50566,6 +51360,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "11mp",
+         "region": "flash",
+         "contract_sha256": "caf27d83c1f91c94649e0ea1b0d24ed142f12aa119f44b3dc5c3d43a4cbc3260",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
        }
       ],
@@ -50759,7 +51571,25 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
-        "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+        "source_write_authorization": {
+         "basis": "documented-source",
+         "eligible": true,
+         "ecu": "5am",
+         "region": "flash",
+         "contract_sha256": "52dc92d8696c9bed804ba87f58fd262a1a9ce2775e1088c9c80e9af9d12fabb2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": "https://github.com/denandz/5am_util/blob/73ba179513bf750004e9e06e6262d94d6c300260/main.c",
+         "reason": "Reviewed 5am_util flash-programming sequence; explicit session acceptance required.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": true,
+        "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
        }
       ],
       "tunable_now": true,
@@ -50768,7 +51598,7 @@
       "first_blocker": {
        "stage": "flash",
        "status": "blocked",
-       "reason": "The 5am_util key algorithm and the full documented write sequence are implemented and simulator-tested, but neither has met a Guzzi-fitted ECU: no bench-confirmed key unlock, no bench-tested recovery path, no power-loss handling. Writing stays disabled against hardware until then."
+       "reason": "Closed by default; the reviewed 5am_util flash contract can be explicitly authorized in the connected session without a local bench test. Engine-off, image, backup and per-write gates still apply; default physical readback is incomplete."
       }
      }
     ],
@@ -50979,6 +51809,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -51111,6 +51959,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "15p",
+         "region": "flash",
+         "contract_sha256": "f9981e2c21327ff1d524d9f0cadd9a1eb721719c5d515b938fa6292644bd3fa3",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
        }
       ],
@@ -51183,6 +52049,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miu1",
+         "region": "flash",
+         "contract_sha256": "542a478e9f2d99548767f1dd1bbdca895d4b6c95c9059601bae408a26d6359a7",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
        }
       ],
@@ -51269,6 +52153,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "generic_obd_can_11bit",
+         "region": "flash",
+         "contract_sha256": "33c3628966baef8d7cb024d76d5f4f472dfa114d8745be6432850c181c7b218d",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Standard OBD live PIDs and DTCs do not provide ECU memory or flashing."
        }
       ],
@@ -51369,6 +52271,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -51459,6 +52379,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_gsxr1000_2004",
+         "region": "flash",
+         "contract_sha256": "38f64d2ae696b6c7342a4dca2d4b617dc3ddab2c164fe5a4121a0a8039d3a731",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No memory or programming operations."
        }
       ],
@@ -51511,6 +52449,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_sv650_2003",
+         "region": "flash",
+         "contract_sha256": "20762f4c1192ab716641614402d4fd9de09d3df950b410a20522c567e34e651f",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No memory or programming operations."
        }
       ],
@@ -51563,6 +52519,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_sv650ak7_2007",
+         "region": "flash",
+         "contract_sha256": "d4a9b7bd83bac9fed1af4cc565ef5c2041394ff8facf8d8fae29170dff07312a",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Research-only profile; programming and checksum verification are not implemented."
        }
       ],
@@ -51615,6 +52589,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_dl650_2017_research",
+         "region": "flash",
+         "contract_sha256": "fe9777be88defc1d960059649270a75d5a9316602b7ab252e89a7cf35a42aa3e",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No memory or programming operations."
        }
       ],
@@ -51667,6 +52659,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_gsxr600_2011",
+         "region": "flash",
+         "contract_sha256": "4d7286420dbcc5f9af5ceb8cc1f55051a55c0fdc4f423bf9ac1760b66c7e6481",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No source-specific ECU memory access, checksums or programming implemented."
        }
       ],
@@ -51719,6 +52729,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_sds_generic_research",
+         "region": "flash",
+         "contract_sha256": "06143e58ca20ec9f771b633e56d93c7bac2c0de9848b89674c1733bf56c6ec34",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No memory or programming operations."
        }
       ],
@@ -51776,6 +52804,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_sds_gsxr_research",
+         "region": "flash",
+         "contract_sha256": "240c1161551a8c60c88392260cc2d1471479bf4d5cb171a0a026ce72b38a6588",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No memory or programming operations."
        }
       ],
@@ -51843,6 +52889,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_hayabusa_gen2_research",
+         "region": "flash",
+         "contract_sha256": "c1810105294b0e4e33142885b0ddd2c2a77d5d35296764afe628537ce4432da0",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "No transport, no session and no programming path. The images reached the repository as files, not as reads."
        }
       ],
@@ -51964,6 +53028,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "triumph_bonneville_865_2009",
+         "region": "flash",
+         "contract_sha256": "0cf0a2ccdc729c10a626a44acd20ded62a0aa8f3af4917524488d1d054362f11",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Research-only profile; programming and checksum verification are not implemented."
        }
       ],
@@ -52016,6 +53098,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "triumph_can_research",
+         "region": "flash",
+         "contract_sha256": "498ca61690b93920d16428f3deb37a51c4e3668f7516f09ca45f7ddf2a42119e",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Broadcast only; no ECU memory access."
        }
       ],
@@ -52068,6 +53168,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "triumph_daytona_675_2012",
+         "region": "flash",
+         "contract_sha256": "89dcf5d93af60f1b5282622b2d81c6d6692b6a7e79d0e0ef7f654f662644c28c",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Research-only profile; programming and checksum verification are not implemented."
        }
       ],
@@ -52249,6 +53367,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug3",
+         "region": "flash",
+         "contract_sha256": "b001eeb5ac8c89deb67da90a84b4aef69ac50e402b3bdf923526578ec6753356",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis verified distinct writer and reader key paths, logical memory windows and the writer session graph. Preparation semantics, variant applicability and physical geometry remain open; physical memory access is not implemented."
        }
       ],
@@ -52304,6 +53440,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miu1",
+         "region": "flash",
+         "contract_sha256": "542a478e9f2d99548767f1dd1bbdca895d4b6c95c9059601bae408a26d6359a7",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. Applicability, source-offset discrepancy, whole-session behavior and physical geometry remain unresolved; physical memory access is not implemented."
        }
       ],
@@ -52418,6 +53572,24 @@
         "stage": "flash",
         "status": "blocked",
         "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "yamaha_kline_research",
+         "region": "flash",
+         "contract_sha256": "9a750b9dfffded7039392bee48b06147bd41d4a9165ee214dfd3683137801f96",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
         "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
        }
       ],
@@ -52511,6 +53683,9 @@
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
+   "source_authorizable_profiles": [
+    "5am"
+   ],
    "unrouted_makes": [],
    "orphan_definitions": []
   },
@@ -52553,6 +53728,6 @@
     }
    ]
   },
-  "note": "Offline editing does not guarantee checksum repair for a specific image. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked for every family here because the catalog's write gate is closed; nothing in this report authorizes a write to an ECU."
+  "note": "Offline editing does not guarantee checksum repair for a specific image. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked by default where the catalog write gate is closed; reviewed source eligibility is reported separately and does not require a local bench test. nothing in this report authorizes a write to an ECU."
  }
 }

@@ -2236,6 +2236,19 @@ class Api:
         }
 
     def post_programming_unlock_writer(self, body: dict) -> tuple[int, dict]:
+        if body.get("basis") == "documented-source":
+            with self.ws._lock:
+                service = self._programming()
+                authorization = service.authorize_source_writer(
+                    body.get("acknowledgement", ""), body.get("region", "flash"),
+                )
+                if body.get("allow_unverified_keys"):
+                    self.ws.gate.accept_unverified_key_risk(True)
+                return 200, {"source_write_authorization": authorization,
+                             "unverified_hardware_writes_enabled": self.ws.gate.allow_unverified_hardware_writes,
+                             "unverified_keys_accepted": self.ws.gate.allow_unverified_keys}
+        if body.get("basis") not in (None, "unverified"):
+            return 400, {"error": "Unknown writer authorization basis"}
         self.ws.gate.enable_unverified_hardware_writes(
             str(body.get("acknowledgement") or "")
         )
@@ -2724,6 +2737,17 @@ class Api:
         finally:
             self._harley_memory_lock.release()
 
+    def post_tools_ecu_tune(self, body: dict) -> tuple[int, dict]:
+        """Offline calibration inspection only; never opens an ECU transport."""
+        from .ecu_tune import inspect_ecu_tune
+
+        if set(body) - {"path", "component_id"}:
+            return 400, {"error": "Unknown calibration inspection fields"}
+        try:
+            return 200, inspect_ecu_tune(body.get("path"), body.get("component_id"))
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
     def post_tools_rusefi_read(self, body: dict) -> tuple[int, dict]:
         """Explicit aftermarket rusEFI reads and separately reviewed calibration burn."""
         if body.get("confirm") is not True:
@@ -3194,6 +3218,7 @@ ROUTES_POST = {
     "/api/tools/buell-ddfi": "post_tools_buell_ddfi",
     "/api/tools/tunerpro": "post_tools_tunerpro",
     "/api/tools/harley-memory": "post_tools_harley_memory",
+    "/api/tools/ecu-tune": "post_tools_ecu_tune",
     "/api/tools/rusefi-read": "post_tools_rusefi_read",
     "/api/tools/yamaha-mt03-listen": "post_tools_yamaha_mt03_listen",
     "/api/tools/klinelog": "post_tools_klinelog",

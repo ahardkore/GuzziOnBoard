@@ -133,6 +133,7 @@
         <button type="button" class="menu-item" data-menu-tool="#ecuLookup" role="menuitem"><span>ECU Part &amp; Label Lookup</span></button>
         <button type="button" class="menu-item" data-menu-tool="#gearingPanel" role="menuitem"><span>Gearing &amp; Speed Calculator</span></button>
         <button type="button" class="menu-item" data-menu-tool="#shimWorksheetPanel" role="menuitem"><span>Valve Clearance &amp; Shim Sheet</span></button>
+        <button type="button" class="menu-item" data-menu-tool="#cdatEditor" role="menuitem"><span>Harley aftermarket .cdat editor</span></button>
         <button type="button" class="menu-item" data-menu-tool="#rusefiTunePanel" role="menuitem"><span>rusEFI / TunerStudio .ini Viewer</span></button>
         <button type="button" class="menu-item" data-menu-view="equipment" role="menuitem"><span>Adapter &amp; Cable Guide</span></button>
       </div>
@@ -1076,6 +1077,23 @@
       <div class="toolbar"><button class="btn" id="jetdriveCapture">Capture live window</button><button class="btn" id="jetdriveExport" disabled>Export current samples CSV</button><button class="btn" id="jetdriveToOverlay" disabled title="Pivot the captured JetDrive channel samples into the Maps AFR log overlay analyzer">Send capture to Map AFR Overlay</button></div>
       <pre class="small" id="jetdriveOut" aria-live="polite">No current capture.</pre>
       <p class="muted small">CSV contains only the current bounded window, in long format, with source IP and provider/channel identifiers. No stale sample fill, unit conversion or automatic tuning is performed; network identifiers may be sensitive. <a href="https://github.com/rob9206/DynoAI_3/tree/cc22636aafa40a0b4ce4c27b5e0cc50795012b87" target="_blank" rel="noopener noreferrer">DynoAI source</a>.</p>
+    </article>
+
+    <article class="panel" id="cdatEditor" data-tool-cat="calibration" data-tool-brand="harley">
+      <h2>Harley aftermarket .cdat · local tune editor</h2>
+      <p>Offline file loop for aftermarket .cdat calibrations vendor-labelled for Harley-Davidson X440/X440X. Not stock Harley Delphi or universal Harley tuning. Files contain no bike/year fitment, checksum or safety proof.</p>
+      <p class="muted small">PowerTRONIC V4 format provenance; hardware burning stays in the vendor's R-Tune V4 USB workflow. This editor never connects to a controller, sends serial/CAN traffic or writes an ECU. WithoutQS is a source filename label, not a verified quickshifter state. Synthetic-tested only.</p>
+      <label class="field"><span>Open local .cdat (up to 8 MiB; never uploaded)</span><input id="cdatFile" type="file" accept=".cdat"></label>
+      <div class="toolbar"><label>Component <select id="cdatComponent"></select></label>
+      <label>Display columns (not inferred dimensions) <select id="cdatColumns"><option>4</option><option selected>8</option><option>10</option><option>16</option><option>20</option></select></label></div>
+      <p id="cdatMetadata" class="small"></p>
+      <p class="muted small">Edit raw zero-padded decimal cells. Units, fuel/ignition meaning and display scaling are not inferred. Hover a cell for its index and imported value. All table, axis and scalar components remain editable.</p>
+      <div style="overflow:auto;max-height:32rem"><table aria-label="Raw calibration cells"><tbody id="cdatCells"></tbody></table></div>
+      <div class="toolbar"><button class="btn" id="cdatValidate">Review and validate changes</button><button class="btn" id="cdatReset">Restore imported values</button></div>
+      <pre id="cdatReview" class="small" style="max-height:20rem;overflow:auto"></pre>
+      <label class="check"><input id="cdatConfirm" type="checkbox"> I reviewed the raw changes. Export is a private research copy, not a verified safe or compatible tune.</label>
+      <button class="btn" id="cdatExport" disabled>Export research .cdat copy</button>
+      <p id="cdatStatus" role="status" aria-live="polite">Open a calibration to begin. Original files are never overwritten by this editor.</p>
     </article>
 
     <article class="panel" id="harleyMemory" data-tool-cat="hardware-research" data-tool-brand="harley">
@@ -2550,7 +2568,7 @@
       <p class="muted small">Writing is an opt-in, not a hidden feature. It stays refused until every precondition below is green &mdash; including the hardware-family check on the named image: an HW1xx file never goes into an HW3xx ECU.</p>
       <details class="advanced" id="writerUnlockDetails">
         <summary><b>Implemented hardware writer gate</b> <span class="pill ghost" id="writerUnlockBadge">Locked</span></summary>
-        <p class="muted small">For ECUs whose KWP2000/CAN write sequence is implemented in code (e.g. Marelli IAW 5AM 19-block KWP2000 writer) without full bench flash sign-off, unlock the physical writer explicitly after verifying an external bench recovery path and backup.</p>
+        <p class="muted small">A reviewed source-documented path can authorize hardware programming without a GuzziOnBoard bench test. Authorization is bound to the ECU, region and reviewed wire configuration; it does not permit engine-running writes. Exact identity/image checks, backup, recovery planning and per-write confirmation still apply. Other implemented paths remain explicitly unverified.</p>
         <div class="toolbar acknowledgement-toolbar">
           <label class="check"><input type="checkbox" id="writerAckCheck"> <span id="writerAckText">I have an external recovery plan and accept unverified ECU write risk</span></label>
           <button type="button" class="btn danger" id="unlockWriterBtn">Unlock hardware writer</button>
@@ -3033,6 +3051,7 @@
 <script src="pvv-editor.js"></script>
 <script src="buell-ddfi.js"></script>
 <script src="harley-memory.js"></script>
+<script src="cdat-editor.js"></script>
 <script src="rusefi-ini.js"></script>
 <script src="rusefi-read.js"></script>
 <script src="checksum-workbench.js"></script>

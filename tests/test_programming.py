@@ -1015,7 +1015,7 @@ def test_5am_writer_record_response_mismatch_stops_before_erase(service, monkeyp
     assert sent == [bytes.fromhex('3b 98 20')]
 
 
-# -- unlocked physical writers, external backup attestation & 15-block verify --
+# -- unlocked writers: partial readback must never be certified as verified --
 
 
 class TestUnlockedPhysicalWritersAndAttestation:
@@ -1049,11 +1049,11 @@ class TestUnlockedPhysicalWritersAndAttestation:
         assert service.capabilities()["write_supported"] is False
         assert service.region("flash").writable is False
 
-    def test_external_backup_attestation_normalizes_320kb_and_unlocks_5am_partial_verify_write(
+    def test_external_backup_attestation_does_not_certify_partial_write_readback(
         self, service, tmp_path, monkeypatch
     ):
         from pathlib import Path
-        # Read a real 311,296-byte flash image (0x4000..0x50000) from the simulated 5AM,
+        # Read a synthetic 311,296-byte flash image (0x4000..0x50000) from the simulated 5AM,
         # then prepend 0x4000 bytes (0x0000..0x4000) to form a 327,680-byte GuzziDiag/IAW5xReader dump.
         raw_304k = service.read_region("flash")
         assert len(raw_304k.data) == 311296
@@ -1109,12 +1109,15 @@ class TestUnlockedPhysicalWritersAndAttestation:
 
         monkeypatch.setattr(service, "read_region", physical_5am_partial_readback)
 
-        # Run unlocked physical write + 15-block partial readback verification!
+        # A partial readback is incomplete, not a successful verification.
         decision = service.check_write("flash", image=raw_304k)
         assert decision.allowed, decision.reason
-        write_res = service.write_region(raw_304k, decision.token)
-        assert write_res["verified"] is True
-        assert write_res["partial_readback_unverified_blocks"] == [2, 3, 4, 5]
+        with pytest.raises(VerificationFailed, match="INCOMPLETE"):
+            service.write_region(raw_304k, decision.token)
+        import json
+        checkpoint = json.loads(service._checkpoint_path("flash").read_text())
+        assert checkpoint["phase"] == "verify_incomplete"
+        assert checkpoint["unverified_blocks"] == [2, 3, 4, 5]
 
         # And if one of the 15 readable blocks is corrupted, verification MUST still fail!
         service.diag.transport.ecu.corrupt_write_at = 0x4000 + 0x15000
@@ -1122,3 +1125,343 @@ class TestUnlockedPhysicalWritersAndAttestation:
         with pytest.raises(VerificationFailed):
             service.write_region(raw_304k, decision2.token)
 
+
+
+@pytest.mark.parametrize('engine_state', [True, None])
+def test_flash_gate_refuses_running_or_unknown_engine_even_with_prior_token(service, monkeypatch, engine_state):
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    allowed = service.check_write('flash', image=image)
+    assert allowed.allowed
+    service.gate.state.engine_running = engine_state
+    denied = service.check_write('flash', image=image)
+    assert not denied.allowed
+    assert any(check.name == 'engine-off' for check in denied.failures)
+    with pytest.raises(SafetyViolation, match='engine-off'):
+        service.write_region(image, allowed.token)
+    assert not service.diag.transport.ecu.erased
+
+
+class TestSourceDocumentedAuthorization:
+    def test_source_authority_enables_flash_without_a_bench_record(self, service):
+        from guzzionboard.source_tuning import ACKNOWLEDGEMENT
+
+        assert not service.capabilities()['write_supported']
+        with pytest.raises(ProgrammingError, match='Repeat exactly'):
+            service.authorize_source_writer('yes')
+        accepted = service.authorize_source_writer(ACKNOWLEDGEMENT)
+        assert accepted['enabled'] and accepted['basis'] == 'documented-source'
+        assert accepted['gob_hardware_tested'] is False
+        assert service.gate.allow_unverified_hardware_writes is False
+        assert service.capabilities()['write_supported']
+        assert service.region('flash').writable
+        # Authority is not per-operation permission: the remaining gate stays shut.
+        assert not service.check_write('flash').allowed
+
+        backup = service.backup('flash')
+        service.gate.state.engine_running = False
+        service.gate.state.battery_v = 13.4
+        service.gate.state.checklist_accepted = True
+        service.gate.enable_programming(ACK)
+        image = FirmwareImage.from_file(backup['path'])
+        decision = service.check_write('flash', image=image)
+        assert decision.allowed, decision.reason()
+        # Synthetic roundtrip, not a physical-validation or vendor-result claim.
+        assert service.write_region(image, decision.token)['verified'] is True
+        service.gate.disable_unverified_hardware_writes()
+        assert not service.source_write_authorization()['enabled']
+        assert not service.capabilities()['write_supported']
+
+    def test_source_grant_is_invalidated_by_contract_drift(self, service, monkeypatch):
+        from guzzionboard.source_tuning import ACKNOWLEDGEMENT
+
+        service.authorize_source_writer(ACKNOWLEDGEMENT)
+        monkeypatch.setitem(service.spec['write'], 'chunk', 252)
+        assert not service.source_write_authorization()['eligible']
+        assert not service.capabilities()['write_supported']
+        decision = service.check_write('flash')
+        assert not decision.allowed
+        assert 'source-contract' in decision.reason()
+
+    def test_flash_writer_does_not_unlock_eeprom_geometry(self, service, monkeypatch):
+        from guzzionboard.source_tuning import ACKNOWLEDGEMENT
+
+        monkeypatch.setitem(service.profile.memory['regions'], 'eeprom', {
+            'start': 0, 'size': 1024, 'writable': False,
+        })
+        service.authorize_source_writer(ACKNOWLEDGEMENT)
+        assert not service.has_implemented_writer('eeprom')
+        assert not service.region('eeprom').writable
+        service.gate.enable_unverified_hardware_writes(SafetyGate.UNVERIFIED_WRITER_ACKNOWLEDGEMENT)
+        assert not service.region('eeprom').writable
+
+
+@pytest.mark.parametrize('raw', [b'\x00\x01', b'\x00\xc8', b'\x03\xe8', b'', b'\x00', b'\x00\x00\x00', None])
+def test_fresh_5am_rpm_refuses_nonzero_or_invalid_before_session(service, monkeypatch, raw):
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    decision = service.check_write('flash', image=image)
+    assert decision.allowed
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', lambda _: raw)
+    transitions = []
+    monkeypatch.setattr(service, '_enter_write_session', lambda: transitions.append(True))
+    with pytest.raises(ProgrammingError, match='Fresh 5AM RPM'):
+        service.write_region(image, decision.token)
+    assert not transitions
+    assert not service.diag.transport.ecu.erased
+    assert service.pending_checkpoint('flash') is None
+    assert service.gate.state.engine_running is not False
+    from guzzionboard.safety import TokenError
+    with pytest.raises(TokenError):
+        service.gate.consume(decision.token, "write:flash")
+
+
+def test_fresh_5am_rpm_transport_failure_clears_cached_stop_state(service, monkeypatch):
+    service.gate.state.engine_running = False
+    def failed(_):
+        raise TimeoutError('synthetic no reply')
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', failed)
+    with pytest.raises(ProgrammingError, match='Fresh 5AM RPM read failed'):
+        service._confirm_stopped_engine_before_write()
+    assert service.gate.state.engine_running is None
+
+
+def test_fresh_5am_rpm_uses_live_reply_not_cached_sample(service, monkeypatch):
+    service.gate.state.engine_running = True
+    requested = []
+    def stopped(local_id):
+        requested.append(local_id)
+        return b'\x00\x00'
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', stopped)
+    report = service._confirm_stopped_engine_before_write()
+    assert requested == [0x30]
+    assert report['rpm'] == 0 and report['engine_stopped']
+    assert service.gate.state.engine_running is False
+
+
+def test_5am_simulator_preserves_captured_rpm_word_at_zero(service):
+    assert service.diag._require().read_data_by_local_id(0x30) == b'\x00\x00'
+    assert service.capabilities()['fresh_pre_write_rpm_required'] is True
+
+
+def test_fresh_rpm_zero_is_recorded_in_write_result(service, monkeypatch):
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    decision = service.check_write('flash', image=image)
+    result = service.write_region(image, decision.token)
+    assert result['pre_write_identity_observation']['matched_fields'] == [
+        'Drawing', 'Hardware', 'Omologation', 'Software']
+    assert result['pre_write_identity_observation']['unique_unit_identity_proven'] is False
+    assert result['pre_write_power_observation']['local_id'] == 0x3C
+    assert result['pre_write_power_observation']['battery_v'] >= service.gate.min_battery_v
+    assert result['pre_write_engine_observation'] == {
+        'rpm': 0, 'raw_hex': '0000', 'local_id': 0x30,
+        'scope': 'pre-programming-session', 'engine_stopped': True,
+    }
+
+
+@pytest.mark.parametrize('raw', [b'\x00', b'\x72', b'', b'\x00\x00\x87', None])
+def test_fresh_voltage_refuses_before_programming_despite_cached_power(service, monkeypatch, raw):
+    from guzzionboard.safety import TokenError
+
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    decision = service.check_write('flash', image=image)
+    assert decision.allowed
+    session = service.diag._require()
+    original_read = session.read_data_by_local_id
+    reads = []
+    def read(local_id):
+        reads.append(local_id)
+        assert service.diag._lock._is_owned()
+        return raw if local_id == 0x3C else original_read(local_id)
+    monkeypatch.setattr(session, 'read_data_by_local_id', read)
+    transitions = []
+    monkeypatch.setattr(service, '_enter_write_session', lambda: transitions.append(True))
+    with pytest.raises(ProgrammingError, match='Fresh 5AM battery voltage'):
+        service.write_region(image, decision.token)
+    assert reads == [0x30, 0x3C]
+    assert not transitions and not service.diag.transport.ecu.erased
+    assert service.pending_checkpoint('flash') is None
+    assert service.gate.state.battery_v is None or service.gate.state.battery_v < service.gate.min_battery_v
+    with pytest.raises(TokenError):
+        service.gate.consume(decision.token, 'write:flash')
+
+
+@pytest.mark.parametrize('raw', [b'\x73', b'\x00\x73', b'\x87'])
+def test_fresh_voltage_uses_live_value_and_existing_minimum(service, monkeypatch, raw):
+    service.gate.state.battery_v = 9
+    requested = []
+    def read(local_id):
+        requested.append(local_id)
+        return raw
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', read)
+    report = service._confirm_power_before_write()
+    assert requested == [0x3C]
+    assert report['battery_v'] == int.from_bytes(raw, 'big') / 10
+    assert service.gate.state.battery_v == report['battery_v']
+    assert report['minimum_v'] == service.gate.min_battery_v
+
+
+def test_voltage_transport_failure_discards_cached_power(service, monkeypatch):
+    service.gate.state.battery_v = 14
+    def fail(_):
+        raise TimeoutError('synthetic timeout')
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', fail)
+    with pytest.raises(ProgrammingError, match='voltage read failed'):
+        service._confirm_power_before_write()
+    assert service.gate.state.battery_v is None
+
+
+def test_fresh_voltage_honors_configured_minimum(service, monkeypatch):
+    service.gate.min_battery_v = 14.5
+    monkeypatch.setattr(service.diag._require(), 'read_data_by_local_id', lambda _: b'\x87')
+    with pytest.raises(ProgrammingError, match='needs >= 14.5'):
+        service._confirm_power_before_write()
+    assert service.gate.state.battery_v == 13.5
+
+
+@pytest.mark.parametrize('kind', ['hardware', 'software', 'drawing', 'omologation', 'short', 'long', 'missing', 'timeout'])
+def test_fresh_identity_refuses_before_programming_and_revokes_stale_evidence(service, monkeypatch, kind):
+    from guzzionboard.safety import TokenError
+    from guzzionboard.source_tuning import ACKNOWLEDGEMENT
+
+    service.backup('flash')
+    service.authorize_source_writer(ACKNOWLEDGEMENT)
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    decision = service.check_write('flash', image=image)
+    assert decision.allowed
+    original = service.diag.identity.raw
+    raw = bytearray(original)
+    if kind in ('drawing', 'hardware', 'omologation', 'software'):
+        raw[{'drawing': 0, 'hardware': 11, 'omologation': 22, 'software': 33}[kind]] ^= 1
+    elif kind == 'short':
+        raw = raw[:-1]
+    elif kind == 'long':
+        raw += b'X'
+    def read(option):
+        assert option == 0x80 and service.diag._lock._is_owned()
+        if kind == 'timeout':
+            raise TimeoutError('synthetic timeout')
+        return None if kind == 'missing' else bytes(raw)
+    monkeypatch.setattr(service.diag._require(), 'read_ecu_identification', read)
+    transitions = []
+    monkeypatch.setattr(service, '_enter_write_session', lambda: transitions.append(True))
+    with pytest.raises(ProgrammingError, match='Fresh 5AM identity'):
+        service.write_region(image, decision.token)
+    assert not transitions and not service.diag.transport.ecu.erased
+    assert service.pending_checkpoint('flash') is None
+    assert service.diag.identity is None
+    assert not service.gate.state.identified
+    assert not service.gate.state.verified_backup and not service.gate.state.base_map
+    assert service.gate.source_documented_writer is None
+    with pytest.raises(TokenError):
+        service.gate.consume(decision.token, 'write:flash')
+
+
+def test_fresh_identity_ignores_only_mutable_tester_field(service, monkeypatch):
+    expected = service.diag.identity.raw
+    fresh = expected[:44] + b'NewWriter  '
+    assert len(fresh) == 55
+    monkeypatch.setattr(service.diag._require(), 'read_ecu_identification', lambda _: fresh)
+    service.gate.state.verified_backup = True
+    report = service._confirm_identity_before_write()
+    assert report['matched_fields'] == ['Drawing', 'Hardware', 'Omologation', 'Software']
+    assert report['unique_unit_identity_proven'] is False
+    assert service.gate.state.verified_backup
+
+
+@pytest.mark.parametrize('metadata', [
+    {'synthetic_blocks': [], 'extra_blocks_attempted': True},
+    {'synthetic_blocks': [], 'verified_backup': False},
+    {},
+])
+def test_research_readback_never_certifies_write_even_with_no_missing_blocks(service, monkeypatch, metadata):
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    original_reader = service.read_region
+    def research(*args, **kwargs):
+        result = original_reader(*args, **kwargs)
+        return replace(result, source='research-read', meta=metadata)
+    monkeypatch.setattr(service, 'read_region', research)
+    decision = service.check_write('flash', image=image)
+    with pytest.raises(VerificationFailed, match='INCOMPLETE'):
+        service.write_region(image, decision.token)
+    checkpoint = service.pending_checkpoint('flash')
+    evidence = checkpoint['verification']
+    assert checkpoint['phase'] == 'verify_incomplete'
+    assert evidence['byte_equal'] and not evidence['acquisition_complete']
+    assert FirmwareImage.from_file(evidence['readback_path']).sha256 == image.sha256
+    assert evidence['readback_sha256'] == image.sha256
+    assert not evidence['persistence_after_power_cycle_verified']
+
+
+def test_new_checkpoint_does_not_inherit_old_verification_or_error(service):
+    import json
+    path = service._checkpoint_path('flash')
+    service._write_checkpoint(path, {'phase': 'verify_failed', 'error': 'old', 'verification': {'old': True}})
+    service._write_checkpoint(path, {'phase': 'starting', 'image_sha256': 'new'})
+    record = json.loads(path.read_text())
+    assert record['phase'] == 'starting'
+    assert 'error' not in record and 'verification' not in record
+
+
+def test_failed_atomic_checkpoint_update_retains_previous_record(service, monkeypatch):
+    import json
+
+    import guzzionboard.storage as storage
+    path = service._checkpoint_path('flash')
+    service._write_checkpoint(path, {'phase': 'erase_requested'})
+    def fail(*args):
+        raise OSError('synthetic replace failure')
+    monkeypatch.setattr(storage.os, 'replace', fail)
+    with pytest.raises(OSError, match='replace failure'):
+        service._write_checkpoint(path, {'phase': 'transferred'})
+    assert json.loads(path.read_text())['phase'] == 'erase_requested'
+
+
+@pytest.mark.parametrize('content', ['{', '[]', '{}', '{"phase":null}', '\ufffd'])
+def test_corrupt_checkpoint_is_not_treated_as_no_pending_write(service, content):
+    path = service._checkpoint_path('flash')
+    path.write_text(content)
+    with pytest.raises(ProgrammingError, match='checkpoint'):
+        service.pending_checkpoint('flash')
+    with pytest.raises(ProgrammingError, match='checkpoint'):
+        service._write_checkpoint(path, {'phase': 'starting'})
+    assert path.read_text() == content
+
+
+@pytest.mark.parametrize('metadata', [
+    {'synthetic_blocks': [], 'extra_blocks_attempted': True},
+    {'synthetic_blocks': [], 'verified_backup': False},
+    {'synthetic_blocks': [2, 3, 4, 5]},
+])
+def test_external_attestation_cannot_launder_experimental_5am_reads(service, tmp_path, metadata):
+    acquired = service.read_region("flash")
+    image = replace(acquired, source="research-read", meta=metadata)
+    path = image.save(tmp_path / 'research.bin')
+    with pytest.raises(ProgrammingError, match='research read'):
+        service.attest_external_backup(path, acknowledgement=service.EXTERNAL_BACKUP_ACKNOWLEDGEMENT)
+    assert not service.gate.state.verified_backup
+
+
+def test_readback_transport_failure_is_not_reported_as_failed_program_command(service, monkeypatch):
+    service.backup('flash')
+    arm_for_writing(service, monkeypatch)
+    image = service.read_region('flash')
+    decision = service.check_write('flash', image=image)
+    def fail(*args, **kwargs):
+        raise TimeoutError('synthetic lost read link')
+    monkeypatch.setattr(service, 'read_region', fail)
+    with pytest.raises(VerificationFailed, match='UNAVAILABLE'):
+        service.write_region(image, decision.token)
+    checkpoint = service.pending_checkpoint('flash')
+    assert checkpoint['phase'] == 'verify_unavailable'
+    assert checkpoint['programming_sequence_completed'] is True
+    assert any('restart' in line for line in checkpoint['recovery'])

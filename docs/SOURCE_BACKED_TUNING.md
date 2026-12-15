@@ -10,6 +10,10 @@ and a reference tool's stopped-engine writer does not authorize engine-running
 map changes. No model label, commercial compatibility list, checksum result or
 shared service number alone establishes an equivalent end-to-end path.
 
+The [local physical-write policy](PHYSICAL_WRITE_POLICY.md) authorizes gated
+physical-write development and use. Owner authorization does not replace the
+end user’s session acknowledgements or any runtime safeguard.
+
 ## Implemented authority
 
 ### IAW 5AM flash

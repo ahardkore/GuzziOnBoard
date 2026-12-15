@@ -2,6 +2,12 @@
 
 ### Added
 
+- **Local physical-write authorization policy.** Permits physical-write code and
+  acknowledgement gates, with physical use conditional on explicit end-user risk
+  acceptance and existing runtime safeguards. Removes the obsolete blanket
+  contributor requirement for prior local bench validation; no writer is
+  automatically enabled and no hardware-validation claim is added.
+
 - **Offline definitions for Suzuki GSX-R1000 32990-48L00 and Yamaha Aerox 155.**
   These recovered files are unreviewed, separate from the bundled XDF catalog,
   and selectable in the guided workflow. Readiness includes KTM and reports

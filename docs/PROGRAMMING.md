@@ -1,5 +1,8 @@
 # Reading and writing ECU memory
 
+Policy: [physical writes require explicit end-user acknowledgement](PHYSICAL_WRITE_POLICY.md).
+Development authorization never substitutes for runtime consent or validation.
+
 This document covers what GuzziOnBoard does when it touches ECU memory, what
 it refuses to do, and exactly which missing piece of information causes each
 refusal. Nothing here is aspirational: if the code cannot do something, the

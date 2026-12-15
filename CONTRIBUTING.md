@@ -20,8 +20,13 @@ Concretely:
 * A new catalog entry needs its `confidence` and `sources` fields filled in
   honestly. `inferred` is a valid value; "it's the same family, so it must be"
   is not.
-* Physical ECU writing stays blocked until the evidence in
-  [Physical validation](docs/PHYSICAL_VALIDATION.md) exists. Do not add a bypass.
+* Physical write code and acknowledgement gates may be added under the
+  [local physical-write policy](docs/PHYSICAL_WRITE_POLICY.md). Physical writes
+  require explicit end-user risk acknowledgement and all applicable runtime
+  checks; owner development authorization is not runtime consent. Prior local
+  bench validation is not a blanket prerequisite, but unverified paths must be
+  labelled honestly. Do not bypass gates or claim
+  [physical validation](docs/PHYSICAL_VALIDATION.md) without evidence.
 * Nothing that can be sent to an ECU may be enabled by a default.
 
 ## Getting set up

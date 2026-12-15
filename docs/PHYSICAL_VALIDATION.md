@@ -16,6 +16,13 @@ artifact paths are resolved from the manifest's directory, and locally present
 artifacts must match their recorded SHA-256 before the registry calls that
 evidence index complete.
 
+## Authorization versus validation
+
+The [local physical-write policy](PHYSICAL_WRITE_POLICY.md) permits implemented
+physical writes after explicit end-user risk acknowledgement and all applicable
+runtime gates. This protocol defines evidence for validation claims, not a
+blanket prerequisite for gated writing. Consent does not constitute validation.
+
 ## Stop conditions
 
 Stop immediately for unstable power, communication loss, unexpected ECU

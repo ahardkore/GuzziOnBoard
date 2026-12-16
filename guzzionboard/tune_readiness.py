@@ -92,7 +92,7 @@ MAKE_ALTERNATE_PROFILES = {
     "Honda": (
         "honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel",
         "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
-        "honda_msx125_k26_sf", "honda_z125m_k0f",
+        "honda_msx125_k26_sf", "honda_z125m_k0f", "honda_shindengen_offline",
     ),
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
     "Piaggio": ("15p", "miu1"),
@@ -1727,6 +1727,39 @@ def readiness_report() -> dict[str, Any]:
                     "at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a "
                     "non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda "
                     "tables and unverified scalar limiter guesses are excluded."
+                ),
+            },
+            {
+                "id": "honda-shindengen",
+                "kind": "descriptor-backed-flash",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB)",
+                "profiles": ["honda_shindengen_offline"],
+                "format": "256 KiB (0x40000) RH850 or 384 KiB (0x60000) V850 flash .bin",
+                "checksum_family": "honda_shindengen",
+                "editable_map_ids": 6,
+                "scope_summary": (
+                    "6 editable stock 30400-* IDs (BeAT 110 eSP K1A-N01/N11/N12 35x29, "
+                    "PCX 150 K97G-N01/N31 35x25, Vario 125 K60R-B71 29x25); checksum-only "
+                    "for other 256/384 KiB Shindengen dumps carrying a unique slot anchor"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard honda-shindengen",
+                "api": "POST /api/tools/honda-shindengen",
+                "doc": "docs/HONDA_SHINDENGEN.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; distinct from honda_keihin. Verified on 6 public external "
+                    "stock dumps (none bundled) and confirmed directly in bootloader + app "
+                    "machine code (sum32le[0..len) == 0, 0xA5A5A5A5 @0x10000, bypass byte "
+                    "0x10004 == 0x00, 0x5A5A5A5A @len-4). Repairs only the unique 4-byte LE32 "
+                    "compensating slot inside app flash; bootloader [0x00000, 0x10000) is "
+                    "read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition "
+                    "stay in raw firmware counts; secondary RPM hysteresis pairs are not "
+                    "altered automatically."
                 ),
             },
             {

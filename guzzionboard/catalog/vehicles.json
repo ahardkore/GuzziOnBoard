@@ -6824,6 +6824,72 @@
       "tps": "",
       "confidence": "inferred",
       "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N01)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 01037A0000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N11)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N12)",
+      "year_from": 2021,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F02, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "PCX 150 CBS (30400-K97G-N01)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0102C70000, cal rev 0F01, slot 0x1C33C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "PCX 150 ABS (30400-K97G-N31)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103470000, cal rev 0F01, slot 0x1C354). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Vario 125 eSP (30400-K60R-B71)",
+      "year_from": 2018,
+      "year_to": 2022,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "125",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103090000, cal rev 0F01, slot 0x1BF70). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 29x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false."
     }
   ]
 }

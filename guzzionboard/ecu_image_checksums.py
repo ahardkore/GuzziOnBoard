@@ -96,6 +96,11 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      PBL sum32be[0x00000, 0x10000) == 0 (@0x0FFFC) and
                      app/full-ROM sum32be[0x00000, 0xBFE00) == 0x5AA55AA5
                      (@0xBFBFC), plus PBL boot stamps (0xBF9F8/0xBF9FC/0xBFE00).
+  - honda_shindengen: Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB);
+                     0xA5A5A5A5 header at 0x10000, bypass byte 0x10004 == 0x00,
+                     0x5A5A5A5A trailer at len-4, whole-image sum32le == 0, and
+                     a unique 4-byte-aligned compensating slot anchor inside app
+                     flash (bootloader [0x00000, 0x10000) is read-only).
   - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
   - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
   - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
@@ -1176,6 +1181,20 @@ def repair_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
     return ydr.repair_checksum(img)
 
 
+def verify_honda_shindengen(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify a 256 KiB / 384 KiB Honda Shindengen ACG V850/RH850 dump."""
+    from . import honda_shindengen as hs
+
+    return hs.checksum_record(img)
+
+
+def repair_honda_shindengen(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair only the unique 4-byte LE32 compensating slot on a Honda Shindengen dump."""
+    from . import honda_shindengen as hs
+
+    return hs.repair_checksum(img)
+
+
 def verify_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
     """Verify a KTM Keihin TuneECU ``.hex`` container (header type 97)."""
     from . import ktm_keihin as kk
@@ -1274,6 +1293,7 @@ REPAIRERS = {
     'suzuki_denso_sh': repair_suzuki_denso_sh,
     'suzuki_denso_rh850': repair_suzuki_denso_rh850,
     'yamaha_denso_rh850': repair_yamaha_denso_rh850,
+    'honda_shindengen': repair_honda_shindengen,
     'ktm_keihin_hex': repair_ktm_keihin_hex,
     'sagem_tuneecu_hex': repair_sagem_tuneecu_hex,
     'delphi_mt05_2': repair_delphi_mt05_2,
@@ -1298,6 +1318,7 @@ VERIFIERS = {
     'suzuki_denso_sh': verify_suzuki_denso_sh,
     'suzuki_denso_rh850': verify_suzuki_denso_rh850,
     'yamaha_denso_rh850': verify_yamaha_denso_rh850,
+    'honda_shindengen': verify_honda_shindengen,
     'ktm_keihin_hex': verify_ktm_keihin_hex,
     'sagem_tuneecu_hex': verify_sagem_tuneecu_hex,
     'delphi_mt05_2': verify_delphi_mt05_2,
@@ -1347,6 +1368,35 @@ ALGORITHM_METADATA = {
             'are repaired; PBL [0x00000..0x10000) is read-only and a non-zero PBL sum or '
             'altered boot stamp blocks repair. Code flash [0x10000..0x7DD77] was identical '
             'between -01 and -11; hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/kaivyy/ApexECUVault/tree/'
+            '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
+        ),
+    },
+    'honda_shindengen': {
+        'label': 'Honda Shindengen ACG V850/RH850 256/384 KiB (whole-image sum32le == 0)',
+        'tested': (
+            'Verified on 6 public stock Honda 30400-* dumps (none bundled): 3x 256 KiB RH850 '
+            'BeAT 110 eSP (30400-K1A-N01/N11/N12, slot 0x3BF1C) and 3x 384 KiB V850 '
+            '(PCX 150 30400-K97G-N01 slot 0x1C33C, N31 slot 0x1C354; Vario 125 30400-K60R-B71 '
+            'slot 0x1BF70). Between K1A-N11 and K1A-N12 (209 differing bytes), the outside-slot '
+            'u32le delta (0x6EBE5918) and 0x3BF1C delta (0x9141A6E8) sum to 0 mod 2^32.'
+        ),
+        'confirmation': (
+            'Confirmed directly in V850/RH850 machine code: K1A boot loop 0x0140A..0x014B6 '
+            '(r28=0x40000 @0x008EC) and app loop 0x140B0..0x14132 (0x10004 check @0x14122); '
+            'PCX-N01 boot loop 0x04DB8..0x04EA8 and app loop 0x180CC..0x1813C (0x10004 check '
+            '@0x1813C). PCX-N01 0x36C3C (sum16 +/- xor16) populates a live OBD-II Mode 09 PID 06 '
+            'CVN buffer (0x49 0x06 0x01 @0x34B08), not a stored-checksum gate.'
+        ),
+        'caveat': (
+            'Distinct from honda_keihin (38770-* and 30400-K61-601 PPC BAM). Requires size '
+            '256 KiB or 384 KiB, jr32 reset vector (0x02E0), 0xA5A5A5A5 @0x10000, bypass flag '
+            '0x10004 == 0x00, 0x5A5A5A5A @len-4, SH850/SV850 stamp or 91 91 0D 00 marker, and '
+            'a unique 4-byte-aligned compensating slot anchor inside [0x10008, len-32). Only '
+            'the 4-byte slot is rewritten; bootloader [0x00000, 0x10000) is read-only and '
+            'non-zero 0x10004 bypass bytes are refused. hardware_tested=false, flash_ready=false.'
         ),
         'source': (
             'https://github.com/kaivyy/ApexECUVault/tree/'
@@ -1766,6 +1816,9 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
         elif algorithm == 'yamaha_denso_rh850':
             # Only the 0xBFBFC application word is repairable; PBL 0x0FFFC is read-only.
             spans.append((0xBFBFC, 4))
+        elif algorithm == 'honda_shindengen':
+            if rec.get('checksum_offset') is not None:
+                spans.append((rec['checksum_offset'], 4))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
         elif algorithm == 'marelli_7sm':
@@ -1818,7 +1871,17 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
             fam_diffs = diff_offsets
         if fam_diffs & protected:
             continue
-        repaired = REPAIRERS[family](cand_b)
+        if family == 'honda_shindengen' and any(
+            pos < 0x10005 or pos >= len(cand_b) - 4 for pos in fam_diffs
+        ):
+            continue
+        if family == 'honda_shindengen':
+            try:
+                repaired = REPAIRERS[family](cand_b)
+            except ValueError:
+                continue
+        else:
+            repaired = REPAIRERS[family](cand_b)
         rep_recs = _records_list(verify_fn(repaired))
         if not rep_recs or not all(r.get('ok') for r in rep_recs):
             continue

@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 71,
-   "vehicle_count": 692,
-   "model_count": 595,
+   "ecu_count": 72,
+   "vehicle_count": 698,
+   "model_count": 601,
    "year_range": [
     1990,
     2027
@@ -1738,6 +1738,39 @@
       "simulator_supported": false,
       "tester_present_interval": 2.0,
       "physical_evidence_note": "Sources list PGM-FI models or relevant K-Line ECU examples; Dynojet lists CRF110F for its tool. This separate integration has synthetic tests only; model-specific compatibility is not physically verified."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "honda_shindengen_offline",
+     "family": "Honda-Shindengen-ACG",
+     "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2018-2023",
+     "notes": "Offline checksum verifier/repairer and bounded firmware-referenced table editor via `honda-shindengen` / `POST /api/tools/honda-shindengen` (docs/HONDA_SHINDENGEN.md). Covers 6 stock 30400-* dumps (none bundled): 256 KiB RH850 BeAT 110 eSP (`30400-K1A-N01`, `N11`, `N12`; `SH850T01R100_PV103`; 35x29 fuel/ignition) and 384 KiB V850 PCX 150 (`30400-K97G-N01` CBS, `N31` ABS; `SV850T06C121RV101`; 35x25) and Vario 125 eSP (`30400-K60R-B71`; 29x25). Checks `0xA5A5A5A5` at `0x10000`, bypass byte `0x10004 == 0x00`, `0x5A5A5A5A` at `len - 4`, and whole-image `sum32le[0..len) == 0`, updating only the unique 4-byte `u32le` compensating slot inside app flash (bootloader `[0x00000, 0x10000)` is read-only). Unregistered 256/384 KiB Shindengen dumps with a unique slot anchor are supported for checksum verification/repair only. Distinct from `honda_keihin`. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+      "docs/HONDA_SHINDENGEN.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 393216
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+      "simulator_supported": false
      },
      "actuators": [],
      "routines": [],
@@ -4115,6 +4148,60 @@
       "notes": "MCU Innovations lists this model/year for Honda Keihin K-Line PGM-FI. This is a source-based read-only diagnostic attempt, not confirmation of ECU, supported tables, readings or physical compatibility. No memory reading or programming.",
       "confidence": "unknown",
       "label": "BeAT 110 (2013-2014)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "BeAT 110 eSP (30400-K1A-N01)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N01)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 01037A0000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N01) (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "BeAT 110 eSP (30400-K1A-N11)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N11)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N11) (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "BeAT 110 eSP (30400-K1A-N12)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N12)",
+      "year_from": 2021,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F02, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N12) (2021-2023)",
       "can": {}
      }
     ]
@@ -11117,6 +11204,42 @@
     ]
    },
    {
+    "model": "PCX 150 ABS (30400-K97G-N31)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "PCX 150 ABS (30400-K97G-N31)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103470000, cal rev 0F01, slot 0x1C354). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "PCX 150 ABS (30400-K97G-N31) (2018-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "PCX 150 CBS (30400-K97G-N01)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "PCX 150 CBS (30400-K97G-N01)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0102C70000, cal rev 0F01, slot 0x1C33C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "PCX 150 CBS (30400-K97G-N01) (2018-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "PCX 160",
     "variants": [
      {
@@ -13844,6 +13967,24 @@
       "notes": "WRT Garage lists Indonesian Vario 125 Techno FI 2012-2015 with Keihin 38770-KZR-601 and fast-init K-Line. Source framing differs from this implementation. Source-based read-only diagnostic attempt, not confirmation of ECU, supported tables, readings or physical compatibility. Verify market and ECU label. Synthetic tests only; no memory reading or programming.",
       "confidence": "unknown",
       "label": "Vario 125 Techno FI (2012-2015)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Vario 125 eSP (30400-K60R-B71)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Vario 125 eSP (30400-K60R-B71)",
+      "year_from": 2018,
+      "year_to": 2022,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "125",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103090000, cal rev 0F01, slot 0x1BF70). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 29x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Vario 125 eSP (30400-K60R-B71) (2018-2022)",
       "can": {}
      }
     ]
@@ -20135,6 +20276,48 @@
     "year_from": 2021,
     "year_to": 2024,
     "ecu": "yamaha_denso_rh850_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N01)",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N11)",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N12)",
+    "year_from": 2021,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "PCX 150 CBS (30400-K97G-N01)",
+    "year_from": 2018,
+    "year_to": 2020,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "PCX 150 ABS (30400-K97G-N31)",
+    "year_from": 2018,
+    "year_to": 2020,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Vario 125 eSP (30400-K60R-B71)",
+    "year_from": 2018,
+    "year_to": 2022,
+    "ecu": "honda_shindengen_offline"
    }
   ],
   "ecus": [
@@ -23796,6 +23979,40 @@
       "confidence": "unknown"
      }
     ]
+   },
+   {
+    "id": "honda_shindengen_offline",
+    "family": "Honda-Shindengen-ACG",
+    "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2018-2023",
+    "notes": "Offline checksum verifier/repairer and bounded firmware-referenced table editor via `honda-shindengen` / `POST /api/tools/honda-shindengen` (docs/HONDA_SHINDENGEN.md). Covers 6 stock 30400-* dumps (none bundled): 256 KiB RH850 BeAT 110 eSP (`30400-K1A-N01`, `N11`, `N12`; `SH850T01R100_PV103`; 35x29 fuel/ignition) and 384 KiB V850 PCX 150 (`30400-K97G-N01` CBS, `N31` ABS; `SV850T06C121RV101`; 35x25) and Vario 125 eSP (`30400-K60R-B71`; 29x25). Checks `0xA5A5A5A5` at `0x10000`, bypass byte `0x10004 == 0x00`, `0x5A5A5A5A` at `len - 4`, and whole-image `sum32le[0..len) == 0`, updating only the unique 4-byte `u32le` compensating slot inside app flash (bootloader `[0x00000, 0x10000)` is read-only). Unregistered 256/384 KiB Shindengen dumps with a unique slot anchor are supported for checksum verification/repair only. Distinct from `honda_keihin`. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+     "docs/HONDA_SHINDENGEN.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 393216
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
    },
    {
     "id": "honda_z125m_k0f",
@@ -35774,6 +35991,84 @@
    "confidence": "inferred",
    "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
    "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N01)",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 01037A0000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N01) (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N11)",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N11) (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N12)",
+   "year_from": 2021,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F02, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N12) (2021-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "PCX 150 CBS (30400-K97G-N01)",
+   "year_from": 2018,
+   "year_to": 2020,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "150",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0102C70000, cal rev 0F01, slot 0x1C33C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "PCX 150 CBS (30400-K97G-N01) (2018-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "PCX 150 ABS (30400-K97G-N31)",
+   "year_from": 2018,
+   "year_to": 2020,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "150",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103470000, cal rev 0F01, slot 0x1C354). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "PCX 150 ABS (30400-K97G-N31) (2018-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Vario 125 eSP (30400-K60R-B71)",
+   "year_from": 2018,
+   "year_to": 2022,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "125",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103090000, cal rev 0F01, slot 0x1BF70). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 29x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Vario 125 eSP (30400-K60R-B71) (2018-2022)",
+   "can": {}
   }
  ],
  "profiles": {
@@ -38929,6 +39224,28 @@
    "identification": {
     "available": true,
     "note": "Raw five-byte ECM ID candidate only; not a verified ECU identity."
+   }
+  },
+  "honda_shindengen_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Honda-Shindengen-ACGHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
    }
   },
   "honda_z125m_k0f": {
@@ -50746,6 +51063,9 @@
      "ADV 150",
      "ADV 160",
      "BeAT 110",
+     "BeAT 110 eSP (30400-K1A-N01)",
+     "BeAT 110 eSP (30400-K1A-N11)",
+     "BeAT 110 eSP (30400-K1A-N12)",
      "CB 300",
      "CB1000R",
      "CB1100EX",
@@ -50814,6 +51134,8 @@
      "NC700XD",
      "NC750 / NC750X",
      "NSF250R",
+     "PCX 150 ABS (30400-K97G-N31)",
+     "PCX 150 CBS (30400-K97G-N01)",
      "PCX 160",
      "PCX-150",
      "RS 150",
@@ -50832,6 +51154,7 @@
      "VFR800",
      "VTR250",
      "Vario 125 Techno FI",
+     "Vario 125 eSP (30400-K60R-B71)",
      "Vision 110",
      "Wave 110",
      "Wave 125",
@@ -50840,7 +51163,7 @@
      "XRE 300",
      "Z125M"
     ],
-    "model_count": 96,
+    "model_count": 102,
     "profiles": [
      {
       "profile": "honda_pgmfi_research",
@@ -51909,6 +52232,76 @@
        "status": "blocked",
        "reason": "Offline image editing does not implement ECU programming."
       }
+     },
+     {
+      "profile": "honda_shindengen_offline",
+      "family": "Honda-Shindengen-ACG",
+      "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_shindengen_offline",
+         "region": "flash",
+         "contract_sha256": "5f6d1445b60103b5c992fd7fb1a2fcde2ee13eba7410a0d49893dbe33b9d0360",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -51960,7 +52353,14 @@
     "model_count_named_by_a_definition": 18,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Honda-Shindengen-ACG",
+      "profile": "honda_shindengen_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Husqvarna",
@@ -57572,9 +57972,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 57,
+   "profiles": 58,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 322,
+   "models_routed_to_an_editable_family": 328,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -57810,6 +58210,30 @@
     "flash_supported": false,
     "hardware_tested": false,
     "caveat": "Offline only; distinct from yamaha_mt. Verified on both public external 1 MiB padded reads (none bundled) and confirmed directly in RH850 code (0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps 0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda tables and unverified scalar limiter guesses are excluded."
+   },
+   {
+    "id": "honda-shindengen",
+    "kind": "descriptor-backed-flash",
+    "make": "Honda",
+    "makes": [
+     "Honda"
+    ],
+    "label": "Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB)",
+    "profiles": [
+     "honda_shindengen_offline"
+    ],
+    "format": "256 KiB (0x40000) RH850 or 384 KiB (0x60000) V850 flash .bin",
+    "checksum_family": "honda_shindengen",
+    "editable_map_ids": 6,
+    "scope_summary": "6 editable stock 30400-* IDs (BeAT 110 eSP K1A-N01/N11/N12 35x29, PCX 150 K97G-N01/N31 35x25, Vario 125 K60R-B71 29x25); checksum-only for other 256/384 KiB Shindengen dumps carrying a unique slot anchor",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard honda-shindengen",
+    "api": "POST /api/tools/honda-shindengen",
+    "doc": "docs/HONDA_SHINDENGEN.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; distinct from honda_keihin. Verified on 6 public external stock dumps (none bundled) and confirmed directly in bootloader + app machine code (sum32le[0..len) == 0, 0xA5A5A5A5 @0x10000, bypass byte 0x10004 == 0x00, 0x5A5A5A5A @len-4). Repairs only the unique 4-byte LE32 compensating slot inside app flash; bootloader [0x00000, 0x10000) is read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition stay in raw firmware counts; secondary RPM hysteresis pairs are not altered automatically."
    },
    {
     "id": "ktm-keihin-hex",

@@ -25,12 +25,12 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 692
+    assert len(catalog.vehicles) == 698
     make = Counter(v.make for v in catalog.vehicles)
     assert len(make) == 23, sorted(make)
     assert make["Moto Guzzi"] == 84
     assert make["Harley-Davidson"] == 207
-    assert make["Honda"] == 129
+    assert make["Honda"] == 135
 
 
 def test_catalog_loads_every_ecu_family(catalog):

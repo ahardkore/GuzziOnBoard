@@ -2,7 +2,7 @@
 
 Inventory updated: 2026-12-16. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 71 catalog profiles, including generic, offline-only and
+It covers every one of the 72 catalog profiles, including generic, offline-only and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
@@ -109,6 +109,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `honda_msx125_k26_sf` | MSX125-K26-B13 / MSX125-K26-C31 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
 | `honda_pgmfi_flash_research` | Honda PGM-FI source-ID flash research | ECU-only / no catalog mapping | yes | No ECU flash writing is implemented for this profile. |
 | `honda_pgmfi_research` | Honda Keihin PGM-FI K-Line (research) | Honda | no / unspecified | No ECU memory read or write in this profile. |
+| `honda_shindengen_offline` | Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only) | Honda | no / unspecified | Offline checksum verifier/repairer (`honda_shindengen`, `sum32le == 0`, read-only bootloader) and bounded editor (`honda-shindengen`, 6 verified `30400-*` IDs: BeAT `K1A-N01`/`N11`/`N12`, PCX 150 `K97G-N01`/`N31`, Vario 125 `K60R-B71`); no transport or seed/key (`hardware_tested=false`). See [HONDA_SHINDENGEN.md](HONDA_SHINDENGEN.md). |
 | `honda_z125m_k0f` | Z125M-K0F-A01 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
 | `kawasaki_er6n_2006` | 2006 Kawasaki ER-6n KDS (source-reported) | Kawasaki | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
 | `kawasaki_kds3_can_research` | Kawasaki KDS3-era CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
@@ -415,7 +416,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | GasGas | 2 | 1 | 5 | **flash** — `15p`<br>`definition` — `continental_m3c_tpi_offline` (handled via `container_editors` `m3c-tpi-offline`) |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
 | Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
-| Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles) |
+| Honda | 10 | 9 | 102 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles)<br>`definition` — `honda_shindengen_offline` (6 `30400-*` Shindengen ACG rows handled via `container_editors` `honda-shindengen`) |
 | Husqvarna | 3 | 1 | 6 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11)<br>`definition` — `continental_m3c_tpi_offline`, `ktm_keihin_offline` (handled via `container_editors`) |
 | KTM | 3 | 0 | 12 | `definition` — `kmsk16_kline_research`, `continental_m3c_tpi_offline`, `ktm_keihin_offline` (the two offline profiles are handled via `container_editors`) |
 | Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |

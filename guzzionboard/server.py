@@ -3191,6 +3191,82 @@ class Api:
         except (ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
 
+    def post_tools_honda_shindengen(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Shindengen V850/RH850 inspect, verify, preview, build, or export-xdf."""
+        from . import honda_shindengen_tune as hst
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title", "all_maps"},
+        }
+        allowed = allowed_by_action.get(action)
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-shindengen action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hst.inspect_honda_shindengen(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hst.verify_honda_shindengen(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hst.preview_honda_shindengen_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hst.export_honda_shindengen_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            all_maps = body.get("all_maps", False)
+            if not isinstance(all_maps, bool):
+                raise ValueError("all_maps must be a boolean")
+            return 200, hst.export_honda_shindengen_xdf(
+                body.get("path"), title=title, all_maps=all_maps
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
     def post_tools_ktm_hex(self, body: dict) -> tuple[int, dict]:
         """Offline KTM Keihin TuneECU .hex inspect, verify, preview, build, or export-xdf."""
         from . import ktm_keihin_tune as kkt
@@ -3944,6 +4020,7 @@ ROUTES_POST = {
     "/api/tools/suzuki-denso-sh": "post_tools_suzuki_denso_sh",
     "/api/tools/suzuki-denso-rh850": "post_tools_suzuki_denso_rh850",
     "/api/tools/yamaha-denso-rh850": "post_tools_yamaha_denso_rh850",
+    "/api/tools/honda-shindengen": "post_tools_honda_shindengen",
     "/api/tools/ktm-hex": "post_tools_ktm_hex",
     "/api/tools/sagem-hex": "post_tools_sagem_hex",
     "/api/tools/delphi-mt05": "post_tools_delphi_mt05",

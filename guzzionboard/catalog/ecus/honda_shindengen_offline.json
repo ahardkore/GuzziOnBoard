@@ -1,0 +1,32 @@
+{
+  "id": "honda_shindengen_offline",
+  "family": "Honda-Shindengen-ACG",
+  "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2018-2023",
+  "notes": "Offline checksum verifier/repairer and bounded firmware-referenced table editor via `honda-shindengen` / `POST /api/tools/honda-shindengen` (docs/HONDA_SHINDENGEN.md). Covers 6 stock 30400-* dumps (none bundled): 256 KiB RH850 BeAT 110 eSP (`30400-K1A-N01`, `N11`, `N12`; `SH850T01R100_PV103`; 35x29 fuel/ignition) and 384 KiB V850 PCX 150 (`30400-K97G-N01` CBS, `N31` ABS; `SV850T06C121RV101`; 35x25) and Vario 125 eSP (`30400-K60R-B71`; 29x25). Checks `0xA5A5A5A5` at `0x10000`, bypass byte `0x10004 == 0x00`, `0x5A5A5A5A` at `len - 4`, and whole-image `sum32le[0..len) == 0`, updating only the unique 4-byte `u32le` compensating slot inside app flash (bootloader `[0x00000, 0x10000)` is read-only). Unregistered 256/384 KiB Shindengen dumps with a unique slot anchor are supported for checksum verification/repair only. Distinct from `honda_keihin`. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 393216
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+    "docs/HONDA_SHINDENGEN.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

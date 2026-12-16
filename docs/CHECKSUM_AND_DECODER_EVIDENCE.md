@@ -434,6 +434,38 @@ stamp/header, non-blank tail, or trimmed 768 KiB file is refused. Neither real
 binary is bundled; `hardware_tested=false`. See
 [YAMAHA_DENSO_RH850.md](YAMAHA_DENSO_RH850.md).
 
+### 2.14 Honda Shindengen ACG V850/RH850 (`30400-*`, `honda_shindengen`)
+
+`guzzionboard/honda_shindengen.py` and `verify_honda_shindengen` /
+`repair_honda_shindengen` implement the whole-image little-endian 32-bit
+word-sum checksum (distinct from `honda_keihin`) for 256 KiB Renesas RH850
+(`SH850T01R100_PV103`: BeAT 110 eSP `30400-K1A-N01`/`N11`/`N12`) and 384 KiB
+Renesas V850 (`SV850T06C121RV101`: PCX 150 `30400-K97G-N01`/`N31`, Vario 125 eSP
+`30400-K60R-B71`) stock dumps (6/6 verified from `ApexECUVault@9fb8f2f5`, none
+bundled):
+
+- **Envelope:** size in `{0x40000, 0x60000}`, `jr32` reset vector (`0x02E0`) at
+  `0x00000`, `u32le(0x10000) == 0xA5A5A5A5`, `u32le(len - 4) == 0x5A5A5A5A`, and
+  `SH850`/`SV850` stamp or `91 91 0D 00` banner marker in `[0x0400, 0x2000)`.
+- **Bypass flag (`0x10004`):** must be `0x00`. Non-zero values bypass firmware
+  verification and are refused (`ok=false`).
+- **Whole-image zero-sum:** `sum32le(buf[0:len(buf)]) == 0x00000000`, confirmed
+  directly in 16-word-unrolled bootloader and app loops (`K1A` boot
+  `0x0140A..0x014B6` / app `0x140B0..0x14132`; `PCX-N01` boot `0x04DB8..0x04EA8`
+  / app `0x180CC..0x1813C`). The 4-byte compensating `u32le` slot moves per
+  variant (`K1A` `0x3BF1C`, `PCX-N01` `0x1C33C`, `PCX-N31` `0x1C354`, `Vario-B71`
+  `0x1BF70`) and is located via its unique trailer record anchor ending in
+  `0F <ver> EE 00`. Between `K1A-N11` and `K1A-N12` (209 differing bytes), the
+  outside-slot delta (`0x6EBE5918`) and `0x3BF1C` delta (`0x9141A6E8`) sum to
+  `0` mod `2^32`.
+- **OBD-II CVN:** `PCX-N01` `0x36C3C` (`sum16 +/- xor16`) builds a live OBD-II
+  Mode `09` PID `06` response (`0x49 0x06 0x01` + 4 B at caller `0x34B08`), not
+  a stored checksum gate.
+
+Bootloader `[0x00000, 0x10000)` is read-only and opaque bootloader/key constants
+are never exposed; `hardware_tested=false`. See
+[HONDA_SHINDENGEN.md](HONDA_SHINDENGEN.md).
+
 ## 3. How to derive a checksum you have no documentation for
 
 The MSE6.0 write-up is the best template available and it generalises:

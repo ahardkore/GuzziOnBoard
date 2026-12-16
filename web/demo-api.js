@@ -1713,6 +1713,7 @@
     '/api/tools/suzuki-denso-sh': 'Offline Suzuki 256 KiB Denso SH7052/SH7055 inspection, editing and XDF export',
     '/api/tools/suzuki-denso-rh850': 'Offline Suzuki 2 MiB Denso RH850 (R7F701201) inspection, editing and XDF export',
     '/api/tools/yamaha-denso-rh850': 'Offline Yamaha 1 MiB padded Denso RH850 (Aerox 155 BBP-H594A) inspection, editing and XDF export',
+    '/api/tools/honda-shindengen': 'Offline Honda Shindengen ACG V850/RH850 (256/384 KiB, 30400-*) inspection, editing and XDF export',
     '/api/tools/ktm-hex': 'Offline KTM Keihin TuneECU .hex inspection, editing and XDF export',
     '/api/tools/sagem-hex': 'Offline Sagem MC1000/MC2000 TuneECU .hex inspection, editing and XDF export',
     '/api/tools/delphi-mt05': 'Offline Delphi MT05.2 256 KiB .bin inspection, editing and XDF export',

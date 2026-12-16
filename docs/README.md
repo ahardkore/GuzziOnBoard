@@ -65,6 +65,7 @@ snapshots at the end. Start with the first group.
 | [Marelli research integration](MARELLI_RESEARCH_INTEGRATION.md) | Offline research tools, evidence scope and remaining limitations |
 | [GuzziDiag binary analysis](GUZZIDIAG_BINARY_ANALYSIS.md) | The closed writers read: every family's checksum algorithm, per family, with addresses |
 | [GuzziDiag V0.61 K-Line research](research/guzzidiag-v061/README.md) | Offline static-analysis notes, uncertainty boundaries and synthetic tests; no hardware driver |
+| [NLK offline research](NLK_OFFLINE_RESEARCH.md) | Bounded offline static-CIL models for `ECU Pro 9.2.exe` (9.2.1.1), V9/V11 notes and limits; no transport or writer |
 | [Honda VFR research](HONDA_VFR_RESEARCH.md) | Source-scoped reads and what remains unimplemented |
 | [Buell DDFI research](BUELL_DDFI_RESEARCH.md) | The Delphi-derived Buell path |
 | [Vendor tool gap analysis](REXXER_PWG_GAP.md) | What opening Rexxer, TunerPro and EcmSpy changed here, and the parts that measured zero |

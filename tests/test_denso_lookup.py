@@ -174,17 +174,56 @@ def test_zero_length_and_oversized_descriptors_are_refused():
         denso_lookup.read_entry(bytes(data), 0x300)
 
 
-def test_the_axis_order_check_catches_a_misplaced_descriptor(reference_dump):
-    """30 of the 145 descriptors have unordered breakpoints on this real dump.
+def test_the_axis_order_check_passes_once_asymmetric_widths_are_decoded(reference_dump):
+    """All 145 descriptors on this real dump have ordered breakpoints.
 
-    That is the cheapest evidence that a descriptor is aligned to the wrong
-    place, and it is why ``define`` refuses them by default.
+    Earlier code swapped the x/y 2-bit width fields in the kind byte (reading
+    bit 4 for x and bit 2 for y instead of ``[3:2]=x, [5:4]=y, [1:0]=z``),
+    which made 30 valid 8-bit-axis descriptors (``0x05``, ``0x06``, ``0x25``)
+    look unordered.
     """
     data = reference_dump.read_bytes()
     report = denso_lookup.describe(data)
-    assert report["unordered_axes"] == 30
-    assert report["unordered_axes"] < report["descriptors"]
+    assert report["unordered_axes"] == 0
     assert report["data_regions_overlap"] is False
+
+    # Pin asymmetric kind widths directly on real descriptors in 32920-41G00.bin.
+    e_05 = denso_lookup.read_entry(data, 0x2C0B0)
+    assert (e_05.kind, e_05.x_bits, e_05.y_bits, e_05.z_bits) == (0x05, 8, None, 8)
+    assert denso_lookup.read_axis(data, e_05, "x")[:4] == [0.0, 8.0, 16.0, 24.0]
+    e_25 = denso_lookup.read_entry(data, 0x2C3F0)
+    assert (e_25.kind, e_25.x_bits, e_25.y_bits, e_25.z_bits) == (0x25, 8, 16, 8)
+    assert denso_lookup.read_axis(data, e_25, "y") == [2048.0, 3072.0, 4096.0]
+
+
+def test_kind_byte_two_bit_width_fields_and_invalid_kinds():
+    """``[5:4]=y, [3:2]=x, [1:0]=z`` with ``01``=8-bit, ``10``=16-bit."""
+    cases = [
+        (0x05, 8, None, 8),
+        (0x06, 8, None, 16),
+        (0x09, 16, None, 8),
+        (0x0A, 16, None, 16),
+        (0x15, 8, 8, 8),
+        (0x16, 8, 8, 16),
+        (0x19, 16, 8, 8),
+        (0x1A, 16, 8, 16),
+        (0x25, 8, 16, 8),
+        (0x26, 8, 16, 16),
+        (0x29, 16, 16, 8),
+        (0x2A, 16, 16, 16),
+    ]
+    data = bytearray(0x2000)
+    for kind, xb, yb, zb in cases:
+        raw = _entry(kind, 4, 3 if yb else 1, 0x400, 0x600, 0x500 if yb else None)
+        data[0x100:0x100 + len(raw)] = raw
+        entry = denso_lookup.read_entry(bytes(data), 0x100)
+        assert (entry.x_bits, entry.y_bits, entry.z_bits) == (xb, yb, zb)
+
+    for bad_kind in (0x00, 0x01, 0x03, 0x04, 0x07, 0x0B, 0x0F, 0x10, 0x14, 0x17, 0x20, 0x2B):
+        raw = _entry(bad_kind, 4, 3 if bad_kind > 0xF else 1, 0x400, 0x600, 0x500)
+        data[0x100:0x100 + len(raw)] = raw
+        with pytest.raises(denso_lookup.DensoLayoutError):
+            denso_lookup.read_entry(bytes(data), 0x100)
 
 
 def test_a_synthetic_dump_with_a_self_inconsistent_axis_is_flagged():
@@ -227,7 +266,7 @@ def test_a_definition_from_a_dump_carries_real_breakpoints(reference_dump, tmp_p
         source="map lookup table at 0x2C000, from the descriptor scan",
     )
     tables = result["payload"]["tables"]
-    assert len(tables) == 145 - 30, "unordered descriptors are not tables"
+    assert len(tables) == 145
     assert all(t["x_axis"]["address"] for t in tables)
     assert all(table["source"].startswith("map lookup table at 0x2C000")
                for table in tables)
@@ -257,17 +296,26 @@ def test_a_definition_from_a_dump_must_say_where_the_layout_came_from(reference_
         )
 
 
-def test_unordered_descriptors_can_be_kept_only_on_request(reference_dump,
-                                                           tmp_path, monkeypatch):
+def test_unordered_descriptors_can_be_kept_only_on_request(tmp_path, monkeypatch):
     monkeypatch.setenv("GUZZIONBOARD_HOME", str(tmp_path))
-    data = reference_dump.read_bytes()
+    entries = [_entry(0x09, 4, 1, 0x800 + i * 0x10, 0x900 + i * 0x10)
+               for i in range(5)]
+    buf = bytearray(synthetic_dump(entries, size=0x1000, table_at=0x400))
+    # First descriptor is unordered; the other four rise monotonically.
+    for idx, val in enumerate((512, 256, 768, 128)):
+        struct.pack_into(">H", buf, 0x800 + idx * 2, val)
+    for i in range(1, 5):
+        for idx, val in enumerate((100, 200, 300, 400)):
+            struct.pack_into(">H", buf, 0x800 + i * 0x10 + idx * 2, val)
+    data = bytes(buf)
     strict = denso_lookup.to_definition_payload(
-        data, family="F", title="t", provenance="p" * 20, source="lookup table 0x2C000")
+        data, family="F", title="t", provenance="p" * 20, source="lookup table 0x400")
     loose = denso_lookup.to_definition_payload(
-        data, family="F", title="t", provenance="p" * 20, source="lookup table 0x2C000",
+        data, family="F", title="t", provenance="p" * 20, source="lookup table 0x400",
         require_ordered=False)
-    assert len(strict["skipped"]) == 30
-    assert len(loose["payload"]["tables"]) == 145
+    assert len(strict["skipped"]) == 1
+    assert len(strict["payload"]["tables"]) == 4
+    assert len(loose["payload"]["tables"]) == 5
     assert loose["skipped"] == []
 
 
@@ -301,7 +349,7 @@ def test_the_bench_reads_a_denso_dump(reference_dump, capsys):
     assert bench.main(["denso", "--image", str(reference_dump), "--json"]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["lookup_table_offset"] == 0x2C000
-    assert payload["unordered_axes"] == 30
+    assert payload["unordered_axes"] == 0
 
     assert bench.main(["denso", "--image", str(reference_dump), "--limit", "2"]) == 0
     text = capsys.readouterr().out
@@ -333,12 +381,12 @@ def test_the_bench_defines_then_the_workflow_takes_it(reference_dump, tmp_path,
     ]
     assert bench.main(["define", *common]) == 0
     dry = json.loads(capsys.readouterr().out)
-    assert dry["dry_run"] is True and dry["tables"] == 115
+    assert dry["dry_run"] is True and dry["tables"] == 145
 
     assert bench.main(["define", *common, "--yes"]) == 0
     streamed = capsys.readouterr()
     built = json.loads(streamed.out)
     assert built["status"] == "authored-not-reviewed"
-    assert built["skipped_unordered"] == 30
+    assert built["skipped_unordered"] == 0
     assert "nothing certifies a tune built from it" in " ".join(streamed.err.split())
     assert Path(built["path"]).is_file()

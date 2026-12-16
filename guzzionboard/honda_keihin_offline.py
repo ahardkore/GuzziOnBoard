@@ -120,7 +120,7 @@ SPECS: dict[str, HondaOfflineSpec] = {
         provider_name="Honda MSX125 / Grom 2013-2015 K26-911/931 checksum",
         checksum_name="Honda K26-911 checksum",
         image_size=0xC000,
-        checksum_offset=0x0000,
+        checksum_offset=0x7600,
         years=(2013, 2014, 2015),
         accepted_models=(
             "MSX125 / Grom (K26-911)", "MSX125", "MSX125 GROM", "Grom / MSX 125",
@@ -132,7 +132,10 @@ SPECS: dict[str, HondaOfflineSpec] = {
         },
         note=(
             "Pinned MSX125_K26_911_gob.xdf and HondaECU 38770-K26-911/931 48 KiB "
-            "stock images only (checksum byte at 0x0000); offline only, no hardware validation."
+            "stock images only. Checksum slot set to 0x7600 (preceding 'KWWM404 \\x00\\x00', "
+            "16 bytes before the 0x7610 RPM table, matching the K26-B13/C31 header layout "
+            "and changing 0x54->0x09 across the K26-911/931 factory pair; upstream table "
+            "listed 0x0000, which is the M16C vector table). Offline only, no hardware validation."
         ),
     ),
     "MSX125-K26-B13": HondaOfflineSpec(

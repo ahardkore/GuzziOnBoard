@@ -7421,6 +7421,42 @@
     throw httpError(501, 'Path-based .cdat inspection needs a local workstation. Use the local file picker in the aftermarket .cdat editor; files are never uploaded.', 'demo_local_only');
   });
 
+  D.register('POST', '/api/tools/triumph-hex', function () {
+    throw httpError(501, 'Triumph Keihin TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/m3c-tpi', function () {
+    throw httpError(501, 'Continental M3C TPI inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/suzuki-denso', function () {
+    throw httpError(501, 'Suzuki Denso M32R 1 MiB inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/suzuki-denso-sh', function () {
+    throw httpError(501, 'Suzuki Denso SH7052/SH7055 256 KiB inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/suzuki-denso-rh850', function () {
+    throw httpError(501, 'Suzuki Denso RH850 (R7F701201) 2 MiB inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/ktm-hex', function () {
+    throw httpError(501, 'KTM Keihin TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/sagem-hex', function () {
+    throw httpError(501, 'Sagem MC1000/MC2000 TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/delphi-mt05', function () {
+    throw httpError(501, 'Delphi MT05.2 256 KiB .bin inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/walbro-hex', function () {
+    throw httpError(501, 'Walbro ECUA-1 (Benelli) TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
   D.register('POST', '/api/tools/tunerpro', function () {
     throw httpError(501, 'TunerPro file inspection needs a connected local workstation; the hosted demo does not inspect or upload files.', 'demo_local_only');
   });

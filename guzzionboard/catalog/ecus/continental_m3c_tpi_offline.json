@@ -1,0 +1,31 @@
+{
+  "id": "continental_m3c_tpi_offline",
+  "family": "Continental-M3C-TPI",
+  "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+  "transport": "can",
+  "confidence": "inferred",
+  "years": "2020-2023",
+  "notes": "Gated offline editor via `m3c-tpi` / `POST /api/tools/m3c-tpi` (docs/M3C_TPI_OFFLINE.md). Covers 8 verified 2020-2023 KTM/Husqvarna/GasGas 250/300 TPI calibration IDs (5 maps) with `continental_m3c` CRC-16/MODBUS verification and repair. No flashing or static ECU key access; hardware_tested=false.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "docs/M3C_TPI_OFFLINE.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

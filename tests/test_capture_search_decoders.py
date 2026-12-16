@@ -353,25 +353,28 @@ def test_ecu_image_checksum_verifiers():
     start, end = 0x140000, 0x141000
     m[0x140030:0x140040] = start.to_bytes(4, 'big') + end.to_bytes(4, 'big') + (0).to_bytes(4, 'big') + (0xFFFFFFFF).to_bytes(4, 'big')
     # [cs][~cs] always contributes 0x1FFFE, so the stored cs equals the sum with the record zeroed
-    csum = sum((m[i] << 8) | m[i + 1] for i in range(start, end + 1, 2)) & 0xFFFFFFFF
+    csum = sum((m[i] << 8) | m[i + 1] for i in range(start, end, 2)) & 0xFFFFFFFF
     m[0x140038:0x140040] = csum.to_bytes(4, 'big') + (~csum & 0xFFFFFFFF).to_bytes(4, 'big')
     recs = cs.verify_bosch_mse6(bytes(m))
     assert len(recs) == 1 and recs[0]['ok'] and recs[0]['stored'] == csum
-    # bosch_mse8: 512 KB image, cal block at 0x40000
+    # bosch_mse8: 512 KB image, cal block at 0x40000 with footer signature
     import zlib
     e = bytearray(0x80000)
     e[0x40000:0x40004] = b'\xAA\xBB\xCC\xDD'
+    e[0x40000 + 0x3FFE0:0x40000 + 0x3FFE8] = cs.BOSCH_MSE8_FOOTER_SIG
     c = zlib.crc32(bytes(e[0x40000:0x40000 + 0x3FFF8])) ^ 0xA18AFC77
     e[0x40000 + 0x3FFF8:0x40000 + 0x3FFFC] = (c & 0xFFFFFFFF).to_bytes(4, 'big')
     r8 = cs.verify_bosch_mse8(bytes(e))
     assert r8 and r8['ok'] and r8['block'] == 0x40000
     # dellorto + qh250
-    d = bytearray(0x92200)
-    d[0x80000:0x80000 + 41] = b'DellOrto 32bit Engine Management System'
+    d = bytearray(cs.DELLORTO_IMAGE_SIZE)
+    d[0x80000:0x80000 + 14] = b'JL351458010651'
+    sig = cs.DELLORTO_SIGNATURE
+    d[0x1000:0x1000 + len(sig)] = sig
     s = sum(d[0x80000:0x921FE]) & 0xFFFF
     d[0x921FE:0x92200] = ((~s) & 0xFFFF).to_bytes(2, 'big')
     assert cs.verify_dellorto(bytes(d))['ok']
-    q2 = bytearray(0x8000); q2[0:2] = b'\xAA\xAA'; q2[0x7FFC:0x8000] = b'\x55\x54\xAA\x45'
+    q2 = bytearray(cs.QH250_IMAGE_SIZE); q2[0:2] = b'\xAA\xAA'; q2[0x7FFC:0x8000] = b'\x55\x54\xAA\x45'
     others = sum(((q2[i] << 8) | q2[i + 1]) for i in range(0, 0x7FF0, 2) if i != 0x7FEE) & 0xFFFF
     q2[0x7FEE:0x7FF0] = ((-others) & 0xFFFF).to_bytes(2, 'big')
     assert cs.verify_qh250(bytes(q2))['ok']
@@ -401,14 +404,17 @@ def test_ecu_image_checksum_repair_roundtrip():
     m[0x140030:0x140040] = start.to_bytes(4, 'big') + end.to_bytes(4, 'big') + (0).to_bytes(4, 'big') + (0xFFFFFFFF).to_bytes(4, 'big')
     fixed6 = cs.repair_bosch_mse6(bytes(m))
     assert all(r['ok'] for r in cs.verify_bosch_mse6(fixed6))
-    # mse8 roundtrip
-    e = bytearray(0x80000); e[0x40000:0x40004] = b'\xAA\xBB\xCC\xDD'
-    e[0x40000 + 0x3FFE0] = 0x01  # footer signature so the cal block is recognised
+    # mse8 roundtrip (even when earlier block 0x00000 holds non-zero bytes)
+    e = bytearray(0x80000); e[0:4] = b'\x11\x22\x33\x44'; e[0x40000:0x40004] = b'\xAA\xBB\xCC\xDD'
+    e[0x40000 + 0x3FFE0:0x40000 + 0x3FFE8] = cs.BOSCH_MSE8_FOOTER_SIG
     assert cs.verify_bosch_mse8(cs.repair_bosch_mse8(bytes(e)))['ok']
     # dellorto + qh250 roundtrips
-    d = bytearray(0x92200); d[0x80000:0x80000 + 41] = b'DellOrto 32bit Engine Management System'
+    d = bytearray(cs.DELLORTO_IMAGE_SIZE)
+    d[0x80000:0x80002] = b'JL'
+    sig = cs.DELLORTO_SIGNATURE
+    d[0x80010:0x80010 + len(sig)] = sig
     assert cs.verify_dellorto(cs.repair_dellorto(bytes(d)))['ok']
-    q = bytearray(0x8000); q[0:2] = b'\xAA\xAA'; q[0x7FFC:0x8000] = b'\x55\x54\xAA\x45'
+    q = bytearray(cs.QH250_IMAGE_SIZE); q[0:2] = b'\xAA\xAA'; q[0x7FFC:0x8000] = b'\x55\x54\xAA\x45'
     assert cs.verify_qh250(cs.repair_qh250(bytes(q)))['ok']
     # repairers are opt-in and separate from verifiers
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)

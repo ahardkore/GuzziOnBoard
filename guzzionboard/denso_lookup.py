@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import struct
 from dataclasses import dataclass
-from typing import Any, Iterator
+from typing import Any, Iterator, Literal
 
 SCHEMA = "guzzionboard.denso-lookup/v1"
 
@@ -49,13 +49,21 @@ MIN_CONSECUTIVE = 5
 #: Element widths a descriptor can state, in bits.
 ELEMENT_BITS = (8, 16)
 
-#: The descriptor's first byte packs the map kind and three element widths:
-#: bits 7..5 unused, bits 4..0 select kind and widths (see :meth:`MapEntry.read`).
+#: The descriptor's first byte packs three 2-bit element-width fields:
+#: ``[5:4]`` = y (``00`` on 2-D maps), ``[3:2]`` = x, ``[1:0]`` = z, where
+#: ``01`` selects 8-bit and ``10`` selects 16-bit (bits 7..6 are unused).
 MAX_KIND_BYTE = 0x2A
+VALID_2D_KINDS = frozenset({0x05, 0x06, 0x09, 0x0A})
+VALID_3D_KINDS = frozenset({0x15, 0x16, 0x19, 0x1A, 0x25, 0x26, 0x29, 0x2A})
 
-#: ``>ccxxIIxxxx`` and ``>cccxIIIxxxx`` - kind byte, length byte, pad, addresses.
-_FORMAT_2D = ">BBxxIIxxxx"
-_FORMAT_3D = ">BBBxIIIxxxx"
+#: ``>ccxxIIxxxx`` / ``<ccxxIIxxxx`` and ``>cccxIIIxxxx`` / ``<cccxIIIxxxx`` -
+#: kind byte, length byte(s), pad, addresses, trailing zeros.
+_FORMAT_2D_BE = ">BBxxIIxxxx"
+_FORMAT_3D_BE = ">BBBxIIIxxxx"
+_FORMAT_2D_LE = "<BBxxIIxxxx"
+_FORMAT_3D_LE = "<BBBxIIIxxxx"
+_FORMAT_2D = _FORMAT_2D_BE
+_FORMAT_3D = _FORMAT_3D_BE
 SIZE_2D = struct.calcsize(_FORMAT_2D)     # 16
 SIZE_3D = struct.calcsize(_FORMAT_3D)     # 20
 
@@ -120,18 +128,42 @@ class MapEntry:
 
 
 def _kind_byte(byte: int) -> str:
-    """``2d`` / ``3d`` for a plausible kind byte, else raise."""
+    """``2d`` / ``3d`` for a valid kind byte, else raise."""
+    if byte in VALID_2D_KINDS:
+        return "2d"
+    if byte in VALID_3D_KINDS:
+        return "3d"
     if byte > MAX_KIND_BYTE:
         raise DensoLayoutError(f"descriptor kind byte 0x{byte:02X} is out of range")
-    return "3d" if byte > 0xF else "2d"
+    raise DensoLayoutError(f"descriptor kind byte 0x{byte:02X} has invalid width bits")
 
 
-def _bits(value: int, bit: int) -> int:
-    return 8 if value & (1 << bit) else 16
+def _bits(value: int, shift: int) -> int:
+    code = (value >> shift) & 0x3
+    if code == 1:
+        return 8
+    if code == 2:
+        return 16
+    raise DensoLayoutError(
+        f"descriptor kind byte 0x{value:02X} has invalid 2-bit width {code:#04b}"
+    )
 
 
-def read_entry(data: bytes, offset: int) -> MapEntry:
-    """Read one descriptor at ``offset``, or raise :class:`DensoLayoutError`."""
+def _check_byteorder(byteorder: str) -> Literal["big", "little"]:
+    if byteorder == "big":
+        return "big"
+    if byteorder == "little":
+        return "little"
+    raise DensoLayoutError(f"byteorder must be 'big' or 'little', got {byteorder!r}")
+
+
+def read_entry(data: bytes, offset: int, *, byteorder: str = "big") -> MapEntry:
+    """Read one descriptor at ``offset``, or raise :class:`DensoLayoutError`.
+
+    Pass ``byteorder="little"`` for little-endian Renesas RH850 Denso images,
+    which share the exact 16-byte 2-D and 20-byte 3-D descriptor layout.
+    """
+    bo = _check_byteorder(byteorder)
     if offset < 0 or offset + SIZE_2D > len(data):
         raise DensoLayoutError("descriptor would run off the end of the image")
     kind = data[offset]
@@ -139,9 +171,11 @@ def read_entry(data: bytes, offset: int) -> MapEntry:
     if shape == "3d":
         if offset + SIZE_3D > len(data):
             raise DensoLayoutError("descriptor would run off the end of the image")
-        _, cols, rows, x_addr, y_addr, z_addr = struct.unpack_from(_FORMAT_3D, data, offset)
+        fmt_3d = _FORMAT_3D_BE if bo == "big" else _FORMAT_3D_LE
+        _, cols, rows, x_addr, y_addr, z_addr = struct.unpack_from(fmt_3d, data, offset)
     else:
-        _, cols, x_addr, z_addr = struct.unpack_from(_FORMAT_2D, data, offset)
+        fmt_2d = _FORMAT_2D_BE if bo == "big" else _FORMAT_2D_LE
+        _, cols, x_addr, z_addr = struct.unpack_from(fmt_2d, data, offset)
         rows, y_addr = 1, None
     if cols == 0 or rows == 0:
         raise DensoLayoutError("a descriptor names a zero-length axis")
@@ -149,9 +183,9 @@ def read_entry(data: bytes, offset: int) -> MapEntry:
         raise DensoLayoutError(
             f"a descriptor asks for {rows * cols} cells, above the {MAX_CELLS} limit"
         )
-    x_bits = _bits(kind, 4)
+    x_bits = _bits(kind, 2)
     z_bits = _bits(kind, 0)
-    y_bits = _bits(kind, 2) if shape == "3d" else None
+    y_bits = _bits(kind, 4) if shape == "3d" else None
     for name, address, width in (("x", x_addr, x_bits), ("z", z_addr, z_bits)):
         if address == 0 or address >= len(data):
             raise DensoLayoutError(f"a descriptor's {name} axis is outside the image")
@@ -233,8 +267,11 @@ def iter_entries(data: bytes, *, position: int | None = None) -> Iterator[MapEnt
         offset += SIZE_3D if entry.is_3d else SIZE_2D
 
 
-def read_axis(data: bytes, entry: MapEntry, axis: str) -> list[float]:
+def read_axis(
+    data: bytes, entry: MapEntry, axis: str, *, byteorder: str = "big"
+) -> list[float]:
     """The breakpoints of one axis, in the descriptor's own declared width/order."""
+    bo = _check_byteorder(byteorder)
     if axis == "x":
         address, count, bits = entry.x_address, entry.cols, entry.x_bits
     elif axis == "y":
@@ -245,11 +282,13 @@ def read_axis(data: bytes, entry: MapEntry, axis: str) -> list[float]:
         raise DensoLayoutError(f"unknown axis {axis!r}")
     width = bits // 8
     return [float(int.from_bytes(data[address + i * width: address + (i + 1) * width],
-                                 "big"))
+                                 bo))
             for i in range(count)]
 
 
-def check_axes(data: bytes, entry: MapEntry) -> dict[str, Any]:
+def check_axes(
+    data: bytes, entry: MapEntry, *, byteorder: str = "big"
+) -> dict[str, Any]:
     """What the breakpoints themselves say about this descriptor.
 
     A real axis is ordered: RPM rises, a load axis rises, a temperature axis
@@ -260,7 +299,7 @@ def check_axes(data: bytes, entry: MapEntry) -> dict[str, Any]:
     out: dict[str, Any] = {"ordered": True, "axes": {}}
     for axis in ("x", "y"):
         try:
-            values = read_axis(data, entry, axis)
+            values = read_axis(data, entry, axis, byteorder=byteorder)
         except DensoLayoutError:
             continue
         rising = all(b >= a for a, b in zip(values, values[1:]))
@@ -277,6 +316,81 @@ def check_axes(data: bytes, entry: MapEntry) -> dict[str, Any]:
         if not ordered:
             out["ordered"] = False
     return out
+
+
+def scan_inline_entries(
+    data: bytes,
+    *,
+    start: int = 0,
+    end: int | None = None,
+    byteorder: str = "little",
+    min_axis: int = 2,
+    max_axis: int = 64,
+    require_ordered: bool = True,
+    require_aligned_pointers: bool = True,
+) -> list[MapEntry]:
+    """Scan a calibration window for inline Denso map descriptors.
+
+    Unlike big-endian SuperH/M32R images that pack descriptors into a single
+    contiguous lookup array, little-endian Renesas RH850 Denso images interleave
+    descriptors alongside their axes and table data.  Every candidate is gated
+    on strict zero padding (pad byte(s) and trailing 4 zero bytes), pointers and
+    payloads contained within ``[start, end)``, optional 2-byte alignment for
+    16-bit elements, and (by default) monotonic non-constant axes.
+    """
+    bo = _check_byteorder(byteorder)
+    hi = len(data) if end is None else end
+    if not (0 <= start <= hi <= len(data)):
+        raise DensoLayoutError("scan window [start, end) is outside the image")
+    fmt_2d = _FORMAT_2D_BE if bo == "big" else _FORMAT_2D_LE
+    fmt_3d = _FORMAT_3D_BE if bo == "big" else _FORMAT_3D_LE
+    start_aligned = (start + ALIGNMENT - 1) & ~(ALIGNMENT - 1)
+    entries: list[MapEntry] = []
+    for off in range(start_aligned, hi - SIZE_2D + 1, ALIGNMENT):
+        kind = data[off]
+        if kind in VALID_3D_KINDS:
+            if off + SIZE_3D > hi or data[off + 3] != 0:
+                continue
+            if data[off + 16 : off + 20] != b"\x00\x00\x00\x00":
+                continue
+            _, cols, rows, x_addr, y_addr, z_addr = struct.unpack_from(fmt_3d, data, off)
+            if not (min_axis <= cols <= max_axis and min_axis <= rows <= max_axis):
+                continue
+            y_bits: int | None = 8 if ((kind >> 4) & 3) == 1 else 16
+        elif kind in VALID_2D_KINDS:
+            if data[off + 2] != 0 or data[off + 3] != 0:
+                continue
+            if data[off + 12 : off + 16] != b"\x00\x00\x00\x00":
+                continue
+            _, cols, x_addr, z_addr = struct.unpack_from(fmt_2d, data, off)
+            if not (min_axis <= cols <= max_axis):
+                continue
+            rows, y_addr, y_bits = 1, None, None
+        else:
+            continue
+        x_bits = 8 if ((kind >> 2) & 3) == 1 else 16
+        z_bits = 8 if (kind & 3) == 1 else 16
+        xw, zw = x_bits // 8, z_bits // 8
+        if not (start <= x_addr and x_addr + cols * xw <= hi):
+            continue
+        if not (start <= z_addr and z_addr + rows * cols * zw <= hi):
+            continue
+        if require_aligned_pointers and ((xw == 2 and x_addr & 1) or (zw == 2 and z_addr & 1)):
+            continue
+        if y_addr is not None and y_bits is not None:
+            yw = y_bits // 8
+            if not (start <= y_addr and y_addr + rows * yw <= hi):
+                continue
+            if require_aligned_pointers and yw == 2 and y_addr & 1:
+                continue
+        entry = MapEntry(
+            kind=kind, rows=rows, cols=cols, x_address=x_addr, y_address=y_addr,
+            z_address=z_addr, x_bits=x_bits, y_bits=y_bits, z_bits=z_bits, offset=off,
+        )
+        if require_ordered and not check_axes(data, entry, byteorder=bo)["ordered"]:
+            continue
+        entries.append(entry)
+    return entries
 
 
 def describe(data: bytes, *, position: int | None = None) -> dict[str, Any]:

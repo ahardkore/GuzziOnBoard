@@ -132,9 +132,11 @@ transport parameters, session bring-up, identification layout, live parameters
 (local id, offset, length, endianness, sign, scale, bias, state enums), the
 actuator map, routines, memory limits, declared capabilities and **sources**.
 
-`catalog/vehicles.json` — **643 model variants across 20 makes** (Buell 2, Moto Guzzi 84,
-Harley-Davidson 207, Honda 129, Kawasaki 55, Ducati 50, Aprilia 21, Yamaha 21,
-Suzuki 21, Gilera 5, and ten more) mapped to families with year windows, displacement, TPS
+`catalog/vehicles.json` — **690 model variants across 23 makes** (Harley-Davidson 207,
+Honda 129, Moto Guzzi 84, Kawasaki 55, Ducati 53, Suzuki 26, Aprilia 21, Yamaha 21,
+Triumph 17, KTM 12, BMW Motorrad 10, Piaggio 10, Benelli 8, Husqvarna 6,
+Moto Morini 6, Vespa 6, GasGas 5, Gilera 5, Royal Enfield 3, Buell 2, Malaguti 2,
+Mash 1, Scomadi 1) mapped to families with year windows, displacement, TPS
 type and per-model warnings. Twenty-three of the variants are Moto Guzzi's own
 and the rest come from the other makes the catalog now covers; Guzzi changed ECUs
 as running changes, so overlapping entries are expected within that group too.

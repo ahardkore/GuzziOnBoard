@@ -169,43 +169,76 @@ which is a useful cross-check: two independent sources describe the same family
 as a zero-sum modulo 256.
 
 
-### 2.5b Honda Keihin — the modulo-256 tail byte as a family rule
+### 2.5b Honda Keihin — the modulo-256 byte as a family rule
 
-**Confirmed:** 50 of 52 public Honda factory calibrations, spanning 25 part
-numbers (MEL / MFL / MGP / MKF / K64 / MGZ / MJW / MFJ / MJC / MFN / MJE / MGM /
-MEN / K26 / KYK / MGE) and six image sizes from 48 KiB to 1 MiB.
+**Confirmed arithmetic, layout-resolved slot:** 50 of 52 entries in the pinned
+corpus (`guzzionboard/catalog/honda_keihin_corpus.json`) — and **85 of 90**
+public GPL-3.0 binaries across `aeaphichart/HondaECU-1`
+(`b59ae98baf092def23d7c34d5ef5f43bd6aba952`, 85 files) plus `AlexKovalevich/HondaECU`
+(`db0a6cb8e516aac2406a231380c93e258c722b7c`, 3 stock + 2 modified VFR1200F
+`38770-MGE-773` files) — satisfy `sum(image[start:end]) mod 256 == 0`. None of
+these images are redistributed here.
 
 ```
-one byte at end-8 makes a byte sum 0 modulo 256:
-  whole image, for every size except one stated boundary
-  ADV350 768 KiB: 0x10000 to end (KN6 ID at end - 0x80)
-  X-ADV 750 512 KiB: whole image (MKH marker)
+one byte makes the byte sum 0 modulo 256:
+  scope: whole image, except ADV350 768 KiB (0x10000..end; requires KN6 at end-0x80)
+  slot:  resolved from structural layout (_honda_checksum_layout), NOT always end-8
 ```
 
-The two stated boundaries are the ones §2.5 already recorded; this is the same
-arithmetic applied to every other size the corpus contains. The corpus is
-recorded by identity only in `guzzionboard/catalog/honda_keihin_corpus.json` -
-the images are GPL-3.0 public files and are not redistributed here.
+An earlier revision of this module assumed every Honda Keihin image stored the
+checksum byte at `end - 8`. Because a whole-image zero sum holds at *every*
+index in an unmodified stock file, checking `sum == 0` hid wrong offsets: only
+**38 of 52** corpus files (and **59 of 90** across the wider GPL-3.0 set) keep
+the checksum byte at `end - 8`. Cross-checked against `roccofz1/HondaECU`
+(`dbb8d37bfb5dfd6d5d2b001ec44d8774063b9109`, GPL-3.0) `README.md`,
+`aeaphichart/HondaECU-1`, and `AlexKovalevich/HondaECU` (including the two
+stock-vs-modified `38770-MGE-773` diffs, where `0x7FFF8` changes `0xFF -> 0x06`
+and `0xFF -> 0xB0` while `0xFFFF8` stays `0xFF`), `verify_honda_keihin` and
+`repair_honda_keihin` now resolve the slot structurally:
 
-**Two exceptions, recorded rather than smoothed away:**
+| Layout | Size | Slot | 52-corpus (sum=0) | 90-file set (sum=0) | Examples / status |
+|---|---:|---:|---:|---:|---|
+| `tail-end-8-aaaa` | 256 KiB / 1 MiB | `end - 8` | 20 (20) | 33 (32) | 2006+ MEL, MFL, MFN, MFJ, MGJ, MGM, MKF (`MFL-631` sums to 240) |
+| `tail-end-8-ff` | 256 / 512 / 768 KiB | `end - 8` | 18 (18) | 26 (26) | MGP, MJC, MGZ, MJE, MJW, MKH, MKN; plus ADV350 `KN6` (768 KiB) |
+| `half-tail-end-8-aaaa` | 1 MiB (upper 512 KiB `0xFF`) | `0x7FFF8` | 7 (7) | 7 (7) | K64-N01/N04, MGE-701/773/D41 + 2 modified `MGE-773` |
+| `tail-end-4-ff` | 256 KiB (`0x3FFDE` ID, no `AAAA`) | `0x3FFFC` | 0 (0) | 5 (5) | 2004–2005 CBR1000RR `MEL-613/643/672/772/D01` |
+| `tail-end-32-ff` | 256 KiB (`0x3FFC2` ID + `0xFF` tail) | `0x3FFE0` | 0 (0) | 3 (2) | `MEE-612/622` (sum 0); `NL3-750` (sum 236) |
+| `m16c-cal-header-0x7600` | 48 KiB (`0x75F8..` `0xFF`, `0x7601` ID) | `0x7600` | 1 (1) | 2 (2) | `K26-911/931` (`KWWM404 `, inferred from factory pair; see below) |
+| `m16c-cal-header-0x0000` | 64 KiB (`0x0001` ID) | `0x0000` | 2 (2) | 3 (3) | `K26-B13/C31`, `KYK-D12` |
+| *Excluded / refused* | 56 KiB (`0xE000`) | `0xDFEF` | 2 (1) | 6 (5) | `KPP-602/N02/T03`, `KYJ-922`, `KYT-901`; `KYJ-971` (sum 242); outside scope |
+| *Excluded / refused* | 96 KiB (`0x18000`) | `0x0000` | 0 (0) | 1 (1) | `K0F-A01` (handled by hash-scoped `honda_keihin_offline` only) |
+| *Excluded / refused* | 256 KiB (upper 128 KiB `0xFF`, no marker) | `0x1FFFA` | 1 (1) | 2 (1) | `MEN-E21` (sum 0), `EKCJ-J000` (sum 4); no `MIKRTH`/`38770-*` marker |
+| *Excluded / refused* | 256 KiB (`0x3FFDE` `MEEG10B `, all-`0xFF` tail) | ambiguous | 0 (0) | 1 (1) | `MEE-F02`; `0x3FFE6..0x40000` is all `0xFF`, refused rather than guessing `0x3FFFC` vs `0x3FFF8` |
+| *Excluded / refused* | 1 MiB (upper 512 KiB `0xFF`, `0x7FFF9=0x40`) | anomaly | 1 (0) | 1 (0) | `38770-K64-R02` (sum 201; violates `FF*3` padding before `AAAAAAAA`) |
 
-* `38770-K64-R02` (1 MiB) sums to 201, not 0. Unexplained.
-* `38770-KPY-971` / `38770-KPP-602` are 56 KiB. They are outside the rule's
-  size table: one part number, no second family seen to share the shape.
+Across the 90-file set, `verify_honda_keihin` matches **79/90** images (**77**
+`ok=True`, **2** `ok=False`: `MFL-631` and `NL3-750`) and refuses **11/90**
+(returning `None` and leaving bytes untouched).
 
-**A size is not an identity.** Three of the sizes are used by other silicon in
-this tree: 256 KiB is a Bosch MSE8 block, 512 KiB is an MIU G3 device, and 1 MiB
-is a Denso calibration - the two Hayabusa images in `docs/` are exactly that.
-An all-0xFF image of any of those sizes also sums to zero trivially, which is
-how a blank file was briefly "certified". So at those sizes the image must
-carry `MIKRTH` (present in 45 of the 52 images here, including all nine 1 MiB
-Honda ones, and in none of the three non-Honda controls) or a `38770-*` part
-string. Without it, `repair_honda_keihin` returns the file untouched - the
-alternative was rewriting a byte inside a Denso calibration area.
+**Notable evidence limits and exceptions:**
 
-That check is why 48 images certify rather than 50: `38770-MEN-E21` (CRF450R,
-256 KiB) sums to zero but carries no marker. It is left uncertified rather than
-claimed on size alone.
+* `38770-K26-911` / `38770-K26-931` (48 KiB): `0xBFF8` sits inside the M16C/R8C
+  fixed interrupt vector table (`00 e2 00 ff`, reset vector `0x00E24D` at
+  `0xBFFC`), `0x0000` (`aeaphichart` table) is the start of the 64-entry vector
+  table (`00 e2 00 00`), and `0x9FFF` (`AlexKovalevich` table) is inside erased
+  `0xFF` fill. Across the `K26-911` vs `K26-931` factory pair (131 differing
+  bytes, `0x548D..0x97D0`), `0x7600` changes `0x54 -> 0x09` (delta `181 mod 256`
+  balancing `75 mod 256` across the other 130 bytes) immediately before
+  `KWWM404 \x00\x00` and 16 bytes before `RPM Breakpoints` (`0x7610`), matching
+  the `0x0000` calibration header of `K26-B13/C31`/`KYK-D12`/`K0F-A01`. Both
+  `ecu_image_checksums` and `honda_keihin_offline` use `0x7600`; `0x7600` is
+  still **not** verified by flashing or booting a live ECU.
+* `38770-K64-R02` (1 MiB) sums to 201 and carries `0x40` at `0x7FFF9` instead
+  of `0xFF`; refused and left untouched.
+* `38770-KYJ-971` (sum 242; typo-referenced as `KPY-971` in an earlier draft)
+  and `38770-KPP-602` (sum 0) are the two 56 KiB (`0xE000`) entries in the
+  52-image corpus (alongside `KPP-N02/T03`, `KYJ-922`, and `KYT-901` in the
+  90-file set; byte at `0xDFEF` before `<7-char> \x00\x00\xff\xff\xff\xff\xaa\xaa`).
+  `0xE000` stays outside `HONDA_IMAGE_SCOPES`.
+* **Identity & blank-image gating:** 256 KiB (Bosch MSE8), 512 KiB (MIU G3),
+  1 MiB (Denso Hayabusa), and 128 KiB require `MIKRTH` or a `38770[-_]` marker;
+  768 KiB requires `KN6` at `end - 0x80`; 48/64 KiB require the Keihin header;
+  single-byte blank images (`0x00` or `0xFF`) and unmatched tails return `None`.
 
 The rule is implemented as `honda_keihin` in `ecu_image_checksums` and is what
 makes `honda_pgmfi_research` - 109 catalogued models whose twelve bundled
@@ -232,7 +265,7 @@ checksum statement for that family with a stated confirmation.
 
 ```
 32 KiB data block at 0x0000 (starts AA AA, ends 55 54 AA 45), 0x140000 image
-big-endian 16-bit word sum of 0x0000..0x7FEF, checksum excluded, == 0
+big-endian 16-bit word sum of 0x0000..0x7FEF, checksum included, == 0
 checksum at 0x7FEE
 ```
 
@@ -273,6 +306,106 @@ add to 0x1FE, so they do not disturb the sum), 0x80000 image
   in the image — so all three are report-only, and none can be mistaken for a
   verified field. MIU1 is the newest of the three (§3.4 of the
   [GuzziDiag analysis](GUZZIDIAG_BINARY_ANALYSIS.md)).
+
+### 2.10 Upstream parity audit and repair-guard hardening (2026-12-16)
+
+Comparing `guzzionboard/ecu_image_checksums.py` line-by-line against
+`NetworkDir/moto-ecu-checksum@0849357fbdee09779a8b1a910ee3cc29e03325e3` (MIT,
+`LICENSES/Moto-ECU-checksum-MIT.txt`) and sweeping real binaries caught and
+fixed the following defects (pinned in `tests/test_ecu_checksum_parity.py`,
+`tests/test_yamaha_mt_checksum.py`, and `tests/test_marelli_checksums.py`;
+`flash_ready=False`, `hardware_tested=False`):
+
+- **`bosch_mse8`:** `verify_bosch_mse8` previously skipped only all-zero footers
+  and omitted the 8-byte signature `12 34 56 78 12 34 10 08` at `block + 0x3FFE0`
+  (already documented in §2.2). As a result it returned `ok: false` — and
+  `inspect_and_propose` / `repair_bosch_mse8` offered a 4-byte overwrite at
+  `0x3FFF8` — on **41 of 77** real motorcycle binaries checked (37 of 73 from
+  `kaivyy/ApexECUVault@9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b` plus all 4
+  bundled repo `.bin` files), and stopped at block `0x00000` when a real
+  calibration block sat behind populated earlier flash. It now locates the block
+  by scanning for `BOSCH_MSE8_FOOTER_SIG`.
+- **`bosch_mg1`:** `verify_bosch_mg1` previously searched only inside a single
+  256 KiB slice, did not verify the exact `0x15C`-byte `12 34 56 78` fill
+  length, and did not exclude an adjacent `12 34 10 08` MSE8 footer. It now
+  matches `bosch_mg1_checksum.py` / `bosch-mg1.js` `find_blocks`, including
+  multi-block `DEADBEEF` segments (e.g. 512 KiB code blocks).
+- **`bosch_mse6`:** `verify_bosch_mse6` now scans on 4-byte alignment (not 2)
+  and sums `range(start, end, 2)` (matching upstream Python/JS so an even `end`
+  never reads a byte past `end`).
+- **`dellorto` and `qh250`:** `verify_dellorto` now matches the `0xC0000` image
+  size, `JL` prefix at `0x80000`, and searches the entire image for the banner
+  (instead of only `0x80000..0x921FE`); `verify_qh250` now requires the
+  `0x140000` image size (and §2.7 above corrects `checksum excluded` to
+  `checksum included`). Both `repair_dellorto` and `repair_qh250` now return
+  unrecognised or short images unchanged instead of raising `IndexError` or
+  writing `0x921FE` / `0x7FEE` blindly.
+- **`yamaha_mt` and `marelli_15x` repair guards:** `repair_yamaha_mt` now
+  re-checks the 8-character ID, `'Y'` marker at `end - 12`, and `64 02` trailer
+  before rewriting `end - 8`; `repair_marelli_15x` now re-checks the `FA 00`
+  cold jump vector at `0xFFFE` before rewriting `0xBFFE` (both raise
+  `ValueError` on mismatch, matching their size checks).
+- **`_checksum_spans`:** removed the unreachable duplicate `continental_m3c`
+  branch with width `4` (the active branch above returns width `2`).
+
+**Cross-family sweep on unseen public binaries (not redistributed):** across 73
+unseen motorcycle `.bin` files from `kaivyy/ApexECUVault` (`MIT`,
+`9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b`: 1 Ducati 128 KiB, 14 Yamaha, 25
+Suzuki, 33 extra Honda) plus the 4 bundled repo `.bin` files (`STOCK ECU OPEN.bin`,
+`Boost map ON Legacy.bin`, `Hayabusa gen 3 stock.bin`, and
+`hw310-6404DB51-2016Tuono-stock.bin`), the fixed verifiers produced **zero**
+false-positive hits, proposals, or mutations for `bosch_mse6`, `bosch_mse8`,
+`bosch_mg1`, `dellorto`, `qh250`, `yamaha_mt`, and `marelli_15x`. The 33 unseen
+Honda binaries also corroborated §2.5b: 21 matched (8/8 48 KiB matched
+`m16c-cal-header-0x7600`, 7 `ok`; 10/10 64 KiB matched `m16c-cal-header-0x0000`,
+6 `ok`; 2 × 256 KiB matched `tail-end-8-ff`, 2 `ok`; 1 × 1 MiB `K64-ND1` matched
+`tail-end-8-aaaa`, 1 `ok`; 12 other 56/96/256/384 KiB files safely refused), and
+all 22 × 1 MiB Suzuki M32R dumps matched `suzuki_denso_m32r` (17 `ok`, 5
+modified/zeroed checksums).
+
+### 2.11 Suzuki Denso SH7052/SH7055 256 KiB (`suzuki_denso_sh`)
+
+`guzzionboard/suzuki_denso_sh.py` and `verify_suzuki_denso_sh` /
+`repair_suzuki_denso_sh` implement the whole-image BE16 word sum `== 0x5AA5`
+(mod `0x10000`, compensating word at `0x3FFF8`, 8-byte ASCII ECU ID at
+`0x3FFF0..0x3FFF7`, six `0xFF` bytes at `0x3FFFA..0x3FFFF`) for 256 KiB
+(`0x40000`) Suzuki Denso SuperH dumps. Upstream `BusaECUeditor@0a6088e1` omits
+Gen 1 checksum updates when writing raw 262,144-byte files for Renesas FDT; the
+`0x5AA5` check was verified directly in the SH-2 ROM machine code
+(`0x66EE..0x674E` in `BB34BB51`/`BB34BB35` summing `[0x00000, 0x28000)` +
+`[0x28000, 0x40000)`, and `0x63E0..0x6440` in `D47ASE02` summing
+`[0x00000, 0x2C000)` + `[0x2C000, 0x40000)`) and across all three real factory
+dumps (`G1BusaEUdefault.bin` `BB34BB51` `@0x3FFF8=0x1543`,
+`G1BusaUSdefault.bin` `BB34BB35` `@0x3FFF8=0x2256`, and `32920-41G00.bin`
+`D47ASE02` `@0x3FFF8=0x271A`; none bundled in this repository). See
+[SUZUKI_DENSO_SH.md](SUZUKI_DENSO_SH.md) for full digests and descriptor
+validation details.
+
+### 2.12 Suzuki Denso RH850 (`R7F701201`) 2 MiB (`suzuki_denso_rh850`)
+
+`guzzionboard/suzuki_denso_rh850.py` and `verify_suzuki_denso_rh850` /
+`repair_suzuki_denso_rh850` implement the three-field trailer checksum over
+`0x10000..0x1FFEFF` for 2 MiB (`0x200000`) Suzuki Denso RH850 (`R7F701201`)
+P-Flash reads (repaired strictly in order **Field 1 → Field 3a → Field 3b**):
+
+- **Field 1 (`0x1FFAFE`, BE16):** `CRC-16/CCITT-FALSE` (`0x1021`, init `0xFFFF`,
+  non-reflected, xorout `0x0000`) over `buf[0x10000:0x1FFAFC]`.
+- **Field 3a (`0x1FFEF8`, LE32):** `sum32le(buf[0x10000:0x1FFEFC]) == 0x5AA5A55A`
+  (descriptor `[0x10000, 0x1FFEF7]` at `0x1FFEF0`, pointed to from `0x142510`;
+  confirmed directly in RH850 ROM routine `FUN_ram_000279b4`, fault `0x102`).
+- **Field 3b (`0x1FFEFC`, BE32):** `sum32be(buf[0x10000:0x1FFF00]) == 0x5AA55AA5`
+  (computed after stamping Field 1 and Field 3a).
+
+All three fields verify 7/7 on plaintext external dumps (`5JCZSJ10`, `5JCZSJB0`,
+`5JCZSNC0`, `8J16ST01`, `8J16ST11`, `8J16ST21`, `8J16ST30`; none bundled). The
+16-bit constant at `0x1FFED4` is confirmed as the SAE J1979 Mode 09 PID 06 CVN
+adjustment (`FUN_ram_00056c14`, `CRC-16/XMODEM` from `0x00000` using the table
+at `0x150064` / `0x1501CE`) and is **preserved untouched** (never spoofed).
+The repo-bundled `docs/Hayabusa gen 3 stock.bin` (`5JCXSJ10`, SHA-256
+`7e6d1145...`) has scrambled lower flash (`0x00000..0x0BDC97`, entropy `7.997`)
+and is reported `ok=False` with `code_region_plaintext=False` and refused by
+repair. Bootloader `0x00000..0x0FFFF` is erased `0xFF` in standard reads;
+`hardware_tested=false`. See [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md).
 
 ## 3. How to derive a checksum you have no documentation for
 

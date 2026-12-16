@@ -1,0 +1,31 @@
+{
+  "id": "sagem_mc_offline",
+  "family": "Sagem-MC1000-MC2000",
+  "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "1999-2006",
+  "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=100`) via `sagem-hex` / `POST /api/tools/sagem-hex` (docs/SAGEM_TUNEECU_HEX.md). Covers 100 `valid_mod=0` `mType` IDs across 13 `eAddr` rows (Triumph 885/955 triples, TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado Tre 900). No real Sagem `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+    "docs/SAGEM_TUNEECU_HEX.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

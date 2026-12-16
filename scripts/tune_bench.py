@@ -137,6 +137,17 @@ def cmd_readiness(args) -> int:
     for orphan in summary["orphan_definitions"]:
         print(f"\nunmapped: {orphan['label']} - {orphan['definitions']} definitions, "
               "no vehicle mapping")
+    container_editors = report.get("container_editors") or []
+    if container_editors:
+        print("\nDedicated offline editors (separate from flat-binary XDF sessions):")
+        for ed in container_editors:
+            scope = ed.get("scope_summary") or f"{ed['editable_map_ids']} map IDs"
+            makes = "/".join(ed["makes"]) if ed.get("makes") else ed["make"]
+            print(
+                f"  {makes:<22} {ed['label']} — {scope} "
+                f"(checksum: {ed['checksum_family']}, CLI: {ed['cli']}, "
+                f"hardware_tested={ed['hardware_tested']})"
+            )
     source_profiles = summary.get("source_authorizable_profiles") or []
     if source_profiles:
         print("\nDocumented-source session authorization available: " + ", ".join(source_profiles))

@@ -1,8 +1,8 @@
 # Tuning research gaps by motorcycle and ECU family
 
-Inventory updated: 2026-12-14. This is a source-tree research inventory, not a
+Inventory updated: 2026-12-16. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 62 catalog profiles, including generic and
+It covers every one of the 70 catalog profiles, including generic, offline-only and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
@@ -89,7 +89,8 @@ all six shared requirements above still apply. Search the profile ID in
 | `7sm` | IAW 7SM | Aprilia, Moto Guzzi | no / unspecified | Source-tool analysis recovered two key variants, logical read/download windows and substantial transfer/status behavior. The complete session and firmware-to-selector mapping remain open; physical memory access is not implemented. |
 | `bikestudio_reference_only` | BikeStudio vehicle/ECU part reference (not an ECU family) | Honda, Yamaha | no / unspecified | No ECU memory protocol or programming implementation comes from part fitment data. |
 | `bmw_can_research` | BMW Motorrad CAN research (broadcast frames only) | BMW Motorrad | no / unspecified | No BMW memory-access sequence, geometry or security definition was recovered; this build refuses the operation. |
-| `delphi_mt05_kline_research` | Delphi MT05/MT05.2 K-Line KWP2000 (research) | ECU-only / no catalog mapping | no / unspecified | No memory access; seed/key fact cited only, not implemented. |
+| `continental_m3c_tpi_offline` | Continental-M3C-TPI | GasGas, Husqvarna, KTM | no / unspecified | Offline gated editor (`m3c-tpi`, 8 verified 2020–2023 TPI IDs, 5 maps, `continental_m3c` CRC-16/MODBUS); no transport or flashing (`hardware_tested=false`). See [M3C_TPI_OFFLINE.md](M3C_TPI_OFFLINE.md). |
+| `delphi_mt05_kline_research` | Delphi MT05/MT05.2 K-Line KWP2000 (research) | Mash | no / unspecified | Offline 3-block checksum + 10-table editor (`delphi-mt05`, `ht007r1504` / Mash Black Seven 125 Euro 4 2018); no physical memory access; seed/key fact cited only, not implemented. See [DELPHI_MT05_2_OFFLINE.md](DELPHI_MT05_2_OFFLINE.md). |
 | `generic_kwp2000_kline` | Generic KWP2000 / ISO 14230 K-Line (opt-in) | ECU-only / no catalog mapping | no / unspecified | The generic KWP2000 profile exposes no memory read and no write path; readMemoryByAddress (0x23) is not in the read-only allowlist. |
 | `generic_obd_can_11bit` | Generic OBD-II 11-bit CAN (opt-in) | Royal Enfield | no / unspecified | Standard OBD live PIDs and DTCs do not provide ECU memory or flashing. |
 | `generic_obd_iso9141_kline` | Generic OBD-II ISO 9141-2 K-Line (opt-in) | ECU-only / no catalog mapping | no / unspecified | Standard OBD live PIDs and DTCs do not provide ECU memory or flashing. |
@@ -121,6 +122,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `kawasaki_zx6r_636_2024_2026` | Kawasaki Ninja ZX-6R (636) research (2024–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
 | `kmsk16_kline_research` | Keihin KMSK16 K-Line (research) | ECU-only / no catalog mapping | no / unspecified | Programming sequence not documented; security access is a supplier-specific secret not shipped. |
 | `ktm_690_can_research` | KTM 690 LC4 CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+| `ktm_keihin_offline` | KTM-Keihin-TuneECU | Husqvarna, KTM | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`ktm-hex`, `hdr[0]=97`, 37 `valid_mod=0` `mType` IDs); synthetic-verified only, no real KTM `.hex` bundled, no flashing (`hardware_tested=false`). See [KTM_KEIHIN_HEX.md](KTM_KEIHIN_HEX.md). |
 | `mana_tcu` | Aprilia Mana CVT TCU | ECU-only / no catalog mapping | no / unspecified | ManaTCU V1.03 accesses this controller after a four-byte SecurityAccess exchange, but neither its key algorithm nor memory-transfer sequence is public in source form. |
 | `mbc1` | Magneti Marelli MBC1 | BMW Motorrad, GasGas, Husqvarna | no / unspecified | Source-tool analysis recovered a reader security path and request builders; an applicable writer and complete programming workflow were not established. Physical memory access is not implemented. |
 | `miu1` | Magneti Marelli MIU1 | Aprilia, Gilera, Piaggio, Vespa | no / unspecified | Source-tool analysis recovered candidate key paths, logical download builders and a host transfer loop. **2026-12-09:** `IAWMIUWriter V0.01` also yielded the calibration checksum (`0x20000`–`0x4FFFD` byte sum, report-only), so a MIU1 edit can now be checked the way the official writer checks it. Physical geometry and applicability remain unresolved. |
@@ -128,6 +130,10 @@ all six shared requirements above still apply. Search the profile ID in
 | `miug4` | Marelli MIU G4 | Moto Guzzi | no / unspecified | Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established. |
 | `p7` | Magneti Marelli P7 | Moto Guzzi | no / unspecified | IAW P7 maps reside on a socketed UV/flash EPROM; use an external EPROM programmer and preserve the original chip. |
 | `p8` | Magneti Marelli P8 | Ducati, Moto Guzzi | no / unspecified | No validated in-circuit memory-access sequence is available for the Moto Guzzi P8. Maps normally live in a socketed EPROM; use an EPROM programmer and preserve the original chip. |
+| `sagem_mc_offline` | Sagem-MC1000-MC2000 | Benelli, Triumph | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`sagem-hex`, `hdr[0]=100`, 100 `valid_mod=0` `mType` IDs across Triumph/Aprilia/Benelli); synthetic-verified only, no real `.hex` bundled, no flashing (`hardware_tested=false`). See [SAGEM_TUNEECU_HEX.md](SAGEM_TUNEECU_HEX.md). |
+| `suzuki_denso_m32r_offline` | Suzuki-Denso-M32R | Suzuki | no / unspecified | Offline descriptor-backed editor (`suzuki-denso`, 1 MiB, 24 editable + 2 checksum-only `DJ*SE*` IDs, `0xFFFF8` `0x5AA5` checksum); no flashing (`hardware_tested=false`). See [SUZUKI_DENSO_M32R.md](SUZUKI_DENSO_M32R.md). |
+| `suzuki_denso_rh850_offline` | Suzuki-Denso-RH850 | Suzuki | no / unspecified | Offline descriptor-backed editor (`suzuki-denso-rh850`, 2 MiB `R7F701201`, Hayabusa Gen 3 `5JCZSJ10`/`JB0`/`NC0` editable, GSX-R1000/R M7 `8J16ST*` checksum-only, F1 CRC-16 + F3 sum32le/be, `0x1FFED4` CVN untouched, scrambled reads refused); bootloader unread, no flashing (`hardware_tested=false`). See [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md). |
+| `suzuki_denso_sh_offline` | Suzuki-Denso-SH | Suzuki | no / unspecified | Offline descriptor-backed editor (`suzuki-denso-sh`, 256 KiB SH7052/SH7055, Hayabusa Gen 1 2002–2007 `BB34BB51`/`BB34BB35` + `D47ASE02` checksum-only, `0x3FFF8` `0x5AA5` checksum); no binaries bundled, no flashing (`hardware_tested=false`). See [SUZUKI_DENSO_SH.md](SUZUKI_DENSO_SH.md). |
 | `suzuki_dl650_2017_research` | Suzuki V-Strom DL650XAL7 2017 (SDS research) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_gsxr1000_2004` | Suzuki GSX-R1000 2004 (source-reported SDS) | Suzuki | no / unspecified | No memory or programming operations. |
 | `suzuki_hayabusa_gen2_research` | Suzuki Denso SuperH (GSX1300R 2008-2020 research pair) | Suzuki | no / unspecified | No transport and no programming: the two in-repo images were compared offline, and the edit between them is outside every declared calibration table. |
@@ -139,6 +145,8 @@ all six shared requirements above still apply. Search the profile ID in
 | `triumph_bonneville_865_2009` | 2009 Triumph Bonneville 865 EFI (source-reported) | Triumph | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
 | `triumph_can_research` | Triumph CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 | `triumph_daytona_675_2012` | 2012 Triumph Daytona 675 Keihin (source-reported) | Triumph | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
+| `triumph_keihin_offline` | Triumph-Keihin-TuneECU | Triumph | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`triumph-hex`, `hdr[0]=103`, 543/545 `mType` IDs across 22 `eAddr` rows); `eAddr[25]` verified on bundled `20207Map.hex`, other rows synthetic-verified only, no flashing (`hardware_tested=false`). See [TRIUMPH_KEIHIN_HEX.md](TRIUMPH_KEIHIN_HEX.md). |
+| `walbro_ecua1_offline` | Walbro-ECUA-1 | Benelli | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`walbro-hex`, `hdr[0]=104`, 34 `valid_mod=0` `mType` IDs: 28 dual-map 1130 + 6 single-map 899); synthetic-verified only, no real `.hex` bundled, no flashing (`hardware_tested=false`). See [WALBRO_ECUA_TUNEECU_HEX.md](WALBRO_ECUA_TUNEECU_HEX.md). |
 | `yamaha_kline_research` | Yamaha K-Line research (MT / YZF / XSR / Tracer) | Yamaha | no / unspecified | Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation. |
 | `zero_sr_battery_can_research` | Zero SR/SR-F battery & ESC CAN (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 
@@ -317,7 +325,57 @@ startable session, 14 with offline editing, `flash_open: 0`.** The definition
 column below counts only the bundled library (22 distinct profiles). Suzuki
 and Yamaha are startable solely on unreviewed recovered definitions. Neither
 file establishes checksum coverage for a specific image or make-wide fitment.
-The standalone Triumph Keihin reader is not an editable XDF. BMW Motorrad
+The Triumph Keihin TuneECU `.hex` tool provides separate offline container
+inspection, checksum verification/repair, calibration editing, and 64 KiB XDF
+export for 543 of 545 map IDs across 22 `eAddr` rows (`165` `valid_mod == 0` in
+`0x50000..0x60000`, `51` `valid_mod == 0` in `0x30000..0x40000`, and `327`
+`ValidMod != 0` via `Tune.chkMap` in `0x50000..0x60000`, including 2012 Daytona
+675 `VIN 381275–564947`, `eAddr[27]`, `valid_mod == 3`; only `eAddr[25]` / 23
+IDs are verified on bundled `20207Map.hex`, while 520 IDs are synthetic-verified
+only; `20256Map` and `eAddr[29]` remain refused; `hardware_tested: false`, see
+[TRIUMPH_KEIHIN_HEX.md](TRIUMPH_KEIHIN_HEX.md)); it is reported under
+`container_editors` rather than folded into the flat-binary XDF workflow counts.
+A second gated offline editor covers
+Continental M3C 250/300 TPI (2020–2023 KTM/Husqvarna/GasGas, 8 verified
+calibration IDs, 5 verified maps below `0xAE62`, reusing `continental_m3c`
+CRC-16/MODBUS, `hardware_tested: false`, see [M3C_TPI_OFFLINE.md](M3C_TPI_OFFLINE.md)),
+likewise listed under `container_editors` (`kind: "gated-flat-flash"`), and Suzuki
+Denso M32R 1 MiB (Hayabusa Gen 2 / B-King / GSX-R600/750/1000 K7–L1+, 24 ECU IDs
+plus 2 checksum-only, runtime `denso_lookup` descriptors, `suzuki_denso_m32r`
+`0xFFFF8` `0x5AA5` checksum, `hardware_tested: false`, see
+[SUZUKI_DENSO_M32R.md](SUZUKI_DENSO_M32R.md)), Suzuki Denso SH7052/SH7055 256 KiB
+(Hayabusa Gen 1 2002–2007 `BB34BB51` EU / `BB34BB35` US, 49 runtime-validated
+`denso_lookup` descriptors + 14 pure scalars, `suzuki_denso_sh` `0x3FFF8`
+`0x5AA5` checksum, plus `D47ASE02` / `32920-41G00` checksum-only,
+`hardware_tested: false`, see [SUZUKI_DENSO_SH.md](SUZUKI_DENSO_SH.md)), Suzuki
+Denso RH850 `R7F701201` 2 MiB (Hayabusa Gen 3 `5JCZSJ10`/`JB0`/`NC0`, 43 active
+runtime-validated inline LE descriptors + 8 rev-limiter scalars; GSX-R1000/R M7
+`8J16ST01`/`11`/`21`/`30` checksum-only + 791 inline descriptors; Field 1 CRC-16
++ Field 3 `sum32le`/`sum32be` via `suzuki_denso_rh850`; `0x1FFED4` CVN untouched;
+refuses scrambled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`;
+`hardware_tested: false`, see [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md)), listed
+under `container_editors` (`kind: "descriptor-backed-flash"`), and KTM Keihin TuneECU `.hex` (`hdr[0]=97`,
+LC8 990/1190 RC8, LC4 690 FI & EP, HV16 `typT=140`, 37 `valid_mod == 0` `mType`
+IDs across 12 `eAddr` rows, `ktm_keihin_hex` checksum, synthetic-verified only,
+`hardware_tested: false`, see [KTM_KEIHIN_HEX.md](KTM_KEIHIN_HEX.md)), and
+Sagem MC1000/MC2000 TuneECU `.hex` (`hdr[0]=100`, Triumph 885/955 triples,
+TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado Tre 900; 100 `valid_mod == 0`
+`mType` IDs across 13 `eAddr` rows, `sagem_tuneecu_hex` `p6`-seeded checksum,
+synthetic-verified only, `hardware_tested: false`, see
+[SAGEM_TUNEECU_HEX.md](SAGEM_TUNEECU_HEX.md)), both listed under
+`container_editors` (`kind: "container"`), and Delphi MT05.2 (256 KiB Infineon
+XC164CS raw flash, `delphi_mt05_2` 3-block BE16-word-sum / LE16-stored checksum
+with cal-only `0x0AFFE` repair, 1 mapped firmware `ht007r1504` / `D000101` — Mash
+Black Seven 125 Euro 4 2018 — with 10 tables, verified on 4 upstream read dumps,
+unflashed, `hardware_tested: false`, see
+[DELPHI_MT05_2_OFFLINE.md](DELPHI_MT05_2_OFFLINE.md)), listed under
+`container_editors` (`kind: "gated-flat-flash"`), and Benelli Walbro ECUA-1
+(`hdr[0]=104`, 34 `valid_mod == 0` `mType` IDs across `eAddr[55..60]` and
+`eBloc[60..66]`, 28 dual-map 1130 + 6 single-map 899, `walbro_tuneecu_hex`
+dual `u32le` trailer repair + reported `0x1FFFE` flash sum, synthetic-verified
+only, `hardware_tested: false`, see
+[WALBRO_ECUA_TUNEECU_HEX.md](WALBRO_ECUA_TUNEECU_HEX.md)), completing 714/716
+TuneLibrary 2.5.8 `mType` entries under `container_editors` (`kind: "container"`). BMW Motorrad
 and Husqvarna ship only MBC1, which lacks a checksum path.
 
 `Vespa` moved
@@ -343,26 +401,28 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 
 | Make | Profiles | With a bundled definition | Models | Where the workflow stops |
 | --- | ---: | ---: | ---: | --- |
-| Aprilia | 4 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p` |
+| Aprilia | 5 | 4 | 21 | **flash** — `5am`, `7sm`, `miug3`, `15p`<br>`definition` — `sagem_mc_offline` (handled via `container_editors` `sagem-tuneecu-hex`) |
 | BMW Motorrad | 1 | 1 | 10 | `edit` — `mbc1` |
+| Benelli | 2 | 0 | 8 | `definition` — `walbro_ecua1_offline`, `sagem_mc_offline` (handled via `container_editors` `walbro-tuneecu-hex` / `sagem-tuneecu-hex`) |
 | Buell | 1 | 1 | 2 | **flash** — `buell_ddfi_eeprom`: the EEPROM has no in-image checksum, so nothing blocks an edit; only the write path is closed |
 | Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
-| GasGas | 1 | 1 | 3 | **flash** — `15p` |
+| GasGas | 2 | 1 | 5 | **flash** — `15p`<br>`definition` — `continental_m3c_tpi_offline` (handled via `container_editors` `m3c-tpi-offline`) |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
+| Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
 | Honda | 9 | 9 | 96 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles) |
-| Husqvarna | 1 | 1 | 2 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11) |
+| Husqvarna | 3 | 1 | 6 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11)<br>`definition` — `continental_m3c_tpi_offline`, `ktm_keihin_offline` (handled via `container_editors`) |
+| KTM | 3 | 0 | 12 | `definition` — `kmsk16_kline_research`, `continental_m3c_tpi_offline`, `ktm_keihin_offline` (the two offline profiles are handled via `container_editors`) |
+| Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Malaguti | 1 | 1 | 2 | **flash** — `miug3` (the bundled XTM 125 definition names a model the catalog did not list until 2026-12-11) |
+| Mash | 1 | 0 | 1 | `definition` — `delphi_mt05_kline_research` (handled via `container_editors` `delphi-mt05-2`) |
 | Moto Guzzi | 9 | 8 | 76 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `11mp` |
 | Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
 | Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`, `miu1` (the MIU1 byte sum was recovered on 2026-12-09) |
-| Scomadi | 1 | 1 | 1 | **flash** — `miug3` (row moved off `miu1` on 2026-12-11: the MIU1 file the old note named is not in the mirror) |
-| Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
-| Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
-| KTM | 1 | 0 | 0 | `definition` — `kmsk16_kline_research`. This row did not appear in the readiness report until 2026-12-13: the report built its make list from the catalog, and KTM has no catalogued vehicles, so a mapped profile with a real blocker was invisible while the summary still counted a fixed 20 makes. |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |
-| Suzuki | 8 | 0 | 14 | `checksum` — `suzuki_sds_gsxr_research` (GSX-R1000 32990-48L00 only)<br>`definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_hayabusa_gen2_research` |
-| Triumph | 3 | 0 | 2 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012` |
-| Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`edit` — `miu1` |
+| Scomadi | 1 | 1 | 1 | **flash** — `miug3` (row moved off `miu1` on 2026-12-11: the MIU1 file the old note named is not in the mirror) |
+| Suzuki | 11 | 0 | 19 | `checksum` — `suzuki_sds_gsxr_research` (GSX-R1000 32990-48L00 only)<br>`definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_hayabusa_gen2_research`, `suzuki_denso_sh_offline`, `suzuki_denso_m32r_offline`, `suzuki_denso_rh850_offline` (the three offline Denso profiles are handled via `container_editors`) |
+| Triumph | 5 | 0 | 17 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012`, `triumph_keihin_offline`, `sagem_mc_offline` (the two offline TuneECU profiles are handled via `container_editors`) |
+| Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`definition` — `miu1` |
 | Yamaha | 1 | 0 | 21 | **flash** — `yamaha_kline_research` (offline tables for Aerox 155 only) |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,

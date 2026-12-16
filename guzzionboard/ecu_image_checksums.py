@@ -9,7 +9,7 @@ write-class and included ONLY because the upstream author confirms byte-identica
 output vs. commercial flash tools / bench-tested images on the listed models.
 They operate on local file images only; this module never communicates with an ECU.
 
-Algorithms (13 families):
+Algorithms (17 verify/repair families + 3 report-only program-frame checks):
   - yamaha_mt:       whole-image 16-bit BE word sum must equal 0x5AA5 (1 MB)
                      or 0xE81F (896 KB); checksum word at end-8 after the
                      8-char software ID (byte end-12 == 'Y'), followed by 64 02.
@@ -17,29 +17,38 @@ Algorithms (13 families):
                      word, so it is NOT 0x5AA5 and must not be compared to it -
                      `stored` here is that stored word, `computed` is what it
                      should be, and `ok` compares those two.
-  - honda_keihin:    one byte at end-8 makes the byte sum 0 mod 256 over the
-                     whole image. Resolved in two steps: the two models with a
-                     stated boundary (X-ADV 750, 512 KB, "MKH" -> whole image;
-                     ADV350, 768 KB, "KN6" ID at end-0x80 -> 0x10000..end), then
-                     the general Keihin rule for every other size - see
-                     ``_honda_scope``. Cross-checked against 50 Honda factory
-                     images spanning 25 part numbers, 48 KiB to 1 MiB.
-  - bosch_mse6:      16-byte BE records [start][end][cs][~cs] found by
-                     structure (cs ^ ~cs == 0xFFFFFFFF); cs = sum of 16-bit BE
-                     words start..end inclusive mod 2^32. Self-invariant:
-                     [cs][~cs] always contributes 0x1FFFE.
-  - bosch_mse8:      256 KB cal block found by footer signature at block+0x3FFE0;
-                     CRC-32 (zlib) of block[0..0x3FFF8) XOR 0xA18AFC77 stored
-                     BE at block+0x3FFF8.
-  - bosch_mg1:       blocks on 256 KB boundaries starting DEADBEEF, ending with
-                     a 0x15C-byte 0x12345678 fill then BE CRC-32 (reflected,
-                     poly 0xEDB88320, init 0xACC08E37, xorout 0xFFFFFFFF)
-                     == zlib.crc32(block, 0x533F71C8) over block..fill end.
-  - dellorto:        cal block at 0x80000 ("DellOrto 32bit Engine Management
-                     System" signature); BE 16-bit one's complement of the byte
-                     sum of 0x80000..0x921FD at 0x921FE.
-  - qh250:           32 KB block at 0x0000 (starts AA AA, ends 55 54 AA 45);
-                     BE 16-bit words 0x0000..0x7FEF sum to 0; checksum at 0x7FEE.
+  - honda_keihin:    one byte makes the byte sum 0 mod 256 over the image scope
+                     (whole image for every documented size except ADV350 768 KB
+                     with "KN6" at end-0x80 -> 0x10000..end). The checksum slot
+                     is NOT always end-8: it is resolved from structural
+                     tail/header layout in ``_honda_checksum_layout`` (end-8
+                     with 0xFF or 0xAAAAAAAA trailer, 0x7FFF8 on half-populated
+                     1 MiB reads whose upper 512 KiB is 0xFF, 0x3FFFC on early
+                     256 KiB MEL images, 0x3FFE0 on MEE/NL3 images with the
+                     Keihin ID at 0x3FFC2, 0x7600 on 48 KiB M16C/R8C images
+                     before a 7-char Keihin ID + " \\x00\\x00", and 0x0000 on
+                     64 KiB M16C/R8C images before the same header). Blank
+                     files and unmatched tails return None and are never edited.
+  - bosch_mse6:      4-byte-aligned 16-byte BE records [start][end][cs][~cs]
+                     found by structure (cs ^ ~cs == 0xFFFFFFFF); cs = sum of
+                     16-bit BE words over ``range(start, end, 2)`` mod 2^32.
+                     Self-invariant: [cs][~cs] always contributes 0x1FFFE.
+  - bosch_mse8:      256 KB cal block found by the 8-byte footer signature
+                     ``12 34 56 78 12 34 10 08`` at block+0x3FFE0; CRC-32 (zlib)
+                     of block[0..0x3FFF8) XOR 0xA18AFC77 stored BE at +0x3FFF8.
+  - bosch_mg1:       single- or multi-256-KB-block segments starting DEADBEEF on
+                     a 256 KB boundary, ending with an exact 0x15C-byte
+                     0x12345678 fill (not followed by 12 34 10 08) then BE
+                     CRC-32 (reflected, poly 0xEDB88320, init 0xACC08E37,
+                     xorout 0xFFFFFFFF) == zlib.crc32(block, 0x533F71C8) over
+                     block..fill end.
+  - dellorto:        0xC0000 image with cal block at 0x80000 starting with "JL"
+                     and "DellOrto 32bit Engine Management System" anywhere in
+                     the image; BE 16-bit one's complement of the byte sum of
+                     0x80000..0x921FD at 0x921FE.
+  - qh250:           0x140000 image; 32 KB block at 0x0000 (starts AA AA, ends
+                     55 54 AA 45); BE 16-bit words 0x0000..0x7FEF (checksum
+                     included) sum to 0; checksum at 0x7FEE.
   - italjet_suzuki:  512 KB image; after the AA 55 CC 33 marker preceding the
                      12-char ASCII part number in 0x20000..end: LE 16-bit
                      checksum + complement; byte sum of 0x20000..end (value +
@@ -69,6 +78,35 @@ Algorithms (13 families):
                      the correction word at 0xBFFE is rewritten on mismatch.
                      Recognised only in decoded form: the FA 00 cold jump
                      vector at 0xFFFE must be present.
+  - triumph_keihin_hex: Triumph Keihin TuneECU .hex container (hdr[0]=103);
+                     calibration footer, header[14:16], and trailer sums.
+  - suzuki_denso_m32r: Suzuki Denso M32R 1 MiB P-Flash; whole-image BE16 word
+                     sum == 0x5AA5, compensating word at 0xFFFF8.
+  - suzuki_denso_sh: Suzuki Denso SuperH (SH7052/SH7055) 256 KiB P-Flash;
+                     whole-image BE16 word sum == 0x5AA5, compensating word at
+                     0x3FFF8 (Hayabusa Gen 1 BB34BB51/BB34BB35; 32920-41G00
+                     D47ASE02 checksum-only).
+  - suzuki_denso_rh850: Suzuki Denso RH850 (R7F701201) 2 MiB P-Flash; Field 1
+                     CRC-16/CCITT-FALSE at 0x1FFAFE (BE16) plus Field 3
+                     sum32le == 0x5AA5A55A at 0x1FFEF8 and sum32be == 0x5AA55AA5
+                     at 0x1FFEFC; 0x1FFED4 OBD-II CVN constant is untouched.
+  - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
+  - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
+  - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
+                     big-endian 16-bit word sum mod 2^16, stored little-endian
+                     across three blocks: boot [0x00000, 0x01FFE) -> 0x01FFE,
+                     calibration [0x05000, 0x0AFFE) -> 0x0AFFE, application
+                     [0x0B000, 0x3FFFC) -> 0x3FFFE (excludes 0x3FFFC magic).
+                     Recognised via the 128-slot XC164CS JMPS (0xFA) vector
+                     table and 0x10000 trampoline; repair updates only 0x0AFFE
+                     and refuses corrupt boot/app or 0xAA00 bypass magic.
+  - walbro_tuneecu_hex: Walbro ECUA-1 (Benelli, TuneECU .hex, hdr[0]=104);
+                     34 valid_mod == 0 mType IDs across eAddr[55..60] and
+                     eBloc[60..66]. Verifies and repairs the 8-byte dual u32le
+                     container trailer while preserving header[0:28] verbatim;
+                     also reports the BE16 word sum over 0x10000..0x1FFFE that
+                     TuneECU synthesizes into a 0x1FFE0 flash frame during
+                     flashing (not stored inside the .hex file).
 
 The five marelli_* families are transcribed from disassembly of the closed
 GuzziDiag writers that ship in vendor/guzzidiag/tools/ (IAW7SMWriter V0.08,
@@ -119,28 +157,39 @@ def _crc16_modbus(img: bytes | bytearray, ranges: list[tuple[int, int]]) -> int:
     return crc
 
 
-def verify_yamaha_mt(img: bytes):
-    """Whole-image BE16 word-sum target 0x5AA5 (1 MB) / 0xE81F (896 KB)."""
-    img = bytes(img)
-    targets = {0x100000: 0x5AA5, 0xE0000: 0xE81F}
+YAMAHA_MT_TARGETS: dict[int, int] = {0x100000: 0x5AA5, 0xE0000: 0xE81F}
+
+
+def _yamaha_mt_layout(img: bytes | bytearray) -> tuple[int, int] | None:
+    """Return ``(checksum_offset, target)`` for a Yamaha MT image, else ``None``."""
     n = len(img)
-    if n not in targets or n % 2:
+    target = YAMAHA_MT_TARGETS.get(n)
+    if target is None or n % 2:
         return None
     if not all(0x30 <= img[n - 16 + i] <= 0x39 or 0x41 <= img[n - 16 + i] <= 0x5A for i in range(8)):
         return None
     if img[n - 12] != 0x59 or img[n - 6] != 0x64 or img[n - 5] != 0x02:
         return None
-    loc = n - 8
-    target = targets[n]
-    total = sum(_be16(img, i) for i in range(0, n, 2)) & 0xFFFF
+    return n - 8, target
+
+
+def verify_yamaha_mt(img: bytes):
+    """Whole-image BE16 word-sum target 0x5AA5 (1 MB) / 0xE81F (896 KB)."""
+    img = bytes(img)
+    layout = _yamaha_mt_layout(img)
+    if layout is None:
+        return None
+    n = len(img)
+    loc, target = layout
+    stored = _be16(img, loc)
     # The stored word is target - sum(every other word), so it is only equal to
     # the target when the rest of the image sums to zero.  Reporting the stored
     # word without the value it should have made every corrected image look
     # broken to anyone reading the fields, and `computed` is what the reference
     # implementation compares against.
     sum_without = sum(_be16(img, i) for i in range(0, n, 2) if i != loc) & 0xFFFF
+    total = (sum_without + stored) & 0xFFFF
     computed = (target - sum_without) & 0xFFFF
-    stored = _be16(img, loc)
     return {'algorithm': 'yamaha_mt', 'target': target, 'word_sum': total,
             'stored': stored, 'computed': computed, 'checksum_offset': loc,
             'ok': stored == computed}
@@ -153,16 +202,16 @@ def verify_yamaha_mt(img: bytes):
 #:
 #: A size alone is not an identity. 1 MiB is also a Denso calibration size - the
 #: two Hayabusa images in this repository are exactly that - so a size shared
-#: with other silicon needs its own evidence before the rule applies.  Getting
-#: that wrong is not cosmetic: the repairer rewrites a byte at end-8, and on
-#: those images end-8 is inside the calibration area, not a checksum field.
+#: with other silicon needs its own evidence before the rule applies, and every
+#: size must also match a known Honda Keihin checksum-slot layout before a byte
+#: is verified or rewritten (see ``_honda_checksum_layout``).
 HONDA_IMAGE_SCOPES: dict[int, int] = {
-    0x0C000: 0x00000,   # 48 KiB   CRF110F-class (KYK)
-    0x10000: 0x00000,   # 64 KiB   MSX125 K26-B13 / C31
-    0x20000: 0x00000,   # 128 KiB  K64 / KPP experimental reads
-    0x40000: 0x00000,   # 256 KiB  every 38770-* calibration
-    0x80000: 0x00000,   # 512 KiB  MKH / CBR1000RR MFL; also a Bosch MSE8 size
-    0xC0000: 0x10000,   # 768 KiB  KN6 - boundary stated in the source
+    0x0C000: 0x00000,   # 48 KiB   MSX125 K26-911 / 931 (M16C/R8C; slot at 0x7600)
+    0x10000: 0x00000,   # 64 KiB   MSX125 K26-B13 / C31, CRF110F KYK-D12 (slot at 0x0000)
+    0x20000: 0x00000,   # 128 KiB  experimental Honda reads (requires identity marker)
+    0x40000: 0x00000,   # 256 KiB  38770-* calibrations (0x3FFF8 / 0x3FFFC / 0x3FFE0)
+    0x80000: 0x00000,   # 512 KiB  MKH / MJE-TB1 / MKN-T11; also a Bosch MSE8 size
+    0xC0000: 0x10000,   # 768 KiB  KN6 (ADV350) - requires KN6 at end-0x80
 }
 
 #: Sizes that other silicon in this tree also uses, so a size match alone must
@@ -185,39 +234,139 @@ HONDA_ID_MARKERS: tuple[bytes, ...] = (b'MIKRTH',)
 HONDA_PART_PREFIXES: tuple[bytes, ...] = (b'38770-', b'38770_')
 
 
-def _honda_scope(img: bytes) -> tuple[int, str] | None:
+def _honda_keihin_id_at(
+    img: bytes | bytearray, off: int, *, nul_pad: bool = False
+) -> str | None:
+    """Return a 7-char uppercase-alnum Keihin ID + trailing space at ``off``."""
+    need = 10 if nul_pad else 8
+    if off < 0 or off + need > len(img):
+        return None
+    if img[off + 7] != 0x20:
+        return None
+    if nul_pad and img[off + 8:off + 10] != b'\x00\x00':
+        return None
+    tag = img[off:off + 7]
+    if not all(0x30 <= c <= 0x39 or 0x41 <= c <= 0x5A for c in tag):
+        return None
+    return bytes(tag).decode('ascii')
+
+
+def _honda_scope(img: bytes | bytearray) -> tuple[int, str] | None:
     """Where a Honda Keihin byte sum starts, or ``None`` if this is not one.
 
-    The arithmetic is the same at every size - one byte at end-8 makes the byte
-    sum zero modulo 256 - so the only question is which images it applies to.
-    Three tiers, narrowest first:
+    Narrowest tiers first:
 
-    * the two documented models keep their stated boundary and their own ID
-      bytes (X-ADV ``MKH``, ADV350 ``KN6``);
-    * a size nobody else in this tree uses is enough by itself (48 KiB to
-      768 KiB, the 38770-* calibration sizes);
-    * a size shared with another silicon family needs a 38770-* part string in
-      the image before the rule is applied at all.
+    * X-ADV 750 (512 KiB, ``MKH`` marker) and ADV350 (768 KiB, ``KN6`` at
+      ``end - 0x80``; unmatched 768 KiB buffers return ``None``);
+    * shared sizes (256 KiB, 512 KiB, 1 MiB) and uncorroborated 128 KiB reads
+      require ``MIKRTH`` or a ``38770[-_]`` part marker;
+    * 48 KiB and 64 KiB M16C/R8C images require the Keihin calibration header
+      (7 uppercase-alnum ASCII bytes + ``b' \\x00\\x00'``) at ``0x7601``
+      (preceded by 8 ``0xFF`` bytes) or ``0x0001`` respectively.
 
-    An image that cannot be identified gets ``None`` rather than a verdict: on a
-    file it cannot place, this module has no business rewriting end-8.
+    Note: passing ``_honda_scope`` checks size and identity only; callers that
+    verify or edit bytes must also pass ``_honda_checksum_layout`` so no
+    non-Honda tail, blank buffer, or vector table is ever overwritten.
     """
     n = len(img)
     if n == 0x80000 and img.find(b'MKH') >= 0:      # X-ADV 750
         return 0x00000, 'X-ADV 750'
-    if n == 0xC0000 and img[n - 0x80:n - 0x7D] == b'KN6':   # ADV350
-        return 0x10000, 'ADV350'
-    if n in HONDA_IDENTITY_SIZES:
+    if n == 0xC0000:                                # ADV350 (marker required)
+        if img[n - 0x80:n - 0x7D] == b'KN6':
+            return 0x10000, 'ADV350'
+        return None
+    if n in HONDA_IDENTITY_SIZES or n == 0x20000:
         identified = _honda_identity(img)
         if identified is None:
             return None
         return HONDA_IMAGE_SCOPES.get(n, 0x00000), f'Honda Keihin ({identified})'
-    if n in HONDA_IMAGE_SCOPES:
-        return HONDA_IMAGE_SCOPES[n], 'Honda Keihin (general rule)'
+    if n == 0x0C000:
+        kid = _honda_keihin_id_at(img, 0x7601, nul_pad=True)
+        if kid is not None and img[0x75F8:0x7600] == b'\xFF' * 8:
+            return 0x00000, f'Honda Keihin ({kid})'
+        return None
+    if n == 0x10000:
+        kid = _honda_keihin_id_at(img, 0x0001, nul_pad=True)
+        if kid is not None:
+            return 0x00000, f'Honda Keihin ({kid})'
+        return None
     return None
 
 
-def _honda_identity(img: bytes) -> str | None:
+def _honda_checksum_layout(img: bytes | bytearray) -> tuple[int, str] | None:
+    """Resolve ``(checksum_offset, layout_name)`` from structural layout, or ``None``.
+
+    Refuses blank single-byte images, unmatched tails, and ambiguous all-0xFF
+    256 KiB tails where 0x3FFFC vs 0x3FFF8 cannot be distinguished safely.
+    """
+    n = len(img)
+    if n < 0x0C000 or img == img[0:1] * n:
+        return None
+    if n == 0x0C000:
+        if (
+            img[0x75F8:0x7600] == b'\xFF' * 8
+            and _honda_keihin_id_at(img, 0x7601, nul_pad=True) is not None
+        ):
+            return 0x7600, 'm16c-cal-header-0x7600'
+        return None
+    if n == 0x10000:
+        if _honda_keihin_id_at(img, 0x0001, nul_pad=True) is not None:
+            return 0x0000, 'm16c-cal-header-0x0000'
+        return None
+
+    # Half-populated 1 MiB reads (e.g. VFR1200F MGE, CBR250RR K64-N01/N04) carry
+    # an all-0xFF upper 512 KiB; the real checksum sits at 0x7FFF8, not 0xFFFF8.
+    end = n // 2 if (n == 0x100000 and img[0x80000:] == b'\xFF' * 0x80000) else n
+
+    # 1. [FF*8][cs][FF*3][AA*4] at active block end (handles cs == 0xFF, e.g. MGE-773;
+    #    rejects anomalous non-FF bytes such as K64-R02 0x7FFF9 == 0x40).
+    if (
+        img[end - 16:end - 8] == b'\xFF' * 8
+        and img[end - 7:end - 4] == b'\xFF' * 3
+        and img[end - 4:end] == b'\xAA' * 4
+    ):
+        return end - 8, ('tail-end-8-aaaa' if end == n else 'half-tail-end-8-aaaa')
+
+    if end != n:
+        return None
+
+    # 2. 256 KiB early CBR600RR MEE-612/622 & NL3-750: Keihin ID at 0x3FFC2,
+    #    0x16 bytes of 0xFF, checksum at 0x3FFE0, then 0x1F bytes of 0xFF.
+    if (
+        n == 0x40000
+        and _honda_keihin_id_at(img, end - 0x3E) is not None
+        and img[end - 0x36:end - 0x20] == b'\xFF' * 0x16
+        and img[end - 0x1F:end] == b'\xFF' * 0x1F
+    ):
+        return end - 0x20, 'tail-end-32-ff'
+
+    # 3. 256 KiB images with a Keihin ID at 0x3FFDE and 0xFF trailer (no AAAA):
+    #    2004-2005 CBR1000RR MEL stores the checksum at 0x3FFFC, whereas
+    #    2012+ MGP/MJC stores it at 0x3FFF8. When 0x3FFE6..0x40000 is all 0xFF
+    #    (checksum byte happens to equal 0xFF), only disambiguate families whose
+    #    slot is documented; refuse unknown prefixes (e.g. MEE-F02) rather than
+    #    guessing between 0x3FFFC and 0x3FFF8.
+    if n == 0x40000:
+        tail_id = _honda_keihin_id_at(img, end - 0x22)
+        if (
+            tail_id is not None
+            and img[end - 0x1A:end - 4] == b'\xFF' * 0x16
+            and img[end - 3:end] == b'\xFF' * 3
+        ):
+            if img[end - 4] != 0xFF or tail_id.startswith('MEL'):
+                return end - 4, 'tail-end-4-ff'
+            if tail_id.startswith(('MGP', 'MJC')):
+                return end - 8, 'tail-end-8-ff'
+            return None
+
+    # 4. Standard [FF*8][cs][FF*7] tail (MGP/MJC with cs != 0xFF, MGZ, MJE,
+    #    MJW, MKH, MKN, ADV350).
+    if img[end - 16:end - 8] == b'\xFF' * 8 and img[end - 7:end] == b'\xFF' * 7:
+        return end - 8, 'tail-end-8-ff'
+    return None
+
+
+def _honda_identity(img: bytes | bytearray) -> str | None:
     """The marker that says this image is a Keihin calibration, or ``None``."""
     for marker in HONDA_ID_MARKERS:
         if marker in img:
@@ -233,17 +382,42 @@ def _honda_identity(img: bytes) -> str | None:
 
 
 def verify_honda_keihin(img: bytes):
-    """Byte at end-8 makes the byte sum 0 mod 256 (scope resolved per size)."""
+    """Verify the single-byte modulo-256 sum at the resolved Honda Keihin slot."""
     img = bytes(img)
     scope = _honda_scope(img)
     if scope is None:
         return None
+    resolved = _honda_checksum_layout(img)
+    if resolved is None:
+        return None
     start, name = scope
-    n = len(img)
-    s = sum(img[start:n]) & 0xFF
+    off, layout = resolved
+    s = sum(img[start:len(img)]) & 0xFF
     return {'algorithm': 'honda_keihin', 'model': name, 'byte_sum_mod256': s,
-            'scope_start': start, 'stored': img[n - 8], 'checksum_offset': n - 8,
-            'ok': s == 0}
+            'scope_start': start, 'stored': img[off], 'checksum_offset': off,
+            'checksum_layout': layout, 'ok': s == 0}
+
+
+BOSCH_MSE8_BLOCK_SIZE = 0x40000
+BOSCH_MSE8_FOOTER_REL = 0x3FFE0
+BOSCH_MSE8_CRC_REL = 0x3FFF8
+BOSCH_MSE8_FOOTER_SIG = bytes.fromhex('1234567812341008')
+BOSCH_MSE8_XOR = 0xA18AFC77
+
+BOSCH_MG1_SEED = 0x533F71C8
+BOSCH_MG1_STEP = 0x40000
+BOSCH_MG1_FILL_LEN = 0x15C
+BOSCH_MG1_HEAD = bytes.fromhex('DEADBEEF')
+BOSCH_MG1_FILL = bytes.fromhex('12345678')
+BOSCH_MG1_MSE8_FOOTER = bytes.fromhex('12341008')
+
+DELLORTO_IMAGE_SIZE = 0xC0000
+DELLORTO_BLOCK_START = 0x80000
+DELLORTO_CHECKSUM_OFFSET = 0x921FE
+DELLORTO_PART_PREFIX = b'JL'
+DELLORTO_SIGNATURE = b'DellOrto 32bit Engine Management System'
+
+QH250_IMAGE_SIZE = 0x140000
 
 
 def verify_bosch_mse6(img: bytes, scan_start=0x140000, scan_end=0x140400):
@@ -251,15 +425,17 @@ def verify_bosch_mse6(img: bytes, scan_start=0x140000, scan_end=0x140400):
     img = bytes(img)
     records = []
     limit = min(scan_end, len(img) - 16)
-    for off in range(scan_start, limit + 1, 2):
+    for off in range(scan_start, limit + 1, 4):
         cs, ncs = _be32(img, off + 8), _be32(img, off + 12)
         if cs ^ ncs != 0xFFFFFFFF:
             continue
         start, end = _be32(img, off), _be32(img, off + 4)
         if not (0 <= start < end < len(img) and end - start >= 0x1000):
             continue
-        stop = end if (end - start) % 2 == 1 else min(end + 1, len(img) - 1)
-        computed = sum(_be16(img, i) for i in range(start, stop, 2)) & 0xFFFFFFFF
+        # Matches upstream bosch_mse6_checksum.py / bosch-mse6.js:
+        # ``for off in range(start, end, 2)`` (odd inclusive end includes the
+        # word ending at ``end``; even end never reads a byte past ``end``).
+        computed = sum(_be16(img, i) for i in range(start, end, 2)) & 0xFFFFFFFF
         records.append({'algorithm': 'bosch_mse6', 'record_offset': off,
                         'start': start, 'end': end, 'stored': cs,
                         'computed': computed, 'ok': cs == computed})
@@ -269,15 +445,18 @@ def verify_bosch_mse6(img: bytes, scan_start=0x140000, scan_end=0x140400):
 def verify_bosch_mse8(img: bytes):
     """256 KB cal block via footer signature at block+0x3FFE0; CRC32 ^ 0xA18AFC77 at +0x3FFF8."""
     img = bytes(img)
-    for base in range(0, len(img) - 0x40000 + 1, 0x40000):
-        footer = img[base + 0x3FFE0:base + 0x40000]
-        stored = _be32(img, base + 0x3FFF8)
-        if stored == 0 and not any(footer):   # no signature and no CRC: not a cal block
-            continue
-        computed = (zlib.crc32(img[base:base + 0x3FFF8]) ^ 0xA18AFC77) & 0xFFFFFFFF
-        return {'algorithm': 'bosch_mse8', 'block': base,
-                'checksum_offset': base + 0x3FFF8, 'stored': stored,
-                'computed': computed, 'ok': stored == computed}
+    pos = img.find(BOSCH_MSE8_FOOTER_SIG)
+    while pos != -1:
+        base = pos - BOSCH_MSE8_FOOTER_REL
+        if base >= 0 and base + BOSCH_MSE8_BLOCK_SIZE <= len(img):
+            stored = _be32(img, base + BOSCH_MSE8_CRC_REL)
+            computed = (
+                zlib.crc32(img[base:base + BOSCH_MSE8_CRC_REL]) ^ BOSCH_MSE8_XOR
+            ) & 0xFFFFFFFF
+            return {'algorithm': 'bosch_mse8', 'block': base,
+                    'checksum_offset': base + BOSCH_MSE8_CRC_REL, 'stored': stored,
+                    'computed': computed, 'ok': stored == computed}
+        pos = img.find(BOSCH_MSE8_FOOTER_SIG, pos + 1)
     return None
 
 
@@ -285,38 +464,53 @@ def verify_bosch_mg1(img: bytes):
     """DEADBEEF blocks on 256 KB boundaries; custom-init CRC-32 == zlib.crc32(block, 0x533F71C8)."""
     img = bytes(img)
     records = []
-    fill = b'\x12\x34\x56\x78' * 0x57
-    for base in range(0, len(img) - 0x400, 0x40000):
-        if img[base:base + 4] != b'\xDE\xAD\xBE\xEF':
-            continue
-        end = min(base + 0x40000 - 4, len(img) - 4)
-        while end > base + 0x15C and img[end - 0x15C:end] != fill:
-            end -= 2
-        if end <= base + 0x15C or img[end - 0x15C:end] != fill:
-            continue
-        stored = _be32(img, end)
-        computed = zlib.crc32(img[base:end], 0x533F71C8) & 0xFFFFFFFF
-        records.append({'algorithm': 'bosch_mg1', 'block': base, 'crc_offset': end,
-                        'stored': stored, 'computed': computed, 'ok': stored == computed})
+    pos = img.find(BOSCH_MG1_FILL)
+    while pos != -1:
+        end = pos
+        while img[end:end + 4] == BOSCH_MG1_FILL:
+            end += 4
+        if (
+            end - pos == BOSCH_MG1_FILL_LEN
+            and end + 4 <= len(img)
+            and img[end:end + 4] != BOSCH_MG1_MSE8_FOOTER
+        ):
+            base = (pos // BOSCH_MG1_STEP) * BOSCH_MG1_STEP
+            while base >= 0 and img[base:base + 4] != BOSCH_MG1_HEAD:
+                base -= BOSCH_MG1_STEP
+            if base >= 0:
+                stored = _be32(img, end)
+                computed = zlib.crc32(img[base:end], BOSCH_MG1_SEED) & 0xFFFFFFFF
+                records.append({'algorithm': 'bosch_mg1', 'block': base,
+                                'crc_offset': end, 'stored': stored,
+                                'computed': computed, 'ok': stored == computed})
+        pos = img.find(BOSCH_MG1_FILL, max(end, pos + 1))
     return records
 
 
 def verify_dellorto(img: bytes):
     """BE16 one's complement of byte sum 0x80000..0x921FD at 0x921FE."""
     img = bytes(img)
-    if len(img) < 0x92200 or b'DellOrto 32bit Engine Management System' not in img[0x80000:0x921FE]:
+    if (
+        len(img) != DELLORTO_IMAGE_SIZE
+        or img[DELLORTO_BLOCK_START:DELLORTO_BLOCK_START + 2] != DELLORTO_PART_PREFIX
+        or DELLORTO_SIGNATURE not in img
+    ):
         return None
-    s = sum(img[0x80000:0x921FE]) & 0xFFFF
-    stored = _be16(img, 0x921FE)
+    s = sum(img[DELLORTO_BLOCK_START:DELLORTO_CHECKSUM_OFFSET]) & 0xFFFF
+    stored = _be16(img, DELLORTO_CHECKSUM_OFFSET)
     computed = (~s) & 0xFFFF
-    return {'algorithm': 'dellorto', 'checksum_offset': 0x921FE,
+    return {'algorithm': 'dellorto', 'checksum_offset': DELLORTO_CHECKSUM_OFFSET,
             'stored': stored, 'computed': computed, 'ok': stored == computed}
 
 
 def verify_qh250(img: bytes):
     """BE16 words 0x0000..0x7FEF sum to 0; checksum at 0x7FEE; block ends 55 54 AA 45."""
     img = bytes(img)
-    if len(img) < 0x8000 or img[0:2] != b'\xAA\xAA' or img[0x7FFC:0x8000] != b'\x55\x54\xAA\x45':
+    if (
+        len(img) != QH250_IMAGE_SIZE
+        or img[0:2] != b'\xAA\xAA'
+        or img[0x7FFC:0x8000] != b'\x55\x54\xAA\x45'
+    ):
         return None
     total = sum(_be16(img, i) for i in range(0, 0x7FF0, 2)) & 0xFFFF
     return {'algorithm': 'qh250', 'checksum_offset': 0x7FEE,
@@ -749,11 +943,13 @@ def repair_marelli_15x(img: bytes) -> bytes:
     """Rewrite only the correction word at 0xBFFE with the writer's own
     formula ``(old + target - sum) & 0xFFFF`` (0x403926..0x403999), which
     makes the sum equal the target without touching the target itself.
-    The marker is not touched: the writer rejects a file that lacks it
-    rather than repairing it."""
+    Refuses images of the wrong size or without the FA 00 cold jump vector
+    at 0xFFFE: the writer rejects both before touching the checksum."""
     img = bytearray(img)
     if len(img) != IAW15X_IMAGE_SIZE:
         raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
+    if img[IAW15X_MARKER_OFFSET:IAW15X_MARKER_OFFSET + 2] != IAW15X_MARKER:
+        raise ValueError('15x image lacks the FA 00 cold jump vector at 0xFFFE')
     computed = _iaw15x_sum(bytes(img))
     target = _be16(img, IAW15X_TARGET_OFFSET)
     if computed != target:
@@ -767,38 +963,45 @@ def repair_marelli_15x(img: bytes) -> bytes:
 
 def repair_yamaha_mt(img: bytes) -> bytes:
     """Write the checksum word, or refuse an image that is not a Yamaha MT one."""
-    img = bytearray(img)
-    n = len(img)
-    targets = {0x100000: 0x5AA5, 0xE0000: 0xE81F}
-    if n not in targets:
+    buf = bytearray(img)
+    n = len(buf)
+    if n not in YAMAHA_MT_TARGETS:
         # Indexing the target table by size without checking it raised KeyError
         # for every other image, which is a crash rather than a refusal.
         raise ValueError(
             f"a {n}-byte image is not a Yamaha MT image; the two sizes this "
             "checksum is confirmed for are 1 MiB (0x5AA5) and 896 KiB (0xE81F)")
-    loc = n - 8
-    base = sum(_be16(img, i) for i in range(0, n, 2) if i != loc) & 0xFFFF
-    v = (targets[n] - base) & 0xFFFF
-    img[loc], img[loc + 1] = v >> 8, v & 0xFF
-    return bytes(img)
+    layout = _yamaha_mt_layout(buf)
+    if layout is None:
+        raise ValueError(
+            "image is not a Yamaha MT image; expected an 8-char alphanumeric "
+            "software ID with 'Y' at end-12 and trailer bytes 64 02 at end-6")
+    loc, target = layout
+    base = sum(_be16(buf, i) for i in range(0, n, 2) if i != loc) & 0xFFFF
+    v = (target - base) & 0xFFFF
+    buf[loc], buf[loc + 1] = v >> 8, v & 0xFF
+    return bytes(buf)
 
 
 def repair_honda_keihin(img: bytes) -> bytes:
-    """Rewrite the single end-8 byte so the byte sum returns to zero.
+    """Rewrite the structurally resolved Honda Keihin checksum byte so the sum is 0.
 
-    Only that one byte at end-8 is touched, and only for an image whose size is
-    a known Honda calibration size. The checksum byte sits inside an 0xFF run at
-    the tail on factory reads, so the repair cannot land on program code.
+    Only the single byte returned by ``_honda_checksum_layout`` is touched.
+    Blank images, unidentified sizes, and files whose tail/header does not match
+    a known Honda Keihin layout are returned untouched.
     """
-    img = bytearray(img)
-    scope = _honda_scope(img)
+    buf = bytearray(img)
+    scope = _honda_scope(buf)
     if scope is None:
-        return bytes(img)
+        return bytes(buf)
+    resolved = _honda_checksum_layout(buf)
+    if resolved is None:
+        return bytes(buf)
     start, _name = scope
-    n = len(img)
-    img[n - 8] = 0
-    img[n - 8] = (-sum(img[start:n])) & 0xFF
-    return bytes(img)
+    off, _layout = resolved
+    buf[off] = 0
+    buf[off] = (-sum(buf[start:len(buf)])) & 0xFF
+    return bytes(buf)
 
 
 def repair_bosch_mse6(img: bytes, scan_start=0x140000, scan_end=0x140400) -> bytes:
@@ -829,17 +1032,23 @@ def repair_bosch_mg1(img: bytes) -> bytes:
 
 
 def repair_dellorto(img: bytes) -> bytes:
-    img = bytearray(img)
-    s = sum(img[0x80000:0x921FE]) & 0xFFFF
-    img[0x921FE:0x92200] = ((~s) & 0xFFFF).to_bytes(2, 'big')
-    return bytes(img)
+    raw = bytes(img)
+    if verify_dellorto(raw) is None:
+        return raw
+    buf = bytearray(raw)
+    s = sum(buf[DELLORTO_BLOCK_START:DELLORTO_CHECKSUM_OFFSET]) & 0xFFFF
+    buf[DELLORTO_CHECKSUM_OFFSET:DELLORTO_CHECKSUM_OFFSET + 2] = ((~s) & 0xFFFF).to_bytes(2, 'big')
+    return bytes(buf)
 
 
 def repair_qh250(img: bytes) -> bytes:
-    img = bytearray(img)
-    others = sum(_be16(img, i) for i in range(0, 0x7FF0, 2) if i != 0x7FEE) & 0xFFFF
-    img[0x7FEE:0x7FF0] = ((-others) & 0xFFFF).to_bytes(2, 'big')
-    return bytes(img)
+    raw = bytes(img)
+    if verify_qh250(raw) is None:
+        return raw
+    buf = bytearray(raw)
+    others = sum(_be16(buf, i) for i in range(0, 0x7FF0, 2) if i != 0x7FEE) & 0xFFFF
+    buf[0x7FEE:0x7FF0] = ((-others) & 0xFFFF).to_bytes(2, 'big')
+    return bytes(buf)
 
 
 def repair_italjet_suzuki(img: bytes) -> bytes:
@@ -866,6 +1075,168 @@ def repair_continental_m3c(img: bytes) -> bytes:
     return bytes(img)
 
 
+def _is_triumph_keihin_candidate(img: bytes | bytearray | memoryview) -> bool:
+    if len(img) < 34:
+        return False
+    magic = int.from_bytes(img[:4], 'little')
+    return (magic & 0xFFFFFFF0) == 0x18041360 and img[0] == 103
+
+
+def verify_triumph_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
+    """Verify a Triumph Keihin TuneECU ``.hex`` container (header type 103)."""
+    if not _is_triumph_keihin_candidate(img):
+        return []
+    from .xdfs.triumph import triumph_keihin as tk
+
+    try:
+        report = tk.verify_checksums(bytes(img))
+    except ValueError:
+        return []
+    rec = report.as_dict()
+    rec['checksum_offset'] = (
+        report.plaintext_checksum_spans[0][0]
+        if report.plaintext_checksum_spans
+        else 14
+    )
+    return [rec]
+
+
+def repair_triumph_keihin_hex(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair calibration footer, header[14:16], and trailer sums on a ``.hex``."""
+    raw = bytes(img)
+    if not _is_triumph_keihin_candidate(raw):
+        return raw
+    from .xdfs.triumph import triumph_keihin as tk
+
+    try:
+        return tk.repair_checksums(raw)
+    except ValueError:
+        return raw
+
+
+def verify_suzuki_denso_m32r(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify the 0xFFFF8 BE16 sum-to-0x5AA5 checksum on a 1 MiB Suzuki M32R dump."""
+    from . import suzuki_denso as sd
+
+    return sd.checksum_record(img)
+
+
+def repair_suzuki_denso_m32r(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair the 0xFFFF8 BE16 checksum word on a 1 MiB Suzuki Denso M32R dump."""
+    from . import suzuki_denso as sd
+
+    return sd.repair_checksum(img)
+
+
+def verify_suzuki_denso_sh(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify the 0x3FFF8 BE16 sum-to-0x5AA5 checksum on a 256 KiB Suzuki SH dump."""
+    from . import suzuki_denso_sh as sds
+
+    return sds.checksum_record(img)
+
+
+def repair_suzuki_denso_sh(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair the 0x3FFF8 BE16 checksum word on a 256 KiB Suzuki Denso SH dump."""
+    from . import suzuki_denso_sh as sds
+
+    return sds.repair_checksum(img)
+
+
+def verify_suzuki_denso_rh850(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify Field 1 CRC-16 and Field 3a/3b 32-bit sums on a 2 MiB Suzuki RH850 dump."""
+    from . import suzuki_denso_rh850 as sdr
+
+    return sdr.checksum_record(img)
+
+
+def repair_suzuki_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair Field 1 (0x1FFAFE) and Field 3 (0x1FFEF8..0x1FFEFF) on a plaintext 2 MiB RH850 dump."""
+    from . import suzuki_denso_rh850 as sdr
+
+    return sdr.repair_checksum(img)
+
+
+def verify_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
+    """Verify a KTM Keihin TuneECU ``.hex`` container (header type 97)."""
+    from . import ktm_keihin as kk
+
+    return kk.checksum_record(img)
+
+
+def repair_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair calibration footer (``cal_end - 2``) and trailer sums on a KTM ``.hex``."""
+    from . import ktm_keihin as kk
+
+    return kk.repair_checksum_safe(img)
+
+
+def verify_sagem_tuneecu_hex(img: bytes | bytearray | memoryview) -> list[dict]:
+    """Verify a Sagem MC1000/MC2000 TuneECU ``.hex`` container (header type 100)."""
+    from . import sagem_tuneecu as st
+
+    return st.checksum_record(img)
+
+
+def repair_sagem_tuneecu_hex(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair ``header[14:16]`` and trailer sums on a Sagem TuneECU ``.hex``."""
+    from . import sagem_tuneecu as st
+
+    return st.repair_checksum_safe(img)
+
+
+def verify_delphi_mt05_2(img: bytes | bytearray | memoryview) -> list[dict]:
+    """Verify boot/calibration/application checksums on a 256 KiB Delphi MT05.2 dump."""
+    from . import delphi_mt05 as mt05
+
+    return mt05.checksum_records(img)
+
+
+def repair_delphi_mt05_2(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair only the 0x0AFFE LE16 calibration checksum on a 256 KiB Delphi MT05.2 dump."""
+    from . import delphi_mt05 as mt05
+
+    return mt05.repair_checksum_safe(img)
+
+
+def verify_walbro_tuneecu_hex(img: bytes | bytearray | memoryview) -> list[dict]:
+    """Verify a Walbro ECUA-1 (Benelli) TuneECU ``.hex`` container (header type 104)."""
+    from . import walbro_tuneecu as wt
+
+    return wt.checksum_record(img)
+
+
+def repair_walbro_tuneecu_hex(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair the dual ``u32le`` trailer sums on a Walbro ECUA-1 TuneECU ``.hex``."""
+    from . import walbro_tuneecu as wt
+
+    return wt.repair_checksum_safe(img)
+
+
+_TUNEECU_HEX_FAMILIES = (
+    'triumph_keihin_hex',
+    'ktm_keihin_hex',
+    'sagem_tuneecu_hex',
+    'walbro_tuneecu_hex',
+)
+
+
+def _compare_view(family: str, data: bytes) -> bytes | None:
+    if family not in _TUNEECU_HEX_FAMILIES:
+        return data
+    from .xdfs.triumph import triumph_keihin as tk
+
+    try:
+        return tk.decrypt(data)
+    except ValueError:
+        return None
+
+
+_DEFAULT_SOURCE = (
+    'https://github.com/NetworkDir/moto-ecu-checksum/tree/'
+    '0849357fbdee09779a8b1a910ee3cc29e03325e3'
+)
+
+
 REPAIRERS = {
     'yamaha_mt': repair_yamaha_mt,
     'honda_keihin': repair_honda_keihin,
@@ -878,6 +1249,14 @@ REPAIRERS = {
     'continental_m3c': repair_continental_m3c,
     'marelli_7sm': repair_marelli_7sm,
     'marelli_15x': repair_marelli_15x,
+    'triumph_keihin_hex': repair_triumph_keihin_hex,
+    'suzuki_denso_m32r': repair_suzuki_denso_m32r,
+    'suzuki_denso_sh': repair_suzuki_denso_sh,
+    'suzuki_denso_rh850': repair_suzuki_denso_rh850,
+    'ktm_keihin_hex': repair_ktm_keihin_hex,
+    'sagem_tuneecu_hex': repair_sagem_tuneecu_hex,
+    'delphi_mt05_2': repair_delphi_mt05_2,
+    'walbro_tuneecu_hex': repair_walbro_tuneecu_hex,
 }
 
 
@@ -893,6 +1272,14 @@ VERIFIERS = {
     'continental_m3c': verify_continental_m3c,
     'marelli_7sm': verify_marelli_7sm,
     'marelli_15x': verify_marelli_15x,
+    'triumph_keihin_hex': verify_triumph_keihin_hex,
+    'suzuki_denso_m32r': verify_suzuki_denso_m32r,
+    'suzuki_denso_sh': verify_suzuki_denso_sh,
+    'suzuki_denso_rh850': verify_suzuki_denso_rh850,
+    'ktm_keihin_hex': verify_ktm_keihin_hex,
+    'sagem_tuneecu_hex': verify_sagem_tuneecu_hex,
+    'delphi_mt05_2': verify_delphi_mt05_2,
+    'walbro_tuneecu_hex': verify_walbro_tuneecu_hex,
 }
 
 #: Families whose checksum is computed by the official writer and *sent in the
@@ -914,13 +1301,22 @@ ALGORITHM_METADATA = {
         'caveat': 'Only the whole-image 16-bit word sum at end-8 is updated; cryptographic signatures and fitment are not verified.',
     },
     'honda_keihin': {
-        'label': 'Honda Keihin modern (X-ADV 750 / ADV350 end-8 byte sum)',
-        'tested': ('Honda X-ADV 750 2019 (MKH), ADV350 2024 (KN6), '
-                   'and 48 more factory images across 25 part numbers, 48 KiB '
-                   'to 1 MiB: 50 of 52 sum to zero, 48 are certified after the '
-                   'identity check (2 of those sizes are shared with other '
-                   'silicon, and one Honda image carries no marker)'),
-        'caveat': 'Only the single modulo-256 checksum byte at end-8 is updated; ECU fitment is not verified.',
+        'label': 'Honda Keihin (layout-resolved single-byte modulo-256 sum)',
+        'tested': ('Checked against 90 public GPL-3.0 Honda Keihin binaries '
+                   '(including all 52 entries in catalog/honda_keihin_corpus.json '
+                   'and two stock-vs-modified VFR1200F 38770-MGE-773 pairs), '
+                   'plus ADV350 (KN6, 768 KiB): 79/90 match a layout (77 ok, '
+                   '2 non-zero sum: MFL-631 and NL3-750) — 59 end-8, 7 '
+                   'half-populated 1 MiB at 0x7FFF8, 5 early MEL at 0x3FFFC, '
+                   '3 MEE/NL3 at 0x3FFE0, 2 K26-911/931 at 0x7600, 3 '
+                   'K26-B13/C31/KYK-D12 at 0x0000; 11/90 are refused/out-of-scope '
+                   '(6 × 56 KiB, 1 × 96 KiB K0F-A01, 2 markerless 256 KiB, '
+                   'ambiguous MEE-F02, anomalous K64-R02).'),
+        'caveat': ('Only the single structurally resolved modulo-256 checksum byte '
+                   'is updated. No live-ECU flash or boot acceptance is claimed; '
+                   'K26-911/931 (0x7600) is inferred from the K26-911 vs K26-931 '
+                   'factory pair and matching Keihin calibration-header layout '
+                   'rather than a flashed-ECU test. ECU fitment is not verified.'),
     },
     'bosch_mse6': {
         'label': 'Bosch MSE6.0 ([start][end][cs][~cs] 16-bit word sum)',
@@ -955,6 +1351,12 @@ ALGORITHM_METADATA = {
     'continental_m3c': {
         'label': 'Continental M3C MC9S12X (FFFFFFFF banked CRC-16/MODBUS)',
         'tested': 'Husqvarna TE300i 2020 (KM557EU2025002)',
+        'confirmation': (
+            'independently matched against hardlinetek/OpenM3C@9d175f65 '
+            '(crates/m3c-core/src/checksum.rs, checked by upstream against '
+            'KM557EU2125101.bin and Flex; no license declared, consulted under '
+            'docs/EXTERNAL_MOTORCYCLE_RESEARCH.md standing policy)'
+        ),
         'caveat': 'Updates FFFFFFFF-prefixed banked segment CRC-16 words only; boot/security signatures are not verified.',
     },
     'marelli_7sm': {
@@ -1026,6 +1428,244 @@ ALGORITHM_METADATA = {
             'not decoded here. Confirm on two images before treating a repair as authoritative.'
         ),
     },
+    'triumph_keihin_hex': {
+        'label': 'Triumph Keihin TuneECU .hex (ValidMod + BE16 calibration sum + header[14:16] + dual u32le trailer)',
+        'tested': (
+            'bundled 20207Map.hex (Daytona 675 VIN 294378-323544, eAddr[25], typT=40, '
+            'SHA-256 33617bfe541972d40cbf10700c54cd9ed7d4e3179f10b3e7e37156fd10b301cf) '
+            'plus synthetic edit/corruption, ValidMod indirect/range-sum, 0x30000 window, '
+            'and cal_end split-mode round-trips across all 22 admitted eAddr rows'
+        ),
+        'confirmation': (
+            'clean-room derivation from AGroupOfBears/OpenShimFTDI@998e2f01874f147b0829d4fdfb1481591c644255 '
+            '(GPL-3.0, Tune.cs / IMap.cs / ISOMain.cs, incl. Tune258 mType/eBloc and chkMap); '
+            'verified against bundled 20207Map.hex '
+            '(cal 0x10C3, fw 0x688F, trailer 0x016CD88F / 0x00289C69)'
+        ),
+        'caveat': (
+            'Admits 543 of 545 Triumph Keihin (hdr[0]=103) map IDs across 22 eAddr rows '
+            '(16..28, 30, 32..39): 165 valid_mod == 0 in 0x50000..0x60000, 51 valid_mod == 0 '
+            'in 0x30000..0x40000, and 327 ValidMod != 0 (128 indirect-pointer classes 1/3/4/5 '
+            'excl. 20256Map, plus 199 range-sum classes 8..12) in 0x50000..0x60000. Only '
+            'eAddr[25] has a bundled real binary in this repository; all other 21 rows (520 IDs) '
+            'are synthetic-verified only. Refuses 20256Map (0x02561954), eAddr[29] race-kit (1 ID), '
+            'invalid/colliding ValidMod pointers, KTM hdr[0]=97, Sagem, Walbro, firmware-corrupted '
+            'files, and non-zero >=12,292-byte trim suffixes. Spans are reported in '
+            'decrypted-container space because the container uses CBC-like XOR obfuscation. '
+            'Offline only; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/AGroupOfBears/OpenShimFTDI/tree/'
+            '998e2f01874f147b0829d4fdfb1481591c644255'
+        ),
+    },
+    'suzuki_denso_m32r': {
+        'label': 'Suzuki Denso M32R 1 MiB (BE16 whole-image word sum == 0x5AA5, word at 0xFFFF8)',
+        'tested': (
+            'verified sum16 == 0x5AA5 across 17 unique upstream 1 MiB stock ECU IDs in '
+            'mkorkalo/BusaECUeditor@0a6088e1 (Hayabusa Gen 2 DJ18SE11 K8.bin '
+            'SHA-256 11d3e9d0e5a900c3903287a3580b54ade57d27f21e783c156e642c2ef6721189 '
+            '@0xFFFF8=0x710D, B-King DJ47SE01/20, GSX-R600/750/1000 K7-L1); '
+            'bundled docs/STOCK ECU OPEN.bin differs from K8.bin by 2 bytes '
+            '(0x04069/0x04761 0x80->0x9A, sum16=0x5AD9=0x5AA5+0x34, stored 0x710D)'
+        ),
+        'confirmation': (
+            'clean-room derivation from mkorkalo/BusaECUeditor@0a6088e128c1887bb014619a1179b83d26cd3e61 '
+            '(GPL-3.0-or-later, Common/main.vb M32R flash checksum at 0xFFFF8 targeting 0x5AA5)'
+        ),
+        'caveat': (
+            'Requires exact 1 MiB size, non-blank header, six trailing 0xFF bytes at '
+            '0xFFFFA..0xFFFFF, and one of the 26 known DJ*SE* ASCII ECU IDs at 0xFFFF0..0xFFFF7. '
+            'Rewrites only the 2-byte word at 0xFFFF8. Offline only; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/mkorkalo/BusaECUeditor/tree/'
+            '0a6088e128c1887bb014619a1179b83d26cd3e61'
+        ),
+    },
+    'suzuki_denso_sh': {
+        'label': 'Suzuki Denso SH7052/SH7055 256 KiB (BE16 whole-image word sum == 0x5AA5, word at 0x3FFF8)',
+        'tested': (
+            'verified sum16 == 0x5AA5 across all 3 real 256 KiB stock dumps (none bundled): '
+            'Hayabusa Gen 1 EU BB34BB51 (G1BusaEUdefault.bin, SHA-256 '
+            '295e56a3e724d029c768c260f81f87ef6109991e438a21d240de7178df5c315e, @0x3FFF8=0x1543), '
+            'US BB34BB35 (G1BusaUSdefault.bin, SHA-256 '
+            'b3fd1e6b2adbf6f9af7db528995016c563063e3a697b4609948b1c873dc022f9, @0x3FFF8=0x2256), '
+            'and 32920-41G00 D47ASE02 (SHA-256 '
+            '266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a, @0x3FFF8=0x271A, '
+            'checksum-only)'
+        ),
+        'confirmation': (
+            'verified directly in SH-2 ROM machine code: 0x66EE..0x674E in BB34BB51/BB34BB35 '
+            '(sums [0x00000, 0x28000) + [0x28000, 0x40000), compares extu.w == 0x5AA5) and '
+            '0x63E0..0x6440 in D47ASE02 ([0x00000, 0x2C000) + [0x2C000, 0x40000)). Upstream '
+            'BusaECUeditor@0a6088e1 omits Gen 1 checksum updates when exporting for Renesas FDT'
+        ),
+        'caveat': (
+            'Requires exact 256 KiB size, non-blank header, six trailing 0xFF bytes at '
+            '0x3FFFA..0x3FFFF, and a known 8-byte ASCII ECU ID at 0x3FFF0..0x3FFF7 '
+            '(BB34BB51, BB34BB35, D47ASE02). Rewrites only the 2-byte word at 0x3FFF8. '
+            'Offline only; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/mkorkalo/BusaECUeditor/tree/'
+            '0a6088e128c1887bb014619a1179b83d26cd3e61'
+        ),
+    },
+    'suzuki_denso_rh850': {
+        'label': 'Suzuki Denso RH850 R7F701201 2 MiB (F1 CRC-16/CCITT-FALSE + F3 sum32le/be)',
+        'tested': (
+            'verified all 3 fields across all 7 plaintext real 2 MiB dumps (none bundled): '
+            'Hayabusa Gen 3 5JCZSJ10 (c790a446..., F1=0x7DA2, W0=0x76F5438E, W1=0x679A23E8), '
+            '5JCZSJB0 (00d074c4..., F1=0xF16A, W0=0x064345E5, W1=0x0AE81D67), '
+            '5JCZSNC0 (1d2fa485..., F1=0x767D, W0=0x88042A37, W1=0x809B22E5), and '
+            'GSX-R1000/R M7 checksum-only 8J16ST01 (309a2b35...), 8J16ST11 (02f55bc2...), '
+            '8J16ST21 (6477865d...), and 8J16ST30 (e14f8103...). '
+            'Bundled docs/Hayabusa gen 3 stock.bin (5JCXSJ10, 7e6d1145...) has scrambled '
+            'lower flash (entropy 7.997) and is reported ok=False / refused by repair.'
+        ),
+        'confirmation': (
+            'Field 3a (sum32le(0x10000..0x1FFEFC) == 0x5AA5A55A, descriptor @0x1FFEF0) '
+            'verified directly in RH850 ROM code (FUN_ram_000279b4, sets fault 0x102); '
+            'Field 1 (CRC-16/CCITT-FALSE BE16 @0x1FFAFE over 0x10000..0x1FFAFB) and '
+            'Field 3b (sum32be(0x10000..0x1FFF00) == 0x5AA55AA5 @0x1FFEFC) verify 7/7 '
+            'on plaintext factory reads. 0x1FFED4 is confirmed as the OBD-II Mode 09 '
+            'PID 06 CVN adjustment (FUN_ram_00056c14) and is never modified.'
+        ),
+        'caveat': (
+            'Requires exact 2 MiB size, dual 0x5AA5A55A trailer magics, Field 1/3 range '
+            'descriptors, known 8-byte ASCII ECU ID at 0x1FFCD0, erased 0xFF bootloader '
+            '(0x00000..0x0FFFF), and plaintext code entropy < 7.5. Rewrites only '
+            '0x1FFAFE..0x1FFAFF and 0x1FFEF8..0x1FFEFF (in order F1 -> W0 -> W1); '
+            '0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread in '
+            'standard 2 MiB reads, so extra bootloader checks cannot be ruled out. '
+            'Offline only; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/'
+            '7fb2e500ba7c50b06e09b7294e5f9025667688bf'
+        ),
+    },
+    'ktm_keihin_hex': {
+        'label': 'KTM Keihin TuneECU .hex (hdr[0]=97, BE16 cal_end-2 sum + dual u32le trailer)',
+        'tested': (
+            'no real KTM .hex binary bundled; shared TuneECU XOR/CBC codec, b"nfo" block '
+            'table, and BE16 MapChecksum math are cross-verified on bundled Triumph '
+            '20207Map.hex (SHA-256 33617bfe541972d40cbf10700c54cd9ed7d4e3179f10b3e7e37156fd10b301cf); '
+            'all 37 KTM mType IDs (12 eAddr rows, 13 eBloc layouts) verified on synthetic '
+            'round-trip fixtures only'
+        ),
+        'confirmation': (
+            'clean-room derivation from AGroupOfBears/OpenShimFTDI@998e2f01874f147b0829d4fdfb1481591c644255 '
+            '(GPL-3.0: Tune.cs 2.5.8, ISOMain.cs, ISORead.cs, IMap.cs encodeHex/MapChecksum/MakeMemoryFlash)'
+        ),
+        'caveat': (
+            'Admits only the 37 valid_mod == 0 KTM / Husqvarna Keihin (hdr[0]=97) mType IDs '
+            'across 0x30000..0x40000 (11 eAddr rows: LC8 990/RC8, LC4 690 FI & EP, HV16 typT=140) '
+            'and 0x60000..0x80000 (eAddr[45] typT=92: 2011+ 1190 RC8 R). Preserves header[4:20] '
+            'verbatim (ASCII map ID; IMap.cs:296 skips header[14:16] when TypTable >= 80). '
+            'Refuses mismatched eBloc layouts, invalid firmware checksums, non-zero >=12,292-byte '
+            'trim suffixes, Sagem, Walbro, and Triumph hdr[0]=103. Spans are in decrypted-container '
+            'space. Offline only; live_binary_verified=false; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/AGroupOfBears/OpenShimFTDI/tree/'
+            '998e2f01874f147b0829d4fdfb1481591c644255'
+        ),
+    },
+    'sagem_tuneecu_hex': {
+        'label': 'Sagem MC1000/MC2000 TuneECU .hex (hdr[0]=100, p6-seeded header[14:16] + dual u32le trailer)',
+        'tested': (
+            'no real Sagem .hex binary bundled; shared TuneECU XOR/CBC codec and b"nfo" '
+            'framing are cross-verified on bundled Triumph 20207Map.hex '
+            '(SHA-256 33617bfe541972d40cbf10700c54cd9ed7d4e3179f10b3e7e37156fd10b301cf); '
+            'all 100 Sagem mType IDs (13 eAddr rows, 12 eBloc layouts) verified on '
+            'synthetic round-trip fixtures only'
+        ),
+        'confirmation': (
+            'clean-room derivation from AGroupOfBears/OpenShimFTDI@998e2f01874f147b0829d4fdfb1481591c644255 '
+            '(GPL-3.0: Tune.cs 2.5.8, ISOMain.cs, ISORead.cs, IMap.cs identifyMap/encodeHex/MapChecksum)'
+        ),
+        'caveat': (
+            'Admits only the 100 valid_mod == 0 Sagem MC1000/MC2000 (hdr[0]=100) mType IDs '
+            'across 0x08000..0x10000 (32 KiB): Triumph triples (61), Triumph fours (8), '
+            'Aprilia V-twins (19), and Benelli Tornado Tre 900 (12). Checks header[24:28] '
+            'against mType seed p6 (LE32), cross-checks the 0x6000..0x7FFF low-firmware byte '
+            'sum against (seed_low - seed_cal) & 0xFFFF, and repairs only BE16 header[14:16] '
+            'and the 8-byte dual u32le trailer (10 plaintext bytes). Preserves all other header '
+            'bytes, including date bytes. Refuses mismatched eBloc layouts, low-firmware or seed '
+            'mismatches, non-zero >=12,292-byte trim suffixes, Walbro, hdr[0]=109, KTM (97), and '
+            'Triumph Keihin (103). Spans are in decrypted-container space. Offline only; '
+            'live_binary_verified=false; gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/AGroupOfBears/OpenShimFTDI/tree/'
+            '998e2f01874f147b0829d4fdfb1481591c644255'
+        ),
+    },
+    'delphi_mt05_2': {
+        'label': 'Delphi MT05.2 (256 KiB XC164CS, 3-block BE16 word sum / LE16 stored)',
+        'tested': (
+            'verified on 4 real 256 KiB Mash Black Seven 125 Euro 4 (2018) read dumps '
+            '(3 distinct adaptation logs: mash_dump.bin / mash_dump_1.bin, '
+            'mash_dump_05_0_2.bin, mash_dump_05_2_2.bin; boot 0xEE88, cal 0x8D79, '
+            'app 0x25C2); no vendor dump bundled (read dumps only, unflashed)'
+        ),
+        'confirmation': (
+            'clean-room derivation from Njavris/m05.2@e71e243273d5fd626ee296b88c390da58472556c '
+            '(MIT for original analysis/docs/tools; NOTICE excludes vendor dumps and '
+            'derived tables; C166SV2 disassembly of checksum16_be @0xC0037E, '
+            'boot_main @0xC00200, and cal_checksum @0xC11B9A)'
+        ),
+        'caveat': (
+            'Matches 256 KiB XC164CS images carrying the 128-slot JMPS (0xFA) vector table '
+            'and 0x10000 application trampoline. Checks boot [0x00000, 0x01FFE) -> 0x01FFE, '
+            'calibration [0x05000, 0x0AFFE) -> 0x0AFFE, and application [0x0B000, 0x3FFFC) '
+            '-> 0x3FFFE (excluding the 0x3FFFC magic word; fixes upstream ecu_tool '
+            'main.c:208 length 0x34FFE vs 0x34FFC). Repair updates ONLY 0x0AFFE and refuses '
+            'if boot or application mismatches or if the 0xAA00 bypass magic is set at '
+            '0x3FFFC. Adaptation log (0x04000..0x04D00) and 0x02000..0x04000 are outside '
+            'all checksums and preserved verbatim. Refuses 128 KiB XC164CM MT05, MT05.3 CAN, '
+            'and Harley-Davidson Delphi CAN (MC9S12XEP768). Offline only; unflashed; '
+            'gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/Njavris/m05.2/tree/'
+            'e71e243273d5fd626ee296b88c390da58472556c'
+        ),
+    },
+    'walbro_tuneecu_hex': {
+        'label': 'Walbro ECUA-1 (Benelli) TuneECU .hex (hdr[0]=104, dual u32le trailer + reported 0x1FFFE flash sum)',
+        'tested': (
+            'no real Walbro .hex binary bundled; shared TuneECU XOR/CBC codec and b"nfo" '
+            'framing are cross-verified on bundled Triumph 20207Map.hex '
+            '(SHA-256 33617bfe541972d40cbf10700c54cd9ed7d4e3179f10b3e7e37156fd10b301cf); '
+            'all 34 Walbro mType IDs (6 eAddr rows 55..60, 7 eBloc layouts 60..66) '
+            'verified on synthetic round-trip fixtures only'
+        ),
+        'confirmation': (
+            'clean-room derivation from AGroupOfBears/OpenShimFTDI@998e2f01874f147b0829d4fdfb1481591c644255 '
+            '(GPL-3.0: Tune.cs 2.5.8, ISOMain.cs, IMap.cs encodeHex/MapChecksum/MakeMemRestore)'
+        ),
+        'caveat': (
+            'Admits only the 34 valid_mod == 0 Walbro ECUA-1 (hdr[0]=104) Benelli mType IDs '
+            'across 0x10000..0x20000 (64 KiB): 28 dual-map 1130 IDs (TnT/Tornado/Tre-K/R160) '
+            'and 6 single-map 899 IDs (typT=2058). Preserves header[0:28] verbatim (typT >= 80 '
+            'does not write header[14:16]) and repairs only the 8-byte dual u32le trailer '
+            '(cal_end split primary; cal_base also accepted). The ECU flash calibration checksum '
+            '(BE16 word sum of 0x10000..0x1FFFE) is NOT stored in the .hex file — TuneECU '
+            'synthesizes it at 0x1FFFE inside a trailing 32-byte 0x1FFE0 frame during flashing '
+            '— so it is computed and reported only (not verified against disk). Refuses unknown '
+            'IDs, mismatched eBloc layouts, missing trailers, non-zero >=12,292-byte trim '
+            'suffixes, hdr[0]=109, Triumph (103), KTM (97), and Sagem (100). Spans are in '
+            'decrypted-container space. Offline only; live_binary_verified=false; '
+            'gob_hardware_tested=false.'
+        ),
+        'source': (
+            'https://github.com/AGroupOfBears/OpenShimFTDI/tree/'
+            '998e2f01874f147b0829d4fdfb1481591c644255'
+        ),
+    },
 }
 
 
@@ -1062,8 +1702,14 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
             spans.append((rec['checksum_offset'], 4))
         elif algorithm == 'italjet_suzuki':
             spans.append((rec['checksum_offset'], 4))
-        elif algorithm in ('yamaha_mt', 'dellorto', 'qh250', 'continental_m3c'):
+        elif algorithm in (
+            'yamaha_mt', 'dellorto', 'qh250', 'continental_m3c', 'suzuki_denso_m32r',
+            'suzuki_denso_sh', 'delphi_mt05_2',
+        ):
             spans.append((rec['checksum_offset'], 2))
+        elif algorithm == 'suzuki_denso_rh850':
+            spans.append((0x1FFAFE, 2))
+            spans.append((0x1FFEF8, 8))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
         elif algorithm == 'marelli_7sm':
@@ -1074,8 +1720,9 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
             # Only the correction word is rewritten; the target at 0xBFFC is a
             # constant the writer compares against, never a value it sets.
             spans.append((rec['checksum_offset'], 2))
-        elif algorithm == 'continental_m3c':
-            spans.append((rec['checksum_offset'], 4))
+        elif algorithm in _TUNEECU_HEX_FAMILIES:
+            for pair in rec.get('plaintext_checksum_spans') or ():
+                spans.append((int(pair[0]), int(pair[1])))
     return spans
 
 
@@ -1104,19 +1751,31 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
         if not spans:
             continue
         protected = {pos for start, length in spans for pos in range(start, start + length)}
-        if diff_offsets & protected:
+        if family in _TUNEECU_HEX_FAMILIES:
+            orig_view = _compare_view(family, orig_b)
+            cand_view = _compare_view(family, cand_b)
+            if orig_view is None or cand_view is None:
+                continue
+            fam_diffs = {i for i, (a, b) in enumerate(zip(orig_view, cand_view)) if a != b}
+        else:
+            cand_view = cand_b
+            fam_diffs = diff_offsets
+        if fam_diffs & protected:
             continue
         repaired = REPAIRERS[family](cand_b)
         rep_recs = _records_list(verify_fn(repaired))
         if not rep_recs or not all(r.get('ok') for r in rep_recs):
             continue
-        cs_diffs = {i for i, (a, b) in enumerate(zip(cand_b, repaired)) if a != b}
+        rep_view = _compare_view(family, repaired)
+        if rep_view is None:
+            continue
+        cs_diffs = {i for i, (a, b) in enumerate(zip(cand_view, rep_view)) if a != b}
         if not cs_diffs <= protected:
             continue
         byte_changes = []
         for start, length in spans:
-            before = cand_b[start:start + length]
-            after = repaired[start:start + length]
+            before = cand_view[start:start + length]
+            after = rep_view[start:start + length]
             if before != after:
                 byte_changes.append({
                     'offset': f'0x{start:X}',
@@ -1133,13 +1792,16 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
             'label': meta['label'],
             'tested': meta['tested'],
             'caveat': meta['caveat'],
+            'coordinate_space': (
+                'decrypted-container' if family in _TUNEECU_HEX_FAMILIES else 'raw-image'
+            ),
             'records_total': len(rep_recs),
             'checksum_start': min_off,
             'checksum_end_exclusive': max_end,
             'byte_changes': byte_changes,
             'already_valid': len(byte_changes) == 0,
             'output_sha256': hashlib.sha256(repaired).hexdigest(),
-            'source': 'https://github.com/NetworkDir/moto-ecu-checksum/tree/0849357fbdee09779a8b1a910ee3cc29e03325e3',
+            'source': meta.get('source', _DEFAULT_SOURCE),
         })
     return results
 
@@ -1159,10 +1821,12 @@ def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
         repaired = REPAIRERS[name](data)
         rep_recs = _records_list(VERIFIERS[name](repaired))
         repaired_ok = bool(rep_recs) and all(r.get('ok') for r in rep_recs)
+        data_view = _compare_view(name, data) or data
+        rep_view = _compare_view(name, repaired) or repaired
         byte_changes = []
         for start, length in spans:
-            before = data[start:start + length]
-            after = repaired[start:start + length]
+            before = data_view[start:start + length]
+            after = rep_view[start:start + length]
             if before != after:
                 byte_changes.append({
                     'offset': f'0x{start:X}',
@@ -1179,11 +1843,14 @@ def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
             'label': meta['label'],
             'tested': meta['tested'],
             'caveat': meta['caveat'],
+            'coordinate_space': (
+                'decrypted-container' if name in _TUNEECU_HEX_FAMILIES else 'raw-image'
+            ),
             'ok': all(r.get('ok') for r in recs),
             'records': recs,
             'repaired_ok': repaired_ok,
             'byte_changes': byte_changes,
             'output_sha256': hashlib.sha256(repaired).hexdigest() if repaired_ok else None,
-            'source': 'https://github.com/NetworkDir/moto-ecu-checksum/tree/0849357fbdee09779a8b1a910ee3cc29e03325e3',
+            'source': meta.get('source', _DEFAULT_SOURCE),
         })
     return out

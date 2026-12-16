@@ -1,0 +1,32 @@
+{
+  "id": "suzuki_denso_m32r_offline",
+  "family": "Suzuki-Denso-M32R",
+  "display_name": "Suzuki Denso M32R 1 MiB (offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2007-2020",
+  "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 1048576
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61 (GPL-3.0-or-later)",
+    "docs/SUZUKI_DENSO_M32R.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

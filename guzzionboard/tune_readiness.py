@@ -51,6 +51,7 @@ STAGES = ("definition", "image", "edit", "checksum", "flash")
 #: common one and the alternatives are listed in ``MAKE_ALTERNATE_PROFILES``.
 MAKE_PROFILE = {
     "Aprilia": "5am",
+    "Benelli": "walbro_ecua1_offline",
     "Buell": "buell_ddfi_eeprom",
     "BMW Motorrad": "mbc1",
     "Ducati": "5am",
@@ -62,6 +63,7 @@ MAKE_PROFILE = {
     "Kawasaki": "kawasaki_versys650_2012",
     "KTM": "kmsk16_kline_research",
     "Malaguti": "miug3",
+    "Mash": "delphi_mt05_kline_research",
     "Moto Guzzi": "5am",
     "Moto Morini": "5am",
     "Piaggio": "miug3",
@@ -77,8 +79,10 @@ MAKE_PROFILE = {
 }
 
 MAKE_ALTERNATE_PROFILES = {
-    "Aprilia": ("7sm", "miug3", "15p"),
+    "Aprilia": ("7sm", "miug3", "15p", "sagem_mc_offline"),
+    "Benelli": ("sagem_mc_offline",),
     "Ducati": ("59m", "15m", "16m"),
+    "GasGas": ("continental_m3c_tpi_offline",),
     "Gilera": ("15p", "miu1"),
     # Five more Honda routes: each of these ships a definition whose declared
     # checksum a hash-scoped provider already claims, and each is what the
@@ -94,18 +98,25 @@ MAKE_ALTERNATE_PROFILES = {
     "Piaggio": ("15p", "miu1"),
     "Vespa": ("miu1",),
     "Harley-Davidson": ("harley_j1850_harleydroid",),
+    "Husqvarna": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
         "kawasaki_kds_generic_research", "kawasaki_ninja650_2023_2026",
         "kawasaki_ninja7_hybrid", "kawasaki_z650_2023_2026",
         "kawasaki_zx6r_636_2024_2026",
     ),
+    "KTM": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
     "Suzuki": (
         "suzuki_sv650_2003", "suzuki_sv650ak7_2007", "suzuki_dl650_2017_research",
         "suzuki_gsxr600_2011", "suzuki_sds_generic_research",
         "suzuki_sds_gsxr_research", "suzuki_hayabusa_gen2_research",
+        "suzuki_denso_sh_offline", "suzuki_denso_m32r_offline",
+        "suzuki_denso_rh850_offline",
     ),
-    "Triumph": ("triumph_can_research", "triumph_daytona_675_2012"),
+    "Triumph": (
+        "triumph_can_research", "triumph_daytona_675_2012",
+        "triumph_keihin_offline", "sagem_mc_offline",
+    ),
 }
 
 #: Catalog profile -> the family id an in-image-checksum verdict is recorded
@@ -1516,6 +1527,308 @@ def readiness_report() -> dict[str, Any]:
             family: entries
             for family, entries in vendor_checksum_corroboration()["families"].items()
         },
+        # Container-backed offline editors operate outside the flat-binary XDF
+        # session workflow and are reported beside the XDF counts, never folded
+        # into tunable_offline.
+        "container_editors": [
+            {
+                "id": "triumph-keihin-hex",
+                "kind": "container",
+                "make": "Triumph",
+                "label": "Triumph Keihin (TuneECU .hex)",
+                "profiles": [],
+                "format": "TuneECU 2.5.x .hex (encrypted sparse container, hdr[0]=103)",
+                "checksum_family": "triumph_keihin_hex",
+                "editable_map_ids": 543,
+                "editable_eaddr_rows": [
+                    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+                    27, 28, 30, 32, 33, 34, 35, 36, 37, 38, 39,
+                ],
+                "bundled_binary_verified_rows": [25],
+                "bundled_binary": "guzzionboard/xdfs/triumph/20207Map.hex",
+                "xdf_export": True,
+                "cli": "python -m guzzionboard triumph-hex",
+                "api": "POST /api/tools/triumph-hex",
+                "doc": "docs/TRIUMPH_KEIHIN_HEX.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only for 543 of 545 Triumph Keihin (hdr[0]=103) map IDs across "
+                    "22 eAddr rows (165 valid_mod=0 in 0x50000..0x60000, 51 valid_mod=0 in "
+                    "0x30000..0x40000, and 327 ValidMod != 0 in 0x50000..0x60000 incl. 2012 "
+                    "Daytona 675 VIN 381275-564947 eAddr[27] valid_mod=3, Street Triple, "
+                    "Speed Triple 1050, Tiger 800, Sprint GT, Rocket III, Daytona 600/650, "
+                    "and parallel twins). Only eAddr[25] (23 IDs, e.g. 20207Map.hex) is "
+                    "verified against a bundled binary; the remaining 21 rows (520 IDs) are "
+                    "synthetic-verified only. Refuses 20256Map (0x02561954), eAddr[29] (1 ID), "
+                    "KTM hdr[0]=97, Sagem, and Walbro."
+                ),
+            },
+            {
+                "id": "continental-m3c-tpi",
+                "kind": "gated-flat-flash",
+                "make": "KTM",
+                "makes": ["KTM", "Husqvarna", "GasGas"],
+                "label": "Continental M3C (250/300 TPI 2020-2023)",
+                "profiles": [],
+                "format": "256 KiB MC9S12XET256 flat P-Flash .bin (4-layer gated)",
+                "checksum_family": "continental_m3c",
+                "editable_map_ids": 8,
+                "verified_calibration_ids": [
+                    "KM557EU2025001",
+                    "KM557EU2025002",
+                    "KM557EU2125101",
+                    "KM557EU2125102",
+                    "KM557EU2125103",
+                    "KM557EU2125104",
+                    "KM555EU2125101",
+                    "KM555EU2125103",
+                ],
+                "editable_maps": ["fuel_1", "fuel_2", "ignition_1", "ignition_2", "oil"],
+                "scope_summary": "8 calibration IDs, 5 maps",
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard m3c-tpi",
+                "api": "POST /api/tools/m3c-tpi",
+                "doc": "docs/M3C_TPI_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only for the 8 exact 2020-2023 250/300 TPI calibration IDs "
+                    "(2020 APP_CRC 0x5196, 2021+ APP_CRC 0xD52F) across 5 verified maps "
+                    "(fuel_1, fuel_2, ignition_1, ignition_2, oil), all below 0xAE62. "
+                    "Derived clean-room from hardlinetek/OpenM3C@9d175f65 (no license declared; "
+                    "no firmware blobs, no flashing code, no static seed/key read). "
+                    "No real 256 KiB dump is bundled; tested with synthetic images only."
+                ),
+            },
+            {
+                "id": "suzuki-denso-m32r",
+                "kind": "descriptor-backed-flash",
+                "make": "Suzuki",
+                "makes": ["Suzuki"],
+                "label": "Suzuki Denso M32R 1 MiB (Hayabusa Gen 2 / B-King / GSX-R K7-L1+)",
+                "profiles": ["suzuki_hayabusa_gen2_research"],
+                "format": "1 MiB Renesas M32R flat P-Flash .bin (ECU ID at 0xFFFF0)",
+                "checksum_family": "suzuki_denso_m32r",
+                "editable_map_ids": 24,
+                "checksum_only_ids": ["DJ65SE10", "DJ64SE00"],
+                "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 174-282 map slots",
+                "bundled_binary": "docs/STOCK ECU OPEN.bin",
+                "xdf_export": True,
+                "cli": "python -m guzzionboard suzuki-denso",
+                "api": "POST /api/tools/suzuki-denso",
+                "doc": "docs/SUZUKI_DENSO_M32R.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 "
+                    "(GPL-3.0-or-later). Only DJ18SE11 (Hayabusa Gen 2 US) has bundled real "
+                    "binaries in this repo (docs/STOCK ECU OPEN.bin and Boost map ON Legacy.bin); "
+                    "19 sibling B-King / GSX-R600/750/1000 IDs (incl. DJ65SE00 with M32R ld24-"
+                    "verified +0x14 pointer shift) were checked against upstream "
+                    "samples (not redistributed here), and 4 DJ18SE* IDs are source-only. "
+                    "Every Denso descriptor pointer, cell width, and monotonic axis is verified "
+                    "at runtime. No binary code patches or emission opcodes; Gen 2 scalars only."
+                ),
+            },
+            {
+                "id": "suzuki-denso-sh",
+                "kind": "descriptor-backed-flash",
+                "make": "Suzuki",
+                "makes": ["Suzuki"],
+                "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 2002-2007)",
+                "profiles": [],
+                "format": "256 KiB Renesas SuperH flat P-Flash .bin (ECU ID at 0x3FFF0)",
+                "checksum_family": "suzuki_denso_sh",
+                "editable_map_ids": 2,
+                "checksum_only_ids": ["D47ASE02"],
+                "scope_summary": "2 ECU IDs (BB34BB51 EU, BB34BB35 US), 49 map descriptors + 14 scalars; D47ASE02 checksum-only",
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard suzuki-denso-sh",
+                "api": "POST /api/tools/suzuki-denso-sh",
+                "doc": "docs/SUZUKI_DENSO_SH.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 "
+                    "(GPL-3.0-or-later). No 256 KiB binaries are bundled in this repo; unit "
+                    "tests use synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 "
+                    "is verified directly in SH-2 ROM machine code (upstream BusaECUeditor "
+                    "omits Gen 1 checksum updates). Reads addresses from ROM descriptors, "
+                    "avoiding upstream G1/Fuelmap.vb:454 (&H2DA6C vs 0x2DAC6) and touches "
+                    "1 byte at 0x29586 for fuel_cut_mode (preserving 0x29587). D47ASE02 "
+                    "(32920-41G00) is checksum-only plus unlabeled descriptor summary. "
+                    "No opcode/bypass patches, binary patches, or 1999-2001 16-bit ECUs."
+                ),
+            },
+            {
+                "id": "suzuki-denso-rh850",
+                "kind": "descriptor-backed-flash",
+                "make": "Suzuki",
+                "makes": ["Suzuki"],
+                "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3; GSX-R1000 M7 checksum-only)",
+                "profiles": ["suzuki_denso_rh850_offline"],
+                "format": "2 MiB (0x200000) raw P-Flash .bin (Renesas RH850/E1L R7F701201)",
+                "checksum_family": "suzuki_denso_rh850",
+                "editable_map_ids": 3,
+                "scope_summary": (
+                    "3 editable Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters); "
+                    "4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30) checksum-only + 791 inline descriptors"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard suzuki-denso-rh850",
+                "api": "POST /api/tools/suzuki-denso-rh850",
+                "doc": "docs/SUZUKI_DENSO_RH850.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from Gen3-hayabusa-bin-xdf@7fb2e500 (MIT) "
+                    "and verified on 7 plaintext external 2 MiB dumps (none bundled; bundled "
+                    "docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled lower flash and is "
+                    "refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a sum32le == "
+                    "0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b "
+                    "sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 7/7. OBD-II CVN constant "
+                    "0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread "
+                    "(0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, "
+                    "emissions, speed-limiter, or code-region edits."
+                ),
+            },
+            {
+                "id": "ktm-keihin-hex",
+                "kind": "container",
+                "make": "KTM",
+                "makes": ["KTM", "Husqvarna"],
+                "label": "KTM Keihin (LC8 990/1190 RC8, LC4 690 FI & EP, HV16)",
+                "profiles": [],
+                "format": "TuneECU 2.5.x .hex container (hdr[0]=97, 64/128 KiB cal window)",
+                "checksum_family": "ktm_keihin_hex",
+                "editable_map_ids": 37,
+                "scope_summary": "37 mType IDs across 12 eAddr rows (28 FI + 9 EP, valid_mod=0)",
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard ktm-hex",
+                "api": "POST /api/tools/ktm-hex",
+                "doc": "docs/KTM_KEIHIN_HEX.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 "
+                    "(GPL-3.0). Reuses the TuneECU XOR/CBC codec and BE16 MapChecksum math "
+                    "cross-checked on bundled Triumph 20207Map.hex, while no real KTM .hex "
+                    "binary is bundled (all 37 KTM IDs verified on synthetic fixtures only; "
+                    "live_binary_verified=false). Covers 0x30000..0x40000 (11 eAddr rows) and "
+                    "0x60000..0x80000 (eAddr[45], 2011+ 1190 RC8 R, including 4x mirrored u8 "
+                    "second throttle). Preserves header[4:20] verbatim (ASCII map ID). "
+                    "No emissions-device disable toggles (eAddr[33..38]) or K-Line flashing."
+                ),
+            },
+            {
+                "id": "sagem-tuneecu-hex",
+                "kind": "container",
+                "make": "Triumph",
+                "makes": ["Triumph", "Aprilia", "Benelli"],
+                "label": "Sagem MC1000/MC2000 (Triumph 885/955/TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado 900)",
+                "profiles": [],
+                "format": "TuneECU 2.5.x .hex container (hdr[0]=100, 32 KiB cal window 0x08000..0x10000)",
+                "checksum_family": "sagem_tuneecu_hex",
+                "editable_map_ids": 100,
+                "scope_summary": "100 mType IDs across 13 eAddr rows (61 Triumph triple, 8 Triumph four, 19 Aprilia, 12 Benelli; valid_mod=0)",
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard sagem-hex",
+                "api": "POST /api/tools/sagem-hex",
+                "doc": "docs/SAGEM_TUNEECU_HEX.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 "
+                    "(GPL-3.0). Reuses the TuneECU XOR/CBC codec and b\"nfo\" framing cross-checked "
+                    "on bundled Triumph 20207Map.hex, while no real Sagem .hex binary is bundled "
+                    "(all 100 Sagem IDs verified on synthetic fixtures only; live_binary_verified=false). "
+                    "2D tables are column-major and multi-byte words are little-endian. Verifies "
+                    "header[24:28] against mType seed p6 and the 0x6000..0x7FFF low-firmware byte "
+                    "sum; repairs only header[14:16] and the 8-byte dual u32le trailer. Note: "
+                    "Aprilia ETV Caponord 1000 and RST Futura 1000 remain catalog-inferred as 16m "
+                    "pending verification on real hardware. No emissions-device disable toggles "
+                    "(eAddr[33..34]) or K-Line flashing."
+                ),
+            },
+            {
+                "id": "delphi-mt05-2",
+                "kind": "gated-flat-flash",
+                "make": "Mash",
+                "makes": ["Mash"],
+                "label": "Delphi MT05.2 (256 KiB XC164CS; ht007r1504 / D000101 mapped, generic checksum)",
+                "profiles": ["delphi_mt05_kline_research"],
+                "format": "256 KiB Infineon XC164CS raw flash .bin (128-slot JMPS gated)",
+                "checksum_family": "delphi_mt05_2",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 mapped firmware (ht007r1504 / D000101, 10 tables: 1x 9x9 candidate "
+                    "VE/load + 9 provisional 1D curves); 3-block checksum verify & cal-only "
+                    "repair for 256 KiB XC164CS MT05.2"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard delphi-mt05",
+                "api": "POST /api/tools/delphi-mt05",
+                "doc": "docs/DELPHI_MT05_2_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from Njavris/m05.2@e71e2432 "
+                    "(MIT for original analysis/docs/tools; NOTICE excludes vendor dumps "
+                    "and derived tables; no vendor binary bundled). Verified against 4 real "
+                    "Mash Black Seven 125 Euro 4 (2018) read dumps (boot 0xEE88, cal 0x8D79, "
+                    "app 0x25C2); unflashed (upstream ecu_tool marks calibration writing "
+                    "experimental). Fixes upstream ecu_tool main.c:208 app-length bug "
+                    "(0x34FFC excluding 0x3FFFC magic instead of 0x34FFE). Repair updates "
+                    "only 0x0AFFE and refuses corrupt boot/app or 0xAA00 bypass magic. "
+                    "Table editing and XDF export require matching ht007r1504/D000101/28097344 "
+                    "IDs and self-describing headers; unmapped MT05.2 builds are checksum-only. "
+                    "9 curves and axis bindings are provisional (raw counts / 0-based indices). "
+                    "Refuses 128 KiB XC164CM MT05, MT05.3 CAN, and Harley-Davidson Delphi CAN "
+                    "(MC9S12XEP768). Adaptation log 0x04000..0x04D00 is preserved verbatim; "
+                    "no seed/key unlock or K-Line/CAN flashing."
+                ),
+            },
+            {
+                "id": "walbro-tuneecu-hex",
+                "kind": "container",
+                "make": "Benelli",
+                "makes": ["Benelli"],
+                "label": "Walbro ECUA-1 (Benelli TnT/Tornado/Tre-K/R160 1130 & TnT/Tre-K 899)",
+                "profiles": [],
+                "format": "TuneECU 2.5.x .hex container (hdr[0]=104, 64 KiB cal window 0x10000..0x20000)",
+                "checksum_family": "walbro_tuneecu_hex",
+                "editable_map_ids": 34,
+                "scope_summary": "34 mType IDs across 6 eAddr rows 55..60 and 7 eBloc layouts 60..66 (28 dual-map 1130 + 6 single-map 899; valid_mod=0)",
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard walbro-hex",
+                "api": "POST /api/tools/walbro-hex",
+                "doc": "docs/WALBRO_ECUA_TUNEECU_HEX.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 "
+                    "(GPL-3.0). Reuses the TuneECU XOR/CBC codec and b\"nfo\" framing cross-checked "
+                    "on bundled Triumph 20207Map.hex, while no real Walbro .hex binary is bundled "
+                    "(all 34 Walbro IDs verified on synthetic fixtures only; live_binary_verified=false). "
+                    "2D tables (32x16: F0/I0, plus F1/I1 when has_map1) are column-major and "
+                    "multi-byte words are big-endian. Preserves header[0:28] verbatim (typT >= 80 "
+                    "does not write header[14:16]) and repairs only the 8-byte dual u32le trailer "
+                    "(cal_end split primary; cal_base accepted). The synthesized BE16 0x1FFFE "
+                    "flash calibration checksum is computed and reported only (not stored in .hex; "
+                    "TuneECU appends it at 0x1FFE0 during flashing). Fixes upstream IMap.cs:1427 "
+                    "Map 1 fan-off hysteresis read. No O2-sensor disable switches (eAddr[35..36]), "
+                    "seed/key, or K-Line flashing."
+                ),
+            },
+        ],
         "note": (
             "Offline editing does not guarantee checksum repair for a specific image. "
             "A model routed to an editable family is not necessarily "

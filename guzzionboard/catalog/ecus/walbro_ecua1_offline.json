@@ -1,0 +1,31 @@
+{
+  "id": "walbro_ecua1_offline",
+  "family": "Walbro-ECUA-1",
+  "display_name": "Benelli Walbro ECUA-1 TuneECU .hex (offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2004-2016",
+  "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=104`) via `walbro-hex` / `POST /api/tools/walbro-hex` (docs/WALBRO_ECUA_TUNEECU_HEX.md). Covers all 34 `valid_mod=0` `mType` IDs across 6 `eAddr` rows (`55..60`): 28 dual-map 1130 IDs and 6 single-map 899 IDs. No real Walbro `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+    "docs/WALBRO_ECUA_TUNEECU_HEX.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

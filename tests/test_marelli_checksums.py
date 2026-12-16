@@ -288,6 +288,8 @@ def test_iaw15x_recognises_only_admitted_images():
     img = bytearray(_iaw15x_image())
     img[0xFFFE:0x10000] = b'\x00\x00'
     assert cs.verify_marelli_15x(bytes(img)) is None
+    with pytest.raises(ValueError, match='cold jump vector'):
+        cs.repair_marelli_15x(bytes(img))
     # A marker-only image still fails the size gate when encoded differently.
     assert cs.verify_marelli_15x(cs.IAW15X_MARKER) is None
 
@@ -434,7 +436,7 @@ def test_every_marelli_family_carries_its_confirmation_status():
 def test_registry_sizes_match_the_re_targets_workbench_row():
     # docs/REVERSE_ENGINEERING_TARGETS.md quotes these counts in its workbench
     # row; when a family is added, both that row and this pin must move together.
-    assert len(cs.VERIFIERS) == 11
+    assert len(cs.VERIFIERS) == 19
     assert len(cs.PROGRAM_FRAME_CHECKS) == 3
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
 

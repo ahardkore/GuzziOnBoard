@@ -2,7 +2,7 @@
 
 Inventory updated: 2026-12-16. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 70 catalog profiles, including generic, offline-only and
+It covers every one of the 71 catalog profiles, including generic, offline-only and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
@@ -147,6 +147,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `triumph_daytona_675_2012` | 2012 Triumph Daytona 675 Keihin (source-reported) | Triumph | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
 | `triumph_keihin_offline` | Triumph-Keihin-TuneECU | Triumph | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`triumph-hex`, `hdr[0]=103`, 543/545 `mType` IDs across 22 `eAddr` rows); `eAddr[25]` verified on bundled `20207Map.hex`, other rows synthetic-verified only, no flashing (`hardware_tested=false`). See [TRIUMPH_KEIHIN_HEX.md](TRIUMPH_KEIHIN_HEX.md). |
 | `walbro_ecua1_offline` | Walbro-ECUA-1 | Benelli | no / unspecified | Offline TuneECU 2.5.x `.hex` container editor (`walbro-hex`, `hdr[0]=104`, 34 `valid_mod=0` `mType` IDs: 28 dual-map 1130 + 6 single-map 899); synthetic-verified only, no real `.hex` bundled, no flashing (`hardware_tested=false`). See [WALBRO_ECUA_TUNEECU_HEX.md](WALBRO_ECUA_TUNEECU_HEX.md). |
+| `yamaha_denso_rh850_offline` | Yamaha-Denso-RH850 | Yamaha | no / unspecified | Offline inline-header editor (`yamaha-denso-rh850`, 1 MiB padded / 768 KiB active, Aerox 155 VVA Connected `BBP-H594A-01` `3X30Y051` / `BBP-H594A-11` `3X30Y061`, 10 candidate maps + 70 read-only inline headers, `0xBFBFC` `sum32be == 0x5AA55AA5` with read-only PBL zero-sum `@0x0FFFC`, distinct from `yamaha_mt`); no binaries bundled, no flashing (`hardware_tested=false`). See [YAMAHA_DENSO_RH850.md](YAMAHA_DENSO_RH850.md). |
 | `yamaha_kline_research` | Yamaha K-Line research (MT / YZF / XSR / Tracer) | Yamaha | no / unspecified | Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation. |
 | `zero_sr_battery_can_research` | Zero SR/SR-F battery & ESC CAN (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
 
@@ -353,7 +354,12 @@ runtime-validated inline LE descriptors + 8 rev-limiter scalars; GSX-R1000/R M7
 `8J16ST01`/`11`/`21`/`30` checksum-only + 791 inline descriptors; Field 1 CRC-16
 + Field 3 `sum32le`/`sum32be` via `suzuki_denso_rh850`; `0x1FFED4` CVN untouched;
 refuses scrambled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`;
-`hardware_tested: false`, see [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md)), listed
+`hardware_tested: false`, see [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md)), Yamaha
+Denso RH850 1 MiB padded (Aerox 155 VVA Connected `BBP-H594A-01` `3X30Y051` /
+`BBP-H594A-11` `3X30Y061`, 10 candidate inline 3D maps + 70 read-only inline
+headers, `0xBFBFC` `sum32be == 0x5AA55AA5` via `yamaha_denso_rh850`, read-only
+PBL zero-sum `@0x0FFFC`, distinct from `yamaha_mt`, `hardware_tested: false`,
+see [YAMAHA_DENSO_RH850.md](YAMAHA_DENSO_RH850.md)), listed
 under `container_editors` (`kind: "descriptor-backed-flash"`), and KTM Keihin TuneECU `.hex` (`hdr[0]=97`,
 LC8 990/1190 RC8, LC4 690 FI & EP, HV16 `typT=140`, 37 `valid_mod == 0` `mType`
 IDs across 12 `eAddr` rows, `ktm_keihin_hex` checksum, synthetic-verified only,
@@ -423,7 +429,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Suzuki | 11 | 0 | 19 | `checksum` — `suzuki_sds_gsxr_research` (GSX-R1000 32990-48L00 only)<br>`definition` — `suzuki_gsxr1000_2004`, `suzuki_sv650_2003`, `suzuki_sv650ak7_2007`, `suzuki_dl650_2017_research`, `suzuki_gsxr600_2011`, `suzuki_sds_generic_research`, `suzuki_hayabusa_gen2_research`, `suzuki_denso_sh_offline`, `suzuki_denso_m32r_offline`, `suzuki_denso_rh850_offline` (the three offline Denso profiles are handled via `container_editors`) |
 | Triumph | 5 | 0 | 17 | `definition` — `triumph_bonneville_865_2009`, `triumph_can_research`, `triumph_daytona_675_2012`, `triumph_keihin_offline`, `sagem_mc_offline` (the two offline TuneECU profiles are handled via `container_editors`) |
 | Vespa | 2 | 1 | 6 | **flash** — `miug3`<br>`definition` — `miu1` |
-| Yamaha | 1 | 0 | 21 | **flash** — `yamaha_kline_research` (offline tables for Aerox 155 only) |
+| Yamaha | 2 | 0 | 23 | **flash** — `yamaha_kline_research` (offline tables for Aerox 155 only)<br>`definition` — `yamaha_denso_rh850_offline` (handled via `container_editors` `yamaha-denso-rh850`) |
 
 No route anywhere passes `flash`: the stage is reported so the gap is named,
 and the default catalog gate is `blocked` for every route. The 5AM source-authorizable session path is reported separately; default-blocked does not mean no implemented writer. `tune_bench.py readiness`

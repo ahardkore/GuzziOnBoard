@@ -117,6 +117,7 @@ MAKE_ALTERNATE_PROFILES = {
         "triumph_can_research", "triumph_daytona_675_2012",
         "triumph_keihin_offline", "sagem_mc_offline",
     ),
+    "Yamaha": ("yamaha_denso_rh850_offline",),
 }
 
 #: Catalog profile -> the family id an in-image-checksum verdict is recorded
@@ -1694,6 +1695,38 @@ def readiness_report() -> dict[str, Any]:
                     "0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread "
                     "(0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, "
                     "emissions, speed-limiter, or code-region edits."
+                ),
+            },
+            {
+                "id": "yamaha-denso-rh850",
+                "kind": "descriptor-backed-flash",
+                "make": "Yamaha",
+                "makes": ["Yamaha"],
+                "label": "Yamaha Denso RH850 1 MiB padded (Aerox 155 VVA Connected BBP-H594A)",
+                "profiles": ["yamaha_denso_rh850_offline"],
+                "format": "1 MiB (0x100000) padded P-Flash .bin (768 KiB active + 256 KiB 0xFF tail, PBL_RH_TMC_010B_S)",
+                "checksum_family": "yamaha_denso_rh850",
+                "editable_map_ids": 2,
+                "scope_summary": (
+                    "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, "
+                    "BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard yamaha-denso-rh850",
+                "api": "POST /api/tools/yamaha-denso-rh850",
+                "doc": "docs/YAMAHA_DENSO_RH850.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; distinct from yamaha_mt. Verified on both public external "
+                    "1 MiB padded reads (none bundled) and confirmed directly in RH850 code "
+                    "(0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute "
+                    "sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps "
+                    "0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes "
+                    "at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a "
+                    "non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda "
+                    "tables and unverified scalar limiter guesses are excluded."
                 ),
             },
             {

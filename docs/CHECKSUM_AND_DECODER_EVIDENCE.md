@@ -407,6 +407,33 @@ and is reported `ok=False` with `code_region_plaintext=False` and refused by
 repair. Bootloader `0x00000..0x0FFFF` is erased `0xFF` in standard reads;
 `hardware_tested=false`. See [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md).
 
+### 2.13 Yamaha Denso RH850 (`BBP-H594A`) 1 MiB padded (`yamaha_denso_rh850`)
+
+`guzzionboard/yamaha_denso_rh850.py` and `verify_yamaha_denso_rh850` /
+`repair_yamaha_denso_rh850` implement the big-endian 32-bit word-sum checksum
+(distinct from `yamaha_mt`'s BE16 rule) for 1 MiB (`0x100000`) padded code-flash
+readouts of the Yamaha Aerox 155 VVA Connected (`BBP-H594A-01` STD `3X30Y051` /
+`BBP1` and `BBP-H594A-11` ABS `3X30Y061` / `BBP2`; 768 KiB active flash
+`0x00000..0xBFFFF` plus 256 KiB blank `0xFF` tail, `PBL_RH_TMC_010B_S`):
+
+- **PBL (`0x00000..0x0FFFF`, BE32 `@0x0FFFC`, read-only):**
+  `sum32be(buf[0x00000:0x10000]) == 0x00000000` (`0x3B62D811` in both dumps).
+- **App / full active ROM (`0x00000..0xBFDFF`, BE32 `@0xBFBFC`):**
+  `sum32be(buf[0x00000:0xBFE00]) == 0x5AA55AA5` (`0x90A34F23` in `-01`,
+  `0x1C413EFC` in `-11`; because the PBL sums to zero, `[0x10000, 0xBFE00)` also
+  sums to `0x5AA55AA5`). Confirmed directly in RH850 routine `0x52BE0` (called
+  from `0x5D276`, using the firmware's only four `bsw` instructions) and
+  incremental `0x45A8E`/`0x46532` (via byte-wise `u32be` helper `0x15310`).
+- **Boot-validity stamps (PBL `0x0531E`/`0x0530A`, read-only):**
+  `u32le(0xBF9F8) == 0x5AA5A55A`, `u32le(0xBF9FC) == 0xA55A5AA5`,
+  `u32le(0xBFE00) == 0x5AA5A55A`, `u32le(0xBFF00) == 0x00000001`, and
+  word-aligned entry pointer `u32le(0xBFDE0) == 0x00010000`.
+
+Only the 4 bytes at `0xBFBFC` are repaired; any non-zero PBL sum, altered boot
+stamp/header, non-blank tail, or trimmed 768 KiB file is refused. Neither real
+binary is bundled; `hardware_tested=false`. See
+[YAMAHA_DENSO_RH850.md](YAMAHA_DENSO_RH850.md).
+
 ## 3. How to derive a checksum you have no documentation for
 
 The MSE6.0 write-up is the best template available and it generalises:

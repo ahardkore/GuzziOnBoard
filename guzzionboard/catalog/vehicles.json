@@ -6802,6 +6802,28 @@
       "tps": "",
       "confidence": "inferred",
       "notes": "Delphi MT05.2 (Infineon XC164CS-32, 256 KiB; firmware ht007r1504 / D000101 / 28097344). Offline 3-block checksum verification, cal-only 0x0AFFE repair, and gated 10-table editing via `delphi-mt05` (docs/DELPHI_MT05_2_OFFLINE.md). No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+      "year_from": 2020,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+      "year_from": 2021,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
     }
   ]
 }

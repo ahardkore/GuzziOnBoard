@@ -287,6 +287,50 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sdrh_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
 
+    ydrh = commands.add_parser(
+        "yamaha-denso-rh850",
+        help="offline Yamaha 1 MiB padded Denso RH850 (Aerox 155 BBP-H594A) inspect, verify, build, or XDF export",
+    )
+    ydrh_sub = ydrh.add_subparsers(dest="yamaha_rh850_action", required=True)
+
+    ydrh_inspect = ydrh_sub.add_parser("inspect", help="read-only inspection of a 1 MiB Yamaha RH850 .bin")
+    ydrh_inspect.add_argument("path", help="local 1 MiB .bin path")
+    ydrh_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    ydrh_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    ydrh_verify = ydrh_sub.add_parser("verify", help="verify SW/HW ID, PBL zero-sum, boot stamps, 0xBFBFC sum32be, and map headers")
+    ydrh_verify.add_argument("path", help="local 1 MiB .bin path")
+
+    ydrh_build = ydrh_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a 0xBFBFC checksum-updated offline copy (PBL read-only)",
+    )
+    ydrh_build.add_argument("path", help="source local 1 MiB .bin path")
+    ydrh_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    ydrh_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    ydrh_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    ydrh_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    ydrh_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose 0xBFBFC word is stale (PBL must still sum to 0)",
+    )
+    ydrh_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    ydrh_xdf = ydrh_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from validated runtime inline 3D headers",
+    )
+    ydrh_xdf.add_argument("path", help="source local 1 MiB .bin path")
+    ydrh_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    ydrh_xdf.add_argument("--title", help="optional XDF definition title")
+    ydrh_xdf.add_argument(
+        "--all-maps",
+        action="store_true",
+        help="include all 10 candidate tables (incl. pressure_1/2) instead of the 8 core fuel/ignition tables",
+    )
+    ydrh_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
     ktm = commands.add_parser(
         "ktm-hex",
         help="offline KTM Keihin TuneECU .hex (hdr[0]=97) inspect, verify, build, or XDF export",
@@ -733,6 +777,61 @@ def main(argv: list[str] | None = None) -> int:
                 )
         except (ValueError, OSError) as exc:
             print(f"Suzuki Denso RH850 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "yamaha-denso-rh850":
+        import json
+        import os
+
+        from . import yamaha_denso_rh850 as ydr_mod
+        from . import yamaha_denso_rh850_tune as ydrt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.yamaha_rh850_action == "inspect":
+                result = ydrt.inspect_yamaha_denso_rh850(abs_path, args.map_name)
+                if args.text:
+                    print(ydr_mod.format_report(result))
+                    return 0
+            elif args.yamaha_rh850_action == "verify":
+                result = ydrt.verify_yamaha_denso_rh850(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.yamaha_rh850_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = ydrt.preview_yamaha_denso_rh850_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = ydrt.write_yamaha_denso_rh850_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = ydrt.export_yamaha_denso_rh850_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    all_maps=args.all_maps,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Yamaha Denso RH850 command failed: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0

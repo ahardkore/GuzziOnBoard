@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 70,
-   "vehicle_count": 690,
-   "model_count": 593,
+   "ecu_count": 71,
+   "vehicle_count": 692,
+   "model_count": 595,
    "year_range": [
     1990,
     2027
@@ -3183,6 +3183,40 @@
      "field_confirmation": {}
     },
     {
+     "id": "yamaha_denso_rh850_offline",
+     "family": "Yamaha-Denso-RH850",
+     "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2020-2024",
+     "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror)",
+      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (original dump provenance, no license declared; cited only, not bundled)",
+      "docs/YAMAHA_DENSO_RH850.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 1048576
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "yamaha_kline_research",
      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
      "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
@@ -3205,7 +3239,7 @@
       "https://www.r1-forum.com/threads/can-bus-protocol.512553/ (SySt 2015+ R1/R1M hand reverse-engineering: 500 kbps, ~16 IDs, 0x260 brake pressures, 0x264 wheel speeds, lean angle in 5 deg steps ~100 Hz; forum-only, bot challenge - cited not vendored)",
       "https://github.com/DeziderMesko/motocan (2026 R9 Euro5 connector decode: 0x27C RPM/gear/TCS/PWR, 0x383 brake, 0x512 temps, 0x751 neutral, 0x756/0x765 wheel speeds, 0x758/0x759 throttle, 0x76D/0x76E cruise/PWR/display + candump captures and r9.dbc; corroborates/extends yamaha_r9_can.py)",
       "https://github.com/terrafirma2021/Yamaha-DataLogger/tree/d06a80aef95bf97d6e15eef1c1d851fde6cc4975 (ESP32-S3 Yamaha YDS K-Line 16040-baud broadcast: IMMO 0x3E burst, 5-byte frames [rpm*50, speed, error, coolant-30, sum-csum] + ELM327 mode-01 emulation; no license stated - treated as open per project policy, cited only)",
-      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. NOT bundled and NOT treated as editable: verify_yamaha_mt refuses both images (no software ID trailer), so no checksum path exists for this calibration - see catalog/in_image_checksum.json 'uncovered'."
+      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. verify_yamaha_mt refuses both images (no software ID trailer; see catalog/in_image_checksum.json 'uncovered'). 2026-12-16 update: the distinct Denso RH850 checksum (sum32be[0x00000..0xBFE00) == 0x5AA55AA5 at 0xBFBFC + read-only PBL zero-sum at 0x0FFFC) is now solved and handled separately under yamaha_denso_rh850 / yamaha_denso_rh850_offline (docs/YAMAHA_DENSO_RH850.md); no binary is bundled."
      ],
      "memory": {
       "image_size": null,
@@ -3955,6 +3989,42 @@
       "notes": "BikeStudio source-listed vehicle years and ECU part candidates only; check the exact part, market and source data. This placeholder is not an ECU family and provides no live, simulated or programming support.",
       "confidence": "unknown",
       "label": "AEROX NEW (2021-2024)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+      "year_from": 2021,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+      "year_from": 2020,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
       "can": {}
      }
     ]
@@ -20051,6 +20121,20 @@
     "year_from": 2018,
     "year_to": 2018,
     "ecu": "delphi_mt05_kline_research"
+   },
+   {
+    "make": "Yamaha",
+    "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+    "year_from": 2020,
+    "year_to": 2024,
+    "ecu": "yamaha_denso_rh850_offline"
+   },
+   {
+    "make": "Yamaha",
+    "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+    "year_from": 2021,
+    "year_to": 2024,
+    "ecu": "yamaha_denso_rh850_offline"
    }
   ],
   "ecus": [
@@ -26576,6 +26660,41 @@
     "parameters": []
    },
    {
+    "id": "yamaha_denso_rh850_offline",
+    "family": "Yamaha-Denso-RH850",
+    "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2020-2024",
+    "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror)",
+     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (original dump provenance, no license declared; cited only, not bundled)",
+     "docs/YAMAHA_DENSO_RH850.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 1048576
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "yamaha_kline_research",
     "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
     "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
@@ -26598,7 +26717,7 @@
      "https://www.r1-forum.com/threads/can-bus-protocol.512553/ (SySt 2015+ R1/R1M hand reverse-engineering: 500 kbps, ~16 IDs, 0x260 brake pressures, 0x264 wheel speeds, lean angle in 5 deg steps ~100 Hz; forum-only, bot challenge - cited not vendored)",
      "https://github.com/DeziderMesko/motocan (2026 R9 Euro5 connector decode: 0x27C RPM/gear/TCS/PWR, 0x383 brake, 0x512 temps, 0x751 neutral, 0x756/0x765 wheel speeds, 0x758/0x759 throttle, 0x76D/0x76E cruise/PWR/display + candump captures and r9.dbc; corroborates/extends yamaha_r9_can.py)",
      "https://github.com/terrafirma2021/Yamaha-DataLogger/tree/d06a80aef95bf97d6e15eef1c1d851fde6cc4975 (ESP32-S3 Yamaha YDS K-Line 16040-baud broadcast: IMMO 0x3E burst, 5-byte frames [rpm*50, speed, error, coolant-30, sum-csum] + ELM327 mode-01 emulation; no license stated - treated as open per project policy, cited only)",
-     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. NOT bundled and NOT treated as editable: verify_yamaha_mt refuses both images (no software ID trailer), so no checksum path exists for this calibration - see catalog/in_image_checksum.json 'uncovered'."
+     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. verify_yamaha_mt refuses both images (no software ID trailer; see catalog/in_image_checksum.json 'uncovered'). 2026-12-16 update: the distinct Denso RH850 checksum (sum32be[0x00000..0xBFE00) == 0x5AA55AA5 at 0xBFBFC + read-only PBL zero-sum at 0x0FFFC) is now solved and handled separately under yamaha_denso_rh850 / yamaha_denso_rh850_offline (docs/YAMAHA_DENSO_RH850.md); no binary is bundled."
     ],
     "memory": {
      "image_size": null,
@@ -35629,6 +35748,32 @@
    "confidence": "inferred",
    "label": "Black Seven 125 (Euro 4) (2018-2018)",
    "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+   "year_from": 2020,
+   "year_to": 2024,
+   "ecu": "yamaha_denso_rh850_offline",
+   "displacement": "155",
+   "tps": "",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
+   "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+   "year_from": 2021,
+   "year_to": 2024,
+   "ecu": "yamaha_denso_rh850_offline",
+   "displacement": "155",
+   "tps": "",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
+   "can": {}
   }
  ],
  "profiles": {
@@ -40919,6 +41064,28 @@
    "identity": {
     "Drawing": "CM000000",
     "Hardware": "Walbro-ECUA-1HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "yamaha_denso_rh850_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Yamaha-Denso-RH850HW000",
     "Omologation": "SIMULATED",
     "Software": "0000SIM0",
     "Tester": "D00000"
@@ -57151,6 +57318,8 @@
     "models": [
      "AEROX 155",
      "AEROX NEW",
+     "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+     "Aerox 155 VVA Connected STD (BBP-H594A-01)",
      "MT-03",
      "MT-07",
      "MT-09",
@@ -57171,7 +57340,7 @@
      "YZF-R15",
      "YZF-R6"
     ],
-    "model_count": 21,
+    "model_count": 23,
     "profiles": [
      {
       "profile": "yamaha_kline_research",
@@ -57265,6 +57434,76 @@
        "status": "blocked",
        "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
       }
+     },
+     {
+      "profile": "yamaha_denso_rh850_offline",
+      "family": "Yamaha-Denso-RH850",
+      "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "yamaha_denso_rh850_offline",
+         "region": "flash",
+         "contract_sha256": "c852bde9e86cfa8d544399a042a05ad11b78aab7d7783ddd608f505fdb8d5813",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -57281,7 +57520,14 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Yamaha-Denso-RH850",
+      "profile": "yamaha_denso_rh850_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    }
   ],
   "summary": {
@@ -57326,9 +57572,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 56,
+   "profiles": 57,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 320,
+   "models_routed_to_an_editable_family": 322,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -57540,6 +57786,30 @@
     "flash_supported": false,
     "hardware_tested": false,
     "caveat": "Offline only; derived clean-room from Gen3-hayabusa-bin-xdf@7fb2e500 (MIT) and verified on 7 plaintext external 2 MiB dumps (none bundled; bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled lower flash and is refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a sum32le == 0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 7/7. OBD-II CVN constant 0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread (0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, emissions, speed-limiter, or code-region edits."
+   },
+   {
+    "id": "yamaha-denso-rh850",
+    "kind": "descriptor-backed-flash",
+    "make": "Yamaha",
+    "makes": [
+     "Yamaha"
+    ],
+    "label": "Yamaha Denso RH850 1 MiB padded (Aerox 155 VVA Connected BBP-H594A)",
+    "profiles": [
+     "yamaha_denso_rh850_offline"
+    ],
+    "format": "1 MiB (0x100000) padded P-Flash .bin (768 KiB active + 256 KiB 0xFF tail, PBL_RH_TMC_010B_S)",
+    "checksum_family": "yamaha_denso_rh850",
+    "editable_map_ids": 2,
+    "scope_summary": "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard yamaha-denso-rh850",
+    "api": "POST /api/tools/yamaha-denso-rh850",
+    "doc": "docs/YAMAHA_DENSO_RH850.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; distinct from yamaha_mt. Verified on both public external 1 MiB padded reads (none bundled) and confirmed directly in RH850 code (0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps 0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda tables and unverified scalar limiter guesses are excluded."
    },
    {
     "id": "ktm-keihin-hex",

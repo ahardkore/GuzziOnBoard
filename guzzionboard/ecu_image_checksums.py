@@ -90,6 +90,12 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      CRC-16/CCITT-FALSE at 0x1FFAFE (BE16) plus Field 3
                      sum32le == 0x5AA5A55A at 0x1FFEF8 and sum32be == 0x5AA55AA5
                      at 0x1FFEFC; 0x1FFED4 OBD-II CVN constant is untouched.
+  - yamaha_denso_rh850: Yamaha Denso RH850 1 MiB padded code-flash readout
+                     (768 KiB active + 256 KiB 0xFF tail; Aerox 155 VVA
+                     BBP-H594A-01 3X30Y051 and BBP-H594A-11 3X30Y061); read-only
+                     PBL sum32be[0x00000, 0x10000) == 0 (@0x0FFFC) and
+                     app/full-ROM sum32be[0x00000, 0xBFE00) == 0x5AA55AA5
+                     (@0xBFBFC), plus PBL boot stamps (0xBF9F8/0xBF9FC/0xBFE00).
   - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
   - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
   - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
@@ -1156,6 +1162,20 @@ def repair_suzuki_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
     return sdr.repair_checksum(img)
 
 
+def verify_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify PBL zero-sum, boot stamps, and 0xBFBFC sum32be on a 1 MiB Yamaha RH850 dump."""
+    from . import yamaha_denso_rh850 as ydr
+
+    return ydr.checksum_record(img)
+
+
+def repair_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair only the 4-byte BE32 word at 0xBFBFC on a 1 MiB Yamaha RH850 dump."""
+    from . import yamaha_denso_rh850 as ydr
+
+    return ydr.repair_checksum(img)
+
+
 def verify_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
     """Verify a KTM Keihin TuneECU ``.hex`` container (header type 97)."""
     from . import ktm_keihin as kk
@@ -1253,6 +1273,7 @@ REPAIRERS = {
     'suzuki_denso_m32r': repair_suzuki_denso_m32r,
     'suzuki_denso_sh': repair_suzuki_denso_sh,
     'suzuki_denso_rh850': repair_suzuki_denso_rh850,
+    'yamaha_denso_rh850': repair_yamaha_denso_rh850,
     'ktm_keihin_hex': repair_ktm_keihin_hex,
     'sagem_tuneecu_hex': repair_sagem_tuneecu_hex,
     'delphi_mt05_2': repair_delphi_mt05_2,
@@ -1276,6 +1297,7 @@ VERIFIERS = {
     'suzuki_denso_m32r': verify_suzuki_denso_m32r,
     'suzuki_denso_sh': verify_suzuki_denso_sh,
     'suzuki_denso_rh850': verify_suzuki_denso_rh850,
+    'yamaha_denso_rh850': verify_yamaha_denso_rh850,
     'ktm_keihin_hex': verify_ktm_keihin_hex,
     'sagem_tuneecu_hex': verify_sagem_tuneecu_hex,
     'delphi_mt05_2': verify_delphi_mt05_2,
@@ -1299,6 +1321,37 @@ ALGORITHM_METADATA = {
         'label': 'Yamaha MT series (1 MiB 0x5AA5 / 896 KiB 0xE81F word sum)',
         'tested': 'MT-25 2019, MT-07 2014-2021, MT-09 SP 2019',
         'caveat': 'Only the whole-image 16-bit word sum at end-8 is updated; cryptographic signatures and fitment are not verified.',
+    },
+    'yamaha_denso_rh850': {
+        'label': 'Yamaha Denso RH850 1 MiB padded (PBL zero-sum + 0xBFBFC sum32be 0x5AA55AA5)',
+        'tested': (
+            'Verified on both public 1 MiB padded Yamaha Aerox 155 VVA Connected dumps '
+            '(none bundled; 768 KiB active + 256 KiB 0xFF tail): '
+            'BBP-H594A-01 STD 3X30Y051 / BBP1 (SHA-256 cac271d6..., @0xBFBFC=0x90A34F23, '
+            'PBL @0x0FFFC=0x3B62D811) and BBP-H594A-11 ABS 3X30Y061 / BBP2 '
+            '(SHA-256 ea391447..., @0xBFBFC=0x1C413EFC). The 23 bytes differing between '
+            '-01 and -11 balance exactly to zero modulo 2^32 at 0xBFBFC.'
+        ),
+        'confirmation': (
+            'Confirmed directly in RH850 machine code: routine 0x52BE0 (called from '
+            '0x5D276) uses the firmware only four bsw instructions to compute '
+            'sum32be[0x00000..0x000BFDFF] and 0x5D27A compares the result to 0x5AA55AA5; '
+            '0x45A8E/0x46532 performs the same sum incrementally via 0x15310. PBL routine '
+            '0x0531E/0x0530A checks the three LE32 boot stamps at 0xBF9F8 (0x5AA5A55A), '
+            '0xBF9FC (0xA55A5AA5), and 0xBFE00 (0x5AA5A55A) plus the entry pointer at 0xBFDE0.'
+        ),
+        'caveat': (
+            'Distinct from yamaha_mt (BE16 whole-image sum at end-8). Only registered '
+            'BBP-H594A-01/-11 1 MiB padded reads with an all-0xFF [0xC0000..0x100000) tail '
+            'are accepted (trimmed 768 KiB reads are refused). Only the 4 bytes at 0xBFBFC '
+            'are repaired; PBL [0x00000..0x10000) is read-only and a non-zero PBL sum or '
+            'altered boot stamp blocks repair. Code flash [0x10000..0x7DD77] was identical '
+            'between -01 and -11; hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/kaivyy/ApexECUVault/tree/'
+            '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
+        ),
     },
     'honda_keihin': {
         'label': 'Honda Keihin (layout-resolved single-byte modulo-256 sum)',
@@ -1710,6 +1763,9 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
         elif algorithm == 'suzuki_denso_rh850':
             spans.append((0x1FFAFE, 2))
             spans.append((0x1FFEF8, 8))
+        elif algorithm == 'yamaha_denso_rh850':
+            # Only the 0xBFBFC application word is repairable; PBL 0x0FFFC is read-only.
+            spans.append((0xBFBFC, 4))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
         elif algorithm == 'marelli_7sm':

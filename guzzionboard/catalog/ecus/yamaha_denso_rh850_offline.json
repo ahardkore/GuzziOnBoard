@@ -1,0 +1,33 @@
+{
+  "id": "yamaha_denso_rh850_offline",
+  "family": "Yamaha-Denso-RH850",
+  "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+  "transport": "can",
+  "confidence": "inferred",
+  "years": "2020-2024",
+  "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 1048576
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror)",
+    "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (original dump provenance, no license declared; cited only, not bundled)",
+    "docs/YAMAHA_DENSO_RH850.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

@@ -94,7 +94,7 @@ MAKE_ALTERNATE_PROFILES = {
         "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
         "honda_msx125_k26_sf", "honda_z125m_k0f", "honda_shindengen_offline",
     ),
-    "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
+    "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "miug4", "11mp"),
     "Piaggio": ("15p", "miu1"),
     "Vespa": ("miu1",),
     "Harley-Davidson": ("harley_j1850_harleydroid", "harley_delphi_offline"),

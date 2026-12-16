@@ -1559,7 +1559,8 @@ ALGORITHM_METADATA = {
             'bound @0x4059a5, device geometry @0x4055ef, frame stamp @0x4059db-@0x405a2e, '
             '31 01 hand-off @0x405b41). The window shape is the same one this project '
             'already ships for MIU G3 from IAWMIUG3Writer V0.06 (@0x40550c-@0x405542) - '
-            'same 0x20000 start, same "stop two bytes short of the region end" rule - but '
+            'same 0x20000 start (MIU1 stops two bytes short of 0x50000 at 0x4FFFD, like '
+            '5AM at 0x4FFFD, whereas MIU G3 sums through 0x7FFFF inclusive) - but '
             'that is a shared writer lineage, not an independent confirmation'
         ),
         'caveat': (

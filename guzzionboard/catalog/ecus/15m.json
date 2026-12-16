@@ -4,8 +4,8 @@
   "display_name": "Magneti Marelli IAW 15M",
   "transport": "kline",
   "confidence": "inferred",
-  "years": "1997-2002",
-  "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and LeMans up to 2002. Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
+  "years": "1997-2011",
+  "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and Le Mans up to 2002, and the track-only MGS-01 Corsa (2004-2011). (Catalysed 2003-2005 California Aluminium/Titanium moved to 15RC.) Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
   "kline": {
     "note": "K-Line hardware is established by compatible tooling, but baud rate, initialization, addressing, and application framing are not claimed without a family-specific public definition or capture."
   },

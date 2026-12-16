@@ -4,8 +4,8 @@
   "display_name": "Magneti Marelli 11MP (CAN)",
   "transport": "can",
   "confidence": "unknown",
-  "years": "2019-2026",
-  "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+  "years": "2021-2026",
+  "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
   "can": {
     "interface": "elm327-serial",
     "channel": "serial",
@@ -40,7 +40,7 @@
     "Moto Guzzi Euro 5 service-station manuals: IAW 11MP application and diagnostic-tool procedures",
     "Diagcode Piaggio Group 11MP coverage: operation existence only; no wire definitions",
     "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list for 11MP HW002, Euro5 CAN; commercial claims only, no wire bytes)",
-    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
   ],
   "parameters": [],
   "actuators": [],

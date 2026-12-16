@@ -371,3 +371,58 @@ def test_read_guard_cannot_arm_a_mutating_routine_even_if_requested():
     assert guard(Service.TRANSFER_DATA)
     assert not guard(Service.REQUEST_ROUTINE_RESULTS)
     assert not guard(Service.START_ROUTINE_BY_LOCAL_ID)
+
+
+def test_tps_reset_refused_on_non_linear_tps_and_allowed_on_pf2c(profile):
+    from guzzionboard.workstation import Workstation
+
+    gate = SafetyGate(mode=Mode.SERVICE)
+    gate.state.identified = True
+    gate.state.ecu_confidence = "verified-capture"
+    gate.state.engine_running = False
+    gate.state.battery_v = 12.6
+    gate.state.checklist_accepted = True
+
+    routine = profile.routine("tps_reset")
+    gate.state.vehicle_tps = "PF3C"
+    denied = gate.evaluate_routine(profile, routine)
+    assert not denied.allowed
+    assert any(c.name == "linear-tps" and not c.passed for c in denied.checks)
+
+    # Self-adaptation reset is not blocked by the non-linear TPS check.
+    adapt = gate.evaluate_routine(profile, profile.routine("self_adaptation_reset"))
+    assert adapt.allowed
+
+    gate.state.vehicle_tps = "PF2C"
+    assert gate.evaluate_routine(profile, routine).allowed
+
+    # Workstation.select propagates the catalog TPS (and clears on ECU-only),
+    # emits a warning notice for non-linear TPS on an ECU exposing tps_reset,
+    # and Workstation.connect preserves vehicle_tps on the new SafetyGate.
+    ws = Workstation(record=False)
+    ws.select(model="Bellagio 940", year=2010, make="Moto Guzzi", transport="simulator")
+    assert ws.gate.state.vehicle_tps == "PF3C"
+    assert any(
+        n["level"] == "warn" and "non-linear" in n["text"] and "PF3C" in n["text"]
+        for n in ws.notices
+    )
+    ws.connect(mode="simulator")
+    try:
+        assert ws.gate.state.vehicle_tps == "PF3C"
+        service = ws.require_service()
+        service.identify()
+        ws.gate.state.engine_running = False
+        ws.gate.state.battery_v = 12.6
+        ws.gate.state.checklist_accepted = True
+        connected_denied = service.check_routine("tps_reset")
+        assert not connected_denied.allowed
+        assert any(c.name == "linear-tps" and not c.passed for c in connected_denied.checks)
+        assert service.check_routine("self_adaptation_reset").allowed
+    finally:
+        ws.disconnect()
+
+    ws.select(model="Griso 1200 8V", year=2012, make="Moto Guzzi", transport="simulator")
+    assert ws.gate.state.vehicle_tps == "PF2C"
+    assert not any("non-linear" in n["text"] for n in ws.notices)
+    ws.select(ecu="5am", transport="simulator")
+    assert ws.gate.state.vehicle_tps == ""

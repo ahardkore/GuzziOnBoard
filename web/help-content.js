@@ -2331,14 +2331,15 @@
       body: `
 <h3>The Guzzi-relevant variants</h3>
 <table class="help-table"><thead><tr><th>Family</th><th>Years</th><th>Status here</th></tr></thead><tbody>
-<tr><td><b>IAW 5AM / 5AM2</b></td><td>2005–2016</td><td>Capture-verified: identify, live, DTCs, actuators, resets, 19-block flash read, SecurityAccess, gated write path.</td></tr>
-<tr><td><b>IAW 7SM</b></td><td>2017+</td><td>Fast-init K-Line session, identification, baud switch. No memory path.</td></tr>
-<tr><td><b>IAW 16M</b></td><td>1996–2001</td><td>Documented legacy register protocol: identify, live (raw counts where scaling is disputed), DTC read.</td></tr>
-<tr><td><b>IAW 15M / 15RC</b></td><td>1997–2012</td><td>Catalogued, zero capabilities. Host-binary research has recovered substantial protocol behavior, but independent confirmation and applicability remain open.</td></tr>
+<tr><td><b>IAW 5AM / 5AM2</b></td><td>2005–2016</td><td>Capture-verified: identify, live, DTCs, actuators, resets (TPS reset blocked on non-linear PF3C Bellagio 940), 19-block flash read, SecurityAccess, gated write path.</td></tr>
+<tr><td><b>IAW 7SM</b></td><td>2013–2021</td><td>California 1400 series and Euro 4 V85 TT / Travel. Fast-init K-Line session, identification, baud switch; offline <code>marelli_7sm</code> checksum verify/repair. No live memory path.</td></tr>
+<tr><td><b>IAW 16M</b></td><td>1995–2001</td><td>Documented legacy register protocol: identify, live (raw counts where scaling is disputed), DTC read. Maps live in a socketed EPROM (no checksum rule yet).</td></tr>
+<tr><td><b>IAW 15M / 15RC</b></td><td>1997–2012</td><td>Catalogued, zero physical capabilities (includes 2004–2011 MGS-01 Corsa on 15M). Offline <code>marelli_15x</code> checksum verify/repair is emulation-derived; independent confirmation against a stock read and physical protocol validation remain open.</td></tr>
 <tr><td><b>IAW 59M</b></td><td>2001–2009</td><td>Ducati applications, zero capabilities (GuzziDiag/TuneECU compatibility only).</td></tr>
-<tr><td><b>MIU G3 / MIU G4</b></td><td>2010s</td><td>MIU G3 has OEM identifier names but no framing/scaling — blocked. MIU G4 is CAN, no identifiers — blocked.</td></tr>
-<tr><td><b>11MP</b></td><td>2019–2026</td><td>Euro 5 CAN controller; no published identifier pair or DID table — blocked.</td></tr>
-<tr><td><b>P8</b></td><td>1990s</td><td>Catalogued reference only.</td></tr>
+<tr><td><b>MIU G3</b></td><td>2012–2020</td><td>Nevada 750 (2012+), V7, V7 II, V7 III and Euro 4 V9. OEM identifier names are recorded without framing/scaling — physical access blocked; report-only <code>marelli_miug3</code> program-frame sum offline.</td></tr>
+<tr><td><b>MIU G4</b></td><td>2021–2025</td><td>Euro 5 V7 850 (2021–2024) and V9 (2021–2025) cable-throttle CAN controller — physical access blocked, no bundled XDFs.</td></tr>
+<tr><td><b>11MP</b></td><td>2021–2026</td><td>Euro 5 / Euro 5+ ride-by-wire CAN controller (V85 TT/Travel/Strada, V100 Mandello, Stelvio 1042 cc, 2025+ V7) — physical access blocked, no bundled XDFs.</td></tr>
+<tr><td><b>P7 / P8</b></td><td>1990–1997</td><td>Early socketed-EPROM controllers (California III i.e., Daytona 1000, Quota 1000, California 1100 i.e.). Offline XDF inspection only; physical access blocked, no checksum rule yet.</td></tr>
 </tbody></table>
 
 <h3>Why zero capabilities is the right answer</h3>
@@ -2347,7 +2348,7 @@
 <h3>Offline Marelli research</h3>
 <p>The Tools page includes a Marelli research panel for source-scoped key arithmetic and decoded 15x checksum inspection. These offline results do not enable control operations or authorize flashing.</p>
 <h3>The 5AM in detail</h3>
-<p>See <a href="#help/ecu-5am">IAW 5AM deep dive</a> for the capture-verified parameter set, 38 of 79 answerable identifiers, the session <code>0x81</code> behaviour and the write path.</p>`,
+<p>See <a href="#help/ecu-5am">IAW 5AM deep dive</a> for the capture-verified parameter set (39 active live channels and 40 dead zero-slot identifiers out of 79), the session <code>0x81</code> behaviour and the write path.</p>`,
     },
     {
       id: 'ecu-5am', title: 'IAW 5AM / 5AM2 deep dive', category: 'ecus',
@@ -2361,13 +2362,13 @@
       ],
       body: `
 <h3>Where it is fitted</h3>
-<p>Every CARC-framed Moto Guzzi: Breva 850/1100/1200, Griso, Norge, 1200 Sport and Stelvio (2005–2016). Hardware designations such as <b>HW610</b> appear in identification; the hardware family matters for image validation.</p>
+<p>Every CARC-framed Moto Guzzi: Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio (1151 cc) and Bellagio 940 (2005–2016). Note that the Bellagio 940 is the only CARC model fitted with a non-linear <b>PF3C</b> TPS (OEM ECU <code>MG978368</code> / <code>IAW 5AM.C8</code>) and must never receive an electronic TPS reset; the workstation’s safety gate blocks <code>tps_reset</code> when it is selected. Hardware designations such as <b>HW610</b> appear in identification; the hardware family matters for image validation.</p>
 
 <h3>What is capture-verified</h3>
 <ul>
   <li>KWP2000 fast init at 10,400 baud, physical addressing, tester <code>0xF1</code> → ECU <code>0x10</code>.</li>
   <li>Diagnostic session <code>0x81</code>; <code>0x85</code> is rejected with NRC <code>0x22</code> outside programming.</li>
-  <li>Parameter scalings decoded from a live capture on a real bike: 38 of the 79 answerable identifiers are served as live channels.</li>
+  <li>Parameter scalings decoded from a live capture on a real bike: 39 of the 79 answerable identifiers are active live channels, while the other 40 are served from shared zero slots and marked dead.</li>
 </ul>
 <h3>Source-derived programming research (not capture-verified by this project)</h3>
 <ul>
@@ -2996,8 +2997,9 @@ def verify(image: bytes, context: dict) -&gt; bool:
     '5am': 'Capture-verified Marelli controller fitted to every CARC-framed Guzzi. See <a href="#help/ecu-5am">the 5AM deep dive</a> for parameter coverage, 19-block geometry and the gated write path.',
     '16m': 'Legacy pre-KWP protocol at 1,200/7,680 baud. Temperatures stay as raw counts because sources disagree on the offset. Maps live in a socketed EPROM; use a programmer.',
     '7sm': 'Fast-init K-Line session with a published diagnostic log. Identification and baud switch only — no validated memory geometry.',
-    '11mp': 'Euro 5 CAN controller. No published identifier pair, DID table or routine IDs, so physical sessions are refused before any request is sent.',
+    '11mp': 'Euro 5 / Euro 5+ ride-by-wire CAN controller (2021–2026: V85 TT/Travel/Strada, V100 Mandello, Stelvio 1042 cc, 2025+ V7). Static tool inspection recovered adapter commands (ATSP 6, 0x7A0/0x7A8), but target transport, identifier scalings and memory geometry remain unverified, so physical sessions are refused.',
     'miug3': 'OEM material names the identifiers but not the framing or scaling. Closed tools implement it; compatibility is not a publishable definition.',
+    'miug4': 'Euro 5 cable-throttle CAN controller (V7 850 2021–2024, V9 2021–2025). Static tool inspection recovered adapter commands (ATSP 6, 0x7A0/0x7A8), but target transport, identifier scalings and memory geometry remain unverified, so physical sessions are refused.',
     'harley_delphi_can_uds': '500 kbit/s, 0x7E0/0x7E8 identity research. Authentication differences may prevent replies; see <a href="#help/ecu-harley-family">Harley paths</a>.',
     'harley_j1850_harleydroid': 'J1850 VPW read-only research through a VPW-capable ELM327. No memory access.',
     'honda_pgmfi_research': 'Keihin PGM-FI K-Line identification and live data. Pair it with the offline decoder and the Honda checksum tools.',

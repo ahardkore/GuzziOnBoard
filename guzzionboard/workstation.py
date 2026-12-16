@@ -15,7 +15,7 @@ from . import __version__
 from .catalog import Catalog, EcuProfile, VehicleEntry, load_catalog
 from .derived import Analyzer
 from .diagnostics import DiagnosticsService, NotConnected
-from .safety import Mode, SafetyGate, VehicleState
+from .safety import Mode, SafetyGate, VehicleState, is_non_linear_tps
 from .sessionlog import DEFAULT_DIR, SessionLog
 from .transports.base import Transport, TransportUnavailable
 from .transports.simulator import EngineModel, SimulatedEcu, SimulatorTransport
@@ -233,6 +233,7 @@ class Workstation:
                 can_serial=can_serial,
                 can_overrides=overrides,
             )
+            self.gate.state.vehicle_tps = (entry.tps or "") if entry else ""
             self.notices = self._selection_notices(entry, profile, transport)
             return self.describe_selection()
 
@@ -273,6 +274,18 @@ class Workstation:
                         f"The {profile.family} definition is marked "
                         f"'{profile.confidence}'. Control actions are disabled."
                         f"{availability}"
+                    ),
+                }
+            )
+        if entry and is_non_linear_tps(entry.tps) and profile.supports("tps_reset"):
+            notices.append(
+                {
+                    "level": "warn",
+                    "text": (
+                        f"{entry.model} uses a non-linear {entry.tps} TPS. "
+                        "Do not run an electronic TPS reset — set it mechanically "
+                        "with a voltmeter. The safety gate will refuse tps_reset "
+                        "while this vehicle is selected."
                     ),
                 }
             )
@@ -660,7 +673,12 @@ class Workstation:
                     "request was sent."
                 )
 
-            self.gate = SafetyGate(mode=Mode(mode), state=VehicleState())
+            selected_tps = (
+                (self.selection.entry.tps or "") if self.selection.entry else ""
+            )
+            self.gate = SafetyGate(
+                mode=Mode(mode), state=VehicleState(vehicle_tps=selected_tps)
+            )
             self.log = SessionLog(
                 directory=self.session_dir,
                 enabled=self.record,

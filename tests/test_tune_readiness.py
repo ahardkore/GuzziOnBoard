@@ -1730,14 +1730,14 @@ def test_every_profile_a_catalogued_vehicle_points_at_is_routed():
         for profile in make["profiles"]
     }
     # Profiles deliberately not routed: research/transport-only entries, and
-    # two real families with catalogued vehicles whose gap is recorded rather
-    # than wired (MIU G4 has no definition, the Kawasaki KDS profile is a
-    # decoder). They are excluded by name so a new one cannot slip in silently.
+    # the Kawasaki KDS decoder profile. They are excluded by name so a new one
+    # cannot slip in silently. `miug4` is now routed under Moto Guzzi (with
+    # `11mp`) so its missing-definition gap is surfaced directly.
     # `bikestudio_reference_only` is a part-fitment reference, not an ECU, and
     # `honda_cbr600rr_2005` is a source-reported decoder lane with no
     # definition; both are named here so their gaps are recorded, not hidden.
     known_unrouted = {
-        "kawasaki_kds_research", "miug4", "bmw_can_research",
+        "kawasaki_kds_research", "bmw_can_research",
         "bikestudio_reference_only", "honda_cbr600rr_2005",
     }
     missing = {

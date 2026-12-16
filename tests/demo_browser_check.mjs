@@ -1187,5 +1187,31 @@ const rejectedSimulated = await post('/api/confirmations/validate', { bundle: {
 check('the demo applies the "a simulator confirms nothing" rule to bundles',
   rejectedSimulated.status === 400 && /simulated session/.test(rejectedSimulated.payload.error));
 
+// Bellagio 940 uses a non-linear PF3C TPS on IAW 5AM: demo must warn on select
+// and still refuse tps_reset after /api/connect while allowing self_adaptation_reset.
+await post('/api/disconnect', {});
+const bellSel = await post('/api/select', {
+  make: 'Moto Guzzi', model: 'Bellagio 940', year: 2010, transport: 'simulator',
+});
+check('Bellagio 940 selects on 5AM with non-linear TPS warning',
+  bellSel.status === 200
+  && bellSel.payload.ecu.id === '5am'
+  && (bellSel.payload.notices || []).some(n => n.level === 'warn' && /PF3C/.test(n.text)));
+const bellConn = await post('/api/connect', {});
+check('Bellagio 940 connects preserving vehicle_tps',
+  bellConn.status === 200 && bellConn.payload.diagnostics?.vehicle_state?.vehicle_tps === 'PF3C');
+await post('/api/identify', {});
+const bellRoutines = await api('/api/routines');
+const bellTps = (bellRoutines.payload.routines || []).find(r => r.key === 'tps_reset');
+const bellAdapt = (bellRoutines.payload.routines || []).find(r => r.key === 'self_adaptation_reset');
+check('Bellagio 940 refuses tps_reset with linear-tps check in demo',
+  Boolean(bellTps)
+  && bellTps.decision.allowed === false
+  && bellTps.decision.checks.some(c => c.name === 'linear-tps' && c.passed === false));
+check('Bellagio 940 leaves self_adaptation_reset unblocked by linear-tps in demo',
+  Boolean(bellAdapt)
+  && !bellAdapt.decision.checks.some(c => c.name === 'linear-tps' && c.passed === false));
+await post('/api/disconnect', {});
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

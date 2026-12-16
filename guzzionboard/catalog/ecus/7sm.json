@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "inferred",
   "years": "2013-2021",
-  "notes": "California 1400, Audace, Eldorado, MGX-21 and early V85 TT applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+  "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
   "kline": {
     "baud": 10400,
     "init": "fast",

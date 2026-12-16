@@ -3645,6 +3645,8 @@ def library_index(xdfs: list[XdfFile] | None = None) -> list[dict]:
             "family": meta.get("family", ""),
             "label": meta.get("label", ""),
             "region_size": meta["region_size"],
+            "base_offset": xdf.base_offset,
+            "base_subtract": bool(xdf.base_subtract),
             "research_only": bool(meta.get("research_only", False)),
             "fits_brands": list(meta.get("fits_brands", [])),
             "tables": tables,

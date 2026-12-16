@@ -4,8 +4,8 @@
   "display_name": "Magneti Marelli Weber-Marelli IAW P7",
   "transport": "kline",
   "confidence": "unknown",
-  "years": "1989-1993",
-  "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. and 1000 S i.e. Offline XDF map inspection and tuning plan builds are supported against socketed EPROM images; no validated live diagnostic capture is bundled, so physical sessions remain blocked.",
+  "years": "1990-1993",
+  "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. (1990-1992) and early pre-1993 Daytona 1000 and Quota 1000 applications (the 1990-1993 1000 S was carbureted and had no factory P7 injection). Offline XDF map inspection is supported against socketed 16 KiB EPROM images (note base_offset -0xC000 in P7_GuzziDiag_16k_V1.26.xdf); no validated live diagnostic capture or in-image checksum rule is bundled, so physical sessions and checksum-backed offline builds remain blocked.",
   "session": {
     "protocol": "offline-tuning-only",
     "physical_supported": false,
@@ -24,7 +24,7 @@
   },
   "capabilities": [],
   "sources": [
-    "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_04W_V1_0.xdf.zip (PaulDaytona / GuzziDiag P7_04W XDF definition)",
+    "Bundled GuzziDiag P7_GuzziDiag_16k_V1.26.xdf (vendor/guzzidiag/xdf/P7_GuzziDiag_16k_V1.26.zip)",
     "GuzziTek ECU master list (2011)"
   ],
   "parameters": [],

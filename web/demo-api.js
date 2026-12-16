@@ -436,6 +436,14 @@
     + 'ECU of another bricks the ECU - never flash HW1xx into HW3xx or '
     + 'vice versa';
 
+  var NON_LINEAR_TPS_TYPES = ['PF3C', 'PF09', 'PF10'];
+  function isNonLinearTps(tps) {
+    var upper = String(tps || '').trim().toUpperCase();
+    return Boolean(upper) && NON_LINEAR_TPS_TYPES.some(function (t) {
+      return upper.indexOf(t) !== -1;
+    });
+  }
+
   function SafetyGate(mode) {
     this.mode = mode || 'simulator';
     this.min_battery_v = 11.5;
@@ -450,6 +458,7 @@
        * the bike arrived with - is on file for this exact ECU. */
       base_map: false, base_map_path: '',
       checklist_accepted: false,
+      vehicle_tps: '',
     };
     this._tokens = {};
     this.audit = [];
@@ -571,6 +580,15 @@
           opts.image_hardware || '', opts.image_embedded_hardware || []
         ));
       }
+    }
+
+    if (operation === 'routine:tps_reset' && isNonLinearTps(this.state.vehicle_tps)) {
+      checks.push({
+        name: 'linear-tps',
+        passed: false,
+        detail: 'selected vehicle uses a non-linear TPS (' + this.state.vehicle_tps
+          + '); set it mechanically with a voltmeter — never run an electronic TPS reset',
+      });
     }
 
     var allowed = checks.every(function (c) { return c.passed; });
@@ -1149,7 +1167,17 @@
             : ' No diagnostic operations are exposed.'),
       });
     }
+    if (entry && isNonLinearTps(entry.tps)
+        && (profile.capabilities || []).indexOf('tps_reset') !== -1) {
+      notices.push({
+        level: 'warn',
+        text: entry.model + ' uses a non-linear ' + entry.tps + ' TPS. '
+          + 'Do not run an electronic TPS reset — set it mechanically with a voltmeter. '
+          + 'The safety gate will refuse tps_reset while this vehicle is selected.',
+      });
+    }
     if (entry && entry.notes) notices.push({ level: 'info', text: entry.notes });
+    WS.gate.state.vehicle_tps = (entry && entry.tps) ? String(entry.tps) : '';
     WS.notices = notices;
     return [200, describeSelection()];
   };
@@ -1164,6 +1192,8 @@
     WS.selection.transport = 'simulator';
     WS.selection.device = 'demo://virtual-adapter';
     WS.gate = new SafetyGate('simulator');
+    WS.gate.state.vehicle_tps = (WS.selection.entry && WS.selection.entry.tps)
+      ? String(WS.selection.entry.tps) : '';
     WS.sessionProfile = simulatedCapableProfile(WS.selection.profile);
     WS.ecu = new SimEcu(WS.selection.profile.id);
     WS.connected = true;

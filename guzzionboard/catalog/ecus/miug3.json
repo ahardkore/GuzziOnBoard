@@ -4,8 +4,8 @@
   "display_name": "Magneti Marelli MIU G3",
   "transport": "kline",
   "confidence": "inferred",
-  "years": "2012-2016",
-  "notes": "Single-throttle-body V7, V7 II and V9 applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting (not a generic throttle-learning guess) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
+  "years": "2012-2020",
+  "notes": "Single-throttle-body Nevada 750 (2012-2016), V7 (2012-2014), V7 II (2015-2017), V7 III (2017-2020, Euro 4) and V9 (2016-2020, Euro 4) applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting in the OEM training table (not a generic throttle-learning guess; note that GuzziDiag's written V7/V9 guide warns owners against running a 5AM-style TPS reset on MIU G3) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
   "kline": {
     "note": "The OEM material establishes K-Line diagnosis and application identifier names, but not baud rate, initialization, addressing, framing, response widths, or scaling."
   },

@@ -199,21 +199,24 @@ and `0xFF -> 0xB0` while `0xFFFF8` stays `0xFF`), `verify_honda_keihin` and
 | Layout | Size | Slot | 52-corpus (sum=0) | 90-file set (sum=0) | Examples / status |
 |---|---:|---:|---:|---:|---|
 | `tail-end-8-aaaa` | 256 KiB / 1 MiB | `end - 8` | 20 (20) | 33 (32) | 2006+ MEL, MFL, MFN, MFJ, MGJ, MGM, MKF (`MFL-631` sums to 240) |
-| `tail-end-8-ff` | 256 / 512 / 768 KiB | `end - 8` | 18 (18) | 26 (26) | MGP, MJC, MGZ, MJE, MJW, MKH, MKN; plus ADV350 `KN6` (768 KiB) |
-| `half-tail-end-8-aaaa` | 1 MiB (upper 512 KiB `0xFF`) | `0x7FFF8` | 7 (7) | 7 (7) | K64-N01/N04, MGE-701/773/D41 + 2 modified `MGE-773` |
-| `tail-end-4-ff` | 256 KiB (`0x3FFDE` ID, no `AAAA`) | `0x3FFFC` | 0 (0) | 5 (5) | 2004–2005 CBR1000RR `MEL-613/643/672/772/D01` |
+| `tail-end-8-ff` | 256 / 512 / 768 KiB | `end - 8` | 18 (18) | 26 (26) | MGP, MJC, MGZ, MJE, MJW, MKH, MKN; ADV350 `KN6` (768 KiB); vault-only markerless MPC560x Beat Pop `30400-K61-601` (`0x3FFF8=0x87`, sum 0) |
+| `half-tail-end-8-aaaa` | 1 MiB (upper 512 KiB `0xFF`) | `0x7FFF8` | 7 (7) | 7 (7) | K64-N01/N04, MGE-701/773/D41 + 2 modified `MGE-773` (clean `K64-R02` with `FF*3` padding also matches) |
+| `tail-end-4-ff` | 256 KiB (`0x3FFDE` ID, no `AAAA`) | `0x3FFFC` | 0 (0) | 6 (6) | 2004–2005 CBR1000RR `MEL-613/643/672/772/D01` + 2005–2006 CBR600RR `MEE-F02` (`MEEG10B `, `cs=0xFF`, sum 0) |
 | `tail-end-32-ff` | 256 KiB (`0x3FFC2` ID + `0xFF` tail) | `0x3FFE0` | 0 (0) | 3 (2) | `MEE-612/622` (sum 0); `NL3-750` (sum 236) |
 | `m16c-cal-header-0x7600` | 48 KiB (`0x75F8..` `0xFF`, `0x7601` ID) | `0x7600` | 1 (1) | 2 (2) | `K26-911/931` (`KWWM404 `, inferred from factory pair; see below) |
-| `m16c-cal-header-0x0000` | 64 KiB (`0x0001` ID) | `0x0000` | 2 (2) | 3 (3) | `K26-B13/C31`, `KYK-D12` |
-| *Excluded / refused* | 56 KiB (`0xE000`) | `0xDFEF` | 2 (1) | 6 (5) | `KPP-602/N02/T03`, `KYJ-922`, `KYT-901`; `KYJ-971` (sum 242); outside scope |
-| *Excluded / refused* | 96 KiB (`0x18000`) | `0x0000` | 0 (0) | 1 (1) | `K0F-A01` (handled by hash-scoped `honda_keihin_offline` only) |
-| *Excluded / refused* | 256 KiB (upper 128 KiB `0xFF`, no marker) | `0x1FFFA` | 1 (1) | 2 (1) | `MEN-E21` (sum 0), `EKCJ-J000` (sum 4); no `MIKRTH`/`38770-*` marker |
-| *Excluded / refused* | 256 KiB (`0x3FFDE` `MEEG10B `, all-`0xFF` tail) | ambiguous | 0 (0) | 1 (1) | `MEE-F02`; `0x3FFE6..0x40000` is all `0xFF`, refused rather than guessing `0x3FFFC` vs `0x3FFF8` |
-| *Excluded / refused* | 1 MiB (upper 512 KiB `0xFF`, `0x7FFF9=0x40`) | anomaly | 1 (0) | 1 (0) | `38770-K64-R02` (sum 201; violates `FF*3` padding before `AAAAAAAA`) |
+| `m16c-cal-header-0x0000` | 64 KiB / 96 KiB (`0x0001` ID) | `0x0000` | 2 (2) | 4 (4) | 64 KiB `K26-B13/C31`, `KYK-D12`; 96 KiB `K0F-A01` (+4 in vault: `K0F-T01`, `K26-G01`, `K94-T02`, bad `K2E-T02` sum 194) |
+| `m16c-cal-tail-0xdfef` | 56 KiB (`0xDFE0` 32 B tail, `FF*4 + AA*2`) | `0xDFEF` | 2 (1) | 6 (5) | `KPP-602/N02/T03`, `KYJ-922`, `KYT-901` (sum 0); `KYJ-971` (sum 242, `ok=False`) |
+| `m16c-cal-tail-0x7fef` | 56 KiB (upper 24 KiB `0xFF`, `0x7FE0` tail) | `0x7FEF` | 0 (0) | 0 (0) | Vault only: Supra X 125 `KYL-T01` (`KYLG102 `, `cs=0xB6`, sum 0; `0x6000 % 256 == 0`) |
+| `half-tail-end-6-aaaa` | 256 KiB (upper 128 KiB `0xFF`, `0x1FF70` ID + `0x1FFF0` tail) | `0x1FFFA` | 1 (1) | 2 (1) | `MEN-E21` (`MENL405 `, sum 0), `EKCJ-J000` (`EKCK102 `, sum 4, `ok=False`); upper 128 KiB `0xFF` excludes Bosch MSE8 |
+| *Excluded / refused* | 1 MiB (upper 512 KiB `0xFF`, `0x7FFF9=0x40`) | anomaly | 1 (0) | 1 (0) | `38770-K64-R02` (`b3981d96...`, sum 201; fails active SH-2A app sum and violates `FF*3` padding before `AAAAAAAA`; see below) |
 
-Across the 90-file set, `verify_honda_keihin` matches **79/90** images (**77**
-`ok=True`, **2** `ok=False`: `MFL-631` and `NL3-750`) and refuses **11/90**
-(returning `None` and leaving bytes untouched).
+Across the 90-file set, `verify_honda_keihin` matches **89/90** images (**85**
+`ok=True`, **4** `ok=False`: `MFL-631`, `NL3-750`, `KYJ-971`, and `EKCJ-J000`)
+and refuses **1/90** (the anomalous `38770-K64-R02` dump, returning `None` and
+leaving bytes untouched). Across all **117** Honda binaries in
+`kaivyy/ApexECUVault@9fb8f2f5` (**111** Keihin + **6** Shindengen), **110/111**
+match `honda_keihin` (**100** `ok=True`, **10** `ok=False`) and **6/6** match
+`honda_shindengen` (**116/117** total), leaving only `38770-K64-R02` refused.
 
 **Notable evidence limits and exceptions:**
 
@@ -228,17 +231,67 @@ Across the 90-file set, `verify_honda_keihin` matches **79/90** images (**77**
   the `0x0000` calibration header of `K26-B13/C31`/`KYK-D12`/`K0F-A01`. Both
   `ecu_image_checksums` and `honda_keihin_offline` use `0x7600`; `0x7600` is
   still **not** verified by flashing or booting a live ECU.
-* `38770-K64-R02` (1 MiB) sums to 201 and carries `0x40` at `0x7FFF9` instead
-  of `0xFF`; refused and left untouched.
+* `38770-MEE-F02` (256 KiB M32R, 2005–2006 CBR600RR, `MEEG10B ` at `0x3FFDE`):
+  shares a byte-for-byte identical 16 KiB bootloader (`0x0000..0x4000`, SHA-256
+  `76dd42ac14a7fbe1f3877d9629b1acb2c1f325d692e42af31f58f6c931f5889b`) with all
+  five 2004–2005 CBR1000RR `MEL-613/643/672/772/D01` dumps (distinct from
+  `MEE-612`, `MGP-A01/D01`, `MJC-A01`, and `MEL-A21`). Reset (`0x015C`) calls
+  the startup byte-sum routine at `0x1654` (`8 × 0x8000` bytes over
+  `0x00000..0x40000`, `and3 #0xFF == 0`, bypass bit `*(u8*)0x3FF44 & 0x80` =
+  `0x71` clear, fault code `0xC300`), and `0x16D0` runs the incremental
+  `0x200`-byte sweep to `0x40000`. Its all-`0xFF` tail (`0x3FFE6..0x40000`) is
+  a stock `0xFF` compensating byte at `0x3FFFC` (`tail-end-4-ff`, gated on
+  `MEEG` alongside `MEL`; unknown prefixes with an all-`0xFF` tail remain
+  refused).
+* `30400-K61-601` (256 KiB Keihin MPC560x/SPC560x PowerPC VLE, Honda BeAT POP
+  eSP, `K61A601 ` at `0x3D16C`): lacks `MIKRTH` and `38770-`, so it is gated on
+  75 fixed bytes — the MPC560x RCHW `00 5A 00 5A` at `0x0000`, the 56-byte
+  6-sector CFlash descriptor table + `tasiro\x00\x00` in `0x0000..0x8000`
+  (carried verbatim at `0x0EC4` in `K61-601` and at `0x3490`/`0x3504`/`0x37AC`
+  in `MIKRTH`-bearing siblings `38770-MGZ-A03`, `MJW-AQ1`, and `MJE-D41`), and
+  `FF*8 + cs + FF*7` at `0x3FFF0..0x40000` (`0x3FFF8 = 0x87`, matching those
+  siblings' `tail-end-8-ff` slot). Direct VLE disassembly confirms two separate
+  unrolled 16-word `e_lwzu` mod-256 byte sums, both passing at `0x00` and
+  faulting to `0x1F72` with `0xC300` on failure: boot `0x1C88` (called from
+  `0x1AE8`, `0x200 × 64 B` = `0x0000..0x8000`, bypass byte `*(u8*)0x7FFE = 0x00`,
+  boot pad `0x7FFF = 0x70`) and app `0x38FAA` (called from `0x8288` after
+  `0x1AFC -> 0x826C`, `0x0E00 × 64 B` = `0x8000..0x40000`, bypass bit
+  `*(u8*)0x3C89E & 0x80` = `0x04` clear). Because the boot block is summed
+  independently, edits must stay in `0x8000..0x3FFF8`.
+* `38770-K64-R02` (1 MiB SH-2A, CBR250RR MC51 HRC, `K64FR04\x00` at `0x7FF5C`,
+  `sha256=b3981d96...`): disassembly confirms the exact same two SH-2A checksum
+  routines as `38770-K64-N01` — boot `0x127C` sums `0x0000..0x8000` (passes at
+  `0x00`, boot pad `0x5284 = 0x35`, fault `0xC301`), and app `0x8D68` (called
+  unconditionally at `0x8C6C` from `0x8C00` after reset `0x1000`, byte-for-byte
+  identical to `K64-N01` `0x8D50`) sums `0x8000..0x100000` with bypass bit
+  `*(u8*)0x5401B & 0x80` = `0x51` clear (active, same `0x51` as `K64-N04` and
+  `K64-ND1`), jumping to `0x13F4(0xC300)` + infinite halt `af fe` on mismatch.
+  A clean `K64-R02` read with `FF*3` at `0x7FFF9..0x7FFFB` therefore matches
+  `half-tail-end-8-aaaa` (`0x7FFF8`). This public dump (`b3981d96...`) fails
+  its own app checksum (`sum8 = 0xC9` = 201) and carries an unexplained
+  `0x7FFF9 = 0x40` (`C0 40 FF FF AA AA AA AA`), so it stays refused and left
+  untouched rather than silently patching over an unverified byte.
 * `38770-KYJ-971` (sum 242; typo-referenced as `KPY-971` in an earlier draft)
   and `38770-KPP-602` (sum 0) are the two 56 KiB (`0xE000`) entries in the
   52-image corpus (alongside `KPP-N02/T03`, `KYJ-922`, and `KYT-901` in the
-  90-file set; byte at `0xDFEF` before `<7-char> \x00\x00\xff\xff\xff\xff\xaa\xaa`).
-  `0xE000` stays outside `HONDA_IMAGE_SCOPES`.
+  90-file set, plus half-populated `KYL-T01` at `0x7FEF` in `ApexECUVault`).
+  Both `m16c-cal-tail-0xdfef` (`0xDFEF`) and `m16c-cal-tail-0x7fef` (`0x7FEF`,
+  upper 24 KiB all `0xFF`) are gated on the exact 32-byte block
+  `FF*15 + cs + <7-char ID> + ' \x00\x00' + FF*4 + AA*2`; `KYJ-971` matches the
+  layout and is reported `ok=False` (`byte_sum_mod256=242`).
 * **Identity & blank-image gating:** 256 KiB (Bosch MSE8), 512 KiB (MIU G3),
-  1 MiB (Denso Hayabusa), and 128 KiB require `MIKRTH` or a `38770[-_]` marker;
-  768 KiB requires `KN6` at `end - 0x80`; 48/64 KiB require the Keihin header;
-  single-byte blank images (`0x00` or `0xFF`) and unmatched tails return `None`.
+  1 MiB (Denso Hayabusa), and 128 KiB require `MIKRTH` or a `38770[-_]` marker,
+  with two strictly marker-gated 256 KiB exceptions: (a) half-populated
+  `half-tail-end-6-aaaa` (all-`0xFF` upper 128 KiB — disjoint from Bosch MSE8's
+  `0x3FFE0` footer — plus `00 01 FF FF + <7-char ID> + ' ' + FF*4` at `0x1FF70`
+  and `00 + FF*9 + cs + FF + AA*4` at `0x1FFF0`), and (b) Keihin MPC560x PowerPC
+  VLE `tail-end-8-ff` (`30400-K61-601`, requiring RCHW `00 5A 00 5A` at `0x0000`,
+  the 56-byte CFlash descriptor table + `tasiro\x00\x00` inside `0x0000..0x8000`,
+  and `FF*8 + cs + FF*7` at `0x3FFF0..0x40000`);
+  768 KiB requires `KN6` at `end - 0x80`; 48/64/96 KiB require the Keihin
+  header (`0x7601` for 48 KiB, `0x0001` for 64/96 KiB); 56 KiB requires the
+  32-byte tail block at `0xDFE0` or `0x7FE0`; single-byte blank images (`0x00`
+  or `0xFF`) and unmatched tails return `None`.
 
 The rule is implemented as `honda_keihin` in `ecu_image_checksums` and is what
 makes `honda_pgmfi_research` - 109 catalogued models whose twelve bundled

@@ -28,10 +28,10 @@ plaintext digest below was verified offline against external reads from
 | `5JCZSJ10` | `ECM-010L0-0` | `32990-10L1*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x7DA2` | `0x76F5438E` | `0x679A23E8` | `0xB159` | `c790a44631ea78ee17e5dbcb35a4b8a1ae1a91fd0de5772634c5e2a14bb32e54` |
 | `5JCZSJB0` | `32920-10LB*` | `32920-10LB*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0xF16A` | `0x064345E5` | `0x0AE81D67` | `0xB9B9` | `00d074c48e81d8aed46f0a0a85a19a065d11faeecb41d33703b3a5d3161cef1f` |
 | `5JCZSNC0` | `32920-10LC*` | `32920-10LC*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x767D` | `0x88042A37` | `0x809B22E5` | `0x846C` | `1d2fa485bc5a80d36922eac7be2e83bf80b906f1bb7339c8853fe231edca37d2` |
-| `8J16ST01` | `ECM-010L0-0` | `32990-48L00` GSX-R1000/R M7 | Checksum-only + 791 descriptors | `0xFCE7` | `0xD7958C71` | `0x296E5D4D` | `0x3336` | `309a2b35d42d472a452379390c30378c150ab2be9d88a133e1340be2f1160e6c` |
-| `8J16ST11` | `ECM-010L0-0` | `32990-48L10` GSX-R1000/R M7 (US) | Checksum-only + 791 descriptors | `0xAEE0` | `0xDFE1C7A0` | `0x286F5E4C` | `0xF407` | `02f55bc25d2be7ae8e27f8389908d4170a3adcd653cb3d0b958141a44de80ff8` |
-| `8J16ST21` | `ECM-010L0-0` | `32990-48L20` GSX-R1000/R M7 (EU) | Checksum-only + 791 descriptors | `0x4FFA` | `0x6FBAF981` | `0x97785CBD` | `0x09B4` | `6477865db35b18de7574695a83f53bd17e66729b967d219d3fa2038edb19f5fe` |
-| `8J16ST30` | `ECM-010L0-0` | `32990-48L30` GSX-R1000/R M7 | Checksum-only + 791 descriptors | `0x5370` | `0x3ED7C5EB` | `0x98795FBA` | `0x3CCC` | `e14f8103670f06a8d577fb2009ac7fa1241bdab7618806f30a58df5fe3dd0982` |
+| `8J16ST01` | `ECM-010L0-0` | `32990-48L00` GSX-R1000/R M7 | **Editable** (43 maps + 22 scalars) | `0xFCE7` | `0xD7958C71` | `0x296E5D4D` | `0x3336` | `309a2b35d42d472a452379390c30378c150ab2be9d88a133e1340be2f1160e6c` |
+| `8J16ST11` | `ECM-010L0-0` | `32990-48L10` GSX-R1000/R M7 (US) | **Editable** (43 maps + 22 scalars) | `0xAEE0` | `0xDFE1C7A0` | `0x286F5E4C` | `0xF407` | `02f55bc25d2be7ae8e27f8389908d4170a3adcd653cb3d0b958141a44de80ff8` |
+| `8J16ST21` | `ECM-010L0-0` | `32990-48L20` GSX-R1000/R M7 (EU) | **Editable** (43 maps + 22 scalars) | `0x4FFA` | `0x6FBAF981` | `0x97785CBD` | `0x09B4` | `6477865db35b18de7574695a83f53bd17e66729b967d219d3fa2038edb19f5fe` |
+| `8J16ST30` | `ECM-010L0-0` | `32990-48L30` GSX-R1000/R M7 | **Editable** (43 maps + 22 scalars) | `0x5370` | `0x3ED7C5EB` | `0x98795FBA` | `0x3CCC` | `e14f8103670f06a8d577fb2009ac7fa1241bdab7618806f30a58df5fe3dd0982` |
 | `5JCXSJ10` | `ECM-010L0-0` | Bundled `docs/Hayabusa gen 3 stock.bin` | **Refused** (scrambled lower flash) | `0x8E90` (fail) | `0x8FDC5C3C` (fail) | `0xBD7DED6F` (fail) | `0x75A2` | `7e6d11454c11692bfcd2fc478329d5702445684dc24d7c5a23c8d542a32e9944` |
 
 > **Why `docs/Hayabusa gen 3 stock.bin` (`5JCXSJ10`) fails:** bytes
@@ -101,6 +101,89 @@ bounds/alignment, and axis monotonicity):
   (`rev_limit_ign_off/on`, `11900/12000`). Bounded to `4000..13500` RPM with
   strict `OFF < ON` hysteresis on all four pairs.
 
+## Curated GSX-R1000/R M7 Maps & Scalars (`8J16ST01/11/21/30`)
+
+All four external 2 MiB dumps (`32990-48L00`, `48L10-US`, `48L20-EU`, `48L30`)
+have **zero** differing bytes in the code region `0x10000..0x150000` and
+**791/791** identical inline LE descriptors in `0x150000..0x1FF000`. The 43
+active maps and 22 active rev-limiter scalars below were located and verified
+directly via RH850 machine-code cross-references against `5JCZSJ10` (not by
+copying unreviewed auto-ported labels or paid-origin definitions), and all 43
+Z spans are non-overlapping and re-validated at runtime:
+
+* **IAP Fuel (8 maps, `0x2A`, `30×50` `u16le`):** `fuel_iap_cyl1..4`
+  (`0x157084`, stride `0x58`; pointer table `0x1560E4` loaded at `0x4CAE2`) and
+  `fuel_iap_neutral_cyl1..4` (`0x1571E4`, stride `0x58`; pointer table
+  `0x1560F4` loaded at `0x4CB20`). X axis descending (`33024..7863` raw), Y axis
+  RPM (`800..16000`).
+* **TPS Fuel (8 maps, `0x2A`, `26×50` `u16le`):** `fuel_tps_cyl1..4`
+  (`0x15733C`, stride `0x50`; pointer table `0x156104` loaded at `0x4CB84`) and
+  `fuel_tps_neutral_cyl1..4` (`0x15747C`, stride `0x50`; pointer table
+  `0x156114` loaded at `0x4CBC2`).
+* **Ignition Advance (4 maps, `0x29`, `23×39` `u8` Z):** `ign_adv_cyl1..4`
+  (`0x167BE8`, stride `0x1C`; pointer table `0x1674F8`, loaded at `0x5978A`
+  with identical RH850 instructions to Gen 3 `0x526A8`). Same `(X - 64) * 90/256 + 7`
+  deg BTDC scaling (stock ~`10.5°` idle, ~`36–37°` WOT).
+* **Ignition Dwell (2 maps, `0x2A`, `9×20` `u16le`):** `ign_dwell_1` (`0x167A44`),
+  `ign_dwell_2` (`0x167A60`; loaded at `0x5659E`, identical RH850 instructions
+  to Gen 3 `0x4F3D0`). X axis `6.5..16.5 V` (`X/51.2`), Y axis RPM.
+* **ETV Target (21 maps, `0x2A`, `23×39` `u16le`):** `etv_pwr{1..3}_{n,g1..g6}`
+  (`0x174738`, stride `0x1C`; indexed via the same 42-entry `7×6` pointer-table
+  permutation at `0x192BA8`, loaded at `0x8BE3E`, identical to Gen 3 `0x7C4E0`).
+  Modes 1–3 are active (descending mean opening: PWR 1 > PWR 2 > PWR 3) and
+  carry the regional US (`48L00`) vs EU (`48L20`) calibration differences across
+  `g1..g6`; mode 4–6 slots (`idx 21..41`) are all zero and excluded.
+* **Rev-Limiter Scalars (22 × `u16le`, `X/2.56` RPM, `0x154C14..0x154C33` and
+  `0x154C38..0x154C43`):** byte-identical across all four `48L*` dumps and
+  disjoint from all 791 inline descriptors, verified directly by RH850
+  disassembly of `0x2BEFA..0x2C3EC` and `0x2C7AC..0x2C82C` vs Gen 3 `5JCZSJ10`
+  (bounded to `4000..16500` RPM):
+  * **Mode & gate logic:** `0x2BF72` checks the gear-position sensor ADC
+    (`-0x5C60[r4]`) against 6 `[lo, hi]` gear-voltage windows at
+    `0x1743B2..0x1743C9` (with `0x174487 == 0x80` and fault getter
+    `0x85DBE == 0`). When in a valid gear (1–6), `0x2C048` reads
+    `ROM[0x154DC9]`: `0x80` on M7 selects **mode 1** (4-stage progressive cut),
+    whereas `0x00` at Gen 3 `0x154447` selects **mode 2** (single-pair hard
+    cut). When outside the 6 gear windows or GPS-faulted for `>= ROM[0x154DCA]`
+    (`75`) ticks (and at init `@0x2BF60`), mode switches to **mode 3**
+    (single-pair hard cut). `0x2C350` sets the warm/cold flag (`bit 4` of
+    `0xFEBF5E96`) using coolant-temp hysteresis `ROM[0x154DCB/CC]` (`64/85` =
+    `0.0/13.1 °C` at `raw/1.6 - 40`), post-crank delay from the 13-point 1-D
+    descriptor `0x150B68` (`0x151570`/`0x15158C`), and fault getter
+    `0x36C34 == 0`.
+  * **In-gear warm 4-stage progressive fuel cut (`rev_limit_prog_s{1..4}_{off,on}`,
+    `0x154C14..0x154C23`, mode 1, `bit 4 == 1`, `0x2C088`):** four `(OFF, ON)`
+    hysteresis pairs driving `0xFEBF5E8C ∈ {0, 1, 2, 3, 4}` (stock:
+    `s1` `14393.4/14393.8`, `s2` `14394.1/14394.5`, `s3` `14394.9/14423.0`,
+    `s4` `14451.2/14507.0` RPM; raw `36847/36848`, `36849/36850`,
+    `36851/36923`, `36995/37138`). In the fuel-cut arbiter `0x2C7AC`, stage `0`
+    is no cut, stages `1..3` assert partial progressive cut (consumed by
+    `0x53024`), and stage `4` asserts full fuel cut.
+  * **In-gear cold/warmup 4-stage progressive fuel cut
+    (`rev_limit_prog_cold_s{1..4}_{off,on}`, `0x154C24..0x154C33`, mode 1,
+    `bit 4 == 0`, `0x2C12A`):** same 4-stage hysteresis ladder (stock:
+    `s1` `9899.6/9900.0`, `s2` `9900.4/9900.8`, `s3` `9901.2/9927.0`,
+    `s4` `9946.9/10000.0` RPM; raw `25343/25344`, `25345/25346`,
+    `25347/25413`, `25464/25600`).
+  * Both 4-stage ladders enforce `s1_off < s1_on <= s2_off < s2_on <= s3_off < s3_on <= s4_off < s4_on`
+    so every stage retains strict `OFF < ON` hysteresis without crossing an
+    adjacent stage.
+  * **Neutral/fallback warm single-pair fuel cut** (`rev_limit_neutral_fuel_off/on`,
+    `0x154C38/0x154C3A`, mode 3, `bit 4 == 1`, `@0x2C216`, stock
+    `14205.1/14244.9` RPM, raw `36365/36467`).
+  * **Neutral/fallback cold/warmup single-pair fuel cut**
+    (`rev_limit_neutral_alt_fuel_off/on`, `0x154C3C/0x154C3E`, mode 3,
+    `bit 4 == 0`, `@0x2C250`, stock `9946.9/10000.0` RPM, raw `25464/25600`).
+  * **Ignition-cut backstop** (`rev_limit_ign_off/on`, `0x154C40/0x154C42`,
+    always evaluated `@0x2C284`, stock `14648.0/14705.9` RPM, raw
+    `37499/37647`).
+  * **Withheld:** unlike Gen 3 (where `0x1542A4..0x1542C3` hold disabled
+    `0xFFEE..0xFFFF` sentinels), M7 sets the mode-2 single in-gear slot
+    `0x154C34/0x154C36` to disabled sentinels `0xFE00/0xFF00` (`25400/25500`
+    RPM); it stays withheld alongside the mode/debounce/ECT-gate bytes
+    (`0x154DC9..0x154DCC`), warm-up delay table (`0x150B68`), and 6 GPS windows
+    (`0x1743B2..0x1743C9`).
+
 ## CLI Examples
 
 ```bash
@@ -123,9 +206,15 @@ python -m guzzionboard suzuki-denso-rh850 export-xdf /path/to/5JCZSJ10.bin --out
 * **Bootloader unread:** standard 2 MiB OBD/bench reads leave `0x00000..0x0FFFF`
   as `0xFF`, so this module cannot rule out an additional bootloader-only check
   beyond Field 1 and Field 3.
-* **GSX-R1000/R M7 (`8J16ST*`):** checksum-only + 791 unlabeled inline LE
-  descriptors. See `guzzionboard/recovered-xdfs/suzuki_gsxr1000_32990-48L00_v0.1.xdf`
-  for unreviewed auto-ported labels (not enabled for editing here).
+* **GSX-R1000/R M7 (`8J16ST*`) remaining items:** only the 43 ROM-xref maps and
+  22 active rev-limiter scalars (two 4-stage progressive ladders plus three
+  single-pair limiters) are enabled for editing. The disabled
+  `0x154C34/0x154C36` sentinel (`25400/25500` RPM), the mode/debounce/ECT-gate
+  bytes (`0x154DC9..0x154DCC`), the warm-up delay table (`0x150B68`), the 6 GPS
+  windows (`0x1743B2..0x1743C9`), the 21 all-zero ETV mode 4–6 slots, and the
+  remaining 748 unlabeled descriptors are excluded (see
+  `guzzionboard/recovered-xdfs/suzuki_gsxr1000_32990-48L00_v0.1.xdf` only for
+  unreviewed auto-ported labels, not used by this module).
 * **Excluded:** DTC masks, O2/PAIR/EVAP switches, top-speed limiters, the 40
   stock-duplicate inactive blend/spare fuel slots, all bytes `< 0x150000`,
   unchecked RH850 IDs (e.g. `5JCZSJ40` without a verified stock 2 MiB dump,

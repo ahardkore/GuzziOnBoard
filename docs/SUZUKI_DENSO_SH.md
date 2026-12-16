@@ -12,22 +12,26 @@ dumps (`suzuki_denso_sh`).
   dumps and binary add-ons (`G1BusaShifter2.bin`, etc.) are not bundled. Unit
   tests run strictly on synthetic fixtures.
 * **No opcode, antitheft, or emission/sensor-bypass patches.** Only
-  descriptor-declared calibration maps, 14 pure Hayabusa Gen 1 calibration
-  scalars (all `>= 0x28000` and disjoint from all 140 descriptors), and the
-  2-byte `0x3FFF8` checksum word are ever modified.
+  descriptor-declared calibration maps, pure calibration scalars (14 on
+  Hayabusa Gen 1 `>= 0x28000`; 10 on GSX-R1000 K5/K6 `>= 0x2C000`, all disjoint
+  from every descriptor), and the 2-byte `0x3FFF8` checksum word are ever
+  modified.
 
 ## Provenance
 
-Derived clean-room from [mkorkalo/BusaECUeditor](https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61)
+Hayabusa Gen 1 (`BB34BB51`/`BB34BB35`) is derived clean-room from
+[mkorkalo/BusaECUeditor](https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61)
 commit `0a6088e128c1887bb014619a1179b83d26cd3e61` (`GPL-3.0-or-later`; compatible
-with this repository's `AGPL-3.0`). Verified against three real 256 KiB stock
-dumps (not redistributed in this repository):
+with this repository's `AGPL-3.0`). GSX-R1000 K5/K6 (`D47ASE02`, `32920-41G00`)
+is mapped directly from SH-2 ROM disassembly and literal-pool cross-references.
+Verified against three real 256 KiB stock dumps (not redistributed in this
+repository):
 
 | ECU ID | Part hint | Model / scope | Reference SHA-256 | `@0x3FFF8` | `sum16` |
 | --- | --- | --- | --- | --- | --- |
 | `BB34BB51` | `32920-24FG0` | GSX1300R Hayabusa Gen 1 2002–2007 (EU) — **49 maps + 14 scalars** | `295e56a3e724d029c768c260f81f87ef6109991e438a21d240de7178df5c315e` (`G1BusaEUdefault.bin`) | `0x1543` | `0x5AA5` |
 | `BB34BB35` | `32920-24FK0` | GSX1300R Hayabusa Gen 1 2002–2007 (US) — **49 maps + 14 scalars** | `b3fd1e6b2adbf6f9af7db528995016c563063e3a697b4609948b1c873dc022f9` (`G1BusaUSdefault.bin`) | `0x2256` | `0x5AA5` |
-| `D47ASE02` | `32920-41G00` | Suzuki Denso SH7055 — **checksum-only** (+ unlabeled `denso_lookup` summary, 145 descriptors @ `0x2C000`) | `266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a` (`32920-41G00.bin`, pinned in `tests/test_denso_lookup.py`) | `0x271A` | `0x5AA5` |
+| `D47ASE02` | `32920-41G00` | GSX-R1000 K5/K6 2005–2006 (SH7055) — **61 maps + 10 scalars** (145 descriptors @ `0x2C000`) | `266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a` (`32920-41G00.bin`, pinned in `tests/test_denso_lookup.py`) | `0x271A` | `0x5AA5` |
 
 1999–2001 16-bit Hayabusa ECUs, 1 MiB M32R ECUs (handled by
 [SUZUKI_DENSO_M32R.md](SUZUKI_DENSO_M32R.md)), and 2 MiB Gen 3 Hayabusa ECUs
@@ -104,6 +108,61 @@ update `0x3FFF8` on Gen 1 (it writes raw 262,144 bytes for Renesas FDT). The
   (`0x32C78..0x32C7B`, `u8`, `1..100`, `raw * 100` RPM)
 * `clutch_use_neutral_map` (`0x2940C`, `u8`, `0x00` gear maps / `0x01` stock
   neutral maps when clutch pulled, `G1/Advsettings.vb:536`)
+
+## Descriptor-backed GSX-R1000 K5/K6 layout (`D47ASE02`, 61 maps + 10 scalars)
+
+`D47ASE02` (`32920-41G00`, code `0x00000..0x2BFFF`, `sha256[:16] == 63f5530c5a9659af`)
+holds 145 contiguous descriptors starting at `0x2C000`. All 61 exposed maps have
+direct SH-2 literal-pool cross-references, monotonic axes, zero Z-region
+overlaps, and byte-identical Map A / Map B tables on the stock dump (`16/16`
+fuel, `14/14` ignition):
+
+* **32 fuel maps** (`0x2C788..0x2CA07`, `kind=0x2A`, `u16be` X/Y/Z, `raw / 24`,
+  `scale` bounds `[-30%, +50%]`; dispatch table `0x18774..0x18790` calls
+  `cyl1..4` in order, with shared cyl-1 fallback helpers `0x15EEC`/`0x15FA4`):
+  * `fuel_iap_{a,b}_cyl{1..4}`: `21×46` (RPM `800..14400`, X-axis identical to Gen 1)
+  * `fuel_tps_{a,b}_cyl{1..4}`: `23×46` (RPM `800..14400`, X-axis identical to Gen 1)
+  * `fuel_iap_idle_{a,b}_cyl{1..4}`: `15×8` (RPM `600..2000`, X-axis identical to Gen 1)
+  * `fuel_tps_idle_{a,b}_cyl{1..4}`: `13×8` (RPM `600..2000`, TPS `14080..18432`)
+* **28 ignition maps** (`0x2C1C0..0x2C3EF`, `kind=0x29`, `u16be` X/Y, `u8` Z,
+  **raw `u8` counts** — kept unscaled because stock values span `46..250` vs
+  Gen 1 `35..136` and the exact degree formula is not verified from hardware;
+  `offset` / `cell` delta bound `±39` raw). Selector routines
+  `0x10D0E`/`0x1115A`/`0x11596`/`0x119CE` write `0xFFFF8CA8..0xFFFF8CAB`
+  (`cyl1..4`), read `0x2CF5D` (stock `0xFF` -> hardware switch
+  `0xFFFF8118 & 0x10`), and map gears 1–6 via `0x33D48..0x33D4D`
+  (`[1, 1, 2, 2, 3, 3]`):
+  * `ign_{a,b}_n_cyl14`, `ign_{a,b}_n_cyl23` (`23×36`, neutral & clutch-in)
+  * `ign_{a,b}_{g12,g34,g56}_cyl{1..4}` (`23×36`, RPM `800..14800`)
+* **1 ignition coil dwell map** (`ign_dwell`, `0x2C418`, `z=0x33C96`,
+  `kind=0x25`, `9×18`, `0/162` byte diffs vs Hayabusa Gen 1 `0x28980`).
+
+### Pure `D47ASE02` calibration scalars (10)
+
+All 10 are disjoint from all 145 descriptors and inside `[0x2C000, 0x3FFF0)`.
+The inverse-RPM numerator `15_000_000` is confirmed in SH-2 code at `0x0C640`
+(`0xE4E1C000 = 15_000_000 << 8`, identical to Gen 1 `0x08198`), and the 3-mode
+state machine (`0xFFFF8E3F`) lives at `0x13CE4..0x13E98`:
+
+* `fuel_rpm_cut_0..3` (`0x3E3FC..0x3E402`, `u16be`, `950..1400`): mode 1
+  soft-cut OFF/ON (`1134`/`1132` ≈ `13228`/`13251` RPM) and hard-cut OFF/ON
+  (`1130`/`1128` ≈ `13274`/`13298` RPM); enforces `cut_0 > cut_1 >= cut_2 > cut_3`
+* `fuel_rpm_cut_4..5` (`0x3E404..0x3E406`, `u16be`, `950..1400`): mode 2
+  hard-only OFF/ON (`1132`/`1128` ≈ `13251`/`13298` RPM); enforces `cut_4 > cut_5`
+* `fuel_rpm_cut_neutral_off`, `fuel_rpm_cut_neutral_on` (`0x3E408..0x3E40A`,
+  `u16be`, `950..1400`): mode 3 (neutral / GPS fault `raw < 44 || >= 248` /
+  clutch-in) hard-cut OFF/ON (`1167`/`1163` ≈ `12853`/`12898` RPM); enforces
+  `neutral_off > neutral_on`
+* `fuel_cut_mode` (`0x3E40C`, `u8`, `0x80` soft+hard / `0xFF` hard-cut; touches
+  1 byte only, preserving adjacent `0x3E40D = 0x12`, referenced by 7 SH-2 sites)
+* `clutch_use_neutral_map` (`0x33D47`, `u8`, `0x00` gear maps / `0x01` stock
+  neutral maps when clutch pulled)
+
+**Excluded on `D47ASE02`:** unlabeled 3-D descriptors (`0x2C74C`, `0x2C760`,
+`0x2C774`, `0x2CA08`), global limiter enable (`0x3E40E = 0xFF`),
+gear/speed/ignition limiter words (`0x3E410..`), map-bank override
+(`0x2CF5D`), ignition mode byte (`0x33D42`), and gear-group selectors
+(`0x33D48..0x33D4D`).
 
 ## CLI & local API
 

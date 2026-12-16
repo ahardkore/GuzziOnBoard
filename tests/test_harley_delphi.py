@@ -144,25 +144,91 @@ def _build_can_ori(cal_ver: int = 617, cal_id: str = "41000184F", *, fp3: bool =
     )
 
 
-def _build_j1850_cal(*, blk1_off: int = 0x4000, blk2_len: int = 0x1800, ver: int = 141, cal_id: str = "34232-06") -> bytes:
+def _populate_j1850_blk2_maps(b2: bytearray, ver: int) -> None:
+    prof = hd.J1850_PROFILES[ver]
+    m = prof.map_by_name
+
+    map_x = bytes([0, 26, 53, 67, 80, 108, 135, 162, 189, 216, 230] + [243] * 6)
+    tps_x = bytes([0, 5, 11, 16, 22, 33, 44, 55, 66, 88, 132, 176] + [220] * 5)
+
+    for spec in prof.maps:
+        if spec.category == "lambda":
+            assert spec.x_offset is not None and spec.y_offset is not None
+            b2[spec.x_offset : spec.x_offset + 17] = bytes([26]) + map_x[1:]
+            top = 11000 if ver == 127 else 6000
+            ys = [750 + i * ((top - 750) // 16) for i in range(16)] + [top]
+            struct.pack_into(">17H", b2, spec.y_offset, *ys)
+            base = 213 if ver == 9 else (140 if ver == 141 else 138)
+            for i in range(spec.cells):
+                b2[spec.z_offset + i] = base
+        elif spec.category == "ve":
+            assert spec.x_offset is not None and spec.y_offset is not None
+            b2[spec.x_offset : spec.x_offset + 17] = map_x if spec.x_kind == "map_j1850" else tps_x
+            top = 11000 if ver == 127 else 6500
+            ys = [750 + i * ((top - 750) // (spec.rows - 1)) for i in range(spec.rows - 1)] + [top]
+            struct.pack_into(f">{spec.rows}H", b2, spec.y_offset, *ys)
+            base = 160 if "front" in spec.name else 156
+            for i in range(spec.cells):
+                b2[spec.z_offset + i] = base + (i % 17)
+        elif spec.category == "spark":
+            assert spec.x_offset is not None and spec.y_offset is not None
+            b2[spec.x_offset : spec.x_offset + 17] = bytes([13]) + map_x[1:]
+            top = 11000 if ver == 127 else (8000 if ver == 9 else 6000)
+            ys = [750 + i * ((top - 750) // (spec.rows - 1)) for i in range(spec.rows - 1)] + [top]
+            struct.pack_into(f">{spec.rows}H", b2, spec.y_offset, *ys)
+            base = 96 if "front" in spec.name else 92
+            for i in range(spec.cells):
+                b2[spec.z_offset + i] = base
+        elif spec.name == "rpm_limit_table":
+            if spec.x_offset is not None:
+                struct.pack_into(">9H", b2, spec.x_offset, *(i * 32 for i in range(9)))
+            val = 6400 if ver == 9 else 6200
+            struct.pack_into(">9H", b2, spec.z_offset, *([val] * 9))
+        elif spec.name == "rpm_limit_secondary":
+            val = 5700 if ver == 9 else 6200
+            struct.pack_into(">H", b2, spec.z_offset, val)
+
+    if prof.rpm_pre_desc is not None:
+        p_off, p_cnt = prof.rpm_pre_desc
+        struct.pack_into(f">{p_cnt}H", b2, p_off, *(500 - i * 60 for i in range(p_cnt)))
+    if prof.rpm_hyst_offset is not None:
+        struct.pack_into(">HH", b2, prof.rpm_hyst_offset, 200, 100 if ver == 141 else 50)
+    assert m
+
+
+def _build_j1850_cal(
+    *,
+    blk1_off: int = 0x4000,
+    blk2_len: int = 0x1800,
+    ver: int = 141,
+    blk1_ver: int | None = None,
+    cal_id: str = "34232-06",
+    populate_maps: bool = False,
+) -> bytes:
     cal = bytearray(b"\xff" * hd.J1850_CAL_SIZE)
-    magic = b"\x23\xe1\xde\x81"
+    magic = b"\x23\xe1\xde\x81" if blk1_off == 0x4000 else b"\x23\xe1\xea\x7f"
     struct.pack_into(">HH", cal, blk1_off, 0, 1)
     cal[blk1_off + 4 : blk1_off + 8] = hd.FLAGS_BLK1
-    cal[blk1_off + 8] = ver
+    cal[blk1_off + 8] = ver if blk1_ver is None else blk1_ver
     struct.pack_into(">II", cal, blk1_off + 10, hd.J1850_BASE_ADDR + blk1_off, hd.J1850_BLK1_END)
     cal[blk1_off + 0x12 : blk1_off + 0x16] = magic
     cal[blk1_off + 0x100 : blk1_off + 0x110] = bytes(range(16))
     cal[hd.J1850_BLK6_OFFSET - 4 : hd.J1850_BLK6_OFFSET] = magic[1:] + bytes([hd.BLOCK_TAIL_SENTINEL])
 
     b2_off = hd.J1850_BLK2_OFFSET
-    struct.pack_into(">HH", cal, b2_off, 0, 2)
-    cal[b2_off + 4 : b2_off + 8] = hd.FLAGS_BLK2
-    cal[b2_off + 8] = ver
-    struct.pack_into(">II", cal, b2_off + 10, hd.J1850_BLK2_START, hd.J1850_BLK2_START + blk2_len - 1)
-    cal[b2_off + 0x12 : b2_off + 0x1E] = cal_id.encode("ascii").ljust(12, b" ")[:12]
-    cal[b2_off + 0x40 : b2_off + 0x50] = b"\x11\x22\x33\x44" * 4
-    cal[b2_off + blk2_len - 1] = hd.BLOCK_TAIL_SENTINEL
+    b2 = bytearray(blk2_len)
+    struct.pack_into(">HH", b2, 0, 0, 2)
+    b2[4:8] = hd.FLAGS_BLK2
+    b2[8] = ver
+    struct.pack_into(">II", b2, 10, hd.J1850_BLK2_START, hd.J1850_BLK2_START + blk2_len - 1)
+    b2[0x12:0x1E] = cal_id.encode("ascii").ljust(12, b" ")[:12]
+    b2[0x40:0x50] = b"\x11\x22\x33\x44" * 4
+    if populate_maps and ver in hd.J1850_PROFILES:
+        _populate_j1850_blk2_maps(b2, ver)
+    b2[-1] = hd.BLOCK_TAIL_SENTINEL
+    cs2 = hd._compute_block_cs(bytes(b2), 0, blk2_len)
+    struct.pack_into(">H", b2, 0, cs2)
+    cal[b2_off : b2_off + blk2_len] = b2
 
     b6_off = hd.J1850_BLK6_OFFSET
     struct.pack_into(">HH", cal, b6_off, 0, 6)
@@ -170,8 +236,6 @@ def _build_j1850_cal(*, blk1_off: int = 0x4000, blk2_len: int = 0x1800, ver: int
     struct.pack_into(">II", cal, b6_off + 10, hd.J1850_BLK6_START, hd.J1850_BLK6_END)
     cal[-4:] = b"\xf8\x23\xf8\x2b"
 
-    cs2 = hd._compute_block_cs(bytes(cal), b2_off, blk2_len)
-    struct.pack_into(">H", cal, b2_off, cs2)
     cs1 = hd._compute_block_cs(bytes(cal), blk1_off, b6_off - blk1_off, excluded=(b2_off, b2_off + blk2_len))
     struct.pack_into(">H", cal, blk1_off, cs1)
     cs6 = hd._compute_block_cs(bytes(cal), b6_off, hd.J1850_CAL_SIZE - b6_off)
@@ -252,10 +316,10 @@ def test_privacy_sentinel_never_leaked_and_preserved_verbatim() -> None:
     assert p_after.config_mid == p_before.config_mid
 
 
-def test_j1850_layouts_verify_repair_and_stay_checksum_only() -> None:
+def test_j1850_unregistered_layouts_verify_repair_and_stay_checksum_only() -> None:
     for kw in (
-        {"blk1_off": 0x4000, "blk2_len": 0x1800, "ver": 141, "cal_id": "34232-06"},
-        {"blk1_off": 0x0000, "blk2_len": 0x2000, "ver": 9, "cal_id": "34427-10C"},
+        {"blk1_off": 0x4000, "blk2_len": 0x1800, "ver": 105, "cal_id": "105NG002"},
+        {"blk1_off": 0x0000, "blk2_len": 0x2000, "ver": 200, "cal_id": "UNREG-J200"},
     ):
         ori = _build_j1850_ori(**kw)
         rep = hd.verify_image(ori)
@@ -278,6 +342,137 @@ def test_j1850_layouts_verify_repair_and_stay_checksum_only() -> None:
             hd.apply_edits(ori, [{"kind": "set_scalar", "rpm": 5500}])
         with pytest.raises(hd.HarleyDelphiError, match="XDF export refused"):
             hd.export_xdf(ori)
+
+
+@pytest.mark.parametrize(
+    ("ver", "blk1_off", "blk2_len", "cal_id", "fuel_map", "ve_map", "exp_tables"),
+    [
+        (9, 0x0000, 0x2000, "34427-10C", "main_lambda", "ve_front_map", 7),
+        (127, 0x4000, 0x1800, "127NG002-000", "main_fuel_ratio", "ve_front_tps", 5),
+        (141, 0x4000, 0x1800, "34232-06", "main_afr", "ve_front_tps", 7),
+    ],
+)
+def test_j1850_all_three_formats_verify_edit_and_xdf(
+    ver: int,
+    blk1_off: int,
+    blk2_len: int,
+    cal_id: str,
+    fuel_map: str,
+    ve_map: str,
+    exp_tables: int,
+) -> None:
+    ori = _build_j1850_ori(
+        blk1_off=blk1_off, blk2_len=blk2_len, ver=ver, cal_id=cal_id, populate_maps=True
+    )
+    parsed, cal = hd.extract_raw_calibration(ori)
+    tune = cal[parsed.blk2_offset : parsed.blk2_offset + parsed.blk2_length]
+
+    for raw, exp_fmt, xdf_target in [
+        (ori, "centurion-j1850-ori", cal),
+        (cal, "raw-j1850-cal", cal),
+        (tune, "raw-j1850-tune", tune),
+    ]:
+        rep = hd.verify_image(raw)
+        assert rep.ok and rep.checksum_ok and rep.editable and rep.layout_ok and rep.fmt == exp_fmt
+        assert hd.repair_checksum(raw) == raw
+
+        info = hd.inspect_image(raw, "/abs/safe_j1850", map_name=ve_map)
+        assert info["map_count"] == exp_tables
+        assert "FAKEVIN" not in json.dumps(info) and "OPAQUE_CLOW" not in json.dumps(info)
+
+        fuel_base = 213 if ver == 9 else (140 if ver == 141 else 138)
+        edits: list[dict[str, object]] = [
+            {"kind": "cell", "map": fuel_map, "row": 0, "col": 0, "raw": fuel_base - 4},
+            {"kind": "scale", "map": ve_map, "pct": 5.0},
+            {"kind": "offset", "map": "spark_rear", "delta_raw": -8},
+        ]
+        if ver in (9, 141):
+            edits.append({"kind": "set_all", "rpm": 6000})
+            edits.append({"kind": "set_scalar", "rpm": 5600 if ver == 9 else 6000})
+        res = hd.apply_edits(raw, edits)
+        assert not res.byte_identical_to_source
+        assert hd.verify_image(res.output_bytes).ok
+        if not rep.is_standalone_tune:
+            assert res.blocks_before[0]["stored"] == res.blocks_after[0]["stored"]  # BLK1
+            assert res.blocks_before[2]["stored"] == res.blocks_after[2]["stored"]  # BLK6
+
+        if rep.is_container:
+            p_after = hd.parse_image(res.output_bytes)
+            assert p_after.ori_header == parsed.ori_header
+            assert p_after.config_low == parsed.config_low
+
+        xml = hd.export_xdf(raw)
+        assert "FAKEVIN" not in xml and "OPAQUE_CLOW" not in xml
+        assert "J1850" in xml and "BLK6" in xml
+        xdf = maps.XdfFile.from_string(xml)
+        rendered = xdf.render(xdf_target)
+        assert len(rendered["tables"]) == exp_tables
+        by_title = {t["title"]: t for t in rendered["tables"]}
+        assert by_title[ve_map]["values"][0][0] == pytest.approx(80.0)
+        assert by_title[ve_map]["x"][-1] == ("243" if ver == 9 else "220")
+        if ver == 141:
+            assert by_title["rpm_limit_table"]["x"] == [str(i) for i in range(9)]
+            assert by_title["rpm_limit_secondary"]["values"][0][0] == 6200
+        elif ver == 9:
+            assert by_title["rpm_limit_table"]["x"][-1] == "256"
+            assert by_title["rpm_limit_secondary"]["values"][0][0] == 5700
+
+    if ver == 127:
+        for bad in ({"kind": "set_all", "rpm": 6000}, {"kind": "set_scalar", "rpm": 6000}):
+            with pytest.raises(hd.HarleyDelphiError, match="not supported on this profile"):
+                hd.apply_edits(ori, [bad])
+
+
+def test_j1850_registered_fail_closed_and_proposals() -> None:
+    # Registered J1850 versions with blank BLK2 fail closed (still repairable).
+    for ver, blk1_off, blk2_len in ((9, 0x0000, 0x2000), (127, 0x4000, 0x1800), (141, 0x4000, 0x1800)):
+        blank = _build_j1850_cal(blk1_off=blk1_off, blk2_len=blk2_len, ver=ver, populate_maps=False)
+        rep = hd.verify_image(blank)
+        assert rep.ok and rep.repairable and not rep.editable and not rep.layout_ok
+        assert rep.blocked_reason and "layout check failed" in rep.blocked_reason
+
+        # Wrong BLK2 length fails closed.
+        wrong_len = 0x1800 if blk2_len == 0x2000 else 0x2000
+        bad_sz = _build_j1850_cal(blk1_off=blk1_off, blk2_len=wrong_len, ver=ver, populate_maps=False)
+        rep_sz = hd.verify_image(bad_sz)
+        assert rep_sz.ok and not rep_sz.editable
+
+        # BLK1/BLK2 version mismatch fails closed.
+        mm = _build_j1850_cal(
+            blk1_off=blk1_off, blk2_len=blk2_len, ver=ver, blk1_ver=ver + 1, populate_maps=True
+        )
+        assert hd.verify_image(mm).ok and not hd.verify_image(mm).editable
+
+    # Corrupt 141 hysteresis anchor -> layout check fails closed.
+    cal141 = bytearray(_build_j1850_cal(ver=141, populate_maps=True))
+    struct.pack_into(">HH", cal141, hd.J1850_BLK2_OFFSET + 0x0A3D, 0, 0)
+    cal141 = bytearray(hd.repair_checksum(bytes(cal141)))
+    assert hd.verify_image(bytes(cal141)).ok and not hd.verify_image(bytes(cal141)).editable
+
+    # Corrupt 141 pre-rev-limit strictly decreasing anchor -> layout check fails closed.
+    cal141b = bytearray(_build_j1850_cal(ver=141, populate_maps=True))
+    struct.pack_into(">H", cal141b, hd.J1850_BLK2_OFFSET + 0x0A13, 100)
+    cal141b = bytearray(hd.repair_checksum(bytes(cal141b)))
+    assert hd.verify_image(bytes(cal141b)).ok and not hd.verify_image(bytes(cal141b)).editable
+
+    # proposals() accepts J1850 BLK2 body edit and rejects VIN/config/header/tail/BLK6.
+    jori = _build_j1850_ori(blk1_off=0x0000, blk2_len=0x2000, ver=9, cal_id="34427-10C", populate_maps=True)
+    base = hd.ORI_HEADER_SIZE + hd.J1850_CONFIG_LOW_SIZE
+    cand_ok = bytearray(jori)
+    cand_ok[base + hd.J1850_BLK2_OFFSET + 0x200] ^= 0x03
+    assert any(p["family"] == "harley_delphi" for p in cs.proposals(jori, bytes(cand_ok)))
+
+    for bad_pos in (
+        0x70,  # VIN slot
+        hd.ORI_HEADER_SIZE + 0x10,  # config_low
+        base + hd.J1850_BLK2_OFFSET,  # BLK2 checksum word
+        base + hd.J1850_BLK2_OFFSET + 0x10,  # BLK2 header
+        base + hd.J1850_BLK2_OFFSET + 0x2000 - 1,  # 0x55 sentinel
+        base + hd.J1850_BLK6_OFFSET + 0x20,  # read-only BLK6
+    ):
+        cand_bad = bytearray(jori)
+        cand_bad[bad_pos] ^= 0x01
+        assert not any(p["family"] == "harley_delphi" for p in cs.proposals(jori, bytes(cand_bad))), hex(bad_pos)
 
 
 def test_read_only_blocks_and_excluded_formats_refused() -> None:
@@ -435,3 +630,15 @@ def test_api_and_cli_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert cli_out.is_file()
     assert cli_main(["harley-delphi", "export-xdf", str(cli_raw), "--out", str(cli_xdf)]) == 0
     assert cli_xdf.is_file()
+
+    # J1850 CLI/API roundtrip
+    jsrc = tmp_path / "sample_j1850.ori"
+    jsrc.write_bytes(_build_j1850_ori(blk1_off=0x0000, blk2_len=0x2000, ver=9, cal_id="34427-10C", populate_maps=True))
+    jedits = [{"kind": "set_scalar", "rpm": 5600}, {"kind": "scale", "map": "ve_front_map", "pct": 2.0}]
+    st, jprev = api.post_tools_harley_delphi({"action": "preview", "path": str(jsrc), "edits": jedits})
+    assert st == 200 and jprev["bus"] == "j1850" and jprev["changed_cells"] > 1
+    st, jxdf = api.post_tools_harley_delphi({"action": "export-xdf", "path": str(jsrc)})
+    assert st == 200 and Path(jxdf["xdf_path"]).is_file()
+    jout = tmp_path / "cli_j1850_out.ori"
+    assert cli_main(["harley-delphi", "build", str(jsrc), "--edits", json.dumps(jedits), "--out", str(jout)]) == 0
+    assert hd.verify_image(jout.read_bytes()).ok

@@ -41,22 +41,54 @@ Machine-code provenance (direct RH850 inspection of ``BBP-H594A-01``/``-11``):
   pointer ``u32le(0xBFDE0)`` falling word-aligned inside
   ``[0x10000, 0xC0000)`` with ``u32le([0xBFDE0]) != 0xFFFFFFFF``.
 
-Inline 3D calibration maps
---------------------------
-Calibration tables in ``[0xA7000, 0xBB030)`` are self-describing 4-byte-aligned
-inline blocks: ``[u16le nx][nx * u16le x][u16le ny][ny * u16le y][z...]``.
-Ten candidate 3D maps (8 core fuel/ignition + 2 pressure) are exposed for
-bounded editing after runtime validation of their header counts, monotonic axes,
-and non-overlapping spans. Note that direct inspection caught three flaws in the
-older recovered community XDF (``yamaha_aerox155_bbp_h594a_v0.1.xdf``):
-``ignition_timing_2`` is signed ``i16le`` (50 negative cells down to ``-30`` =
-``-3.0`` deg, not unsigned ``u16le``), the two ``Fuel :: TPS`` / ``IAP`` map
-axis unit labels were swapped relative to their actual ``[1600..12000]`` vs
-``[0..850]`` breakpoints, and the ``Lambda`` tables at ``0xAE44C``/``0xAE570``
-are ``15x15`` (not ``14x16``). Those unlabeled/O2/lambda tables and the
-unverified scalar ``Limiter 3``/``4``/``SVL`` entries are deliberately excluded
-from editing (only core fuel, ignition, and pressure maps are editable; all
-detected inline 3D headers are reported read-only).
+Master calibration table and firmware type flags
+------------------------------------------------
+The calibration pointer container starts at ``0xA7800`` (32-byte ASCII build
+string) followed by a 12-byte header at ``0xA7820``:
+``[u16le n3d=77][u16le n2d=159][u32le p_sc=0xA7000][u32le p_dup=0xA7BDC]``,
+then ``p3d[77]`` at ``0xA782C`` and ``p2d[159]`` at ``0xA7960``. ``p_dup`` at
+``0xA7BDC`` holds an exact mirror of ``p3d + p2d`` (236 ``u32le`` entries,
+ending at ``0xA7F8C``); firmware routine ``0x3D4E6`` (called from ``0x3D55E``)
+compares all 236 pointers against ``p_dup`` and writes the fault flag at RAM
+``0xFEDF939F``.
+
+Every table is a 4-byte-aligned inline block with **signed** ``i16le`` axis
+breakpoints (axis search ``0x528E6`` sign-extends inputs via ``sxh`` and loads
+breakpoints with ``sld.h``):
+
+* 3D (``0x52A86``, wrapper ``0x52BCC``): ``[u16le nx][nx * i16le x][u16le ny][ny * i16le y][z...]``
+* 2D (``0x529B8``, wrapper ``0x52A74``): ``[u16le nx][nx * i16le x][z...]``
+
+A 236-byte element-type descriptor table in code/rodata at ``0x082778`` gives
+the exact storage format of every 3D table (``0x082778 + idx``, read at
+``0x52B1E``) and 2D table (``0x082778 + n3d + idx``, read at ``0x52A0C``):
+``0x00`` = ``i16le``, ``0x10`` = ``u16le``, ``0x01`` = ``i8``, ``0x11`` = ``u8``
+(0/236 width mismatches against next-pointer spacing across both dumps). Bit 0
+selects 8-bit vs 16-bit; on 8-bit tables bit 4 (``shr 5`` + ``bl`` at
+``0x52A48``/``0x52B7A``) selects ``ld.bu`` over ``ld.b``. On 16-bit tables both
+``0x00`` and ``0x10`` are loaded via ``ld.h``/``sld.h`` + ``sxh`` into signed
+linear interpolation ``0x5298A``, so edits to ``u16le`` maps are capped at
+``32767``.
+
+Routine ``0x528AA`` (called from ``0x164A0``) copies the scalar calibration
+block ``[0xA7000, 0xA7718)`` (``0x718`` bytes) and ``[0xA7718, 0xA77D8)``
+(``0x0C0`` bytes) into RAM ``0xFEDE8000..0xFEDE87D8``. Routine ``0x311F4``
+implements the progressive fuel-cut rev limiter from ``rev_limit_mode0``
+(``0xA70C4``, 9000 RPM) and ``rev_limit_mode1`` (``0xA70C6``, 9900 RPM, selected
+when RAM mode flag ``0xFEDF95E4 == 1``), ramping down over ``0xA70C8`` (500)
+ticks via unsigned ``zxh(mode1 - mode0)`` at ``0x31264`` and stepping every
+``0xA70CA`` (25) RPM through the 9-stage rotating 8-bit cut-pattern table
+``2D[45]`` (``0xA8640``: ``0xFF..0x00``, full cut at ``+200`` RPM) at ``0x311A6``
+(writing fuel-cut flag ``0xFEDF8F1C``, read at ``0x19078``/``0x1911A``/``0x34F3A``).
+
+Ten named 3D maps (8 core fuel/ignition + 2 pressure) and the two fuel-cut rev
+limiter scalars (``rev_limit_mode0``, ``rev_limit_mode1``) are exposed for
+bounded editing after runtime validation of the master table, ``p_dup`` mirror,
+``0x082778`` flag table, monotonic signed ``i16le`` axes, and non-overlapping
+spans. O2/lambda/AFR-index tables, over-rev enrichment thresholds
+(``0xA70D6``/``0xA70D8``), and mislabeled entries in the older recovered XDF
+(``Limiter 3``/``4``, ``SVL Limiter 1``/``2``, ``VVA Control``) are excluded
+from editing (all 236 master-table entries are reported read-only).
 
 Offline only (``flash_ready=False``, ``hardware_tested=False``). Never opens any
 CAN, UDS, K-Line, or serial transport. No firmware binaries are bundled.
@@ -122,9 +154,40 @@ CHECKSUM_SPANS: tuple[tuple[int, int], ...] = ((APP_CHECKSUM_OFFSET, 4),)
 CAL_SCAN_START = 0xA7000
 CAL_SCAN_END = 0xBB030
 
+# Master calibration container (0xA7800) & element-type flag table (0x082778).
+MASTER_HDR_OFFSET = 0xA7820
+MASTER_N3D_EXPECTED = 77
+MASTER_N2D_EXPECTED = 159
+MASTER_TOTAL_EXPECTED = MASTER_N3D_EXPECTED + MASTER_N2D_EXPECTED  # 236
+MASTER_SCALAR_OFFSET = 0xA7000
+MASTER_SCALAR_PART1_LEN = 0x718
+MASTER_SCALAR_PART2_OFFSET = 0xA7718
+MASTER_SCALAR_PART2_LEN = 0x0C0
+MASTER_SCALAR_END = 0xA77D8
+MASTER_SCALAR_RAM_BASE = 0xFEDE8000
+MASTER_P3D_OFFSET = 0xA782C
+MASTER_P2D_OFFSET = MASTER_P3D_OFFSET + MASTER_N3D_EXPECTED * 4  # 0xA7960
+MASTER_PDUP_OFFSET = MASTER_P2D_OFFSET + MASTER_N2D_EXPECTED * 4  # 0xA7BDC
+MASTER_PDUP_END = MASTER_PDUP_OFFSET + MASTER_TOTAL_EXPECTED * 4  # 0xA7F8C
+MASTER_DATA_END = 0xB6000
+FLAG_TABLE_OFFSET = 0x082778
+
+# Decoded directly from 0x529B8 (2D, at 0x52A0C/0x52A1A/0x52A48) and
+# 0x52A86 (3D, at 0x52B1E/0x52B40/0x52B7A).
+TABLE_FLAG_TYPES: dict[int, tuple[int, bool, str]] = {
+    0x00: (2, True, "i16le"),
+    0x10: (2, False, "u16le"),
+    0x01: (1, True, "i8"),
+    0x11: (1, False, "u8"),
+}
+
 SCALE_PCT_MAX = 15.0
 CELL_SMALL_ABS_MARGIN = 5
 IGN_DELTA_MAX = 50  # +-5.0 deg in 0.1 deg raw units
+LOOKUP_U16_MAX = 0x7FFF  # 0x52A2A / 0x52B5C load 16-bit cells with ld.h + sxh
+REV_LIMIT_DELTA_MAX = 1000
+REV_LIMIT_MIN_RPM = 6000
+REV_LIMIT_MAX_RPM = 12000
 
 UPSTREAM_SOURCE = (
     "https://github.com/kaivyy/ApexECUVault/tree/"
@@ -139,7 +202,7 @@ NOT_CLAIMED: dict[str, str] = {
     "other_yamaha_models": "refused - only BBP-H594A-01 (3X30Y051) and BBP-H594A-11 (3X30Y061) are registered",
     "bootloader_repair": "refused - [0x00000..0x10000) is read-only; non-zero PBL sum blocks repair of 0xBFBFC",
     "unmodified_code_region": "code flash [0x10000..0x7DD77] was identical between -01 and -11; only calibration and header bytes differed (23 bytes total)",
-    "o2_lambda_scalars": "excluded - unverified O2/lambda/AFR-index tables and scalar limiter guesses are not editable here",
+    "o2_lambda_scalars": "excluded - O2/lambda/AFR-index tables, over-rev enrichment gates (0xA70D6/0xA70D8), and mislabeled recovered-XDF entries (Limiter 3/4, SVL 1/2, VVA Control) are not editable here",
 }
 
 _BLANK_TAIL = b"\xFF" * (FLASH_SIZE - ACTIVE_FLASH_SIZE)
@@ -166,6 +229,7 @@ class CalibrationProfile:
 class MapSpec:
     name: str
     category: str  # "fuel" | "fuel_corr" | "ign" | "pressure"
+    table_index: int  # index in master 3D pointer table p3d[0..76] at 0xA782C
     header_offset: int
     rows: int
     cols: int
@@ -212,6 +276,24 @@ class MapSpec:
         return self.z_address + self.byte_size
 
 
+@dataclass(frozen=True)
+class ScalarSpec:
+    name: str
+    offset: int
+    elem_bytes: int  # 1 or 2
+    signed: bool
+    unit: str
+    editable: bool
+    min_raw: int | None
+    max_raw: int | None
+    max_delta: int | None
+    note: str
+
+    @property
+    def ram_address(self) -> int:
+        return MASTER_SCALAR_RAM_BASE + (self.offset - MASTER_SCALAR_OFFSET)
+
+
 PROFILES: dict[str, CalibrationProfile] = {
     "3X30Y051": CalibrationProfile(
         ecu_id="3X30Y051",
@@ -238,19 +320,20 @@ PROFILES: dict[str, CalibrationProfile] = {
 }
 
 
-# 10 candidate inline 3D maps verified identical in both BBP-H594A-01 and -11,
-# with self-describing [u16le nx][x*u16le][u16le ny][y*u16le][z] headers.
+# 10 named 3D maps verified identical in both BBP-H594A-01 and -11, with exact
+# p3d indices (0xA782C) and element types from the 0x082778 flag table.
 MAP_SPECS: dict[str, MapSpec] = {
     spec.name: spec
     for spec in (
         MapSpec(
             name="fuel_correction_1",
             category="fuel_corr",
+            table_index=0,
             header_offset=0xA92B0,
             rows=31,
             cols=26,
             elem_bytes=2,
-            signed=False,
+            signed=True,
             x_unit="TPS %",
             x_scale=0.1,
             x_eq="X/10",
@@ -261,16 +344,17 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X/100",
             z_dec=2,
             compact=True,
-            note="Candidate fuel correction map 1 (raw u16le; 10000 = 100.00%).",
+            note="Candidate fuel correction map 1 (3D[0], flag 0x00 i16le; 10000 = 100.00%).",
         ),
         MapSpec(
             name="fuel_correction_2",
             category="fuel_corr",
+            table_index=2,
             header_offset=0xA9A98,
             rows=31,
             cols=26,
             elem_bytes=2,
-            signed=False,
+            signed=True,
             x_unit="TPS %",
             x_scale=0.1,
             x_eq="X/10",
@@ -281,16 +365,17 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X/100",
             z_dec=2,
             compact=True,
-            note="Candidate fuel correction map 2 (raw u16le; 10000 = 100.00%).",
+            note="Candidate fuel correction map 2 (3D[2], flag 0x00 i16le; 10000 = 100.00%).",
         ),
         MapSpec(
             name="pressure_1",
             category="pressure",
+            table_index=7,
             header_offset=0xAA5A4,
             rows=15,
             cols=15,
             elem_bytes=1,
-            signed=False,
+            signed=True,
             x_unit="TPS %",
             x_scale=0.1,
             x_eq="X/10",
@@ -301,16 +386,17 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=False,
-            note="Candidate pressure/load map 1 (raw u8 3..12 in stock).",
+            note="Candidate pressure/load map 1 (3D[7], flag 0x01 i8 loaded via ld.b at 0x52B7E; stock 3..12).",
         ),
         MapSpec(
             name="pressure_2",
             category="pressure",
+            table_index=8,
             header_offset=0xAA6C8,
             rows=15,
             cols=15,
             elem_bytes=1,
-            signed=False,
+            signed=True,
             x_unit="TPS %",
             x_scale=0.1,
             x_eq="X/10",
@@ -321,11 +407,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=False,
-            note="Candidate pressure/load map 2 (raw u8 3..18 in stock).",
+            note="Candidate pressure/load map 2 (3D[8], flag 0x01 i8 loaded via ld.b at 0x52B7E; stock 3..18).",
         ),
         MapSpec(
             name="fuel_iap_1",
             category="fuel",
+            table_index=9,
             header_offset=0xAA7EC,
             rows=31,
             cols=30,
@@ -341,11 +428,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=True,
-            note="Candidate IAP/MAP main fuel map 1 (X axis 1600..12000; corrects swapped unit in older recovered XDF).",
+            note="Candidate IAP/MAP main fuel map 1 (3D[9], flag 0x10 u16le; X axis 1600..12000; corrects swapped unit in older recovered XDF).",
         ),
         MapSpec(
             name="fuel_tps_1",
             category="fuel",
+            table_index=10,
             header_offset=0xAAFB0,
             rows=31,
             cols=30,
@@ -361,11 +449,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=True,
-            note="Candidate TPS main fuel map 1 (X axis 0..850; corrects swapped unit in older recovered XDF).",
+            note="Candidate TPS main fuel map 1 (3D[10], flag 0x10 u16le; X axis 0..850; corrects swapped unit in older recovered XDF).",
         ),
         MapSpec(
             name="fuel_tps_2",
             category="fuel",
+            table_index=11,
             header_offset=0xAB774,
             rows=31,
             cols=30,
@@ -381,11 +470,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=True,
-            note="Candidate TPS main fuel map 2 (X axis 0..850).",
+            note="Candidate TPS main fuel map 2 (3D[11], flag 0x10 u16le; X axis 0..850).",
         ),
         MapSpec(
             name="fuel_iap_2",
             category="fuel",
+            table_index=12,
             header_offset=0xABF38,
             rows=31,
             cols=30,
@@ -401,11 +491,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X",
             z_dec=0,
             compact=True,
-            note="Candidate IAP/MAP main fuel map 2 (X axis 1600..12000).",
+            note="Candidate IAP/MAP main fuel map 2 (3D[12], flag 0x10 u16le; X axis 1600..12000).",
         ),
         MapSpec(
             name="ignition_timing_1",
             category="ign",
+            table_index=30,
             header_offset=0xAEA00,
             rows=31,
             cols=26,
@@ -421,11 +512,12 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X/10",
             z_dec=1,
             compact=True,
-            note="Candidate ignition timing map 1 (signed i16le, 0.1 deg BTDC; stock 0.0..62.0 deg).",
+            note="Candidate ignition timing map 1 (3D[30], flag 0x00 i16le, 0.1 deg BTDC; stock 0.0..62.0 deg).",
         ),
         MapSpec(
             name="ignition_timing_2",
             category="ign",
+            table_index=31,
             header_offset=0xAF0C4,
             rows=31,
             cols=26,
@@ -441,7 +533,117 @@ MAP_SPECS: dict[str, MapSpec] = {
             z_eq="X/10",
             z_dec=1,
             compact=True,
-            note="Candidate ignition timing map 2 (signed i16le, 0.1 deg BTDC; stock -3.0..60.0 deg — fixes unsigned bug in older recovered XDF).",
+            note="Candidate ignition timing map 2 (3D[31], flag 0x00 i16le, 0.1 deg BTDC; stock -3.0..60.0 deg — fixes unsigned bug in older recovered XDF).",
+        ),
+    )
+}
+
+_MAP_NAME_BY_3D_INDEX: dict[int, str] = {spec.table_index: spec.name for spec in MAP_SPECS.values()}
+
+NAMED_2D_READONLY: dict[int, tuple[str, str]] = {
+    45: (
+        "rev_limit_cut_pattern",
+        "9-stage rotating 8-bit fuel-cut mask table (0xA8640; read by 0x311A6/0x311F4; "
+        "0xFF=8/8 fire down to 0x00=0/8 fire at stage 8 = +200 RPM above threshold).",
+    ),
+}
+
+# Firmware-verified scalars in the 0xA7000..0xA77D8 block (copied to RAM
+# 0xFEDE8000..0xFEDE87D8 by 0x528AA). Only the two fuel-cut rev-limiter
+# thresholds are editable; companion parameters are reported read-only.
+SCALAR_SPECS: dict[str, ScalarSpec] = {
+    spec.name: spec
+    for spec in (
+        ScalarSpec(
+            name="rev_limit_mode0",
+            offset=0xA70C4,
+            elem_bytes=2,
+            signed=False,
+            unit="RPM",
+            editable=True,
+            min_raw=REV_LIMIT_MIN_RPM,
+            max_raw=REV_LIMIT_MAX_RPM,
+            max_delta=REV_LIMIT_DELTA_MAX,
+            note=(
+                "Fuel-cut rev limiter base threshold (mode 0, RAM 0xFEDF95E4 != 1; "
+                "stock 9000 RPM, full 8/8 cut at +200 RPM via 2D[45]; must stay <= rev_limit_mode1 "
+                "because 0x31264 computes unsigned zxh(mode1 - mode0))."
+            ),
+        ),
+        ScalarSpec(
+            name="rev_limit_mode1",
+            offset=0xA70C6,
+            elem_bytes=2,
+            signed=False,
+            unit="RPM",
+            editable=True,
+            min_raw=REV_LIMIT_MIN_RPM,
+            max_raw=REV_LIMIT_MAX_RPM,
+            max_delta=REV_LIMIT_DELTA_MAX,
+            note=(
+                "Fuel-cut rev limiter threshold (mode 1, RAM 0xFEDF95E4 == 1; "
+                "stock 9900 RPM, full 8/8 cut at +200 RPM via 2D[45]; read at 0x31220)."
+            ),
+        ),
+        ScalarSpec(
+            name="rev_limit_ramp_ticks",
+            offset=0xA70C8,
+            elem_bytes=2,
+            signed=False,
+            unit="ticks",
+            editable=False,
+            min_raw=None,
+            max_raw=None,
+            max_delta=None,
+            note="Read-only mode-1 to mode-0 rev-limit ramp timer reload (stock 500; 0x31260/0x31306).",
+        ),
+        ScalarSpec(
+            name="rev_limit_step_rpm",
+            offset=0xA70CA,
+            elem_bytes=2,
+            signed=False,
+            unit="RPM/stage",
+            editable=False,
+            min_raw=None,
+            max_raw=None,
+            max_delta=None,
+            note="Read-only progressive cut-stage RPM divisor into 2D[45] (stock 25 RPM/stage; 0x312A2).",
+        ),
+        ScalarSpec(
+            name="overrev_latch_rpm",
+            offset=0xA70CC,
+            elem_bytes=2,
+            signed=False,
+            unit="RPM",
+            editable=False,
+            min_raw=None,
+            max_raw=None,
+            max_delta=None,
+            note="Read-only upper over-rev latch threshold returned by 0x31320 (stock 12000 RPM; checked at 0x2F350/0x2F386).",
+        ),
+        ScalarSpec(
+            name="overrev_counter_reset_rpm",
+            offset=0xA7512,
+            elem_bytes=2,
+            signed=False,
+            unit="RPM",
+            editable=False,
+            min_raw=None,
+            max_raw=None,
+            max_delta=None,
+            note="Read-only hysteresis reset for over-rev counter flag 0xFEDF939A (stock 9400 RPM; 0x3D34A).",
+        ),
+        ScalarSpec(
+            name="abs_present_flag",
+            offset=0xA77B4,
+            elem_bytes=1,
+            signed=False,
+            unit="flag",
+            editable=False,
+            min_raw=None,
+            max_raw=None,
+            max_delta=None,
+            note="Read-only ABS variant flag (0=STD BBP-H594A-01, 1=ABS BBP-H594A-11; 0x3A468..0x3B5F6).",
         ),
     )
 }
@@ -490,6 +692,13 @@ def _elem_bounds(elem_bytes: int, signed: bool) -> tuple[int, int]:
     return (-32768, 32767) if signed else (0, 65535)
 
 
+def _table_elem_bounds(elem_bytes: int, signed: bool) -> tuple[int, int]:
+    """Bounds enforced for 2D/3D lookup tables (0x52A2A/0x52B5C load 16-bit via ld.h)."""
+    if elem_bytes == 2 and not signed:
+        return (0, LOOKUP_U16_MAX)
+    return _elem_bounds(elem_bytes, signed)
+
+
 def _is_monotonic_axis(vals: tuple[int, ...]) -> bool:
     if len(vals) < 3 or vals[0] == vals[-1] or vals[-1] >= 0xF000:
         return False
@@ -497,6 +706,13 @@ def _is_monotonic_axis(vals: tuple[int, ...]) -> bool:
         return False
     inc = sum(1 for i in range(len(vals) - 1) if vals[i] < vals[i + 1])
     return inc >= max(2, len(vals) // 2)
+
+
+def _is_signed_monotonic_axis(vals: tuple[int, ...], *, min_len: int = 1) -> bool:
+    """Check non-decreasing signed i16le breakpoints (matching 0x528E6 sld.h/sxh)."""
+    if len(vals) < min_len:
+        return False
+    return all(vals[i] <= vals[i + 1] for i in range(len(vals) - 1))
 
 
 def _round_half_away(value: float) -> int:
@@ -699,10 +915,14 @@ def scan_inline_3d_maps(
     start: int = CAL_SCAN_START,
     end: int = CAL_SCAN_END,
 ) -> list[dict[str, Any]]:
-    """Scan ``[start, end)`` for 2-byte-aligned inline ``[nx, x[], ny, y[], z...]`` headers.
+    """Legacy heuristic scan for unsigned ``[nx, x[], ny, y[], z...]`` headers.
 
-    Returns read-only structural metadata without guessing cell width or
-    physical meaning for unlabeled tables (and records ``aligned_4``).
+    Superseded by :func:`parse_master_table`, which reads the authoritative
+    ``0xA7800`` pointer table (77 3D + 159 2D), ``0xA7BDC`` mirror, and
+    ``0x082778`` flag table. On ``BBP-H594A-01``/``-11`` this heuristic finds
+    70 hits (67 real 3D tables + 3 false positives inside 2D tables at
+    ``0xB50CA``, ``0xB53D8``, and ``0xB542C``) and misses 10 real 3D tables (9
+    with negative ``i16le`` axis values and ``3D[32]`` with ``ny=3``).
     """
     if len(data) < end or start < 0 or end <= start:
         return []
@@ -734,6 +954,219 @@ def scan_inline_3d_maps(
     return hits
 
 
+def _z_min_max(
+    data: bytes | bytearray | memoryview,
+    offset: int,
+    count: int,
+    elem_bytes: int,
+    signed: bool,
+) -> list[int]:
+    if count == 0:
+        return [0, 0]
+    fmt = "<" + str(count) + ({(1, False): "B", (1, True): "b", (2, False): "H", (2, True): "h"}[(elem_bytes, signed)])
+    vals = struct.unpack_from(fmt, data, offset)
+    return [min(vals), max(vals)]
+
+
+def parse_master_table(data: bytes | bytearray | memoryview) -> dict[str, Any]:
+    """Parse and validate the ``0xA7800`` master calibration table and ``0x082778`` flags.
+
+    Validates the 12-byte header at ``0xA7820``, the ``p_dup`` pointer mirror at
+    ``0xA7BDC`` (matching firmware routine ``0x3D4E6`` -> RAM ``0xFEDF939F``),
+    the 236-byte element-type flag table at ``0x082778``, 4-byte alignment and
+    uniqueness of all 236 pointers, non-decreasing signed ``i16le`` axes
+    (matching ``0x528E6``), and non-overlapping spans inside
+    ``[0xA7F8C, 0xB6000)``.
+    """
+    errors: list[str] = []
+    if len(data) < MASTER_DATA_END:
+        return {
+            "ok": False,
+            "errors": [f"image too short for master calibration container ({len(data)} bytes)"],
+            "header_offset": f"0x{MASTER_HDR_OFFSET:05X}",
+            "pdup_ok": False,
+            "flag_table_ok": False,
+            "count_3d": 0,
+            "count_2d": 0,
+            "total_tables": 0,
+            "tables_3d": [],
+            "tables_2d": [],
+        }
+
+    n3d, n2d, p_sc, p_dup = struct.unpack_from("<HHII", data, MASTER_HDR_OFFSET)
+    if n3d != MASTER_N3D_EXPECTED or n2d != MASTER_N2D_EXPECTED:
+        errors.append(
+            f"master table counts at 0x{MASTER_HDR_OFFSET:05X} are ({n3d}, {n2d}), "
+            f"expected ({MASTER_N3D_EXPECTED}, {MASTER_N2D_EXPECTED})"
+        )
+        return {
+            "ok": False,
+            "errors": errors,
+            "header_offset": f"0x{MASTER_HDR_OFFSET:05X}",
+            "scalar_offset": f"0x{p_sc:05X}",
+            "pdup_offset": f"0x{p_dup:05X}",
+            "pdup_ok": False,
+            "flag_table_ok": False,
+            "count_3d": n3d,
+            "count_2d": n2d,
+            "total_tables": n3d + n2d,
+            "tables_3d": [],
+            "tables_2d": [],
+        }
+
+    if p_sc != MASTER_SCALAR_OFFSET:
+        errors.append(f"p_sc at 0x{MASTER_HDR_OFFSET + 4:05X} is 0x{p_sc:05X}, expected 0x{MASTER_SCALAR_OFFSET:05X}")
+    if p_dup != MASTER_PDUP_OFFSET:
+        errors.append(f"p_dup at 0x{MASTER_HDR_OFFSET + 8:05X} is 0x{p_dup:05X}, expected 0x{MASTER_PDUP_OFFSET:05X}")
+
+    p3d = struct.unpack_from(f"<{n3d}I", data, MASTER_P3D_OFFSET)
+    p2d = struct.unpack_from(f"<{n2d}I", data, MASTER_P2D_OFFSET)
+    pdup = struct.unpack_from(f"<{MASTER_TOTAL_EXPECTED}I", data, MASTER_PDUP_OFFSET)
+    pdup_ok = (p3d + p2d == pdup)
+    if not pdup_ok:
+        mismatch = next(i for i, (a, b) in enumerate(zip(p3d + p2d, pdup)) if a != b)
+        errors.append(
+            f"p_dup mirror mismatch at entry {mismatch} (0x{MASTER_PDUP_OFFSET + 4 * mismatch:05X}; "
+            "checked by firmware 0x3D4E6)"
+        )
+
+    raw_flags = bytes(data[FLAG_TABLE_OFFSET : FLAG_TABLE_OFFSET + MASTER_TOTAL_EXPECTED])
+    bad_flags = [(i, b) for i, b in enumerate(raw_flags) if b not in TABLE_FLAG_TYPES]
+    flag_table_ok = not bad_flags
+    if bad_flags:
+        idx0, b0 = bad_flags[0]
+        errors.append(
+            f"unknown table type flag 0x{b0:02X} at 0x{FLAG_TABLE_OFFSET + idx0:05X} (entry {idx0}); "
+            "expected one of 0x00, 0x01, 0x10, 0x11"
+        )
+
+    tables_3d: list[dict[str, Any]] = []
+    tables_2d: list[dict[str, Any]] = []
+    dtype_counts_3d: dict[str, int] = {}
+    dtype_counts_2d: dict[str, int] = {}
+    spans: list[tuple[int, int, str]] = []
+    seen_ptrs: dict[int, str] = {}
+
+    if flag_table_ok:
+        for i, addr in enumerate(p3d):
+            label = f"3D[{i}]"
+            if addr % 4 != 0 or not (MASTER_PDUP_END <= addr < MASTER_DATA_END):
+                errors.append(f"{label} pointer 0x{addr:08X} out of range or unaligned")
+                continue
+            if addr in seen_ptrs:
+                errors.append(f"{label} duplicates pointer 0x{addr:05X} of {seen_ptrs[addr]}")
+                continue
+            seen_ptrs[addr] = label
+            fl = raw_flags[i]
+            elem_bytes, signed, dtype = TABLE_FLAG_TYPES[fl]
+            nx = struct.unpack_from("<H", data, addr)[0]
+            y_hdr = addr + 2 + nx * 2
+            if nx < 1 or y_hdr + 2 > MASTER_DATA_END:
+                errors.append(f"{label} invalid nx={nx} at 0x{addr:05X}")
+                continue
+            xs = struct.unpack_from(f"<{nx}h", data, addr + 2)
+            ny = struct.unpack_from("<H", data, y_hdr)[0]
+            z_off = y_hdr + 2 + ny * 2
+            end_off = z_off + nx * ny * elem_bytes
+            if ny < 1 or end_off > MASTER_DATA_END:
+                errors.append(f"{label} invalid ny={ny} / end 0x{end_off:05X} at 0x{addr:05X}")
+                continue
+            ys = struct.unpack_from(f"<{ny}h", data, y_hdr + 2)
+            if not _is_signed_monotonic_axis(xs) or not _is_signed_monotonic_axis(ys):
+                errors.append(f"{label} at 0x{addr:05X} has non-monotonic signed i16le axis")
+                continue
+            spans.append((addr, end_off, label))
+            dtype_counts_3d[dtype] = dtype_counts_3d.get(dtype, 0) + 1
+            entry: dict[str, Any] = {
+                "index": i,
+                "header_offset": f"0x{addr:05X}",
+                "z_offset": f"0x{z_off:05X}",
+                "end_offset": f"0x{end_off:05X}",
+                "rows": ny,
+                "cols": nx,
+                "flag": f"0x{fl:02X}",
+                "dtype": dtype,
+                "elem_bytes": elem_bytes,
+                "signed": signed,
+                "x_raw_range": [xs[0], xs[-1]],
+                "y_raw_range": [ys[0], ys[-1]],
+                "z_raw_range": _z_min_max(data, z_off, nx * ny, elem_bytes, signed),
+            }
+            if i in _MAP_NAME_BY_3D_INDEX:
+                entry["name"] = _MAP_NAME_BY_3D_INDEX[i]
+            tables_3d.append(entry)
+
+        for i, addr in enumerate(p2d):
+            label = f"2D[{i}]"
+            if addr % 4 != 0 or not (MASTER_PDUP_END <= addr < MASTER_DATA_END):
+                errors.append(f"{label} pointer 0x{addr:08X} out of range or unaligned")
+                continue
+            if addr in seen_ptrs:
+                errors.append(f"{label} duplicates pointer 0x{addr:05X} of {seen_ptrs[addr]}")
+                continue
+            seen_ptrs[addr] = label
+            fl = raw_flags[n3d + i]
+            elem_bytes, signed, dtype = TABLE_FLAG_TYPES[fl]
+            nx = struct.unpack_from("<H", data, addr)[0]
+            z_off = addr + 2 + nx * 2
+            end_off = z_off + nx * elem_bytes
+            if nx < 1 or end_off > MASTER_DATA_END:
+                errors.append(f"{label} invalid nx={nx} / end 0x{end_off:05X} at 0x{addr:05X}")
+                continue
+            xs = struct.unpack_from(f"<{nx}h", data, addr + 2)
+            if not _is_signed_monotonic_axis(xs):
+                errors.append(f"{label} at 0x{addr:05X} has non-monotonic signed i16le axis")
+                continue
+            spans.append((addr, end_off, label))
+            dtype_counts_2d[dtype] = dtype_counts_2d.get(dtype, 0) + 1
+            entry2: dict[str, Any] = {
+                "index": i,
+                "header_offset": f"0x{addr:05X}",
+                "z_offset": f"0x{z_off:05X}",
+                "end_offset": f"0x{end_off:05X}",
+                "count": nx,
+                "flag": f"0x{fl:02X}",
+                "dtype": dtype,
+                "elem_bytes": elem_bytes,
+                "signed": signed,
+                "x_raw_range": [xs[0], xs[-1]],
+                "z_raw_range": _z_min_max(data, z_off, nx, elem_bytes, signed),
+            }
+            if i in NAMED_2D_READONLY:
+                entry2["name"], entry2["note"] = NAMED_2D_READONLY[i]
+            tables_2d.append(entry2)
+
+        spans.sort()
+        for (s0, e0, l0), (s1, _e1, l1) in zip(spans, spans[1:]):
+            if s1 < e0:
+                errors.append(f"overlapping master tables: {l0} ends 0x{e0:05X}, {l1} starts 0x{s1:05X}")
+
+    return {
+        "ok": not errors,
+        "errors": errors,
+        "header_offset": f"0x{MASTER_HDR_OFFSET:05X}",
+        "scalar_offset": f"0x{p_sc:05X}",
+        "scalar_end": f"0x{MASTER_SCALAR_END:05X}",
+        "scalar_ram_base": f"0x{MASTER_SCALAR_RAM_BASE:08X}",
+        "p3d_offset": f"0x{MASTER_P3D_OFFSET:05X}",
+        "p2d_offset": f"0x{MASTER_P2D_OFFSET:05X}",
+        "pdup_offset": f"0x{p_dup:05X}",
+        "pdup_ok": pdup_ok,
+        "pdup_routine": "0x3D4E6 (called from 0x3D55E, fault flag RAM 0xFEDF939F)",
+        "flag_table_offset": f"0x{FLAG_TABLE_OFFSET:05X}",
+        "flag_table_ok": flag_table_ok,
+        "count_3d": n3d,
+        "count_2d": n2d,
+        "total_tables": n3d + n2d,
+        "named_editable_3d": len(MAP_SPECS),
+        "named_readonly_2d": len(NAMED_2D_READONLY),
+        "dtype_counts_3d": dict(sorted(dtype_counts_3d.items())),
+        "dtype_counts_2d": dict(sorted(dtype_counts_2d.items())),
+        "tables_3d": tables_3d,
+        "tables_2d": tables_2d,
+    }
+
+
 def _validate_map_spec(
     data: bytes | bytearray | memoryview,
     spec: MapSpec,
@@ -743,25 +1176,48 @@ def _validate_map_spec(
     rx = struct.unpack_from("<H", data, spec.header_offset)[0]
     if rx != spec.cols:
         return (), (), f"{spec.name} nx at 0x{spec.header_offset:05X} is {rx}, expected {spec.cols}"
-    xs = struct.unpack_from(f"<{spec.cols}H", data, spec.x_address)
-    if not _is_monotonic_axis(xs):
+    xs = struct.unpack_from(f"<{spec.cols}h", data, spec.x_address)
+    if not _is_signed_monotonic_axis(xs, min_len=3) or xs[0] == xs[-1]:
         return (), (), f"{spec.name} X axis is not monotonic"
     ry = struct.unpack_from("<H", data, spec.y_header_address)[0]
     if ry != spec.rows:
         return (), (), f"{spec.name} ny at 0x{spec.y_header_address:05X} is {ry}, expected {spec.rows}"
-    ys = struct.unpack_from(f"<{spec.rows}H", data, spec.y_address)
-    if not _is_monotonic_axis(ys):
+    ys = struct.unpack_from(f"<{spec.rows}h", data, spec.y_address)
+    if not _is_signed_monotonic_axis(ys, min_len=3) or ys[0] == ys[-1]:
         return (), (), f"{spec.name} Y axis is not monotonic"
     return xs, ys, None
 
 
 def _validate_all_maps(
     data: bytes | bytearray | memoryview,
+    master: dict[str, Any] | None = None,
 ) -> tuple[dict[str, tuple[MapSpec, tuple[int, ...], tuple[int, ...]]], list[str]]:
     resolved: dict[str, tuple[MapSpec, tuple[int, ...], tuple[int, ...]]] = {}
     errors: list[str] = []
     spans: list[tuple[int, int, str]] = []
+    if master is None:
+        master = parse_master_table(data)
+    if not master["ok"]:
+        errors.extend(master["errors"])
+    by_idx = {t["index"]: t for t in master["tables_3d"]}
     for name, spec in MAP_SPECS.items():
+        if master["ok"]:
+            mt = by_idx.get(spec.table_index)
+            if mt is None:
+                errors.append(f"{spec.name} missing master 3D[{spec.table_index}]")
+                continue
+            if int(mt["header_offset"], 16) != spec.header_offset:
+                errors.append(
+                    f"{spec.name} 3D[{spec.table_index}] points to {mt['header_offset']}, "
+                    f"expected 0x{spec.header_offset:05X}"
+                )
+                continue
+            if (mt["elem_bytes"], mt["signed"]) != (spec.elem_bytes, spec.signed):
+                errors.append(
+                    f"{spec.name} 3D[{spec.table_index}] flag {mt['flag']} ({mt['dtype']}) "
+                    f"disagrees with expected {'i' if spec.signed else 'u'}{spec.elem_bytes * 8}"
+                )
+                continue
         xs, ys, err = _validate_map_spec(data, spec)
         if err is not None:
             errors.append(err)
@@ -773,6 +1229,22 @@ def _validate_all_maps(
         if s1 < e0:
             errors.append(f"overlapping map spans: {n0} ends 0x{e0:05X}, {n1} starts 0x{s1:05X}")
     return resolved, errors
+
+
+def _validate_scalars(data: bytes | bytearray | memoryview) -> list[str]:
+    errors: list[str] = []
+    m0 = _read_elem(data, SCALAR_SPECS["rev_limit_mode0"].offset, 2, False)
+    m1 = _read_elem(data, SCALAR_SPECS["rev_limit_mode1"].offset, 2, False)
+    if not (REV_LIMIT_MIN_RPM <= m0 <= REV_LIMIT_MAX_RPM):
+        errors.append(f"rev_limit_mode0 {m0} RPM outside {REV_LIMIT_MIN_RPM}..{REV_LIMIT_MAX_RPM}")
+    if not (REV_LIMIT_MIN_RPM <= m1 <= REV_LIMIT_MAX_RPM):
+        errors.append(f"rev_limit_mode1 {m1} RPM outside {REV_LIMIT_MIN_RPM}..{REV_LIMIT_MAX_RPM}")
+    if m0 > m1:
+        errors.append(
+            f"rev_limit_mode0 ({m0}) exceeds rev_limit_mode1 ({m1}); "
+            "0x31264 computes unsigned zxh(mode1 - mode0)"
+        )
+    return errors
 
 
 def _format_checksum_dict(rec: dict[str, Any]) -> dict[str, Any]:
@@ -909,7 +1381,9 @@ def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
     rec = checksum_record(data)
     assert rec is not None
     prof = PROFILES[sw_id]
-    _, map_errors = _validate_all_maps(data)
+    master = parse_master_table(data)
+    _, map_errors = _validate_all_maps(data, master=master)
+    map_errors.extend(_validate_scalars(data))
     layout_ok = bool(rec["repairable"] and not map_errors)
     checksum_ok = bool(rec["ok"])
     ok = bool(layout_ok and checksum_ok)
@@ -950,14 +1424,18 @@ def inspect_image(
     data = bytes(raw)
     rep = verify_image(data)
     maps_out: dict[str, Any] = {}
+    scalars_out: dict[str, Any] = {}
+    master_out: dict[str, Any] | None = None
     inline_summary: dict[str, Any] | None = None
 
     if rep.profile is not None and len(data) == FLASH_SIZE:
-        resolved, _ = _validate_all_maps(data)
+        master_out = parse_master_table(data)
+        resolved, _ = _validate_all_maps(data, master=master_out)
         if map_name is not None and map_name not in resolved:
             raise YamahaDensoRh850Error(
                 f"unknown or invalid map {map_name!r}; available: {sorted(resolved)}"
             )
+        flag_by_idx = {t["index"]: (t["flag"], t["dtype"]) for t in master_out["tables_3d"]}
         for name, (spec, xs, ys) in resolved.items():
             grid = [
                 [
@@ -972,8 +1450,15 @@ def inspect_image(
                 for r in range(spec.rows)
             ]
             flat = [v for row in grid for v in row]
+            fl_str, dt_str = flag_by_idx.get(
+                spec.table_index,
+                ("?", f"{'i' if spec.signed else 'u'}{spec.elem_bytes * 8}" + ("le" if spec.elem_bytes == 2 else "")),
+            )
             item: dict[str, Any] = {
                 "category": spec.category,
+                "table_index": spec.table_index,
+                "flag": fl_str,
+                "dtype": dt_str,
                 "header_offset": f"0x{spec.header_offset:05X}",
                 "x_offset": f"0x{spec.x_address:05X}",
                 "y_offset": f"0x{spec.y_address:05X}",
@@ -1004,6 +1489,26 @@ def inspect_image(
                 ]
             maps_out[name] = item
 
+        for sname, sc in SCALAR_SPECS.items():
+            sval = _read_elem(data, sc.offset, sc.elem_bytes, sc.signed)
+            sdtype = f"{'i' if sc.signed else 'u'}{sc.elem_bytes * 8}" + ("le" if sc.elem_bytes == 2 else "")
+            sitem: dict[str, Any] = {
+                "offset": f"0x{sc.offset:05X}",
+                "ram_address": f"0x{sc.ram_address:08X}",
+                "elem_bytes": sc.elem_bytes,
+                "signed": sc.signed,
+                "dtype": sdtype,
+                "raw": sval,
+                "unit": sc.unit,
+                "editable": sc.editable,
+                "note": sc.note,
+            }
+            if sc.editable:
+                sitem["min_raw"] = sc.min_raw
+                sitem["max_raw"] = sc.max_raw
+                sitem["max_delta"] = sc.max_delta
+            scalars_out[sname] = sitem
+
         scanned = scan_inline_3d_maps(data)
         inline_summary = {
             "scan_range": f"0x{CAL_SCAN_START:05X}..0x{CAL_SCAN_END:05X}",
@@ -1020,6 +1525,9 @@ def inspect_image(
         "verification": rep.as_dict(),
         "map_count": len(maps_out),
         "maps": maps_out,
+        "scalar_count": len(scalars_out),
+        "scalars": scalars_out,
+        "master_table": master_out,
         "inline_3d_summary": inline_summary,
         "flash_ready": False,
         "hardware_tested": False,
@@ -1130,7 +1638,7 @@ def apply_edits(
             new_raw = _require_int(ed.get("raw"), f"edit[{idx}].raw")
             if not (0 <= row < spec.rows and 0 <= col < spec.cols):
                 raise ValueError(f"edit[{idx}] ({row},{col}) outside {spec.rows}x{spec.cols}")
-            lo, hi = _elem_bounds(spec.elem_bytes, spec.signed)
+            lo, hi = _table_elem_bounds(spec.elem_bytes, spec.signed)
             if not (lo <= new_raw <= hi):
                 raise ValueError(f"edit[{idx}].raw {new_raw} outside {lo}..{hi}")
             off = spec.z_address + (row * spec.cols + col) * spec.elem_bytes
@@ -1167,7 +1675,7 @@ def apply_edits(
                 raise ValueError(f"edit[{idx}].pct {pct} outside +-{SCALE_PCT_MAX:.0f}%")
             _claim(spec.z_address, spec.byte_size, spec.name)
             factor = 1.0 + pct / 100.0
-            lo, hi = _elem_bounds(spec.elem_bytes, spec.signed)
+            lo, hi = _table_elem_bounds(spec.elem_bytes, spec.signed)
             for i in range(spec.cells):
                 off = spec.z_address + i * spec.elem_bytes
                 old_raw = _read_elem(out, off, spec.elem_bytes, spec.signed)
@@ -1190,7 +1698,7 @@ def apply_edits(
             if not (-IGN_DELTA_MAX <= delta <= IGN_DELTA_MAX):
                 raise ValueError(f"edit[{idx}].delta_raw {delta} exceeds +-{IGN_DELTA_MAX}")
             _claim(spec.z_address, spec.byte_size, spec.name)
-            lo, hi = _elem_bounds(spec.elem_bytes, spec.signed)
+            lo, hi = _table_elem_bounds(spec.elem_bytes, spec.signed)
             for i in range(spec.cells):
                 off = spec.z_address + i * spec.elem_bytes
                 old_raw = _read_elem(out, off, spec.elem_bytes, spec.signed)
@@ -1199,10 +1707,46 @@ def apply_edits(
                     _write_elem(out, off, spec.elem_bytes, spec.signed, new_raw)
                     changed_cells += 1
 
+        elif kind == "scalar":
+            extra = set(ed) - {"kind", "name", "raw", "rpm"}
+            if extra:
+                raise ValueError(f"edit[{idx}] unknown scalar fields: {sorted(extra)}")
+            if ("raw" in ed) == ("rpm" in ed):
+                raise ValueError(f"edit[{idx}] scalar edit must specify exactly one of 'raw' or 'rpm'")
+            sc = SCALAR_SPECS.get(ed.get("name"))  # type: ignore[arg-type]
+            if sc is None:
+                raise ValueError(f"edit[{idx}] unknown scalar {ed.get('name')!r}")
+            if not sc.editable:
+                raise ValueError(f"edit[{idx}] scalar {sc.name!r} at 0x{sc.offset:05X} is read-only")
+            if "rpm" in ed:
+                if sc.unit != "RPM":
+                    raise ValueError(f"edit[{idx}] 'rpm' is only valid for RPM scalars")
+                new_raw = _require_int(ed["rpm"], f"edit[{idx}].rpm")
+            else:
+                new_raw = _require_int(ed["raw"], f"edit[{idx}].raw")
+            assert sc.min_raw is not None and sc.max_raw is not None and sc.max_delta is not None
+            if not (sc.min_raw <= new_raw <= sc.max_raw):
+                raise ValueError(
+                    f"edit[{idx}] {sc.name} {new_raw} outside {sc.min_raw}..{sc.max_raw} {sc.unit}"
+                )
+            old_raw = _read_elem(out, sc.offset, sc.elem_bytes, sc.signed)
+            if abs(new_raw - old_raw) > sc.max_delta:
+                raise ValueError(
+                    f"edit[{idx}] {sc.name} delta {new_raw - old_raw:+d} exceeds +-{sc.max_delta} {sc.unit}"
+                )
+            _claim(sc.offset, sc.elem_bytes, sc.name)
+            if new_raw != old_raw:
+                _write_elem(out, sc.offset, sc.elem_bytes, sc.signed, new_raw)
+                changed_cells += 1
+
         else:
             raise ValueError(
-                f"edit[{idx}] unsupported kind {kind!r}; expected 'cell', 'scale', or 'offset'"
+                f"edit[{idx}] unsupported kind {kind!r}; expected 'cell', 'scale', 'offset', or 'scalar'"
             )
+
+    scalar_errors = _validate_scalars(out)
+    if scalar_errors:
+        raise ValueError("; ".join(scalar_errors))
 
     repaired = repair_checksum(out)
     after_rec = checksum_record(repaired)
@@ -1246,7 +1790,7 @@ def _xdf_axis_xml(
 ) -> str:
     return "\n".join((
         f'    <XDFAXIS id="{axis_id}" uniqueid="0x0">',
-        f'      <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x{addr:X}" '
+        f'      <EMBEDDEDDATA mmedtypeflags="0x03" mmedaddress="0x{addr:X}" '
         f'mmedelementsizebits="16" mmedcolcount="{count}" '
         'mmedmajorstridebits="0" mmedminorstridebits="0" />',
         f"      <indexcount>{count}</indexcount>",
@@ -1259,7 +1803,7 @@ def _xdf_axis_xml(
 
 
 def export_xdf(raw: bytes | bytearray | memoryview, *, title: str | None = None, all_maps: bool = False) -> str:
-    """Emit a TunerPro 1.60 ``.xdf`` from runtime-validated inline 3D headers."""
+    """Emit a TunerPro 1.60 ``.xdf`` from runtime-validated master-table headers."""
     data = bytes(raw)
     rep = verify_image(data)
     if rep.profile is None or not rep.layout_ok:
@@ -1267,12 +1811,14 @@ def export_xdf(raw: bytes | bytearray | memoryview, *, title: str | None = None,
     prof = rep.profile
     hdr_title = title or f"Yamaha Denso RH850 {prof.ecu_id} ({prof.part_number}) - {prof.model}"
     desc = (
-        f"Generated offline from runtime-validated inline 3D headers for {prof.ecu_id} "
-        f"({prof.part_number}, HW {prof.hw_id}, SHA-256 {rep.sha256[:16]}). "
-        "Repair 0xBFBFC (BE32 sum32be[0x00000..0xBFE00) == 0x5AA55AA5) via "
-        "yamaha_denso_rh850 after editing; leave PBL [0x00000..0x10000) and "
-        "boot stamps (0xBF9F8/0xBF9FC/0xBFE00) untouched. ignition_timing_1/2 are "
-        "signed i16le (mmedtypeflags=0x03). Offline only; hardware_tested=false."
+        f"Generated offline from validated 0xA7800 master-table headers and 0x082778 "
+        f"type flags for {prof.ecu_id} ({prof.part_number}, HW {prof.hw_id}, "
+        f"SHA-256 {rep.sha256[:16]}). Repair 0xBFBFC (BE32 sum32be[0x00000..0xBFE00) "
+        "== 0x5AA55AA5) via yamaha_denso_rh850 after editing; leave PBL "
+        "[0x00000..0x10000), p_dup (0xA7BDC), and boot stamps (0xBF9F8/0xBF9FC/0xBFE00) "
+        "untouched. ignition_timing_1/2 and fuel_correction_1/2 are signed i16le (0x03); "
+        "pressure_1/2 are signed i8 (0x01, matching ld.b at 0x52B7E); rev_limit_mode0/1 "
+        "are u16le (0x02) with mode0 <= mode1. Offline only; hardware_tested=false."
     )
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -1316,6 +1862,24 @@ def export_xdf(raw: bytes | bytearray | memoryview, *, title: str | None = None,
             "    </XDFAXIS>",
             "  </XDFTABLE>",
         ))
+    for sc in SCALAR_SPECS.values():
+        if not sc.editable:
+            continue
+        uid += 1
+        bits = sc.elem_bytes * 8
+        tflags = "0x03" if (sc.elem_bytes > 1 and sc.signed) else ("0x02" if sc.elem_bytes > 1 else ("0x01" if sc.signed else "0x00"))
+        lines.extend((
+            f'  <XDFCONSTANT uniqueid="0x{uid:X}" flags="0x0">',
+            f"    <title>{_xml_escape(sc.name)}</title>",
+            f"    <description>{_xml_escape(sc.note)}</description>",
+            f'    <EMBEDDEDDATA mmedtypeflags="{tflags}" mmedaddress="0x{sc.offset:X}" '
+            f'mmedelementsizebits="{bits}" mmedmajorstridebits="0" mmedminorstridebits="0" />',
+            f"    <units>{_xml_escape(sc.unit)}</units>",
+            "    <decimalpl>0</decimalpl>",
+            "    <outputtype>1</outputtype>",
+            '    <MATH equation="X"><VAR id="X" /></MATH>',
+            "  </XDFCONSTANT>",
+        ))
     lines.append("</XDFFORMAT>")
     return "\n".join(lines) + "\n"
 
@@ -1345,20 +1909,27 @@ def format_report(info: dict[str, Any]) -> str:
         )
     if v.get("blocked_reason"):
         lines.append(f"Blocked: {v['blocked_reason']}")
-    summ = info.get("inline_3d_summary")
-    if summ:
+    mt = info.get("master_table")
+    if mt:
         lines.append(
-            f"Inline 3D maps in {summ['scan_range']}: {summ['total_headers']} total "
-            f"({summ['aligned_4_headers']} 4-byte aligned, {summ['named_editable']} named editable, "
-            f"{summ['unlabeled_count']} unlabeled)"
+            f"Master table ({mt['header_offset']}): ok={mt['ok']} "
+            f"{mt['count_3d']} 3D + {mt['count_2d']} 2D = {mt['total_tables']} total "
+            f"(p_dup_ok={mt['pdup_ok']}, flag_table_ok={mt['flag_table_ok']})"
         )
     if info.get("maps"):
-        lines.append("Named candidate maps:")
+        lines.append("Named 3D maps:")
         for name, m in info["maps"].items():
-            kind = f"{'i' if m['signed'] else 'u'}{m['elem_bytes'] * 8}"
             lines.append(
-                f"  {name:18s} {m['z_offset']} {m['rows']:2d}x{m['cols']:2d} {kind:3s} "
-                f"raw={m['raw_range']} disp={m['display_range']} {m['z_unit']}"
+                f"  3D[{m['table_index']:2d}] {name:18s} {m['z_offset']} {m['rows']:2d}x{m['cols']:2d} "
+                f"{m['dtype']:5s} raw={m['raw_range']} disp={m['display_range']} {m['z_unit']}"
+            )
+    if info.get("scalars"):
+        lines.append("Verified scalars (0xA7000..0xA77D8 -> RAM 0xFEDE8000..0xFEDE87D8):")
+        for sname, s in info["scalars"].items():
+            tag = "editable" if s["editable"] else "read-only"
+            lines.append(
+                f"  {sname:26s} {s['offset']} (RAM {s['ram_address']}) "
+                f"{s['dtype']:5s} = {s['raw']} {s['unit']} [{tag}]"
             )
     lines.append("Offline only (flash_ready=false, hardware_tested=false).")
     return "\n".join(lines)

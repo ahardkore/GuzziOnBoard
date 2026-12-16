@@ -171,17 +171,16 @@ def test_no_corpus_image_silently_left_the_rule():
     """A recorded instance that stops summing to zero must be reported, not fixed.
 
     The two exceptions are recorded on purpose: one 1 MiB read that does not
-    conform, and one 56 KiB size this rule is not applied to. Removing them from
-    the corpus, or quietly widening the rule until they pass, would be the lie
-    the exceptions exist to prevent.
+    conform (38770-K64-R02, sum 201, anomalous 0x7FFF9=0x40), and one 56 KiB
+    read that sums to 242 (38770-KYJ-971, matched at 0xDFEF as ok=False).
+    Removing them from the corpus, or quietly widening the rule until they
+    pass, would be the lie the exceptions exist to prevent.
     """
     from guzzionboard import ecu_image_checksums as cs
 
     doc = _json.loads(CORPUS.read_text())
     zero = [r for r in doc['images'] if r['byte_sum_mod256'] == 0]
-    # 56 KiB sums to zero too, but the rule is not applied at that size: it is
-    # one part number, and no second family was seen to share the shape.
-    sizes = {r['bytes'] for r in zero} - {0xE000}
+    sizes = {r['bytes'] for r in zero}
     assert sizes <= set(cs.HONDA_IMAGE_SCOPES) | {0x100000}
     # Every recorded size the rule claims is actually in the table.
     for size in sizes - {0x100000}:
@@ -226,8 +225,12 @@ def _make_honda_image(size: int) -> tuple[bytearray, int]:
         img[0x100:0x104] = b'\x11\x22\x33\x44'
         img[0x7601:0x760B] = b'KWWM404 \x00\x00'
         return img, 0x7600
-    if size == 0x10000:
-        img[0x0001:0x000B] = b'K03S203 \x00\x00'
+    if size == 0x0E000:
+        img[0x100:0x104] = b'\x11\x22\x33\x44'
+        img[0xDFF0:0xE000] = b'KPPS101 \x00\x00\xFF\xFF\xFF\xFF\xAA\xAA'
+        return img, 0xDFEF
+    if size in (0x10000, 0x18000):
+        img[0x0001:0x000B] = b'K0FA103 \x00\x00' if size == 0x18000 else b'K03S203 \x00\x00'
         img[0x100:0x104] = b'\x11\x22\x33\x44'
         return img, 0x0000
     if size == 0x80000:
@@ -329,14 +332,24 @@ def test_non_end_8_honda_layouts_resolve_and_repair_exact_slot():
     mel_fix = cs.repair_honda_keihin(bytes(mel_ed))
     assert [i for i, (a, b) in enumerate(zip(mel_ed, mel_fix)) if a != b] == [0x3FFFC]
 
-    # 256 KiB MGP (0x3FFF8) vs ambiguous MEE-F02 when 0x3FFE6..0x40000 is all 0xFF.
+    # 256 KiB MGP (0x3FFF8), MEE-F02 MEEG10B (0x3FFFC), vs unknown prefix when all 0xFF.
     mgp = bytearray(b'\xFF' * 0x40000)
     mgp[0x100:0x106] = b'MIKRTH'
     mgp[0x3FFDE:0x3FFE6] = b'MGPA107 '
     assert cs.verify_honda_keihin(bytes(mgp))['checksum_offset'] == 0x3FFF8
     mee_f02 = bytearray(mgp)
     mee_f02[0x3FFDE:0x3FFE6] = b'MEEG10B '
-    assert cs.verify_honda_keihin(bytes(mee_f02)) is None
+    mee_f02[0x200] = (-sum(mee_f02) + mee_f02[0x200]) & 0xFF
+    r_mee_f02 = cs.verify_honda_keihin(bytes(mee_f02))
+    assert r_mee_f02 and r_mee_f02['ok'] and r_mee_f02['checksum_offset'] == 0x3FFFC
+    assert r_mee_f02['checksum_layout'] == 'tail-end-4-ff' and r_mee_f02['stored'] == 0xFF
+    mee_f02_ed = bytearray(mee_f02); mee_f02_ed[0x200] ^= 0x05
+    mee_f02_fix = cs.repair_honda_keihin(bytes(mee_f02_ed))
+    assert [i for i, (a, b) in enumerate(zip(mee_f02_ed, mee_f02_fix)) if a != b] == [0x3FFFC]
+    assert cs.verify_honda_keihin(mee_f02_fix)['ok']
+    unk_256 = bytearray(mgp)
+    unk_256[0x3FFDE:0x3FFE6] = b'MXXA101 '
+    assert cs.verify_honda_keihin(bytes(unk_256)) is None
 
     # 256 KiB MEE-612/622: 0x3FFC2 ID -> 0x3FFE0, including cs == 0xFF.
     mee = bytearray(b'\xFF' * 0x40000)
@@ -361,6 +374,124 @@ def test_msx125_k26_911_offline_spec_uses_0x7600():
     from guzzionboard import honda_keihin_offline as hko
 
     assert hko.SPECS['MSX125-K26-911'].checksum_offset == 0x7600
+
+
+def test_56k_96k_and_half_256k_honda_layouts_and_guards():
+    from guzzionboard import ecu_image_checksums as cs
+
+    # 1. 56 KiB full (m16c-cal-tail-0xdfef, e.g. KPP/KYJ/KYT)
+    full56 = bytearray(b'\xFF' * 0x0E000)
+    full56[0x100:0x104] = b'\x12\x34\x56\x78'
+    full56[0xDFF0:0xE000] = b'KYJA203 \x00\x00\xFF\xFF\xFF\xFF\xAA\xAA'
+    fix56 = cs.repair_honda_keihin(bytes(full56))
+    r56 = cs.verify_honda_keihin(fix56)
+    assert r56 and r56['ok'] and r56['checksum_layout'] == 'm16c-cal-tail-0xdfef'
+    assert r56['checksum_offset'] == 0xDFEF
+    assert [i for i, (a, b) in enumerate(zip(full56, fix56)) if a != b] == [0xDFEF]
+    # Corrupt AA*2 trailer -> refused and untouched
+    bad56 = bytearray(fix56); bad56[0xDFFF] = 0x55
+    assert cs.verify_honda_keihin(bytes(bad56)) is None
+    assert cs.repair_honda_keihin(bytes(bad56)) == bytes(bad56)
+    # Corrupt pre-padding byte -> refused
+    bad56_pad = bytearray(fix56); bad56_pad[0xDFE0] = 0x00
+    assert cs.verify_honda_keihin(bytes(bad56_pad)) is None
+    # Non-zero sum (e.g. KYJ-971) still matches layout with ok=False
+    bad56_sum = bytearray(fix56); bad56_sum[0x200] ^= 0x01
+    r56_bad = cs.verify_honda_keihin(bytes(bad56_sum))
+    assert r56_bad and not r56_bad['ok'] and r56_bad['checksum_offset'] == 0xDFEF
+
+    # 2. 56 KiB half-populated (m16c-cal-tail-0x7fef, e.g. KYL-T01)
+    half56 = bytearray(b'\xFF' * 0x0E000)
+    half56[0x100:0x104] = b'\xAA\xBB\xCC\xDD'
+    half56[0x7FF0:0x8000] = b'KYLG102 \x00\x00\xFF\xFF\xFF\xFF\xAA\xAA'
+    fix_h56 = cs.repair_honda_keihin(bytes(half56))
+    rh56 = cs.verify_honda_keihin(fix_h56)
+    assert rh56 and rh56['ok'] and rh56['checksum_layout'] == 'm16c-cal-tail-0x7fef'
+    assert rh56['checksum_offset'] == 0x7FEF and fix_h56[0xDFEF] == 0xFF
+    assert [i for i, (a, b) in enumerate(zip(half56, fix_h56)) if a != b] == [0x7FEF]
+    # Non-0xFF byte in upper 24 KiB -> refused
+    dirty_h56 = bytearray(fix_h56); dirty_h56[0x8000] = 0x00
+    assert cs.verify_honda_keihin(bytes(dirty_h56)) is None
+    assert cs.repair_honda_keihin(bytes(dirty_h56)) == bytes(dirty_h56)
+
+    # 3. 96 KiB M16C header (m16c-cal-header-0x0000, e.g. K0F/K26-G01/K94/K2E)
+    img96 = bytearray(b'\xFF' * 0x18000)
+    img96[0x0001:0x000B] = b'K0FA103 \x00\x00'
+    img96[0x200:0x204] = b'\x01\x02\x03\x04'
+    fix96 = cs.repair_honda_keihin(bytes(img96))
+    r96 = cs.verify_honda_keihin(fix96)
+    assert r96 and r96['ok'] and r96['checksum_layout'] == 'm16c-cal-header-0x0000'
+    assert r96['checksum_offset'] == 0x0000
+    assert [i for i, (a, b) in enumerate(zip(img96, fix96)) if a != b] == [0x0000]
+    # Missing NUL pad or lowercase ID -> refused
+    bad96 = bytearray(fix96); bad96[0x000A] = 0x01
+    assert cs.verify_honda_keihin(bytes(bad96)) is None
+    bad96_lc = bytearray(fix96); bad96_lc[0x0001] = ord('k')
+    assert cs.verify_honda_keihin(bytes(bad96_lc)) is None
+
+    # 4. 256 KiB half-populated CRF (half-tail-end-6-aaaa, e.g. MEN-E21 / EKCJ-J000)
+    h256 = bytearray(b'\xFF' * 0x40000)
+    h256[0x100:0x104] = b'\x10\x20\x30\x40'
+    h256[0x1FF70:0x1FF80] = b'\x00\x01\xFF\xFFMENL405 \xFF\xFF\xFF\xFF'
+    h256[0x1FFF0:0x20000] = b'\x00' + b'\xFF' * 9 + b'\x00\xFF\xAA\xAA\xAA\xAA'
+    fix_h256 = cs.repair_honda_keihin(bytes(h256))
+    rh256 = cs.verify_honda_keihin(fix_h256)
+    assert rh256 and rh256['ok'] and rh256['checksum_layout'] == 'half-tail-end-6-aaaa'
+    assert rh256['checksum_offset'] == 0x1FFFA and fix_h256[0x3FFF8] == 0xFF
+    assert [i for i, (a, b) in enumerate(zip(h256, fix_h256)) if a != b] == [0x1FFFA]
+    # Proposal cites exact 0x1FFFA slot
+    ed_h256 = bytearray(fix_h256); ed_h256[0x100] ^= 0x07
+    props = cs.proposals(fix_h256, bytes(ed_h256))
+    assert any(p['family'] == 'honda_keihin' and p['byte_changes'][0]['offset'] == '0x1FFFA' for p in props)
+    # Even if MIKRTH is also present, half-populated 256 KiB picks 0x1FFFA, not 0x3FFF8
+    h256_m = bytearray(fix_h256); h256_m[0x300:0x306] = b'MIKRTH'
+    rh256_m = cs.verify_honda_keihin(bytes(h256_m))
+    assert rh256_m and rh256_m['checksum_offset'] == 0x1FFFA
+    # Bosch MSE8 footer in upper 128 KiB -> strictly refused by honda_keihin
+    mse8 = bytearray(fix_h256)
+    mse8[0x3FFE0:0x3FFE8] = cs.BOSCH_MSE8_FOOTER_SIG
+    assert cs.verify_honda_keihin(bytes(mse8)) is None
+    assert cs.repair_honda_keihin(bytes(mse8)) == bytes(mse8)
+    # Missing 0x1FF70 header or 0x1FFF0 sentinel -> refused
+    bad_hdr = bytearray(fix_h256); bad_hdr[0x1FF71] = 0x02
+    assert cs.verify_honda_keihin(bytes(bad_hdr)) is None
+    bad_trl = bytearray(fix_h256); bad_trl[0x1FFF0] = 0xFF
+    assert cs.verify_honda_keihin(bytes(bad_trl)) is None
+    # 5. Markerless 256 KiB MPC560x PowerPC VLE (30400-K61-601, tail-end-8-ff at 0x3FFF8)
+    # Without RCHW + CFlash/tasiro signature, markerless 256 KiB is still refused.
+    k61_bare = bytearray(b'\xFF' * 0x40000)
+    k61_bare[0x100:0x104] = b'\x01\x02\x03\x04'
+    k61_bare[0x3D16C:0x3D174] = b'K61A601 '
+    k61_bare[0x3FFF8] = (-sum(k61_bare) + k61_bare[0x3FFF8]) & 0xFF
+    assert cs.verify_honda_keihin(bytes(k61_bare)) is None
+    assert cs.repair_honda_keihin(bytes(k61_bare)) == bytes(k61_bare)
+    # With RCHW + 56-byte CFlash descriptor table + tasiro\0\0 in boot block -> 0x3FFF8.
+    k61 = bytearray(k61_bare)
+    k61[0x0000:0x0004] = cs.HONDA_MPC560_256K_RCHW
+    k61[0x0EC4:0x0EC4 + len(cs.HONDA_MPC560_256K_CFLASH_SIG)] = cs.HONDA_MPC560_256K_CFLASH_SIG
+    k61_fix = cs.repair_honda_keihin(bytes(k61))
+    r_k61 = cs.verify_honda_keihin(k61_fix)
+    assert r_k61 and r_k61['ok'] and r_k61['checksum_offset'] == 0x3FFF8
+    assert r_k61['checksum_layout'] == 'tail-end-8-ff' and r_k61['scope_start'] == 0x00000
+    assert [i for i, (a, b) in enumerate(zip(k61, k61_fix)) if a != b] == [0x3FFF8]
+    k61_ed = bytearray(k61_fix); k61_ed[0x20000] ^= 0x11
+    k61_props = cs.proposals(k61_fix, bytes(k61_ed))
+    assert any(p['family'] == 'honda_keihin' and p['byte_changes'][0]['offset'] == '0x3FFF8' for p in k61_props)
+    # Corrupt RCHW, corrupt CFlash+tasiro, move signature outside boot, or dirty tail -> refused.
+    for mut in (
+        lambda b: b.__setitem__(0, 0xFF),
+        lambda b: b.__setitem__(0x0EF4, ord('T')),
+        lambda b: b.__setitem__(0x3FFF0, 0x00),
+        lambda b: b.__setitem__(slice(0x3FFE0, 0x3FFE8), cs.BOSCH_MSE8_FOOTER_SIG),
+    ):
+        bad_k61 = bytearray(k61_fix)
+        mut(bad_k61)
+        assert cs.verify_honda_keihin(bytes(bad_k61)) is None
+        assert cs.repair_honda_keihin(bytes(bad_k61)) == bytes(bad_k61)
+    moved_k61 = bytearray(k61_bare)
+    moved_k61[0x0000:0x0004] = cs.HONDA_MPC560_256K_RCHW
+    moved_k61[0x10000:0x10000 + len(cs.HONDA_MPC560_256K_CFLASH_SIG)] = cs.HONDA_MPC560_256K_CFLASH_SIG
+    assert cs.verify_honda_keihin(bytes(moved_k61)) is None
 
 
 def test_an_edited_honda_image_builds_and_certifies_end_to_end():

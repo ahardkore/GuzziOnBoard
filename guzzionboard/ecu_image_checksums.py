@@ -224,9 +224,11 @@ def verify_yamaha_mt(img: bytes):
 #: is verified or rewritten (see ``_honda_checksum_layout``).
 HONDA_IMAGE_SCOPES: dict[int, int] = {
     0x0C000: 0x00000,   # 48 KiB   MSX125 K26-911 / 931 (M16C/R8C; slot at 0x7600)
+    0x0E000: 0x00000,   # 56 KiB   CBR150R/250R KPP/KYJ/KYT/KYL (0xDFEF / half 0x7FEF)
     0x10000: 0x00000,   # 64 KiB   MSX125 K26-B13 / C31, CRF110F KYK-D12 (slot at 0x0000)
+    0x18000: 0x00000,   # 96 KiB   Monkey/Grom K0F/K26-G01/K94/K2E (slot at 0x0000)
     0x20000: 0x00000,   # 128 KiB  experimental Honda reads (requires identity marker)
-    0x40000: 0x00000,   # 256 KiB  38770-* calibrations (0x3FFF8 / 0x3FFFC / 0x3FFE0)
+    0x40000: 0x00000,   # 256 KiB  38770-* (0x3FFF8/FC/E0), MPC560x, half-256K (0x1FFFA)
     0x80000: 0x00000,   # 512 KiB  MKH / MJE-TB1 / MKN-T11; also a Bosch MSE8 size
     0xC0000: 0x10000,   # 768 KiB  KN6 (ADV350) - requires KN6 at end-0x80
 }
@@ -250,6 +252,25 @@ HONDA_IDENTITY_SIZES: frozenset[int] = frozenset({0x40000, 0x80000, 0x100000})
 HONDA_ID_MARKERS: tuple[bytes, ...] = (b'MIKRTH',)
 HONDA_PART_PREFIXES: tuple[bytes, ...] = (b'38770-', b'38770_')
 
+#: Keihin MPC560x/SPC560x (PowerPC VLE) 256 KiB identity markers (no ``MIKRTH``).
+#:
+#: ``00 5A 00 5A`` is the MPC560x BAM/RCHW word at offset ``0x0000``; the 56-byte
+#: signature below is the 6-sector 256 KiB CFlash base/size descriptor table
+#: followed by ``tasiro\x00\x00`` carried verbatim in ``0x0000..0x8000`` by
+#: ``30400-K61-601`` (``0x0EC4``) and its ``MIKRTH``-bearing 256 KiB MPC560x
+#: siblings ``38770-MGZ-A03`` (``0x3490``), ``38770-MJW-AQ1`` (``0x3504``), and
+#: ``38770-MJE-D41`` (``0x37AC``). Combined with the ``[FF*8][cs][FF*7]`` tail at
+#: ``0x3FFF0..0x40000``, it is strictly disjoint from Bosch MSE8, Suzuki Denso
+#: SH, and Honda Shindengen 256 KiB images.
+HONDA_MPC560_256K_RCHW: bytes = b'\x00\x5A\x00\x5A'
+HONDA_MPC560_256K_CFLASH_SIG: bytes = (
+    bytes.fromhex(
+        '00000000000080000000c000000100000001800000020000'
+        '000080000000400000004000000080000000800000020000'
+    )
+    + b'tasiro\x00\x00'
+)
+
 
 def _honda_keihin_id_at(
     img: bytes | bytearray, off: int, *, nul_pad: bool = False
@@ -268,6 +289,76 @@ def _honda_keihin_id_at(
     return bytes(tag).decode('ascii')
 
 
+def _honda_56k_tail_match(img: bytes | bytearray) -> tuple[int, str, str] | None:
+    """Match the 32-byte M16C/R8C tail on 56 KiB (``0xE000``) Keihin reads.
+
+    Full 56 KiB reads (e.g. KPP, KYJ, KYT) end at ``0xE000`` with slot
+    ``0xDFEF``; half-populated reads (e.g. KYL-T01, upper 24 KiB all ``0xFF``)
+    carry the identical 32-byte tail ending at ``0x8000`` with slot ``0x7FEF``
+    (``0x6000 % 256 == 0``, so the erased upper region is neutral mod 256).
+    """
+    if len(img) != 0x0E000:
+        return None
+    for end, layout in ((0x0E000, 'm16c-cal-tail-0xdfef'), (0x08000, 'm16c-cal-tail-0x7fef')):
+        if end == 0x08000 and img[0x08000:] != b'\xFF' * 0x06000:
+            continue
+        base = end - 0x20
+        kid = _honda_keihin_id_at(img, base + 0x10, nul_pad=True)
+        if (
+            kid is not None
+            and img[base:base + 0x0F] == b'\xFF' * 0x0F
+            and img[base + 0x1A:end] == b'\xFF\xFF\xFF\xFF\xAA\xAA'
+        ):
+            return base + 0x0F, layout, kid
+    return None
+
+
+def _honda_half_256k_match(img: bytes | bytearray) -> tuple[int, str, str] | None:
+    """Match half-populated 256 KiB Keihin reads without a ``MIKRTH`` marker.
+
+    Used by CRF450R ``MEN-E21`` and ``EKCJ-J000`` (upper 128 KiB entirely
+    ``0xFF`` — strictly disjoint from Bosch MSE8 blocks, which place
+    ``12 34 56 78 12 34 10 08`` at ``0x3FFE0``, and from 256 KiB Shindengen
+    images). Checksum byte sits at ``0x1FFFA`` (``0x20000 - 6``) before
+    ``FF AA AA AA AA``.
+    """
+    if len(img) != 0x40000 or img[0x20000:] != b'\xFF' * 0x20000:
+        return None
+    kid = _honda_keihin_id_at(img, 0x1FF74)
+    if (
+        kid is not None
+        and img[0x1FF70:0x1FF74] == b'\x00\x01\xFF\xFF'
+        and img[0x1FF7C:0x1FF80] == b'\xFF' * 4
+        and img[0x1FFF0:0x1FFFA] == b'\x00' + b'\xFF' * 9
+        and img[0x1FFFB:0x20000] == b'\xFF\xAA\xAA\xAA\xAA'
+    ):
+        return 0x1FFFA, 'half-tail-end-6-aaaa', kid
+    return None
+
+
+def _honda_mpc560_256k_match(img: bytes | bytearray) -> tuple[int, str, str] | None:
+    """Match markerless 256 KiB Keihin MPC560x (PowerPC VLE) reads.
+
+    Used by ``30400-K61-601`` (BeAT POP eSP), which lacks ``MIKRTH`` and
+    ``38770-`` but carries the same MPC560x RCHW header, 56-byte CFlash
+    descriptor table + ``tasiro\\x00\\x00`` in the ``0x0000..0x8000`` boot
+    block, and ``[FF*8][cs][FF*7]`` tail at ``0x3FFF0..0x40000`` (slot
+    ``0x3FFF8``) as ``38770-MGZ-A03``, ``MJW-AQ1``, and ``MJE-D41``.
+    Disassembly of ``30400-K61-601`` confirms separate mod-256 byte sums over
+    ``0x0000..0x8000`` (``0x01C88``) and ``0x8000..0x40000`` (``0x38FAA``).
+    """
+    if (
+        len(img) == 0x40000
+        and img[:4] == HONDA_MPC560_256K_RCHW
+        and HONDA_MPC560_256K_CFLASH_SIG in img[:0x8000]
+        and img[0x3FFE0:0x3FFE8] != BOSCH_MSE8_FOOTER_SIG
+        and img[0x3FFF0:0x3FFF8] == b'\xFF' * 8
+        and img[0x3FFF9:0x40000] == b'\xFF' * 7
+    ):
+        return 0x3FFF8, 'tail-end-8-ff', 'MPC560'
+    return None
+
+
 def _honda_scope(img: bytes | bytearray) -> tuple[int, str] | None:
     """Where a Honda Keihin byte sum starts, or ``None`` if this is not one.
 
@@ -276,10 +367,18 @@ def _honda_scope(img: bytes | bytearray) -> tuple[int, str] | None:
     * X-ADV 750 (512 KiB, ``MKH`` marker) and ADV350 (768 KiB, ``KN6`` at
       ``end - 0x80``; unmatched 768 KiB buffers return ``None``);
     * shared sizes (256 KiB, 512 KiB, 1 MiB) and uncorroborated 128 KiB reads
-      require ``MIKRTH`` or a ``38770[-_]`` part marker;
-    * 48 KiB and 64 KiB M16C/R8C images require the Keihin calibration header
+      require ``MIKRTH`` or a ``38770[-_]`` part marker, except markerless
+      256 KiB reads that are either half-populated (upper 128 KiB all ``0xFF``)
+      with the exact ``0x1FF70`` Keihin ID block and ``0x1FFF0..0x20000``
+      trailer, or Keihin MPC560x PowerPC VLE reads carrying the ``00 5A 00 5A``
+      RCHW header, 56-byte CFlash table + ``tasiro\\x00\\x00`` in
+      ``0x0000..0x8000``, and ``[FF*8][cs][FF*7]`` at ``0x3FFF0..0x40000``;
+    * 48, 64, and 96 KiB M16C/R8C images require the Keihin calibration header
       (7 uppercase-alnum ASCII bytes + ``b' \\x00\\x00'``) at ``0x7601``
-      (preceded by 8 ``0xFF`` bytes) or ``0x0001`` respectively.
+      (preceded by 8 ``0xFF`` bytes, 48 KiB) or ``0x0001`` (64/96 KiB);
+    * 56 KiB M16C/R8C images require the 32-byte Keihin tail block
+      (``FF*15 + cs + 7B ID + ' \\x00\\x00' + FF*4 + AA*2``) at ``0xDFE0``
+      (full) or ``0x7FE0`` (upper 24 KiB all ``0xFF``).
 
     Note: passing ``_honda_scope`` checks size and identity only; callers that
     verify or edit bytes must also pass ``_honda_checksum_layout`` so no
@@ -294,15 +393,27 @@ def _honda_scope(img: bytes | bytearray) -> tuple[int, str] | None:
         return None
     if n in HONDA_IDENTITY_SIZES or n == 0x20000:
         identified = _honda_identity(img)
-        if identified is None:
-            return None
-        return HONDA_IMAGE_SCOPES.get(n, 0x00000), f'Honda Keihin ({identified})'
+        if identified is not None:
+            return HONDA_IMAGE_SCOPES.get(n, 0x00000), f'Honda Keihin ({identified})'
+        if n == 0x40000:
+            half = _honda_half_256k_match(img)
+            if half is not None:
+                return 0x00000, f'Honda Keihin ({half[2]})'
+            mpc = _honda_mpc560_256k_match(img)
+            if mpc is not None:
+                return 0x00000, f'Honda Keihin ({mpc[2]})'
+        return None
     if n == 0x0C000:
         kid = _honda_keihin_id_at(img, 0x7601, nul_pad=True)
         if kid is not None and img[0x75F8:0x7600] == b'\xFF' * 8:
             return 0x00000, f'Honda Keihin ({kid})'
         return None
-    if n == 0x10000:
+    if n == 0x0E000:
+        tail = _honda_56k_tail_match(img)
+        if tail is not None:
+            return 0x00000, f'Honda Keihin ({tail[2]})'
+        return None
+    if n in (0x10000, 0x18000):
         kid = _honda_keihin_id_at(img, 0x0001, nul_pad=True)
         if kid is not None:
             return 0x00000, f'Honda Keihin ({kid})'
@@ -326,10 +437,20 @@ def _honda_checksum_layout(img: bytes | bytearray) -> tuple[int, str] | None:
         ):
             return 0x7600, 'm16c-cal-header-0x7600'
         return None
-    if n == 0x10000:
+    if n == 0x0E000:
+        tail = _honda_56k_tail_match(img)
+        return (tail[0], tail[1]) if tail is not None else None
+    if n in (0x10000, 0x18000):
         if _honda_keihin_id_at(img, 0x0001, nul_pad=True) is not None:
             return 0x0000, 'm16c-cal-header-0x0000'
         return None
+    if n == 0x40000:
+        half = _honda_half_256k_match(img)
+        if half is not None:
+            return half[0], half[1]
+        mpc = _honda_mpc560_256k_match(img)
+        if mpc is not None:
+            return mpc[0], mpc[1]
 
     # Half-populated 1 MiB reads (e.g. VFR1200F MGE, CBR250RR K64-N01/N04) carry
     # an all-0xFF upper 512 KiB; the real checksum sits at 0x7FFF8, not 0xFFFF8.
@@ -358,10 +479,12 @@ def _honda_checksum_layout(img: bytes | bytearray) -> tuple[int, str] | None:
         return end - 0x20, 'tail-end-32-ff'
 
     # 3. 256 KiB images with a Keihin ID at 0x3FFDE and 0xFF trailer (no AAAA):
-    #    2004-2005 CBR1000RR MEL stores the checksum at 0x3FFFC, whereas
+    #    2004-2005 CBR1000RR MEL and 2005-2006 CBR600RR MEE-F02 (MEEG10B, which
+    #    shares the byte-for-byte identical 16 KiB M32R bootloader 76dd42ac...
+    #    with MEL-613/643/672/772/D01) store the checksum at 0x3FFFC, whereas
     #    2012+ MGP/MJC stores it at 0x3FFF8. When 0x3FFE6..0x40000 is all 0xFF
-    #    (checksum byte happens to equal 0xFF), only disambiguate families whose
-    #    slot is documented; refuse unknown prefixes (e.g. MEE-F02) rather than
+    #    (checksum byte happens to equal 0xFF, e.g. stock MEE-F02), only
+    #    disambiguate corroborated prefixes; refuse unknown prefixes rather than
     #    guessing between 0x3FFFC and 0x3FFF8.
     if n == 0x40000:
         tail_id = _honda_keihin_id_at(img, end - 0x22)
@@ -370,7 +493,7 @@ def _honda_checksum_layout(img: bytes | bytearray) -> tuple[int, str] | None:
             and img[end - 0x1A:end - 4] == b'\xFF' * 0x16
             and img[end - 3:end] == b'\xFF' * 3
         ):
-            if img[end - 4] != 0xFF or tail_id.startswith('MEL'):
+            if img[end - 4] != 0xFF or tail_id.startswith(('MEL', 'MEEG')):
                 return end - 4, 'tail-end-4-ff'
             if tail_id.startswith(('MGP', 'MJC')):
                 return end - 8, 'tail-end-8-ff'
@@ -1458,18 +1581,29 @@ ALGORITHM_METADATA = {
         'tested': ('Checked against 90 public GPL-3.0 Honda Keihin binaries '
                    '(including all 52 entries in catalog/honda_keihin_corpus.json '
                    'and two stock-vs-modified VFR1200F 38770-MGE-773 pairs), '
-                   'plus ADV350 (KN6, 768 KiB): 79/90 match a layout (77 ok, '
-                   '2 non-zero sum: MFL-631 and NL3-750) — 59 end-8, 7 '
-                   'half-populated 1 MiB at 0x7FFF8, 5 early MEL at 0x3FFFC, '
-                   '3 MEE/NL3 at 0x3FFE0, 2 K26-911/931 at 0x7600, 3 '
-                   'K26-B13/C31/KYK-D12 at 0x0000; 11/90 are refused/out-of-scope '
-                   '(6 × 56 KiB, 1 × 96 KiB K0F-A01, 2 markerless 256 KiB, '
-                   'ambiguous MEE-F02, anomalous K64-R02).'),
+                   'ADV350 (KN6, 768 KiB), and 21 additional Honda Keihin bins '
+                   'in kaivyy/ApexECUVault@9fb8f2f5 (111 Keihin total alongside '
+                   '6 Shindengen): 89/90 match a layout in the 90-file set '
+                   '(85 ok, 4 non-zero sum: MFL-631, NL3-750, KYJ-971, EKCJ-J000) '
+                   '— 59 end-8, 7 half-populated 1 MiB at 0x7FFF8, 6 early '
+                   'MEL/MEE-F02 at 0x3FFFC, 3 MEE/NL3 at 0x3FFE0, 2 K26-911/931 '
+                   'at 0x7600, 3 64 KiB K26-B13/C31/KYK-D12 at 0x0000, 6 × 56 KiB '
+                   'at 0xDFEF, 1 × 96 KiB K0F-A01 at 0x0000, and 2 half-populated '
+                   '256 KiB at 0x1FFFA (MEN-E21, EKCJ-J000); 1/90 is refused '
+                   '(anomalous K64-R02 dump b3981d96..., sum 201, 0x7FFF9=0x40). '
+                   'Across the 111-file ApexECUVault Keihin set: 110/111 match '
+                   '(100 ok, 10 non-zero; 116/117 with Shindengen), including '
+                   'MEE-F02 (0x3FFFC), markerless MPC560x 30400-K61-601 (0x3FFF8), '
+                   'half-populated 56 KiB KYL-T01 at 0x7FEF, and 4 extra 96 KiB '
+                   'reads (K0F-T01, K26-G01, K94-T02, K2E-T02).'),
         'caveat': ('Only the single structurally resolved modulo-256 checksum byte '
                    'is updated. No live-ECU flash or boot acceptance is claimed; '
-                   'K26-911/931 (0x7600) is inferred from the K26-911 vs K26-931 '
-                   'factory pair and matching Keihin calibration-header layout '
-                   'rather than a flashed-ECU test. ECU fitment is not verified.'),
+                   'K26-911/931 (0x7600), 56 KiB (0xDFEF/0x7FEF), 96 KiB (0x0000), '
+                   'half-populated 256 KiB (0x1FFFA), MEE-F02 (0x3FFFC), and '
+                   'MPC560x 30400-K61-601 (0x3FFF8) are verified offline rather '
+                   'than on a flashed ECU. Bootloader regions (e.g. 0x0000..0x8000 '
+                   'on MPC560x and SH-2A) are summed separately by the MCU and must '
+                   'not be edited via the tail slot. ECU fitment is not verified.'),
     },
     'bosch_mse6': {
         'label': 'Bosch MSE6.0 ([start][end][cs][~cs] 16-bit word sum)',
@@ -1645,9 +1779,8 @@ ALGORITHM_METADATA = {
             '295e56a3e724d029c768c260f81f87ef6109991e438a21d240de7178df5c315e, @0x3FFF8=0x1543), '
             'US BB34BB35 (G1BusaUSdefault.bin, SHA-256 '
             'b3fd1e6b2adbf6f9af7db528995016c563063e3a697b4609948b1c873dc022f9, @0x3FFF8=0x2256), '
-            'and 32920-41G00 D47ASE02 (SHA-256 '
-            '266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a, @0x3FFF8=0x271A, '
-            'checksum-only)'
+            'and GSX-R1000 K5/K6 32920-41G00 D47ASE02 (SHA-256 '
+            '266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a, @0x3FFF8=0x271A)'
         ),
         'confirmation': (
             'verified directly in SH-2 ROM machine code: 0x66EE..0x674E in BB34BB51/BB34BB35 '
@@ -1673,7 +1806,7 @@ ALGORITHM_METADATA = {
             'Hayabusa Gen 3 5JCZSJ10 (c790a446..., F1=0x7DA2, W0=0x76F5438E, W1=0x679A23E8), '
             '5JCZSJB0 (00d074c4..., F1=0xF16A, W0=0x064345E5, W1=0x0AE81D67), '
             '5JCZSNC0 (1d2fa485..., F1=0x767D, W0=0x88042A37, W1=0x809B22E5), and '
-            'GSX-R1000/R M7 checksum-only 8J16ST01 (309a2b35...), 8J16ST11 (02f55bc2...), '
+            'GSX-R1000/R M7 8J16ST01 (309a2b35...), 8J16ST11 (02f55bc2...), '
             '8J16ST21 (6477865d...), and 8J16ST30 (e14f8103...). '
             'Bundled docs/Hayabusa gen 3 stock.bin (5JCXSJ10, 7e6d1145...) has scrambled '
             'lower flash (entropy 7.997) and is reported ok=False / refused by repair.'

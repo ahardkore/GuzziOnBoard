@@ -120,20 +120,78 @@ def _make_g1_image(ecu_id: str = "BB34BB51", *, fix_checksum: bool = True) -> by
 
 
 def _make_d47ase02_image(*, fix_checksum: bool = True) -> bytes:
-    """Build a synthetic 256 KiB checksum-only D47ASE02 dump with a small descriptor table."""
+    """Build a valid synthetic 256 KiB GSX-R1000 K5/K6 (D47ASE02) dump with 61 maps."""
     buf = bytearray(sds.FLASH_SIZE)
     buf[0:4] = b"\x00\x00\x02\x00"
     buf[4:8] = b"\xFF\xFF\x90\x00"
-    # Write 8 valid 2-D descriptors at 0x2C000 so denso_lookup finds it.
-    for i in range(8):
-        x_addr = 0x2D000 + i * 0x40
-        z_addr = x_addr + 8
-        buf[0x2C000 + i * 16 : 0x2C000 + (i + 1) * 16] = struct.pack(
-            ">BBxxIIxxxx", 0x09, 4, x_addr, z_addr
+
+    # Stock scalar & diagnostic bytes (disjoint from the 61 map descriptors).
+    for i, val in enumerate((1134, 1132, 1130, 1128, 1132, 1128, 1167, 1163)):
+        struct.pack_into(">H", buf, 0x3E3FC + i * 2, val)
+    buf[0x3E40C] = 0x80
+    buf[0x3E40D] = 0x12
+    buf[0x3E40E] = 0xFF
+    buf[0x2CF5D] = 0xFF
+    buf[0x33D42] = 0x80
+    buf[0x33D47] = 0x01
+    buf[0x33D48:0x33D4E] = bytes((1, 1, 2, 2, 3, 3))
+
+    reserved = ((0x2CF50, 0x2CF68), (0x33D40, 0x33D60), (0x3E3F0, 0x3E420))
+    cursor = 0x2D000
+
+    def _alloc(size: int) -> int:
+        nonlocal cursor
+        if cursor & 1:
+            cursor += 1
+        while any(not (cursor + size <= lo or cursor >= hi) for lo, hi in reserved):
+            cursor = max(hi for lo, hi in reserved if not (cursor + size <= lo or cursor >= hi))
+            if cursor & 1:
+                cursor += 1
+        addr = cursor
+        cursor += size
+        return addr
+
+    prof = sds.PROFILES["D47ASE02"]
+    axes_cache: dict[tuple[str, int, int], tuple[int, int]] = {}
+    for name, cat, desc_off, exp_kind, cols, rows, x_dec, _compact in sds._iter_profile_slots(prof):
+        key = (cat, cols, rows)
+        if key not in axes_cache:
+            if name == "ign_dwell":
+                x_addr = _alloc(cols)
+                for i in range(cols):
+                    buf[x_addr + i] = 83 + i * 16
+            else:
+                x_addr = _alloc(cols * 2)
+                x_vals = (
+                    [30720 - i * 1024 for i in range(cols)]
+                    if x_dec
+                    else [(55 + i * 7) << 8 for i in range(cols)]
+                )
+                for i, v in enumerate(x_vals):
+                    struct.pack_into(">H", buf, x_addr + i * 2, v)
+            y_addr = _alloc(rows * 2)
+            y_base = 600 if "idle" in cat else 800
+            y_step = 200 if "idle" in cat or cat in ("fuel_iap", "fuel_tps") else (800 if name == "ign_dwell" else 400)
+            for i in range(rows):
+                struct.pack_into(">H", buf, y_addr + i * 2, int(round((y_base + i * y_step) * 2.56)))
+            axes_cache[key] = (x_addr, y_addr)
+        x_addr, y_addr = axes_cache[key]
+
+        elem = 1 if cat in ("ign", "ign_dwell") else 2
+        z_addr = _alloc(rows * cols * elem)
+        if elem == 2:
+            for r in range(rows):
+                for c in range(cols):
+                    struct.pack_into(">H", buf, z_addr + (r * cols + c) * 2, 1500 + r * 10 + c)
+        else:
+            for r in range(rows):
+                for c in range(cols):
+                    buf[z_addr + r * cols + c] = 50 + ((r * 3 + c) % 150)
+        buf[desc_off : desc_off + sds.DESC_STRIDE_3D] = _pack_desc3d(
+            exp_kind, cols, rows, x_addr, y_addr, z_addr
         )
-        for k in range(4):
-            struct.pack_into(">H", buf, x_addr + k * 2, 100 * (k + 1))
-            buf[z_addr + k] = 10 + k
+
+    assert cursor <= 0x3FFF0
     buf[0x3FFF0:0x3FFF8] = b"D47ASE02"
     buf[0x3FFFA:0x40000] = b"\xFF" * 6
     raw = bytes(buf)
@@ -200,27 +258,75 @@ def test_candidate_rejections_and_bundled_non_sh_files() -> None:
             assert eic.verify_suzuki_denso_sh(p.read_bytes()) is None
 
 
-def test_d47ase02_checksum_only_and_descriptor_summary() -> None:
+def test_d47ase02_editable_maps_scalars_constraints_and_xdf() -> None:
     raw = _make_d47ase02_image()
     rec = eic.verify_suzuki_denso_sh(raw)
     assert rec is not None and rec["ok"] is True and rec["ecu_id"] == "D47ASE02"
 
     rep = sds.verify_image(raw)
-    assert rep.ok is False
-    assert rep.editable is False
+    assert rep.ok is True
+    assert rep.layout_ok is True
+    assert rep.editable is True
+    assert rep.map_count == 61
+    assert rep.hardware_tested is False
     assert rep.checksum is not None and rep.checksum["ok"] is True
-    assert "checksum verification only" in rep.blocked_reason
 
-    info = sds.inspect_image(raw, "32920-41G00.bin")
-    assert info["map_count"] == 0
-    assert info["descriptor_summary"]["lookup_table_offset"] == "0x2C000"
-    assert info["descriptor_summary"]["descriptors"] == 8
+    info = sds.inspect_image(raw, "32920-41G00.bin", map_name="ign_a_g56_cyl1")
+    assert info["map_count"] == 61
+    assert len(info["scalars"]) == 10
+    assert info["maps"]["fuel_tps_a_cyl1"]["rows"] == 46
+    assert info["maps"]["fuel_tps_a_cyl1"]["cols"] == 23
+    assert info["maps"]["ign_a_g56_cyl1"]["unit"] == "raw"
+    assert info["maps"]["ign_a_n_cyl14"]["rows"] == 36
+    assert info["maps"]["ign_b_g12_cyl4"]["unit"] == "raw"
+    assert info["maps"]["ign_dwell"]["unit"] == "raw"
+    assert info["diagnostics"]["fuel_cut_mode_word_0x3E40C"] == "0x8012"
+    assert info["diagnostics"]["fuel_cut_mode_adjacent_byte_0x12"] is True
+    assert info["diagnostics"]["ign_gear_groups_0x33D48"] == [1, 1, 2, 2, 3, 3]
+    assert info["diagnostics"]["map_a_vs_b_differing_tables"] == 0
+    assert info["scalars"]["fuel_rpm_cut_3"]["rpm"] == round(15_000_000 / 1128, 1)
     assert "D47ASE02" in sds.format_report(info)
+    assert "word_0x3E40C=0x8012" in sds.format_report(info)
 
-    with pytest.raises(ValueError, match="checksum verification only"):
-        sds.apply_edits(raw, [])
-    with pytest.raises(ValueError, match="checksum verification only"):
-        sds.export_xdf(raw)
+    # Gen 1-only scalar must be refused on D47ASE02.
+    with pytest.raises(ValueError, match="unknown scalar"):
+        sds.apply_edits(raw, [{"kind": "scalar", "name": "clt_min", "raw": 180}])
+
+    # Crossed inverse-RPM hysteresis must be refused (larger raw = lower RPM).
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sds.apply_edits(raw, [{"kind": "scalar", "name": "fuel_rpm_cut_1", "raw": 1134}])
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sds.apply_edits(raw, [{"kind": "scalar", "name": "fuel_rpm_cut_neutral_on", "raw": 1168}])
+
+    # Valid edit: fuel scale + ign offset + 4-stage raise + fuel_cut_mode 0x80 -> 0xFF (1 byte only!).
+    res = sds.apply_edits(raw, [
+        {"kind": "scale", "map": "fuel_tps_a_cyl1", "pct": 2.0},
+        {"kind": "offset", "map": "ign_a_g56_cyl1", "delta_raw": -2},
+        {"kind": "scalar", "name": "fuel_rpm_cut_0", "raw": 1120},
+        {"kind": "scalar", "name": "fuel_rpm_cut_1", "raw": 1118},
+        {"kind": "scalar", "name": "fuel_rpm_cut_2", "raw": 1116},
+        {"kind": "scalar", "name": "fuel_rpm_cut_3", "raw": 1114},
+        {"kind": "scalar", "name": "fuel_cut_mode", "raw": 0xFF},
+        {"kind": "scalar", "name": "clutch_use_neutral_map", "raw": 0x00},
+    ])
+    assert res.checksum_updated is True
+    assert res.output_bytes[0x3E40C] == 0xFF
+    assert res.output_bytes[0x3E40D] == 0x12  # adjacent byte preserved!
+    assert res.output_bytes[0x3E40E] == 0xFF  # global limiter enable untouched!
+    assert res.output_bytes[0x33D47] == 0x00
+    assert sds.verify_image(res.output_bytes).ok is True
+
+    # XDF export: compact=31 (16 fuel A + 14 ign A + 1 dwell), all_maps=61, raw ign equation.
+    xdf_compact = sds.export_xdf(raw)
+    root_c = ET.fromstring(xdf_compact)
+    tables_c = root_c.findall("XDFTABLE")
+    assert len(tables_c) == 31
+    assert "SH7055" in xdf_compact
+    ign_t = next(t for t in tables_c if t.findtext("title") == "ign_a_g56_cyl1")
+    z_axis = next(a for a in ign_t.findall("XDFAXIS") if a.get("id") == "z")
+    assert z_axis.findtext("units") == "raw"
+    assert z_axis.find("MATH").get("equation") == "X"
+    assert len(ET.fromstring(sds.export_xdf(raw, all_maps=True)).findall("XDFTABLE")) == 61
 
 
 def test_descriptor_validation_rejects_corruption() -> None:

@@ -16,8 +16,8 @@
     "status": {}
    },
    "ecu_count": 73,
-   "vehicle_count": 709,
-   "model_count": 603,
+   "vehicle_count": 710,
+   "model_count": 604,
    "year_range": [
     1990,
     2027
@@ -1171,7 +1171,7 @@
      "transport": "can",
      "confidence": "inferred",
      "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
-     "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+     "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN/J1850 BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing with runtime BLK2-size, axis monotonicity/range, and anchor checks covers verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01; 7 tables/scalars each), plus three single-sample-verified J1850 cal versions: 9 (34427-10C, 0x2000 BLK2, 7 maps with MAP-indexed VE), 141 (34232-06, 0x1800 BLK2, 7 maps with TPS-indexed VE), and 127 (127NG002-000, 0x1800 BLK2, 5 maps with TPS-indexed VE; 8-word RPM-limit candidate at +0x0A78 excluded); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2620,7 +2620,7 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2007-2020",
-     "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+; 258-282 map slots, 12 Gen 2 scalars / 13 M32R-verified limiter scalars on 19 sibling IDs) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No upstream sibling binaries bundled; hardware_tested=false.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2653,7 +2653,7 @@
      "transport": "can",
      "confidence": "inferred",
      "years": "2021-2027",
-     "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars). Checksum-only + 791 inline LE descriptors for GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars) and GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`, 43 ROM-xref active maps + 22 active rev-limiter scalars: two 4-stage progressive OFF/ON fuel-cut ladders `0x154C14..0x154C33` plus three single-pair limiters `0x154C38..0x154C43`; disabled `0x154C34..0x154C37` sentinel and mode/warm-up/GPS gate constants withheld). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2687,7 +2687,7 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2002-2007",
-     "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and checksum-only `D47ASE02` (`32920-41G00`). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and GSX-R1000 K5/K6 2005-2006 (`D47ASE02` / `32920-41G00`, 61 SH-2-verified maps + 10 pure scalars, ignition raw u8). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -3255,7 +3255,7 @@
      "transport": "can",
      "confidence": "inferred",
      "years": "2020-2024",
-     "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+     "notes": "Offline master-table editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`), and the `0xA7800` master pointer container (77 3D + 159 2D = 236 tables, `p_dup` mirror `@0xA7BDC` checked by `0x3D4E6`, and 236-byte type-flag table `@0x082778`). Distinct from `yamaha_mt`. 10 editable 3D maps (8 core fuel/ignition + 2 signed `i8` pressure) + 2 firmware-verified fuel-cut rev-limiter scalars (`rev_limit_mode0` `@0xA70C4` 9000 RPM, `rev_limit_mode1` `@0xA70C6` 9900 RPM, enforced `mode0 <= mode1`, routine `0x311F4` + `2D[45]`); O2/lambda tables, over-rev enrichment gates, and mislabeled recovered-XDF entries excluded. `hardware_tested=false`.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -4052,7 +4052,7 @@
       "ecu": "yamaha_denso_rh850_offline",
       "displacement": "155",
       "tps": "",
-      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
       "confidence": "inferred",
       "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
       "can": {}
@@ -4070,7 +4070,7 @@
       "ecu": "yamaha_denso_rh850_offline",
       "displacement": "155",
       "tps": "",
-      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
       "confidence": "inferred",
       "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
       "can": {}
@@ -9438,6 +9438,24 @@
     ]
    },
    {
+    "model": "GSX-R1000 (K5/K6)",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX-R1000 (K5/K6)",
+      "year_from": 2005,
+      "year_to": 2006,
+      "ecu": "suzuki_denso_sh_offline",
+      "displacement": "999",
+      "tps": "",
+      "notes": "Denso SH7055 (256 KiB, 32920-41G00, ECU ID D47ASE02). Offline editing (61 SH-2-xref-verified maps: 32 fuel, 28 raw-u8 ignition, 1 dwell + 10 pure scalars incl. 3-mode rev limiters) and 0x3FFF8 0x5AA5 checksum repair via `suzuki-denso-sh`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX-R1000 (K5/K6) (2005-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "GSX-R1000 (M7)",
     "variants": [
      {
@@ -9448,7 +9466,7 @@
       "ecu": "suzuki_denso_rh850_offline",
       "displacement": "1000",
       "tps": "",
-      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test.",
       "confidence": "inferred",
       "label": "GSX-R1000 (M7) (2026-2027)",
       "can": {}
@@ -9466,7 +9484,7 @@
       "ecu": "suzuki_denso_rh850_offline",
       "displacement": "1000",
       "tps": "",
-      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test.",
       "confidence": "inferred",
       "label": "GSX-R1000R (M7) (2026-2027)",
       "can": {}
@@ -20199,6 +20217,13 @@
    },
    {
     "make": "Suzuki",
+    "model": "GSX-R1000 (K5/K6)",
+    "year_from": 2005,
+    "year_to": 2006,
+    "ecu": "suzuki_denso_sh_offline"
+   },
+   {
+    "make": "Suzuki",
     "model": "GSX1300R Hayabusa (Gen 1)",
     "year_from": 2002,
     "year_to": 2007,
@@ -22952,7 +22977,7 @@
     "transport": "can",
     "confidence": "inferred",
     "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
-    "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+    "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN/J1850 BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing with runtime BLK2-size, axis monotonicity/range, and anchor checks covers verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01; 7 tables/scalars each), plus three single-sample-verified J1850 cal versions: 9 (34427-10C, 0x2000 BLK2, 7 maps with MAP-indexed VE), 141 (34232-06, 0x1800 BLK2, 7 maps with TPS-indexed VE), and 127 (127NG002-000, 0x1800 BLK2, 5 maps with TPS-indexed VE; 8-word RPM-limit candidate at +0x0A78 excluded); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -25974,7 +25999,7 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2007-2020",
-    "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+; 258-282 map slots, 12 Gen 2 scalars / 13 M32R-verified limiter scalars on 19 sibling IDs) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No upstream sibling binaries bundled; hardware_tested=false.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -26008,7 +26033,7 @@
     "transport": "can",
     "confidence": "inferred",
     "years": "2021-2027",
-    "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars). Checksum-only + 791 inline LE descriptors for GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars) and GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`, 43 ROM-xref active maps + 22 active rev-limiter scalars: two 4-stage progressive OFF/ON fuel-cut ladders `0x154C14..0x154C33` plus three single-pair limiters `0x154C38..0x154C43`; disabled `0x154C34..0x154C37` sentinel and mode/warm-up/GPS gate constants withheld). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -26043,7 +26068,7 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2002-2007",
-    "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and checksum-only `D47ASE02` (`32920-41G00`). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and GSX-R1000 K5/K6 2005-2006 (`D47ASE02` / `32920-41G00`, 61 SH-2-verified maps + 10 pure scalars, ignition raw u8). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -27180,7 +27205,7 @@
     "transport": "can",
     "confidence": "inferred",
     "years": "2020-2024",
-    "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+    "notes": "Offline master-table editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`), and the `0xA7800` master pointer container (77 3D + 159 2D = 236 tables, `p_dup` mirror `@0xA7BDC` checked by `0x3D4E6`, and 236-byte type-flag table `@0x082778`). Distinct from `yamaha_mt`. 10 editable 3D maps (8 core fuel/ignition + 2 signed `i8` pressure) + 2 firmware-verified fuel-cut rev-limiter scalars (`rev_limit_mode0` `@0xA70C4` 9000 RPM, `rev_limit_mode1` `@0xA70C6` 9900 RPM, enforced `mode0 <= mode1`, routine `0x311F4` + `2D[45]`); O2/lambda tables, over-rev enrichment gates, and mislabeled recovered-XDF entries excluded. `hardware_tested=false`.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -35797,6 +35822,19 @@
   },
   {
    "make": "Suzuki",
+   "model": "GSX-R1000 (K5/K6)",
+   "year_from": 2005,
+   "year_to": 2006,
+   "ecu": "suzuki_denso_sh_offline",
+   "displacement": "999",
+   "tps": "",
+   "notes": "Denso SH7055 (256 KiB, 32920-41G00, ECU ID D47ASE02). Offline editing (61 SH-2-xref-verified maps: 32 fuel, 28 raw-u8 ignition, 1 dwell + 10 pure scalars incl. 3-mode rev limiters) and 0x3FFF8 0x5AA5 checksum repair via `suzuki-denso-sh`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX-R1000 (K5/K6) (2005-2006)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
    "model": "GSX1300R Hayabusa (Gen 1)",
    "year_from": 2002,
    "year_to": 2007,
@@ -35842,7 +35880,7 @@
    "ecu": "suzuki_denso_rh850_offline",
    "displacement": "1000",
    "tps": "",
-   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test.",
    "confidence": "inferred",
    "label": "GSX-R1000 (M7) (2026-2027)",
    "can": {}
@@ -35855,7 +35893,7 @@
    "ecu": "suzuki_denso_rh850_offline",
    "displacement": "1000",
    "tps": "",
-   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test.",
    "confidence": "inferred",
    "label": "GSX-R1000R (M7) (2026-2027)",
    "can": {}
@@ -36414,7 +36452,7 @@
    "ecu": "yamaha_denso_rh850_offline",
    "displacement": "155",
    "tps": "",
-   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
    "confidence": "inferred",
    "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
    "can": {}
@@ -36427,7 +36465,7 @@
    "ecu": "yamaha_denso_rh850_offline",
    "displacement": "155",
    "tps": "",
-   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
    "confidence": "inferred",
    "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
    "can": {}
@@ -56742,6 +56780,7 @@
      "Bandit 1250",
      "Bandit 650",
      "GSX-R1000",
+     "GSX-R1000 (K5/K6)",
      "GSX-R1000 (M7)",
      "GSX-R1000R (M7)",
      "GSX-R1300 Hayabusa",
@@ -56759,7 +56798,7 @@
      "V-Strom DL650",
      "V-Strom DL650XAL7"
     ],
-    "model_count": 19,
+    "model_count": 20,
     "profiles": [
      {
       "profile": "suzuki_gsxr1000_2004",
@@ -58575,7 +58614,7 @@
    ],
    "profiles": 60,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 330,
+   "models_routed_to_an_editable_family": 331,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -58729,7 +58768,7 @@
      "DJ65SE10",
      "DJ64SE00"
     ],
-    "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 174-282 map slots",
+    "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 258-282 map slots + 12-13 scalars",
     "bundled_binary": "docs/STOCK ECU OPEN.bin",
     "xdf_export": true,
     "cli": "python -m guzzionboard suzuki-denso",
@@ -58737,7 +58776,7 @@
     "doc": "docs/SUZUKI_DENSO_M32R.md",
     "flash_supported": false,
     "hardware_tested": false,
-    "caveat": "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later). Only DJ18SE11 (Hayabusa Gen 2 US) has bundled real binaries in this repo (docs/STOCK ECU OPEN.bin and Boost map ON Legacy.bin); 19 sibling B-King / GSX-R600/750/1000 IDs (incl. DJ65SE00 with M32R ld24-verified +0x14 pointer shift) were checked against upstream samples (not redistributed here), and 4 DJ18SE* IDs are source-only. Every Denso descriptor pointer, cell width, and monotonic axis is verified at runtime. No binary code patches or emission opcodes; Gen 2 scalars only."
+    "caveat": "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later) plus M32R ld24 disassembly for GSX-R600/750 STP tables, DJ65SE00 +0x14 shifts, and sibling RPM limiters (incl. L1+ DJE4SE*/DJF4SE* omitted upstream). Only DJ18SE11 (Hayabusa Gen 2 US) has bundled real binaries in this repo (docs/STOCK ECU OPEN.bin and Boost map ON Legacy.bin); 19 sibling B-King / GSX-R600/750/1000 IDs were checked against 21 upstream samples (not redistributed here), and 4 DJ18SE* IDs are source-only. Every Denso descriptor pointer, cell width, monotonic axis, and scalar hysteresis ordering is verified at runtime. No binary code patches or emission opcodes/toggles."
    },
    {
     "id": "suzuki-denso-sh",
@@ -58746,15 +58785,13 @@
     "makes": [
      "Suzuki"
     ],
-    "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 2002-2007)",
+    "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 & GSX-R1000 K5/K6)",
     "profiles": [],
     "format": "256 KiB Renesas SuperH flat P-Flash .bin (ECU ID at 0x3FFF0)",
     "checksum_family": "suzuki_denso_sh",
-    "editable_map_ids": 2,
-    "checksum_only_ids": [
-     "D47ASE02"
-    ],
-    "scope_summary": "2 ECU IDs (BB34BB51 EU, BB34BB35 US), 49 map descriptors + 14 scalars; D47ASE02 checksum-only",
+    "editable_map_ids": 3,
+    "checksum_only_ids": [],
+    "scope_summary": "3 ECU IDs: Hayabusa Gen 1 BB34BB51 (EU) / BB34BB35 (US) (49 maps + 14 scalars); GSX-R1000 K5/K6 D47ASE02 (61 maps + 10 scalars, raw u8 ignition)",
     "bundled_binary": null,
     "xdf_export": true,
     "cli": "python -m guzzionboard suzuki-denso-sh",
@@ -58762,7 +58799,7 @@
     "doc": "docs/SUZUKI_DENSO_SH.md",
     "flash_supported": false,
     "hardware_tested": false,
-    "caveat": "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later). No 256 KiB binaries are bundled in this repo; unit tests use synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 is verified directly in SH-2 ROM machine code (upstream BusaECUeditor omits Gen 1 checksum updates). Reads addresses from ROM descriptors, avoiding upstream G1/Fuelmap.vb:454 (&H2DA6C vs 0x2DAC6) and touches 1 byte at 0x29586 for fuel_cut_mode (preserving 0x29587). D47ASE02 (32920-41G00) is checksum-only plus unlabeled descriptor summary. No opcode/bypass patches, binary patches, or 1999-2001 16-bit ECUs."
+    "caveat": "Offline only; Hayabusa Gen 1 derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later) and GSX-R1000 K5/K6 (D47ASE02, 32920-41G00) mapped via SH-2 ROM disassembly. No 256 KiB binaries are bundled in this repo; unit tests use synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 is verified directly in SH-2 ROM machine code (upstream BusaECUeditor omits Gen 1 checksum updates). Reads addresses from ROM descriptors, avoiding upstream G1/Fuelmap.vb:454 (&H2DA6C vs 0x2DAC6) and touches 1 byte for fuel_cut_mode (0x29586 on Gen 1 preserving 0x29587; 0x3E40C on D47ASE02 preserving 0x3E40D). D47ASE02 ignition remains raw u8 counts and enforces inverse-RPM hysteresis ordering. No opcode/bypass patches, binary patches, or 1999-2001 16-bit ECUs."
    },
    {
     "id": "suzuki-denso-rh850",
@@ -58771,14 +58808,14 @@
     "makes": [
      "Suzuki"
     ],
-    "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3; GSX-R1000 M7 checksum-only)",
+    "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3 & GSX-R1000/R M7)",
     "profiles": [
      "suzuki_denso_rh850_offline"
     ],
     "format": "2 MiB (0x200000) raw P-Flash .bin (Renesas RH850/E1L R7F701201)",
     "checksum_family": "suzuki_denso_rh850",
-    "editable_map_ids": 3,
-    "scope_summary": "3 editable Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters); 4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30) checksum-only + 791 inline descriptors",
+    "editable_map_ids": 7,
+    "scope_summary": "3 Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters) and 4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30; 43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders)",
     "bundled_binary": null,
     "xdf_export": true,
     "cli": "python -m guzzionboard suzuki-denso-rh850",
@@ -58802,7 +58839,7 @@
     "format": "1 MiB (0x100000) padded P-Flash .bin (768 KiB active + 256 KiB 0xFF tail, PBL_RH_TMC_010B_S)",
     "checksum_family": "yamaha_denso_rh850",
     "editable_map_ids": 2,
-    "scope_summary": "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)",
+    "scope_summary": "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 editable 3D maps + 2 rev-limit scalars; 0xA7800 master table: 77 3D + 159 2D = 236 tables)",
     "bundled_binary": null,
     "xdf_export": true,
     "cli": "python -m guzzionboard yamaha-denso-rh850",
@@ -58810,7 +58847,7 @@
     "doc": "docs/YAMAHA_DENSO_RH850.md",
     "flash_supported": false,
     "hardware_tested": false,
-    "caveat": "Offline only; distinct from yamaha_mt. Verified on both public external 1 MiB padded reads (none bundled) and confirmed directly in RH850 code (0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps 0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda tables and unverified scalar limiter guesses are excluded."
+    "caveat": "Offline only; distinct from yamaha_mt. Verified on both public external 1 MiB padded reads (none bundled) and confirmed directly in RH850 code (0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps 0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0; 0x3D4E6 checks p_dup mirror at 0xA7BDC; 0x082778 supplies exact 236-table dtypes; 0x311F4 drives the progressive rev limiter from 0xA70C4/0xA70C6 + 2D[45]). Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda tables, over-rev enrichment gates (0xA70D6/0xA70D8), and mislabeled recovered-XDF entries are excluded."
    },
    {
     "id": "honda-shindengen",
@@ -58849,8 +58886,8 @@
     ],
     "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
     "checksum_family": "harley_delphi",
-    "editable_map_ids": 4,
-    "scope_summary": "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; 621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only + raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, 34427-10C) dumps",
+    "editable_map_ids": 7,
+    "scope_summary": "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; 621: 621SGH203-01; 7 tables/scalars) and 3 single-sample-verified J1850 cal versions (9: 34427-10C [7 maps, MAP-indexed VE]; 141: 34232-06 [7 maps, TPS-indexed VE]; 127: 127NG002-000 [5 maps, RPM-limit block excluded]); checksum-only + raw extraction for other matching CAN and J1850 dumps",
     "bundled_binary": null,
     "xdf_export": true,
     "cli": "python -m guzzionboard harley-delphi",

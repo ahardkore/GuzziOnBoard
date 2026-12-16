@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "inferred",
   "years": "2002-2007",
-  "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and checksum-only `D47ASE02` (`32920-41G00`). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
+  "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and GSX-R1000 K5/K6 2005-2006 (`D47ASE02` / `32920-41G00`, 61 SH-2-verified maps + 10 pure scalars, ignition raw u8). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
   "session": {
     "protocol": "offline-tuning-only",
     "physical_supported": false,

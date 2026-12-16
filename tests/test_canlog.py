@@ -431,9 +431,39 @@ def test_every_offered_decoder_dispatches_and_every_decoder_is_offered():
     offered = set(re.findall(r'<option value="([^"]*)"', select.group(1))) - {""}
     assert offered == set(OFFLINE_DECODERS), offered ^ set(OFFLINE_DECODERS)
 
-    capture = "1.0 R11 100 1B 58 00 00 00 00\n"
+    app_js = (Path(__file__).resolve().parent.parent / "web" / "app.js").read_text(encoding="utf-8")
+    required_top = {
+        "profile", "events", "recognized_frames",
+        "invalid_length_frames", "ignored_tx_frames", "omitted_events",
+    }
+    required_event = {"timestamp", "id", "direction", "raw", "values"}
+    sample_lines = {
+        "cfmoto_450mt_can": "1.0 R11 110 00 00 00 00 00 00 00 00\n",
+        "ducati_panigale_mitsubishi": "1.0 R11 100 00 00 00 00 00 00 00 00\n",
+        "harley_hdlan_community": "1.0 R11 1F0 00 00 00 00 00 00 00 00\n",
+        "kawasaki_kds3_can": "1.0 R11 100 1B 58 00 00 00 00\n",
+        "ktm_690_can": "1.0 R11 120 1B 58 00 00 00 00 00 00\n",
+        "triumph_can": "1.0 R11 540 00 00 00 00 00 00 00 00\n",
+        "yamaha_r9_2026": "1.0 R11 27C 00 00 00 00 00 00 00\n",
+        "zero_sr_battery_can": "1.0 R29 0B57ED14 00 00 00 00 00 00 00 00\n",
+    }
     for key, module_name in OFFLINE_DECODERS.items():
         module = importlib.import_module(f"guzzionboard.{module_name}")
         assert callable(module.decode_capture), module_name
-        result = analyze_capture_text(capture, decoder=key)
-        assert result["decoder"]["profile"] == module.PROFILE
+        # Derive a guaranteed-matching frame when not listed explicitly above.
+        line = sample_lines.get(key)
+        if hasattr(module, "MIN_LENGTH") and key == "harley_hdlan_community":
+            fid, flen = next(iter(module.MIN_LENGTH.items()))
+            line = f"1.0 R11 {fid:X} " + " ".join(["00"] * flen) + "\n"
+        assert line is not None, f"add sample_lines entry for {key}"
+        result = analyze_capture_text(line, decoder=key)
+        dec = result["decoder"]
+        assert dec["profile"] == module.PROFILE
+        assert required_top <= set(dec), (key, set(dec))
+        assert dec["recognized_frames"] == 1, key
+        ev = dec["events"][0]
+        assert required_event <= set(ev), (key, set(ev))
+        assert isinstance(ev["id"], str) and ev["id"].startswith("0x"), (key, ev["id"])
+        assert isinstance(ev["raw"], str) and isinstance(ev["values"], dict), key
+        if key != "ducati_panigale_mitsubishi":
+            assert f"'{module.PROFILE}'" in app_js, f"web/app.js missing label for {module.PROFILE}"

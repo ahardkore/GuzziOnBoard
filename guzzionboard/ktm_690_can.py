@@ -24,6 +24,7 @@ Passive only; no diagnostic session, no write path.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from .canlog import CanFrame
 
@@ -44,6 +45,7 @@ def decode_frame(frame: CanFrame) -> dict | None:
     if len(data) != 8:
         return None
     fid = frame.id
+    values: dict[str, Any]
     if fid == 0x120:
         values = {'rpm_candidate': (data[0] << 8) | data[1], 'throttle_raw': data[2],
                   'kill_switch_run': bool((data[3] >> 4) & 1), 'throttle_map_candidate': data[4] & 1}
@@ -66,16 +68,18 @@ def decode_frame(frame: CanFrame) -> dict | None:
                   'coolant_c_candidate': (((data[6] << 8) | data[7]) / 10.0)}
     else:
         return None
-    return {'id': fid, 'values': values}
+    return {'timestamp': frame.timestamp, 'id': f'0x{fid:X}',
+            'direction': frame.direction or 'unknown', 'raw': data.hex().upper(),
+            'values': values}
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict[str, Any]] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:
             continue
-        if frame.direction.lower().startswith('t'):
+        if (frame.direction or '').lower().startswith('t'):
             ignored_tx += 1
             continue
         decoded = decode_frame(frame)
@@ -85,5 +89,6 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         recognized += 1
         if len(events) < MAX_EVENTS:
             events.append(decoded)
-    return {'profile': PROFILE, 'recognized': recognized, 'invalid': invalid,
-            'ignored_tx': ignored_tx, 'events': events}
+    return {'profile': PROFILE, 'events': events, 'recognized_frames': recognized,
+            'invalid_length_frames': invalid, 'ignored_tx_frames': ignored_tx,
+            'omitted_events': max(0, recognized - len(events))}

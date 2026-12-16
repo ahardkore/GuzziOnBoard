@@ -1,0 +1,35 @@
+{
+  "id": "honda_cbr600rr_offline",
+  "family": "Honda-Keihin-M32R-CBR600RR",
+  "display_name": "Honda Keihin CBR600RR PC37/PC40/HRC 38770-MEE/MFJ/MJC/N1A-* (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2003-2017",
+  "notes": "Clean-room offline verifier, inspector, bounded M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-cbr600rr` / `POST /api/tools/honda-keihin-cbr600rr` (docs/HONDA_KEIHIN_CBR600RR.md). Covers 9 verified external 256 KiB big-endian Renesas M32R stock calibrations across 5 firmware layouts (4 PC40 bins from GPL-3.0 HondaECU@db0a6cb8 + all 9 bins from MIT ApexECUVault@9fb8f2f5, where the 4 overlapping PC40 bins are byte-identical; none bundled): `mee_0304` (PC37a 2003-2004, 2 IDs: `MEEA60C` `MEE-612/622`; 64 entries `MS0`+`MS1` incl. 35x25 single TPS fuel bank, u16be staging clamped 0..256, 2 ign gear banks G1-G2/G3-G6 thr=3, 4 per-cyl 1D fallbacks, direct ign-cut pair 15900/16000 RPM, separate top-speed arm/cut slot-6/7 tables; SW-ID `@0x3FFC2`, bypass bit 7 `@0x21004`, `tail-end-32-ff` `@0x3FFE0`, unified sum with stock `[0,0x4000)` `0x5E` enforced read-only), `mee_0506` (PC37b 2005-2006, 1 ID: `MEEG10B` `MEE-F02`; 68 entries `MS0`+`MS1` incl. 35x25 dual switched TPS fuel banks, u16be staging clamped 0..256, 2 ign gear banks G1-G3/G4-G6 thr=4, 4 per-cyl 1D fallbacks, ign-cut offset +500 RPM, direct top-speed slot-6/7 cuts; byte-identical 16 KiB bootloader to SC57 `mel_0405`, `tail-end-4-ff` `@0x3FFFC`, unified sum with stock `[0,0x4000)` `0xD4` enforced read-only, bypass `@0x3FF44`), `mfj` (PC40a 2007-2012, 3 IDs: `MFJA40A` `MFJ-A02/D04/F03`; 62 entries `MS0`+`MS1` incl. 38x25 single TPS fuel bank, u8 staging 0..255, 3 ign gear/TPS banks `(5,3,110)`, shared 1D fallback, ign-cut offset +500 RPM, direct top-speed slot-6/7 cuts; independent read-only `[0,0x4000)` sum `0x00` halt `0xC300`, `tail-end-8-aaaa` `@0x3FFF8`, bypass `@0x3FF44`), `mjc` (PC40b 2013-2017, 2 IDs: `MJCA101` `MJC-A01/D01`; 43 entries incl. `MS0`+`MS1` 38x25 fuel/u8-staging/main-rev + shared u16be ign clamped 0..1024 `(5,3,110)` + shared guards/aux-rev/top-speed; reset word `0xFF000048`, `pre_sw=0000`, independent read-only `[0,0x6000)` sum `0x00` halt `0xC300`, `tail-end-8-ff` `@0x3FFF8`, bypass `@0x3FF44`; GPIO `MS0/MS1` check `@0x07E4C` hard-codes `0` on both branches so `MS1` is unselected in stock firmware), and `n1a` (PC40 HRC race ECU 2013-2017, 1 ID: `MJCA304` `38770-N1A-D11`, ECMID `0101420171 @0x2AE76`; 37 entries / 33 XDF tables + 4 constants: `MS0`+`MS1` 38x25 fuel/u8-staging + shared u16be ign `(4,2,255)` + 1D fallback + 2 rev guards `15850`, rev `15900/16000` `MS0` (+100 ign offset) and `16000/16032` `MS1` (+2000 ign offset), no `ign_neutral` or top-speed limiter; independent `[0,0x6000)` sum `0x00`, `tail-end-8-ff` `@0x3FFF8`, bypass `@0x3FF44`). Coexists with the unchanged read-only live K-Line profile `honda_cbr600rr_2005`. Excludes HESD damper maps, unused `0xFF` pairs, auxiliary correction tables, skip bitmasks, bypass/ECMID, and emissions/exhaust-valve/immobilizer (`0x3FF41`) flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 4 PC40 bins MFJ-A02/D04/F03, MJC-D01; none bundled; clean-room M32R disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; all 9 bins MEE-612/622/F02, MFJ-A02/D04/F03, MJC-A01/D01, N1A-D11; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (4 PC40 SHA-256 pins)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (tail-end-4-ff @0x3FFFC and tail-end-32-ff @0x3FFE0 evidence)",
+    "docs/HONDA_KEIHIN_CBR600RR.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

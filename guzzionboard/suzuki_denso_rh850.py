@@ -3,8 +3,11 @@
 
 Covers Euro 5 / Euro 5+ Suzuki 2 MiB (``0x200000``) Renesas RH850 images:
 
-* **Editable (7 ECU IDs, descriptor-backed):**
-  - GSX1300R Hayabusa Gen 3 ``5JCZSJ10`` (``32990-10L1*``), ``5JCZSJB0``
+* **Editable (12 ECU IDs, descriptor-backed):**
+  - GSX1300R Hayabusa Gen 3 — all 8 factory calibrations ``5JCZSJ00``
+    (``32990-10L0*``), ``5JCZSJ10`` (``32990-10L1*``), ``5JCZSJ20``
+    (``32990-10L2*``), ``5JCZSJ30`` (``32990-10L3*``), ``5JCZSJ40``
+    (``32990-10L4*``), ``5JCZSJA0`` (``32920-10LA*``), ``5JCZSJB0``
     (``32920-10LB*``), and ``5JCZSNC0`` (``32920-10LC*``) — 43 active maps
     (29 compact + 14 ETV PWR 2/3) validated at runtime via
     :mod:`guzzionboard.denso_lookup` little-endian inline descriptors, plus
@@ -29,7 +32,7 @@ Covers Euro 5 / Euro 5+ Suzuki 2 MiB (``0x200000``) Renesas RH850 images:
 
 Checksums (``suzuki_denso_rh850``)
 ----------------------------------
-Verified across all 7 plaintext factory reads (none bundled in this repo) and
+Verified across all 12 plaintext factory reads (none bundled in this repo) and
 cross-checked in the RH850 ROM of ``5JCZSJ10``:
 
 1. **Field 1 (``0x1FFAF4``, 12 B):** ``[start=0x10000:u32le][end=0x1FFAFB:u32le]``
@@ -43,7 +46,7 @@ cross-checked in the RH850 ROM of ``5JCZSJ10``:
    ``FUN_ram_000279b4`` (sets fault ``0x102`` on mismatch).
 3. **Field 3b (``0x1FFEFC``, ``u32be``):**
    ``sum32be(buf[0x10000:0x1FFF00]) & 0xFFFFFFFF == 0x5AA55AA5``, computed
-   *after* writing Field 1 and Field 3a (verified 7/7 on plaintext reads).
+   *after* writing Field 1 and Field 3a (verified 12/12 on plaintext reads).
 
 **OBD-II CVN constant (``0x1FFED4``, ``u16le``):** read by ``FUN_ram_00056c14``
 together with a ``CRC-16/XMODEM`` (``0x1021`` table at ``0x150064`` on Hayabusa
@@ -58,9 +61,16 @@ Clean-room derivation using ``clintchipley21-ui/Gen3-hayabusa-bin-xdf`` commit
 ``7fb2e500ba7c50b06e09b7294e5f9025667688bf`` (MIT, ``Copyright (c) 2024
 DanCycles`` — excluding the paid-origin ``Suzuki-GSXR1300-32910-10LX0.xdf``),
 ``kaivyy/ApexECUVault`` commit ``9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b``
-(MIT, for offline binary verification only; no images bundled), and independent
-binary analysis. Unlicensed ``clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf``
-is not used or copied.
+(MIT, for offline verification of ``5JCZSJ10``/``JB0``/``NC0`` and
+``8J16ST01``/``11``/``21``/``30``; no images bundled),
+``clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf`` commit
+``69290effd3191f0321b8c8358e01f8d661c7c877`` (no license stated; consulted
+under this repository's standing license policy in
+``docs/EXTERNAL_MOTORCYCLE_RESEARCH.md`` strictly to fetch and externally
+verify the 5 remaining unmodified stock 2 MiB Hayabusa Gen 3 ``.bin`` reads
+``5JCZSJ00``/``20``/``30``/``40``/``A0`` — no code, decompilation, XDF, or
+binary is copied or bundled; ``5JCZSJ10.bin`` cross-checks byte-identical to
+the ``ApexECUVault`` copy), and independent binary analysis.
 
 Offline only: ``flash_ready = False``, ``hardware_tested = False``. No OBD/CAN
 transport, no seed/key, no DTC-mask or emissions toggles, and no code-region
@@ -87,6 +97,14 @@ UPSTREAM_SOURCE = (
 )
 UPSTREAM_LICENSE = "MIT"
 VAULT_COMMIT = "9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b"
+EXT_STOCK_COMMIT = "69290effd3191f0321b8c8358e01f8d661c7c877"
+EXT_STOCK_IDS: frozenset[str] = frozenset({
+    "5JCZSJ00",
+    "5JCZSJ20",
+    "5JCZSJ30",
+    "5JCZSJ40",
+    "5JCZSJA0",
+})
 
 FLASH_SIZE = 0x200000  # 2 MiB (2,097,152 bytes)
 BOOT_END = 0x10000
@@ -448,8 +466,33 @@ PROFILES: dict[str, EcuProfile] = {
     p.ecu_id: p
     for p in (
         EcuProfile(
+            "5JCZSJ00", "hayabusa_gen3",
+            "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L0*",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
             "5JCZSJ10", "hayabusa_gen3",
             "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L1*",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
+            "5JCZSJ20", "hayabusa_gen3",
+            "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L2*",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
+            "5JCZSJ30", "hayabusa_gen3",
+            "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L3*",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
+            "5JCZSJ40", "hayabusa_gen3",
+            "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L4*",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
+            "5JCZSJA0", "hayabusa_gen3",
+            "GSX1300R Hayabusa Gen 3 (2021-2026)", "32920-10LA*",
             "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
         ),
         EcuProfile(
@@ -508,7 +551,7 @@ NOT_CLAIMED: dict[str, str] = {
         "Standard 2 MiB OBD/bench reads leave 0x00000..0x0FFFF erased 0xFF. "
         "Field 3a (0x1FFEF8, 0x5AA5A55A) is confirmed directly in ROM code "
         "(FUN_ram_000279b4); Field 1 (0x1FFAFE) and Field 3b (0x1FFEFC, "
-        "0x5AA55AA5) verify 7/7 on plaintext factory reads, but the unread "
+        "0x5AA55AA5) verify 12/12 on plaintext factory reads, but the unread "
         "bootloader cannot be disassembled here to rule out extra checks."
     ),
     "CVN 0x1FFED4 preserved untouched": (
@@ -519,8 +562,10 @@ NOT_CLAIMED: dict[str, str] = {
     "no emissions, DTC-mask, speed-limiter, or code-region edits": (
         "DTC enable masks, O2/PAIR/EVAP switches, top-speed limiters, inactive "
         "blend/spare fuel slots (40 stock-duplicate tables), and all bytes "
-        "outside 0x150000..0x1FF000 are excluded. Unlicensed repos and the "
-        "paid-origin Suzuki-GSXR1300-32910-10LX0.xdf are not used."
+        "outside 0x150000..0x1FF000 are excluded. The paid-origin "
+        "Suzuki-GSXR1300-32910-10LX0.xdf, custom race/speed-density builds, "
+        "and upstream XDF/decompiled files from Gen-3-hayabusa-binary-and-xdf "
+        "are not used."
     ),
     "GSX-R1000 M7 (8J16ST*) withheld rev-cut & remaining descriptors": (
         "32990-48L00/10/20/30 enable editing only for the 43 ROM-xref-verified "
@@ -535,9 +580,10 @@ NOT_CLAIMED: dict[str, str] = {
     ),
     "unbundled binaries & other RH850 IDs": (
         "Only docs/Hayabusa gen 3 stock.bin (5JCXSJ10, scrambled lower flash) "
-        "is bundled in this repo. Plaintext reads (5JCZSJ10/JB0/NC0, 8J16ST*) "
-        "are verified externally without bundling. Unchecked IDs (e.g. "
-        "5JCZSJ40 without a stock 2 MiB dump, GSX-S1000, DR-Z4S) are refused."
+        "is bundled in this repo. Plaintext reads (all 8 Hayabusa Gen 3 "
+        "5JCZSJ00/10/20/30/40/A0/B0/NC0 plus 4 GSX-R1000 M7 8J16ST*) are "
+        "verified externally without bundling. Unchecked IDs (e.g. GSX-S1000, "
+        "DR-Z4S) and container-wrapped reads (e.g. 5JCUSJ40.ori) are refused."
     ),
 }
 
@@ -1415,7 +1461,13 @@ def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) 
         + (
             f" + RH850 ROM xref against ApexECUVault@{VAULT_COMMIT[:8]} (MIT)."
             if prof.family == "gsxr1000_m7"
-            else "."
+            else (
+                " + stock bin verified against "
+                f"Gen-3-hayabusa-binary-and-xdf@{EXT_STOCK_COMMIT[:8]} "
+                "(no license stated; standing policy, stock bin only)."
+                if prof.ecu_id in EXT_STOCK_IDS
+                else "."
+            )
         )
     )
     desc = (

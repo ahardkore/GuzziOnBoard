@@ -7,13 +7,16 @@ editor with TunerPro 1.60 `.xdf` export.
 
 - **Status:** `flash_ready=false`, `hardware_tested=false`. No CAN, J1850, or
   serial transport is opened.
-- **Privacy / provenance:** Verified against 8 external public Centurion `.ori`
+- **Privacy / provenance:** Verified against 9 external public Centurion `.ori`
   files from
   [aaronlumen/Performance-Harley-Davidson-Tuning@a3250e4](https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534)
   (`GPL-3.0`, mirrored in `kaivyy/ApexECUVault@9fb8f2f5`). **No customer files,
   VINs, registration files, or firmware binaries are bundled.** The Centurion
-  header VIN slot (`[0x66, 0x98)`), timestamps, raw header slots, `config_low`,
-  and `config_mid` are never decoded, returned in JSON/text output, or logged.
+  header VIN slot (`[0x66, 0x98)`), timestamps, raw header slots, `config_low`
+  (including the early J1850 EEPROM/RAM prefix `[0x0000, 0x7C00)` with its VIN
+  slot at `[0x0928, 0x0939)`), and `config_mid` are never decoded, returned in
+  JSON/text output, or logged, stay byte-identical on repack, and are stripped
+  by `extract-raw`.
 - **Generic XDF endpoints unchanged:** `/api/maps/*` continues to reject `.ori`
   and `Delphi`-header files via `_reject_centurion_container`. Use `extract-raw`
   first if you need a raw `.bin` calibration for external or XDF workflows.
@@ -28,19 +31,18 @@ editor with TunerPro 1.60 `.xdf` export.
 |---|---|---|
 | `centurion-can-ori` | `168,189` (`0x170 + 0x28F8D`) | Plaintext `0x170` header + XOR-`0x28` payload: `0x102` zero prefix + 652 × 256-byte pages interleaved with 651 `0x00` separators (8 `config_low` + 4 `config_mid` + 640 calibration pages = `0x28000` B). |
 | `centurion-j1850-ori` | `67,952` (`0x170 + 0x10800`) | Plaintext `0x170` header + XOR-`0x28` payload: `0x800` `config_low` + `0x10000` calibration. |
+| `centurion-j1850-early-ori` | `65,904` (`0x170 + 0x10000`) | Plaintext `0x170` header + XOR-`0x28` payload mapped to CPU12 `0x0400..0x103FF`: `0x7C00` opaque prefix (`0x0436` fill around EEPROM `[0x0900, 0x0C00)` incl. VIN slot `[0x0928, 0x0939)` and RAM/config `[0x0C00, 0x0D00)`) + `0x8000` 32 KiB MC68HC912 flash + `0x400` all-`0xFF` trailer. |
 | `raw-can-cal` | `163,840` (`0x28000`) | Raw CAN calibration, device `0x7D8000..0x7FFFFF` (matches `harley_memory.REGIONS["calibration"]`). |
 | `raw-can-tune` | `16,384` (`0x4000`) | Standalone raw CAN `BLK2`, device `0x7F4000..0x7F7FFF` (matches `harley_memory.REGIONS["tune"]`). |
 | `raw-j1850-cal` | `65,536` (`0x10000`) | Raw J1850 calibration, device `0xF0000..0xFFFFF`. |
 | `raw-j1850-tune` | 2 KiB-aligned (`0x800..0x7800`) | Standalone raw J1850 `BLK2` starting at `0xF8000` (e.g. `0x1800` or `0x2000`). |
+| `raw-j1850-early` | `32,768` (`0x8000`) | Raw early 2001–2004 J1850 MC68HC912 flash bank `0x8000..0xFFFF` (header, EEPROM/VIN prefix, and `0xFF` trailer stripped; zero PII). |
 
 ### Explicitly refused / excluded inputs
 
 - Non-`Delphi` encrypted/newer `.ori` containers (e.g. `187,495`, `191,646`,
   `196,863` B).
 - Partial/truncated CAN Centurion `.ori` dumps (e.g. `90,318`, `110,892` B).
-- Early `65,904`-byte J1850 `.ori` files (`32772-01` / `BHB10503-000`, `0x10000`
-  decoded payload with no `0x800` `config_low` prefix and a different layout at
-  `0x7C00`).
 - Any `.ori` whose header does not begin with `Delphi\x00` or `Delphi `, whose
   `[0x9C, 0x170)` padding is not all `0xFF`, whose `<ff` format version at
   `0x24` is not `3.0`, or whose CAN prefix/page separators are non-zero.
@@ -79,8 +81,28 @@ valid        = (stored_u16be == computed)
     12-byte ASCII part ID at `+0x12`, tail `0x55`).
   - `BLK6` (`0xF800`, `0xFF800..0xFFFFF`, matching 4-byte magic at `+4`):
     **read-only** end-of-flash vector/trailer block.
+- **Early J1850 MC68HC912 (`0x8000..0xFFFF`, `32772-01`):**
+  - Uses a **positive** (non-negated) big-endian 16-bit byte sum stored at
+    offset `+1` (`0x7D71` inside a `65,904` B `.ori`):
+    ```text
+    stored_u16be = u16be(flash[1:3])
+    computed     = sum(flash[3:0x8000]) & 0xFFFF
+    valid        = (stored_u16be == computed)
+    ```
+  - Header fields: `id (u8) +0 == 0x02`, `cs (u16be) +1`, flags `01 02 03 04`
+    `+3..+6`, `cal_version (u8) +7` (`0x69` = `105`), duplicated 12-byte ASCII
+    `cal_id` at `+8..+0x13` and `+0x14..+0x1F`. Boot sentinel `0x55` at
+    `0x77FF` (`CPU 0xF7FF`), matching 4-byte boot magic at `0x77FB..0x77FE` and
+    `0x7801..0x7804` (`0x7800 == 0x01`), and reset vector at `0x7FFE` (`CPU
+    0xFFFE`).
+  - Independently confirmed in the ECU's own CPU12 background ROM routine at
+    `CPU 0xF62F..0xF66B` (`ADDB 1,X-; ADCA #0` from `0xFFFF` down to `0x8003`,
+    64 B/tick, `CPD $8001`; the adjacent loop at `0xF66C..0xF68B` sums RAM
+    `$0383..$03A2` only). Generic `proposals()` diffs are restricted to
+    calibration `[0x0020, 0x1600)`; firmware code, boot markers, and interrupt
+    vectors `[0x1600, 0x8000)` stay read-only.
 
-## 3. External verification corpus (24/24 blocks, none bundled)
+## 3. External verification corpus (25/25 blocks, none bundled)
 
 Customer filenames and VINs are omitted; samples are identified by SHA-256 and
 internal `BLK2` calibration ID only.
@@ -95,6 +117,7 @@ internal `BLK2` calibration ID only.
 | `centurion-j1850-ori` | `141` | `34232-06` | `0x863C` (`@0x4000`) | `0x5B25` (`0x1800` B) | `0xF3C1` | `c048708c145e4576` | Yes (7 maps, 1 sample) |
 | `centurion-j1850-ori` | `127` | `127NG002-000` | `0x6A47` (`@0x4000`) | `0xB328` (`0x1800` B) | `0xF3C1` | `13bafd1702342cfc` | Yes (5 maps, 1 sample) |
 | `centurion-j1850-ori` | `9` | `34427-10C` | `0x0981` (`@0x0000`) | `0xA037` (`0x2000` B) | `0xF017` | `6f64ddd39d10da8e` | Yes (7 maps, 1 sample) |
+| `centurion-j1850-early-ori` | `105` (`0x69`) | `BHB10503-000` | — | `0x41FB` (`+sum8 @0x7D71`, `0x8000` B) | — | `5cdbdc37fd579436` | Yes (7 maps, 1 sample + CPU12 ROM) |
 
 Between `41000184F` (stock), `41000210C` (Stage I, 72 B differing inside
 `BLK2`), and `FP3:15T1031900` (1,024 B differing inside `BLK2`), `BLK1` outside
@@ -162,22 +185,48 @@ before the `0x80C6` marker) is **excluded** (neither `rpm_limit_table` nor
 a second `cal_version` `127` sample or firmware disassembly confirms cut/resume
 pair semantics.
 
+### 4.3 Early J1850 `cal_version` 105 (single-sample + CPU12 ROM verified)
+
+Verified on `BHB10503-000` (2001–2004 Big Twin EFI Softail/Touring, ECM
+`32772-01` per Harley-Davidson Service Bulletin M-1121A, `MC68HC912B32` 32 KiB
+flash `0x8000..0xFFFF`, extracted 32 KiB SHA-256 `f460854079ef164c...`). Every
+2D map is referenced by a CPU12 `LDY #desc; JSR $B54E` inline 8-byte descriptor
+`(z_ptr, ny, y_ptr, nx, x_ptr)` (`file_off = cpu_addr - 0x8000`), and all five
+descriptors plus the three preceding load-axis selector bytes (`+0x0172=0x00`,
+`+0x0629=0x01`, `+0x0B16=0x01`), the 7-word strictly decreasing pre-rev-limit
+anchor (`+0x0A9C`), 5 zero words (`+0x0AAA`), and `0x80C6` marker (`+0x0AC4`)
+are checked at runtime before editing is permitted.
+
+| Map | Shape / Type | Unit (`eq`) | Data (X / Y) | CPU12 descriptor / notes |
+|---|---|---|---:|---|
+| `main_fuel_ratio` | `17×17` `u8` | `raw` (`X`) | `+0x0B52` (`+0x0B1F` / `+0x0B30`) | `CPU 0x8B17` (`LDY@0xC568`); MAP `u8` × RPM (`750..7000`). Inverted polarity matching `cal_version` `127` (`130..143` active, `150..153` on duplicate trailing `243` cols `12..16`). |
+| `ve_front_tps` / `ve_rear_tps` | `31×17` `u8` | `%` (`X * 0.5`) | `+0x01CA` / `+0x03E1` (`+0x017B` / `+0x018C`) | `CPU 0x8173` / `0x83D9` (`LDY@0xCC38`/`0xCC3E`, cylinder selected via `$A8 bit 3`). TPS `u8` × RPM (`750..7000`). Active `19×13` subgrid is `118..255` / `135..252`; rows `19..30` (repeated `7000` RPM) and cols `13..16` (repeated `220` TPS) are `0` and skipped by `CPU 0xB54E` (which walks backwards over duplicate clamped axis entries). |
+| `spark_front` / `spark_rear` | `17×17` `u8` | `raw` (`X`) | `+0x0665` / `+0x078E` (`+0x0632` / `+0x0643`) | `CPU 0x862A` / `0x8786` (`LDY@0xE1E3`/`0xE1F1`); MAP `u8` × RPM (`750..7000`); `16..196` (`0.25°/LSB`, zero offset unassumed). |
+| `rpm_limit_front` | `1×2` `u16be` | `RPM` (`X`) | `+0x0AB4` (`cut`, `resume`) | `CPU 0x8AB4` (`LDY@0xC1F4`, `$A8 bit 0` checked at `0xC0C4` on the `ve_front_tps` cylinder); observed `[6500, 6400]`. Adjacent high-mode words `[8000, 8000]` at `+0x0AB8` untouched. |
+| `rpm_limit_rear` | `1×2` `u16be` | `RPM` (`X`) | `+0x0ABC` (`cut`, `resume`) | `CPU 0x8ABC` (`LDY@0xC203`, `$A9 bit 0` checked at `0xC0A2` on the `ve_rear_tps` cylinder); observed `[6700, 6600]`. Adjacent high-mode words `[8000, 8000]` at `+0x0AC0` untouched. |
+
+Edit `rpm_limit_front` and `rpm_limit_rear` via `kind="cell"` (`set_all` and
+`set_scalar` fail closed so distinct `cut` and `resume` values are never
+flattened); `cut >= resume` is enforced both on verification and post-edit.
+
 ### Edit guardrails
 
 - `cell`: `±15%` (min `±4`) for `ve`/`lambda` (incl. `main_afr` and
   `main_fuel_ratio`), `±16` raw for `spark`, `±600 RPM` within `[3000, 7500]`
   for `rpm_limit`.
-- `scale`: `ve`/`lambda` only, `±15%` (scales raw `u8` counts; note `127`
-  `main_fuel_ratio` increases raw count toward richer cells).
+- `scale`: `ve`/`lambda` only, `±15%` (scales raw `u8` counts; note `105` and
+  `127` `main_fuel_ratio` increase raw count toward richer cells).
 - `offset`: `spark` only, `±16` raw (`±4.0°` at 0.25°/LSB).
 - `set_all` (`rpm_limit_table`) / `set_scalar` (`rpm_limit_secondary`):
-  `±600 RPM` within `[3000, 7500]` (refused on `cal_version` `127`).
+  `±600 RPM` within `[3000, 7500]` (refused on `cal_version` `105` and `127`).
 - Overlapping edits are rejected. Editing a Centurion `.ori` preserves its
-  `0x170` header, `config_low` (`0x800`), and (on CAN) `0x102` zero prefix,
-  `config_mid` (`0x400`), and `0x00` page separators byte-for-byte verbatim.
-  `export-xdf` emits TunerPro 1.60 `.xdf` targeting the raw unpacked calibration
-  (160 KiB CAN / 64 KiB J1850) or standalone `BLK2` tune (with 8-bit embedded
-  X-axes for J1850 load tables).
+  `0x170` header, `config_low` (`0x800` on 2005+ J1850/CAN; `0x7C00` incl.
+  EEPROM/VIN on early J1850), and `config_mid` (`0x400` + `0x102` zero prefix +
+  `0x00` page separators on CAN; `0x400` `0xFF` trailer on early J1850)
+  byte-for-byte verbatim. `export-xdf` emits TunerPro 1.60 `.xdf` targeting the
+  raw unpacked calibration (160 KiB CAN / 64 KiB J1850 / 32 KiB early J1850
+  flash) or standalone `BLK2` tune (with 8-bit embedded X-axes for J1850 load
+  tables).
 
 ## 5. CLI & API
 

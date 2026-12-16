@@ -9,7 +9,8 @@ write-class and included ONLY because the upstream author confirms byte-identica
 output vs. commercial flash tools / bench-tested images on the listed models.
 They operate on local file images only; this module never communicates with an ECU.
 
-Algorithms (17 verify/repair families + 3 report-only program-frame checks):
+Algorithms (22 verify/repair families + 1 verify-only + 3 report-only
+program-frame checks):
   - yamaha_mt:       whole-image 16-bit BE word sum must equal 0x5AA5 (1 MB)
                      or 0xE81F (896 KB); checksum word at end-8 after the
                      8-char software ID (byte end-12 == 'Y'), followed by 64 02.
@@ -41,7 +42,9 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      0x12345678 fill (not followed by 12 34 10 08) then BE
                      CRC-32 (reflected, poly 0xEDB88320, init 0xACC08E37,
                      xorout 0xFFFFFFFF) == zlib.crc32(block, 0x533F71C8) over
-                     block..fill end.
+                     block..fill end; default ``update`` rewrites the CRC, and
+                     opt-in ``keep`` preserves it via GF(2) compensation in the
+                     eligible 4-byte slot immediately before ``FA*8``.
   - dellorto:        0xC0000 image with cal block at 0x80000 starting with "JL"
                      and "DellOrto 32bit Engine Management System" anywhere in
                      the image; BE 16-bit one's complement of the byte sum of
@@ -84,8 +87,8 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      sum == 0x5AA5, compensating word at 0xFFFF8.
   - suzuki_denso_sh: Suzuki Denso SuperH (SH7052/SH7055) 256 KiB P-Flash;
                      whole-image BE16 word sum == 0x5AA5, compensating word at
-                     0x3FFF8 (Hayabusa Gen 1 BB34BB51/BB34BB35; 32920-41G00
-                     D47ASE02 checksum-only).
+                     0x3FFF8 (Hayabusa Gen 1 BB34BB51/BB34BB35; GSX-R1000 K5/K6
+                     32920-41G00 D47ASE02, 61 maps + 10 scalars).
   - suzuki_denso_rh850: Suzuki Denso RH850 (R7F701201) 2 MiB P-Flash; Field 1
                      CRC-16/CCITT-FALSE at 0x1FFAFE (BE16) plus Field 3
                      sum32le == 0x5AA5A55A at 0x1FFEF8 and sum32be == 0x5AA55AA5
@@ -96,17 +99,29 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      PBL sum32be[0x00000, 0x10000) == 0 (@0x0FFFC) and
                      app/full-ROM sum32be[0x00000, 0xBFE00) == 0x5AA55AA5
                      (@0xBFBFC), plus PBL boot stamps (0xBF9F8/0xBF9FC/0xBFE00).
+  - yamaha_rl78:     Yamaha RL78/F13 R5F10PLH 27,648-byte (0x6C00) calibration
+                     slice (flash base 0x3000, 0x3000..0x9BFF); verify-only.
+                     Header u16le checksum at 0x0000 equals sum_u16le of
+                     [0x0002, 0x6C00) mod 2^16, gated by the NUL-padded ASCII
+                     ID at 0x0002..0x0021 and duplicated u32le (n_3d, n_2d)
+                     pointer directory at 0x0022. Repair is refused until the
+                     trailing u16le word at 0x6BFE is proven from a full
+                     bootloader ROM (compensation word vs secondary checksum).
   - honda_shindengen: Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB);
                      0xA5A5A5A5 header at 0x10000, bypass byte 0x10004 == 0x00,
                      0x5A5A5A5A trailer at len-4, whole-image sum32le == 0, and
                      a unique 4-byte-aligned compensating slot anchor inside app
                      flash (bootloader [0x00000, 0x10000) is read-only).
-  - harley_delphi:   Harley-Davidson Delphi CAN (160 KiB cal / 16 KiB BLK2 tune)
-                     and J1850 (64 KiB cal / 2 KiB-aligned BLK2 tune) plus
-                     TechnoResearch Centurion .ori (168,189 B CAN / 67,952 B J1850);
-                     per-block u16be two's-complement byte sum
+  - harley_delphi:   Harley-Davidson Delphi CAN (160 KiB cal / 16 KiB BLK2 tune),
+                     2005+ J1850 (64 KiB cal / 2 KiB-aligned BLK2 tune), and
+                     early 2001-2004 J1850 MC68HC912 (32 KiB flash 0x8000..0xFFFF)
+                     plus TechnoResearch Centurion .ori (168,189 B CAN /
+                     67,952 B J1850 / 65,904 B early J1850); CAN/2005+ J1850 use
+                     per-block u16be two's-complement byte sum at +0
                      (stored + sum(bytes[2:])) & 0xFFFF == 0 (outer BLK1 skips
-                     nested BLK2; BLK0/BLK6 vectors are read-only).
+                     nested BLK2; BLK0/BLK6 vectors are read-only); early J1850
+                     uses positive u16be byte sum at +1
+                     (stored == sum(bytes[3:]) & 0xFFFF, CPU12 ROM 0xF62F..0xF66B).
   - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
   - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
   - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
@@ -136,6 +151,7 @@ images exactly like the families above: no transport, no ECU communication.
 from __future__ import annotations
 
 import hashlib
+import struct
 import zlib
 
 PROFILE = 'ecu_image_checksum_verify_only'
@@ -550,6 +566,9 @@ BOSCH_MG1_FILL_LEN = 0x15C
 BOSCH_MG1_HEAD = bytes.fromhex('DEADBEEF')
 BOSCH_MG1_FILL = bytes.fromhex('12345678')
 BOSCH_MG1_MSE8_FOOTER = bytes.fromhex('12341008')
+BOSCH_MG1_SIG_MARKER = b'\xFA' * 8
+BOSCH_MG1_KEEP_BLOCK_LEN = 0x7F18
+BOSCH_MG1_REPAIR_MODES: tuple[str, ...] = ('update', 'keep')
 
 DELLORTO_IMAGE_SIZE = 0xC0000
 DELLORTO_BLOCK_START = 0x80000
@@ -600,6 +619,63 @@ def verify_bosch_mse8(img: bytes):
     return None
 
 
+def _bosch_mg1_keep_slot(img: bytes | bytearray, base: int, fill_start: int) -> int | None:
+    """Return the 4-byte slot immediately before the block's first ``FA*8`` marker.
+
+    Requires ``marker >= base + 8`` so the slot stays strictly past the 4-byte
+    ``DEADBEEF`` header at ``[base, base + 4)`` and strictly before the
+    ``0x15C``-byte ``12345678`` fill.
+    """
+    marker = bytes(img).find(BOSCH_MG1_SIG_MARKER, base, fill_start)
+    return marker - 4 if marker >= base + 8 else None
+
+
+def _bosch_mg1_compensate(buf: bytearray, base: int, end: int, slot: int, target: int) -> None:
+    """Adjust the 4 bytes at ``slot`` in-place so the MG1 block CRC-32 equals ``target``.
+
+    IEEE CRC-32 with a fixed seed is affine over GF(2) and its degree-32
+    generator has constant term 1, so flipping the 32 bits at ``slot`` spans
+    all 32-bit CRC syndromes uniquely.
+    """
+    want = target & 0xFFFFFFFF
+    with memoryview(buf) as mv:
+        prefix = zlib.crc32(mv[base:slot], BOSCH_MG1_SEED) & 0xFFFFFFFF
+        current = zlib.crc32(mv[slot:end], prefix) & 0xFFFFFFFF
+        delta = current ^ want
+        if delta == 0:
+            return
+        pivots: dict[int, tuple[int, int]] = {}
+        for bit in range(32):
+            byte_off = slot + (bit >> 3)
+            bit_mask = 1 << (bit & 7)
+            mv[byte_off] ^= bit_mask
+            syndrome = (zlib.crc32(mv[slot:end], prefix) & 0xFFFFFFFF) ^ current
+            mv[byte_off] ^= bit_mask
+            vec = 1 << bit
+            while syndrome:
+                lead = syndrome.bit_length() - 1
+                piv = pivots.get(lead)
+                if piv is None:
+                    pivots[lead] = (syndrome, vec)
+                    break
+                syndrome ^= piv[0]
+                vec ^= piv[1]
+        solution = 0
+        rem = delta
+        while rem:
+            lead = rem.bit_length() - 1
+            piv = pivots.get(lead)
+            if piv is None:
+                raise ValueError('bosch_mg1 keep mode: could not solve CRC-32 compensation word')
+            rem ^= piv[0]
+            solution ^= piv[1]
+        for bit in range(32):
+            if (solution >> bit) & 1:
+                mv[slot + (bit >> 3)] ^= 1 << (bit & 7)
+        if (zlib.crc32(mv[slot:end], prefix) & 0xFFFFFFFF) != want:
+            raise ValueError('bosch_mg1 keep mode: compensated CRC-32 self-check failed')
+
+
 def verify_bosch_mg1(img: bytes):
     """DEADBEEF blocks on 256 KB boundaries; custom-init CRC-32 == zlib.crc32(block, 0x533F71C8)."""
     img = bytes(img)
@@ -620,9 +696,21 @@ def verify_bosch_mg1(img: bytes):
             if base >= 0:
                 stored = _be32(img, end)
                 computed = zlib.crc32(img[base:end], BOSCH_MG1_SEED) & 0xFFFFFFFF
-                records.append({'algorithm': 'bosch_mg1', 'block': base,
-                                'crc_offset': end, 'stored': stored,
-                                'computed': computed, 'ok': stored == computed})
+                keep_slot = _bosch_mg1_keep_slot(img, base, pos)
+                keep_eligible = keep_slot is not None and (
+                    img[keep_slot:keep_slot + 4] == b'\x00\x00\x00\x00'
+                    or (end - base) == BOSCH_MG1_KEEP_BLOCK_LEN
+                )
+                records.append({
+                    'algorithm': 'bosch_mg1',
+                    'block': base,
+                    'crc_offset': end,
+                    'stored': stored,
+                    'computed': computed,
+                    'ok': stored == computed,
+                    'keep_slot': keep_slot,
+                    'keep_eligible': keep_eligible,
+                })
         pos = img.find(BOSCH_MG1_FILL, max(end, pos + 1))
     return records
 
@@ -1163,12 +1251,34 @@ def repair_bosch_mse8(img: bytes) -> bytes:
     return bytes(img)
 
 
-def repair_bosch_mg1(img: bytes) -> bytes:
-    img = bytearray(img)
-    for rec in verify_bosch_mg1(bytes(img)):
-        if not rec['ok']:
-            img[rec['crc_offset']:rec['crc_offset'] + 4] = rec['computed'].to_bytes(4, 'big')
-    return bytes(img)
+def repair_bosch_mg1(img: bytes, *, mode: str = 'update') -> bytes:
+    """Repair mismatched Bosch MG1 block CRCs in ``update`` (default) or ``keep`` mode.
+
+    * ``update`` rewrites the big-endian CRC-32 immediately after the ``12345678`` fill.
+    * ``keep`` preserves the stored CRC-32 and solves the 4-byte compensating word
+      immediately before the block's first ``FA*8`` signature marker; refuses any
+      mismatched block whose slot is absent or neither zero-filled nor part of a
+      ``0x7F18``-byte block (matching ``NetworkDir/moto-ecu-checksum@0849357fbd``).
+    """
+    if mode not in BOSCH_MG1_REPAIR_MODES:
+        raise ValueError(
+            f'unknown Bosch MG1 repair mode {mode!r}; expected one of {BOSCH_MG1_REPAIR_MODES}'
+        )
+    buf = bytearray(img)
+    for rec in verify_bosch_mg1(bytes(buf)):
+        if rec['ok']:
+            continue
+        if mode == 'keep':
+            slot = rec['keep_slot']
+            if slot is None or not rec['keep_eligible']:
+                raise ValueError(
+                    'bosch_mg1 keep mode: no eligible free 4-byte slot before the FA*8 '
+                    f'signature marker in block 0x{rec["block"]:X}; use mode="update"'
+                )
+            _bosch_mg1_compensate(buf, rec['block'], rec['crc_offset'], slot, rec['stored'])
+        else:
+            buf[rec['crc_offset']:rec['crc_offset'] + 4] = rec['computed'].to_bytes(4, 'big')
+    return bytes(buf)
 
 
 def repair_dellorto(img: bytes) -> bytes:
@@ -1308,6 +1418,104 @@ def repair_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
     from . import yamaha_denso_rh850 as ydr
 
     return ydr.repair_checksum(img)
+
+
+_YAMAHA_RL78_SIZE = 0x6C00  # 27,648 B calibration slice (flash 0x3000..0x9BFF)
+_YAMAHA_RL78_BASE = 0x3000
+_YAMAHA_RL78_ID_START = 0x0002
+_YAMAHA_RL78_ID_END = 0x0022
+_YAMAHA_RL78_DIR_START = 0x0026
+_YAMAHA_RL78_TRAILER_OFF = 0x6BFE
+
+
+def verify_yamaha_rl78(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify the header u16le word sum on a 27,648-byte Yamaha RL78 R5F10PLH slice.
+
+    Recognises ``0x6C00``-byte calibration slices (flash base ``0x3000``) strictly
+    by their NUL-padded ASCII calibration ID at ``0x0002..0x0021`` and their
+    duplicated ``u32le`` ``(n_3d, n_2d)`` pointer directory at ``0x0022``::
+
+        0x0000..0x0001  u16le checksum = sum_u16le(data[0x0002:0x6C00]) & 0xFFFF
+        0x0002..0x0021  32-byte NUL-padded printable ASCII calibration ID
+        0x0022..0x0025  (u16le n_3d, u16le n_2d)
+        0x0026..        n_3d 3D map ptrs + n_2d 2D curve ptrs (u32le, base 0x3000)
+        +0..+7          (u32le scalar_ptr, u32le dup_table_ptr)
+        +8..            byte-identical second copy of the (n_3d + n_2d) ptrs
+        0x6BFE..0x6BFF  u16le trailing word (included in sum; role unresolved)
+
+    Verify-only: repair is refused until the role of the trailing ``0x6BFE``
+    word (compensation word vs secondary checksum) is proven from a full
+    bootloader ROM.
+    """
+    data = bytes(img)
+    if len(data) != _YAMAHA_RL78_SIZE:
+        return None
+    raw_id = data[_YAMAHA_RL78_ID_START:_YAMAHA_RL78_ID_END]
+    if b'\x00' not in raw_id:
+        return None
+    id_bytes, pad_bytes = raw_id.split(b'\x00', 1)
+    if not (4 <= len(id_bytes) <= 31) or any(b != 0 for b in pad_bytes):
+        return None
+    if any(not (0x21 <= b <= 0x7E) for b in id_bytes):
+        return None
+    n_3d, n_2d = struct.unpack_from('<HH', data, _YAMAHA_RL78_ID_END)
+    total_ptrs = n_3d + n_2d
+    if not (1 <= n_3d <= 256 and 1 <= n_2d <= 256):
+        return None
+    tbl_bytes = total_ptrs * 4
+    mid = _YAMAHA_RL78_DIR_START + tbl_bytes
+    dup_off = mid + 8
+    body_min = dup_off + tbl_bytes
+    if body_min >= _YAMAHA_RL78_TRAILER_OFF:
+        return None
+    scalar_ptr, dup_ptr = struct.unpack_from('<II', data, mid)
+    if dup_ptr != _YAMAHA_RL78_BASE + dup_off:
+        return None
+    ptrs1 = data[_YAMAHA_RL78_DIR_START:mid]
+    ptrs2 = data[dup_off:body_min]
+    if ptrs1 != ptrs2:
+        return None
+    ptrs = struct.unpack(f'<{total_ptrs}I', ptrs1)
+    prev = _YAMAHA_RL78_BASE + body_min - 2
+    max_ptr = _YAMAHA_RL78_BASE + _YAMAHA_RL78_TRAILER_OFF
+    for ptr in ptrs:
+        if ptr <= prev or ptr >= max_ptr or (ptr & 1):
+            return None
+        prev = ptr
+    if scalar_ptr <= prev or scalar_ptr >= max_ptr or (scalar_ptr & 1):
+        return None
+    stored = struct.unpack_from('<H', data, 0)[0]
+    computed = sum(struct.unpack('<13823H', data[2:])) & 0xFFFF
+    trailer_word = struct.unpack_from('<H', data, _YAMAHA_RL78_TRAILER_OFF)[0]
+    trailer_padded = all(b == 0xFF for b in data[_YAMAHA_RL78_TRAILER_OFF - 16:_YAMAHA_RL78_TRAILER_OFF])
+    cal_id = id_bytes.decode('ascii')
+    note = (
+        'Header checksum matches u16le sum of [0x0002, 0x6C00).'
+        if stored == computed
+        else (
+            'Header checksum mismatch; bytes before 0x6BFE are non-0xFF '
+            '(e.g. code spliced into 0x4C00..0x6BFF) rather than standard 0xFF padding.'
+            if not trailer_padded
+            else 'Header checksum mismatch (stale/un-rechecksummed edit or altered ID).'
+        )
+    )
+    return {
+        'algorithm': 'yamaha_rl78',
+        'cal_id': cal_id,
+        'checksum_offset': 0,
+        'stored': stored,
+        'computed': computed,
+        'trailer_offset': _YAMAHA_RL78_TRAILER_OFF,
+        'trailer_word': trailer_word,
+        'trailer_padded': trailer_padded,
+        'n_3d': n_3d,
+        'n_2d': n_2d,
+        'scalar_offset': scalar_ptr - _YAMAHA_RL78_BASE,
+        'flash_base': _YAMAHA_RL78_BASE,
+        'ok': stored == computed,
+        'repairable': False,
+        'note': note,
+    }
 
 
 def verify_honda_shindengen(img: bytes | bytearray | memoryview) -> dict | None:
@@ -1481,6 +1689,16 @@ PROGRAM_FRAME_CHECKS = {
     'marelli_miu1': verify_marelli_miu1,
 }
 
+#: Families with a verified *in-image* stored checksum that can return a real
+#: ``ok`` verdict, yet have **no** repairer because an additional in-image word
+#: (or bootloader contract) is not yet proven from firmware disassembly. They
+#: are included in ``verify_image()`` and ``inspect_and_propose()`` (with
+#: ``repairable=False``), omitted from ``VERIFIERS``/``REPAIRERS`` and
+#: ``proposals()``, and refused by ``repair=true`` API requests.
+VERIFY_ONLY = {
+    'yamaha_rl78': verify_yamaha_rl78,
+}
+
 
 ALGORITHM_METADATA = {
     'yamaha_mt': {
@@ -1519,6 +1737,41 @@ ALGORITHM_METADATA = {
             '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
         ),
     },
+    'yamaha_rl78': {
+        'label': 'Yamaha RL78/F13 R5F10PLH 27,648 B calibration (verify-only, u16le sum @0x0000)',
+        'tested': (
+            'Verified on 14 public 27,648-byte (0x6C00) Yamaha RL78 R5F10PLH dumps '
+            '(12 unique SHA-256s; none bundled) from m44rif/FILE-BIN-YAMAHA-RL78-R5F10PLH '
+            '(also mirrored in ApexECUVault@9fb8f2f5): 9/14 files (7/12 unique) match '
+            'u16le[0:2] == sum_u16le[2:0x6C00] mod 2^16 exactly (GRANDE_B8A0 0x1B21, '
+            'GRANDE_B8A1 0x5FAB, GRANDE_B8B0 + 2 byte-identical copies 0x17CF, '
+            'GRANDE_B8B1_41 0xEF3D, MX_KING_2PV1 0x4FF9, MX_KING_BKV1 0x0B79, '
+            'WR155_B3M0 0x9C7F); an 8th (GRANDE_B8A1-40, 0x67EE) matches once its '
+            '2-byte ASCII edit 081A->075A (+0x00FC) is reverted. The remaining 4 '
+            'mismatch: MT_15_B8D0/BHM0 splice 8 KiB of RL78 code into 0x4C00..0x6BFF '
+            '(trailer_padded=False), while MX_KING_B5V0 and YZF-R125_B5G0 carry stale '
+            'checksums matching the upstream README notice. All 12/12 pass the '
+            'duplicated (n_3d, n_2d) pointer-directory check at 0x0022 (base 0x3000).'
+        ),
+        'confirmation': (
+            'Empirical 16-bit LE word-sum verification across 8 independent public '
+            'images (7 exact + 1 exact on reverting 081A->075A); no full 192 KiB '
+            'R5F10PLH bootloader ROM has been disassembled yet.'
+        ),
+        'caveat': (
+            'Verify-only: repair is refused because every 0xFF-padded dump carries a '
+            'non-0xFFFF u16le trailing word at 0x6BFE (included in the sum) whose role '
+            '(compensation word holding 0x0000 fixed vs independent secondary checksum) '
+            'is not yet proven from bootloader disassembly. Distinct from yamaha_mt '
+            '(BE16 sum), yamaha_denso_rh850 (1 MiB Aerox), and 32 KiB Yamaha M16C '
+            '2PV0 (0x8000, sum_u16le == 0x87A6, compensation word @0x3BFE, no public '
+            'binary yet). hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/m44rif/FILE-BIN-YAMAHA-RL78-R5F10PLH/tree/'
+            '39bddd56747cc9ff3f7b77702733b56b9ef1f051'
+        ),
+    },
     'honda_shindengen': {
         'label': 'Honda Shindengen ACG V850/RH850 256/384 KiB (whole-image sum32le == 0)',
         'tested': (
@@ -1549,27 +1802,35 @@ ALGORITHM_METADATA = {
         ),
     },
     'harley_delphi': {
-        'label': 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori (per-block u16be -sum8)',
+        'label': 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori (u16be -sum8 / early +sum8)',
         'tested': (
-            'Verified 24/24 blocks across 8 external public Centurion .ori files (no customer '
+            'Verified 25/25 blocks across 9 external public Centurion .ori files (no customer '
             'files or VINs bundled): 5 CAN 168,189 B files for ECM 41000057 (cal_ver 617 '
-            '41000184F, 41000210C, FP3:15T1031900; 2x cal_ver 621 621SGH203-01) and 3 J1850 '
-            '67,952 B files (32498-05/34245-10: 34232-06, 127NG002-000, 34427-10C). '
-            'Also covers unpacked raw CAN 160 KiB cal / 16 KiB BLK2 tune and raw J1850 '
-            '64 KiB cal / 2 KiB-aligned BLK2 tune.'
+            '41000184F, 41000210C, FP3:15T1031900; 2x cal_ver 621 621SGH203-01), 3 J1850 '
+            '67,952 B files (32498-05/34245-10: 34232-06, 127NG002-000, 34427-10C), and '
+            '1 early J1850 65,904 B MC68HC912 file (32772-01, cal_ver 105 BHB10503-000, '
+            'SHA-256 5cdbdc37..., BLK2 @0x7D71 = 0x41FB). Also covers unpacked raw CAN '
+            '160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, '
+            'and raw early J1850 32 KiB flash (0x8000..0xFFFF).'
         ),
         'confirmation': (
-            'Every block stores u16be at +0 such that (stored + sum(bytes[2:])) & 0xFFFF == 0, '
-            'with outer BLK1 skipping the nested BLK2 inclusive address range. Confirmed across '
-            'a 3-way CAN 617 stock/Stage-I/FP3 diff (72 B and 1,024 B inside BLK2) where BLK1 '
-            'remains unchanged (0x261A) while BLK2 updates from 0xF3A0 to 0xF2A9 and 0xF064.'
+            'CAN and 2005+ J1850 blocks store u16be at +0 such that '
+            '(stored + sum(bytes[2:])) & 0xFFFF == 0, with outer BLK1 skipping the nested BLK2 '
+            'inclusive address range (confirmed across a 3-way CAN 617 stock/Stage-I/FP3 diff). '
+            'Early J1850 (MC68HC912) stores a positive u16be byte sum at +1 such that '
+            'stored == sum(bytes[3:0x8000]) & 0xFFFF; confirmed both on BHB10503-000 (0x41FB) '
+            'and directly in CPU12 ROM routine 0xF62F..0xF66B (ADDB 1,X-; ADCA #0 from 0xFFFF '
+            'down to 0x8003, CPD $8001).'
         ),
         'caveat': (
             'BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly '
-            'read-only end-of-flash vector blocks; corrupt BLK0/BLK6 is refused. Refuses early '
-            '65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, '
-            'and unverified 2017+ M8 layouts. Centurion header/VIN/config_low/config_mid are '
-            'never read and are preserved verbatim. hardware_tested=false, flash_ready=false.'
+            'read-only end-of-flash vector blocks; on early J1850 generic repair proposals are '
+            'restricted to calibration [0x0020, 0x1600) while firmware code, boot markers '
+            '(0x77FB..0x7804), and vectors stay read-only. Refuses partial CAN .ori dumps, '
+            'non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. Centurion header, '
+            'VIN slots (incl. early J1850 EEPROM [0x0928, 0x0939)), config_low, and config_mid '
+            'are never read, stay verbatim on repack, and are stripped on extract-raw. '
+            'hardware_tested=false, flash_ready=false.'
         ),
         'source': (
             'https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/'
@@ -1618,7 +1879,14 @@ ALGORITHM_METADATA = {
     'bosch_mg1': {
         'label': 'Bosch MG1 / MG1CA094 (DEADBEEF block CRC-32)',
         'tested': 'KTM Duke 390 2017, Bajaj Pulsar NS200 2018-2022, NS125, RS200',
-        'caveat': 'Updates DEADBEEF block CRC-32 values only. MG1 ECUs also carry an FA FA signature block that must be handled by the flash tool.',
+        'caveat': (
+            'Supports update mode (default, rewrites DEADBEEF block CRC-32 values) and '
+            'explicit opt-in keep mode (preserves the stored CRC-32 via the free 4-byte '
+            'slot before FA*8 when zeroed or in a 0x7F18-byte block; refuses otherwise, '
+            'e.g. Duke 390). MG1 ECUs also carry an FA FA signature block that is never '
+            'touched and must be handled by the flash tool. Offline only; synthetic-verified '
+            '(no MG1 binary bundled); gob_hardware_tested=false.'
+        ),
     },
     'dellorto': {
         'label': "Dell'Orto 32-bit EMS (0x80000..0x921FD byte sum complement)",
@@ -1706,14 +1974,30 @@ ALGORITHM_METADATA = {
     'marelli_15x': {
         'label': 'Magneti Marelli IAW 15M/15RC/15P (BE16 word sum from scan-aligned bound, target at 0xBFFC)',
         'tested': '',
-        'confirmation': 'algorithm read from IAW15xWriter V0.27 disassembly (@0x40377a-0x403999) and replayed in isolated instruction-level emulation of the writer\u0027s own correction loop over synthetic images (reports/marelli-security/15x-checksum-bounds.md, 15x-checksum-results.json); not yet confirmed against a stock read',
+        'confirmation': (
+            'Algorithm read from IAW15xWriter V0.27 disassembly (@0x40377a-0x403999) and '
+            'replayed in isolated instruction-level emulation over synthetic images '
+            '(reports/marelli-security/15x-checksum-bounds.md, 15x-checksum-results.json). '
+            'Also directly confirmed in real 68HC11 ECU firmware disassembly inside the '
+            'upper 64 KiB of a public 128 KiB AM28F010 Ducati 900 SS EU dump (IAW 15M.A0, '
+            '6160037301 / D9SE3601, ApexECUVault@9fb8f2f5, SHA-256 ef05380f..., none '
+            'bundled; 0xFFFE=FA 00): init at 0x4463..0x446E ($022F=0xFFFE, $0231=0), '
+            'runtime decrementing loop at 0x6DC3..0x6E06 (ADDD 0,X from 0xFFFE down to '
+            '0x4000, CPD $BFFC), and diagnostic loop at 0x8480..0x84D2; no unmodified '
+            'checksum-passing 64 KiB stock read yet.'
+        ),
         'caveat': (
             'The sum window is image-derived: the writer scans 0x1000-0x3FFF for the first '
             'non-FF byte, stores offset & 0xFF80, sums from that bound & 0xFF00 (0x4000 when '
             'the window is all FF), and compares against the target at 0xBFFC, rewriting only '
-            'the correction at 0xBFFE. Recognition additionally requires the FA 00 cold jump '
-            'vector at 0xFFFE - the writer rejects a file without it - and encoded inputs are '
-            'not decoded here. Confirm on two images before treating a repair as authoritative.'
+            'the correction at 0xBFFE. Recognition requires 64 KiB and the FA 00 cold jump '
+            'vector at 0xFFFE (128 KiB AM28F010 programmer reads with an all-0xFF lower 64 KiB '
+            'must slice [0x10000:0x20000] first); encoded inputs are not decoded here. On the '
+            'single Ducati 900 SS AM28F010 dump, the runtime check is gated off by '
+            '0xB704 == 0x00 (LDAA $B704; BEQ $6DDE at 0x6DBE) and the stored sum mismatches '
+            '(computed 0x2687 vs 0xBFFC=0xDD30, 0xBFFE=0x22CF=~0xDD30); verify_marelli_15x '
+            'remains strict with no 0xB704 bypass. Confirm on a passing stock read pair before '
+            'treating a repair as authoritative.'
         ),
     },
     'triumph_keihin_hex': {
@@ -1802,8 +2086,13 @@ ALGORITHM_METADATA = {
     'suzuki_denso_rh850': {
         'label': 'Suzuki Denso RH850 R7F701201 2 MiB (F1 CRC-16/CCITT-FALSE + F3 sum32le/be)',
         'tested': (
-            'verified all 3 fields across all 7 plaintext real 2 MiB dumps (none bundled): '
-            'Hayabusa Gen 3 5JCZSJ10 (c790a446..., F1=0x7DA2, W0=0x76F5438E, W1=0x679A23E8), '
+            'verified all 3 fields across all 12 plaintext real 2 MiB dumps (none bundled): '
+            'Hayabusa Gen 3 5JCZSJ00 (68f9a893..., F1=0x7A9F, W0=0xA7C81FCD, W1=0x6B9C22D8), '
+            '5JCZSJ10 (c790a446..., F1=0x7DA2, W0=0x76F5438E, W1=0x679A23E8), '
+            '5JCZSJ20 (9d10bf24..., F1=0x6239, W0=0x9B5FF6B9, W1=0x6C9C23D6), '
+            '5JCZSJ30 (a3a81f3e..., F1=0x94B8, W0=0x605C06EC, W1=0x679B23E8), '
+            '5JCZSJ40 (676daf1c..., F1=0x8752, W0=0x8338BA54, W1=0x6C9B23D6), '
+            '5JCZSJA0 (a112eb07..., F1=0xD24A, W0=0xCD1261AB, W1=0x6C9C23D6), '
             '5JCZSJB0 (00d074c4..., F1=0xF16A, W0=0x064345E5, W1=0x0AE81D67), '
             '5JCZSNC0 (1d2fa485..., F1=0x767D, W0=0x88042A37, W1=0x809B22E5), and '
             'GSX-R1000/R M7 8J16ST01 (309a2b35...), 8J16ST11 (02f55bc2...), '
@@ -1815,7 +2104,7 @@ ALGORITHM_METADATA = {
             'Field 3a (sum32le(0x10000..0x1FFEFC) == 0x5AA5A55A, descriptor @0x1FFEF0) '
             'verified directly in RH850 ROM code (FUN_ram_000279b4, sets fault 0x102); '
             'Field 1 (CRC-16/CCITT-FALSE BE16 @0x1FFAFE over 0x10000..0x1FFAFB) and '
-            'Field 3b (sum32be(0x10000..0x1FFF00) == 0x5AA55AA5 @0x1FFEFC) verify 7/7 '
+            'Field 3b (sum32be(0x10000..0x1FFF00) == 0x5AA55AA5 @0x1FFEFC) verify 12/12 '
             'on plaintext factory reads. 0x1FFED4 is confirmed as the OBD-II Mode 09 '
             'PID 06 CVN adjustment (FUN_ram_00056c14) and is never modified.'
         ),
@@ -1830,7 +2119,10 @@ ALGORITHM_METADATA = {
         ),
         'source': (
             'https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/'
-            '7fb2e500ba7c50b06e09b7294e5f9025667688bf'
+            '7fb2e500ba7c50b06e09b7294e5f9025667688bf; '
+            '5 remaining stock Hayabusa Gen 3 reads verified against '
+            'https://github.com/clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf/tree/'
+            '69290effd3191f0321b8c8358e01f8d661c7c877 (standing license policy, stock bins only)'
         ),
     },
     'ktm_keihin_hex': {
@@ -1965,7 +2257,7 @@ def verify_image(img: bytes):
     a local file cannot confirm it.
     """
     out = {}
-    for name, fn in {**VERIFIERS, **PROGRAM_FRAME_CHECKS}.items():
+    for name, fn in {**VERIFIERS, **VERIFY_ONLY, **PROGRAM_FRAME_CHECKS}.items():
         r = fn(img)
         if r:
             out[name] = r
@@ -1978,13 +2270,19 @@ def _records_list(result) -> list[dict]:
     return list(result) if isinstance(result, list) else [result]
 
 
-def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]]:
+def _checksum_spans(
+    algorithm: str, records: list[dict], *, repair_mode: str = 'update'
+) -> list[tuple[int, int]]:
     spans: list[tuple[int, int]] = []
     for rec in records:
         if algorithm == 'bosch_mse6':
             spans.append((rec['record_offset'] + 8, 8))
         elif algorithm == 'bosch_mg1':
-            spans.append((rec['crc_offset'], 4))
+            if repair_mode == 'keep':
+                if rec.get('keep_slot') is not None and rec.get('keep_eligible'):
+                    spans.append((int(rec['keep_slot']), 4))
+            else:
+                spans.append((rec['crc_offset'], 4))
         elif algorithm == 'bosch_mse8':
             spans.append((rec['checksum_offset'], 4))
         elif algorithm == 'italjet_suzuki':
@@ -2020,6 +2318,28 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
             for pair in rec.get('plaintext_checksum_spans') or ():
                 spans.append((int(pair[0]), int(pair[1])))
     return spans
+
+
+def repair_with_mode(algorithm: str, img: bytes, repair_mode: str = 'update') -> bytes:
+    """Invoke a registered checksum repairer with an optional ``repair_mode``.
+
+    ``repair_mode='keep'`` is accepted only for ``bosch_mg1`` (explicit opt-in).
+    Raises ``ValueError`` for unknown families, unknown modes, or unsupported
+    family/mode combinations.
+    """
+    if repair_mode not in BOSCH_MG1_REPAIR_MODES:
+        raise ValueError(
+            f'unknown repair_mode {repair_mode!r}; expected one of {BOSCH_MG1_REPAIR_MODES}'
+        )
+    if algorithm not in REPAIRERS:
+        raise ValueError(f'unknown repairable ECU checksum family {algorithm!r}')
+    if repair_mode != 'update':
+        if algorithm != 'bosch_mg1':
+            raise ValueError(
+                f"repair_mode={repair_mode!r} is only supported with algorithm='bosch_mg1'"
+            )
+        return repair_bosch_mg1(img, mode=repair_mode)
+    return REPAIRERS[algorithm](img)
 
 
 def proposals(original: bytes, candidate: bytes) -> list[dict]:
@@ -2062,22 +2382,15 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
             pos < 0x10005 or pos >= len(cand_b) - 4 for pos in fam_diffs
         ):
             continue
-        if family == 'honda_shindengen':
-            try:
-                repaired = REPAIRERS[family](cand_b)
-            except ValueError:
-                continue
-        elif family == 'harley_delphi':
+        if family == 'harley_delphi':
             from . import harley_delphi as hd
 
             if not hd.diff_is_repairable(orig_b, cand_b):
                 continue
-            try:
-                repaired = REPAIRERS[family](cand_b)
-            except ValueError:
-                continue
-        else:
+        try:
             repaired = REPAIRERS[family](cand_b)
+        except ValueError:
+            continue
         rep_recs = _records_list(verify_fn(repaired))
         if not rep_recs or not all(r.get('ok') for r in rep_recs):
             continue
@@ -2121,38 +2434,85 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
     return results
 
 
-def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
-    """Inspect a standalone binary image against one or all known checksum families."""
+def inspect_and_propose(
+    img: bytes, algorithm: str = 'auto', *, repair_mode: str = 'update'
+) -> list[dict]:
+    """Inspect a standalone binary image against one or all known checksum families.
+
+    When a matched image belongs to a ``REPAIRERS`` family whose repairer refuses
+    the input with ``ValueError`` (for example, corrupted read-only PBL/stamps on
+    ``yamaha_denso_rh850``, a non-zero ``0x10004`` bypass byte on
+    ``honda_shindengen``, or an ineligible block in ``bosch_mg1`` ``keep`` mode),
+    the match is still returned with ``repairable=False``, ``repaired_ok=False``,
+    its diagnostic ``records``, and ``repair_error`` instead of aborting.
+    """
+    if repair_mode not in BOSCH_MG1_REPAIR_MODES:
+        raise ValueError(
+            f'unknown repair_mode {repair_mode!r}; expected one of {BOSCH_MG1_REPAIR_MODES}'
+        )
+    if repair_mode != 'update' and algorithm != 'bosch_mg1':
+        raise ValueError(
+            f"repair_mode={repair_mode!r} is only supported with algorithm='bosch_mg1'"
+        )
     data = bytes(img)
-    names = list(VERIFIERS) if algorithm in ('', 'auto') else [algorithm]
+    all_checkers = {**VERIFIERS, **VERIFY_ONLY}
+    names = list(all_checkers) if algorithm in ('', 'auto') else [algorithm]
     out: list[dict] = []
     for name in names:
-        if name not in VERIFIERS:
+        if name not in all_checkers:
             raise ValueError(f'unknown ECU checksum family {name!r}')
-        recs = _records_list(VERIFIERS[name](data))
+        recs = _records_list(all_checkers[name](data))
         if not recs:
             continue
-        spans = _checksum_spans(name, recs)
-        repaired = REPAIRERS[name](data)
-        rep_recs = _records_list(VERIFIERS[name](repaired))
-        repaired_ok = bool(rep_recs) and all(r.get('ok') for r in rep_recs)
-        data_view = _compare_view(name, data) or data
-        rep_view = _compare_view(name, repaired) or repaired
-        byte_changes = []
-        for start, length in spans:
-            before = data_view[start:start + length]
-            after = rep_view[start:start + length]
-            if before != after:
-                byte_changes.append({
-                    'offset': f'0x{start:X}',
-                    'offset_int': start,
-                    'length': length,
-                    'before_hex': before.hex(),
-                    'after_hex': after.hex(),
-                })
         meta = ALGORITHM_METADATA[name]
         admission = next((r['admission'] for r in recs if 'admission' in r), None)
-        out.append({
+        if name in VERIFY_ONLY:
+            out.append({
+                'admission': admission,
+                'family': name,
+                'label': meta['label'],
+                'tested': meta['tested'],
+                'caveat': meta['caveat'],
+                'coordinate_space': 'raw-image',
+                'ok': all(r.get('ok') for r in recs),
+                'repairable': False,
+                'records': recs,
+                'repaired_ok': False,
+                'byte_changes': [],
+                'output_sha256': None,
+                'source': meta.get('source', _DEFAULT_SOURCE),
+            })
+            continue
+        spans = _checksum_spans(name, recs, repair_mode=repair_mode)
+        repair_error: str | None = None
+        try:
+            repaired = repair_with_mode(name, data, repair_mode)
+        except ValueError as exc:
+            repaired = None
+            repair_error = str(exc)
+        if repaired is None:
+            repaired_ok = False
+            byte_changes: list[dict] = []
+            output_sha256: str | None = None
+        else:
+            rep_recs = _records_list(VERIFIERS[name](repaired))
+            repaired_ok = bool(rep_recs) and all(r.get('ok') for r in rep_recs)
+            data_view = _compare_view(name, data) or data
+            rep_view = _compare_view(name, repaired) or repaired
+            byte_changes = []
+            for start, length in spans:
+                before = data_view[start:start + length]
+                after = rep_view[start:start + length]
+                if before != after:
+                    byte_changes.append({
+                        'offset': f'0x{start:X}',
+                        'offset_int': start,
+                        'length': length,
+                        'before_hex': before.hex(),
+                        'after_hex': after.hex(),
+                    })
+            output_sha256 = hashlib.sha256(repaired).hexdigest() if repaired_ok else None
+        entry: dict = {
             'admission': admission,
             'family': name,
             'label': meta['label'],
@@ -2162,10 +2522,16 @@ def inspect_and_propose(img: bytes, algorithm: str = 'auto') -> list[dict]:
                 'decrypted-container' if name in _TUNEECU_HEX_FAMILIES else 'raw-image'
             ),
             'ok': all(r.get('ok') for r in recs),
+            'repairable': repaired_ok,
             'records': recs,
             'repaired_ok': repaired_ok,
             'byte_changes': byte_changes,
-            'output_sha256': hashlib.sha256(repaired).hexdigest() if repaired_ok else None,
+            'output_sha256': output_sha256,
             'source': meta.get('source', _DEFAULT_SOURCE),
-        })
+        }
+        if name == 'bosch_mg1':
+            entry['repair_mode'] = repair_mode
+        if repair_error is not None:
+            entry['repair_error'] = repair_error
+        out.append(entry)
     return out

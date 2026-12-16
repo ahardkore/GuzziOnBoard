@@ -470,7 +470,7 @@ class SafetyGate:
 
     def consume(self, token: str | None, operation: str, *, max_age: float = 120.0) -> None:
         """Spend a confirmation token. Raises if it is missing or stale."""
-        if token is None or token not in self._tokens:
+        if not isinstance(token, str) or token not in self._tokens:
             raise TokenError(
                 f"{operation}: no valid confirmation token; re-run the safety check"
             )

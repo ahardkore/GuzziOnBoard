@@ -680,7 +680,11 @@ class DiagnosticsService:
             return self.read_parameters([param.key])[0]
         try:
             if isinstance(session, LegacyIAWSession):
-                raw = session.query_many(param.request_ids or (param.local_id,))
+                ids = param.request_ids or (param.local_id,)
+                if len(ids) == 2 and param.length == 2 and param.endian == "big":
+                    raw = session.query_word(ids[0], ids[1])
+                else:
+                    raw = session.query_many(ids)
             else:
                 raw = session.read_data_by_local_id(param.local_id)
             self._touch()
@@ -922,7 +926,13 @@ class DiagnosticsService:
                 self.log.action("read_dtcs", {"count": len(dtcs), "dtcs": dtcs, "format": "kawasaki-ninja7"})
                 return {"dtcs": dtcs, "format": "kawasaki-ninja7", "context": {},
                         "note": "Source confirmed a zero-DTC response; nonzero records and status interpretation remain candidates."}
-            if isinstance(session, (TriumphDaytonaSession, ObdCanSession, Iso9141ObdSession, UdsSession)):
+            if isinstance(session, UdsSession):
+                dtcs = session.read_stored_codes()
+                self._touch()
+                self.log.action("read_dtcs", {"count": len(dtcs), "dtcs": dtcs, "format": "uds-dtc-19-02"})
+                return {"dtcs": dtcs, "format": "uds-dtc-19-02", "context": {},
+                        "note": "UDS ReadDTCInformation (0x19 02 FF) records from the selected ECU only; other modules were not queried, and Failure Type Bytes, status bits and descriptions remain unverified."}
+            if isinstance(session, (TriumphDaytonaSession, ObdCanSession, Iso9141ObdSession)):
                 dtcs = session.read_stored_codes()
                 self._touch()
                 self.log.action("read_dtcs", {"count": len(dtcs), "dtcs": dtcs, "format": "obd-stored"})

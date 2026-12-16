@@ -48,15 +48,19 @@ never opened for writing, and the panel says plainly that a matching checksum is
 not flash approval: the backup, base-map and confirmation gates still apply.
 
 The family list (Bosch MSE6.0/MSE8.0/MG1, Honda Keihin, Dell'Orto, Yamaha MT,
-Italjet/Suzuki and QH250) exists to send the operator to the dedicated tool that
-implements the full record walk, not to imply this generic sweep reproduces it.
+Italjet/Suzuki and QH250) exists to send the operator to the dedicated tool or
+the local workstation's structural verifier (`POST /api/tools/ecu-checksum` and
+`python -m guzzionboard ecu-checksum`, which cover 22 verify/repair families,
+1 verify-only `yamaha_rl78`, and 3 report-only Marelli program-frame checks),
+not to imply this generic browser sweep reproduces those record walks.
 
 Source: the algorithm set and family notes follow
 [NetworkDir/moto-ecu-checksum](https://github.com/NetworkDir/moto-ecu-checksum)
-(`algorithms/*.js`, revision `43ccc5f`), whose README declares MIT while the
-repository carries no licence file. Only the arithmetic is shared knowledge; no
-code was copied. The arithmetic conventions match `guzzionboard/checksums.py`
-and `guzzionboard/maps.py`.
+(`algorithms/*.js`, initial revision `43ccc5f`, updated to `0849357f`), whose
+README declares MIT while the repository carries no licence file. Only the
+arithmetic is shared knowledge; no code was copied. The arithmetic conventions
+match `guzzionboard/checksums.py`, `guzzionboard/ecu_image_checksums.py` and
+`guzzionboard/maps.py`.
 
 ## ROM region & entropy map (`web/rom-map.js`)
 

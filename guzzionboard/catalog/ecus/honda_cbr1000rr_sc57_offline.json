@@ -1,0 +1,35 @@
+{
+  "id": "honda_cbr1000rr_sc57_offline",
+  "family": "Honda-Keihin-M32R-SC57",
+  "display_name": "Honda Keihin CBR1000RR SC57 38770-MEL-* (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2004-2007",
+  "notes": "Clean-room offline verifier, inspector, bounded M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-sc57` / `POST /api/tools/honda-keihin-sc57` (docs/HONDA_KEIHIN_SC57.md). Covers 9 verified external 256 KiB big-endian Renesas M32R stock calibrations across 2 firmware layouts (3 clean 06-07 bins from GPL-3.0 HondaECU@db0a6cb8 + 9 clean 04-07 bins from MIT ApexECUVault@9fb8f2f5; none bundled; corrupted `38770-MEL-A21` `01002B0401` SHA-256 `e2e19d25...` refused due to 8 spurious `+0x80` bit-7 flips in boot/app that pass both mod-256 checksums by coincidence): `mel_0405` (SC57a 2004-2005, 5 IDs: `MELA50P` `613/643/672/772`, `MELF101` `D01`; 70 entries `MS0`+`MS1` incl. dual switched TPS fuel banks, 2 ign gear banks G1-G3/G4-G6, 4 per-cyl 1D RPM ign fallbacks, main rev pair, ign-cut offset +2000 RPM, 3 guards, top-speed gate + slot-6 ramp start/floor + slot-7 VSS-fault RPM cut; `tail-end-4-ff` `@0x3FFFC`, unified full-image sum with stock `[0,0x4000)` sum `0xD4` enforced read-only) and `mel_0607` (SC57b 2006-2007, 4 clean IDs: `MELG305` `A22/D21/F21/L22`; 62 entries `MS0`+`MS1` incl. single TPS fuel bank, 3 ign gear banks with per-ID/per-map-set thresholds `A22 (2,4)`, `D21/F21 (3,5)`, `L22 MS0=(2,5) MS1=(2,4)`, shared 1D RPM ign fallback, main rev pair, ign-cut offset +1500 RPM, 3 guards, top-speed gate + slot-6/7 RPM cuts with `0xFFFF` disabled support; `tail-end-8-aaaa` `@0x3FFF8`, independent read-only `[0,0x4000)` sum `== 0`, halt `0xC300`, no bypass). Coexists with the unchanged legacy `honda_cbr1000rr_mel`, `honda_keihin_offline.py`, `38770-MEL.xdf`, and `CBR1000RR_MEL_gob.xdf` while correcting their structural defects in the clean-room exporter (refuses corrupted `A21`, fixes swapped TPS/MAP X-axis links on MAP fuel and ignition, fixes hardcoded gear-bank labels, removes duplicate `Secondary Injector Balance` title, adds omitted `rev_limit_ign_offset`/top-speed/1D fallback maps, drops mislabeled `0x236CA` `Idle` curves, and excludes `0x3FF41` immobilizer flag). Excludes unused `0xFF` pairs 25..28, `mel_0607` `35x5` pair 32/33, HESD damper, skip bitmasks, ECMID/bypass, and emissions/exhaust-valve/immobilizer flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 3 clean 06-07 bins + 1 corrupted A21 refused; none bundled; clean-room M32R disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 5 clean 04-05 + 4 clean 06-07 bins + 1 corrupted A21 refused; none bundled)",
+    "guzzionboard/honda_keihin_offline.py (legacy 06-07 SHA-256 pins; note A21 is corrupted)",
+    "guzzionboard/protocol/honda_cbr600rr.py (06-07 MEL ECMID offsets)",
+    "docs/HONDA_KEIHIN_SC57.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

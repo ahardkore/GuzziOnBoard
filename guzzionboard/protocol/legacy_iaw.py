@@ -58,6 +58,32 @@ class LegacyIAWSession:
             values.append(self.query(int(identifier)))
         return bytes(values)
 
+    def query_word(self, msb_id: int, lsb_id: int, *, max_retries: int = 3) -> bytes:
+        """Read a big-endian two-byte register pair coherently across rollover.
+
+        Legacy Marelli ECUs return the high and low bytes of live counters on
+        separate single-byte requests. Re-reading the MSB after the LSB detects
+        an update between reads and retries up to ``max_retries`` times rather
+        than returning a torn 16-bit value.
+        """
+        if max_retries < 1:
+            raise ValueError("max_retries must be at least 1")
+        msb = self.query(msb_id)
+        for _ in range(max_retries):
+            if self.inter_request_delay:
+                time.sleep(self.inter_request_delay)
+            lsb = self.query(lsb_id)
+            if self.inter_request_delay:
+                time.sleep(self.inter_request_delay)
+            msb_after = self.query(msb_id)
+            if msb_after == msb:
+                return bytes((msb, lsb))
+            msb = msb_after
+        raise ProtocolError(
+            f"legacy IAW 16-bit request 0x{int(msb_id):02X}/0x{int(lsb_id):02X}: "
+            "high byte changed on every read"
+        )
+
     def read_data_by_local_id(self, local_id: int) -> bytes:
         """Compatibility name used by read-only discovery."""
         return bytes([self.query(local_id)])

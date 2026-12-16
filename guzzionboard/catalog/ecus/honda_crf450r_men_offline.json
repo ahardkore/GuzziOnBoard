@@ -1,0 +1,36 @@
+{
+  "id": "honda_crf450r_men_offline",
+  "family": "Honda-Keihin-M32R-MEN",
+  "display_name": "Honda Keihin CRF450R PE05 38770-MEN-E21 (256 KiB half-populated M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2009",
+  "notes": "Clean-room offline verifier, inspector, bounded Renesas M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-men` / `POST /api/tools/honda-keihin-men` (docs/HONDA_KEIHIN_MEN.md). Covers the verified external 256 KiB half-populated (lower 128 KiB active, upper 128 KiB erased `0xFF`) big-endian stock calibration `38770-MEN-E21` (`MENL405 ` `@0x1FF74`, cs `0xDF` `@0x1FFFA`; byte-identical across MIT ApexECUVault@9fb8f2f5, GPL-3.0 HondaECU@db0a6cb8, GPL-3.0 aeaphichart/HondaECU-1@b59ae98b, and `honda_keihin_corpus.json`; none bundled). Enforces all three independent modulo-256 zero-sum regions verified from M32R disassembly: boot `[0,0x4000)` (`@0x01240`, no bypass, fault `0xC300`, pad `0x03E20=0x5A`), read-only code `[0x04000,0x0D000)` (`@0x09324`, bypass bit 7 `@0x042CC`, fault `0xC300`, pad `0x0CFFF=0xF9`), and calibration/upper `[0x0D000,0x20000)` (`@0x0946C`, bypass bit 7 `@0x042CC`, fault `0xC300`, `half-tail-end-6-aaaa` repair `@0x1FFFA` via `honda_keihin`), plus periodic `0x200` B/tick sweep wrapping `0x40000` (`@0x1448C`, upper 128 KiB verified all `0xFF`). Refuses repair when boot or `[0x04000,0x0D000)` code sum is non-zero, and rejects invalid-checksum `38770-EKCJ-J000` (`EKCK102 `, lower sum `0x04`). Selector RAM `0x8041F9` is only written `0` (`@0x059FC`/`@0x05A10`), so the vestigial `MS1` block (`6313` fuel peak, `16000/16032` RPM rev limit) is kept read-only; exposes 8 active `MS0` entries: `fuel_map` `29x18 u16be`, `fuel_tps` `29x18 u16be`, `ign_state3/2/1` `29x18 u8` (selected by 2-input debounced state `0x8041EE`, clamped `0..255` `@0x0A8C8`), `ign_fallback` `29x1 u8`, `rev_limit_main` (`11250/11450` RPM `@0x154D8`), and `rev_limit_ign_offset` (`+500` RPM `@0x15884` -> `11750/11950`). `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 38770-MEN-E21; none bundled; clean-room M32R disassembly)",
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 38770-MEN-E21; none bundled)",
+    "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; 38770-MEN-E21; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (38770-MEN-E21 SHA-256 pin)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (M32R half-tail-end-6-aaaa reference)",
+    "docs/HONDA_KEIHIN_MEN.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

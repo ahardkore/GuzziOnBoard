@@ -207,6 +207,74 @@ def test_dellorto_and_qh250_guards_prevent_blind_writes():
     assert cs.repair_qh250(b"short") == b"short"
 
 
+def test_bosch_mg1_keep_mode_preserves_crc_and_refuses_ineligible_blocks():
+    # Multi-block image: untouched code block (no FA*8 marker) + 0x7F18 cal block
+    # with FA*8 at +0x7A00 and zeroed compensating slot at +0x79FC (NS200 shape).
+    buf = bytearray(0x90000)
+    _make_mg1_block(buf, 0x40000, 0x41000)
+    buf[0x87A00:0x87A08] = cs.BOSCH_MG1_SIG_MARKER
+    buf[0x80020:0x80024] = b"\x01\x02\x03\x04"
+    _make_mg1_block(buf, 0x80000, 0x87F18)
+    orig_crc = bytes(buf[0x87F18:0x87F1C])
+    recs = cs.verify_bosch_mg1(bytes(buf))
+    assert recs[0]["keep_slot"] is None and recs[0]["keep_eligible"] is False
+    assert recs[1]["keep_slot"] == 0x879FC and recs[1]["keep_eligible"] is True
+    assert cs._checksum_spans("bosch_mg1", recs, repair_mode="keep") == [(0x879FC, 4)]
+
+    # Mutate cal block only -> keep mode leaves code block and stored CRC untouched.
+    edited = bytearray(buf)
+    edited[0x80020] ^= 0x5A
+    kept = cs.repair_bosch_mg1(bytes(edited), mode="keep")
+    assert all(r["ok"] for r in cs.verify_bosch_mg1(kept))
+    assert kept[0x87F18:0x87F1C] == orig_crc
+    assert kept[0x87A00:0x87A08] == cs.BOSCH_MG1_SIG_MARKER
+    assert kept[0x40000:0x80000] == bytes(buf[0x40000:0x80000])
+    changed = {i for i, (a, b) in enumerate(zip(edited, kept)) if a != b}
+    assert changed and changed <= set(range(0x879FC, 0x87A00))
+
+    # Re-editing an already-compensated 0x7F18 block (non-zero slot) still works.
+    assert kept[0x879FC:0x87A00] != b"\x00\x00\x00\x00"
+    edited2 = bytearray(kept)
+    edited2[0x80021] ^= 0xC3
+    kept2 = cs.repair_bosch_mg1(bytes(edited2), mode="keep")
+    assert all(r["ok"] for r in cs.verify_bosch_mg1(kept2))
+    assert kept2[0x87F18:0x87F1C] == orig_crc
+
+    # Non-0x7F18 block (e.g. 0x8938): eligible only when the slot is zeroed.
+    duke = bytearray(0x90000)
+    duke[0x87A00:0x87A08] = cs.BOSCH_MG1_SIG_MARKER
+    _make_mg1_block(duke, 0x80000, 0x88938)
+    duke_zero_crc = bytes(duke[0x88938:0x8893C])
+    duke_ed = bytearray(duke)
+    duke_ed[0x80030] ^= 0x11
+    duke_kept = cs.repair_bosch_mg1(bytes(duke_ed), mode="keep")
+    assert cs.verify_bosch_mg1(duke_kept)[0]["ok"] is True
+    assert duke_kept[0x88938:0x8893C] == duke_zero_crc
+
+    duke_busy = bytearray(0x90000)
+    duke_busy[0x879FC:0x87A00] = b"\xDE\xAD\x00\x01"
+    duke_busy[0x87A00:0x87A08] = cs.BOSCH_MG1_SIG_MARKER
+    _make_mg1_block(duke_busy, 0x80000, 0x88938)
+    assert cs.verify_bosch_mg1(bytes(duke_busy))[0]["keep_eligible"] is False
+    duke_busy[0x80030] ^= 0x11
+    with pytest.raises(ValueError, match="keep mode"):
+        cs.repair_bosch_mg1(bytes(duke_busy), mode="keep")
+    assert cs.verify_bosch_mg1(cs.repair_bosch_mg1(bytes(duke_busy), mode="update"))[0]["ok"]
+
+    # FA*8 too close to DEADBEEF header (marker < base + 8) must never overlap header.
+    for marker_rel in (4, 5, 7):
+        tight = bytearray(0x10000)
+        tight[marker_rel:marker_rel + 8] = cs.BOSCH_MG1_SIG_MARKER
+        _make_mg1_block(tight, 0x00000, 0x1000)
+        rec = cs.verify_bosch_mg1(bytes(tight))[0]
+        assert rec["keep_slot"] is None and rec["keep_eligible"] is False
+
+    # Invalid mode and non-MG1 image handling.
+    with pytest.raises(ValueError, match="repair mode"):
+        cs.repair_bosch_mg1(bytes(buf), mode="bogus")
+    assert cs.repair_bosch_mg1(b"\x00" * 0x1000, mode="keep") == b"\x00" * 0x1000
+
+
 def test_checksum_spans_widths():
     assert cs._checksum_spans("continental_m3c", [{"checksum_offset": 0x6804}]) == [(0x6804, 2)]
     assert cs._checksum_spans("italjet_suzuki", [{"checksum_offset": 0x20100}]) == [(0x20100, 4)]

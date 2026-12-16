@@ -234,7 +234,15 @@ def extract_harley_delphi_raw(
         "bus": parsed.bus,
         "cal_version": parsed.cal_version,
         "cal_id": parsed.cal_id,
-        "raw_format": "raw-can-cal" if parsed.bus == "can" else "raw-j1850-cal",
+        "raw_format": (
+            "raw-can-cal"
+            if parsed.bus == "can"
+            else (
+                "raw-j1850-early"
+                if parsed.fmt == "centurion-j1850-early-ori"
+                else "raw-j1850-cal"
+            )
+        ),
         "raw_size": len(cal_bytes),
         "raw_sha256": parsed.cal_sha256,
         "output_path": str(dst),
@@ -252,7 +260,7 @@ def export_harley_delphi_xdf(
     title: str | None = None,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Export a TunerPro 1.60 ``.xdf`` for a verified CAN 617/621 or J1850 9/127/141 image."""
+    """Export a TunerPro 1.60 ``.xdf`` for a verified CAN 617/621 or J1850 9/105/127/141 image."""
     abs_path = _require_abs_path(path)
     raw = _read_stable(Path(abs_path))
     rep = hd.verify_image(raw)

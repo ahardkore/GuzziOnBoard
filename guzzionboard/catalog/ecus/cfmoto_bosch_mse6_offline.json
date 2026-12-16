@@ -1,0 +1,32 @@
+{
+  "id": "cfmoto_bosch_mse6_offline",
+  "family": "CFMoto-Bosch-MSE6.0",
+  "display_name": "CFMoto Bosch MSE6.0 (1.5 MiB offline checksum research only)",
+  "transport": "can",
+  "confidence": "inferred",
+  "years": "2023-2024 (source-confirmed calibrations only)",
+  "notes": "Offline Bosch MSE6.0 checksum research profile (1.5 MiB / 0x180000 images). Structural record scan across 0x140000..0x140400 looking for 16-byte [start][end][sum][~sum] records (MIN_SPAN=0x1000, big-endian 16-bit word sum over range(start, end, 2)) via `bosch_mse6` in `POST /api/tools/ecu-checksum` and `python -m guzzionboard ecu-checksum` (opt-in local copy repair with SHA-256 + confirmation gating), plus inspection-only `#cfmotoChecksum` browser panel. Upstream (NetworkDir/moto-ecu-checksum@0849357fbdee) confirmed on CFMoto NK250 2024 (`F01R00DG1Z_X10A04B228`, reference ECU) and CFMoto 450SR 2023 (`F01R00DKAI_X10G04A120`, repaired modified image MD5-matched a commercial tool and ran on the bike; `X10G04A121` shares the same record layout on a bench read). Caveat: untouched running 450SR `X10G04A120`/`X10G04A121` factory reads fail the two records covering 0x140000..0x14FFFF (only 0x150000..0x157FFF passes); compare a modified file against a known tool rather than relying on a factory-image pass. Other MSE6.0 calibrations are untested; no XDF map definitions or firmware binaries are bundled, and no map editor, diagnostic session, or flash writer is implemented. Other CFMoto ECUs (Bosch MSE8.0, ME17.8.10, US6.0, Delphi MT05.2) are distinct families — see docs/CFMOTO.md. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only checksum research profile; no physical ECU diagnostic, read, or programming transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline checksum research profile only (flash_ready=false, hardware_tested=false). No bundled XDF definitions, no ECU read, and no programming session.",
+    "image_size": 1572864
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/NetworkDir/moto-ecu-checksum/tree/0849357fbdee09779a8b1a910ee3cc29e03325e3 (bosch_mse6_checksum.py and README.md, MIT in README — see LICENSES/Moto-ECU-checksum-MIT.txt)",
+    "docs/CFMOTO.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

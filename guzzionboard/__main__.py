@@ -375,6 +375,728 @@ def build_parser() -> argparse.ArgumentParser:
     )
     hs_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
 
+    hk64_cmd = commands.add_parser(
+        "honda-keihin-k64",
+        help="offline Honda Keihin CBR250RR MC51 (1 MiB, 38770-K64-N01/N04/ND1) inspect, verify, build, or XDF export",
+    )
+    hk64_sub = hk64_cmd.add_subparsers(dest="honda_keihin_k64_action", required=True)
+
+    hk64_inspect = hk64_sub.add_parser("inspect", help="read-only inspection of a Honda Keihin K64 1 MiB .bin")
+    hk64_inspect.add_argument("path", help="local 1 MiB .bin path")
+    hk64_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hk64_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hk64_verify = hk64_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app byte sums, bypass bit 7, SH-2A mov.l xrefs, and pointer tables",
+    )
+    hk64_verify.add_argument("path", help="local 1 MiB .bin path")
+
+    hk64_build = hk64_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hk64_build.add_argument("path", help="source local 1 MiB .bin path")
+    hk64_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hk64_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hk64_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hk64_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hk64_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose application checksum byte is stale",
+    )
+    hk64_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hk64_xdf = hk64_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from SH-2A-verified addresses",
+    )
+    hk64_xdf.add_argument("path", help="source local 1 MiB .bin path")
+    hk64_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hk64_xdf.add_argument("--title", help="optional XDF definition title")
+    hk64_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmkf_cmd = commands.add_parser(
+        "honda-keihin-mkf",
+        help="offline Honda Keihin CBR1000RR SC77 (1 MiB, 38770-MKF-D43/L13/TK2, MKFA-D72) inspect, verify, build, or XDF export",
+    )
+    hmkf_sub = hmkf_cmd.add_subparsers(dest="honda_keihin_mkf_action", required=True)
+
+    hmkf_inspect = hmkf_sub.add_parser("inspect", help="read-only inspection of a Honda Keihin MKF 1 MiB .bin")
+    hmkf_inspect.add_argument("path", help="local 1 MiB .bin path")
+    hmkf_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmkf_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmkf_verify = hmkf_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app byte sums, bypass bit 7, ECMID, SH-2 mov.l xrefs, and pointer tables",
+    )
+    hmkf_verify.add_argument("path", help="local 1 MiB .bin path")
+
+    hmkf_build = hmkf_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmkf_build.add_argument("path", help="source local 1 MiB .bin path")
+    hmkf_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmkf_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmkf_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmkf_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmkf_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose application checksum byte is stale",
+    )
+    hmkf_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmkf_xdf = hmkf_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from SH-2-verified addresses",
+    )
+    hmkf_xdf.add_argument("path", help="source local 1 MiB .bin path")
+    hmkf_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmkf_xdf.add_argument("--title", help="optional XDF definition title")
+    hmkf_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmge_cmd = commands.add_parser(
+        "honda-keihin-mge",
+        help="offline Honda Keihin VFR1200F SC63 (1 MiB, 38770-MGE-701/773/D41) inspect, verify, build, or XDF export",
+    )
+    hmge_sub = hmge_cmd.add_subparsers(dest="honda_keihin_mge_action", required=True)
+
+    hmge_inspect = hmge_sub.add_parser("inspect", help="read-only inspection of a Honda Keihin MGE 1 MiB .bin")
+    hmge_inspect.add_argument("path", help="local 1 MiB .bin path")
+    hmge_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmge_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmge_verify = hmge_sub.add_parser(
+        "verify",
+        help="verify envelope, upper 0xFF half, boot/app sums, bypass bit 7, ECMID, SH-2 mov.l xrefs, and pointer tables",
+    )
+    hmge_verify.add_argument("path", help="local 1 MiB .bin path")
+
+    hmge_build = hmge_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmge_build.add_argument("path", help="source local 1 MiB .bin path")
+    hmge_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmge_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmge_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmge_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmge_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose application checksum byte is stale",
+    )
+    hmge_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmge_xdf = hmge_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from SH-2-verified addresses",
+    )
+    hmge_xdf.add_argument("path", help="source local 1 MiB .bin path")
+    hmge_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmge_xdf.add_argument("--title", help="optional XDF definition title")
+    hmge_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hsc59_cmd = commands.add_parser(
+        "honda-keihin-sc59",
+        help="offline Honda Keihin CBR1000RR SC59 (256 KiB M32R, 23 MFL/MGP IDs) inspect, verify, build, or XDF export",
+    )
+    hsc59_sub = hsc59_cmd.add_subparsers(dest="honda_keihin_sc59_action", required=True)
+
+    hsc59_inspect = hsc59_sub.add_parser("inspect", help="read-only inspection of a Honda Keihin SC59 256 KiB .bin")
+    hsc59_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hsc59_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hsc59_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hsc59_verify = hsc59_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass bit 7, (sw_id, ecm_id), M32R ld24 xrefs, and pointer tables",
+    )
+    hsc59_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hsc59_build = hsc59_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hsc59_build.add_argument("path", help="source local 256 KiB .bin path")
+    hsc59_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hsc59_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hsc59_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hsc59_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hsc59_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose application checksum byte is stale",
+    )
+    hsc59_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hsc59_xdf = hsc59_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified addresses",
+    )
+    hsc59_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hsc59_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hsc59_xdf.add_argument("--title", help="optional XDF definition title")
+    hsc59_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hsc57_cmd = commands.add_parser(
+        "honda-keihin-sc57",
+        help="offline Honda Keihin CBR1000RR SC57 (256 KiB M32R, 9 MEL IDs) inspect, verify, build, or XDF export",
+    )
+    hsc57_sub = hsc57_cmd.add_subparsers(dest="honda_keihin_sc57_action", required=True)
+
+    hsc57_inspect = hsc57_sub.add_parser("inspect", help="read-only inspection of a Honda Keihin SC57 256 KiB .bin")
+    hsc57_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hsc57_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hsc57_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hsc57_verify = hsc57_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass bit 7, (sw_id, ecm_id), M32R ld24 xrefs, and pointer tables",
+    )
+    hsc57_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hsc57_build = hsc57_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hsc57_build.add_argument("path", help="source local 256 KiB .bin path")
+    hsc57_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hsc57_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hsc57_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hsc57_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hsc57_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hsc57_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hsc57_xdf = hsc57_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified addresses",
+    )
+    hsc57_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hsc57_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hsc57_xdf.add_argument("--title", help="optional XDF definition title")
+    hsc57_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hcbr600_cmd = commands.add_parser(
+        "honda-keihin-cbr600rr",
+        help="offline Honda Keihin CBR600RR PC37/PC40 (256 KiB M32R, 8 MEE/MFJ/MJC IDs) inspect, verify, build, or XDF export",
+    )
+    hcbr600_sub = hcbr600_cmd.add_subparsers(dest="honda_keihin_cbr600rr_action", required=True)
+
+    hcbr600_inspect = hcbr600_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CBR600RR 256 KiB .bin"
+    )
+    hcbr600_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hcbr600_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hcbr600_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hcbr600_verify = hcbr600_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass bit 7, (sw_id, ecm_id), M32R ld24 xrefs, and pointer tables",
+    )
+    hcbr600_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hcbr600_build = hcbr600_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hcbr600_build.add_argument("path", help="source local 256 KiB .bin path")
+    hcbr600_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hcbr600_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hcbr600_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hcbr600_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hcbr600_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hcbr600_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hcbr600_xdf = hcbr600_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified addresses",
+    )
+    hcbr600_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hcbr600_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hcbr600_xdf.add_argument("--title", help="optional XDF definition title")
+    hcbr600_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hcb650_cmd = commands.add_parser(
+        "honda-keihin-cb650",
+        help="offline Honda Keihin CB650/CBR650 (256/512 KiB MPC560x, 7 MJE/MKN IDs) inspect, verify, build, or XDF export",
+    )
+    hcb650_sub = hcb650_cmd.add_subparsers(dest="honda_keihin_cb650_action", required=True)
+
+    hcb650_inspect = hcb650_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CB650/CBR650 256/512 KiB .bin"
+    )
+    hcb650_inspect.add_argument("path", help="local 256/512 KiB .bin path")
+    hcb650_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hcb650_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hcb650_verify = hcb650_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flags, (size, sw_id, ecm_id), VLE code words, and pointer tables",
+    )
+    hcb650_verify.add_argument("path", help="local 256/512 KiB .bin path")
+
+    hcb650_build = hcb650_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hcb650_build.add_argument("path", help="source local 256/512 KiB .bin path")
+    hcb650_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hcb650_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hcb650_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hcb650_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hcb650_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hcb650_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hcb650_xdf = hcb650_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from MPC560x VLE-verified addresses",
+    )
+    hcb650_xdf.add_argument("path", help="source local 256/512 KiB .bin path")
+    hcb650_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hcb650_xdf.add_argument("--title", help="optional XDF definition title")
+    hcb650_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hcb500_cmd = commands.add_parser(
+        "honda-keihin-cb500",
+        help="offline Honda Keihin CB500/CBR500 (256 KiB MPC560x, 9 MGZ/MJW IDs) inspect, verify, build, or XDF export",
+    )
+    hcb500_sub = hcb500_cmd.add_subparsers(dest="honda_keihin_cb500_action", required=True)
+
+    hcb500_inspect = hcb500_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CB500/CBR500 256 KiB .bin"
+    )
+    hcb500_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hcb500_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hcb500_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hcb500_verify = hcb500_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flags, (sw_id, ecm_id), VLE code words, and pointer tables",
+    )
+    hcb500_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hcb500_build = hcb500_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hcb500_build.add_argument("path", help="source local 256 KiB .bin path")
+    hcb500_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hcb500_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hcb500_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hcb500_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hcb500_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hcb500_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hcb500_xdf = hcb500_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from MPC560x VLE-verified addresses",
+    )
+    hcb500_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hcb500_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hcb500_xdf.add_argument("--title", help="optional XDF definition title")
+    hcb500_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmfn_cmd = commands.add_parser(
+        "honda-keihin-mfn",
+        help="offline Honda Keihin CB1000R SC60 (256 KiB M32R, 38770-MFN-D01/F01) inspect, verify, build, or XDF export",
+    )
+    hmfn_sub = hmfn_cmd.add_subparsers(dest="honda_keihin_mfn_action", required=True)
+
+    hmfn_inspect = hmfn_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CB1000R SC60 256 KiB .bin"
+    )
+    hmfn_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hmfn_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmfn_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmfn_verify = hmfn_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flag, (sw_id, ecm_id), M32R code words, and pointer pairs",
+    )
+    hmfn_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hmfn_build = hmfn_sub.add_parser(
+        "build",
+        help="apply bounded JSON MS0 edits and write a honda_keihin-repaired offline copy (bootloader & MS1 read-only)",
+    )
+    hmfn_build.add_argument("path", help="source local 256 KiB .bin path")
+    hmfn_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmfn_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmfn_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmfn_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmfn_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hmfn_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmfn_xdf = hmfn_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified MS0 addresses",
+    )
+    hmfn_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hmfn_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmfn_xdf.add_argument("--title", help="optional XDF definition title")
+    hmfn_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmgm_cmd = commands.add_parser(
+        "honda-keihin-mgm",
+        help="offline Honda Keihin CB600F/CBR600F PC41 (256 KiB M32R, 38770-MGM-D11) inspect, verify, build, or XDF export",
+    )
+    hmgm_sub = hmgm_cmd.add_subparsers(dest="honda_keihin_mgm_action", required=True)
+
+    hmgm_inspect = hmgm_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CB600F/CBR600F PC41 256 KiB .bin"
+    )
+    hmgm_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hmgm_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmgm_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmgm_verify = hmgm_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flag, (sw_id, ecm_id), M32R code words, and MS0/MS1 pointer pairs",
+    )
+    hmgm_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hmgm_build = hmgm_sub.add_parser(
+        "build",
+        help="apply bounded JSON MS0/MS1 edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmgm_build.add_argument("path", help="source local 256 KiB .bin path")
+    hmgm_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmgm_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmgm_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmgm_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmgm_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hmgm_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmgm_xdf = hmgm_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified MS0/MS1 addresses",
+    )
+    hmgm_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hmgm_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmgm_xdf.add_argument("--title", help="optional XDF definition title")
+    hmgm_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmgj_cmd = commands.add_parser(
+        "honda-keihin-mgj",
+        help="offline Honda Keihin CBF1000F SC64 (256 KiB M32R, 38770-MGJ-D02) inspect, verify, build, or XDF export",
+    )
+    hmgj_sub = hmgj_cmd.add_subparsers(dest="honda_keihin_mgj_action", required=True)
+
+    hmgj_inspect = hmgj_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CBF1000F SC64 256 KiB .bin"
+    )
+    hmgj_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hmgj_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmgj_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmgj_verify = hmgj_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flag, (sw_id, ecm_id), erased gaps, and M32R code words",
+    )
+    hmgj_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hmgj_build = hmgj_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmgj_build.add_argument("path", help="source local 256 KiB .bin path")
+    hmgj_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmgj_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmgj_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmgj_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmgj_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hmgj_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmgj_xdf = hmgj_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified direct-addressed tables",
+    )
+    hmgj_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hmgj_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmgj_xdf.add_argument("--title", help="optional XDF definition title")
+    hmgj_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmen_cmd = commands.add_parser(
+        "honda-keihin-men",
+        help="offline Honda Keihin CRF450R PE05 (256 KiB half-populated M32R, 38770-MEN-E21) inspect, verify, build, or XDF export",
+    )
+    hmen_sub = hmen_cmd.add_subparsers(dest="honda_keihin_men_action", required=True)
+
+    hmen_inspect = hmen_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin CRF450R PE05 256 KiB .bin"
+    )
+    hmen_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hmen_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmen_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmen_verify = hmen_sub.add_parser(
+        "verify",
+        help="verify envelope, 3-region boot/code/cal sums, upper 0xFF half, bypass flag, SW ID, and M32R code words",
+    )
+    hmen_verify.add_argument("path", help="local 256 KiB .bin path")
+
+    hmen_build = hmen_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (boot & [0x4000,0xD000) code read-only)",
+    )
+    hmen_build.add_argument("path", help="source local 256 KiB .bin path")
+    hmen_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmen_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmen_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmen_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmen_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (boot & code read-only)",
+    )
+    hmen_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmen_xdf = hmen_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M32R-verified active MS0 tables",
+    )
+    hmen_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hmen_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmen_xdf.add_argument("--title", help="optional XDF definition title")
+    hmen_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmkh_cmd = commands.add_parser(
+        "honda-keihin-mkh",
+        help="offline Honda Keihin X-ADV 750 RC95 (512 KiB MPC560x, 38770-MKH-D42) inspect, verify, build, or XDF export",
+    )
+    hmkh_sub = hmkh_cmd.add_subparsers(dest="honda_keihin_mkh_action", required=True)
+
+    hmkh_inspect = hmkh_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin X-ADV 750 RC95 512 KiB .bin"
+    )
+    hmkh_inspect.add_argument("path", help="local 512 KiB .bin path")
+    hmkh_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmkh_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hmkh_verify = hmkh_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flags, SW ID, pads, pointer tables, and MPC560x VLE code words",
+    )
+    hmkh_verify.add_argument("path", help="local 512 KiB .bin path")
+
+    hmkh_build = hmkh_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmkh_build.add_argument("path", help="source local 512 KiB .bin path")
+    hmkh_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmkh_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmkh_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmkh_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmkh_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hmkh_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hmkh_xdf = hmkh_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from MPC560x VLE-verified tables",
+    )
+    hmkh_xdf.add_argument("path", help="source local 512 KiB .bin path")
+    hmkh_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmkh_xdf.add_argument("--title", help="optional XDF definition title")
+    hmkh_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hmjm_cmd = commands.add_parser(
+        "honda-keihin-mjm",
+        help="offline Honda Keihin VFR800F RC79 (512 KiB MPC560x, 38770-MJM-D14) inspect, verify, build, or XDF export",
+    )
+    hmjm_sub = hmjm_cmd.add_subparsers(dest="honda_keihin_mjm_action", required=True)
+    hmjm_inspect = hmjm_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin VFR800F RC79 512 KiB .bin"
+    )
+    hmjm_inspect.add_argument("path", help="local 512 KiB .bin path")
+    hmjm_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hmjm_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+    hmjm_verify = hmjm_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flags, SW ID, ECMID, pointer tables, and MPC560x VLE code words",
+    )
+    hmjm_verify.add_argument("path", help="local 512 KiB .bin path")
+    hmjm_build = hmjm_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hmjm_build.add_argument("path", help="source local 512 KiB .bin path")
+    hmjm_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hmjm_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hmjm_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hmjm_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hmjm_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hmjm_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    hmjm_xdf = hmjm_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from MPC560x VLE-verified VFR800F tables",
+    )
+    hmjm_xdf.add_argument("path", help="source local 512 KiB .bin path")
+    hmjm_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hmjm_xdf.add_argument("--title", help="optional XDF definition title")
+    hmjm_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hk61_cmd = commands.add_parser(
+        "honda-keihin-k61",
+        help="offline Honda Keihin BeAT POP eSP (256 KiB MPC560x, 30400-K61-601) inspect, verify, build, or XDF export",
+    )
+    hk61_sub = hk61_cmd.add_subparsers(dest="honda_keihin_k61_action", required=True)
+    hk61_inspect = hk61_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin BeAT POP eSP 256 KiB .bin"
+    )
+    hk61_inspect.add_argument("path", help="local 256 KiB .bin path")
+    hk61_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hk61_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+    hk61_verify = hk61_sub.add_parser(
+        "verify",
+        help="verify envelope, boot/app sums, bypass flags, SW ID, pads, and MPC560x VLE code words",
+    )
+    hk61_verify.add_argument("path", help="local 256 KiB .bin path")
+    hk61_build = hk61_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hk61_build.add_argument("path", help="source local 256 KiB .bin path")
+    hk61_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hk61_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hk61_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hk61_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hk61_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hk61_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    hk61_xdf = hk61_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from MPC560x VLE-verified BeAT POP tables",
+    )
+    hk61_xdf.add_argument("path", help="source local 256 KiB .bin path")
+    hk61_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hk61_xdf.add_argument("--title", help="optional XDF definition title")
+    hk61_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hh8c_cmd = commands.add_parser(
+        "honda-keihin-h8c",
+        help="offline Honda Keihin small-bike H8/300H (56 KiB, 6 IDs) inspect, verify, build, or XDF export",
+    )
+    hh8c_sub = hh8c_cmd.add_subparsers(dest="honda_keihin_h8c_action", required=True)
+    hh8c_inspect = hh8c_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin H8/300H 56 KiB .bin"
+    )
+    hh8c_inspect.add_argument("path", help="local 56 KiB .bin path")
+    hh8c_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hh8c_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+    hh8c_verify = hh8c_sub.add_parser(
+        "verify",
+        help="verify envelope, checksum, SW ID, axes, and H8/300H code-word anchors",
+    )
+    hh8c_verify.add_argument("path", help="local 56 KiB .bin path")
+    hh8c_build = hh8c_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy",
+    )
+    hh8c_build.add_argument("path", help="source local 56 KiB .bin path")
+    hh8c_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hh8c_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hh8c_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hh8c_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hh8c_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale",
+    )
+    hh8c_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    hh8c_xdf = hh8c_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from H8/300H-verified tables",
+    )
+    hh8c_xdf.add_argument("path", help="source local 56 KiB .bin path")
+    hh8c_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hh8c_xdf.add_argument("--title", help="optional XDF definition title")
+    hh8c_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hm16_cmd = commands.add_parser(
+        "honda-keihin-m16c",
+        help="offline Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 22 IDs) inspect, verify, build, or XDF export",
+    )
+    hm16_sub = hm16_cmd.add_subparsers(dest="honda_keihin_m16c_action", required=True)
+    hm16_inspect = hm16_sub.add_parser(
+        "inspect", help="read-only inspection of a Honda Keihin M16C/R8C 48/64/96 KiB .bin"
+    )
+    hm16_inspect.add_argument("path", help="local 48/64/96 KiB .bin path")
+    hm16_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hm16_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+    hm16_verify = hm16_sub.add_parser(
+        "verify",
+        help="verify envelope, 8 KiB boot/app checksums, bypass flags, SW ID, axes, and M16C opcode anchors",
+    )
+    hm16_verify.add_argument("path", help="local 48/64/96 KiB .bin path")
+    hm16_build = hm16_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a honda_keihin-repaired offline copy (bootloader read-only)",
+    )
+    hm16_build.add_argument("path", help="source local 48/64/96 KiB .bin path")
+    hm16_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hm16_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hm16_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hm16_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hm16_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose checksum byte is stale (bootloader read-only)",
+    )
+    hm16_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    hm16_xdf = hm16_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from M16C/R8C-verified tables",
+    )
+    hm16_xdf.add_argument("path", help="source local 48/64/96 KiB .bin path")
+    hm16_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hm16_xdf.add_argument("--title", help="optional XDF definition title")
+    hm16_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
     hd_cmd = commands.add_parser(
         "harley-delphi",
         help="offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori inspect, verify, build, extract-raw, or XDF export",
@@ -385,10 +1107,10 @@ def build_parser() -> argparse.ArgumentParser:
         "inspect", help="read-only inspection (VIN slot and opaque config pages are never read)"
     )
     hd_inspect.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
-    hd_inspect.add_argument("--map", dest="map_name", help="include full grid for one map (CAN 617/621)")
+    hd_inspect.add_argument("--map", dest="map_name", help="include full grid for one map (editable CAN/J1850 profiles)")
     hd_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
 
-    hd_verify = hd_sub.add_parser("verify", help="verify headers, per-block u16be checksums, and CAN 617/621 layout")
+    hd_verify = hd_sub.add_parser("verify", help="verify headers, per-block u16be checksums, and CAN/J1850 layouts")
     hd_verify.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
 
     hd_build = hd_sub.add_parser(
@@ -579,7 +1301,183 @@ def build_parser() -> argparse.ArgumentParser:
     whex_xdf.add_argument("--out-dir", required=True, help="destination directory for .bin and .xdf")
     whex_xdf.add_argument("--title", help="optional XDF definition title")
     whex_xdf.add_argument("--force", action="store_true", help="overwrite existing .bin/.xdf files")
+
+    ec = commands.add_parser(
+        "ecu-checksum",
+        help="offline multi-brand ECU image checksum list, inspect, verify, or opt-in repair",
+    )
+    ec_sub = ec.add_subparsers(dest="ec_action", required=True)
+
+    ec_sub.add_parser("list", help="list registered in-image, verify-only, and program-frame checksum families")
+
+    ec_inspect = ec_sub.add_parser(
+        "inspect",
+        help="inspect a local ECU image (raw .bin, TuneECU .hex, or Centurion .ori) without writing",
+    )
+    ec_inspect.add_argument("path", help="local image path")
+    ec_inspect.add_argument("--family", default="auto", help="checksum family id (default: auto)")
+    ec_inspect.add_argument(
+        "--repair-mode",
+        default="update",
+        choices=("update", "keep"),
+        help="repair proposal mode ('keep' is explicit opt-in for --family bosch_mg1 only)",
+    )
+
+    ec_verify = ec_sub.add_parser(
+        "verify",
+        help="verify a local ECU image (exit 0 when matched and all checksums pass, 1 otherwise)",
+    )
+    ec_verify.add_argument("path", help="local image path")
+    ec_verify.add_argument("--family", default="auto", help="checksum family id (default: auto)")
+
+    ec_repair = ec_sub.add_parser(
+        "repair",
+        help="write a checksum-repaired offline copy for an explicit repairable family (never in place)",
+    )
+    ec_repair.add_argument("path", help="source local image path")
+    ec_repair.add_argument("--family", required=True, help="explicit repairable checksum family id")
+    ec_repair.add_argument("--out", required=True, help="destination file path (must differ from source)")
+    ec_repair.add_argument(
+        "--repair-mode",
+        default="update",
+        choices=("update", "keep"),
+        help="repair mode ('keep' is explicit opt-in for --family bosch_mg1 only)",
+    )
+    ec_repair.add_argument("--manifest", help="optional destination JSON manifest path")
+    ec_repair.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    ec_repair.add_argument("--force", action="store_true", help="overwrite existing --out/--manifest")
     return parser
+
+
+def _run_ecu_checksum(args: argparse.Namespace) -> int:
+    import hashlib
+    import json
+    import os
+    from pathlib import Path
+    from typing import Any
+
+    from . import ecu_image_checksums as cs
+    from .ecu_tune import _read_stable
+    from .triumph_keihin_tune import _write_output
+
+    if args.ec_action == "list":
+        payload: dict[str, Any] = {
+            "families": list(cs.VERIFIERS),
+            "verify_only_families": list(cs.VERIFY_ONLY),
+            "program_frame_checks": list(cs.PROGRAM_FRAME_CHECKS),
+            "repair_modes": {"bosch_mg1": list(cs.BOSCH_MG1_REPAIR_MODES)},
+            "metadata": cs.ALGORITHM_METADATA,
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=True))
+        return 0
+
+    try:
+        abs_src = os.path.abspath(args.path)
+        family = str(args.family or "auto").strip()
+        repair_mode = str(getattr(args, "repair_mode", "update") or "update").strip()
+
+        if args.ec_action == "repair":
+            if family in cs.VERIFY_ONLY:
+                raise ValueError(f"{family} is verify-only; checksum repair is not supported")
+            if not family or family == "auto" or family not in cs.REPAIRERS:
+                raise ValueError(f"an explicit repairable --family is required (got {family!r})")
+
+        data = _read_stable(Path(abs_src))
+        src_sha = hashlib.sha256(data).hexdigest()
+        matches = cs.inspect_and_propose(data, algorithm=family, repair_mode=repair_mode)
+
+        if args.ec_action in ("inspect", "verify"):
+            out_payload: dict[str, Any] = {
+                "writes_file": False,
+                "source": {"path": abs_src, "sha256": src_sha, "bytes": len(data)},
+                "families": list(cs.VERIFIERS),
+                "verify_only_families": list(cs.VERIFY_ONLY),
+                "matches": matches,
+            }
+            print(json.dumps(out_payload, indent=2, ensure_ascii=True))
+            if args.ec_action == "verify":
+                return 0 if matches and all(m.get("ok") for m in matches) else 1
+            return 0
+
+        expected = args.expected_source_sha256
+        if expected is not None and expected.strip().lower() != src_sha:
+            raise ValueError("source image SHA-256 mismatch; inspect the image again")
+
+        match = next((m for m in matches if m["family"] == family), None)
+        if match is None or not match.get("repaired_ok") or not match.get("output_sha256"):
+            detail = match.get("repair_error") if match else None
+            msg = (
+                f"image is not recognised as repairable {family}: {detail}"
+                if detail
+                else f"image is not recognised as repairable {family}"
+            )
+            raise ValueError(msg)
+        if not match.get("byte_changes"):
+            raise ValueError(f"image already satisfies {family} checksum; no repair needed")
+
+        abs_out = os.path.abspath(args.out)
+        real_src = os.path.realpath(abs_src)
+        real_out = os.path.realpath(abs_out)
+        if real_out == real_src:
+            raise ValueError("refusing to overwrite the source image in place")
+
+        dst = Path(abs_out)
+        man: Path | None = None
+        if args.manifest is not None:
+            abs_man = os.path.abspath(args.manifest)
+            real_man = os.path.realpath(abs_man)
+            if real_man in (real_src, real_out):
+                raise ValueError("--manifest must differ from both source and --out")
+            man = Path(abs_man)
+            if man.is_symlink():
+                raise ValueError(f"refusing to write manifest through symlink: {man}")
+            if man.exists() and man.is_dir():
+                raise ValueError(f"manifest path is a directory: {man}")
+            if not args.force and man.exists():
+                raise ValueError(f"manifest path already exists: {man}")
+
+        repaired = cs.repair_with_mode(family, data, repair_mode)
+        out_hash = hashlib.sha256(repaired).hexdigest()
+        if out_hash != match["output_sha256"]:
+            raise ValueError("repaired output verification failed")
+
+        manifest: dict[str, Any] = {
+            "schema": "guzzionboard.ecu-checksum-repair/v1",
+            "research_only": True,
+            "flash_ready": False,
+            "family": family,
+            "label": match["label"],
+            "tested": match["tested"],
+            "warning": f"Not flash-ready: {match['caveat']}",
+            "source": {"path": abs_src, "sha256": src_sha, "bytes": len(data)},
+            "byte_changes": match["byte_changes"],
+            "output_sha256": out_hash,
+            "upstream_source": match["source"],
+        }
+        if family == "bosch_mg1":
+            manifest["repair_mode"] = repair_mode
+
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        _write_output(dst, repaired, force=args.force)
+
+        result: dict[str, Any] = {
+            "writes_file": True,
+            "output_path": str(dst),
+            "manifest": manifest,
+        }
+        if man is not None:
+            man.parent.mkdir(parents=True, exist_ok=True)
+            _write_output(
+                man,
+                (json.dumps(manifest, indent=2, ensure_ascii=True) + "\n").encode("utf-8"),
+                force=args.force,
+            )
+            result["manifest_path"] = str(man)
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    except (ValueError, OSError) as exc:
+        print(f"ECU checksum command failed: {exc}", file=sys.stderr)
+        return 2
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -983,6 +1881,771 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
+    if args.command == "honda-keihin-k64":
+        import json
+        import os
+
+        from . import honda_keihin_k64 as hk64_mod
+        from . import honda_keihin_k64_tune as hk64t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_k64_action == "inspect":
+                result = hk64t.inspect_honda_keihin_k64(abs_path, args.map_name)
+                if args.text:
+                    print(hk64_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_k64_action == "verify":
+                result = hk64t.verify_honda_keihin_k64(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_k64_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hk64t.preview_honda_keihin_k64_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hk64t.write_honda_keihin_k64_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hk64t.export_honda_keihin_k64_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin K64 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mkf":
+        import json
+        import os
+
+        from . import honda_keihin_mkf as hmkf_mod
+        from . import honda_keihin_mkf_tune as hmkft
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mkf_action == "inspect":
+                result = hmkft.inspect_honda_keihin_mkf(abs_path, args.map_name)
+                if args.text:
+                    print(hmkf_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mkf_action == "verify":
+                result = hmkft.verify_honda_keihin_mkf(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mkf_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmkft.preview_honda_keihin_mkf_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmkft.write_honda_keihin_mkf_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmkft.export_honda_keihin_mkf_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MKF command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mge":
+        import json
+        import os
+
+        from . import honda_keihin_mge as hmge_mod
+        from . import honda_keihin_mge_tune as hmget
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mge_action == "inspect":
+                result = hmget.inspect_honda_keihin_mge(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmge_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mge_action == "verify":
+                result = hmget.verify_honda_keihin_mge(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mge_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmget.preview_honda_keihin_mge_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmget.write_honda_keihin_mge_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmget.export_honda_keihin_mge_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MGE command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-sc59":
+        import json
+        import os
+
+        from . import honda_keihin_sc59 as hsc59_mod
+        from . import honda_keihin_sc59_tune as hsc59t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_sc59_action == "inspect":
+                result = hsc59t.inspect_honda_keihin_sc59(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hsc59_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_sc59_action == "verify":
+                result = hsc59t.verify_honda_keihin_sc59(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_sc59_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hsc59t.preview_honda_keihin_sc59_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hsc59t.write_honda_keihin_sc59_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hsc59t.export_honda_keihin_sc59_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin SC59 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-sc57":
+        import json
+        import os
+
+        from . import honda_keihin_sc57 as hsc57_mod
+        from . import honda_keihin_sc57_tune as hsc57t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_sc57_action == "inspect":
+                result = hsc57t.inspect_honda_keihin_sc57(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hsc57_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_sc57_action == "verify":
+                result = hsc57t.verify_honda_keihin_sc57(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_sc57_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hsc57t.preview_honda_keihin_sc57_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hsc57t.write_honda_keihin_sc57_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hsc57t.export_honda_keihin_sc57_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin SC57 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-cbr600rr":
+        import json
+        import os
+
+        from . import honda_keihin_cbr600rr as hcbr600_mod
+        from . import honda_keihin_cbr600rr_tune as hcbr600t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_cbr600rr_action == "inspect":
+                result = hcbr600t.inspect_honda_keihin_cbr600rr(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hcbr600_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_cbr600rr_action == "verify":
+                result = hcbr600t.verify_honda_keihin_cbr600rr(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_cbr600rr_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hcbr600t.preview_honda_keihin_cbr600rr_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hcbr600t.write_honda_keihin_cbr600rr_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hcbr600t.export_honda_keihin_cbr600rr_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin CBR600RR command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-cb650":
+        import json
+        import os
+
+        from . import honda_keihin_cb650 as hcb650_mod
+        from . import honda_keihin_cb650_tune as hcb650t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_cb650_action == "inspect":
+                result = hcb650t.inspect_honda_keihin_cb650(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hcb650_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_cb650_action == "verify":
+                result = hcb650t.verify_honda_keihin_cb650(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_cb650_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hcb650t.preview_honda_keihin_cb650_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hcb650t.write_honda_keihin_cb650_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hcb650t.export_honda_keihin_cb650_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin CB650 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-cb500":
+        import json
+        import os
+
+        from . import honda_keihin_cb500 as hcb500_mod
+        from . import honda_keihin_cb500_tune as hcb500t
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_cb500_action == "inspect":
+                result = hcb500t.inspect_honda_keihin_cb500(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hcb500_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_cb500_action == "verify":
+                result = hcb500t.verify_honda_keihin_cb500(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_cb500_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hcb500t.preview_honda_keihin_cb500_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hcb500t.write_honda_keihin_cb500_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hcb500t.export_honda_keihin_cb500_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin CB500 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mfn":
+        import json
+        import os
+
+        from . import honda_keihin_mfn as hmfn_mod
+        from . import honda_keihin_mfn_tune as hmfnt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mfn_action == "inspect":
+                result = hmfnt.inspect_honda_keihin_mfn(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmfn_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mfn_action == "verify":
+                result = hmfnt.verify_honda_keihin_mfn(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mfn_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmfnt.preview_honda_keihin_mfn_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmfnt.write_honda_keihin_mfn_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmfnt.export_honda_keihin_mfn_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MFN command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mgm":
+        import json
+        import os
+
+        from . import honda_keihin_mgm as hmgm_mod
+        from . import honda_keihin_mgm_tune as hmgmt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mgm_action == "inspect":
+                result = hmgmt.inspect_honda_keihin_mgm(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmgm_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mgm_action == "verify":
+                result = hmgmt.verify_honda_keihin_mgm(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mgm_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmgmt.preview_honda_keihin_mgm_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmgmt.write_honda_keihin_mgm_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmgmt.export_honda_keihin_mgm_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MGM command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mgj":
+        import json
+        import os
+
+        from . import honda_keihin_mgj as hmgj_mod
+        from . import honda_keihin_mgj_tune as hmgjt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mgj_action == "inspect":
+                result = hmgjt.inspect_honda_keihin_mgj(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmgj_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mgj_action == "verify":
+                result = hmgjt.verify_honda_keihin_mgj(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mgj_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmgjt.preview_honda_keihin_mgj_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmgjt.write_honda_keihin_mgj_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmgjt.export_honda_keihin_mgj_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MGJ command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-men":
+        import json
+        import os
+
+        from . import honda_keihin_men as hmen_mod
+        from . import honda_keihin_men_tune as hment
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_men_action == "inspect":
+                result = hment.inspect_honda_keihin_men(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmen_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_men_action == "verify":
+                result = hment.verify_honda_keihin_men(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_men_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hment.preview_honda_keihin_men_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hment.write_honda_keihin_men_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hment.export_honda_keihin_men_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MEN command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-keihin-mkh":
+        import json
+        import os
+
+        from . import honda_keihin_mkh as hmkh_mod
+        from . import honda_keihin_mkh_tune as hmkht
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_keihin_mkh_action == "inspect":
+                result = hmkht.inspect_honda_keihin_mkh(abs_path, map_name=args.map_name)
+                if args.text:
+                    print(hmkh_mod.format_report(result))
+                    return 0
+            elif args.honda_keihin_mkh_action == "verify":
+                result = hmkht.verify_honda_keihin_mkh(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_keihin_mkh_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hmkht.preview_honda_keihin_mkh_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hmkht.write_honda_keihin_mkh_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hmkht.export_honda_keihin_mkh_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin MKH command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command in (
+        "honda-keihin-mjm",
+        "honda-keihin-k61",
+        "honda-keihin-h8c",
+        "honda-keihin-m16c",
+    ):
+        import importlib
+        import json
+        import os
+
+        fam = args.command.rsplit("-", 1)[1]
+        core = importlib.import_module(f".honda_keihin_{fam}", __package__)
+        tune = importlib.import_module(f".honda_keihin_{fam}_tune", __package__)
+        action = getattr(args, f"honda_keihin_{fam}_action")
+        abs_path = os.path.abspath(args.path)
+        try:
+            if action == "inspect":
+                result = getattr(tune, f"inspect_honda_keihin_{fam}")(
+                    abs_path, map_name=args.map_name
+                )
+                if args.text:
+                    print(core.format_report(result))
+                    return 0
+            elif action == "verify":
+                result = getattr(tune, f"verify_honda_keihin_{fam}")(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = getattr(tune, f"preview_honda_keihin_{fam}_build")(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = getattr(tune, f"write_honda_keihin_{fam}_file")(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = getattr(tune, f"export_honda_keihin_{fam}_xdf")(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Keihin {fam.upper()} command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
     if args.command == "harley-delphi":
         import json
         import os
@@ -1261,6 +2924,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0
+    if args.command == "ecu-checksum":
+        return _run_ecu_checksum(args)
     if args.desktop or args.selftest:
         # Both live in the desktop module, which owns the window, the export
         # folder and the installation checks. Imported here so the browser

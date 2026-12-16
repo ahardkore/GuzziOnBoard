@@ -642,3 +642,239 @@ def test_api_and_cli_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     jout = tmp_path / "cli_j1850_out.ori"
     assert cli_main(["harley-delphi", "build", str(jsrc), "--edits", json.dumps(jedits), "--out", str(jout)]) == 0
     assert hd.verify_image(jout.read_bytes()).ok
+
+
+def _build_j1850_early_flash(
+    ver: int = 105,
+    cal_id: str = "BHB10503-000",
+    *,
+    populate_maps: bool = True,
+) -> bytes:
+    flash = bytearray(hd.J1850_EARLY_FLASH_SIZE)
+    flash[0] = 0x02
+    flash[3:7] = hd.FLAGS_BLK1
+    flash[7] = ver
+    id_bytes = cal_id.encode("ascii").ljust(12, b" ")
+    flash[8:20] = id_bytes
+    flash[20:32] = id_bytes
+
+    if populate_maps and ver in hd.J1850_PROFILES and hd.J1850_PROFILES[ver].is_early_j1850:
+        prof = hd.J1850_PROFILES[ver]
+        m = prof.map_by_name
+        for d_off, zp, ny, yp, nx, xp in prof.early_descriptors:
+            struct.pack_into(">HBHBH", flash, d_off, zp, ny, yp, nx, xp)
+        for b_off, val in prof.early_byte_anchors:
+            flash[b_off] = val
+        assert prof.rpm_pre_desc is not None
+        p_off, p_cnt = prof.rpm_pre_desc
+        struct.pack_into(f">{p_cnt}H", flash, p_off, 1250, 701, 431, 293, 218, 169, 133)
+        assert prof.early_zero_words is not None
+        z_off, z_cnt = prof.early_zero_words
+        struct.pack_into(f">{z_cnt}H", flash, z_off, *([0] * z_cnt))
+        assert prof.early_marker is not None
+        struct.pack_into(">H", flash, prof.early_marker[0], prof.early_marker[1])
+
+        afr_x = [26, 53, 80, 108, 121, 135, 148, 162, 175, 189, 216] + [243] * 6
+        afr_y = [750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000]
+        assert m["main_fuel_ratio"].x_offset is not None and m["main_fuel_ratio"].y_offset is not None
+        flash[m["main_fuel_ratio"].x_offset : m["main_fuel_ratio"].x_offset + 17] = bytes(afr_x)
+        struct.pack_into(">17H", flash, m["main_fuel_ratio"].y_offset, *afr_y)
+        for r in range(17):
+            for c in range(17):
+                flash[m["main_fuel_ratio"].z_offset + r * 17 + c] = 132 if c < 12 else 151
+
+        ve_x = [0, 5, 11, 16, 22, 33, 44, 55, 66, 88, 132, 176] + [220] * 5
+        ve_y = [750, 1000, 1125, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500] + [7000] * 13
+        assert m["ve_front_tps"].x_offset is not None and m["ve_front_tps"].y_offset is not None
+        flash[m["ve_front_tps"].x_offset : m["ve_front_tps"].x_offset + 17] = bytes(ve_x)
+        struct.pack_into(">31H", flash, m["ve_front_tps"].y_offset, *ve_y)
+        for r in range(19):
+            for c in range(13):
+                flash[m["ve_front_tps"].z_offset + r * 17 + c] = 150 + (c % 5)
+                flash[m["ve_rear_tps"].z_offset + r * 17 + c] = 155 + (c % 5)
+
+        spk_x = [13, 26, 53, 80, 108, 135, 162, 189, 216, 230] + [243] * 7
+        spk_y = [750, 1000, 1250, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 7000]
+        assert m["spark_front"].x_offset is not None and m["spark_front"].y_offset is not None
+        flash[m["spark_front"].x_offset : m["spark_front"].x_offset + 17] = bytes(spk_x)
+        struct.pack_into(">17H", flash, m["spark_front"].y_offset, *spk_y)
+        for i in range(17 * 17):
+            flash[m["spark_front"].z_offset + i] = 104
+            flash[m["spark_rear"].z_offset + i] = 108
+
+        struct.pack_into(">4H", flash, m["rpm_limit_front"].z_offset, 6500, 6400, 8000, 8000)
+        struct.pack_into(">4H", flash, m["rpm_limit_rear"].z_offset, 6700, 6600, 8000, 8000)
+
+    # Boot markers & reset vector (CPU12 0xF7FB..0xF804 & 0xFFFE)
+    flash[hd.J1850_EARLY_BOOT_MAGIC_A : hd.J1850_EARLY_BOOT_MAGIC_A + 4] = b"\x00\x8f\x4c\xd8"
+    flash[hd.J1850_EARLY_BOOT_SENTINEL_OFF] = hd.BLOCK_TAIL_SENTINEL
+    flash[hd.J1850_EARLY_BOOT_HEADER_OFF] = 0x01
+    flash[hd.J1850_EARLY_BOOT_MAGIC_B : hd.J1850_EARLY_BOOT_MAGIC_B + 4] = b"\x00\x8f\x4c\xd8"
+    struct.pack_into(">H", flash, hd.J1850_EARLY_RESET_VEC_OFF, 0xF81E)
+
+    # Positive u16be byte sum at +1 (CPU12 ROM 0xF62F..0xF66B)
+    cs_val = sum(flash[3:]) & 0xFFFF
+    struct.pack_into(">H", flash, 1, cs_val)
+    return bytes(flash)
+
+
+def _build_j1850_early_ori(ver: int = 105, cal_id: str = "BHB10503-000", *, populate_maps: bool = True) -> bytes:
+    hdr = _make_ori_header(hdr_id=float(ver), fmt_ver=3.0, magic=b"Delphi ")
+    prefix = bytearray(hd.J1850_EARLY_FILL_WORD * (hd.J1850_EARLY_PREFIX_SIZE // 2))
+    # Synthetic EEPROM PN/VIN sentinels at [0x0920, 0x0939) & opaque marker in [0x0900, 0x0D00)
+    prefix[0x0920:0x0928] = b"99999-99"
+    prefix[0x0928 : 0x0928 + len(FAKE_VIN_SENTINEL)] = FAKE_VIN_SENTINEL
+    prefix[0x0A00 : 0x0A00 + len(FAKE_CLOW_SENTINEL)] = FAKE_CLOW_SENTINEL
+    trailer = b"\xff" * hd.J1850_EARLY_TRAILER_SIZE
+    flash = _build_j1850_early_flash(ver=ver, cal_id=cal_id, populate_maps=populate_maps)
+    return hdr + bytes(b ^ hd.ORI_XOR_KEY for b in bytes(prefix) + flash + trailer)
+
+
+def test_j1850_early_verify_privacy_edit_proposals_and_xdf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    flash = _build_j1850_early_flash()
+    ori = _build_j1850_early_ori()
+    assert len(flash) == hd.J1850_EARLY_FLASH_SIZE == 0x8000
+    assert len(ori) == hd.J1850_EARLY_ORI_SIZE == 65904
+
+    for payload, exp_fmt, exp_cs_off in (
+        (ori, "centurion-j1850-early-ori", hd.ORI_HEADER_SIZE + hd.J1850_EARLY_PREFIX_SIZE + 1),
+        (flash, "raw-j1850-early", 1),
+    ):
+        rep = hd.verify_image(payload)
+        assert rep.ok and rep.checksum_ok and rep.repairable and rep.editable and rep.layout_ok
+        assert rep.fmt == exp_fmt and rep.bus == "j1850" and rep.cal_version == 105
+        assert rep.cal_id == "BHB10503-000" and len(rep.blocks) == 1
+        assert rep.blocks[0].file_offset == exp_cs_off
+        assert rep.blocks[0].stored == sum(flash[3:]) & 0xFFFF
+
+        # Verify positive checksum record in ecu_image_checksums
+        rec = cs.verify_harley_delphi(payload)
+        assert rec is not None and rec["ok"] and rec["checksum_offset"] == exp_cs_off
+        assert rec["checksum_spans"] == [(exp_cs_off, 2)]
+
+        # Inspection never leaks header VIN, EEPROM VIN, or opaque markers
+        info = hd.inspect_image(payload, map_name="rpm_limit_front")
+        blob = json.dumps(info).encode("utf-8") + hd.format_report(info).encode("utf-8")
+        for sentinel in (FAKE_VIN_SENTINEL, FAKE_CLOW_SENTINEL, b"99999-99"):
+            assert sentinel not in blob
+        assert info["map_count"] == 7
+
+        # No-op build is byte-identical
+        noop = hd.apply_edits(payload, [])
+        assert noop.byte_identical_to_source and noop.output_bytes == payload
+
+        # Bounded edits: scale VE (zero padding stays 0), offset spark, cell rev limits
+        edits = [
+            {"kind": "scale", "map": "ve_front_tps", "pct": 5.0},
+            {"kind": "offset", "map": "spark_rear", "delta_raw": -4},
+            {"kind": "cell", "map": "rpm_limit_front", "row": 0, "col": 0, "raw": 6600},
+            {"kind": "cell", "map": "rpm_limit_rear", "row": 0, "col": 1, "raw": 6650},
+        ]
+        res = hd.apply_edits(payload, edits)
+        assert not res.byte_identical_to_source and res.edits_applied == 4
+        assert hd.verify_image(res.output_bytes).ok
+        # Adjacent high-mode [8000, 8000] words and zero-padded VE row 19 untouched
+        after_parsed = hd.parse_image(res.output_bytes)
+        assert struct.unpack_from(">HH", after_parsed.cal, 0x0AB8) == (8000, 8000)
+        assert struct.unpack_from(">HH", after_parsed.cal, 0x0AC0) == (8000, 8000)
+        assert after_parsed.cal[0x01CA + 19 * 17 : 0x01CA + 20 * 17] == b"\x00" * 17
+
+        # Post-edit cut < resume and set_all/set_scalar refused
+        with pytest.raises(hd.HarleyDelphiError, match="cut RPM"):
+            hd.apply_edits(payload, [{"kind": "cell", "map": "rpm_limit_front", "row": 0, "col": 0, "raw": 6300}])
+        with pytest.raises(hd.HarleyDelphiError, match="not supported"):
+            hd.apply_edits(payload, [{"kind": "set_all", "rpm": 6200}])
+        with pytest.raises(hd.HarleyDelphiError, match="not supported"):
+            hd.apply_edits(payload, [{"kind": "set_scalar", "rpm": 6200}])
+
+        # XDF export parses cleanly via maps.XdfFile.from_string
+        xdf_text = hd.export_xdf(payload)
+        assert "0x8000..0xFFFF" in xdf_text and "sum(bytes[3:])" in xdf_text
+        parsed_xdf = maps.XdfFile.from_string(xdf_text)
+        assert len(parsed_xdf.tables) == 7
+        by_title = {t.title: t for t in parsed_xdf.tables}
+        assert by_title["rpm_limit_front"].embedded is not None
+        assert by_title["rpm_limit_rear"].embedded is not None
+        assert by_title["rpm_limit_front"].values(
+            flash, by_title["rpm_limit_front"].embedded.address, little_endian=False
+        ) == [[6500.0, 6400.0]]
+        assert by_title["rpm_limit_rear"].values(
+            flash, by_title["rpm_limit_rear"].embedded.address, little_endian=False
+        ) == [[6700.0, 6600.0]]
+
+    # extract-raw strips header + EEPROM/VIN prefix + 0xFF trailer
+    _, extracted = hd.extract_raw_calibration(ori)
+    assert extracted == flash
+    assert FAKE_VIN_SENTINEL not in extracted and FAKE_CLOW_SENTINEL not in extracted
+
+    # Proposals allowed only inside calibration [0x0020, 0x1600)
+    base_flash_off = hd.ORI_HEADER_SIZE + hd.J1850_EARLY_PREFIX_SIZE
+    cand_ok = bytearray(ori)
+    cand_ok[base_flash_off + 0x0500] ^= 0x01
+    props = [p for p in cs.proposals(ori, bytes(cand_ok)) if p["family"] == "harley_delphi"]
+    assert props
+    repaired = cs.repair_harley_delphi(bytes(cand_ok))
+    assert hd.verify_image(repaired).ok
+    for bad_pos in (
+        0x10,  # Centurion header
+        hd.ORI_HEADER_SIZE + 0x0930,  # EEPROM VIN slot
+        base_flash_off + 0x0005,  # flash header flags
+        base_flash_off + hd.J1850_EARLY_CAL_END,  # start of read-only code/vectors
+        base_flash_off + 0x77FF,  # boot sentinel
+        len(ori) - 1,  # 0xFF trailer
+    ):
+        cand_bad = bytearray(ori)
+        cand_bad[bad_pos] ^= 0x01
+        assert not any(p["family"] == "harley_delphi" for p in cs.proposals(ori, bytes(cand_bad))), hex(bad_pos)
+
+    # Structural / layout tamper refusals
+    for desc_off in (0x0173, 0x03D9, 0x062A, 0x0786, 0x0B17):
+        bad = bytearray(flash)
+        bad[desc_off + 2] ^= 0x01
+        struct.pack_into(">H", bad, 1, sum(bad[3:]) & 0xFFFF)
+        rep = hd.verify_image(bytes(bad))
+        assert rep.ok and rep.repairable and not rep.editable
+
+    for off in (0x0172, 0x0629, 0x0B16, 0x0AC4, 0x0AAA):
+        bad = bytearray(flash)
+        bad[off] ^= 0x01
+        struct.pack_into(">H", bad, 1, sum(bad[3:]) & 0xFFFF)
+        assert not hd.verify_image(bytes(bad)).editable
+
+    bad_cut = bytearray(flash)
+    struct.pack_into(">HH", bad_cut, 0x0AB4, 6300, 6400)
+    struct.pack_into(">H", bad_cut, 1, sum(bad_cut[3:]) & 0xFFFF)
+    assert not hd.verify_image(bytes(bad_cut)).editable
+
+    for bad_hdr_off in (0, 3, 20, hd.J1850_EARLY_BOOT_SENTINEL_OFF, hd.J1850_EARLY_BOOT_MAGIC_A):
+        bad = bytearray(flash)
+        bad[bad_hdr_off] ^= 0x01
+        assert cs.verify_harley_delphi(bytes(bad)) is None
+
+    for bad_ori_off in (hd.ORI_HEADER_SIZE + 0x10, hd.ORI_HEADER_SIZE + 0x1000, len(ori) - 10):
+        bad = bytearray(ori)
+        bad[bad_ori_off] ^= 0x01
+        assert cs.verify_harley_delphi(bytes(bad)) is None
+
+    # Unknown early cal_version -> checksum-only
+    unk = _build_j1850_early_flash(ver=106, cal_id="BHB10600-000", populate_maps=False)
+    urep = hd.verify_image(unk)
+    assert urep.ok and urep.repairable and not urep.editable
+
+    # Newer J1850 with cal_ver=105 must NOT cross-match early profile
+    newer_105 = _build_j1850_cal(ver=105, cal_id="NEW10500-000", populate_maps=False)
+    nrep = hd.verify_image(newer_105)
+    assert nrep.ok and nrep.fmt == "raw-j1850-cal" and not nrep.editable
+
+    # API & CLI roundtrip
+    monkeypatch.setattr(resources, "data_root", lambda: tmp_path / "data")
+    api = Api(Workstation())
+    src = tmp_path / "early.ori"
+    src.write_bytes(ori)
+    st, ext = api.post_tools_harley_delphi({
+        "action": "extract-raw",
+        "path": str(src),
+        "confirm": hdt.CONFIRM_EXTRACT,
+    })
+    assert st == 200 and ext["raw_format"] == "raw-j1850-early" and ext["raw_size"] == 0x8000
+    assert Path(ext["output_path"]).read_bytes() == flash

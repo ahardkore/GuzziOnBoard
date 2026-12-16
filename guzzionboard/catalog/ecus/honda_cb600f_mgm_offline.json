@@ -1,0 +1,35 @@
+{
+  "id": "honda_cb600f_mgm_offline",
+  "family": "Honda-Keihin-M32R-MGM",
+  "display_name": "Honda Keihin CB600F Hornet / CBR600F PC41 38770-MGM-D11 (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2011-2013",
+  "notes": "Clean-room offline verifier, inspector, bounded Renesas M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mgm` / `POST /api/tools/honda-keihin-mgm` (docs/HONDA_KEIHIN_MGM.md). Covers the verified external 256 KiB big-endian stock calibration `38770-MGM-D11` (`MGMF101 ` `@0x3FFDE`, `pre_sw = 0101` `@0x3FFDC`, ECMID `0100E00101` `@0x2290F`, EU/ED non-ABS & ABS, cs `0x55`; byte-identical between GPL-3.0 HondaECU@db0a6cb8 and MIT ApexECUVault@9fb8f2f5; none bundled; also pinned in `honda_keihin_corpus.json`). Unlike `MFN`, map-set selector `@(0xC32F, r12)` is actively driven by GPIO `0x800700` bit 4 (`@0x0593C..0x05970`, 3-sample debounced `@0x05A80..0x05AE8`), so all 42 entries (21 `ms0` + 21 `ms1`; byte-identical in stock) are exposed: per map set, 4 `fuel_map_cyl1..4` `35x25 u16be`, 4 `fuel_tps_cyl1..4` `35x25 u16be`, 6 `ign_cyl{14,23}_bank_{hi,mid,lo}` `35x25 u8` (cylinder-pair table `[0,1,1,0]` `@0x23414`, thresholds `(3,2)` `@0x3A6E7`/`@0x3FDBF`, clamped `0..255` `@0x0967C`), `ign_neutral` `35x25 u8`, `ign_fallback` `35x1 u8`, `rev_limit_main` (`13400/13500` RPM `@0x22A28`/`0x236FC`), `rev_limit_ign_offset` (`+500` RPM `@0x230D2`/`0x23DA6` -> `13900/14000`), `speed_limit_enable` (`3648` raw = `228.0` at `1/16 km/h`, `@0x22A2C`/`0x23700`, `0xFFFF` disables), `top_speed_rpm_cut` (`12400` RPM slot 6, `0xFFFF` disables), and `top_speed_rpm_vss_fault` (`12400` RPM slot 7, `0xFFFF` disables). Independent read-only 16 KiB bootloader zero-sum `[0,0x4000)` (byte-identical to `MFN`) + `honda_keihin` `tail-end-8-aaaa` repair `@0x3FFF8` (startup/periodic bypass bit 7 `@0x3FF44`, faults `0xC300`/`0xC400`). Excludes bootloader, code, pointer pairs, axes, all-`0xFF` ignition ceiling maps `0x39FEE`/`0x3A359`, 5-col aux table `0x3A6E9`, disabled soft-cut slots 0-5 (`0xFFFF`), gear ratios `0x22A2E..0x22A36`, skip bitmasks `0x22A48..0x22A56`, config/flag bytes `0x3FF40..0x3FF45` (immo `0x3FF41`, bypass `0x3FF44`), `MIKRTH`/ECMID, tail header/SW-ID/checksum, and emissions/exhaust-valve flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 38770-MGM-D11; none bundled; clean-room M32R disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 38770-MGM-D11; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (38770-MGM-D11 SHA-256 pin)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (M32R tail-end-8-aaaa reference)",
+    "docs/HONDA_KEIHIN_MGM.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

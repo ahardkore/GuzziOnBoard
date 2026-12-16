@@ -1,0 +1,36 @@
+{
+  "id": "honda_cb650_offline",
+  "family": "Honda-Keihin-MPC560x-CB650",
+  "display_name": "Honda Keihin CB650F/CBR650F & CB650R/CBR650R 38770-MJE/MKN-* (256/512 KiB MPC560x, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2014-2020",
+  "notes": "Clean-room offline verifier, inspector, bounded MPC560x/SPC560x PowerPC VLE-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-cb650` / `POST /api/tools/honda-keihin-cb650` (docs/HONDA_KEIHIN_CB650.md). Covers 7 verified external big-endian stock calibrations across 3 firmware layouts (3 MJE-256 bins from GPL-3.0 HondaECU@db0a6cb8 + all 7 bins from MIT ApexECUVault@9fb8f2f5, where the 3 overlapping bins are byte-identical; none bundled): `mje_256` (2014-2016 CB650F/CBR650F, 256 KiB, 5 IDs: `MJEA204` `MJE-D41/G12/G52/T15/T52`, where `G12`/`G52` are Market 12 reduced-fuel 35 kW calibrations; 30 entries; rev limit 11900/12000 + 500 ign offset; ign thr `(1,1)` `@0x3105C`, all 3 banks identical in stock; 6 per-gear 1D ign ceilings `@0x36A14` with distinct retarded curves in gears 2-3 and exit offsets `[4]*6`), `mje_512` (2017-2018 CB650F/CBR650F, 512 KiB, 1 ID: `MJEL107` `MJE-TB1`; 30 entries; rev limit 11900/12000 + 500 ign offset; ign thr `(3,3)` `@0x3DB50` where bank_lo gears 1-2 differs from bank_mid/hi in stock; 6 equal per-gear ceilings `@0x434D4` with exit offsets `[1024]*6`), and `mkn_512` (2019-2020 CB650R/CBR650R, 512 KiB, 1 ID: `MKNA20B` `MKN-T11`; 30 entries; `rpm_35` to 13000 RPM, `tps_25` to 823; rev limit 12900/13000 + 500 ign offset; ign thr `(7,7)` `@0x47C6C`; 6 equal per-gear ceilings `@0x4D5F0` with exit offsets `[1024]*6`). All 3 share independent read-only 32 KiB bootloader zero-sum `[0x00000,0x08000)`, startup app sum `[0x08000,size)`, periodic 512 B/tick sum, halt `0xC300`, `tail-end-8-ff` checksum byte at `end - 8` (`0x3FFF8`/`0x7FFF8`), and shared 18-byte `0xFFD0` footer. Every 2D ignition output is clamped `<= 1024` at runtime (stock MJE holds up to 1030 in 3-5 closed-TPS high-RPM cells/cyl; editor allows `0..1088`). Coexists with the 7 unchanged `honda_pgmfi_research` Honda 650 rows in `vehicles.json`. Excludes bootloader, pointer tables, axes, trailing `0x0000` alignment pads, SW ID/footer/checksum/`MIKRTH`/`tasiro`/ECMID, boot/app bypass bytes, ign bank thresholds, factory-disabled 3-state VSS speed limiter `(65533,65534,65535)`, MAP-mode transient fuel-trim RPM cutoff, `MKN-T11` 14-table `38x25` HSTC block `@0x4D88C`, and all emissions/immobilizer flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 3 MJE-256 bins MJE-D41/G12/T15; none bundled; clean-room MPC560x VLE disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; all 7 bins MJE-D41/G12/G52/T15/T52/TB1, MKN-T11; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (3 MJE-256 SHA-256 pins)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (MPC560x VLE and MJE-D41 tail-end-8-ff reference)",
+    "docs/EXTERNAL_MOTORCYCLE_RESEARCH.md (MJE-256 ECMIDs at 0x15F72)",
+    "docs/HONDA_KEIHIN_CB650.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

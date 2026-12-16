@@ -1,0 +1,35 @@
+{
+  "id": "honda_vfr1200f_mge_offline",
+  "family": "Honda-Keihin-SH7058-MGE",
+  "display_name": "Honda Keihin VFR1200F SC63 38770-MGE-* (1 MiB SH7058, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2010-2016",
+  "notes": "Clean-room offline verifier, inspector, bounded SH-2-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mge` / `POST /api/tools/honda-keihin-mge` (docs/HONDA_KEIHIN_MGE.md). Covers all 3 external 1 MiB half-populated VFR1200F SC63 stock dumps (none bundled; upper 512 KiB `[0x80000, 0x100000)` all `0xFF`, `half-tail-end-8-aaaa` checksum `@0x7FFF8`) pinned in `honda_keihin_corpus.json`: `38770-MGE-701` (`MGEA30J\\0`, ECMID `0100AA0601`, JP, 9,400/9,500 RPM, 183.0 km/h), `38770-MGE-773` (`MGEA30H\\0`, ECMID `0100AA0501`, NA/EU, 10,600/10,700 RPM, 253.0 km/h; also verifies both published modified `MGE-773` dumps), and `38770-MGE-D41` (`MGHF503\\0`, ECMID `4801011901`, DE 2013–2016, 10,600/10,700 RPM, 253.0 km/h), 51 entries each (8 fuel, 13 base+neutral ign, 1 ign fallback, 7 per-gear ign ceilings, 8 TBW target maps, 8 per-gear ETV RPM ceiling pair tables, 4 rev limiters, 2 speed limiters). Resolves the `MGE-701` XDF `deftitle` conflict and corrects four structural bugs in the bundled community XDFs (swapped MAP/TPS axes, transposed `38x7` ignition ceiling, swapped TBW slot `#1`/`#8` roles, and omitted rev/speed companions). Verifies bootloader byte sum `[0x00000, 0x08000)` independently (read-only; halt `0xC301`, no bypass; repair refused if non-zero), application byte sum `[0x08000, 0x100000)` (halt `0xC300`, bypass bit 7 == 0), reset vectors, `MIKRTH` marker, ECMID + suffix, 5 monotonic axes, 8 trailing `0x0000` pair-table terminators, 26 SH-2 `mov.l` xrefs, and 4 ROM pointer tables; delegates single-byte repair at `0x7FFF8` to `honda_keihin`. Excludes unverified `Unknown #2` (`0x36572`/`0x3654A`/`0x39F56`), ECGV exhaust valve, ECMID/bypass flags, and emissions (PAIR/O2) or immobilizer switches. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 1048576
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; no binaries bundled; clean-room SH-2 disassembly)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (MGE-701 / MGE-773 / MGE-D41 SHA-256 pins)",
+    "guzzionboard/protocol/honda_cbr600rr.py (MGE ECMID offsets)",
+    "docs/HONDA_VFR_RESEARCH.md",
+    "docs/HONDA_KEIHIN_MGE.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

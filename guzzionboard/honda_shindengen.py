@@ -1597,7 +1597,7 @@ def export_xdf(
             continue
         uid += 1
         bits = spec.elem_bytes * 8
-        stride = spec.cols * bits
+        stride = 0
         tflags = "0x02" if spec.elem_bytes == 2 else "0x00"
         x_xml = (
             _xdf_embedded_axis("x", spec.x_address, spec.cols, spec.x_unit, spec.x_eq, spec.x_dec)

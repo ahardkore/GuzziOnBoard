@@ -1,0 +1,34 @@
+{
+  "id": "honda_cbf1000f_mgj_offline",
+  "family": "Honda-Keihin-M32R-MGJ",
+  "display_name": "Honda Keihin CBF1000F / CBF1000FA SC64 38770-MGJ-D02 (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2010-2016",
+  "notes": "Clean-room offline verifier, inspector, bounded Renesas M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mgj` / `POST /api/tools/honda-keihin-mgj` (docs/HONDA_KEIHIN_MGJ.md). Covers the verified external 256 KiB big-endian stock calibration `38770-MGJ-D02` (`MGJA206 ` `@0x3FFDE`, `pre_sw = 0101` `@0x3FFDC`, ECMID `0100B30101` `@0x20181`, EU/ED, fuel max 6921, cs `0x63`; byte-identical between MIT ApexECUVault@9fb8f2f5 and GPL-3.0 aeaphichart/HondaECU-1@b59ae98b; none bundled). Single map set addressed via direct M32R `ld24` immediates (no `MS1`; `0x2E200..0x2E2DF` and `0x346D3..0x3FF3F` erased `0xFF`), sharing `MFN` `MS0` fuel/ignition table addresses while using a distinct `w0=0xFF000048` bootloader and distinct limiter offsets. Exposes 25 active entries: 4 `fuel_map_cyl1..4` `35x25 u16be`, 4 `fuel_tps_cyl1..4` `35x25 u16be`, 12 `ign_cyl1..4_bank_{hi,mid,lo}` `35x25 u8` (thresholds `(5,3)` `@0x346B3..0x346B4`, clamped `0..255` `@0x0A03C`), `ign_neutral` `35x25 u8`, `ign_fallback` `35x1 u8`, `rev_limit_neutral` (`8600/8800` RPM `@0x1F1F2`, gated by option bit 0 `0x3FF40 & 1 == 1` and `gear == 0`), `rev_limit_main` (`10400/10500` RPM `@0x20298`), and `rev_limit_ign_offset` (`+1000` RPM `@0x2092E` -> `11400/11500`). Independent read-only 16 KiB bootloader zero-sum `[0,0x4000)` + `honda_keihin` `tail-end-8-aaaa` repair `@0x3FFF8` (startup/periodic bypass bit 7 `@0x3FF44`, faults `0xC300`/`0xC400`). Excludes bootloader, code, axes, erased gaps, tail header/SW-ID/checksum, `MIKRTH`/ECMID, config/flag bytes `0x3FF40..0x3FF45` (option byte `0x3FF40`, immo `0x3FF41`, bypass `0x3FF44`), 30-byte all-`128` block `0x346B5..0x346D2`, gear 3-6 speed-cut state machine `0x1F1EC..0x1F216`, and emissions/exhaust-valve flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 38770-MGJ-D02; none bundled; clean-room M32R disassembly)",
+    "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; 38770-MGJ-D02; none bundled)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (M32R tail-end-8-aaaa reference)",
+    "docs/HONDA_KEIHIN_MGJ.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

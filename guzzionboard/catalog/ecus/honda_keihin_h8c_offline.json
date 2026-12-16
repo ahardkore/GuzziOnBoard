@@ -1,0 +1,34 @@
+{
+  "id": "honda_keihin_h8c_offline",
+  "family": "Honda-Keihin-H8C",
+  "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL-* (56 KiB H8/300H, offline only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2010-2014",
+  "notes": "Clean-room offline verifier, inspector, bounded H8/300H-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-h8c` / `POST /api/tools/honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Covers 6 verified external 56 KiB (0xE000) big-endian Renesas H8/300H stock calibrations across 2 layouts and 5 SW-IDs: `h8c_56k` (`KPPS101` 38770-KPP-602/N02 CBR150R, `KPPP206` 38770-KPP-T03 CBR150R, `KYJA203` 38770-KYJ-922 CBR250R MC41, `KYTA101` 38770-KYT-901 Scoopy i 110; independent 4 KiB read-only bootloader [0,0x1000) sum8==0, bypass @0x0FFE==0, app checksum @0xDFEF, 29x22 fuel_map/fuel_tps/ign_main + ign_alt except KYTA101 + Q16 RPM rev_limit_main @0xB582) and `h8c_32k_in_56k` (`KYLG102` 38770-KYL-T01 Wave 125i AFS125; independent 2 KiB read-only bootloader [0,0x0800) sum8==0, bypass @0x07FE==0, active 32 KiB app checksum @0x7FEF, erased 0xFF [0x8000,0xE000), 26x18 fuel_map/fuel_tps/ign_main/ign_alt + Q16 RPM rev_limit_main @0x7166). Note: ecu_image_checksums keeps legacy layout names `m16c-cal-tail-0xdfef` and `m16c-cal-tail-0x7fef` though the MCU is H8/300H. No binaries bundled; hardware_tested=false.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 57344
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; KPP-602/N02/T03, KYJ-922; none bundled)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; KYT-901, KYL-T01; none bundled)",
+    "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; none bundled)",
+    "docs/HONDA_KEIHIN_H8C.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

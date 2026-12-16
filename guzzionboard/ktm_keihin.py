@@ -1379,7 +1379,7 @@ def export_calibration_xdf(
                 f'      <EMBEDDEDDATA mmedtypeflags="{flags}" '
                 f'mmedaddress="0x{sp.rel_off:X}" mmedelementsizebits="{bits}" '
                 f'mmedrowcount="{FREV}" mmedcolcount="{MPOS}" '
-                f'mmedmajorstridebits="{bits}" mmedminorstridebits="0" />',
+                'mmedmajorstridebits="0" mmedminorstridebits="0" />',
                 f"      <units>{_xml_escape(sp.unit)}</units>",
                 f"      <decimalpl>{sp.decimals}</decimalpl>",
                 f'      <MATH equation="{_xml_escape(sp.equation)}">',

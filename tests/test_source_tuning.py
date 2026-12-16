@@ -16,7 +16,11 @@ def test_only_reviewed_ecu_and_region_match():
         assert report['engine_running_allowed'] is False
         assert report['gob_hardware_tested'] is False
         assert report['bench_test_required_for_authorization'] is False
-    assert not authorization(catalog.ecu('5am'), 'eeprom')['eligible']
+        has_5am_note = any('5AM' in line for line in report['limitations'])
+        assert has_5am_note is (profile.id == '5am')
+    eeprom_report = authorization(catalog.ecu('5am'), 'eeprom')
+    assert not eeprom_report['eligible']
+    assert not any('5AM' in line for line in eeprom_report['limitations'])
     assert ACKNOWLEDGEMENT
 
 

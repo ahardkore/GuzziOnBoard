@@ -487,7 +487,9 @@ def test_kawasaki_kds3_can_broadcast():
     cap = kds3.decode_capture([f, CanFrame(timestamp=0.0, id=0x121, data=bytes([3, 0]), direction='rx', extended=False),
                                CanFrame(timestamp=0.0, id=0x999, data=bytes(8), direction='rx', extended=False),
                                CanFrame(timestamp=0.0, id=0x100, data=bytes([1]), direction='rx', extended=False)])
-    assert cap['recognized'] == 2 and cap['invalid'] == 1
+    assert cap['recognized_frames'] == 2 and cap['invalid_length_frames'] == 1
+    assert cap['ignored_tx_frames'] == 0 and cap['omitted_events'] == 0
+    assert cap['events'][0]['id'] == '0x100' and cap['events'][0]['raw'] == '1B5800000000'
 
 
 # ------------------------------------------- Delphi MT05 K-Line
@@ -523,7 +525,9 @@ def test_ktm_690_can_broadcast():
     c = ktm.decode_frame(F(0x540, [0x02, 0x1B, 0x58, 0x03, 0x01, 0, 0x03, 0x1A]))
     assert c['values']['rpm_candidate'] == 7000 and c['values']['coolant_c_candidate'] == 79.4
     cap = ktm.decode_capture([F(0x120, [0]*8), F(0x999, [0]*8), F(0x120, [0])])
-    assert cap['recognized'] == 1 and cap['invalid'] == 1
+    assert cap['recognized_frames'] == 1 and cap['invalid_length_frames'] == 1
+    assert cap['ignored_tx_frames'] == 0 and cap['omitted_events'] == 0
+    assert cap['events'][0]['id'] == '0x120' and cap['events'][0]['raw'] == '0000000000000000'
 
 
 # ------------------------------------------- Triumph CAN broadcast
@@ -541,7 +545,9 @@ def test_triumph_can_broadcast():
     c = tr.decode_frame(F(0x570, [0, 0, 0x03, 0x1A, 0, 0, 0, 0]))
     assert c['values']['coolant_c_candidate'] == 79.4
     cap = tr.decode_capture([F(0x600, [0]*8), F(0x999, [0]*8), F(0x600, [0])])
-    assert cap['recognized'] == 1 and cap['invalid'] == 1
+    assert cap['recognized_frames'] == 1 and cap['invalid_length_frames'] == 1
+    assert cap['ignored_tx_frames'] == 0 and cap['omitted_events'] == 0
+    assert cap['events'][0]['id'] == '0x600' and cap['events'][0]['raw'] == '0000000000000000'
 
 
 # ------------------------------------------- Zero SR battery CAN (29-bit)
@@ -558,7 +564,9 @@ def test_zero_sr_battery_can_broadcast():
     assert ver['values']['battery_version_candidate'] == '1.2.3'
     assert z.decode_frame(F(0x123, [0]*8)) is None  # standard ID rejected
     cap = z.decode_capture([F(0x0B57ED14, [0]*8), F(0x0B57ED00, [0, 0, 0, 0])])
-    assert cap['recognized'] == 1 and cap['invalid'] == 1
+    assert cap['recognized_frames'] == 1 and cap['invalid_length_frames'] == 1
+    assert cap['ignored_tx_frames'] == 0 and cap['omitted_events'] == 0
+    assert cap['events'][0]['id'] == '0xB57ED14' and cap['events'][0]['raw'] == '0000000000000000'
 
 
 # ------------------------------------------- IAW 5AM experimental write builders

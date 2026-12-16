@@ -54,6 +54,7 @@ MAKE_PROFILE = {
     "Benelli": "walbro_ecua1_offline",
     "Buell": "buell_ddfi_eeprom",
     "BMW Motorrad": "mbc1",
+    "CFMoto": "cfmoto_bosch_mse6_offline",
     "Ducati": "5am",
     "GasGas": "15p",
     "Gilera": "5am",
@@ -81,6 +82,7 @@ MAKE_PROFILE = {
 MAKE_ALTERNATE_PROFILES = {
     "Aprilia": ("7sm", "miug3", "15p", "sagem_mc_offline"),
     "Benelli": ("sagem_mc_offline",),
+    "CFMoto": ("cfmoto_450mt_can_research",),
     "Ducati": ("59m", "15m", "16m"),
     "GasGas": ("continental_m3c_tpi_offline",),
     "Gilera": ("15p", "miu1"),
@@ -93,6 +95,15 @@ MAKE_ALTERNATE_PROFILES = {
         "honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel",
         "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
         "honda_msx125_k26_sf", "honda_z125m_k0f", "honda_shindengen_offline",
+        "honda_cbr250rr_k64_offline", "honda_cbr1000rr_mkf_offline",
+        "honda_vfr1200f_mge_offline", "honda_cbr1000rr_sc59_offline",
+        "honda_cbr1000rr_sc57_offline", "honda_cbr600rr_offline",
+        "honda_cb650_offline", "honda_cb500_offline",
+        "honda_cb1000r_mfn_offline", "honda_cb600f_mgm_offline",
+        "honda_cbf1000f_mgj_offline", "honda_crf450r_men_offline",
+        "honda_xadv750_mkh_offline", "honda_vfr800f_mjm_offline",
+        "honda_beat_pop_k61_offline", "honda_keihin_h8c_offline",
+        "honda_keihin_m16c_offline",
     ),
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "miug4", "11mp"),
     "Piaggio": ("15p", "miu1"),
@@ -209,6 +220,41 @@ FAMILY_CHECKSUMS: dict[str, tuple[str, ...]] = {
     # adapted `*_gob.xdf` families are certified by their own hash-scoped
     # providers and never reach this fallback.
     "honda_pgmfi_research": ("honda_keihin",),
+    # Dedicated offline container / gated-flat-flash profiles whose shipped
+    # in-image checksum family lives in ``ecu_image_checksums.VERIFIERS``
+    # (matching ``harley_delphi_offline``, which resolves via
+    # ``in_image_checksum.json``). Because these profiles carry no bundled XDF,
+    # their ``edit`` stage stays ``unavailable`` and ``tunable_offline`` counts
+    # are unchanged; only the ``checksum`` stage stops falsely reporting that no
+    # algorithm is implemented.
+    "triumph_keihin_offline": ("triumph_keihin_hex",),
+    "cfmoto_bosch_mse6_offline": ("bosch_mse6",),
+    "sagem_mc_offline": ("sagem_tuneecu_hex",),
+    "ktm_keihin_offline": ("ktm_keihin_hex",),
+    "walbro_ecua1_offline": ("walbro_tuneecu_hex",),
+    "continental_m3c_tpi_offline": ("continental_m3c",),
+    "suzuki_denso_sh_offline": ("suzuki_denso_sh",),
+    "suzuki_denso_m32r_offline": ("suzuki_denso_m32r",),
+    "suzuki_denso_rh850_offline": ("suzuki_denso_rh850",),
+    "yamaha_denso_rh850_offline": ("yamaha_denso_rh850",),
+    "honda_shindengen_offline": ("honda_shindengen",),
+    "honda_cbr250rr_k64_offline": ("honda_keihin",),
+    "honda_cbr1000rr_mkf_offline": ("honda_keihin",),
+    "honda_vfr1200f_mge_offline": ("honda_keihin",),
+    "honda_cbr1000rr_sc59_offline": ("honda_keihin",),
+    "honda_cbr1000rr_sc57_offline": ("honda_keihin",),
+    "honda_cbr600rr_offline": ("honda_keihin",),
+    "honda_cb650_offline": ("honda_keihin",),
+    "honda_cb500_offline": ("honda_keihin",),
+    "honda_cb1000r_mfn_offline": ("honda_keihin",),
+    "honda_cb600f_mgm_offline": ("honda_keihin",),
+    "honda_cbf1000f_mgj_offline": ("honda_keihin",),
+    "honda_crf450r_men_offline": ("honda_keihin",),
+    "honda_xadv750_mkh_offline": ("honda_keihin",),
+    "honda_vfr800f_mjm_offline": ("honda_keihin",),
+    "honda_beat_pop_k61_offline": ("honda_keihin",),
+    "honda_keihin_h8c_offline": ("honda_keihin",),
+    "honda_keihin_m16c_offline": ("honda_keihin",),
 }
 
 #: Human labels for the brand groups, kept next to the definition catalog's own
@@ -1537,8 +1583,9 @@ def readiness_report() -> dict[str, Any]:
                 "id": "triumph-keihin-hex",
                 "kind": "container",
                 "make": "Triumph",
+                "makes": ["Triumph"],
                 "label": "Triumph Keihin (TuneECU .hex)",
-                "profiles": [],
+                "profiles": ["triumph_keihin_offline"],
                 "format": "TuneECU 2.5.x .hex (encrypted sparse container, hdr[0]=103)",
                 "checksum_family": "triumph_keihin_hex",
                 "editable_map_ids": 543,
@@ -1572,7 +1619,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "KTM",
                 "makes": ["KTM", "Husqvarna", "GasGas"],
                 "label": "Continental M3C (250/300 TPI 2020-2023)",
-                "profiles": [],
+                "profiles": ["continental_m3c_tpi_offline"],
                 "format": "256 KiB MC9S12XET256 flat P-Flash .bin (4-layer gated)",
                 "checksum_family": "continental_m3c",
                 "editable_map_ids": 8,
@@ -1610,7 +1657,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "Suzuki",
                 "makes": ["Suzuki"],
                 "label": "Suzuki Denso M32R 1 MiB (Hayabusa Gen 2 / B-King / GSX-R K7-L1+)",
-                "profiles": ["suzuki_hayabusa_gen2_research"],
+                "profiles": ["suzuki_denso_m32r_offline", "suzuki_hayabusa_gen2_research"],
                 "format": "1 MiB Renesas M32R flat P-Flash .bin (ECU ID at 0xFFFF0)",
                 "checksum_family": "suzuki_denso_m32r",
                 "editable_map_ids": 24,
@@ -1642,7 +1689,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "Suzuki",
                 "makes": ["Suzuki"],
                 "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 & GSX-R1000 K5/K6)",
-                "profiles": [],
+                "profiles": ["suzuki_denso_sh_offline"],
                 "format": "256 KiB Renesas SuperH flat P-Flash .bin (ECU ID at 0x3FFF0)",
                 "checksum_family": "suzuki_denso_sh",
                 "editable_map_ids": 3,
@@ -1684,9 +1731,9 @@ def readiness_report() -> dict[str, Any]:
                 "profiles": ["suzuki_denso_rh850_offline"],
                 "format": "2 MiB (0x200000) raw P-Flash .bin (Renesas RH850/E1L R7F701201)",
                 "checksum_family": "suzuki_denso_rh850",
-                "editable_map_ids": 7,
+                "editable_map_ids": 12,
                 "scope_summary": (
-                    "3 Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters) and "
+                    "8 Hayabusa Gen 3 IDs (5JCZSJ00/10/20/30/40/A0/B0/NC0; 43 active maps + 8 rev limiters) and "
                     "4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30; 43 ROM-xref active maps + 22 active "
                     "rev limiters incl. two 4-stage progressive fuel-cut ladders)"
                 ),
@@ -1699,11 +1746,13 @@ def readiness_report() -> dict[str, Any]:
                 "hardware_tested": False,
                 "caveat": (
                     "Offline only; derived clean-room from Gen3-hayabusa-bin-xdf@7fb2e500 (MIT) "
-                    "and verified on 7 plaintext external 2 MiB dumps (none bundled; bundled "
-                    "docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled lower flash and is "
-                    "refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a sum32le == "
-                    "0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b "
-                    "sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 7/7. OBD-II CVN constant "
+                    "and verified on 12 plaintext external 2 MiB dumps (7 from ApexECUVault@9fb8f2f5 "
+                    "MIT plus 5 remaining stock Hayabusa Gen 3 bins from "
+                    "Gen-3-hayabusa-binary-and-xdf@69290eff under the standing license policy; "
+                    "none bundled; bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled "
+                    "lower flash and is refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a "
+                    "sum32le == 0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b "
+                    "sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 12/12. OBD-II CVN constant "
                     "0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread "
                     "(0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, "
                     "emissions, speed-limiter, or code-region edits."
@@ -1779,21 +1828,621 @@ def readiness_report() -> dict[str, Any]:
                 ),
             },
             {
+                "id": "honda-keihin-k64",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBR250RR MC51 (38770-K64-*, 1 MiB SH7058)",
+                "profiles": ["honda_cbr250rr_k64_offline"],
+                "format": "Raw 1 MiB SH7058/SH-2A .bin (half-populated 0x7FFF8 or full 0xFFFF8)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 3,
+                "scope_summary": (
+                    "3 verified CBR250RR MC51 stock IDs: 38770-K64-N01 (K64A208, TH, 52 entries), "
+                    "38770-K64-N04 (K64A209, ID, 52 entries), and 38770-K64-ND1 (K64J108, SP QS, "
+                    "54 entries); fuel, ignition, per-gear ign limits, SOI, 20 TBW maps, rev & "
+                    "speed limiters; K64FR04 (R02) and bypass/emissions flags refused"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-k64",
+                "api": "POST /api/tools/honda-keihin-k64",
+                "doc": "docs/HONDA_KEIHIN_K64.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair (0x7FFF8 on "
+                    "N01/N04, 0xFFFF8 on ND1). Verified against 3 public external stock dumps "
+                    "(none bundled) and SH-2A mov.l xrefs + pointer tables. Bootloader "
+                    "[0x00000, 0x08000) is read-only and verified independently (refused if "
+                    "sum != 0). Checksum-bypass bit 7 (0x4FEEB/0x500E7/0x6FC0B) must be 0 and "
+                    "is never exposed. Excludes emissions/immo/AIS/speed-sensor flags, dead "
+                    "cyl 3/4 slots, and damaged K64FR04 (R02). Raw u16be/u8 units except RPM."
+                ),
+            },
+            {
+                "id": "honda-keihin-mkf",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBR1000RR SC77 (38770-MKF*, 1 MiB SH7058)",
+                "profiles": ["honda_cbr1000rr_mkf_offline"],
+                "format": "Raw 1 MiB SH7058/SH-2 .bin (tail-end-8-aaaa checksum @0xFFFF8)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 4,
+                "scope_summary": (
+                    "4 verified CBR1000RR SC77 stock calibrations keyed by (sw_id, ecm_id): "
+                    "38770-MKF-D43 (MKFA20A, 0102490101, 143 entries), 38770-MKF-L13 (MKFA20A, "
+                    "0102480501 — see ECMID conflict note, 143 entries), 38770-MKFA-D72 "
+                    "(MKFA209, 0102850111, 143 entries), and 38770-MKF-TK2 (MKFG104, "
+                    "0103380D01, 149 entries); 8 fuel, 15 ign, 7 ign gear limits, 8/14 3D ign "
+                    "ceilings, 92 active TBW torque-demand maps (5P x 3EB x 6G + N + FB), "
+                    "7 torque ceilings, and 6 rev limiters"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mkf",
+                "api": "POST /api/tools/honda-keihin-mkf",
+                "doc": "docs/HONDA_KEIHIN_MKF.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0xFFFF8. "
+                    "Clean-room SH-2 disassembly against 4 public external stock dumps (none "
+                    "bundled; no public XDF used). Bootloader [0x00000, 0x08000) is read-only "
+                    "and verified independently (halt 0xC301, no bypass; repair refused if "
+                    "sum != 0). Checksum-bypass bit 7 (0x7C737/0x7C73B/0x83AAB) must be 0 and "
+                    "is never exposed. Excludes unreachable eb4..eb5 TBW slots (EB max=3), "
+                    "ECMID bytes, emissions/immo flags, and unverified speed/fan thresholds. "
+                    "Raw u16be/u8 units except RPM."
+                ),
+            },
+            {
+                "id": "honda-keihin-mge",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin VFR1200F SC63 (38770-MGE-*, 1 MiB SH7058)",
+                "profiles": ["honda_vfr1200f_mge_offline"],
+                "format": "Raw 1 MiB SH7058/SH-2 .bin (half-populated, @0x7FFF8, upper 512 KiB 0xFF)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 3,
+                "scope_summary": (
+                    "3 verified VFR1200F SC63 stock calibrations: 38770-MGE-701 (MGEA30J, "
+                    "0100AA0601, JP), 38770-MGE-773 (MGEA30H, 0100AA0501, NA/EU), and "
+                    "38770-MGE-D41 (MGHF503, 4801011901, DE/EU), 51 entries each (8 fuel, "
+                    "13 ign, 1 ign fallback, 7 per-gear ign ceilings, 8 TBW target maps, "
+                    "8 per-gear ETV RPM ceiling pair tables, 4 rev limiters, 2 speed limiters)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mge",
+                "api": "POST /api/tools/honda-keihin-mge",
+                "doc": "docs/HONDA_KEIHIN_MGE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x7FFF8 "
+                    "(half-tail-end-8-aaaa). Clean-room SH-2 disassembly against the 3 GPL-3.0 "
+                    "corpus-pinned stock dumps (plus 2 published modified MGE-773 dumps; none "
+                    "bundled). Corrects swapped MAP/TPS axes, transposed 38x7 ign ceiling, "
+                    "TBW slot roles, and stale MGE-701 deftitle in the bundled community XDFs. "
+                    "Bootloader [0x00000, 0x08000) and upper 512 KiB [0x80000, 0x100000) are "
+                    "read-only (halt 0xC301, no bypass). Bypass bit 7 must be 0. Excludes "
+                    "Unknown #2 (0x36572/0x3654A/0x39F56), ECGV exhaust valve, ECMID, and emissions/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-sc59",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBR1000RR SC59 (38770-MFL/MGP-*, 256 KiB M32R)",
+                "profiles": ["honda_cbr1000rr_sc59_offline"],
+                "format": "Raw 256 KiB M32R big-endian .bin (@0x3FFF8, tail-end-8-aaaa / tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 23,
+                "scope_summary": (
+                    "23 verified CBR1000RR SC59 stock calibrations across 4 firmware layouts "
+                    "(15 HondaECU GPL-3.0 + 8 ApexECUVault MIT; corrupted 38770-MFL-631 refused): "
+                    "mfl_r1 (13 IDs, 60 entries MS0+MS1), mfl_r2 (3 JP IDs, 60 entries MS0+MS1), "
+                    "mgp_r1 (4 IDs, 41 entries MS0+MS1 fuel/staging/rev + shared u16be ign), "
+                    "mgp_r2 (3 IDs, 30 entries single map set, u16be MAP axis + u16be ign)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-sc59",
+                "api": "POST /api/tools/honda-keihin-sc59",
+                "doc": "docs/HONDA_KEIHIN_SC59.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8 "
+                    "(tail-end-8-aaaa on MFL, tail-end-8-ff on MGP). Clean-room M32R disassembly; "
+                    "no binaries bundled. Coexists with unchanged legacy hash-locked "
+                    "honda_cbr1000rr_2012_us / CBR1000RR_2012_US.xdf while correcting its 5 "
+                    "structural defects (ign 4 cyl x 3 gear banks, swapped MAP/TPS axes, "
+                    "omitted rev/speed companions, transposed HESD). Bootloader [0,0x4000) "
+                    "(MFL) or [0,0x6000) (MGP) is read-only (halt 0xC300, no bypass). Bypass "
+                    "bit 7 at 0x3FF44 must be 0. Excludes HESD damper, 0x33174/0x37E06 5-col "
+                    "tables, auxiliary RPM pair (0x284EA/0x288BA/0x28666/0x257CE), blank "
+                    "MGP-rev2 placeholders, idle curves, ECMID, and emissions/exhaust-valve/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-sc57",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBR1000RR SC57 (38770-MEL-*, 256 KiB M32R)",
+                "profiles": ["honda_cbr1000rr_sc57_offline"],
+                "format": "Raw 256 KiB M32R big-endian .bin (@0x3FFFC tail-end-4-ff / @0x3FFF8 tail-end-8-aaaa)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 9,
+                "scope_summary": (
+                    "9 verified CBR1000RR SC57 stock calibrations across 2 firmware layouts "
+                    "(3 clean HondaECU GPL-3.0 + 9 clean ApexECUVault MIT; corrupted "
+                    "38770-MEL-A21 refused): mel_0405 (5 IDs, 70 entries MS0+MS1, dual "
+                    "switched TPS fuel banks, 2 ign gear banks, 4 per-cyl 1D fallbacks) "
+                    "and mel_0607 (4 IDs, 62 entries MS0+MS1, 1 TPS fuel bank, 3 ign gear "
+                    "banks with per-ID/per-map-set thresholds, shared 1D fallback)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-sc57",
+                "api": "POST /api/tools/honda-keihin-sc57",
+                "doc": "docs/HONDA_KEIHIN_SC57.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at "
+                    "0x3FFFC (tail-end-4-ff, mel_0405) or 0x3FFF8 (tail-end-8-aaaa, "
+                    "mel_0607). Clean-room M32R disassembly; no binaries bundled. "
+                    "Coexists with unchanged legacy honda_cbr1000rr_mel / "
+                    "honda_keihin_offline.py / 38770-MEL.xdf / CBR1000RR_MEL_gob.xdf "
+                    "while refusing corrupted 38770-MEL-A21 (8 spurious +0x80 flips "
+                    "canceling mod 256) and correcting 6 structural defects (swapped "
+                    "TPS/MAP X-axis links, hardcoded gear-bank labels, duplicate staging "
+                    "title, omitted ign-cut offset/top-speed/1D fallback, mislabeled "
+                    "0x236CA idle curves, exposed 0x3FF41 immo flag). [0,0x4000) boot "
+                    "is read-only (expected sum 0xD4 on unified-sum mel_0405; independent "
+                    "0x00 halt 0xC300 on mel_0607). Bypass bit 7 at 0x3FF44 must be 0. "
+                    "Excludes unused 0xFF pairs 25..28, mel_0607 35x5 pair 32/33, HESD, "
+                    "skip bitmasks, ECMID, and emissions/exhaust-valve/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-cbr600rr",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBR600RR PC37/PC40/HRC (38770-MEE/MFJ/MJC/N1A-*, 256 KiB M32R)",
+                "profiles": ["honda_cbr600rr_offline"],
+                "format": (
+                    "Raw 256 KiB M32R big-endian .bin (@0x3FFE0 tail-end-32-ff / "
+                    "@0x3FFFC tail-end-4-ff / @0x3FFF8 tail-end-8-aaaa & tail-end-8-ff)"
+                ),
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 9,
+                "scope_summary": (
+                    "9 verified CBR600RR stock calibrations across 5 firmware layouts "
+                    "(4 PC40 HondaECU GPL-3.0 + all 9 ApexECUVault MIT; 4/4 overlap "
+                    "byte-identical): mee_0304 (2 IDs, 64 entries MS0+MS1), mee_0506 "
+                    "(1 ID, 68 entries MS0+MS1, dual switched TPS fuel banks), mfj "
+                    "(3 IDs, 62 entries MS0+MS1, u8 staging, 3 ign gear/TPS banks), "
+                    "mjc (2 IDs, 43 entries MS0+MS1 fuel/staging/rev + shared "
+                    "u16be ign clamped 0..1024 + shared aux-rev/top-speed), and n1a "
+                    "(1 ID 38770-N1A-D11 HRC, 37 entries / 33 tables + 4 consts, "
+                    "shared ign thr (4,2,255), no ign_neutral/top-speed)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-cbr600rr",
+                "api": "POST /api/tools/honda-keihin-cbr600rr",
+                "doc": "docs/HONDA_KEIHIN_CBR600RR.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at "
+                    "0x3FFE0 (mee_0304), 0x3FFFC (mee_0506), or 0x3FFF8 (mfj/mjc). "
+                    "Clean-room M32R disassembly; no binaries bundled; zero bundled "
+                    "CBR600RR XDFs. Coexists with unchanged read-only live K-Line "
+                    "honda_cbr600rr_2005. Bootloader is read-only (expected sum 0x5E "
+                    "on unified mee_0304, 0xD4 on unified mee_0506, independent 0x00 "
+                    "halt 0xC300 on mfj [0,0x4000) and mjc [0,0x6000)). Bypass bit 7 "
+                    "must be 0 (0x21004 on mee_0304, 0x3FF44 otherwise). On mjc, the "
+                    "GPIO MS0/MS1 check @0x07E4C hard-codes 0 on both branches so MS1 "
+                    "is unselected in stock firmware. Excludes HESD damper, unused "
+                    "0xFF pairs, aux curves, skip bitmasks, ECMID, and "
+                    "emissions/exhaust-valve/immo (0x3FF41) flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-cb650",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CB650F/CBR650F & CB650R/CBR650R (38770-MJE/MKN-*, 256/512 KiB MPC560x)",
+                "profiles": ["honda_cb650_offline"],
+                "format": "Raw 256/512 KiB MPC560x PowerPC VLE big-endian .bin (@0x3FFF8 / @0x7FFF8 tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 7,
+                "scope_summary": (
+                    "7 verified CB650/CBR650 stock calibrations across 3 firmware layouts "
+                    "(3 MJE-256 HondaECU GPL-3.0 + all 7 ApexECUVault MIT; 3/3 overlap "
+                    "byte-identical; 30 entries each): mje_256 (5 IDs MJE-D41/G12/G52/T15/T52, "
+                    "256 KiB; G12/G52 reduced-fuel 35 kW; 11900/12000 + 500 RPM), mje_512 "
+                    "(1 ID MJE-TB1, 512 KiB; ign thr (3,3); 11900/12000 + 500 RPM), and "
+                    "mkn_512 (1 ID MKN-T11, 512 KiB; rpm_35 to 13000; 12900/13000 + 500 RPM)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-cb650",
+                "api": "POST /api/tools/honda-keihin-cb650",
+                "doc": "docs/HONDA_KEIHIN_CB650.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at "
+                    "0x3FFF8 (256 KiB) or 0x7FFF8 (512 KiB). Clean-room MPC560x PowerPC VLE "
+                    "disassembly; no binaries bundled; zero bundled MJE/MKN XDFs (upstream "
+                    "16,703-byte MJE/MKN XDFs are generic 29x29 placeholders pointing into "
+                    "the bootloader). Coexists with the 7 unchanged honda_pgmfi_research "
+                    "Honda 650 rows. Independent 32 KiB bootloader [0,0x8000) is read-only "
+                    "(sum 0x00, halt 0xC300); boot bypass byte must be 0 and app bypass "
+                    "bit 7 must be 0. 2D ignition output is clamped <= 1024 at runtime "
+                    "(stock MJE holds up to 1030 in 3-5 cells/cyl; editor allows 0..1088). "
+                    "Excludes disabled 3-state VSS limiter (65533/65534/65535), MAP-mode "
+                    "transient fuel-trim RPM cutoff, MKN-T11 14-table HSTC block @0x4D88C, "
+                    "axes/pointers/pads, ECMID/bypass, and emissions/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-cb500",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CB500F/CB500X/CBR500R (38770-MGZ/MJW-*, 256 KiB MPC560x)",
+                "profiles": ["honda_cb500_offline"],
+                "format": "Raw 256 KiB MPC560x PowerPC VLE big-endian .bin (@0x3FFF8 tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 9,
+                "scope_summary": (
+                    "9 verified CB500/CBR500 stock calibrations across 3 firmware layouts "
+                    "(7 HondaECU GPL-3.0 + all 9 ApexECUVault MIT; 7/7 overlap byte-identical; "
+                    "21 active parallel-twin entries each, dead cyl 3/4 slots excluded): "
+                    "mgz (4 IDs MGZ-A03/C02/C03/D02, MGZA401, ign thr (4,1); MGZ-D02 distinct "
+                    "gear 2-3 ign ceilings), mjw_r1 (3 IDs MJW-D51/D91/T11, MJWA20B, ign thr "
+                    "(1,1); MJW-T11 distinct gear 2-3 ign ceilings), and mjw_r2 (2 IDs "
+                    "MJW-AQ1/DR1, MJWA301, tps_25 2..822); 8000/8500 neutral, 8900/9100 main "
+                    "+ 500 RPM ign cut offset"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-cb500",
+                "api": "POST /api/tools/honda-keihin-cb500",
+                "doc": "docs/HONDA_KEIHIN_CB500.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8. "
+                    "Clean-room MPC560x PowerPC VLE disassembly; no binaries bundled. Coexists "
+                    "with untouched honda_cb500_mgz_a03, honda_cb500_mjw, and "
+                    "honda_pgmfi_research rows plus untouched bundled 38770-{MGZ,MJW}.xdf / "
+                    "CB500_{MGZ_A03,MJW}_gob.xdf (correcting 6 audited defects incl. "
+                    "transposed ignition labels, MJW !!Mystery!! overlapping app bypass byte "
+                    "0x18BB3, and MJWA20B address shift). Independent 32 KiB bootloader "
+                    "[0,0x8000) is read-only (sum 0x00, halt 0xC300); boot bypass byte must be "
+                    "0 and app bypass bit 7 must be 0. Excludes dead cyl 3/4 stub slots, "
+                    "axes/pointers/pads, ECMID/bypass, auxiliary RPM window 8700/8900 "
+                    "(8400/8600), disabled VSS limiter, unverified Idle/Limiter Trim/Unk1* "
+                    "tables, and emissions/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-mfn",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CB1000R SC60 (38770-MFN-D01/F01, 256 KiB M32R)",
+                "profiles": ["honda_cb1000r_mfn_offline"],
+                "format": "Raw 256 KiB Renesas M32R big-endian .bin (@0x3FFF8 tail-end-8-aaaa)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 2,
+                "scope_summary": (
+                    "2 verified CB1000R SC60 stock calibrations (2/2 overlap byte-identical "
+                    "between HondaECU GPL-3.0 and ApexECUVault MIT; MFNA108 @0x3FFDE; 25 "
+                    "active MS0 entries each): 38770-MFN-D01 (EU/ED full power, ECMID "
+                    "01006A0101) and 38770-MFN-F01 (FR 78 kW / 106 ch restricted, ECMID "
+                    "01006A0301); 8 u16be fuel, 13 u8 2D ign (thr (5,3), clamped 0..255), "
+                    "ign_fallback 35x1 u8, rev_limit_neutral 9400/9700, rev_limit_main "
+                    "10600/10700, rev_limit_ign_offset +1000 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mfn",
+                "api": "POST /api/tools/honda-keihin-mfn",
+                "doc": "docs/HONDA_KEIHIN_MFN.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8. "
+                    "Clean-room Renesas M32R disassembly; no binaries bundled. MS1 is provably "
+                    "unreachable (all writes to selector @(0xC2DA, r12) store 0) and kept "
+                    "strictly read-only. Coexists with untouched honda_pgmfi_research CB1000R "
+                    "row. Independent 16 KiB bootloader [0,0x4000) is read-only (sum 0x00, no "
+                    "bypass, fault 0xC300); app/periodic bypass bit 7 @0x3FF44 must be 0. "
+                    "Excludes bootloader, MS1, axes/pointers, tail header/SW-ID/checksum, "
+                    "MIKRTH/ECMID, config flags 0x3FF40..0x3FF45 (immo 0x3FF41, bypass "
+                    "0x3FF44), 5-col aux table 0x346B5, gear/VSS speed-cut block "
+                    "0x20A14..0x20A48, aux RPM window 10500/10600, and emissions/exhaust-valve "
+                    "flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-mgm",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CB600F/CBR600F PC41 (38770-MGM-D11, 256 KiB M32R)",
+                "profiles": ["honda_cb600f_mgm_offline"],
+                "format": "Raw 256 KiB Renesas M32R big-endian .bin (@0x3FFF8 tail-end-8-aaaa)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified CB600F Hornet / CBR600F PC41 stock calibration (byte-identical "
+                    "between HondaECU GPL-3.0 and ApexECUVault MIT; 38770-MGM-D11, MGMF101 "
+                    "@0x3FFDE, ECMID 0100E00101; 42 active entries: 21 MS0 + 21 MS1, GPIO "
+                    "0x800700 bit 4 actively switches selector @(0xC32F, r12)): per map set, "
+                    "8 u16be fuel, 6 u8 2D ign (cyl14/cyl23 via [0,1,1,0], thr (3,2), clamped "
+                    "0..255), ign_neutral, ign_fallback, rev_limit_main 13400/13500, "
+                    "rev_limit_ign_offset +500, speed_limit_enable 3648, top_speed_rpm_cut "
+                    "12400, top_speed_rpm_vss_fault 12400 (0xFFFF disables)"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mgm",
+                "api": "POST /api/tools/honda-keihin-mgm",
+                "doc": "docs/HONDA_KEIHIN_MGM.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8. "
+                    "Clean-room Renesas M32R disassembly; no binaries bundled. Both MS0 and "
+                    "MS1 are actively switchable (byte-identical in stock) and exposed. "
+                    "Coexists with untouched honda_pgmfi_research CB600F rows. Independent "
+                    "16 KiB bootloader [0,0x4000) is read-only (sum 0x00, no bypass, fault "
+                    "0xC300; byte-identical to MFN); app/periodic bypass bit 7 @0x3FF44 must "
+                    "be 0. Excludes bootloader, axes/pointers, all-0xFF ign ceiling maps "
+                    "0x39FEE/0x3A359, 5-col aux table 0x3A6E9, disabled soft-cut slots 0-5, "
+                    "gear ratios, skip bitmasks, config flags 0x3FF40..0x3FF45, MIKRTH/ECMID, "
+                    "and emissions/exhaust-valve flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-mgj",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CBF1000F SC64 (38770-MGJ-D02, 256 KiB M32R)",
+                "profiles": ["honda_cbf1000f_mgj_offline"],
+                "format": "Raw 256 KiB Renesas M32R big-endian .bin (@0x3FFF8 tail-end-8-aaaa)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified CBF1000F / CBF1000FA SC64 stock calibration (byte-identical "
+                    "between ApexECUVault MIT and aeaphichart/HondaECU-1 GPL-3.0; "
+                    "38770-MGJ-D02, MGJA206 @0x3FFDE, ECMID 0100B30101; 25 active entries, "
+                    "single map set via direct ld24 addressing, no MS1): 8 u16be fuel, 13 u8 "
+                    "2D ign (thr (5,3), clamped 0..255), ign_fallback 35x1 u8, "
+                    "rev_limit_neutral 8600/8800, rev_limit_main 10400/10500, "
+                    "rev_limit_ign_offset +1000 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mgj",
+                "api": "POST /api/tools/honda-keihin-mgj",
+                "doc": "docs/HONDA_KEIHIN_MGJ.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8. "
+                    "Clean-room Renesas M32R disassembly; no binaries bundled. Single map set "
+                    "with direct ld24 addressing (0x2E200..0x2E2DF and 0x346D3..0x3FF3F erased "
+                    "0xFF). Coexists with untouched honda_pgmfi_research CBF1000 row. "
+                    "Independent 16 KiB bootloader [0,0x4000) is read-only (sum 0x00, no "
+                    "bypass, fault 0xC300); app/periodic bypass bit 7 @0x3FF44 must be 0. "
+                    "Excludes bootloader, axes, erased gaps, config flags 0x3FF40..0x3FF45, "
+                    "30-byte all-128 block 0x346B5..0x346D2, gear 3-6 speed-cut state machine "
+                    "0x1F1EC..0x1F216, MIKRTH/ECMID, and emissions/exhaust-valve flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-men",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin CRF450R PE05 (38770-MEN-E21, 256 KiB half-populated M32R)",
+                "profiles": ["honda_crf450r_men_offline"],
+                "format": "Raw 256 KiB half-populated Renesas M32R big-endian .bin (@0x1FFFA half-tail-end-6-aaaa)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified 2009 CRF450R PE05 stock calibration (3/3 byte-identical across "
+                    "ApexECUVault MIT, HondaECU GPL-3.0, and aeaphichart/HondaECU-1 GPL-3.0; "
+                    "38770-MEN-E21, MENL405 @0x1FF74, no MIKRTH/ECMID; 8 active MS0 entries, "
+                    "vestigial MS1 read-only): fuel_map & fuel_tps 29x18 u16be, ign_state3/2/1 "
+                    "29x18 u8 (2-input debounced state 0x8041EE, clamped 0..255), ign_fallback "
+                    "29x1 u8, rev_limit_main 11250/11450 RPM, rev_limit_ign_offset +500 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-men",
+                "api": "POST /api/tools/honda-keihin-men",
+                "doc": "docs/HONDA_KEIHIN_MEN.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x1FFFA "
+                    "(half-tail-end-6-aaaa; upper 128 KiB [0x20000,0x40000) verified all 0xFF). "
+                    "Clean-room Renesas M32R disassembly; no binaries bundled. Enforces all "
+                    "three independent zero-sum regions: read-only boot [0,0x4000) (no bypass, "
+                    "fault 0xC300), read-only code [0x04000,0x0D000) (fault 0xC300), and cal "
+                    "[0x0D000,0x20000); refuses repair if boot or code sum is non-zero or if "
+                    "bypass bit 7 @0x042CC is set. Refuses invalid-checksum 38770-EKCJ-J000. "
+                    "Selector RAM 0x8041F9 is only written 0, so unreachable MS1 is read-only. "
+                    "Coexists with untouched honda_pgmfi_research CRF450R 2009-2013 row."
+                ),
+            },
+            {
+                "id": "honda-keihin-mkh",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin X-ADV 750 RC95 35 kW (38770-MKH-D42, 512 KiB MPC560x)",
+                "profiles": ["honda_xadv750_mkh_offline"],
+                "format": "Raw 512 KiB Freescale/ST MPC560x PowerPC VLE big-endian .bin (@0x7FFF8 tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified 2018-2019 X-ADV 750 RC95 35 kW stock calibration (3/3 "
+                    "byte-identical across ApexECUVault MIT, HondaECU GPL-3.0, and "
+                    "aeaphichart/HondaECU-1 GPL-3.0; upstream MKH-D22.bin is also identical; "
+                    "38770-MKH-D42, MKHF204\\x00 @0x776C4, no MIKRTH/ECMID; 21 active "
+                    "parallel-twin u16be entries): 4 fuel 35x25, ign_fallback 35x1, 2 ign_aux "
+                    "35x25, 6 ign_bank_{lo,mid,hi} 35x25 (thr (1,1), clamped <= 1024), 6 "
+                    "ign_ceiling_gear1..6 35x1, rev_limit_main 7300/7500 RPM, "
+                    "rev_limit_ign_offset +2000 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mkh",
+                "api": "POST /api/tools/honda-keihin-mkh",
+                "doc": "docs/HONDA_KEIHIN_MKH.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x7FFF8. "
+                    "Clean-room MPC560x/SPC560x PowerPC VLE disassembly; no binaries bundled. "
+                    "Independent 32 KiB bootloader [0,0x8000) is read-only (sum 0x00, boot "
+                    "bypass @0x07C42 == 0, fault 0xC300); app bypass bit 7 @0x16954 must be 0. "
+                    "Coexists with untouched honda_pgmfi_research X-ADV 750 2017-2020 row. "
+                    "Excludes bootloader, axes, pointer tables, trailing 0x0000 pads, config "
+                    "flags 0x16950..0x16957, ceiling timers/exit steps, disabled neutral/aux "
+                    "limiters 0x6FA20..0x6FA27, aux RPM window 6200/6400 @0x6F6D4, unverified "
+                    "0x75124 table, DCT tables, 0x7FFD0 footer, and emissions/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-mjm",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin VFR800F RC79 (38770-MJM-D14, 512 KiB MPC560x)",
+                "profiles": ["honda_vfr800f_mjm_offline"],
+                "format": "Raw 512 KiB Freescale/ST MPC560x PowerPC VLE big-endian .bin (@0x7FFF8 tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified 2014-2016 VFR800F RC79 stock calibration (38770-MJM-D14, "
+                    "MJMA307\\x00 @0x4DE28, ECMID 01017A0103; 50 active V4 VTEC u16be "
+                    "entries on 35x25 axes): 2V/4V MAP+TPS fuel, 3 ign banks (2V/4V), "
+                    "6 ign_ceiling_gear1..6, rev_limit_main 12100/12300 RPM, "
+                    "rev_limit_ign_offset +800 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-mjm",
+                "api": "POST /api/tools/honda-keihin-mjm",
+                "doc": "docs/HONDA_KEIHIN_MJM.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x7FFF8. "
+                    "Clean-room MPC560x VLE disassembly; no binaries bundled. Independent "
+                    "32 KiB bootloader [0,0x8000) is read-only. Excludes bootloader, axes, "
+                    "pointer tables, trailing pads, false-positive 0x3CAC0 rev pair, "
+                    "VTEC/bypass/config bytes, and emissions/immo flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-k61",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin BeAT POP eSP (30400-K61-601, 256 KiB MPC560x)",
+                "profiles": ["honda_beat_pop_k61_offline"],
+                "format": "Raw 256 KiB Freescale/ST MPC560x PowerPC VLE big-endian .bin (@0x3FFF8 tail-end-8-ff)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 1,
+                "scope_summary": (
+                    "1 verified 2017-2022 BeAT POP eSP stock calibration (30400-K61-601, "
+                    "K61A601  @0x3D16C; 7 active single-cylinder u16be entries on 29x25 "
+                    "axes): fuel_fallback, fuel_main, fuel_alt, ign_fallback, ign_main, "
+                    "rev_limit_main 9400/9500 RPM, rev_limit_ign_offset +1500 RPM"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-k61",
+                "api": "POST /api/tools/honda-keihin-k61",
+                "doc": "docs/HONDA_KEIHIN_K61.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses honda_keihin single-byte mod-256 repair at 0x3FFF8. "
+                    "Clean-room MPC560x VLE disassembly; no binaries bundled. Independent "
+                    "32 KiB bootloader [0,0x8000) is read-only. Excludes false-positive "
+                    "rev candidates (0x3AF06/0x39750/0x398A4), ACG/ISS/immo/bypass flags."
+                ),
+            },
+            {
+                "id": "honda-keihin-h8c",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin Small-Bike H8/300H (56 KiB, 6 IDs)",
+                "profiles": ["honda_keihin_h8c_offline"],
+                "format": "Raw 56 KiB Renesas H8/300H big-endian .bin (m16c-cal-tail-0xdfef / 0x7fef)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 6,
+                "scope_summary": (
+                    "6 verified 56 KiB H8/300H stock calibrations across 5 SW-IDs and "
+                    "2 layouts (CBR150R KPP-602/N02/T03, CBR250R KYJ-922, Scoopy i "
+                    "KYT-901, Wave 125i KYL-T01): 29x22/25x22 fuel, ign_main (and "
+                    "ign_alt on non-CVT layouts; omitted on KYTA101), rev_limit_main"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-h8c",
+                "api": "POST /api/tools/honda-keihin-h8c",
+                "doc": "docs/HONDA_KEIHIN_H8C.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; reuses legacy ecu_image_checksums layout keys "
+                    "m16c-cal-tail-0xdfef / m16c-cal-tail-0x7fef (MCU is Renesas H8/300H). "
+                    "No binaries bundled. Excludes unused 0xFF slot 0xAF74..0xB1F2 and "
+                    "unreferenced KYTA101 0xACF6. Refuses bad-checksum KYJ-971."
+                ),
+            },
+            {
+                "id": "honda-keihin-m16c",
+                "kind": "container",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 22 IDs)",
+                "profiles": ["honda_keihin_m16c_offline"],
+                "format": "Raw 48/64/96 KiB Renesas M16C/R8C little-endian .bin (8 KiB boot + cal-tail)",
+                "checksum_family": "honda_keihin",
+                "editable_map_ids": 22,
+                "scope_summary": (
+                    "22 verified 48/64/96 KiB M16C/R8C stock calibrations across 12 "
+                    "SW-IDs and 8 layouts (9x48K KWWM30B/30D/404, 9x64K "
+                    "K03S10A/203/301/K1MA101/K28J103/K45N101, 4x96K "
+                    "K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs"
+                ),
+                "cli": "python -m guzzionboard honda-keihin-m16c",
+                "api": "POST /api/tools/honda-keihin-m16c",
+                "doc": "docs/HONDA_KEIHIN_M16C.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; verifies independent 8 KiB boot zero-sum (read-only) "
+                    "plus app checksum and M16C opcode anchors. Coexists with untouched "
+                    "honda_keihin_offline.py and bundled *_gob.xdf definitions (6 shared "
+                    "IDs: K26-911/931/B13/C31, KYK-D12, K0F-A01). K1MA101 tps_29 uses "
+                    "non-strict <= (padded tail). KWWM404 rev_limit_fuel_aux @0x54E5 is "
+                    "gated on <65000 (active on K26-911 only). KYK-D12 @0x1E93 stays in "
+                    "CRF110F_KYK_D12_gob.xdf."
+                ),
+            },
+            {
                 "id": "harley-delphi",
                 "kind": "container",
                 "make": "Harley-Davidson",
                 "makes": ["Harley-Davidson"],
                 "label": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori",
                 "profiles": ["harley_delphi_offline"],
-                "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
+                "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850 / 65,904 B early J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / 32 KiB early / BLK2) .bin",
                 "checksum_family": "harley_delphi",
-                "editable_map_ids": 7,
+                "editable_map_ids": 8,
                 "scope_summary": (
                     "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; "
-                    "621: 621SGH203-01; 7 tables/scalars) and 3 single-sample-verified J1850 "
+                    "621: 621SGH203-01; 7 tables/scalars), 3 single-sample-verified 2005+ J1850 "
                     "cal versions (9: 34427-10C [7 maps, MAP-indexed VE]; 141: 34232-06 [7 maps, "
-                    "TPS-indexed VE]; 127: 127NG002-000 [5 maps, RPM-limit block excluded]); "
-                    "checksum-only + raw extraction for other matching CAN and J1850 dumps"
+                    "TPS-indexed VE]; 127: 127NG002-000 [5 maps, RPM-limit block excluded]), "
+                    "and 1 early 2001-2004 J1850 MC68HC912 cal version (105: BHB10503-000, ECM "
+                    "32772-01, 65,904 B .ori / 32 KiB raw flash, 7 maps with CPU12-traced "
+                    "descriptors & cut/resume rev limiters); checksum-only + raw extraction for "
+                    "other matching CAN and J1850 dumps"
                 ),
                 "bundled_binary": None,
                 "xdf_export": True,
@@ -1803,14 +2452,17 @@ def readiness_report() -> dict[str, Any]:
                 "flash_supported": False,
                 "hardware_tested": False,
                 "caveat": (
-                    "Offline only; no customer files, VINs, or binaries bundled. Verified 24/24 "
-                    "blocks across 8 external public Centurion .ori files (5 CAN + 3 J1850). "
-                    "Per-block u16be two's-complement byte sum (outer BLK1 skips nested BLK2); "
-                    "BLK0/BLK6 vectors are strictly read-only. Centurion header, VIN slot, "
-                    "config_low, config_mid, and page separators are never read and stay "
-                    "byte-identical on repack (and stripped on extract-raw). Excludes early "
-                    "65,904 B J1850 (32772-01), partial CAN .ori, non-Delphi encrypted .ori, "
-                    "and unverified 2017+ M8 layouts."
+                    "Offline only; no customer files, VINs, or binaries bundled. Verified 25/25 "
+                    "blocks across 9 external public Centurion .ori files (5 CAN + 3 J1850 + "
+                    "1 early J1850). CAN/2005+ J1850 use per-block u16be two's-complement byte "
+                    "sum at +0 (outer BLK1 skips nested BLK2; BLK0/BLK6 vectors are strictly "
+                    "read-only). Early J1850 (MC68HC912) uses positive u16be byte sum at +1 "
+                    "(confirmed in CPU12 ROM 0xF62F..0xF66B); code/vectors [0x1600, 0x8000) "
+                    "stay read-only. Centurion header, VIN slots (incl. early J1850 EEPROM "
+                    "[0x0928, 0x0939)), config_low, config_mid, and page separators are never "
+                    "read and stay byte-identical on repack (and stripped on extract-raw). "
+                    "Excludes partial CAN .ori, non-Delphi encrypted .ori, and unverified "
+                    "2017+ M8 layouts."
                 ),
             },
             {
@@ -1819,7 +2471,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "KTM",
                 "makes": ["KTM", "Husqvarna"],
                 "label": "KTM Keihin (LC8 990/1190 RC8, LC4 690 FI & EP, HV16)",
-                "profiles": [],
+                "profiles": ["ktm_keihin_offline"],
                 "format": "TuneECU 2.5.x .hex container (hdr[0]=97, 64/128 KiB cal window)",
                 "checksum_family": "ktm_keihin_hex",
                 "editable_map_ids": 37,
@@ -1848,7 +2500,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "Triumph",
                 "makes": ["Triumph", "Aprilia", "Benelli"],
                 "label": "Sagem MC1000/MC2000 (Triumph 885/955/TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado 900)",
-                "profiles": [],
+                "profiles": ["sagem_mc_offline"],
                 "format": "TuneECU 2.5.x .hex container (hdr[0]=100, 32 KiB cal window 0x08000..0x10000)",
                 "checksum_family": "sagem_tuneecu_hex",
                 "editable_map_ids": 100,
@@ -1918,7 +2570,7 @@ def readiness_report() -> dict[str, Any]:
                 "make": "Benelli",
                 "makes": ["Benelli"],
                 "label": "Walbro ECUA-1 (Benelli TnT/Tornado/Tre-K/R160 1130 & TnT/Tre-K 899)",
-                "profiles": [],
+                "profiles": ["walbro_ecua1_offline"],
                 "format": "TuneECU 2.5.x .hex container (hdr[0]=104, 64 KiB cal window 0x10000..0x20000)",
                 "checksum_family": "walbro_tuneecu_hex",
                 "editable_map_ids": 34,

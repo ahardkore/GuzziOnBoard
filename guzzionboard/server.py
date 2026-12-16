@@ -477,20 +477,58 @@ class Api:
             ],
         }
 
+    @staticmethod
+    def _int_field(value: object, name: str) -> int:
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            raise ValueError(f"{name!r} must be an integer")
+        try:
+            return int(value)
+        except (ValueError, OverflowError) as exc:
+            raise ValueError(f"{name!r} must be an integer") from exc
+
+    @staticmethod
+    def _float_field(value: object, name: str) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+            raise ValueError(f"{name!r} must be a finite number")
+        try:
+            out = float(value)
+        except ValueError as exc:
+            raise ValueError(f"{name!r} must be a finite number") from exc
+        if not math.isfinite(out):
+            raise ValueError(f"{name!r} must be a finite number")
+        return out
+
     # -- lifecycle --------------------------------------------------------
     def post_select(self, body: dict) -> tuple[int, dict]:
         try:
+            text_fields: dict[str, str] = {}
+            for field, default in (
+                ("model", ""),
+                ("ecu", ""),
+                ("make", ""),
+                ("transport", "simulator"),
+                ("device", ""),
+                ("can_interface", ""),
+                ("can_serial", ""),
+            ):
+                raw = body.get(field)
+                val = default if raw is None else raw
+                if not isinstance(val, str):
+                    raise ValueError(f"{field!r} must be a string")
+                text_fields[field] = val
+            raw_year = body.get("year")
+            year = 0 if raw_year in (None, "") else self._int_field(raw_year, "year")
             return 200, self.ws.select(
-                model=body.get("model", ""),
-                year=int(body.get("year") or 0),
-                ecu=body.get("ecu", ""),
-                make=body.get("make", ""),
-                transport=body.get("transport", "simulator"),
-                device=body.get("device", ""),
+                model=text_fields["model"],
+                year=year,
+                ecu=text_fields["ecu"],
+                make=text_fields["make"],
+                transport=text_fields["transport"],
+                device=text_fields["device"],
                 can_tx_id=body.get("can_tx_id", ""),
                 can_rx_id=body.get("can_rx_id", ""),
-                can_interface=body.get("can_interface", ""),
-                can_serial=body.get("can_serial", ""),
+                can_interface=text_fields["can_interface"],
+                can_serial=text_fields["can_serial"],
             )
         except (ValueError, CatalogError) as exc:
             return 400, {"error": str(exc)}
@@ -725,18 +763,20 @@ class Api:
         if "running" in body:
             engine.start() if bool(body["running"]) else engine.stop()
         if "throttle_pct" in body:
-            engine.throttle_pct = max(0.0, min(100.0, float(body["throttle_pct"])))
+            throttle = self._float_field(body["throttle_pct"], "throttle_pct")
+            engine.throttle_pct = max(0.0, min(100.0, throttle))
             engine.auto_blip = False
         if "ambient_c" in body:
-            engine.ambient_c = max(-30.0, min(55.0, float(body["ambient_c"])))
+            engine.ambient_c = max(-30.0, min(55.0, self._float_field(body["ambient_c"], "ambient_c")))
         if "battery_health" in body:
-            engine.battery_health = max(0.5, min(1.1, float(body["battery_health"])))
+            bh = self._float_field(body["battery_health"], "battery_health")
+            engine.battery_health = max(0.5, min(1.1, bh))
         if "in_gear" in body:
             engine.in_gear = bool(body["in_gear"])
         if "auto_blip" in body:
             engine.auto_blip = bool(body["auto_blip"])
         if "advance_s" in body:
-            engine.advance(max(0.0, min(3600.0, float(body["advance_s"]))))
+            engine.advance(max(0.0, min(3600.0, self._float_field(body["advance_s"], "advance_s"))))
         return 200, self._sim_payload(ecu)
 
     def post_sim_faults(self, body: dict) -> tuple[int, dict]:
@@ -744,10 +784,18 @@ class Api:
         if ecu is None:
             return 400, {"error": "not connected to a simulated ECU"}
         if "faults" in body:
-            requested = list(body["faults"] or [])
+            raw_faults = body["faults"]
+            if raw_faults is None:
+                requested: list[str] = []
+            elif isinstance(raw_faults, list) and all(isinstance(k, str) for k in raw_faults):
+                requested = list(raw_faults)
+            else:
+                return 400, {"error": "'faults' must be a list of strings"}
         else:
             requested = list(ecu.engine.faults)
             key = body.get("key")
+            if key is not None and not isinstance(key, str):
+                return 400, {"error": "'key' must be a string"}
             if key:
                 if bool(body.get("active", True)):
                     requested.append(key)
@@ -765,9 +813,10 @@ class Api:
             return 400, {"error": "not connected to a simulated ECU"}
         for key in ("drop_rate", "corrupt_rate", "pending_rate"):
             if key in body:
-                setattr(ecu, key, max(0.0, min(1.0, float(body[key]))))
+                setattr(ecu, key, max(0.0, min(1.0, self._float_field(body[key], key))))
         if "extra_latency" in body:
-            ecu.extra_latency = max(0.0, min(2.0, float(body["extra_latency"])))
+            lat = self._float_field(body["extra_latency"], "extra_latency")
+            ecu.extra_latency = max(0.0, min(2.0, lat))
         return 200, self._sim_payload(ecu)
 
     def get_derived_catalog(self, query: dict) -> tuple[int, dict]:
@@ -811,12 +860,21 @@ class Api:
         } or {}}
 
     def post_actuator_pulse(self, body: dict) -> tuple[int, dict]:
+        key = body["key"]
+        if not isinstance(key, str):
+            return 400, {"error": "'key' must be a string"}
+        seconds = body.get("seconds")
+        if seconds is not None:
+            seconds = self._float_field(seconds, "seconds")
         return 200, self.ws.require_service().pulse_actuator(
-            body["key"], body.get("token", ""), body.get("seconds")
+            key, body.get("token", ""), seconds
         )
 
     def post_actuator_release(self, body: dict) -> tuple[int, dict]:
-        return 200, self.ws.require_service().release_actuator(body["key"])
+        key = body["key"]
+        if not isinstance(key, str):
+            return 400, {"error": "'key' must be a string"}
+        return 200, self.ws.require_service().release_actuator(key)
 
     def get_routines(self, query: dict) -> tuple[int, dict]:
         service = self.ws.require_service()
@@ -827,16 +885,19 @@ class Api:
         return 200, {"routines": out}
 
     def post_routine_run(self, body: dict) -> tuple[int, dict]:
+        key = body["key"]
+        if not isinstance(key, str):
+            return 400, {"error": "'key' must be a string"}
         return 200, self.ws.require_service().run_routine(
-            body["key"], body.get("token", "")
+            key, body.get("token", "")
         )
 
     # -- discovery --------------------------------------------------------
     def post_discover(self, body: dict) -> tuple[int, dict]:
         service = self.ws.require_service()
-        return 200, service.discover_identifiers(
-            int(body.get("start", 0x30)), int(body.get("end", 0x7F))
-        )
+        start = self._int_field(body.get("start", 0x30), "start")
+        end = self._int_field(body.get("end", 0x7F), "end")
+        return 200, service.discover_identifiers(start, end)
 
     # -- sessions and reports ---------------------------------------------
     def get_sessions(self, query: dict) -> tuple[int, dict]:
@@ -844,7 +905,7 @@ class Api:
 
     def post_sessions_compare(self, body: dict) -> tuple[int, dict]:
         a, b = body.get("a"), body.get("b")
-        if not (a and b):
+        if not (isinstance(a, str) and a and isinstance(b, str) and b):
             return 400, {"error": "two session names, 'a' and 'b', are required"}
         if a == b:
             return 400, {"error": "pick two different sessions"}
@@ -887,7 +948,7 @@ class Api:
         The comparison is done on resolved paths so a symlink inside the
         directory that points outside it is refused, not just ``..`` names.
         """
-        if not name:
+        if not isinstance(name, str) or not name:
             return None
         base = Path(self.ws.session_dir).resolve()
         path = (base / name).resolve()
@@ -954,6 +1015,8 @@ class Api:
 
     def post_procedure_start(self, body: dict) -> tuple[int, dict]:
         key = body.get("key", "")
+        if not isinstance(key, str):
+            return 400, {"error": "'key' must be a string"}
         procedure = procedures.PROCEDURES_BY_KEY.get(key)
         if procedure is None:
             return 400, {"error": f"unknown procedure {key!r}"}
@@ -1054,16 +1117,24 @@ class Api:
     def post_memory_attest_backup(self, body: dict) -> tuple[int, dict]:
         prog = self._programming()
         region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
         path = body.get("path")
-        if not path:
+        if not isinstance(path, str) or not path.strip():
             return 400, {"error": "a 'path' to a verified full backup file is required"}
+        ack = body.get("acknowledgement")
+        if ack is not None and not isinstance(ack, str):
+            return 400, {"error": "'acknowledgement' must be a string"}
+        note = body.get("note")
+        if note is not None and not isinstance(note, str):
+            return 400, {"error": "'note' must be a string"}
         try:
             result = prog.attest_external_backup(
                 path,
                 region,
-                acknowledgement=str(body.get("acknowledgement") or ""),
+                acknowledgement=ack or "",
                 save_base_map=bool(body.get("save_base_map", True)),
-                note=str(body.get("note") or ""),
+                note=note or "",
             )
         except (ProgrammingError, FirmwareError, BaseMapError, OSError) as exc:
             return 400, {"error": str(exc)}
@@ -1084,18 +1155,26 @@ class Api:
         """File an image that is already on disk as this ECU's base map."""
         prog = self._programming()
         region = body.get("region", "flash")
-        path = body.get("path") or self.ws.gate.state.backup_path
-        if not path:
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
+        raw_path = body.get("path")
+        if raw_path is not None and not isinstance(raw_path, str):
+            return 400, {"error": "'path' must be a string"}
+        path = raw_path or self.ws.gate.state.backup_path
+        if not path or not str(path).strip():
             return 400, {
                 "error": "a 'path' to a verified image is required (or take a "
                          "verified backup first, which saves one automatically)"
             }
+        note = body.get("note")
+        if note is not None and not isinstance(note, str):
+            return 400, {"error": "'note' must be a string"}
         if not body.get("verified", True):
             return 400, {"error": "only a verified image can be a base map"}
         try:
             result = prog.save_base_map(
                 path, region, replace=bool(body.get("replace")),
-                note=body.get("note", ""),
+                note=note or "",
             )
         except BaseMapError as exc:
             return 400, {"error": str(exc)}
@@ -1110,6 +1189,8 @@ class Api:
         """
         prog = self._programming()
         region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
         plan = prog.restore_plan(region)
         if not plan.get("ready"):
             return 400, {
@@ -1122,6 +1203,8 @@ class Api:
     def post_memory_read(self, body: dict) -> tuple[int, dict]:
         prog = self._programming()
         region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
 
         def run(report):
             research = bool(prog.profile.memory.get("research_read_only"))
@@ -1139,22 +1222,30 @@ class Api:
 
     def post_memory_validate(self, body: dict) -> tuple[int, dict]:
         prog = self._programming()
+        region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
         path = body.get("path")
-        if not path:
+        if not isinstance(path, str) or not path.strip():
             return 400, {"error": "a 'path' to an image file is required"}
         try:
             image = FirmwareImage.from_file(path)
         except OSError as exc:
             return 400, {"error": str(exc)}
-        return 200, prog.validate(image, body.get("region", "flash"))
+        return 200, prog.validate(image, region)
 
     def post_memory_write(self, body: dict) -> tuple[int, dict]:
         prog = self._programming()
         region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
         path, token = body.get("path"), body.get("token")
-        if not path or not token:
+        if not isinstance(path, str) or not path.strip() or not isinstance(token, str) or not token.strip():
             return 400, {"error": "'path' and 'token' are both required"}
-        image = FirmwareImage.from_file(path)
+        try:
+            image = FirmwareImage.from_file(path)
+        except OSError as exc:
+            return 400, {"error": str(exc)}
         allow_key = bool(body.get("allow_unverified_key"))
 
         def run(report):
@@ -1166,8 +1257,12 @@ class Api:
 
     def post_memory_check_write(self, body: dict) -> tuple[int, dict]:
         region = body.get("region", "flash")
+        if not isinstance(region, str) or not region.strip():
+            return 400, {"error": "'region' must be a non-empty string"}
         image = None
         path = body.get("path")
+        if path is not None and not isinstance(path, str):
+            return 400, {"error": "'path' must be a string"}
         if path:
             # With the candidate image the decision includes the
             # hardware-family check, so a cross-family file (an HW1xx image
@@ -1241,6 +1336,8 @@ class Api:
         by accident: picking the wrong definition silently mislabels every
         table in the dump.
         """
+        if not isinstance(ref, str) or not ref.strip():
+            raise XdfError("an 'xdf' (filename, title, or .xdf path) string is required")
         catalogue = available_xdfs()
         for xdf in catalogue:
             if xdf.path and Path(xdf.path).name == ref:
@@ -1281,7 +1378,9 @@ class Api:
                 "inspect their header locally instead of rendering or editing them as XDF data"
             )
 
-    def _map_source(self, body: dict) -> tuple[FirmwareImage, bool, dict | None]:
+    def _map_source(
+        self, body: dict, *, allow_centurion: bool = False
+    ) -> tuple[FirmwareImage, bool, dict | None]:
         """Resolve an explicit image or the protected base-map vault copy."""
         use_base = bool(body.get("use_base_map"))
         status = None
@@ -1296,7 +1395,7 @@ class Api:
             path = status.get("path")
         else:
             path = body.get("path")
-            if not path:
+            if not isinstance(path, str) or not path.strip():
                 raise TuningError(
                     "an image 'path' is required, or set use_base_map=true"
                 )
@@ -1317,7 +1416,8 @@ class Api:
                     pass
         try:
             image = FirmwareImage.from_file(path)
-            self._reject_centurion_container(image)
+            if not allow_centurion:
+                self._reject_centurion_container(image)
         except OSError as exc:
             raise TuningError(str(exc)) from exc
         return image, bool(status and status.get("intact")), status
@@ -1428,9 +1528,9 @@ class Api:
 
     def post_maps_diff(self, body: dict) -> tuple[int, dict]:
         a, b, ref = body.get("path_a"), body.get("path_b"), body.get("xdf")
-        if not (a and b):
+        if not isinstance(a, str) or not a.strip() or not isinstance(b, str) or not b.strip():
             return 400, {"error": "'path_a' and 'path_b' are both required"}
-        if not ref:
+        if not isinstance(ref, str) or not ref.strip():
             return 400, {"error": "an 'xdf' (title or .xdf path) is required"}
         try:
             before, after = FirmwareImage.from_file(a), FirmwareImage.from_file(b)
@@ -1933,7 +2033,10 @@ class Api:
                     raise TuningError("corrected output changed; review the ECU checksum preview again")
                 if not (start <= ecu_checksum["checksum_start"] and ecu_checksum["checksum_end_exclusive"] <= end):
                     raise TuningError("ECU checksum bytes fall outside the selected file region")
-                candidate = ecu_image_checksums.REPAIRERS[fam](candidate)
+                try:
+                    candidate = ecu_image_checksums.REPAIRERS[fam](candidate)
+                except ValueError as exc:
+                    raise TuningError(str(exc)) from exc
                 candidate_hash = hashlib.sha256(candidate).hexdigest()
                 rep_recs = ecu_image_checksums._records_list(ecu_image_checksums.VERIFIERS[fam](candidate))
                 if candidate_hash != ecu_checksum["output_sha256"] or not rep_recs or not all(r.get("ok") for r in rep_recs):
@@ -2215,13 +2318,17 @@ class Api:
         return 201, result
 
     def post_programming_enable(self, body: dict) -> tuple[int, dict]:
-        self.ws.gate.enable_programming(body.get("acknowledgement", ""))
+        ack = body.get("acknowledgement")
+        if ack is not None and not isinstance(ack, str):
+            return 400, {"error": "'acknowledgement' must be a string"}
+        self.ws.gate.enable_programming(ack or "")
         if body.get("allow_unverified_keys"):
             self.ws.gate.accept_unverified_key_risk(True)
         if body.get("allow_unverified_hardware_writes"):
-            self.ws.gate.enable_unverified_hardware_writes(
-                str(body.get("unverified_writer_acknowledgement") or "")
-            )
+            unverified_ack = body.get("unverified_writer_acknowledgement")
+            if unverified_ack is not None and not isinstance(unverified_ack, str):
+                return 400, {"error": "'unverified_writer_acknowledgement' must be a string"}
+            self.ws.gate.enable_unverified_hardware_writes(unverified_ack or "")
         return 200, {
             "programming_enabled": True,
             "unverified_keys_accepted": self.ws.gate.allow_unverified_keys,
@@ -2236,11 +2343,14 @@ class Api:
         }
 
     def post_programming_unlock_writer(self, body: dict) -> tuple[int, dict]:
+        ack = body.get("acknowledgement")
+        if ack is not None and not isinstance(ack, str):
+            return 400, {"error": "'acknowledgement' must be a string"}
         if body.get("basis") == "documented-source":
             with self.ws._lock:
                 service = self._programming()
                 authorization = service.authorize_source_writer(
-                    body.get("acknowledgement", ""), body.get("region", "flash"),
+                    ack or "", body.get("region", "flash"),
                 )
                 if body.get("allow_unverified_keys"):
                     self.ws.gate.accept_unverified_key_risk(True)
@@ -2249,9 +2359,7 @@ class Api:
                              "unverified_keys_accepted": self.ws.gate.allow_unverified_keys}
         if body.get("basis") not in (None, "unverified"):
             return 400, {"error": "Unknown writer authorization basis"}
-        self.ws.gate.enable_unverified_hardware_writes(
-            str(body.get("acknowledgement") or "")
-        )
+        self.ws.gate.enable_unverified_hardware_writes(ack or "")
         if body.get("allow_unverified_keys"):
             self.ws.gate.accept_unverified_key_risk(True)
         return 200, {
@@ -2357,7 +2465,10 @@ class Api:
         Fetching is the only step here that touches the network, so it only
         happens when the operator asks for it.
         """
-        url = body.get("url") or None
+        raw_url = body.get("url")
+        if raw_url is not None and not isinstance(raw_url, str):
+            return 400, {"error": "'url' must be a string"}
+        url = (raw_url or "").strip() or None
         fetch_url = url or os.environ.get("GOB_PROTOCOL_UPDATE_URL") or protocol_updates_mod.DEFAULT_PACK_URL
         envelope = protocol_updates_mod.fetch_pack(url)
         preview = protocol_updates_mod.check_envelope(envelope)
@@ -2383,7 +2494,10 @@ class Api:
         expected = str(body.get("expected_sha256") or "")
         envelope = body.get("envelope")
         if not isinstance(envelope, dict):
-            url = str(body.get("url") or "").strip()
+            raw_url = body.get("url")
+            if raw_url is not None and not isinstance(raw_url, str):
+                return 400, {"error": "'url' must be a string"}
+            url = (raw_url or "").strip()
             if not url:
                 raise ValueError(
                     "apply what you previewed: pass the 'envelope' from the "
@@ -2529,7 +2643,10 @@ class Api:
 
     def post_adapter_latency(self, body: dict) -> tuple[int, dict]:
         port = body.get("port", "")
-        ok = adapter_mod.set_latency_timer(port, int(body.get("value", 1)))
+        if not isinstance(port, str):
+            return 400, {"error": "'port' must be a string"}
+        value = self._int_field(body.get("value", 1), "value")
+        ok = adapter_mod.set_latency_timer(port, value)
         return 200, {
             "ok": ok,
             "latency_ms": adapter_mod.read_latency_timer(port),
@@ -2774,7 +2891,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -2844,7 +2961,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -2915,7 +3032,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title", "all_maps"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -2991,7 +3108,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title", "all_maps"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3067,7 +3184,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title", "all_maps"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3143,7 +3260,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title", "all_maps"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3219,7 +3336,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title", "all_maps"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3267,6 +3384,1022 @@ class Api:
         except (ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
 
+    def post_tools_honda_keihin_k64(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBR250RR MC51 (K64) 1 MiB .bin workflow."""
+        from . import honda_keihin_k64_tune as hk64t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-k64 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hk64t.inspect_honda_keihin_k64(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hk64t.verify_honda_keihin_k64(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hk64t.preview_honda_keihin_k64_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hk64t.export_honda_keihin_k64_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hk64t.export_honda_keihin_k64_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mkf(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBR1000RR SC77 (MKF) 1 MiB .bin workflow."""
+        from . import honda_keihin_mkf_tune as hmkft
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mkf action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmkft.inspect_honda_keihin_mkf(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmkft.verify_honda_keihin_mkf(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmkft.preview_honda_keihin_mkf_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmkft.export_honda_keihin_mkf_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmkft.export_honda_keihin_mkf_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mge(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin VFR1200F SC63 (MGE) 1 MiB .bin workflow."""
+        from . import honda_keihin_mge_tune as hmget
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mge action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmget.inspect_honda_keihin_mge(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmget.verify_honda_keihin_mge(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmget.preview_honda_keihin_mge_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmget.export_honda_keihin_mge_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmget.export_honda_keihin_mge_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_sc59(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBR1000RR SC59 (MFL/MGP) 256 KiB .bin workflow."""
+        from . import honda_keihin_sc59_tune as hsc59t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-sc59 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hsc59t.inspect_honda_keihin_sc59(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hsc59t.verify_honda_keihin_sc59(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hsc59t.preview_honda_keihin_sc59_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hsc59t.export_honda_keihin_sc59_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hsc59t.export_honda_keihin_sc59_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_sc57(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBR1000RR SC57 (MEL) 256 KiB .bin workflow."""
+        from . import honda_keihin_sc57_tune as hsc57t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-sc57 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hsc57t.inspect_honda_keihin_sc57(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hsc57t.verify_honda_keihin_sc57(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hsc57t.preview_honda_keihin_sc57_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hsc57t.export_honda_keihin_sc57_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hsc57t.export_honda_keihin_sc57_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_cbr600rr(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBR600RR (PC37/PC40) 256 KiB .bin workflow."""
+        from . import honda_keihin_cbr600rr_tune as hcbr600t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-cbr600rr action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hcbr600t.inspect_honda_keihin_cbr600rr(
+                    body.get("path"), body.get("map")
+                )
+            if action == "verify":
+                return 200, hcbr600t.verify_honda_keihin_cbr600rr(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hcbr600t.preview_honda_keihin_cbr600rr_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hcbr600t.export_honda_keihin_cbr600rr_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hcbr600t.export_honda_keihin_cbr600rr_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_cb650(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CB650/CBR650 (MJE/MKN) 256/512 KiB .bin workflow."""
+        from . import honda_keihin_cb650_tune as hcb650t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-cb650 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hcb650t.inspect_honda_keihin_cb650(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hcb650t.verify_honda_keihin_cb650(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hcb650t.preview_honda_keihin_cb650_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hcb650t.export_honda_keihin_cb650_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hcb650t.export_honda_keihin_cb650_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_cb500(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CB500/CBR500 (MGZ/MJW) 256 KiB .bin workflow."""
+        from . import honda_keihin_cb500_tune as hcb500t
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-cb500 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hcb500t.inspect_honda_keihin_cb500(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hcb500t.verify_honda_keihin_cb500(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hcb500t.preview_honda_keihin_cb500_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hcb500t.export_honda_keihin_cb500_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hcb500t.export_honda_keihin_cb500_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mfn(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CB1000R SC60 (MFN) 256 KiB .bin workflow."""
+        from . import honda_keihin_mfn_tune as hmfnt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mfn action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmfnt.inspect_honda_keihin_mfn(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmfnt.verify_honda_keihin_mfn(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmfnt.preview_honda_keihin_mfn_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmfnt.export_honda_keihin_mfn_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmfnt.export_honda_keihin_mfn_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mgm(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CB600F/CBR600F PC41 (MGM) 256 KiB .bin workflow."""
+        from . import honda_keihin_mgm_tune as hmgmt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mgm action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmgmt.inspect_honda_keihin_mgm(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmgmt.verify_honda_keihin_mgm(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmgmt.preview_honda_keihin_mgm_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmgmt.export_honda_keihin_mgm_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmgmt.export_honda_keihin_mgm_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mgj(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CBF1000F SC64 (MGJ) 256 KiB .bin workflow."""
+        from . import honda_keihin_mgj_tune as hmgjt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mgj action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmgjt.inspect_honda_keihin_mgj(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmgjt.verify_honda_keihin_mgj(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmgjt.preview_honda_keihin_mgj_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmgjt.export_honda_keihin_mgj_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmgjt.export_honda_keihin_mgj_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_men(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin CRF450R PE05 (MEN) 256 KiB half-populated .bin workflow."""
+        from . import honda_keihin_men_tune as hment
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-men action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hment.inspect_honda_keihin_men(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hment.verify_honda_keihin_men(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hment.preview_honda_keihin_men_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hment.export_honda_keihin_men_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hment.export_honda_keihin_men_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mkh(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin X-ADV 750 RC95 (MKH) 512 KiB .bin workflow."""
+        from . import honda_keihin_mkh_tune as hmkht
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-mkh action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hmkht.inspect_honda_keihin_mkh(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hmkht.verify_honda_keihin_mkh(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hmkht.preview_honda_keihin_mkh_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hmkht.export_honda_keihin_mkh_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hmkht.export_honda_keihin_mkh_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def _post_tools_honda_keihin_family(self, fam: str, body: dict) -> tuple[int, dict]:
+        import importlib
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-keihin-{fam} action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        tune = importlib.import_module(f".honda_keihin_{fam}_tune", __package__)
+        try:
+            if action == "inspect":
+                return 200, getattr(tune, f"inspect_honda_keihin_{fam}")(
+                    body.get("path"), body.get("map")
+                )
+            if action == "verify":
+                return 200, getattr(tune, f"verify_honda_keihin_{fam}")(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = getattr(tune, f"preview_honda_keihin_{fam}_build")(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, getattr(tune, f"export_honda_keihin_{fam}_build")(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, getattr(tune, f"export_honda_keihin_{fam}_xdf")(
+                body.get("path"), title=title
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_keihin_mjm(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin VFR800F RC79 (MJM) 512 KiB .bin workflow."""
+        return self._post_tools_honda_keihin_family("mjm", body)
+
+    def post_tools_honda_keihin_k61(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin BeAT POP eSP (K61) 256 KiB .bin workflow."""
+        return self._post_tools_honda_keihin_family("k61", body)
+
+    def post_tools_honda_keihin_h8c(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin small-bike H8/300H (56 KiB, 6 IDs) .bin workflow."""
+        return self._post_tools_honda_keihin_family("h8c", body)
+
+    def post_tools_honda_keihin_m16c(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 22 IDs) .bin workflow."""
+        return self._post_tools_honda_keihin_family("m16c", body)
+
     def post_tools_harley_delphi(self, body: dict) -> tuple[int, dict]:
         """Offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori workflow."""
         from . import harley_delphi_tune as hdt
@@ -3296,7 +4429,7 @@ class Api:
             "extract-raw": {"action", "path", "confirm"},
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3371,7 +4504,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3442,7 +4575,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3513,7 +4646,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        allowed = allowed_by_action.get(action)
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
         if allowed is None:
             return 400, {
                 "error": (
@@ -3578,7 +4711,7 @@ class Api:
             },
             "export-xdf": {"action", "path", "title"},
         }
-        if action not in allowed:
+        if not isinstance(action, str) or action not in allowed:
             return 400, {"error": "action must be one of inspect, verify, preview, build, export-xdf"}
         extra = set(body.keys()) - allowed[action]
         if extra:
@@ -3715,6 +4848,10 @@ class Api:
         ``text``. Read-only by construction: it never touches hardware.
         """
         path, text = body.get("path"), body.get("text")
+        if path is not None and not isinstance(path, str):
+            return 400, {"error": "'path' must be a string"}
+        if text is not None and not isinstance(text, str):
+            return 400, {"error": "'text' must be a string"}
         if not path and not text:
             return 400, {"error": "a capture 'path' or pasted 'text' is required"}
         try:
@@ -3724,7 +4861,7 @@ class Api:
                     body.get("byte_stats", False), body.get("monitor_cadence", False))
             else:
                 result = canlog.analyze_capture_text(
-                    str(text), body.get("filter_ids", ""), body.get("decoder", ""),
+                    text or "", body.get("filter_ids", ""), body.get("decoder", ""),
                     body.get("byte_stats", False), body.get("monitor_cadence", False))
         except canlog.CanLogError as exc:
             return 400, {"error": str(exc)}
@@ -3740,23 +4877,31 @@ class Api:
         Read-only: it touches files, never hardware.
         """
         path, text = body.get("path"), body.get("text")
+        reference_path, reference = body.get("reference_path"), body.get("reference")
+        for field_name, value in (
+            ("path", path),
+            ("text", text),
+            ("reference_path", reference_path),
+            ("reference", reference),
+        ):
+            if value is not None and not isinstance(value, str):
+                return 400, {"error": f"{field_name!r} must be a string"}
         if not path and not text:
             return 400, {"error": "a capture 'path' or pasted 'text' is required"}
         family = str(body.get("family") or "unknown")
         try:
             if path:
                 result = klinelog.analyze_file(
-                    str(path), body.get("reference_path"), family=family)
+                    path, reference_path or None, family=family)
             else:
-                reference = body.get("reference")
-                if not reference and body.get("reference_path"):
+                if not reference and reference_path:
                     from pathlib import Path as _Path
-                    ref_file = _Path(str(body["reference_path"]))
+                    ref_file = _Path(reference_path)
                     if not ref_file.is_file():
                         return 400, {"error": f"no such reference log: {ref_file}"}
                     reference = ref_file.read_text(encoding="utf-8", errors="replace")
                 result = klinelog.analyze(
-                    str(text), str(reference) if reference else None, family=family)
+                    text or "", reference if reference else None, family=family)
         except klinelog.KLineLogError as exc:
             return 400, {"error": str(exc)}
         return 200, result
@@ -3770,23 +4915,29 @@ class Api:
         a CSV ``path``; strict file-in/text-out, never hardware.
         """
         path, text = body.get("path"), body.get("text")
+        if path is not None and not isinstance(path, str):
+            return 400, {"error": "'path' must be a string"}
+        if text is not None and not isinstance(text, str):
+            return 400, {"error": "'text' must be a string"}
         if not path and not text:
             return 400, {"error": "a ZT-2 CSV 'path' or pasted 'text' is required"}
+        raw_rate = body.get("sample_rate", logconvert.DEFAULT_SAMPLE_RATE)
+        raw_factor = body.get("timeline_factor", logconvert.DEFAULT_TIMELINE_FACTOR)
+        if isinstance(raw_rate, bool) or isinstance(raw_factor, bool):
+            return 400, {"error": "'sample_rate' and 'timeline_factor' must be numbers"}
         try:
-            rate = float(body.get("sample_rate", logconvert.DEFAULT_SAMPLE_RATE))
-            factor = float(
-                body.get("timeline_factor", logconvert.DEFAULT_TIMELINE_FACTOR)
-            )
+            rate = float(raw_rate)
+            factor = float(raw_factor)
             if path:
-                source = Path(str(path)).read_text(
+                source = Path(path).read_text(
                     encoding="utf-8", errors="replace"
                 )
             else:
-                source = str(text)
+                source = text or ""
             result = logconvert.convert_z2csv_to_dif(
                 source, sample_rate=rate, timeline_factor=factor
             )
-        except (OSError, logconvert.LogConvertError, ValueError) as exc:
+        except (OSError, logconvert.LogConvertError, ValueError, TypeError) as exc:
             return 400, {"error": str(exc)}
         return 200, result
 
@@ -3799,26 +4950,37 @@ class Api:
         files), constant RPM or reference-style batch ramps.
         """
         try:
-            if body.get("pattern"):
+            raw_pattern = body.get("pattern")
+            if raw_pattern:
+                if not isinstance(raw_pattern, str):
+                    raise ValueError("'pattern' must be a string")
                 try:
-                    wheel = rpmsignal.PRESETS[str(body["pattern"]).lower()]
+                    wheel = rpmsignal.PRESETS[raw_pattern.lower()]
                 except KeyError:
                     return 400, {
-                        "error": f"unknown pattern {body['pattern']!r}",
+                        "error": f"unknown pattern {raw_pattern!r}",
                         "presets": sorted(rpmsignal.PRESETS),
                     }
             else:
+                if "teeth" not in body:
+                    raise KeyError("teeth")
+                raw_wheel = body.get("wheel", "crankshaft")
+                if not isinstance(raw_wheel, str):
+                    raise ValueError("'wheel' must be crankshaft or camshaft")
                 wheel = rpmsignal.TriggerWheel(
-                    int(body["teeth"]), int(body.get("missing", 0)),
-                    str(body.get("wheel", "crankshaft")),
+                    self._int_field(body["teeth"], "teeth"),
+                    self._int_field(body.get("missing", 0), "missing"),
+                    raw_wheel,
                 )
                 if wheel.wheel not in ("crankshaft", "camshaft"):
                     return 400, {"error": "'wheel' must be crankshaft or camshaft"}
             if body.get("events") is not None:
                 events = body["events"]
+                if not isinstance(events, list):
+                    raise ValueError("'events' must be a list of [duration_ms, rpm] rows")
             else:
-                rpm = float(body.get("rpm", 0))
-                seconds = float(body.get("seconds", 0))
+                rpm = self._float_field(body.get("rpm", 0), "rpm")
+                seconds = self._float_field(body.get("seconds", 0), "seconds")
                 if rpm <= 0 or seconds <= 0:
                     return 400, {
                         "error": "pass 'rpm' + 'seconds', or 'events': "
@@ -3826,29 +4988,43 @@ class Api:
                     }
                 duration_ms = int(round(seconds * 10) * 100)  # 100 ms quanta
                 events = [[duration_ms, rpm]]
+            raw_name = body.get("name", "")
+            if not isinstance(raw_name, str):
+                raise ValueError("'name' must be a string")
             result = rpmsignal.generate(
                 wheel,
                 events,
-                sample_rate=int(body.get("sample_rate", rpmsignal.DEFAULT_SAMPLE_RATE)),
-                duty=float(body.get("duty", 0.5)),
-                amplitude=float(body.get("amplitude", 0.7)),
-                name=str(body.get("name", "")),
+                sample_rate=self._int_field(
+                    body.get("sample_rate", rpmsignal.DEFAULT_SAMPLE_RATE), "sample_rate"
+                ),
+                duty=self._float_field(body.get("duty", 0.5), "duty"),
+                amplitude=self._float_field(body.get("amplitude", 0.7), "amplitude"),
+                name=raw_name,
             )
         except (KeyError, TypeError) as exc:
             return 400, {
                 "error": f"missing field {exc}; need a preset 'pattern' or "
                 "'teeth' (+ 'missing', 'wheel')"
             }
-        except (ValueError, rpmsignal.SignalError) as exc:
+        except (ValueError, OverflowError, rpmsignal.SignalError) as exc:
             return 400, {"error": str(exc)}
         return 200, result
 
     def post_tools_ecu_checksum(self, body: dict) -> tuple[int, dict]:
         """Inspect or opt-in repair multi-brand ECU image checksums on a local file."""
         try:
-            image, is_base, _ = self._map_source(body)
-            family = str(body.get("family") or "auto").strip()
-            matches = ecu_image_checksums.inspect_and_propose(image.data, algorithm=family)
+            raw_family = body.get("family")
+            if raw_family is not None and not isinstance(raw_family, str):
+                raise ValueError("'family' must be a string")
+            raw_mode = body.get("repair_mode")
+            if raw_mode is not None and not isinstance(raw_mode, str):
+                raise ValueError("'repair_mode' must be a string")
+            image, is_base, _ = self._map_source(body, allow_centurion=True)
+            family = (raw_family or "auto").strip()
+            repair_mode = (raw_mode or "update").strip()
+            matches = ecu_image_checksums.inspect_and_propose(
+                image.data, algorithm=family, repair_mode=repair_mode
+            )
         except (TuningError, FirmwareError, ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
         if not body.get("repair"):
@@ -3859,22 +5035,34 @@ class Api:
                     "bytes": image.size, "is_base_map": is_base,
                 },
                 "families": list(ecu_image_checksums.VERIFIERS),
+                "verify_only_families": list(ecu_image_checksums.VERIFY_ONLY),
                 "matches": matches,
             }
         if body.get("confirm") != "APPLY RESEARCH ECU CHECKSUM":
             return 400, {"error": "pass confirm='APPLY RESEARCH ECU CHECKSUM' to export a repaired research copy"}
+        if family in ecu_image_checksums.VERIFY_ONLY:
+            return 400, {"error": f"{family} is verify-only; checksum repair is not supported"}
         if not family or family == "auto" or family not in ecu_image_checksums.REPAIRERS:
             return 400, {"error": "an explicit 'family' is required when repair=true"}
         if body.get("expected_source_sha256") != image.sha256:
             return 400, {"error": "source image SHA-256 changed; inspect the image again"}
         match = next((m for m in matches if m["family"] == family), None)
         if match is None or not match.get("repaired_ok") or not match.get("output_sha256"):
-            return 400, {"error": f"image is not recognised as repairable {family}"}
+            detail = match.get("repair_error") if match else None
+            msg = (
+                f"image is not recognised as repairable {family}: {detail}"
+                if detail
+                else f"image is not recognised as repairable {family}"
+            )
+            return 400, {"error": msg}
         if not match.get("byte_changes"):
             return 400, {"error": f"image already satisfies {family} checksum; no repair needed"}
         if body.get("expected_output_sha256") != match["output_sha256"]:
             return 400, {"error": "repaired output SHA-256 changed; inspect the image again"}
-        repaired = ecu_image_checksums.REPAIRERS[family](image.data)
+        try:
+            repaired = ecu_image_checksums.repair_with_mode(family, image.data, repair_mode)
+        except ValueError as exc:
+            return 400, {"error": str(exc)}
         out_hash = hashlib.sha256(repaired).hexdigest()
         if out_hash != match["output_sha256"]:
             return 400, {"error": "repaired output verification failed"}
@@ -3894,10 +5082,17 @@ class Api:
             "output_sha256": out_hash,
             "upstream_source": match["source"],
         }
+        if family == "bosch_mg1":
+            manifest["repair_mode"] = repair_mode
         directory = resources.data_root() / "research" / "ecu-checksum"
         directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         stem = f"{family}-repaired-{out_hash[:12]}-{secrets.token_hex(8)}"
-        ext = ".hex" if family in ("triumph_keihin_hex", "ktm_keihin_hex", "sagem_tuneecu_hex", "walbro_tuneecu_hex") else ".bin"
+        if family in ("triumph_keihin_hex", "ktm_keihin_hex", "sagem_tuneecu_hex", "walbro_tuneecu_hex"):
+            ext = ".hex"
+        elif family == "harley_delphi" and Path(image.path or "").suffix.lower() == ".ori":
+            ext = ".ori"
+        else:
+            ext = ".bin"
         output = directory / (stem + ext)
         report = directory / (stem + ".json")
         created_output = created_report = False
@@ -4097,6 +5292,23 @@ ROUTES_POST = {
     "/api/tools/suzuki-denso-rh850": "post_tools_suzuki_denso_rh850",
     "/api/tools/yamaha-denso-rh850": "post_tools_yamaha_denso_rh850",
     "/api/tools/honda-shindengen": "post_tools_honda_shindengen",
+    "/api/tools/honda-keihin-k64": "post_tools_honda_keihin_k64",
+    "/api/tools/honda-keihin-mkf": "post_tools_honda_keihin_mkf",
+    "/api/tools/honda-keihin-mge": "post_tools_honda_keihin_mge",
+    "/api/tools/honda-keihin-sc59": "post_tools_honda_keihin_sc59",
+    "/api/tools/honda-keihin-sc57": "post_tools_honda_keihin_sc57",
+    "/api/tools/honda-keihin-cbr600rr": "post_tools_honda_keihin_cbr600rr",
+    "/api/tools/honda-keihin-cb650": "post_tools_honda_keihin_cb650",
+    "/api/tools/honda-keihin-cb500": "post_tools_honda_keihin_cb500",
+    "/api/tools/honda-keihin-mfn": "post_tools_honda_keihin_mfn",
+    "/api/tools/honda-keihin-mgm": "post_tools_honda_keihin_mgm",
+    "/api/tools/honda-keihin-mgj": "post_tools_honda_keihin_mgj",
+    "/api/tools/honda-keihin-men": "post_tools_honda_keihin_men",
+    "/api/tools/honda-keihin-mkh": "post_tools_honda_keihin_mkh",
+    "/api/tools/honda-keihin-mjm": "post_tools_honda_keihin_mjm",
+    "/api/tools/honda-keihin-k61": "post_tools_honda_keihin_k61",
+    "/api/tools/honda-keihin-h8c": "post_tools_honda_keihin_h8c",
+    "/api/tools/honda-keihin-m16c": "post_tools_honda_keihin_m16c",
     "/api/tools/harley-delphi": "post_tools_harley_delphi",
     "/api/tools/ktm-hex": "post_tools_ktm_hex",
     "/api/tools/sagem-hex": "post_tools_sagem_hex",

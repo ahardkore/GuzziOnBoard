@@ -6,6 +6,12 @@
   "confidence": "documented",
   "years": "2008-2020",
   "notes": "Offline calibration research only: no transport, no diagnostic session, no read, no write. The evidence is two 1 MiB Denso SuperH/M32R images committed to this repository as research uploads (docs/STOCK ECU OPEN.bin and docs/Boost map ON Legacy.bin). Both carry a Denso descriptor table of 311 entries at 0x530B8 describing 204269 cells, and both carry the part-number strings 32920-15H1* and 32920-15H0 at 0x7D0F6; public ECU listings place 32920-15H0 and 32920-15H10 on the 2008-2020 GSX1300R Hayabusa. That is a part-number string inside the file plus a parts listing: enough to document the file's identity, not enough to verify fitment, so no capability is claimed. The pair check (scripts/tune_bench.py pair) shows the two files differ in 1843 bytes and that none of those bytes lie inside any of the 311 declared tables: the edited file is a code patch, not a calibration edit, and no XDF from this table would show the difference. Table identities are not established, no checksum is implemented, and neither file has been written to an ECU.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research pair; no physical ECU transport or session is implemented.",
+    "simulator_supported": false
+  },
   "identification": {
     "available": false
   },

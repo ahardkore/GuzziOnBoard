@@ -437,8 +437,12 @@ def test_registry_sizes_match_the_re_targets_workbench_row():
     # docs/REVERSE_ENGINEERING_TARGETS.md quotes these counts in its workbench
     # row; when a family is added, both that row and this pin must move together.
     assert len(cs.VERIFIERS) == 22
+    assert len(cs.VERIFY_ONLY) == 1
+    assert set(cs.VERIFY_ONLY) == {'yamaha_rl78'}
     assert len(cs.PROGRAM_FRAME_CHECKS) == 3
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
+    assert not (set(cs.VERIFY_ONLY) & set(cs.VERIFIERS))
+    assert not (set(cs.VERIFY_ONLY) & set(cs.PROGRAM_FRAME_CHECKS))
 
 
 def test_verify_image_reports_program_frame_families_without_an_ok_verdict():

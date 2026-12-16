@@ -48,7 +48,10 @@ def test_identify_and_stored_faults_with_only_readonly_requests():
     s = service(t); s.connect()
     ident = s.identify()
     assert ident.fields['Vehicle VIN (unverified UDS DID F190 response)'] == VIN.decode()
-    assert [d['code'] for d in s.read_dtcs()['dtcs']] == ['P0122', 'C0111']
+    res = s.read_dtcs()
+    assert res['format'] == 'uds-dtc-19-02'
+    assert [d['code'] for d in res['dtcs']] == ['P0122', 'C0111']
+    assert [(d['ftb'], d['full_code']) for d in res['dtcs']] == [('41', 'P012241'), ('42', 'C011142')]
     assert t.conn.sent == [b'\x10\x01', b'\x22\xf1\x90', b'\x19\x02\xff']
     s.disconnect()
     assert t.conn.closed
@@ -87,6 +90,37 @@ def test_invalid_replies_are_protocol_errors(reply):
 def test_session_control_echo_mismatch_is_an_error():
     with pytest.raises(ProtocolError):
         UdsSession(FakeConnection([b'\x50\x03'])).request(b'\x10\x01')
+    with pytest.raises(ProtocolError):
+        UdsSession(FakeConnection([b'\x50'])).request(b'\x10\x01')
+    with pytest.raises(ProtocolError):
+        UdsSession(FakeConnection([b'\x59'])).request(b'\x19\x02\xff')
+
+
+def test_response_pending_is_absorbed_without_retransmitting():
+    # Matches the observed CFMoto 450MT ABS trace (7F 19 78 then 59 02 2F ...).
+    conn = FakeConnection([
+        b'\x7f\x19\x78',
+        bytes.fromhex('59 02 FF 50 34 00 28 E9 32 00 28'),
+    ])
+    log = []
+    dtcs = UdsSession(conn, on_frame=lambda d, r: log.append((d, r))).read_stored_codes()
+    assert conn.sent == [b'\x19\x02\xff']  # never retransmitted
+    assert [entry[0] for entry in log] == ['tx', 'rx', 'rx']
+    assert [(d['full_code'], d['status_byte']) for d in dtcs] == [('C103400', 0x28), ('U293200', 0x28)]
+
+    # Bounded: exceeding max_pending_retries raises ProtocolError without retransmitting.
+    stuck = FakeConnection([b'\x7f\x22\x78'] * 5)
+    with pytest.raises(ProtocolError, match='responsePending'):
+        UdsSession(stuck, max_pending_retries=3).read_did(0xF190)
+    assert stuck.sent == [b'\x22\xf1\x90']
+
+    # Mismatched SID in ResponsePending is rejected immediately.
+    with pytest.raises(ProtocolError, match='mismatched'):
+        UdsSession(FakeConnection([b'\x7f\x10\x78', b'\x62\xf1\x90' + VIN])).read_did(0xF190)
+
+    # Silence after ResponsePending is a ProtocolError.
+    with pytest.raises(ProtocolError, match='No UDS response'):
+        UdsSession(FakeConnection([b'\x7f\x19\x78'])).read_stored_codes()
 
 
 def test_short_vin_is_an_error():

@@ -670,7 +670,10 @@ def _write_repaired(built: dict, families: list[str]) -> dict:
     data = source.read_bytes()
     repaired = data
     for family in families:
-        repaired = REPAIRERS[family](repaired)
+        try:
+            repaired = REPAIRERS[family](repaired)
+        except ValueError as exc:
+            raise WorkflowError(str(exc)) from exc
     records = [
         rec
         for family in families

@@ -1,0 +1,38 @@
+{
+  "id": "cfmoto_450mt_can_research",
+  "family": "CFMoto 450MT / Ibex 450 CAN (research)",
+  "display_name": "CFMoto 450MT / Ibex 450 CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2026 (single source-observed motorcycle)",
+  "notes": "Offline and bounded receive-only SocketCAN decoder for 11-bit 500 kbit/s broadcast frames observed on one 2026MY CFMoto 450MT (Ibex 450) via the under-seat 16-pin OBD-II connector (pin 6 CAN-H, pin 14 CAN-L). Covers 14 BO_ DLC-8 IDs from embeduin/450mt_dbc (commit 09a43897960914b507a4c73f7f13677df6acec6c, 2026-11-12; no license declared — open per docs/EXTERNAL_MOTORCYCLE_RESEARCH.md, DBC not vendored): 12 decoded frames (0x110 RPM/temp/fuel rate/stand/clutch/neutral, 0x111 throttle/voltage, 0x120 gear, 0x123 driver & applied torque request, 0x12B front & rear wheel speed / TC torque limit, 0x12F ABS/TC flags, 0x151 odometer/speed, 0x153 fuel level/trips/high beam, 0x154 km until service, 0x163 trip & total time, 0x251 passive TC/ABS-rear disable command flags, 0x30E TPMS when enabled & paired; 50 signals including 6 counters and 6 raw checksum bytes) plus 2 undecoded IDs (0x2F3, 0x402). The companion Habr article also lists 0x321 (CLU, 500 ms, undecoded) and read-only UDS physical IDs (ECU 0x7E0/0x7E8, ABS 0x7E1/0x7E9, CLU 0x714/0x794) plus 13 CLU and 29 ABS DTC descriptions. Passive decode only — no transmit/replay, no UDS 0x27 seed-key, and no 0x2E write commands are implemented. See docs/CFMOTO.md; hardware_tested=false.",
+  "session": {
+    "protocol": "cfmoto-450mt-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Broadcast observation and reference metadata only; no diagnostic session is implemented under this profile. (Use generic_obd_can_11bit or generic_uds_can_11bit opt-in read-only profiles if testing standard OBD-II/UDS on 0x7E0/0x7E8, or offline/SocketCAN passive decode for 450MT broadcasts.)",
+    "simulator_supported": false,
+    "physical_evidence_note": "Broadcast observation only on one source motorcycle; synthetic tests only in this repository."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Broadcast research profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [
+    "live"
+  ],
+  "can": {
+    "bitrate": 500000
+  },
+  "sources": [
+    "https://github.com/embeduin/450mt_dbc/tree/09a43897960914b507a4c73f7f13677df6acec6c (450mt.dbc and README.md, 2026-11-12, no license declared)",
+    "https://habr.com/ru/articles/1092146/ (companion 450MT CAN/UDS write-up, 2026-11-12)",
+    "docs/CFMOTO.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

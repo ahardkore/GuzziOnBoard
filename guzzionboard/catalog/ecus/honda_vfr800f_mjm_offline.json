@@ -1,0 +1,34 @@
+{
+  "id": "honda_vfr800f_mjm_offline",
+  "family": "Honda-Keihin-MPC560x-MJM",
+  "display_name": "Honda Keihin VFR800F RC79 38770-MJM-D14 (512 KiB MPC560x, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2014-2020",
+  "notes": "Clean-room offline verifier, inspector, bounded MPC560x/SPC560x PowerPC VLE-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mjm` / `POST /api/tools/honda-keihin-mjm` (docs/HONDA_KEIHIN_MJM.md). Covers the verified external 512 KiB big-endian stock calibration `38770-MJM-D14` (`MJMA307\\x00` `@0x4DE28`, ECMID `01017A0103` `@0x14863`, `MIKRTH` `@0x1487C`, cs `0x25` `@0x7FFF8`; GPL-3.0-or-later `sylwek1234/Honda-Diagnostic-Tool@84e4d348`, blob `a543bf4d`, SHA-256 `539f3af6...`; none bundled). Exposes 50 entries (all `u16be` with verified trailing `0x0000` alignment pads on every axis and table): 16 fuel `35x25` maps (`fuel_map_{2v,4v}_cyl1..4` and `fuel_tps_{2v,4v}_cyl1..4` `@0x351E0..0x3B888`, ptr table `@0x350F0`, dispatched by `0x40000030` MAP/TPS and `0x40000031` 2-valve/4-valve VTEC at `@0x1A166`), 1 `ign_fallback` `35x1` (`@0x3DE34`), 1 `ign_neutral` `35x25` (`@0x3DE7C`), 24 `ign_bank{0,1,2}_{2v,4v}_cyl1..4` `35x25` (`@0x3E554..0x482BC`, ptr table `@0x3DDD4`, clamped `<= 1024` `@0x34124`; stock thresholds `(7,7)` `@0x3DDCE..0x3DDCF` keep 6-speed gears 1..6 on `bank0`, and `bank1 == bank2 == bank0` in stock), 6 `ign_ceiling_gear1..6` `35x1` (`@0x49704..0x4986C`, ptr table `@0x496C8`, exit steps `[4]*6` `@0x496E0`), `rev_limit_main` (`12100/12300` RPM `@0x3CB6C`), and `rev_limit_ign_offset` (`+800` RPM `@0x498B6` -> `12900/13100`). Independent read-only 32 KiB boot zero-sum `[0,0x8000)` (`@0x01DCE`, boot bypass `@0x07EE6==0`, pad `@0x07EE7=0x88`) + `honda_keihin` `tail-end-8-ff` repair `@0x7FFF8` (startup app sum `@0x34B78`, app bypass bit 7 `@0x14860==0`, periodic `@0x34C30`). `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 524288
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/sylwek1234/Honda-Diagnostic-Tool/tree/84e4d3488c99ad6eafc38ad9f40f919a088f6ed7 (GPL-3.0-or-later; roms/honda_keihin_spc560_01017A0103_MJMA307_4839ee08.bin; blob a543bf4db9e54b56e33144244b518d093443e675; none bundled; clean-room MPC560x VLE disassembly)",
+    "https://github.com/sylwek1234/Honda-Diagnostic-Tool/issues/1 (38770-MJM-D14 / MJMA307 part-number and checksum confirmation)",
+    "docs/HONDA_VFR_RESEARCH.md",
+    "docs/HONDA_KEIHIN_MJM.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

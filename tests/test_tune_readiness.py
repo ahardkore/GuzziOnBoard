@@ -2423,3 +2423,57 @@ def test_readiness_cli_explains_source_authority_without_opening_the_gate(capsys
     assert 'Local bench testing is not a prerequisite' in text
     assert 'incomplete, not verified success' in text
     assert 'does not enable a connected-session ECU write' in text
+
+
+def test_offline_profiles_expose_shipped_checksums_and_container_editor_profiles():
+    from guzzionboard import ecu_image_checksums as cs
+    from guzzionboard.catalog import load_catalog
+
+    catalog = load_catalog(overlays=False)
+    report = tune_readiness.readiness_report()
+    assert report['summary']['tunable_offline'] == 14
+    assert report['summary']['startable'] == 16
+    assert report['summary']['flash_open'] == 0
+
+    offline_profiles = sorted(pid for pid in catalog.ecus if pid.endswith('_offline'))
+    assert len(offline_profiles) == 29
+    by_profile = {
+        p['profile']: p
+        for make in report['makes']
+        for p in make['profiles']
+    }
+    for pid in offline_profiles:
+        row = by_profile[pid]
+        cs_stage = next(s for s in row['stages'] if s['stage'] == 'checksum')
+        edit_stage = next(s for s in row['stages'] if s['stage'] == 'edit')
+        assert cs_stage['status'] == 'available', pid
+        assert cs_stage['families'], pid
+        assert all(fam in cs.VERIFIERS for fam in cs_stage['families']), (pid, cs_stage)
+        # Dedicated offline container profiles carry no bundled XDF so edit stays unavailable.
+        assert edit_stage['status'] == 'unavailable', pid
+        assert row['tunable_now'] is False, pid
+
+    for editor in report['container_editors']:
+        assert editor.get('makes'), editor['id']
+        assert editor.get('profiles'), editor['id']
+        fam = editor['checksum_family']
+        assert fam in cs.VERIFIERS, (editor['id'], fam)
+        for pid in editor['profiles']:
+            assert pid in catalog.ecus, (editor['id'], pid)
+            if pid.endswith('_offline'):
+                assert fam in tune_readiness.checksum_families(pid), (editor['id'], pid, fam)
+
+
+def test_tune_workflow_write_repaired_wraps_value_error(tmp_path, monkeypatch):
+    from guzzionboard import ecu_image_checksums as cs
+
+    src = tmp_path / 'sample.bin'
+    src.write_bytes(b'\x00' * 16)
+    monkeypatch.setitem(
+        cs.REPAIRERS,
+        'bosch_mg1',
+        lambda _data: (_ for _ in ()).throw(ValueError('read-only region modified')),
+    )
+    with pytest.raises(tune_workflow.WorkflowError, match='read-only region modified') as exc_info:
+        tune_workflow._write_repaired({'path': str(src)}, ['bosch_mg1'])
+    assert tune_workflow.error_payload(exc_info.value)['kind'] == 'step'

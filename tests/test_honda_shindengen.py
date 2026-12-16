@@ -150,6 +150,26 @@ def test_all_six_profiles_verify_edit_and_export_xdf(part: str) -> None:
         rendered = xdf.render(raw)
         expected_n = sum(1 for m in rep.profile.maps if all_maps or m.compact)
         assert len(rendered["tables"]) == expected_n
+        # Every table (including 1xN vectors like rev_limit_primary and fallback curves)
+        # must resolve to contiguous, non-overlapping byte addresses.
+        spec_by_name = {m.name: m for m in rep.profile.maps}
+        for tbl in xdf.tables:
+            emb = tbl.embedded
+            assert emb is not None
+            pos = [p for p, _ in emb.positions(emb.address)]
+            eb = emb.size_bits // 8
+            n = emb.rows * emb.cols
+            assert len(set(pos)) == n, f"{part}/{tbl.title}: overlapping offsets"
+            assert max(pos) - min(pos) == (n - 1) * eb, (
+                f"{part}/{tbl.title}: non-contiguous span {max(pos) - min(pos)} != {(n - 1) * eb}"
+            )
+            if tbl.title == "rev_limit_primary":
+                sp = spec_by_name[tbl.title]
+                expected_vals = [
+                    float(struct.unpack_from("<H", raw, sp.z_address + i * 2)[0])
+                    for i in range(sp.cols)
+                ]
+                assert tbl.values(raw, emb.address, little_endian=True) == [expected_vals]
 
 
 def test_refuses_bypass_flag_ambiguous_slot_and_bad_refs() -> None:

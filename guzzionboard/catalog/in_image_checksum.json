@@ -25,32 +25,33 @@
       "family": "harley_delphi_can_uds",
       "verdict": "unimplemented",
       "algorithm": "harley_delphi",
-      "images_checked": 8,
-      "method": "Recovered directly from 8 external public TechnoResearch Centurion .ori files (5 CAN 168,189 B for ECM 41000057 cal_ver 617/621 and 3 J1850 67,952 B for 32498-05/34245-10 cal_ver 141/127/9; no customer files, VINs, or binaries are bundled). All 24/24 blocks satisfy (stored_u16be + sum(bytes[2:])) & 0xFFFF == 0, with outer BLK1 excluding the nested BLK2 range. The CAN .ori wrapper holds a 0x170 plaintext header plus XOR-0x28 payload of a 0x102 zero prefix and 652 256-byte pages interleaved with 651 0x00 separators (8 config_low, 4 config_mid, 640 calibration pages = 0x28000 bytes at 0x7D8000); the J1850 .ori wrapper holds 0x170 header plus XOR-0x28 of 0x800 config_low and 0x10000 calibration at 0xF0000. The row remains 'unimplemented' in the registry's two-value schema because a checksum exists (never 'absent') and other Harley generations remain unverified; the 'algorithm' field routes the verified layouts to verify_harley_delphi / repair_harley_delphi.",
-      "basis": "24/24 exact block checksum matches across 8 external public Centurion .ori dumps (5 CAN + 3 J1850) including a 3-way stock/Stage-I/FP3 comparison on CAN cal_ver 617",
+      "images_checked": 9,
+      "method": "Recovered directly from 9 external public TechnoResearch Centurion .ori files (5 CAN 168,189 B for ECM 41000057 cal_ver 617/621, 3 J1850 67,952 B for 32498-05/34245-10 cal_ver 141/127/9, and 1 early 2001-2004 J1850 65,904 B MC68HC912 file for ECM 32772-01 cal_ver 105 BHB10503-000; no customer files, VINs, or binaries are bundled). All 24/24 CAN and 2005+ J1850 blocks satisfy (stored_u16be + sum(bytes[2:])) & 0xFFFF == 0, with outer BLK1 excluding the nested BLK2 range. The early J1850 32 KiB flash block (CPU12 0x8000..0xFFFF at decoded offset 0x7C00..0xFC00, with 0x0436 prefix fill and 0x400 all-0xFF trailer) satisfies the positive sum stored_u16be_at_1 == sum(bytes[3:]) & 0xFFFF, independently confirmed in CPU12 ROM routine 0xF62F..0xF66B. The CAN .ori wrapper holds a 0x170 plaintext header plus XOR-0x28 payload of a 0x102 zero prefix and 652 256-byte pages interleaved with 651 0x00 separators (8 config_low, 4 config_mid, 640 calibration pages = 0x28000 bytes at 0x7D8000); the 2005+ J1850 .ori wrapper holds 0x170 header plus XOR-0x28 of 0x800 config_low and 0x10000 calibration at 0xF0000. The row remains 'unimplemented' in the registry's two-value schema because a checksum exists (never 'absent') and other Harley generations remain unverified; the 'algorithm' field routes the verified layouts to verify_harley_delphi / repair_harley_delphi.",
+      "basis": "25/25 exact block checksum matches across 9 external public Centurion .ori dumps (5 CAN + 3 J1850 + 1 early J1850) including a 3-way stock/Stage-I/FP3 comparison on CAN cal_ver 617 and CPU12 ROM 0xF62F..0xF66B confirmation on early J1850",
       "evidence": [
-        "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; mirrored in kaivyy/ApexECUVault@9fb8f2f5): 5 CAN 168,189 B .ori files (41000184F, 41000210C, FP3:15T1031900, 2x 621SGH203-01) and 3 J1850 67,952 B .ori files (34232-06, 127NG002-000, 34427-10C); 24/24 blocks match",
+        "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; mirrored in kaivyy/ApexECUVault@9fb8f2f5): 5 CAN 168,189 B .ori files (41000184F, 41000210C, FP3:15T1031900, 2x 621SGH203-01), 3 J1850 67,952 B .ori files (34232-06, 127NG002-000, 34427-10C), and 1 early J1850 65,904 B .ori file (32772-01 / BHB10503-000, SHA-256 5cdbdc37..., BLK2 @0x7D71 = 0x41FB); 25/25 blocks match",
         "guzzionboard/harley_delphi.py, guzzionboard/ecu_image_checksums.py verify_harley_delphi / repair_harley_delphi, and tests/test_harley_delphi.py",
         "docs/HARLEY_DELPHI_OFFLINE.md and docs/HARLEY_TUNING.md"
       ],
       "limits": [
-        "No customer .ori files or VINs are bundled; verified against 8 external files (plus synthetic unit tests) and never tested on a physical Harley-Davidson ECU (hardware_tested=false, flash_ready=false).",
+        "No customer .ori files or VINs are bundled; verified against 9 external files (plus synthetic unit tests) and never tested on a physical Harley-Davidson ECU (hardware_tested=false, flash_ready=false).",
         "Commercial tools also advertise checksum correction for newer MT05 CAN / VooDoo CAN and M8 units; matching a checksum here does not certify signatures, RSA/seed-key auth, or flash safety on untested ECU generations.",
-        "BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) contain end-of-flash vector tables and are treated as strictly read-only."
+        "BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) contain end-of-flash vector tables and are treated as strictly read-only; on early J1850 generic repair proposals are limited to calibration [0x0020, 0x1600) while code/vectors [0x1600, 0x8000) stay read-only."
       ],
       "covers_sizes": [
         6144,
         8192,
         16384,
+        32768,
         65536,
+        65904,
         67952,
         163840,
         168189
       ],
       "uncovered": [
-        "Early 65,904-byte J1850 Centurion .ori (32772-01 / BHB10503-000, 0x10000 decoded payload with no 0x800 config_low prefix): uses a different block layout at 0x7C00 and is refused.",
         "Partial/truncated CAN Centurion .ori dumps (e.g. 90,318 B and 110,892 B) and non-Delphi encrypted/newer .ori containers (e.g. 187,495 B, 191,646 B, 196,863 B): refused.",
-        "2017+ Milwaukee-Eight (M8), Revolution Max, and any Delphi CAN/J1850 revision outside the verified BLK1/BLK2/BLK0 and BLK1/BLK2/BLK6 headers: unexamined and refused unless headers match strictly."
+        "2017+ Milwaukee-Eight (M8), Revolution Max, and any Delphi CAN/J1850 revision outside the verified BLK1/BLK2/BLK0, BLK1/BLK2/BLK6, and early MC68HC912 BLK2 headers: unexamined and refused unless headers match strictly."
       ]
     },
     {

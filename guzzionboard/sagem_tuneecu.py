@@ -1384,9 +1384,7 @@ def export_calibration_xdf(
             flags |= 0x2
         if sp.column_major and sp.cols > 1:
             flags |= 0x4
-            major_stride = 0
-        else:
-            major_stride = bits
+        major_stride = 0
         y_xml = (
             _axis_block("y", sp.y_axis, is_row=True)
             if sp.y_axis is not None

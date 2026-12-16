@@ -1,0 +1,33 @@
+{
+  "id": "honda_cbr250rr_k64_offline",
+  "family": "Honda-Keihin-SH7058-K64",
+  "display_name": "Honda Keihin CBR250RR MC51 38770-K64-* (1 MiB SH7058, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2017-2022",
+  "notes": "Clean-room offline verifier, inspector, bounded SH-2A-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-k64` / `POST /api/tools/honda-keihin-k64` (docs/HONDA_KEIHIN_K64.md). Covers 3 external 1 MiB stock dumps (none bundled): `38770-K64-N01` (`K64A208`, TH 2017-2019, half-populated, `0x7FFF8`, 52 entries), `38770-K64-N04` (`K64A209`, ID 2017-2019, half-populated, `0x7FFF8`, 52 entries), and `38770-K64-ND1` (`K64J108`, ID 2020-2022 SP QS, full 1 MiB, `0xFFFF8`, 54 entries). Verifies bootloader byte sum `[0x00000, 0x08000)` independently (read-only; repair refused if non-zero), application byte sum `[0x08000, 0x100000)`, checksum-bypass bit 7 (`0x4FEEB`/`0x500E7`/`0x6FC0B` == 0), reset vectors, `MIKRTH` marker, SH-2A `mov.l` xrefs, ROM pointer tables, and 20-entry TBW descriptors; delegates single-byte repair to `honda_keihin`. Strictly refuses damaged `38770-K64-R02` (`K64FR04`, app sum `0xC9`, `0x7FFF9=0x40`) and excludes all emissions/immobilizer/AIS/sensor-defeat flags and dead cylinder 3/4 slots. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 1048576
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+    "https://github.com/kelvinvalencio/cbr250rr-ecu-binary-definition (unlicensed upstream lead; clean-room verified in SH-2A code)",
+    "docs/HONDA_KEIHIN_K64.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

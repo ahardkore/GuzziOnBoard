@@ -282,14 +282,16 @@ integration or any universal Harley fitment.
 
 ## Offline Delphi CAN/J1850 & Centurion `.ori` verifier/editor (2026-12-16)
 
-For the separate offline-only workflow covering `168,189` B CAN and `67,952` B
-J1850 Centurion `.ori` containers plus raw unpacked CAN (`160` / `16` KiB) and
-J1850 (`64` KiB / `BLK2`) dumps — including the `harley_delphi` per-block
-`u16be` two's-complement checksum (24/24 blocks across 8 external files, none
-bundled), privacy-preserving raw calibration extraction (`extract-raw`), and
+For the separate offline-only workflow covering `168,189` B CAN, `67,952` B
+J1850, and `65,904` B early J1850 (`32772-01`, `MC68HC912`) Centurion `.ori`
+containers plus raw unpacked CAN (`160` / `16` KiB) and J1850 (`64` KiB / `32`
+KiB early flash / `BLK2`) dumps — including the `harley_delphi` per-block
+`u16be` byte-sum checksum (25/25 blocks across 9 external files, none bundled;
+two's-complement at `+0` for CAN/2005+ J1850, positive `+sum8` at `+1` for early
+J1850), privacy-preserving raw calibration extraction (`extract-raw`), and
 bounded `BLK2` editing + `.xdf` export for CAN `cal_version` `617`/`621`
-(7 maps each) and single-sample J1850 `cal_version` `9`/`141` (7 maps) and `127`
-(5 maps) — see [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md)
+(7 maps each), single-sample 2005+ J1850 `cal_version` `9`/`141` (7 maps) and
+`127` (5 maps), and early J1850 `cal_version` `105` (`BHB10503-000`, 7 maps) — see [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md)
 (`harley_delphi_offline`, `POST /api/tools/harley-delphi`,
 `python -m guzzionboard harley-delphi`). The generic `/api/maps/*` endpoints
 above continue to refuse `.ori` containers verbatim; `flash_ready=false`,

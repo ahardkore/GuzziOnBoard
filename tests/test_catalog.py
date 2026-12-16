@@ -25,12 +25,13 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 710
+    assert len(catalog.vehicles) == 816
     make = Counter(v.make for v in catalog.vehicles)
-    assert len(make) == 23, sorted(make)
+    assert len(make) == 24, sorted(make)
     assert make["Moto Guzzi"] == 95
     assert make["Harley-Davidson"] == 207
-    assert make["Honda"] == 135
+    assert make["Honda"] == 238
+    assert make["CFMoto"] == 3
 
 
 def test_catalog_loads_every_ecu_family(catalog):
@@ -248,7 +249,7 @@ def test_unknown_vehicle_raises_rather_than_guessing(catalog):
 
 def test_cross_brand_makes_are_present(catalog):
     assert set(catalog.makes()) == {
-        "Aprilia", "Benelli", "BMW Motorrad", "Buell", "Ducati", "GasGas",
+        "Aprilia", "Benelli", "BMW Motorrad", "Buell", "CFMoto", "Ducati", "GasGas",
         "Gilera", "Harley-Davidson", "Honda", "Husqvarna", "Kawasaki", "KTM",
         "Malaguti", "Mash", "Moto Guzzi", "Moto Morini", "Piaggio",
         "Royal Enfield", "Scomadi", "Suzuki", "Triumph", "Vespa", "Yamaha",
@@ -405,6 +406,11 @@ def test_manufacturer_dtc_dictionary_loads_into_profiles():
     assert mfr["YAMAHA:12"].startswith("Sensor CKP") and "P0335" in mfr["YAMAHA:12"]
     profile = cat.ecu("7sm")   # has dtc_read capability -> descriptions merged
     assert profile.dtc_descriptions.get("HONDA:1-1") == mfr["HONDA:1-1"]
+    from guzzionboard import cfmoto_450mt_can as cf
+    for code, desc in cf.CLUSTER_DTC_DESCRIPTIONS.items():
+        assert mfr[f"CFMOTO-450MT-CLU:{code}"] == desc
+    for code, desc in cf.ABS_DTC_DESCRIPTIONS.items():
+        assert mfr[f"CFMOTO-450MT-ABS:{code}"] == desc
 
 
 def test_the_summary_reports_open_ended_coverage_up_to_this_year():

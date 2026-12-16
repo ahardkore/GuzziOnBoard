@@ -132,6 +132,13 @@ def test_all_100_synthetic_roundtrip_and_xdf_render():
             xdf = maps.XdfFile.from_string(xdf_xml)
             rendered = xdf.render(cal_bytes)
             assert len(rendered["tables"]) == len(img2.tables)
+            for tbl in xdf.tables:
+                emb = tbl.embedded
+                assert emb is not None and emb.major_stride_bits == 0
+                pos = [p for p, _ in emb.positions(emb.address)]
+                n = emb.rows * emb.cols
+                assert len(set(pos)) == n
+                assert max(pos) - min(pos) == (n - 1) * (emb.size_bits // 8)
             # Check column-major fuel cell matches XDF rendering
             fuel_tbl = next(t for t in rendered["tables"] if fuel_name in t["title"])
             assert fuel_tbl["rows"] == img2.layout.frev

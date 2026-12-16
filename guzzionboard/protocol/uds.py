@@ -24,7 +24,7 @@ py-uds / python-udsoncan reference implementations.
 """
 from __future__ import annotations
 
-from .kwp2000 import NegativeResponse, ProtocolError
+from .kwp2000 import RESPONSE_PENDING, NegativeResponse, ProtocolError
 
 #: DiagnosticSessionControl sub-functions that are read-only safe.
 READ_ONLY_SESSIONS = (0x01, 0x03)
@@ -52,16 +52,20 @@ class UdsSession:
     same split :class:`~guzzionboard.protocol.obd_can.ObdCanSession` uses.
     """
 
-    def __init__(self, connection, *, on_frame=None, timeout: float = 2.0):
+    def __init__(self, connection, *, on_frame=None, timeout: float = 2.0,
+                 max_pending_retries: int = 8):
         self.connection = connection
         self.on_frame = on_frame or (lambda _direction, _raw: None)
         self.timeout = timeout
+        self.max_pending_retries = max(0, int(max_pending_retries))
 
     def request(self, payload, *, timeout: float | None = None) -> bytes:
         """Send one allowlisted request; return the validated positive reply.
 
         Anything outside the read-only allowlist is refused before
-        transmission. Negative responses raise :class:`NegativeResponse`.
+        transmission. ISO 14229-1 NRC 0x78 (ResponsePending) replies are
+        absorbed without retransmitting, up to ``max_pending_retries`` times;
+        all other negative responses raise :class:`NegativeResponse`.
         """
         payload = bytes(payload)
         if not payload or not _valid_request(payload):
@@ -72,17 +76,30 @@ class UdsSession:
             )
         self.on_frame('tx', payload)
         self.connection.write(payload)
-        reply = self.connection.read_frame(timeout if timeout is not None else self.timeout)
-        if not reply:
-            raise ProtocolError('No UDS response from the selected ECU')
-        self.on_frame('rx', reply)
-        if reply[0] == 0x7F:
-            if len(reply) != 3 or reply[1] != payload[0]:
-                raise ProtocolError('Malformed or mismatched UDS negative response')
-            raise NegativeResponse(reply[1], reply[2])
+        wait = timeout if timeout is not None else self.timeout
+        pending = 0
+        while True:
+            reply = self.connection.read_frame(wait)
+            if not reply:
+                raise ProtocolError('No UDS response from the selected ECU')
+            self.on_frame('rx', reply)
+            if reply[0] == 0x7F:
+                if len(reply) != 3 or reply[1] != payload[0]:
+                    raise ProtocolError('Malformed or mismatched UDS negative response')
+                if reply[2] == RESPONSE_PENDING:
+                    pending += 1
+                    if pending > self.max_pending_retries:
+                        raise ProtocolError(
+                            f'UDS service 0x{payload[0]:02X} stayed in responsePending '
+                            f'after {self.max_pending_retries} retries'
+                        )
+                    continue  # ECU asked for more time; never retransmit
+                raise NegativeResponse(reply[1], reply[2])
+            break
         if reply[0] != payload[0] + 0x40:
             raise ProtocolError('UDS response service mismatch')
-        if payload[0] in (0x10, 0x19, 0x3E) and len(reply) >= 2 and reply[1] != payload[1]:
+        if (payload[0] in (0x10, 0x19, 0x3E) and len(payload) >= 2
+                and (len(reply) < 2 or reply[1] != payload[1])):
             raise ProtocolError('UDS response sub-function echo mismatch')
         if payload[0] == 0x22 and (len(reply) < 4 or reply[1:3] != payload[1:3]):
             raise ProtocolError('UDS ReadDataByIdentifier DID echo mismatch')
@@ -132,9 +149,11 @@ class UdsSession:
             if not (a or b or c):
                 raise ProtocolError('UDS DTC list contains an empty record')
             # First two DTC bytes carry the SAE J2012 letter/digit layout;
-            # the third byte and the status byte stay raw.
+            # preserve the third byte (Failure Type Byte) and status byte raw.
             code = f"{'PCBU'[a >> 6]}{(a >> 4) & 3}{a & 15:X}{b:02X}"
-            codes.append({'code': code, 'description': '', 'status_byte': status,
+            ftb = f"{c:02X}"
+            codes.append({'code': code, 'ftb': ftb, 'full_code': f'{code}{ftb}',
+                          'description': '', 'status_byte': status,
                           'kind': 'UDS stored', 'status': 'stored', 'warning_indicator': False})
         return codes
 

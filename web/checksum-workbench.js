@@ -1,10 +1,13 @@
 /* Checksum workbench: find, verify and repair a whole-file checksum in an image
  * the operator supplies. Nothing here contacts an ECU, writes an original file
- * or decides that a repaired image is flash-ready. The algorithm set and the
- * family notes follow NetworkDir/moto-ecu-checksum (algorithms/*.js, revision
- * 43ccc5f3663e2a175b7217f802bc302830e6862b) and this program's own
- * guzzionboard/checksums.py; only the arithmetic is shared knowledge, no code
- * is copied from either. */
+ * or decides that a repaired image is flash-ready. The generic sweep runs
+ * locally in the browser; the algorithm set and family notes follow
+ * NetworkDir/moto-ecu-checksum (algorithms/*.js, initial revision
+ * 43ccc5f3663e2a175b7217f802bc302830e6862b, updated to
+ * 0849357fbdee09779a8b1a910ee3cc29e03325e3; README declares MIT, no LICENSE
+ * file) and this program's own guzzionboard/checksums.py and
+ * guzzionboard/ecu_image_checksums.py; only the arithmetic is shared knowledge,
+ * no code is copied from upstream. */
 'use strict';
 
 const CHECKSUM_ALGORITHMS = [
@@ -20,12 +23,12 @@ const CHECKSUM_ALGORITHMS = [
 ];
 
 const CHECKSUM_FAMILIES = [
-  { family: 'Bosch MSE6.0', note: 'Record table at the end of the image; each record carries a stored word and its one\u2019s complement. Use the CFMoto MSE6 tool for the full walk.', tool: '#cfmotoChecksum' },
-  { family: 'Bosch MSE8.0 / MG1', note: 'Multi-block whole-file checksum; published only as research in the same source. Not verified here.', tool: '' },
+  { family: 'Bosch MSE6.0', note: 'Record table at the end of the image; each record carries a stored word and its one\u2019s complement. Use the CFMoto MSE6 tool, POST /api/tools/ecu-checksum, or the ecu-checksum CLI for the full walk.', tool: '#cfmotoChecksum' },
+  { family: 'Bosch MSE8.0 / MG1', note: 'Multi-block CRC-32 checksum (MSE8 footer XOR; MG1 custom-init CRC-32 with default update mode and opt-in keep-CRC compensation). Not swept in this browser panel; verified and repaired via the local workstation (POST /api/tools/ecu-checksum or python -m guzzionboard ecu-checksum, research-only; signatures stay separate).', tool: '' },
   { family: 'Honda Keihin (PGM-FI)', note: 'Per-profile byte sum with a source ID in the header; the Honda tools carry the exact offsets.', tool: '#hondaVfrChecksum' },
   { family: 'Dell\u2019Orto ECM', note: 'Word sum over the calibration block. The Bajaj RS200 tool implements the documented variant.', tool: '#bajajChecksum' },
   { family: 'Yamaha MT image', note: 'Whole-file sum; the Yamaha tool checks it and reports the source conflict.', tool: '#yamahaResearch' },
-  { family: 'Italjet / Suzuki, QH250', note: 'Source-described variants; not implemented here, listed so a mismatch can be recognised.', tool: '' },
+  { family: 'Italjet / Suzuki, QH250', note: 'Source-described variants. Not swept in this browser panel; verified and repaired as research-only families via the local workstation (POST /api/tools/ecu-checksum or python -m guzzionboard ecu-checksum).', tool: '' },
 ];
 
 const crc32Table = (() => {
@@ -244,7 +247,11 @@ if (typeof document !== 'undefined') {
     + '<div class="table-wrap"><table class="data"><thead><tr><th>Family</th><th>What the checksum covers</th></tr></thead><tbody>'
     + CHECKSUM_FAMILIES.map((row) => `<tr><td><b>${row.family}</b></td><td>${row.note}`
       + (row.tool ? ` <a href="#" data-cks-goto="${row.tool}">Open that tool</a>` : '') + '</td></tr>').join('')
-    + '</tbody></table></div><p class="muted small">A match below is arithmetic on your file. It does not show the '
+    + '</tbody></table></div><p class="muted small">For the full set of structural verifiers '
+    + '(22 verify/repair families, 1 verify-only <code>yamaha_rl78</code>, and 3 report-only '
+    + 'Marelli program-frame checks), run <code>POST /api/tools/ecu-checksum</code> or '
+    + '<code>python -m guzzionboard ecu-checksum</code> on the local workstation. '
+    + 'A match below is arithmetic on your file. It does not show the '
     + 'image is complete, that it belongs to a particular ECU, or that it is safe to flash.</p></details>';
 
   const scanBtn = el('cksScanBtn');

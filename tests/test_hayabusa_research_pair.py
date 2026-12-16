@@ -132,3 +132,31 @@ def test_the_descriptor_chain_ends_where_the_bytes_stop_being_descriptors(stock)
     for entry in entries:
         for address in (entry.x_address, entry.y_address, entry.z_address):
             assert address is None or address < len(stock)
+
+
+def test_suzuki_hayabusa_gen2_research_declares_offline_session_and_passes_audit():
+    """The research-pair ECU profile must carry explicit offline session metadata."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    profile = json.loads(
+        (root / "guzzionboard/catalog/ecus/suzuki_hayabusa_gen2_research.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    session = profile["session"]
+    assert session["protocol"] == "offline-tuning-only"
+    assert session["physical_supported"] is False
+    assert session["simulator_supported"] is False
+
+    proc = subprocess.run(
+        [sys.executable, str(root / "scripts/audit_guzzionboard_catalog.py"), str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    report = json.loads(proc.stdout)
+    assert report["errors"] == []

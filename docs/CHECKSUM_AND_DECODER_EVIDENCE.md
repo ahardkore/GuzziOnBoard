@@ -116,10 +116,21 @@ CRC = reflected CRC-32, poly 0xEDB88320, init 0xACC08E37, xorout 0xFFFFFFFF
 calibration block length varies: CRC at 0x87F18, 0x87238, 0x88938, 0x8AF38 or 0xBFFF8
 ```
 
-Two repair modes exist because flash tools use both: rewrite the CRC (`update`),
-or keep the original CRC and adjust the free word before the block's `FA FA`
-signature marker (`keep`). The second mode is only possible when that word is
-free — it holds data on the Duke 390.
+Two repair modes exist because flash tools use both: rewrite the CRC (`update`,
+default), or keep the original CRC and adjust the 4-byte word immediately before
+the block's first `FA*8` signature marker (`keep`, e.g. `block + 0x79FC` on the
+`0x7F18`-byte NS200 calibration block) using GF(2) CRC-32 compensation. The
+second mode is only possible when that word is free — it holds data on the Duke
+390. `verify_bosch_mg1` reports `keep_slot` and `keep_eligible` (requiring
+`FA*8` at `>= block + 8` so the `DEADBEEF` header cannot be overlapped, and a
+zeroed 4-byte slot or block length `0x7F18`); `repair_bosch_mg1(..., mode='keep')`,
+`inspect_and_propose(..., algorithm='bosch_mg1', repair_mode='keep')`,
+`POST /api/tools/ecu-checksum` (`repair_mode: "keep"`, `family: "bosch_mg1"`),
+and `python -m guzzionboard ecu-checksum {inspect,verify,repair}`
+(`--family bosch_mg1 --repair-mode keep`)
+implement this clean-room as an explicit opt-in and refuse ineligible mismatched
+blocks (synthetic-verified only here; no MG1 binary is bundled;
+`hardware_tested=false`).
 
 **Critical limit:** MG1 calibrations also carry a signature block that this
 algorithm does not touch. "The ECU only accepts a modified file if your flash
@@ -449,7 +460,8 @@ P-Flash reads (repaired strictly in order **Field 1 → Field 3a → Field 3b**)
 - **Field 3b (`0x1FFEFC`, BE32):** `sum32be(buf[0x10000:0x1FFF00]) == 0x5AA55AA5`
   (computed after stamping Field 1 and Field 3a).
 
-All three fields verify 7/7 on plaintext external dumps (`5JCZSJ10`, `5JCZSJB0`,
+All three fields verify 12/12 on plaintext external dumps (`5JCZSJ00`,
+`5JCZSJ10`, `5JCZSJ20`, `5JCZSJ30`, `5JCZSJ40`, `5JCZSJA0`, `5JCZSJB0`,
 `5JCZSNC0`, `8J16ST01`, `8J16ST11`, `8J16ST21`, `8J16ST30`; none bundled). The
 16-bit constant at `0x1FFED4` is confirmed as the SAE J1979 Mode 09 PID 06 CVN
 adjustment (`FUN_ram_00056c14`, `CRC-16/XMODEM` from `0x00000` using the table
@@ -522,10 +534,9 @@ are never exposed; `hardware_tested=false`. See
 ### 2.15 Harley-Davidson Delphi CAN/J1850 & Centurion `.ori` (`harley_delphi`)
 
 `guzzionboard/harley_delphi.py` and `verify_harley_delphi` /
-`repair_harley_delphi` implement the per-block big-endian 16-bit
-two's-complement byte-sum checksum across raw Delphi CAN/J1850 dumps and
-TechnoResearch Centurion `.ori` containers (24/24 blocks verified across 8
-external public `.ori` files from
+`repair_harley_delphi` implement the per-block big-endian 16-bit byte-sum
+checksum across raw Delphi CAN/J1850 dumps and TechnoResearch Centurion `.ori`
+containers (25/25 blocks verified across 9 external public `.ori` files from
 `aaronlumen/Performance-Harley-Davidson-Tuning@a3250e4`, `GPL-3.0`, mirrored in
 `ApexECUVault@9fb8f2f5`; no customer files, VINs, or binaries bundled):
 
@@ -547,13 +558,68 @@ external public `.ori` files from
   (`BLK1`/`BLK2`/`BLK6`) on 3 files (`34232-06` and `127NG002-000` with
   `BLK1@0x4000` `0xF4000..0xFF7FF` and `0x1800` `BLK2`; `34427-10C` with
   `BLK1@0x0000` `0xF0000..0xFF7FF` and `0x2000` `BLK2`).
+- **Early J1850 (`65,904` B `.ori`, `0x8000` raw MC68HC912 flash `0x8000..0xFFFF`,
+  ECM `32772-01`):** `.ori` holds a `0x170` header plus XOR-`0x28` of `0x7C00`
+  opaque prefix (`0x0436` fill around EEPROM `[0x0900, 0x0C00)` incl. VIN slot
+  `[0x0928, 0x0939)` and RAM/config `[0x0C00, 0x0D00)`), `0x8000` 32 KiB flash,
+  and `0x400` all-`0xFF` trailer. Unlike CAN/2005+ J1850, `BLK2` uses a
+  **positive** `u16be` byte sum at `+1`: `u16be(flash[1:3]) == sum(flash[3:]) & 0xFFFF`.
+  Verified 1/1 (`BHB10503-000`, `cal_version=105`, SHA-256 `5cdbdc37...`,
+  `@0x7D71 = 0x41FB`) and independently confirmed in CPU12 ROM `0xF62F..0xF66B`
+  (`ADDB 1,X-; ADCA #0` from `0xFFFF` down to `0x8003`, `CPD $8001`). Generic
+  repair proposals stay within calibration `[0x0020, 0x1600)`.
 - **Exclusions & safety:** `BLK0` (CAN) and `BLK6` (J1850) end-of-flash vector
-  blocks are strictly read-only. Early `65,904` B J1850 (`32772-01` /
-  `BHB10503-000`), partial CAN `.ori` dumps (`90,318`, `110,892` B), non-`Delphi`
-  encrypted `.ori` files (`187,495`, `191,646`, `196,863` B), and unexamined
-  2017+ M8 layouts are refused. Centurion header/VIN/config bytes are never read
-  and stay verbatim on repack. `hardware_tested=false`. See
+  blocks (and early J1850 code/boot-markers/vectors `[0x1600, 0x8000)`) are
+  strictly read-only. Partial CAN `.ori` dumps (`90,318`, `110,892` B),
+  non-`Delphi` encrypted `.ori` files (`187,495`, `191,646`, `196,863` B), and
+  unexamined 2017+ M8 layouts are refused. Centurion header/VIN/config bytes
+  (incl. early J1850 EEPROM `[0x0928, 0x0939)`) are never read, stay verbatim on
+  repack, and are stripped on `extract-raw`. `hardware_tested=false`. See
   [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md).
+
+### 2.16 Yamaha RL78/F13 `R5F10PLH` 27,648-byte calibration (`yamaha_rl78`, verify-only)
+
+`verify_yamaha_rl78` (`VERIFY_ONLY['yamaha_rl78']` in
+`guzzionboard/ecu_image_checksums.py`, pinned against 14 public files / 12
+unique SHA-256s in `m44rif/FILE-BIN-YAMAHA-RL78-R5F10PLH@39bddd5674`, also
+mirrored in `ApexECUVault@9fb8f2f5`; none bundled) checks the 27,648-byte
+(`0x6C00`, flash `0x3000..0x9BFF`) calibration slice:
+
+- **Header & layout:** `0x0000..0x0001` stores `u16le` `w0`; `0x0002..0x0021`
+  is a 32-byte NUL-padded printable ASCII calibration ID; `0x0022..0x0025` is
+  `(u16le n_3d, u16le n_2d)`; `0x0026..` holds `n_3d + n_2d` strictly monotonic
+  even `u32le` flash pointers (`file_off = ptr - 0x3000`), followed by
+  `(u32le scalar_ptr, u32le dup_ptr)` where `dup_ptr == 0x3026 + 4*(n_3d+n_2d) + 8`
+  and a byte-identical second copy of the pointer table. All 12/12 unique files
+  satisfy this directory (`36/101` Grande, `43/93` WR155/MT-15/R125, `34/84`
+  `MX_KING_2PV1`, `49/95` `MX_KING_BKV1`/`B5V0`; `1,622/1,622` inline
+  `(nx, x[], ny, y[], z[])` tables and curves parse with exact byte lengths).
+- **Rule:** `u16le(data[0x0000:0x0002]) == sum_u16le(data[0x0002:0x6C00]) & 0xFFFF`.
+  Distinct from `yamaha_mt` (BE16), `yamaha_denso_rh850` (1 MiB Aerox), and
+  32 KiB Yamaha M16C `2PV0` (`sum_u16le == 0x87A6`, compensation word `@0x3BFE`,
+  source-only with no public `.bin`).
+- **Results (12 unique):** 7 exact passes (`GRANDE_B8A0` `840a18ab...` `0x1B21`,
+  `GRANDE_B8A1` `9879f9fd...` `0x5FAB`, `GRANDE_B8B0` `8d1371d5...` `0x17CF`
+  plus identical `_31`/`_THAI`, `GRANDE_B8B1_41` `047a25b4...` `0xEF3D`,
+  `MX_KING_2PV1` `6da4b3ca...` `0x4FF9`, `MX_KING_BKV1` `32e0f6ce...` `0x0B79`,
+  `WR155_B3M0` `e4ff426a...` `0x9C7F`), 1 near-pass (`GRANDE_B8A1-40`
+  `b577d1d7...` `0x67EE` vs `0x68EA`, matches `0x67EE` on reverting ASCII
+  `081A -> 075A`), 2 spliced-tail mismatches (`MT_15_B8D0` `ab5eaee5...`,
+  `MT_15_BHM0` `28862abf...`, RL78 code in `0x4C00..0x6BFF`, `trailer_padded=False`),
+  and 2 stale-checksum mismatches (`MX_KING_B5V0` `36d17280...`, `YZF-R125_B5G0`
+  `54b53601...`).
+- **Why verify-only:** all 10 `0xFF`-padded dumps carry a non-`0xFFFF` `u16le`
+  word at `0x6BFE..0x6BFF` included in the sum (`0xA976`, `0xE63B`, `0x1FEC`,
+  `0xFE2B`, `0x47E8`, `0x38FF`, `0x26EC`, `0x26C7`, `0xD0CE`, `0xE701`). Without
+  a full 192 KiB `R5F10PLH` bootloader ROM we cannot prove whether `0x6BFE` is a
+  pure compensation word (keep `0x0000` fixed) or an independent secondary
+  checksum (an exhaustive sweep of all 32,768 odd CRC-16 polynomials — MSB and
+  LSB, 4 output orientations, ending at `0x6BFE` — against the
+  `GRANDE_B8A0/A1/B0/B1` XOR pairs yielded 0 hits for normal starts `0x0000`,
+  `0x0002`, `0x0022`, and `scalar_offset = 0x3956`, plus 16-bit byte-swapped
+  start `0x0002`). `yamaha_rl78` therefore stays omitted from
+  `REPAIRERS`/`proposals()` and refused on `repair=true`.
+  `hardware_tested=false`.
 
 ## 3. How to derive a checksum you have no documentation for
 

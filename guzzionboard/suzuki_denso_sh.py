@@ -3,7 +3,7 @@
 Clean-room reader, verifier, bounded map/scalar editor, and TunerPro 1.60 XDF
 exporter for 256 KiB (``0x40000``) big-endian Renesas SuperH Denso P-Flash
 dumps used on the Suzuki GSX1300R Hayabusa Gen 1 (2002-2007, 32-bit ECU) and
-checksum-only verification for ``32920-41G00`` (``D47ASE02``).
+GSX-R1000 K5/K6 (2005-2006, ``32920-41G00`` / ``D47ASE02``).
 
 Identity & layout
 -----------------
@@ -50,10 +50,11 @@ Provenance & boundaries
 -----------------------
 * Derived clean-room from ``mkorkalo/BusaECUeditor`` commit
   ``0a6088e128c1887bb014619a1179b83d26cd3e61`` (``GPL-3.0-or-later``).
-* ``D47ASE02`` (``32920-41G00``) is verified checksum-only against the pinned
+* ``D47ASE02`` (``32920-41G00``, GSX-R1000 K5/K6) is verified against the pinned
   public reference dump in ``tests/test_denso_lookup.py`` (SHA-256
-  ``266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a``); no
-  unverified map names or XDFs are claimed for it.
+  ``266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a``) and
+  exposes 61 SH-2-verified descriptors plus 10 pure calibration scalars (see
+  ``docs/SUZUKI_DENSO_SH.md``).
 * Zero firmware binaries, zero Renesas FDT/FTDI/serial flashing code, zero
   binary code patches (e.g. ``G1BusaShifter2.bin``), and zero opcode/bypass
   patches (e.g. ``0x7650``, ``0x8846``, ``0xE95A``, ``0x10A4A``, ``0x10A8F``,

@@ -103,8 +103,8 @@ def test_simulator_uses_the_legacy_protocol_for_16m():
 
 
 def test_16m_two_request_parameter_is_decoded_after_concatenation():
-    # 15,000,000 / 10,000 = 1,500 rpm.
-    transport = LegacyTransport([0x27, 0x10])
+    # 15,000,000 / 10,000 = 1,500 rpm. Two-byte live counters re-read MSB to reject rollover.
+    transport = LegacyTransport([0x27, 0x10, 0x27])
     service = DiagnosticsService(
         load_catalog().ecu("16m"), transport, SafetyGate(mode=Mode.READ_ONLY)
     )
@@ -114,7 +114,40 @@ def test_16m_two_request_parameter_is_decoded_after_concatenation():
 
     assert sample.raw == bytes.fromhex("27 10")
     assert sample.value == 1500
-    assert transport.connection.writes == [b"\x01", b"\x02"]
+    assert transport.connection.writes == [b"\x01", b"\x02", b"\x01"]
+    service.disconnect()
+
+
+def test_16m_two_request_parameter_retries_on_msb_rollover():
+    # High byte rolls 0x26 -> 0x27 between MSB and LSB; retry yields coherent 0x2710 (1500 rpm).
+    transport = LegacyTransport([0x26, 0xFF, 0x27, 0x10, 0x27])
+    service = DiagnosticsService(
+        load_catalog().ecu("16m"), transport, SafetyGate(mode=Mode.READ_ONLY)
+    )
+    service.connect()
+
+    sample = service.read_parameter(service.profile.parameter("rpm"))
+
+    assert sample.raw == bytes.fromhex("27 10")
+    assert sample.value == 1500
+    assert sample.error == ""
+    assert transport.connection.writes == [b"\x01", b"\x02", b"\x01", b"\x02", b"\x01"]
+    service.disconnect()
+
+
+def test_16m_two_request_parameter_fails_closed_when_msb_keeps_changing():
+    # Every MSB re-read moves -> query_word raises ProtocolError; read_parameter records an error.
+    transport = LegacyTransport([0x01, 0xAA, 0x02, 0xBB, 0x03, 0xCC, 0x04])
+    service = DiagnosticsService(
+        load_catalog().ecu("16m"), transport, SafetyGate(mode=Mode.READ_ONLY)
+    )
+    service.connect()
+
+    sample = service.read_parameter(service.profile.parameter("rpm"))
+
+    assert sample.value is None
+    assert sample.raw == b""
+    assert sample.error and "high byte changed" in sample.error
     service.disconnect()
 
 
@@ -161,7 +194,7 @@ def test_http_fault_response_preserves_legacy_register_provenance(tmp_path):
 
 def test_legacy_16m_rpm_0xffff_sentinel_decodes_as_zero_and_stopped_sim_safe(tmp_path):
     # IAW 16M/16F reports 0xFFFF (and 0x0000) when the engine is stopped.
-    for payload in ([0xFF, 0xFF], [0x00, 0x00]):
+    for payload in ([0xFF, 0xFF, 0xFF], [0x00, 0x00, 0x00]):
         transport = LegacyTransport(payload)
         service = DiagnosticsService(
             load_catalog().ecu("16m"), transport, SafetyGate(mode=Mode.READ_ONLY)

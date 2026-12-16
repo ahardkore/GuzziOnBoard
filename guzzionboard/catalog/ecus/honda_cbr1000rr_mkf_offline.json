@@ -1,0 +1,34 @@
+{
+  "id": "honda_cbr1000rr_mkf_offline",
+  "family": "Honda-Keihin-SH7058-MKF",
+  "display_name": "Honda Keihin CBR1000RR SC77 38770-MKF* (1 MiB SH7058, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2017-2019",
+  "notes": "Clean-room offline verifier, inspector, bounded SH-2-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mkf` / `POST /api/tools/honda-keihin-mkf` (docs/HONDA_KEIHIN_MKF.md). Covers 4 external 1 MiB stock dumps (none bundled), keyed by `(sw_id, ecm_id)`: `38770-MKF-D43` (`MKFA20A\\0`, ECMID `0102490101`, EU, 143 entries), `38770-MKF-L13` (`MKFA20A\\0`, ECMID `0102480501` — matches `HONDA_SOURCE_CONFLICTS` in `protocol/honda_cbr600rr.py`, 143 entries), `38770-MKFA-D72` (`MKFA209\\0`, ECMID `0102850111`, corpus-pinned SHA-256, 143 entries), and `38770-MKF-TK2` (`MKFG104 `, ECMID `0103380D01`, TH 2019, 12,900/13,000 RPM limiters, 7-entry per-gear ignition-ceiling fallback table, 149 entries). Verifies bootloader byte sum `[0x00000, 0x08000)` independently (read-only; halt `0xC301`, no bypass; repair refused if non-zero), application byte sum `[0x08000, 0x100000)` (halt `0xC300`, bypass bit 7 == 0), reset vectors, `MIKRTH` marker, ECMID + suffix, 9 monotonic axes, SH-2 `mov.l` xrefs, and ROM pointer tables; delegates single-byte repair at `0xFFFF8` to `honda_keihin`. Excludes unreachable `eb4..eb5` TBW slots (at stock `EB max=3`), ECMID/bypass flags, emissions (PAIR/O2) or immobilizer switches, and unverified speed/fan thresholds. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 1048576
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled; clean-room SH-2 disassembly)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (38770-MKFA-D72 SHA-256 pin)",
+    "guzzionboard/protocol/honda_cbr600rr.py (MKF-D43 / MKF-L13 ECMID table & conflict note)",
+    "docs/HONDA_KEIHIN_MKF.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

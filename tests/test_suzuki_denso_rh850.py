@@ -248,6 +248,40 @@ def test_bundled_scrambled_hayabusa_gen3_refused() -> None:
     assert info["descriptor_summary"]["overlapping_data"] is False
 
 
+def test_all_hayabusa_gen3_profiles_verified_and_editable() -> None:
+    expected = {
+        "5JCZSJ00": "32990-10L0*",
+        "5JCZSJ10": "32990-10L1*",
+        "5JCZSJ20": "32990-10L2*",
+        "5JCZSJ30": "32990-10L3*",
+        "5JCZSJ40": "32990-10L4*",
+        "5JCZSJA0": "32920-10LA*",
+        "5JCZSJB0": "32920-10LB*",
+        "5JCZSNC0": "32920-10LC*",
+    }
+    assert len(sdr.PROFILES) == 12
+    assert len(sdr.CHECKSUM_KNOWN_IDS) == 13
+    for eid, part_hint in expected.items():
+        raw = _make_gen3_image(eid, cvn=0x8333)
+        rec = eic.verify_suzuki_denso_rh850(raw)
+        assert rec is not None and rec["ok"] is True and rec["ecu_id"] == eid
+        rep = sdr.verify_image(raw)
+        assert rep.ok is True and rep.editable is True and rep.map_count == 43
+        assert rep.profile is not None
+        assert rep.profile.family == "hayabusa_gen3"
+        assert rep.profile.part_hint == part_hint
+        res = sdr.apply_edits(raw, [{"kind": "scalar", "name": "rev_limit_fuel_on", "rpm": 11250}])
+        assert res.cvn_preserved and res.checksum_updated
+        assert sdr.verify_image(res.output_bytes).ok is True
+        xdf_text = sdr.export_xdf(raw, all_maps=False)
+        if eid in sdr.EXT_STOCK_IDS:
+            assert sdr.EXT_STOCK_COMMIT[:8] in xdf_text
+        else:
+            assert sdr.EXT_STOCK_COMMIT[:8] not in xdf_text
+        xf = XdfFile.from_string(xdf_text)
+        assert len(xf.tables) == 29 and len(xf.constants) == 8
+
+
 def test_gsxr_m7_editable_maps_scalars_bounds_and_xdf() -> None:
     for eid in ("8J16ST01", "8J16ST11", "8J16ST21", "8J16ST30"):
         raw = _make_gsxr_m7_image(eid)
@@ -438,7 +472,7 @@ def test_edits_bounds_hysteresis_xdf_and_workflow(tmp_path: Path, monkeypatch: p
 
     editors = {e["id"]: e for e in tune_readiness.readiness_report()["container_editors"]}
     assert "suzuki-denso-rh850" in editors
-    assert editors["suzuki-denso-rh850"]["editable_map_ids"] == 7
+    assert editors["suzuki-denso-rh850"]["editable_map_ids"] == 12
     assert editors["suzuki-denso-rh850"]["hardware_tested"] is False
     assert editors["suzuki-denso-rh850"]["flash_supported"] is False
     assert json.loads(Path(built["manifest_path"]).read_text())["cvn_preserved"] is True

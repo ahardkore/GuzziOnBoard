@@ -10,6 +10,8 @@ import re
 import time
 
 from .canlog import CanFrame
+from .cfmoto_450mt_can import FRAME_LENGTHS as CFMOTO_450MT_LENGTH
+from .cfmoto_450mt_can import decode_capture as decode_cfmoto_450mt
 from .ducati_panigale_can import decode_capture as decode_ducati
 from .harley_hdlan_can import MIN_LENGTH, decode_capture
 from .indian_springfield_can import FILTER_IDS as INDIAN_IDS
@@ -54,11 +56,12 @@ def decode_sportster(frames):
 def listen(channel: str, profile: str = "community") -> dict:
     if not isinstance(channel, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,15}', channel):
         raise ValueError('Enter a valid existing SocketCAN interface name (1–15 characters).')
-    if profile not in ('community', 'sportster_2017', 'ducati_mitsubishi', 'yamaha_r9_2026', 'indian_springfield_2017'):
+    if profile not in ('community', 'sportster_2017', 'ducati_mitsubishi', 'yamaha_r9_2026', 'indian_springfield_2017', 'cfmoto_450mt_can'):
         raise ValueError('Unknown CAN observation profile.')
     filters = {'community': MIN_LENGTH, 'ducati_mitsubishi': DUCATI_LENGTH,
                'sportster_2017': SPORTSTER_LENGTH, 'yamaha_r9_2026': R9_LENGTH,
-               'indian_springfield_2017': INDIAN_IDS}[profile]
+               'indian_springfield_2017': INDIAN_IDS,
+               'cfmoto_450mt_can': CFMOTO_450MT_LENGTH}[profile]
     can = _require_can()
     try:
         # SocketCAN bitrate and controller listen-only mode must already be
@@ -89,6 +92,7 @@ def listen(channel: str, profile: str = "community") -> dict:
             valid_length = (len(data) == 8 if profile == 'indian_springfield_2017'
                             else len(data) in SPORTSTER_LENGTH[msg.arbitration_id] if profile == 'sportster_2017'
                             else len(data) == R9_LENGTH[msg.arbitration_id] if profile == 'yamaha_r9_2026'
+                            else len(data) == CFMOTO_450MT_LENGTH[msg.arbitration_id] if profile == 'cfmoto_450mt_can'
                             else filters[msg.arbitration_id] <= len(data) <= 8)
             if not valid_length:
                 invalid += 1
@@ -102,6 +106,7 @@ def listen(channel: str, profile: str = "community") -> dict:
     events = (decode_capture(latest.values())['events'] if profile == 'community'
               else decode_ducati(latest.values())['events'] if profile == 'ducati_mitsubishi'
               else decode_r9(latest.values())['events'] if profile == 'yamaha_r9_2026'
+              else decode_cfmoto_450mt(latest.values())['events'] if profile == 'cfmoto_450mt_can'
               else decode_indian(latest.values()) if profile == 'indian_springfield_2017'
               else decode_sportster(latest.values()))
     return {'channel': channel, 'profile': profile, 'duration_seconds': DURATION, 'frames_received': count,

@@ -1,0 +1,35 @@
+{
+  "id": "honda_cb1000r_mfn_offline",
+  "family": "Honda-Keihin-M32R-MFN",
+  "display_name": "Honda Keihin CB1000R SC60 38770-MFN-D01/F01 (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2008-2016",
+  "notes": "Clean-room offline verifier, inspector, bounded Renesas M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mfn` / `POST /api/tools/honda-keihin-mfn` (docs/HONDA_KEIHIN_MFN.md). Covers 2 verified external 256 KiB big-endian stock calibrations (`MFNA108 ` `@0x3FFDE`; 2/2 overlap byte-identical between GPL-3.0 HondaECU@db0a6cb8 and MIT ApexECUVault@9fb8f2f5; none bundled): `38770-MFN-D01` (ECMID `01006A0101` `@0x21C92`, EU/ED full power, fuel max 7879, cs `0x55`) and `38770-MFN-F01` (ECMID `01006A0301`, FR 78 kW / 106 ch restricted, fuel max 6865, cs `0x85`; 3,962 differing bytes in MS0 + IDs/cs). Exposes 25 active `MS0` entries only (`MS1` is provably unreachable because every write to map-set selector `@(0xC2DA, r12)` at `0x05958`/`0x05968`/`0x05AAC` stores `0`, and `MS1` is byte-identical between `D01` and `F01`): 4 `fuel_map_cyl1..4` `35x25 u16be`, 4 `fuel_tps_cyl1..4` `35x25 u16be`, 12 `ign_cyl1..4_bank_{hi,mid,lo}` `35x25 u8` (thresholds `(5,3)` `@0x346B3..0x346B4`, clamped `0..255` `@0x09958`), `ign_neutral` `35x25 u8`, `ign_fallback` `35x1 u8`, `rev_limit_neutral` (`9400/9700` RPM `@0x20A1A`), `rev_limit_main` (`10600/10700` RPM `@0x21DA8`), and `rev_limit_ign_offset` (`+1000` RPM `@0x2240C` -> `11600/11700`). Independent read-only 16 KiB bootloader zero-sum `[0,0x4000)` + `honda_keihin` `tail-end-8-aaaa` repair `@0x3FFF8` (startup/periodic bypass bit 7 `@0x3FF44`, faults `0xC300`/`0xC400`). Coexists with the unchanged `honda_pgmfi_research` CB1000R row in `vehicles.json`. Excludes bootloader, unreachable `MS1`, axes/pointer pairs, tail header/SW-ID/checksum, `MIKRTH`/ECMID, config/flag bytes `0x3FF40..0x3FF45` (immo `0x3FF41`, bypass `0x3FF44`), 5-col aux table `0x346B5`, gear/VSS speed-cut block `0x20A14..0x20A48`, auxiliary RPM window `10500/10600` `@0x2232A`, and emissions/exhaust-valve flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 2 bins MFN-D01, MFN-F01; none bundled; clean-room M32R disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 2 bins MFN-D01, MFN-F01; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (2 CB1000R MFN SHA-256 pins)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (M32R tail-end-8-aaaa reference)",
+    "docs/HONDA_KEIHIN_MFN.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

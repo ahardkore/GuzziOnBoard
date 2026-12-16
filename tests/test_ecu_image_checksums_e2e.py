@@ -207,3 +207,312 @@ def test_post_tools_ecu_checksum_inspect_and_opt_in_repair(tmp_path, monkeypatch
     out_bytes = (tmp_path / repaired["path"]).read_bytes()
     assert cs.verify_italjet_suzuki(out_bytes)["ok"] is True
     assert bin_path.read_bytes() == broken
+
+
+def _make_mg1_keep_image(*, block_len: int = 0x7F18, busy_slot: bool = False) -> tuple[bytes, int]:
+    crc_off = 0x80000 + block_len
+    buf = bytearray(0x90000)
+    buf[0x80000:0x80004] = cs.BOSCH_MG1_HEAD
+    buf[0x80020:0x80024] = b"\x11\x22\x33\x44"
+    if busy_slot:
+        buf[0x879FC:0x87A00] = b"\x01\x02\x03\x04"
+    buf[0x87A00:0x87A08] = cs.BOSCH_MG1_SIG_MARKER
+    fill = cs.BOSCH_MG1_FILL * 0x57
+    buf[crc_off - len(fill):crc_off] = fill
+    crc = zlib.crc32(bytes(buf[0x80000:crc_off]), cs.BOSCH_MG1_SEED) & 0xFFFFFFFF
+    buf[crc_off:crc_off + 4] = crc.to_bytes(4, "big")
+    buf[0x80020] ^= 0x7F  # introduce a mismatch to repair
+    return bytes(buf), crc_off
+
+
+def test_post_tools_ecu_checksum_bosch_mg1_keep_mode(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(resources, "data_root", lambda: tmp_path / "data")
+    broken, crc_off = _make_mg1_keep_image(block_len=0x7F18, busy_slot=False)
+    orig_crc = broken[crc_off:crc_off + 4]
+    bin_path = tmp_path / "ns200.bin"
+    bin_path.write_bytes(broken)
+    api = server.Api(Workstation(session_dir=tmp_path / "sessions"))
+
+    st_u, upd = api.post_tools_ecu_checksum({"path": str(bin_path), "family": "bosch_mg1"})
+    st_k, kept = api.post_tools_ecu_checksum({
+        "path": str(bin_path), "family": "bosch_mg1", "repair_mode": "keep",
+    })
+    assert st_u == 200 and st_k == 200
+    m_u, m_k = upd["matches"][0], kept["matches"][0]
+    assert m_u["repair_mode"] == "update" and m_k["repair_mode"] == "keep"
+    assert m_k["repaired_ok"] is True and m_k["repairable"] is True
+    assert [(c["offset"], c["length"]) for c in m_k["byte_changes"]] == [("0x879FC", 4)]
+    assert m_k["output_sha256"] != m_u["output_sha256"]
+
+    # Mode-mismatched output hash is refused.
+    assert api.post_tools_ecu_checksum({
+        "path": str(bin_path), "family": "bosch_mg1", "repair_mode": "keep",
+        "repair": True, "confirm": "APPLY RESEARCH ECU CHECKSUM",
+        "expected_source_sha256": kept["source"]["sha256"],
+        "expected_output_sha256": m_u["output_sha256"],
+    })[0] == 400
+
+    # Matching keep-mode export preserves stored CRC and records repair_mode.
+    st_r, rep = api.post_tools_ecu_checksum({
+        "path": str(bin_path), "family": "bosch_mg1", "repair_mode": "keep",
+        "repair": True, "confirm": "APPLY RESEARCH ECU CHECKSUM",
+        "expected_source_sha256": kept["source"]["sha256"],
+        "expected_output_sha256": m_k["output_sha256"],
+    })
+    assert st_r == 201, rep
+    out_bytes = (tmp_path / rep["path"]).read_bytes()
+    assert out_bytes[crc_off:crc_off + 4] == orig_crc
+    assert all(r["ok"] for r in cs.verify_bosch_mg1(out_bytes))
+    manifest = json.loads((tmp_path / rep["manifest_path"]).read_text(encoding="utf-8"))
+    assert manifest["repair_mode"] == "keep"
+
+    # keep mode rejected on auto, other families, or unknown modes.
+    for bad_req in (
+        {"path": str(bin_path), "repair_mode": "keep"},
+        {"path": str(bin_path), "family": "yamaha_mt", "repair_mode": "keep"},
+        {"path": str(bin_path), "family": "bosch_mg1", "repair_mode": "bogus"},
+    ):
+        assert api.post_tools_ecu_checksum(bad_req)[0] == 400
+
+    # Ineligible non-0x7F18 block: inspect returns 200 with diagnostics; repair returns 400.
+    busy, _ = _make_mg1_keep_image(block_len=0x8938, busy_slot=True)
+    busy_path = tmp_path / "duke390.bin"
+    busy_path.write_bytes(busy)
+    st_bi, bi = api.post_tools_ecu_checksum({
+        "path": str(busy_path), "family": "bosch_mg1", "repair_mode": "keep",
+    })
+    assert st_bi == 200
+    bm = bi["matches"][0]
+    assert bm["ok"] is False and bm["repaired_ok"] is False and bm["repairable"] is False
+    assert bm["output_sha256"] is None and bm["byte_changes"] == []
+    assert "keep mode" in bm["repair_error"]
+    st_br, br = api.post_tools_ecu_checksum({
+        "path": str(busy_path), "family": "bosch_mg1", "repair_mode": "keep",
+        "repair": True, "confirm": "APPLY RESEARCH ECU CHECKSUM",
+        "expected_source_sha256": bi["source"]["sha256"],
+        "expected_output_sha256": "0" * 64,
+    })
+    assert st_br == 400 and "keep mode" in br["error"]
+
+
+def test_proposals_and_inspect_handle_unrepairable_family_errors(tmp_path, monkeypatch):
+    from test_honda_shindengen import _build_synthetic as build_hs
+    from test_yamaha_denso_rh850 import _make_synthetic_aerox as build_aerox
+
+    monkeypatch.setattr(resources, "data_root", lambda: tmp_path / "data")
+    api = server.Api(Workstation(session_dir=tmp_path / "sessions"))
+
+    # Yamaha Denso RH850: PBL, boot-stamp, and tail edits must not raise.
+    aerox = build_aerox()
+    for off in (0x100, 0xBF9F8, 0xC0000):
+        mut = bytearray(aerox)
+        mut[off] ^= 1
+        assert cs.proposals(aerox, bytes(mut)) == []
+        insp = cs.inspect_and_propose(bytes(mut))
+        if off != 0xC0000:
+            row = next(r for r in insp if r["family"] == "yamaha_denso_rh850")
+            assert row["ok"] is False and row["repaired_ok"] is False and row["repairable"] is False
+            assert row["records"] and row["output_sha256"] is None and row["repair_error"]
+
+    # Honda Shindengen: non-zero 0x10004 bypass flag inspects as 200 with repair_error.
+    hs_mut = bytearray(build_hs())
+    hs_mut[0x10004] = 0x01
+    hs_path = tmp_path / "beat_bypass.bin"
+    hs_path.write_bytes(hs_mut)
+    st, body = api.post_tools_ecu_checksum({"path": str(hs_path)})
+    assert st == 200, body
+    row = next(r for r in body["matches"] if r["family"] == "honda_shindengen")
+    assert row["repaired_ok"] is False and row["repairable"] is False
+    assert "0x10004" in row["repair_error"]
+
+    # Marelli 15x: flipped FA 00 cold jump vector must not raise in proposals().
+    m15 = bytearray(b"\xFF" * 0x10000)
+    m15[0xFFFE:0x10000] = b"\xFA\x00"
+    m15[0xBFFC:0xBFFE] = b"\x12\x34"
+    m15_ok = cs.repair_marelli_15x(bytes(m15))
+    m15_bad = bytearray(m15_ok)
+    m15_bad[0xFFFE] ^= 1
+    assert cs.proposals(m15_ok, bytes(m15_bad)) == []
+
+    # Yamaha MT: flipped ID / 64 02 trailer must not crash proposals() or research preview.
+    ymt = bytearray(b"\xFF" * 0x100000)
+    ymt[0x100000 - 16:0x100000 - 8] = b"MT07Y04E"
+    ymt[0x100000 - 6:0x100000 - 4] = b"\x64\x02"
+    ymt_ok = cs.repair_yamaha_mt(bytes(ymt))
+    for off in (0x100000 - 12, 0x100000 - 6):
+        ymt_bad = bytearray(ymt_ok)
+        ymt_bad[off] ^= 1
+        assert cs.proposals(ymt_ok, bytes(ymt_bad)) == []
+
+    ymt_path = tmp_path / "mt07.bin"
+    ymt_path.write_bytes(ymt_ok)
+    xdf_path = tmp_path / "mt07.xdf"
+    xdf_path.write_text(
+        "<XDFFORMAT><XDFHEADER><deftitle>MT</deftitle>"
+        '<DEFAULTS signed="0" lsbfirst="0" float="0"/>'
+        '<REGION size="0x100000"/></XDFHEADER>'
+        '<XDFCONSTANT uniqueid="0x1"><title>Trailer</title>'
+        '<EMBEDDEDDATA mmedaddress="0xFFFFA" mmedelementsizebits="8"/>'
+        '<MATH equation="X"/></XDFCONSTANT></XDFFORMAT>',
+        encoding="latin-1",
+    )
+    st_p, prev = api.post_maps_research_preview({
+        "path": str(ymt_path),
+        "xdf": str(xdf_path),
+        "address_base": 0,
+        "expected_source_sha256": hashlib.sha256(ymt_ok).hexdigest(),
+        "expected_xdf_sha256": hashlib.sha256(xdf_path.read_bytes()).hexdigest(),
+        "changes": [{"kind": "constant", "id": "0x1", "expected_raw": 0x64, "value": 0x65}],
+    })
+    assert st_p == 200, prev
+    assert prev["ecu_checksum_candidates"] == []
+
+
+def test_ecu_checksum_api_rejects_non_string_path_and_supports_centurion_ori(
+    tmp_path, monkeypatch
+):
+    from test_harley_delphi import _build_can_ori
+
+    from guzzionboard import harley_delphi as hd
+
+    monkeypatch.setattr(resources, "data_root", lambda: tmp_path / "appdata")
+    api = server.Api(Workstation(session_dir=tmp_path / "sessions", record=False))
+
+    for bad_path in (123, ["a"], {"p": "x"}, True, "   "):
+        st, body = api.post_tools_ecu_checksum({"path": bad_path})
+        assert st == 400 and "path" in body["error"], (bad_path, st, body)
+
+    ori = bytearray(_build_can_ori())
+    # Corrupt BLK2's stored checksum byte inside the CAN Centurion .ori wrapper.
+    parsed = hd.parse_image(bytes(ori))
+    blk2 = next(b for b in parsed.blocks if b.name == "BLK2")
+    ori[blk2.file_offset] ^= 0x01
+    ori_path = tmp_path / "synthetic_hd.ori"
+    ori_path.write_bytes(bytes(ori))
+
+    st_i, insp = api.post_tools_ecu_checksum({"path": str(ori_path), "family": "harley_delphi"})
+    assert st_i == 200, insp
+    assert len(insp["matches"]) == 1
+    match = insp["matches"][0]
+    assert match["family"] == "harley_delphi"
+    assert match["ok"] is False and match["repaired_ok"] is True
+
+    st_r, rep = api.post_tools_ecu_checksum({
+        "path": str(ori_path),
+        "family": "harley_delphi",
+        "repair": True,
+        "confirm": "APPLY RESEARCH ECU CHECKSUM",
+        "expected_source_sha256": insp["source"]["sha256"],
+        "expected_output_sha256": match["output_sha256"],
+    })
+    assert st_r == 201, rep
+    assert rep["path"].endswith(".ori")
+    repaired_bytes = (tmp_path / "appdata" / "research" / "ecu-checksum" / rep["path"].split("/")[-1]).read_bytes()
+    assert hd.verify_image(repaired_bytes).ok
+
+
+def test_ecu_checksum_cli_list_inspect_verify_repair_and_guards(tmp_path, capsys):
+    import json
+
+    from test_ecu_checksum_parity import _make_mg1_block
+    from test_yamaha_rl78_checksum import _make_rl78
+
+    from guzzionboard.__main__ import main as cli_main
+
+    # 1. list
+    assert cli_main(["ecu-checksum", "list"]) == 0
+    listed = json.loads(capsys.readouterr().out)
+    assert "bosch_mg1" in listed["families"]
+    assert "yamaha_rl78" in listed["verify_only_families"]
+    assert listed["repair_modes"]["bosch_mg1"] == ["update", "keep"]
+
+    # 2. yamaha_rl78 verify-only: verify ok -> 0, repair -> 2
+    rl78_path = tmp_path / "rl78.bin"
+    rl78_path.write_bytes(_make_rl78())
+    assert cli_main(["ecu-checksum", "verify", str(rl78_path)]) == 0
+    ver_rl = json.loads(capsys.readouterr().out)
+    assert ver_rl["matches"][0]["family"] == "yamaha_rl78"
+    assert ver_rl["matches"][0]["ok"] is True
+    assert cli_main([
+        "ecu-checksum", "repair", str(rl78_path),
+        "--family", "yamaha_rl78", "--out", str(tmp_path / "rl78_out.bin"),
+    ]) == 2
+    assert "verify-only" in capsys.readouterr().err
+
+    # 3. bosch_mg1 keep-mode repair + manifest + guards
+    buf = bytearray(0xC0000)
+    base = 0x80000
+    crc_off = base + 0x1000
+    marker = base + 0x0800
+    _make_mg1_block(buf, base, crc_off)
+    buf[marker:marker + 8] = b"\xFA" * 8
+    buf[marker - 4:marker] = b"\x00" * 4
+    good = cs.repair_bosch_mg1(bytes(buf), mode="update")
+    orig_crc = good[crc_off:crc_off + 4]
+    bad = bytearray(good)
+    bad[base + 0x100] ^= 0x55
+    bad_path = tmp_path / "mg1_bad.bin"
+    bad_path.write_bytes(bytes(bad))
+
+    # verify fails -> 1; inspect succeeds -> 0
+    assert cli_main(["ecu-checksum", "verify", str(bad_path), "--family", "bosch_mg1"]) == 1
+    _ = capsys.readouterr()
+    assert cli_main([
+        "ecu-checksum", "inspect", str(bad_path),
+        "--family", "bosch_mg1", "--repair-mode", "keep",
+    ]) == 0
+    insp = json.loads(capsys.readouterr().out)
+    assert insp["writes_file"] is False
+    assert insp["matches"][0]["repair_mode"] == "keep"
+    assert insp["matches"][0]["repaired_ok"] is True
+
+    # In-place overwrite refused even with --force; SHA mismatch refused; auto refused
+    assert cli_main([
+        "ecu-checksum", "repair", str(bad_path),
+        "--family", "bosch_mg1", "--out", str(bad_path), "--force",
+    ]) == 2
+    assert "in place" in capsys.readouterr().err
+    assert cli_main([
+        "ecu-checksum", "repair", str(bad_path),
+        "--family", "auto", "--out", str(tmp_path / "out.bin"),
+    ]) == 2
+    _ = capsys.readouterr()
+    assert cli_main([
+        "ecu-checksum", "repair", str(bad_path),
+        "--family", "bosch_mg1", "--out", str(tmp_path / "out.bin"),
+        "--expected-source-sha256", "0" * 64,
+    ]) == 2
+    _ = capsys.readouterr()
+
+    out_path = tmp_path / "mg1_keep.bin"
+    man_path = tmp_path / "mg1_keep.json"
+    assert cli_main([
+        "ecu-checksum", "repair", str(bad_path),
+        "--family", "bosch_mg1", "--repair-mode", "keep",
+        "--out", str(out_path), "--manifest", str(man_path),
+        "--expected-source-sha256", insp["source"]["sha256"],
+    ]) == 0
+    res = json.loads(capsys.readouterr().out)
+    assert res["writes_file"] is True
+    assert res["manifest"]["repair_mode"] == "keep"
+    assert res["manifest"]["flash_ready"] is False
+    repaired = out_path.read_bytes()
+    assert repaired[crc_off:crc_off + 4] == orig_crc
+    assert repaired[marker - 4:marker] != b"\x00" * 4
+    assert json.loads(man_path.read_text(encoding="utf-8"))["output_sha256"] == res["manifest"]["output_sha256"]
+
+    # Existing output refused without --force; already-valid file refused on repair & passes verify
+    assert cli_main([
+        "ecu-checksum", "repair", str(bad_path),
+        "--family", "bosch_mg1", "--out", str(out_path),
+    ]) == 2
+    _ = capsys.readouterr()
+    assert cli_main(["ecu-checksum", "verify", str(out_path), "--family", "bosch_mg1"]) == 0
+    _ = capsys.readouterr()
+    assert cli_main([
+        "ecu-checksum", "repair", str(out_path),
+        "--family", "bosch_mg1", "--out", str(tmp_path / "again.bin"),
+    ]) == 2
+    assert "no repair needed" in capsys.readouterr().err

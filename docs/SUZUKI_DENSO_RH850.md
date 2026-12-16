@@ -18,14 +18,27 @@ Suzuki Denso RH850 (`R7F701201`) P-Flash `.bin` reads.
 
 ## Supported ECU IDs & Verified Digests
 
-No plaintext 2 MiB firmware binaries are bundled in this repository. Every
-plaintext digest below was verified offline against external reads from
+No plaintext 2 MiB firmware binaries are bundled in this repository. The first
+seven plaintext digests (`5JCZSJ10`, `5JCZSJB0`, `5JCZSNC0`, and `8J16ST*`)
+were verified offline against external reads from
 [`kaivyy/ApexECUVault`](https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b)
-(`MIT`, commit `9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b`):
+(`MIT`, commit `9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b`). The five remaining
+stock Hayabusa Gen 3 reads (`5JCZSJ00`, `5JCZSJ20`, `5JCZSJ30`, `5JCZSJ40`,
+`5JCZSJA0`) were verified offline against the unmodified 2 MiB `.bin` files in
+[`clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf`](https://github.com/clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf/tree/69290effd3191f0321b8c8358e01f8d661c7c877)
+(commit `69290effd3191f0321b8c8358e01f8d661c7c877`, no license stated —
+consulted under the standing license policy in
+[EXTERNAL_MOTORCYCLE_RESEARCH.md](EXTERNAL_MOTORCYCLE_RESEARCH.md); `5JCZSJ10`
+in that repository is byte-identical `c790a446...` to `ApexECUVault`):
 
 | ECU ID (`0x1FFCD0`) | Header (`0x1FFAE4`) | Part / Model | Mode | F1 (`0x1FFAFE`) | F3a `w0` (`0x1FFEF8`) | F3b `w1` (`0x1FFEFC`) | CVN (`0x1FFED4`) | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `5JCZSJ00` | `ECM-010L0-0` | `32990-10L0*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x7A9F` | `0xA7C81FCD` | `0x6B9C22D8` | `0xFC39` | `68f9a893797f8dceb00d600529872a5ff5470f18b63db4067e6e360082a1a4f7` |
 | `5JCZSJ10` | `ECM-010L0-0` | `32990-10L1*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x7DA2` | `0x76F5438E` | `0x679A23E8` | `0xB159` | `c790a44631ea78ee17e5dbcb35a4b8a1ae1a91fd0de5772634c5e2a14bb32e54` |
+| `5JCZSJ20` | `ECM-010L0-0` | `32990-10L2*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x6239` | `0x9B5FF6B9` | `0x6C9C23D6` | `0x4BCE` | `9d10bf24949bdee43e860a688ccab1110680e0d6f95f45839b848ec4d46510a1` |
+| `5JCZSJ30` | `ECM-010L0-0` | `32990-10L3*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x94B8` | `0x605C06EC` | `0x679B23E8` | `0xE87B` | `a3a81f3e443d9456abefa927ef0862066282b97ed1a13ca4dd9379d9243079bf` |
+| `5JCZSJ40` | `ECM-010L0-0` | `32990-10L4*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x8752` | `0x8338BA54` | `0x6C9B23D6` | `0x8333` | `676daf1c0048e9d0622b4ab2466f3e98e22e29623185d1c602698700f63c0c8d` |
+| `5JCZSJA0` | `32920-10LA*` | `32920-10LA*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0xD24A` | `0xCD1261AB` | `0x6C9C23D6` | `0xB5C8` | `a112eb07d29ae270a7e0759fb225bb44e987ce3a97e3378b50db2cdc21a31b56` |
 | `5JCZSJB0` | `32920-10LB*` | `32920-10LB*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0xF16A` | `0x064345E5` | `0x0AE81D67` | `0xB9B9` | `00d074c48e81d8aed46f0a0a85a19a065d11faeecb41d33703b3a5d3161cef1f` |
 | `5JCZSNC0` | `32920-10LC*` | `32920-10LC*` Hayabusa Gen 3 | **Editable** (43 maps + 8 scalars) | `0x767D` | `0x88042A37` | `0x809B22E5` | `0x846C` | `1d2fa485bc5a80d36922eac7be2e83bf80b906f1bb7339c8853fe231edca37d2` |
 | `8J16ST01` | `ECM-010L0-0` | `32990-48L00` GSX-R1000/R M7 | **Editable** (43 maps + 22 scalars) | `0xFCE7` | `0xD7958C71` | `0x296E5D4D` | `0x3336` | `309a2b35d42d472a452379390c30378c150ab2be9d88a133e1340be2f1160e6c` |
@@ -73,8 +86,11 @@ Number (CVN). It does not raise a fault or checksum error, and GuzziOnBoard
 Unlike big-endian SuperH/M32R Denso ECUs (which pack descriptors in one array),
 RH850 interleaves the same 16-byte 2-D (`<BBxxIIxxxx`) and 20-byte 3-D
 (`<BBBxIIIxxxx`) descriptors inline within `0x150000..0x1FF000`. All 43 active
-maps and 8 scalars below are verified byte-identical in layout across
-`5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` with zero overlapping Z spans, and every
+maps and 8 scalars below are verified byte-identical in layout across all eight
+`5JCZSJ00`, `5JCZSJ10`, `5JCZSJ20`, `5JCZSJ30`, `5JCZSJ40`, `5JCZSJA0`,
+`5JCZSJB0`, and `5JCZSNC0` reads (with identical `0x00000..0x14FFFF` code,
+749/749 identical inline LE descriptors, and zero overlapping Z spans), and
+every
 descriptor is re-validated at runtime (kind, shape, zero padding, pointer
 bounds/alignment, and axis monotonicity):
 
@@ -201,8 +217,15 @@ python -m guzzionboard suzuki-denso-rh850 export-xdf /path/to/5JCZSJ10.bin --out
   [`clintchipley21-ui/Gen3-hayabusa-bin-xdf`](https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/7fb2e500ba7c50b06e09b7294e5f9025667688bf)
   commit `7fb2e500ba7c50b06e09b7294e5f9025667688bf` (`MIT`, `Copyright (c) 2024
   DanCycles`; facts only — no decompiled code or firmware imported, and
-  paid-origin `Suzuki-GSXR1300-32910-10LX0.xdf` excluded). Unlicensed
-  `clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf` is not used.
+  paid-origin `Suzuki-GSXR1300-32910-10LX0.xdf` excluded). The five stock
+  Hayabusa Gen 3 `.bin` reads not mirrored in `ApexECUVault` (`5JCZSJ00`,
+  `5JCZSJ20`, `5JCZSJ30`, `5JCZSJ40`, `5JCZSJA0`) were verified offline against
+  [`clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf`](https://github.com/clintchipley21-ui/Gen-3-hayabusa-binary-and-xdf/tree/69290effd3191f0321b8c8358e01f8d661c7c877)
+  commit `69290effd3191f0321b8c8358e01f8d661c7c877` (no license stated;
+  consulted under the standing license policy in
+  [EXTERNAL_MOTORCYCLE_RESEARCH.md](EXTERNAL_MOTORCYCLE_RESEARCH.md) — no
+  upstream code, decompilation, XDFs, or custom `race/` builds are used or
+  bundled).
 * **Bootloader unread:** standard 2 MiB OBD/bench reads leave `0x00000..0x0FFFF`
   as `0xFF`, so this module cannot rule out an additional bootloader-only check
   beyond Field 1 and Field 3.
@@ -217,5 +240,6 @@ python -m guzzionboard suzuki-denso-rh850 export-xdf /path/to/5JCZSJ10.bin --out
   unreviewed auto-ported labels, not used by this module).
 * **Excluded:** DTC masks, O2/PAIR/EVAP switches, top-speed limiters, the 40
   stock-duplicate inactive blend/spare fuel slots, all bytes `< 0x150000`,
-  unchecked RH850 IDs (e.g. `5JCZSJ40` without a verified stock 2 MiB dump,
-  GSX-S1000, DR-Z4S), and any ECU flashing or transport.
+  unchecked RH850 IDs (e.g. GSX-S1000, DR-Z4S), container-wrapped reads (e.g.
+  `5JCUSJ40.ori`), custom `race/` speed-density builds, and any ECU flashing or
+  transport.

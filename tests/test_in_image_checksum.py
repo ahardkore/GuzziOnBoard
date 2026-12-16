@@ -201,7 +201,7 @@ def test_harley_records_the_algorithm_this_build_ships():
     verdict = in_image_checksum.verdict_for("harley_delphi_can_uds")
     assert verdict.verdict == "unimplemented"
     assert verdict.algorithm == "harley_delphi"
-    assert verdict.images_checked == 8
+    assert verdict.images_checked == 9
     assert "implemented here (harley_delphi)" in verdict.as_dict()["claim"]
     joined = " ".join(verdict.limits).lower()
     assert "commercial" in joined or "hardware_tested" in joined
@@ -399,3 +399,15 @@ def test_the_yamaha_rule_refuses_an_image_without_its_software_id_trailer():
     assert ecu_image_checksums.verify_yamaha_mt(image) is None
     # 0xFF fill at the end is the Aerox shape; there is no ID to gate on.
     assert ecu_image_checksums.verify_yamaha_mt(image[:-24] + b"\xff" * 24) is None
+
+
+def test_checksum_workbench_does_not_claim_implemented_families_are_missing():
+    """Implemented workstation families must not be labelled unverified or unimplemented."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    js = (root / "web/checksum-workbench.js").read_text(encoding="utf-8")
+    assert "Not verified here." not in js
+    assert "not implemented here" not in js.lower()
+    assert "/api/tools/ecu-checksum" in js
+    assert "ecu-checksum" in js

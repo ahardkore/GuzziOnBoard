@@ -248,9 +248,21 @@ is the string a successful repair prints, which is the direct proof that the
 
 **Consequence:** implemented as `verify_marelli_15x` / `repair_marelli_15x` in
 `guzzionboard/ecu_image_checksums.py`, tests in `tests/test_marelli_checksums.py`.
-The emulation is stronger evidence than any static reading but still not a
-stock read: `15x-checksum-results.json` says "synthetic emulation only; no
-stock read or second tool", and `ALGORITHM_METADATA['marelli_15x']` repeats it.
+`15x-checksum-results.json` originally noted "synthetic emulation only; no
+stock read or second tool". A subsequent inspection of a public 128 KiB
+`AM28F010` dump from a 1998–1999 Ducati 900 SS i.e. EU (`IAW 15M.A0`,
+`6160037301` / `D9SE3601`, `kaivyy/ApexECUVault@9fb8f2f5`, SHA-256
+`ef05380f648f8ef9...`, none bundled; lower 64 KiB all `0xFF`, upper 64 KiB has
+`0xFFFE = FA 00`) independently confirmed the exact 68HC11 formula inside the
+ECU firmware itself: pointer/accumulator init at `0x4463..0x446E`
+(`$022F = 0xFFFE`, `$0231 = 0`), runtime decrementing `BE16` word-sum loop at
+`0x6DC3..0x6E06` (`ADDD 0,X` down to `0x4000`, `CPD $BFFC`), and diagnostic loop
+at `0x8480..0x84D2`. On that single dump the runtime check is gated off by
+`0xB704 == 0x00` (`LDAA $B704; BEQ $6DDE` at `0x6DBE`) and the stored sum
+mismatches (`computed = 0x2687` vs `0xBFFC = 0xDD30`,
+`0xBFFE = 0x22CF = ~0xDD30`); `verify_marelli_15x` stays strict (64 KiB input
+only, no `0xB704` bypass), and no unmodified checksum-passing 64 KiB stock read
+has been tested yet.
 
 ### 3.2 5AM / 59M / 5SM / 5DM — `IAW5xWriter V0.24`
 

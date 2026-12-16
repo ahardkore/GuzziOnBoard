@@ -1,0 +1,35 @@
+{
+  "id": "honda_cb500_offline",
+  "family": "Honda-Keihin-MPC560x-CB500",
+  "display_name": "Honda Keihin CB500F/CB500X/CBR500R 38770-MGZ/MJW-* (256 KiB MPC560x, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2013-2018",
+  "notes": "Clean-room offline verifier, inspector, bounded MPC560x/SPC560x PowerPC VLE-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-cb500` / `POST /api/tools/honda-keihin-cb500` (docs/HONDA_KEIHIN_CB500.md). Covers 9 verified external 256 KiB big-endian stock calibrations across 3 firmware layouts (7 bins from GPL-3.0 HondaECU@db0a6cb8 + all 9 bins from MIT ApexECUVault@9fb8f2f5, 7/7 overlap byte-identical; none bundled): `mgz` (4 IDs: `MGZA401` `@0x32D80` `MGZ-A03/C02/C03/D02`; ign thr `(4,1)` `@0x2C2E0`; `MGZ-D02` carries distinct gear 2-3 ign ceiling curves), `mjw_r1` (3 IDs: `MJWA20B` `@0x3F6E0` `MJW-D51/D91/T11`; ign thr `(1,1)` `@0x36528`; `MJW-T11` carries distinct gear 2-3 ign ceilings; shifted `-0x384`/`-0x390` vs `MJWA301`), and `mjw_r2` (2 IDs: `MJWA301` `@0x3FA70` `MJW-AQ1/DR1`; `tps_25` `2..822`; ign thr `(1,1)` `@0x368B8`). Exposes 21 active parallel-twin entries per layout (fuel loop bounds `r31 < 2`, dead cyl 3/4 slots excluded): 4 fuel `35x25`, 1 `ign_fallback` `35x1`, 1 `ign_neutral` `35x25`, 6 `ign_cyl1..2_bank_{lo,mid,hi}` `35x25` (clamped `<= 1024`; stock max 996..998), 6 `ign_ceiling_gear1..6` `35x1` (exit offsets `[6]*6`), `rev_limit_neutral` (`8000/8500` RPM), `rev_limit_main` (`8900/9100` RPM), and `rev_limit_ign_offset` (`+500` RPM). Coexists with untouched legacy `honda_cb500_mgz_a03`, `honda_cb500_mjw`, and `honda_pgmfi_research` rows and untouched bundled `38770-{MGZ,MJW}.xdf` / `CB500_{MGZ_A03,MJW}_gob.xdf` (correcting 6 audited defects including transposed `(bank, cyl)` ignition labels, `MJW` `!!Mystery!!` overlapping app bypass byte `0x18BB3`, and `MJWA20B` address shift). Independent read-only 32 KiB boot zero-sum `[0,0x8000)` + `honda_keihin` `tail-end-8-ff` repair `@0x3FFF8`. Excludes bootloader, dead cyl 3/4 slots, axes/pointers/pads, ECMID/bypass, auxiliary RPM window `8700/8900` (`8400/8600`), disabled VSS limiter, unverified `Idle Trim`/`Limiter Trim`/`Unk1*` tables, and emissions/immobilizer flags. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 7 bins MGZ-A03/C02/C03/D02, MJW-AQ1/D51/D91; none bundled; clean-room MPC560x VLE disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; all 9 bins MGZ-A03/C02/C03/D02, MJW-AQ1/D51/D91/DR1/T11; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (7 CB500/CBR500 SHA-256 pins)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (MPC560x tail-end-8-ff reference)",
+    "docs/HONDA_KEIHIN_CB500.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

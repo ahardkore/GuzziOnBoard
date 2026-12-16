@@ -53,7 +53,11 @@ def authorization(profile: EcuProfile, region: str = 'flash') -> dict:
                    if eligible else 'No reviewed source authorization matches this ECU/region/wire contract.'),
         'limitations': [
             'Exact ECU/image compatibility, backup and recovery remain operator responsibilities.',
-            'Default physical 5AM readback skips four blocks; incomplete readback is not verified success.',
+            *(
+                ['Default physical 5AM readback skips four blocks; incomplete readback is not verified success.']
+                if eligible
+                else []
+            ),
             'No engine-running map writes, hardware-tested claim or automatic recovery.',
         ],
     }

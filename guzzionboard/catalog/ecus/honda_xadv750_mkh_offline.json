@@ -1,0 +1,36 @@
+{
+  "id": "honda_xadv750_mkh_offline",
+  "family": "Honda-Keihin-MPC560x-MKH",
+  "display_name": "Honda Keihin X-ADV 750 RC95 35 kW 38770-MKH-D42 (512 KiB MPC560x, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2018-2019",
+  "notes": "Clean-room offline verifier, inspector, bounded MPC560x/SPC560x PowerPC VLE-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-mkh` / `POST /api/tools/honda-keihin-mkh` (docs/HONDA_KEIHIN_MKH.md). Covers the verified external 512 KiB big-endian stock calibration `38770-MKH-D42` (`MKHF204\\x00` `@0x776C4`, `pre_sw = 030303030301FFFF` `@0x776BC`, 35 kW / 48 HP A2 DCT, cs `0xB1` `@0x7FFF8`; byte-identical across MIT ApexECUVault@9fb8f2f5, GPL-3.0 HondaECU@db0a6cb8, GPL-3.0 aeaphichart/HondaECU-1@b59ae98b, and `honda_keihin_corpus.json`; upstream `38770-MKH-D22.bin` is also byte-identical; none bundled). No `MIKRTH` marker or 5-byte ECMID string is stored in flash. Exposes 21 active parallel-twin entries (all `u16be`): 4 fuel `35x25` (`fuel_map_cyl1..2` `@0x6D2F0`/`@0x6D9C8`, `fuel_tps_cyl1..2` `@0x6E0A0`/`@0x6E778`, loop bounds `r31 < 2` `@0x44750`), 1 `ign_fallback` `35x1` (`@0x706AC`), 2 `ign_aux_cyl1..2` `35x25` (`@0x706F4`/`@0x70DCC`, `gear == 7` or `*(s8*)0x40000070 != 0`), 6 `ign_bank_{lo,mid,hi}_cyl1..2` `35x25` (thresholds `(1,1)` `@0x706A8..0x706A9`, clamped `<= 1024` `@0x15E64`, stock `lo == mid == hi` per cyl), 6 `ign_ceiling_gear1..6` `35x1` (`@0x73FE8..0x74150`, timers `[255]*6` `@0x73FA4`, exit steps `[1024]*6` `@0x73FC4`), `rev_limit_main` (`7300/7500` RPM `@0x6FA1C`), and `rev_limit_ign_offset` (`+2000` RPM `@0x7419A` -> `9300/9500`). Independent read-only 32 KiB boot zero-sum `[0,0x8000)` (`@0x017BC`, boot bypass `@0x07C42==0`, pad `@0x07C43=0xF2`) + `honda_keihin` `tail-end-8-ff` repair `@0x7FFF8` (startup app sum `@0x15F78`, app bypass bit 7 `@0x16954==0`). `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 524288
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 38770-MKH-D42; none bundled; clean-room MPC560x VLE disassembly)",
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 38770-MKH-D42; none bundled)",
+    "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; 38770-MKH-D42; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (38770-MKH-D42 SHA-256 pin)",
+    "docs/CHECKSUM_AND_DECODER_EVIDENCE.md (MPC560x tail-end-8-ff reference)",
+    "docs/HONDA_KEIHIN_MKH.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

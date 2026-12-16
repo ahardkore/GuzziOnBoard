@@ -24,10 +24,11 @@ Passive only; no diagnostic session, no write path.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from .canlog import CanFrame
 
-PROFILE = 'kawasaki_kds3_can_broadcast'
+PROFILE = 'kawasaki_kds3_can'
 
 FRAME_LENGTHS = {
     0x010: 8, 0x018: 8, 0x050: 8, 0x058: 8, 0x060: 8,
@@ -45,6 +46,7 @@ def decode_frame(frame: CanFrame) -> dict | None:
     if len(data) != FRAME_LENGTHS[frame.id]:
         return None
     fid = frame.id
+    values: dict[str, Any]
     if fid == 0x100:
         values = {'rpm_candidate': (data[0] << 8) | data[1]}
     elif fid == 0x110:
@@ -70,16 +72,18 @@ def decode_frame(frame: CanFrame) -> dict | None:
                   'side': 'front' if fid == 0x695 else 'rear'}
     else:
         values = {'button_state_raw': data[0]}
-    return {'id': fid, 'values': values}
+    return {'timestamp': frame.timestamp, 'id': f'0x{fid:X}',
+            'direction': frame.direction or 'unknown', 'raw': data.hex().upper(),
+            'values': values}
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict[str, Any]] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:
             continue
-        if frame.direction.lower().startswith('t'):
+        if (frame.direction or '').lower().startswith('t'):
             ignored_tx += 1
             continue
         decoded = decode_frame(frame)
@@ -89,5 +93,6 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         recognized += 1
         if len(events) < MAX_EVENTS:
             events.append(decoded)
-    return {'profile': PROFILE, 'recognized': recognized, 'invalid': invalid,
-            'ignored_tx': ignored_tx, 'events': events}
+    return {'profile': PROFILE, 'events': events, 'recognized_frames': recognized,
+            'invalid_length_frames': invalid, 'ignored_tx_frames': ignored_tx,
+            'omitted_events': max(0, recognized - len(events))}

@@ -19,6 +19,7 @@ Known IDs (base 0x0B57ED00 | 0x0B57EDC0 | 0x0B57EDxx):
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import Any
 
 from .canlog import CanFrame
 
@@ -41,6 +42,7 @@ def decode_frame(frame: CanFrame) -> dict | None:
     if len(data) != FRAME_LENGTHS[frame.id]:
         return None
     fid = frame.id
+    values: dict[str, Any]
     if fid == 0x0B57ED00:
         values = {'battery_version_candidate': f'{data[0]}.{data[1]}.{data[2]}'}
     elif fid == 0x0B57ED01:
@@ -60,16 +62,18 @@ def decode_frame(frame: CanFrame) -> dict | None:
         values = {'button_press_count_candidate': data[0] & 0xF, 'ble_pair_candidate': data[1] & 0xF}
     else:
         values = {'observed_undecoded': True}
-    return {'id': fid, 'values': values}
+    return {'timestamp': frame.timestamp, 'id': f'0x{fid:X}',
+            'direction': frame.direction or 'unknown', 'raw': data.hex().upper(),
+            'values': values}
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict[str, Any]] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if not frame.extended or frame.id not in FRAME_LENGTHS:
             continue
-        if frame.direction.lower().startswith('t'):
+        if (frame.direction or '').lower().startswith('t'):
             ignored_tx += 1
             continue
         decoded = decode_frame(frame)
@@ -79,5 +83,6 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         recognized += 1
         if len(events) < MAX_EVENTS:
             events.append(decoded)
-    return {'profile': PROFILE, 'recognized': recognized, 'invalid': invalid,
-            'ignored_tx': ignored_tx, 'events': events}
+    return {'profile': PROFILE, 'events': events, 'recognized_frames': recognized,
+            'invalid_length_frames': invalid, 'ignored_tx_frames': ignored_tx,
+            'omitted_events': max(0, recognized - len(events))}

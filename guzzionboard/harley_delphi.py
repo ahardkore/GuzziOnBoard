@@ -1,9 +1,9 @@
 """Offline Harley-Davidson Delphi (CAN & J1850) decoder, checksum, and bounded editor.
 
 Clean-room implementation covering both raw ECU calibration/tune dumps and
-TechnoResearch Centurion ``.ori`` containers verified against 8 external
-public ``.ori`` files (5 CAN + 3 J1850, 24/24 blocks; no customer files, VINs,
-or firmware binaries are bundled here).
+TechnoResearch Centurion ``.ori`` containers verified against 9 external
+public ``.ori`` files (5 CAN + 3 J1850 + 1 early J1850, 25/25 blocks; no
+customer files, VINs, or firmware binaries are bundled here).
 
 Supported layouts
 -----------------
@@ -13,29 +13,43 @@ Supported layouts
   ``0x28000`` B).
 - ``centurion-j1850-ori`` (67,952 B = ``0x170`` header + XOR-``0x28`` payload of
   ``0x800`` ``config_low`` + ``0x10000`` calibration).
+- ``centurion-j1850-early-ori`` (65,904 B = ``0x170`` header + XOR-``0x28``
+  payload of ``0x7C00`` opaque prefix/EEPROM/RAM + ``0x8000`` 32 KiB MC68HC912
+  flash ``0x8000..0xFFFF`` + ``0x400`` all-``0xFF`` trailer; e.g. ``32772-01`` /
+  ``BHB10503-000``).
 - ``raw-can-cal`` (163,840 B = ``0x28000`` B, device ``0x7D8000..0x7FFFFF``).
 - ``raw-can-tune`` (16,384 B = ``0x4000`` B, standalone ``BLK2``
   ``0x7F4000..0x7F7FFF``).
 - ``raw-j1850-cal`` (65,536 B = ``0x10000`` B, device ``0xF0000..0xFFFFF``).
 - ``raw-j1850-tune`` (standalone ``BLK2`` ``0xF8000..end``, 2 KiB-aligned size
   such as ``0x1800`` or ``0x2000``).
+- ``raw-j1850-early`` (32,768 B = ``0x8000`` B, early MC68HC912 flash bank
+  ``0x8000..0xFFFF``, header/EEPROM/VIN stripped).
 
-Checksum rule (verified 24/24 blocks)
+Checksum rule (verified 25/25 blocks)
 -------------------------------------
-Every Delphi block carries a big-endian 16-bit unsigned two's-complement byte
-sum at offset ``+0``: ``(stored_u16be + sum(bytes[2:])) & 0xFFFF == 0``.
-The outer ``BLK1`` block excludes the nested ``BLK2`` inclusive address range.
-``BLK0`` (CAN ``0x7FF800..0x7FFFFF``) and ``BLK6`` (J1850 ``0xFF800..0xFFFFF``)
-hold end-of-flash vectors/trailers and are strictly read-only.
+- CAN & 2005+ J1850 (24/24 blocks): every block carries a big-endian 16-bit
+  unsigned two's-complement byte sum at offset ``+0``:
+  ``(stored_u16be + sum(bytes[2:])) & 0xFFFF == 0``. The outer ``BLK1`` block
+  excludes the nested ``BLK2`` inclusive address range. ``BLK0`` (CAN
+  ``0x7FF800..0x7FFFFF``) and ``BLK6`` (J1850 ``0xFF800..0xFFFFF``) hold
+  end-of-flash vectors/trailers and are strictly read-only.
+- Early J1850 MC68HC912 (1/1 block, also confirmed directly in CPU12 ROM
+  ``0xF62F..0xF66B``): ``BLK2`` at CPU ``0x8000..0xFFFF`` stores a **positive**
+  big-endian 16-bit unsigned byte sum at offset ``+1``:
+  ``u16be(bytes[1:3]) == sum(bytes[3:0x8000]) & 0xFFFF``. Generic diff/proposal
+  repair is restricted to the calibration slice ``[0x0020, 0x1600)``; firmware
+  code, boot markers (``0x77FB..0x7804``), and vectors stay read-only.
 
 Privacy & safety invariants
 ---------------------------
-- The Centurion header VIN slot (``[0x66, 0x98)``), timestamps, and opaque
-  header/``config_low``/``config_mid`` regions are never decoded, returned, or
-  logged, and are preserved byte-for-byte verbatim on repack.
-- Non-``Delphi`` encrypted/newer ``.ori`` containers, partial/truncated CAN
-  ``.ori`` files, and early 65,904 B J1850 ``.ori`` files (``32772-01``) are
-  refused.
+- The Centurion header VIN slot (``[0x66, 0x98)``), timestamps, opaque
+  header/``config_low``/``config_mid`` regions (including the early J1850
+  EEPROM/RAM prefix ``[0x0000, 0x7C00)`` containing its VIN slot at
+  ``[0x0928, 0x0939)``) are never decoded, returned, or logged, are preserved
+  byte-for-byte verbatim on repack, and are stripped by ``extract-raw``.
+- Non-``Delphi`` encrypted/newer ``.ori`` containers and partial/truncated CAN
+  ``.ori`` files are refused.
 - Never opens any CAN, J1850, or serial transport (``flash_ready=false``,
   ``hardware_tested=false``).
 """
@@ -99,6 +113,34 @@ J1850_BLK6_END = 0xFFFFF
 J1850_TUNE_MIN_SIZE = 0x800
 J1850_TUNE_MAX_SIZE = 0x7800
 
+# Early 2001-2004 J1850 (MC68HC912B32, ECM 32772-01, 65,904 B Centurion .ori).
+# Decoded 0x10000 payload maps CPU12 0x0400..0x103FF (file_off = cpu_addr - 0x0400):
+#   [0x0000, 0x0900) 0x0436 fill
+#   [0x0900, 0x0D00) EEPROM (0x0D00..0x0FFF, incl. VIN slot [0x0928, 0x0939)) + RAM/config
+#   [0x0D00, 0x7C00) 0x0436 fill
+#   [0x7C00, 0xFC00) 32 KiB flash bank (CPU12 0x8000..0xFFFF; zero VIN/PII)
+#   [0xFC00, 0x10000) all-0xFF trailer
+J1850_EARLY_PREFIX_SIZE = 0x7C00
+J1850_EARLY_FLASH_SIZE = 0x8000
+J1850_EARLY_TRAILER_SIZE = 0x400
+J1850_EARLY_DECODED_SIZE = (
+    J1850_EARLY_PREFIX_SIZE + J1850_EARLY_FLASH_SIZE + J1850_EARLY_TRAILER_SIZE
+)  # 0x10000
+J1850_EARLY_ORI_SIZE = ORI_HEADER_SIZE + J1850_EARLY_DECODED_SIZE  # 65,904
+J1850_EARLY_FILL_WORD = b"\x04\x36"
+J1850_EARLY_EEPROM_START = 0x0900
+J1850_EARLY_EEPROM_END = 0x0D00
+J1850_EARLY_BASE_ADDR = 0x8000
+J1850_EARLY_END_ADDR = 0xFFFF
+J1850_EARLY_HDR_SIZE = 0x20
+J1850_EARLY_CAL_END = 0x1600  # CPU12 0x9600; [0x1600, 0x8000) is code + boot markers + vectors
+J1850_EARLY_BOOT_SENTINEL_OFF = 0x77FF  # CPU12 0xF7FF == 0x55 (checked at 0xF85B)
+J1850_EARLY_BOOT_MAGIC_A = 0x77FB  # CPU12 0xF7FB..0xF7FE (checked == 0xF801..0xF804 at 0xF861)
+J1850_EARLY_BOOT_HEADER_OFF = 0x7800  # CPU12 0xF800 == 0x01
+J1850_EARLY_BOOT_MAGIC_B = 0x7801
+J1850_EARLY_RESET_VEC_OFF = 0x7FFE  # CPU12 0xFFFE
+J1850_EARLY_FORMATS = ("centurion-j1850-early-ori", "raw-j1850-early")
+
 MAGIC_PREFIX = b"\x23\xe1"
 FLAGS_BLK1 = b"\x01\x02\x03\x04"
 FLAGS_BLK2 = b"\x01\x01\x01\x01"
@@ -143,6 +185,10 @@ class BlockInfo:
     cal_id: str | None = None
     magic_hex: str | None = None
     diag_id: int | None = None
+    cs_offset: int = 0  # offset of u16be checksum within block (1 for early J1850)
+    cs_sum_start: int = 2  # start offset within block of summed bytes (3 for early J1850)
+    cs_negated: bool = True  # True: (-sum) & 0xFFFF; False: (+sum) & 0xFFFF (early J1850)
+    editable_end: int | None = None  # optional cal-relative exclusive cap for diff_is_repairable
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -236,6 +282,11 @@ class CalProfile:
     max_y_rpm: int = 9000
     rpm_pre_desc: tuple[int, int] | None = None  # (blk2_offset, count) strictly decreasing u16be anchor
     rpm_hyst_offset: int | None = None  # blk2_offset of 2 adjacent u16be RPM hysteresis words
+    is_early_j1850: bool = False
+    early_descriptors: tuple[tuple[int, int, int, int, int, int], ...] = ()
+    early_byte_anchors: tuple[tuple[int, int], ...] = ()
+    early_zero_words: tuple[int, int] | None = None  # (blk2_offset, count) u16be == 0
+    early_marker: tuple[int, int] | None = None  # (blk2_offset, expected_u16be)
 
     @property
     def map_by_name(self) -> dict[str, MapSpec]:
@@ -755,6 +806,115 @@ J1850_PROFILES: dict[int, CalProfile] = {
             ),
         ),
     ),
+    105: CalProfile(
+        cal_version=105,
+        label="Delphi J1850 early cal_ver 105 (0x69, MC68HC912)",
+        model_hint=(
+            "Harley-Davidson 2001-2004 Big Twin EFI Softail/Touring "
+            "(early J1850 ECM 32772-01, TPS-indexed VE; single sample + CPU12 ROM: BHB10503-000)"
+        ),
+        observed_cal_ids=("BHB10503-000",),
+        bus="j1850",
+        expected_blk2_length=J1850_EARLY_FLASH_SIZE,
+        max_y_rpm=9000,
+        rpm_pre_desc=(0x0A9C, 7),
+        is_early_j1850=True,
+        # Exact inline 8-byte CPU12 bilinear lookup descriptors (z_ptr, ny, y_ptr, nx, x_ptr)
+        # passed to JSR $B54E (file_off = cpu_addr - 0x8000).
+        early_descriptors=(
+            (0x0173, 0x81CA, 31, 0x818C, 17, 0x817B),  # ve_front_tps (LDY@0xCC38)
+            (0x03D9, 0x83E1, 31, 0x818C, 17, 0x817B),  # ve_rear_tps (LDY@0xCC3E)
+            (0x062A, 0x8665, 17, 0x8643, 17, 0x8632),  # spark_front (LDY@0xE1E3)
+            (0x0786, 0x878E, 17, 0x8643, 17, 0x8632),  # spark_rear (LDY@0xE1F1)
+            (0x0B17, 0x8B52, 17, 0x8B30, 17, 0x8B1F),  # main_fuel_ratio (LDY@0xC568)
+        ),
+        # Load-axis selector bytes immediately preceding descriptors (0=TPS for VE, 1=MAP for spark/AFR).
+        early_byte_anchors=((0x0172, 0x00), (0x0629, 0x01), (0x0B16, 0x01)),
+        early_zero_words=(0x0AAA, 5),
+        early_marker=(0x0AC4, 0x80C6),
+        maps=_make_j1850_maps(
+            fuel_name="main_fuel_ratio",
+            fuel_x=0x0B1F,
+            fuel_y=0x0B30,
+            fuel_z=0x0B52,
+            fuel_note=(
+                "Main target fuel-ratio table (17x17 u8 vs MAP u8 and RPM, raw firmware counts; "
+                "descriptor CPU 0x8B17, LDY@0xC568 -> JSR $B54E; observed 130..143 on active "
+                "cells and 150..153 on repeated trailing 243-count columns 12..16). Like cal_ver "
+                "127, higher raw values correlate with richer high-load cells (consistent with "
+                "~128-scaled equivalence ratio, ~14.6*128/X); exact formula is kept unassumed."
+            ),
+            ve_front_name="ve_front_tps",
+            ve_rear_name="ve_rear_tps",
+            ve_x_kind="tps_j1850",
+            ve_rows=31,
+            ve_x=0x017B,
+            ve_y=0x018C,
+            ve_front_z=0x01CA,
+            ve_rear_z=0x03E1,
+            spark_rows=17,
+            spark_x=0x0632,
+            spark_y=0x0643,
+            spark_front_z=0x0665,
+            spark_rear_z=0x078E,
+        )
+        + (
+            MapSpec(
+                name="rpm_limit_front",
+                category="rpm_limit",
+                rows=1,
+                cols=2,
+                elem_bytes=2,
+                z_offset=0x0AB4,
+                z_unit="RPM",
+                z_eq="X",
+                z_dec=0,
+                x_offset=None,
+                x_unit="",
+                x_eq="X",
+                x_dec=0,
+                x_labels=("cut", "resume"),
+                y_offset=None,
+                y_unit="",
+                y_labels=("RPM",),
+                note=(
+                    "Primary/front-cylinder fuel-cut rev limiter pair [cut, resume] (1x2 u16be "
+                    "at CPU 0x8AB4; observed [6500, 6400] RPM on BHB10503-000). Traced in CPU12 "
+                    "0xC1F2..0xC278 (LDY #$8AB4, bit0 hysteresis INY;INY) and 0xC09E/0xC0C4 "
+                    "(zeros injector PW on the same $A8 bit-3 cylinder as ve_front_tps 0x8173). "
+                    "Adjacent high-mode words at +0x0AB8 ([8000, 8000]) are untouched. Edit via "
+                    "kind='cell'; cut >= resume is enforced."
+                ),
+            ),
+            MapSpec(
+                name="rpm_limit_rear",
+                category="rpm_limit",
+                rows=1,
+                cols=2,
+                elem_bytes=2,
+                z_offset=0x0ABC,
+                z_unit="RPM",
+                z_eq="X",
+                z_dec=0,
+                x_offset=None,
+                x_unit="",
+                x_eq="X",
+                x_dec=0,
+                x_labels=("cut", "resume"),
+                y_offset=None,
+                y_unit="",
+                y_labels=("RPM",),
+                note=(
+                    "Secondary/rear-cylinder fuel-cut rev limiter pair [cut, resume] (1x2 u16be "
+                    "at CPU 0x8ABC; observed [6700, 6600] RPM on BHB10503-000). Traced in CPU12 "
+                    "0xC200..0xC278 (LDY #$8ABC) and 0xC09E/0xC0A2 (zeros injector PW on the "
+                    "same $A8 bit-3 cylinder as ve_rear_tps 0x83D9). Adjacent high-mode words at "
+                    "+0x0AC0 ([8000, 8000]) and marker 0x80C6 at +0x0AC4 are untouched. Edit via "
+                    "kind='cell'; cut >= resume is enforced."
+                ),
+            ),
+        ),
+    ),
     127: CalProfile(
         cal_version=127,
         label="Delphi J1850 cal_ver 127 (0x7F)",
@@ -887,14 +1047,18 @@ def _compute_block_cs(
     start: int,
     length: int,
     excluded: tuple[int, int] | None = None,
+    *,
+    sum_start: int = 2,
+    negated: bool = True,
 ) -> int:
     end = start + length
+    lo = start + sum_start
     if excluded is None:
-        total = sum(cal[start + 2 : end])
+        total = sum(cal[lo:end])
     else:
         ex_s, ex_e = excluded
-        total = sum(cal[start + 2 : ex_s]) + sum(cal[ex_e:end])
-    return (-total) & 0xFFFF
+        total = sum(cal[lo:ex_s]) + sum(cal[ex_e:end])
+    return (-total if negated else total) & 0xFFFF
 
 
 def _check_ori_header(data: bytes) -> tuple[int, float]:
@@ -982,6 +1146,99 @@ def _pack_j1850_ori(hdr: bytes, config_low: bytes, cal: bytes) -> bytes:
     if len(hdr) != ORI_HEADER_SIZE or len(config_low) != J1850_CONFIG_LOW_SIZE or len(cal) != J1850_CAL_SIZE:
         raise HarleyDelphiError("invalid J1850 slice length")
     return hdr + _xor_bytes(config_low + cal)
+
+
+def _unpack_j1850_early_ori(data: bytes) -> tuple[bytes, bytes, bytes, bytes, int, float]:
+    hdr_id, fmt_ver = _check_ori_header(data)
+    if len(data) != J1850_EARLY_ORI_SIZE:
+        raise HarleyDelphiError(
+            f"unsupported early J1850 Centurion .ori size {len(data)} (expected {J1850_EARLY_ORI_SIZE})"
+        )
+    dec = _xor_bytes(data[ORI_HEADER_SIZE:])
+    prefix = dec[:J1850_EARLY_PREFIX_SIZE]
+    flash = dec[J1850_EARLY_PREFIX_SIZE : J1850_EARLY_PREFIX_SIZE + J1850_EARLY_FLASH_SIZE]
+    trailer = dec[J1850_EARLY_PREFIX_SIZE + J1850_EARLY_FLASH_SIZE :]
+    fill_lo = J1850_EARLY_FILL_WORD * (J1850_EARLY_EEPROM_START // 2)
+    fill_hi = J1850_EARLY_FILL_WORD * ((J1850_EARLY_PREFIX_SIZE - J1850_EARLY_EEPROM_END) // 2)
+    if prefix[:J1850_EARLY_EEPROM_START] != fill_lo:
+        raise HarleyDelphiError(
+            "early J1850 Centurion .ori prefix [0x0000, 0x0900) is not 0x0436 fill"
+        )
+    if prefix[J1850_EARLY_EEPROM_END:] != fill_hi:
+        raise HarleyDelphiError(
+            "early J1850 Centurion .ori prefix [0x0D00, 0x7C00) is not 0x0436 fill"
+        )
+    if trailer != b"\xff" * J1850_EARLY_TRAILER_SIZE:
+        raise HarleyDelphiError(
+            "early J1850 Centurion .ori trailer [0xFC00, 0x10000) is not all 0xFF"
+        )
+    return data[:ORI_HEADER_SIZE], prefix, trailer, flash, hdr_id, fmt_ver
+
+
+def _pack_j1850_early_ori(hdr: bytes, prefix: bytes, trailer: bytes, flash: bytes) -> bytes:
+    if (
+        len(hdr) != ORI_HEADER_SIZE
+        or len(prefix) != J1850_EARLY_PREFIX_SIZE
+        or len(trailer) != J1850_EARLY_TRAILER_SIZE
+        or len(flash) != J1850_EARLY_FLASH_SIZE
+    ):
+        raise HarleyDelphiError("invalid early J1850 slice length")
+    return hdr + _xor_bytes(prefix + flash + trailer)
+
+
+def _parse_j1850_early_blocks(
+    flash: bytes, *, is_container: bool
+) -> tuple[tuple[BlockInfo, ...], int, str]:
+    if len(flash) != J1850_EARLY_FLASH_SIZE:
+        raise HarleyDelphiError(
+            f"expected {J1850_EARLY_FLASH_SIZE}-byte early J1850 flash, got {len(flash)}"
+        )
+    if flash[0] != 0x02 or flash[3:7] != FLAGS_BLK1:
+        raise HarleyDelphiError("early J1850 flash header block ID/flags mismatch at 0x0000")
+    cs = struct.unpack_from(">H", flash, 1)[0]
+    ver = flash[7]
+    id_a = flash[8:20]
+    id_b = flash[20:32]
+    if id_a != id_b or not _is_printable_ascii(id_a):
+        raise HarleyDelphiError("early J1850 flash calibration ID at 0x0008..0x0020 invalid or mismatched")
+    cal_id = id_a.rstrip(b" ").decode("ascii")
+    if not cal_id:
+        raise HarleyDelphiError("early J1850 flash calibration ID is empty")
+    if flash[J1850_EARLY_BOOT_SENTINEL_OFF] != BLOCK_TAIL_SENTINEL:
+        raise HarleyDelphiError("early J1850 flash missing 0x55 boot sentinel at 0x77FF")
+    magic_a = flash[J1850_EARLY_BOOT_MAGIC_A : J1850_EARLY_BOOT_MAGIC_A + 4]
+    magic_b = flash[J1850_EARLY_BOOT_MAGIC_B : J1850_EARLY_BOOT_MAGIC_B + 4]
+    if flash[J1850_EARLY_BOOT_HEADER_OFF] != 0x01 or magic_a != magic_b:
+        raise HarleyDelphiError("early J1850 flash boot header/magic mismatch at 0x77FB..0x7804")
+    reset_vec = struct.unpack_from(">H", flash, J1850_EARLY_RESET_VEC_OFF)[0]
+    if not (J1850_EARLY_BASE_ADDR <= reset_vec < 0xFFC0):
+        raise HarleyDelphiError(f"early J1850 flash reset vector 0x{reset_vec:04X} outside 0x8000..0xFFBF")
+    comp = _compute_block_cs(flash, 0, J1850_EARLY_FLASH_SIZE, sum_start=3, negated=False)
+    file_off = (ORI_HEADER_SIZE + J1850_EARLY_PREFIX_SIZE + 1) if is_container else 1
+    blk2 = BlockInfo(
+        name="BLK2",
+        block_id=2,
+        cal_offset=0,
+        file_offset=file_off,
+        device_start=J1850_EARLY_BASE_ADDR,
+        device_end=J1850_EARLY_END_ADDR,
+        length=J1850_EARLY_FLASH_SIZE,
+        excluded_range=None,
+        header_size=J1850_EARLY_HDR_SIZE,
+        has_tail_sentinel=False,
+        read_only=False,
+        stored=cs,
+        computed=comp,
+        ok=(cs == comp),
+        cal_version=ver,
+        cal_id=cal_id,
+        magic_hex=magic_a.hex(),
+        cs_offset=1,
+        cs_sum_start=3,
+        cs_negated=False,
+        editable_end=J1850_EARLY_CAL_END,
+    )
+    return (blk2,), ver, cal_id
 
 
 def _parse_can_blocks(cal: bytes, *, standalone_tune: bool, is_container: bool) -> tuple[tuple[BlockInfo, ...], int, str, bool]:
@@ -1411,16 +1668,60 @@ def parse_image(raw: bytes | bytearray | memoryview) -> ParsedImage:
             block_version_match=ver_match,
         )
 
+    if n == J1850_EARLY_ORI_SIZE and (data.startswith(b"Delphi\x00") or data.startswith(b"Delphi ")):
+        hdr, prefix, trailer, flash, hdr_id, fmt_ver = _unpack_j1850_early_ori(data)
+        blocks, ver, cal_id = _parse_j1850_early_blocks(flash, is_container=True)
+        return ParsedImage(
+            fmt="centurion-j1850-early-ori",
+            bus="j1850",
+            is_container=True,
+            is_standalone_tune=False,
+            size=n,
+            sha256=sha,
+            cal=flash,
+            cal_sha256=hashlib.sha256(flash).hexdigest(),
+            blk2_offset=0,
+            blk2_length=J1850_EARLY_FLASH_SIZE,
+            blocks=blocks,
+            cal_version=ver,
+            cal_id=cal_id,
+            block_version_match=True,
+            ori_header=hdr,
+            config_low=prefix,
+            config_mid=trailer,
+            ori_format_version=fmt_ver,
+            ori_header_id=hdr_id,
+        )
+
+    if n == J1850_EARLY_FLASH_SIZE:
+        blocks, ver, cal_id = _parse_j1850_early_blocks(data, is_container=False)
+        return ParsedImage(
+            fmt="raw-j1850-early",
+            bus="j1850",
+            is_container=False,
+            is_standalone_tune=False,
+            size=n,
+            sha256=sha,
+            cal=data,
+            cal_sha256=sha,
+            blk2_offset=0,
+            blk2_length=J1850_EARLY_FLASH_SIZE,
+            blocks=blocks,
+            cal_version=ver,
+            cal_id=cal_id,
+            block_version_match=True,
+        )
+
     if data.startswith(b"Delphi\x00") or data.startswith(b"Delphi "):
         raise HarleyDelphiError(
             f"unsupported Centurion Delphi .ori size {n} "
-            f"(supported: {CAN_ORI_SIZE} CAN, {J1850_ORI_SIZE} J1850; "
-            "partial dumps and early 65,904-byte J1850 files are excluded)"
+            f"(supported: {CAN_ORI_SIZE} CAN, {J1850_ORI_SIZE} J1850, "
+            f"{J1850_EARLY_ORI_SIZE} early J1850; partial/truncated dumps are excluded)"
         )
     raise HarleyDelphiError(
         f"unrecognised Harley-Davidson Delphi image (size {n}; expected "
-        f"{CAN_ORI_SIZE}/{J1850_ORI_SIZE} Centurion .ori or raw "
-        "0x28000/0x4000/0x10000/2 KiB-aligned BLK2 dump)"
+        f"{CAN_ORI_SIZE}/{J1850_ORI_SIZE}/{J1850_EARLY_ORI_SIZE} Centurion .ori or raw "
+        "0x28000/0x4000/0x10000/0x8000/2 KiB-aligned BLK2 dump)"
     )
 
 
@@ -1438,14 +1739,23 @@ def _repack(parsed: ParsedImage, new_cal: bytes) -> bytes:
     if parsed.fmt == "centurion-j1850-ori":
         assert parsed.ori_header is not None and parsed.config_low is not None
         return _pack_j1850_ori(parsed.ori_header, parsed.config_low, new_cal)
+    if parsed.fmt == "centurion-j1850-early-ori":
+        assert parsed.ori_header is not None and parsed.config_low is not None and parsed.config_mid is not None
+        return _pack_j1850_early_ori(parsed.ori_header, parsed.config_low, parsed.config_mid, new_cal)
     return new_cal
 
 
 def _repair_cal(parsed: ParsedImage, cal_buf: bytearray) -> None:
     for blk in parsed.blocks:
         if blk.read_only:
-            comp = _compute_block_cs(bytes(cal_buf), blk.cal_offset, blk.length)
-            stored = struct.unpack_from(">H", cal_buf, blk.cal_offset)[0]
+            comp = _compute_block_cs(
+                bytes(cal_buf),
+                blk.cal_offset,
+                blk.length,
+                sum_start=blk.cs_sum_start,
+                negated=blk.cs_negated,
+            )
+            stored = struct.unpack_from(">H", cal_buf, blk.cal_offset + blk.cs_offset)[0]
             if stored != comp:
                 raise HarleyDelphiError(
                     f"refusing to repair read-only {blk.name} ({blk.device_start:#x}..{blk.device_end:#x}); "
@@ -1455,8 +1765,15 @@ def _repair_cal(parsed: ParsedImage, cal_buf: bytearray) -> None:
     for blk in sorted(parsed.blocks, key=lambda b: (b.block_id != 2, b.cal_offset)):
         if blk.read_only:
             continue
-        comp = _compute_block_cs(bytes(cal_buf), blk.cal_offset, blk.length, excluded=blk.excluded_range)
-        struct.pack_into(">H", cal_buf, blk.cal_offset, comp)
+        comp = _compute_block_cs(
+            bytes(cal_buf),
+            blk.cal_offset,
+            blk.length,
+            excluded=blk.excluded_range,
+            sum_start=blk.cs_sum_start,
+            negated=blk.cs_negated,
+        )
+        struct.pack_into(">H", cal_buf, blk.cal_offset + blk.cs_offset, comp)
 
 
 def checksum_record(raw: bytes | bytearray | memoryview) -> dict[str, Any] | None:
@@ -1484,9 +1801,12 @@ def checksum_record(raw: bytes | bytearray | memoryview) -> dict[str, Any] | Non
 
 
 def repair_checksum(raw: bytes | bytearray | memoryview) -> bytes:
-    """Recompute ``BLK2`` (and ``BLK1`` if present) two's-complement byte sums.
+    """Recompute editable ``BLK2`` (and ``BLK1``) block checksums.
 
-    Refuses to modify read-only ``BLK0``/``BLK6`` blocks or unrecognised inputs.
+    Uses two's-complement ``u16be`` byte sum at ``+0`` for CAN/2005+ J1850 and
+    positive ``u16be`` byte sum ``sum(bytes[3:]) & 0xFFFF`` at ``+1`` for early
+    J1850 MC68HC912 flash. Refuses read-only ``BLK0``/``BLK6`` and unrecognised
+    inputs.
     """
     parsed = parse_image(raw)
     cal_buf = bytearray(parsed.cal)
@@ -1501,6 +1821,10 @@ def _file_offset_to_cal(parsed: ParsedImage, pos: int) -> int | None:
     if parsed.fmt == "centurion-j1850-ori":
         start = ORI_HEADER_SIZE + J1850_CONFIG_LOW_SIZE
         return (pos - start) if start <= pos < parsed.size else None
+    if parsed.fmt == "centurion-j1850-early-ori":
+        start = ORI_HEADER_SIZE + J1850_EARLY_PREFIX_SIZE
+        end = start + J1850_EARLY_FLASH_SIZE
+        return (pos - start) if start <= pos < end else None
     if parsed.fmt == "centurion-can-ori":
         start = ORI_HEADER_SIZE + CAN_CAL_PAGE_OFFSET
         if not (start <= pos < parsed.size):
@@ -1529,7 +1853,11 @@ def diff_is_repairable(original: bytes, candidate: bytes) -> bool:
         allowed = False
         for blk in editable_blocks:
             body_lo = blk.cal_offset + blk.header_size
-            body_hi = blk.cal_offset + blk.length - (1 if blk.has_tail_sentinel else 0)
+            body_hi = (
+                blk.editable_end
+                if blk.editable_end is not None
+                else blk.cal_offset + blk.length - (1 if blk.has_tail_sentinel else 0)
+            )
             if body_lo <= cal_off < body_hi:
                 if blk.excluded_range is not None:
                     ex_s, ex_e = blk.excluded_range
@@ -1595,6 +1923,8 @@ def _validate_profile(b2: bytes, prof: CalProfile) -> list[str]:
             vals = struct.unpack_from(f">{spec.cells}H", b2, spec.z_offset)
             if any(not (RPM_LIMIT_MIN <= v <= RPM_LIMIT_MAX) for v in vals):
                 errs.append(f"{spec.name}: RPM values {vals} outside {RPM_LIMIT_MIN}..{RPM_LIMIT_MAX}")
+            if spec.x_labels == ("cut", "resume") and vals[0] < vals[1]:
+                errs.append(f"{spec.name}: cut RPM {vals[0]} < resume RPM {vals[1]}")
     if prof.rpm_pre_desc is not None:
         p_off, p_cnt = prof.rpm_pre_desc
         if p_off + p_cnt * 2 > exp_len - 1:
@@ -1611,6 +1941,27 @@ def _validate_profile(b2: bytes, prof: CalProfile) -> list[str]:
             h0, h1 = struct.unpack_from(">HH", b2, h_off)
             if not (10 <= h0 <= 1000 and 10 <= h1 <= 1000):
                 errs.append(f"RPM hysteresis at +0x{h_off:04X} ({h0}, {h1}) outside 10..1000")
+    for d_off, zp, ny, yp, nx, xp in prof.early_descriptors:
+        if d_off + 8 > exp_len:
+            errs.append(f"CPU12 descriptor at +0x{d_off:04X} overflows flash")
+        elif struct.unpack_from(">HBHBH", b2, d_off) != (zp, ny, yp, nx, xp):
+            errs.append(
+                f"CPU12 descriptor mismatch at +0x{d_off:04X} "
+                f"(expected z=0x{zp:04X} {ny}x{nx} y=0x{yp:04X} x=0x{xp:04X})"
+            )
+    for b_off, expected in prof.early_byte_anchors:
+        if b_off >= exp_len or b2[b_off] != expected:
+            errs.append(f"load-selector byte at +0x{b_off:04X} != 0x{expected:02X}")
+    if prof.early_zero_words is not None:
+        z_off, z_cnt = prof.early_zero_words
+        if z_off + z_cnt * 2 > exp_len or any(
+            v != 0 for v in struct.unpack_from(f">{z_cnt}H", b2, z_off)
+        ):
+            errs.append(f"expected {z_cnt} zero words at +0x{z_off:04X}")
+    if prof.early_marker is not None:
+        m_off, m_val = prof.early_marker
+        if m_off + 2 > exp_len or struct.unpack_from(">H", b2, m_off)[0] != m_val:
+            errs.append(f"marker at +0x{m_off:04X} != 0x{m_val:04X}")
     return errs
 
 
@@ -1703,9 +2054,11 @@ def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
     editable = False
     blocked: str | None = None
 
+    is_early = parsed.fmt in J1850_EARLY_FORMATS
     registry = CAN_PROFILES if parsed.bus == "can" else J1850_PROFILES if parsed.bus == "j1850" else {}
-    if parsed.cal_version in registry:
-        prof = registry[parsed.cal_version]
+    cand_prof = registry.get(parsed.cal_version)
+    if cand_prof is not None and cand_prof.is_early_j1850 == is_early:
+        prof = cand_prof
         b2 = parsed.cal[parsed.blk2_offset : parsed.blk2_offset + parsed.blk2_length]
         layout_errors = _validate_profile(b2, prof)
         if not parsed.block_version_match:
@@ -1715,10 +2068,11 @@ def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
         if not layout_ok:
             blocked = f"layout check failed: {'; '.join(layout_errors)}"
     else:
+        bus_desc = "early J1850" if is_early else parsed.bus.upper()
         blocked = (
-            f"checksum-only for {parsed.bus.upper()} cal_version={parsed.cal_version} "
+            f"checksum-only for {bus_desc} cal_version={parsed.cal_version} "
             "(map editing is limited to verified CAN cal_version 617/621 and "
-            "J1850 cal_version 9/127/141)"
+            "J1850 cal_version 9/105/127/141)"
         )
 
     if not ro_ok:
@@ -2116,6 +2470,15 @@ def apply_edits(
                 "expected cell, scale, offset, set_all, or set_scalar"
             )
 
+    if rep.profile is not None:
+        for spec in rep.profile.maps:
+            if spec.category == "rpm_limit" and spec.x_labels == ("cut", "resume"):
+                cut_v, res_v = struct.unpack_from(">HH", cal_buf, b2_off + spec.z_offset)
+                if cut_v < res_v:
+                    raise HarleyDelphiError(
+                        f"{spec.name}: post-edit cut RPM ({cut_v}) must be >= resume RPM ({res_v})"
+                    )
+
     _repair_cal(parsed, cal_buf)
     new_cal = bytes(cal_buf)
 
@@ -2123,7 +2486,8 @@ def apply_edits(
     allowed_cal = set(touched)
     for blk in parsed.blocks:
         if not blk.read_only:
-            allowed_cal.update((blk.cal_offset, blk.cal_offset + 1))
+            cs_pos = blk.cal_offset + blk.cs_offset
+            allowed_cal.update((cs_pos, cs_pos + 1))
     stray = [i for i, (a, b) in enumerate(zip(parsed.cal, new_cal)) if a != b and i not in allowed_cal]
     if stray:
         raise HarleyDelphiError(f"internal invariant failure: unexpected cal diff at 0x{stray[0]:05X}")
@@ -2214,7 +2578,21 @@ def export_xdf(
     region_size = len(parsed.cal)
     bus_label = parsed.bus.upper()
     ro_block = "BLK6" if parsed.bus == "j1850" else "BLK0"
-    if parsed.bus == "j1850":
+    is_early = parsed.fmt in J1850_EARLY_FORMATS
+    if is_early:
+        target_note = (
+            "Targets the unpacked raw 32 KiB MC68HC912 flash bank 0x8000..0xFFFF "
+            "(run extract-raw first to strip the Centurion header and EEPROM/VIN prefix; "
+            "do NOT load a Centurion .ori directly into TunerPro)."
+            if parsed.is_container
+            else "Targets the raw 32 KiB early J1850 MC68HC912 flash bank (0x8000..0xFFFF)."
+        )
+        cs_note = (
+            "Recompute BLK2 positive u16be checksum at 0x0001 "
+            "(u16be(bytes[1:3]) == sum(bytes[3:]) & 0xFFFF) via harley_delphi after editing; "
+            "code/vectors [0x1600, 0x8000) are read-only."
+        )
+    elif parsed.bus == "j1850":
         target_note = (
             "Targets the unpacked raw 64 KiB calibration (run extract-raw first; "
             "do NOT load a Centurion .ori directly into TunerPro)."
@@ -2225,6 +2603,10 @@ def export_xdf(
                 if parsed.is_standalone_tune
                 else "Targets the raw 64 KiB calibration dump (0xF0000..0xFFFFF)."
             )
+        )
+        cs_note = (
+            "Recompute BLK2 u16be checksum ((stored + sum(bytes[2:])) & 0xFFFF == 0) "
+            f"via harley_delphi after editing; BLK1 skips BLK2; {ro_block} is read-only."
         )
     else:
         target_note = (
@@ -2237,13 +2619,15 @@ def export_xdf(
                 else "Targets the raw 160 KiB calibration dump (0x7D8000..0x7FFFFF)."
             )
         )
+        cs_note = (
+            "Recompute BLK2 u16be checksum ((stored + sum(bytes[2:])) & 0xFFFF == 0) "
+            f"via harley_delphi after editing; BLK1 skips BLK2; {ro_block} is read-only."
+        )
     hdr_title = title or f"Harley Delphi {bus_label} {prof.cal_version} - {parsed.cal_id}"
     desc = (
         f"Generated offline for {prof.label} (cal_id {parsed.cal_id}, "
         f"cal SHA-256 {parsed.cal_sha256[:16]}). {target_note} "
-        "Big-endian (lsbfirst=0). Recompute BLK2 u16be checksum "
-        "((stored + sum(bytes[2:])) & 0xFFFF == 0) via harley_delphi after editing; "
-        f"BLK1 skips BLK2; {ro_block} is read-only. Offline only; hardware_tested=false."
+        f"Big-endian (lsbfirst=0). {cs_note} Offline only; hardware_tested=false."
     )
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -2266,7 +2650,10 @@ def export_xdf(
     for spec in prof.maps:
         uid += 1
         bits = spec.elem_bytes * 8
-        stride = spec.cols * bits
+        # TunerPro 1.60 / maps.Embedded treat a positive major stride on a 1xN
+        # row vector (with minor=0) as the per-element stride; emit 0 for 1xN
+        # vectors so contiguous packed elements use size_bits.
+        stride = 0 if spec.rows == 1 else spec.cols * bits
         x_xml = (
             _xdf_embedded_axis_be(
                 "x",

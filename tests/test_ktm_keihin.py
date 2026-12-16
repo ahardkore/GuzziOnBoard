@@ -205,12 +205,28 @@ def test_xdf_export_api_cli_and_readiness(tmp_path: Path, monkeypatch: pytest.Mo
     xf = maps.XdfFile.from_string(xdf_xml)
     assert len(xf.tables) == 9
     assert len(xf.render(cal_bin)["tables"]) == 9
+    # Every 32x20 table must address 640 unique contiguous cells (no row overlap).
+    img_check = kk.read_image(raw)
+    by_label = {t.spec.label: t for t in img_check.tables.values()}
+    for tbl in xf.tables:
+        emb = tbl.embedded
+        assert emb is not None
+        pos = [p for p, _ in emb.positions(emb.address)]
+        eb = emb.size_bits // 8
+        assert len(set(pos)) == 640, f"{tbl.title}: overlapping offsets ({len(set(pos))}/640)"
+        assert max(pos) - min(pos) == 639 * eb
+        if by_label[tbl.title].spec.equation == "X":
+            grid = by_label[tbl.title].grid
+            vals = tbl.values(cal_bin, emb.address, little_endian=False)
+            assert vals == [[float(v) for v in row] for row in grid]
 
     # 128 KiB eAddr[45] XDF export.
     rc8_raw = kk.build_synthetic_hex(0x1130EAAB, map_id="KM693EU11B0301FI")
     rc8_xdf, rc8_bin = kk.export_calibration_xdf(rc8_raw)
     assert len(rc8_bin) == 0x20000
-    assert len(maps.XdfFile.from_string(rc8_xdf).tables) == 7
+    rc8_xf = maps.XdfFile.from_string(rc8_xdf)
+    assert len(rc8_xf.tables) == 7
+    assert all(len({p for p, _ in t.embedded.positions(t.embedded.address)}) == 640 for t in rc8_xf.tables if t.embedded)
 
     # Readiness reports ktm-keihin-hex under container_editors.
     rep = tune_readiness.readiness_report()

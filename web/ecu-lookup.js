@@ -6,6 +6,7 @@
   const sources = {
     mgz: 'MotoBinFiles product listing, 38770-MGZ-A03 (consulted 2026-10-29): https://motobinfiles.com/product/38770-mgz-a03-cbr500r-cb500f-2013-2015-xdf/',
     cf: 'MotoBinFiles product listing, F01RB0D7BS / XC0105AED4 (consulted 2026-10-29): https://motobinfiles.com/product/f01rb0d7bs-xc0105aed4-xdf/',
+    cfmse6: 'NetworkDir/moto-ecu-checksum README (commit 0849357fbdee, MIT in README): https://github.com/NetworkDir/moto-ecu-checksum/tree/0849357fbdee09779a8b1a910ee3cc29e03325e3',
     ninja7: 'Kawasaki CAN research, source-reported Ninja 7 Hybrid example: https://github.com/mgithens1/kawasaki-can-hack/tree/26820ddf88d682c7071b0825252c7fa0b82c709a',
     zx636: 'Woolich Racing, ZX6R (636) 2024–2026 grouped ECU listing: https://www.woolichracing.com/products/kawasaki/zx6r-636/2026/2026-kawasaki-zx6r-636-ecu-flashing.aspx',
     ninja650: 'Woolich Racing, Ninja 650 / EX650 2023–2026 grouped ECU listing: https://www.woolichracing.com/products/kawasaki/ninja-650-ex650/2026/2026-kawasaki-ninja-650-ex650-ecu-flashing.aspx',
@@ -31,6 +32,9 @@
     { part: '49245-230500000', hardware: '26105-0001', software: '2102D11220244156', vehicle: 'Kawasaki Ninja 7 Hybrid (source-reported broadcast identifiers; ECU part differs from KWP)', source: sources.ninja7 },
     { part: '38770-MGZ-A03', hardware: 'MGZA401', software: '0101250501', vehicle: 'Honda CBR500R / CB500F, 2013–2015 (vendor listing)', source: sources.mgz },
     { part: '', hardware: 'F01RB0D7BS', software: 'XC0105AED4', vehicle: 'CF Moto CForce 500, 2020 (vendor known reads)', source: sources.cf },
+    { part: '', hardware: 'F01R00DG1Z', software: 'X10A04B228', vehicle: 'CFMoto 250NK, 2024 (Bosch MSE6.0, upstream checksum reference ECU)', source: sources.cfmse6 },
+    { part: '', hardware: 'F01R00DKAI', software: 'X10G04A120', vehicle: 'CFMoto 450SR, 2023 (Bosch MSE6.0, upstream checksum-confirmed; factory read may report BAD on 0x140000–0x14FFFF)', source: sources.cfmse6 },
+    { part: '', hardware: 'F01R00DKAI', software: 'X10G04A121', vehicle: 'CFMoto 450SR, 2023 (Bosch MSE6.0, same checksum record layout on bench read; factory read may report BAD on 0x140000–0x14FFFF)', source: sources.cfmse6 },
     { part: 'BUECB', hardware: '', software: '', vehicle: 'Buell XB9, 2003 (EcmSpy OEM equipment listing)', source: sources.buell },
     { part: 'BUEIB', hardware: '', software: '', vehicle: 'Buell XB, 2005–2007 (EcmSpy OEM equipment listing)', source: sources.buell },
     { part: 'B2RIB', hardware: '', software: '', vehicle: 'Buell XB, 2005–2007 (Factory Race ECM; EcmSpy listing)', source: sources.buell },

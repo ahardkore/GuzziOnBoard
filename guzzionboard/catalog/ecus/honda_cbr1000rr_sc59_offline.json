@@ -1,0 +1,35 @@
+{
+  "id": "honda_cbr1000rr_sc59_offline",
+  "family": "Honda-Keihin-M32R-SC59",
+  "display_name": "Honda Keihin CBR1000RR SC59 38770-MFL/MGP-* (256 KiB M32R, offline tuning only)",
+  "transport": "kline",
+  "confidence": "inferred",
+  "years": "2008-2016",
+  "notes": "Clean-room offline verifier, inspector, bounded M32R-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-sc59` / `POST /api/tools/honda-keihin-sc59` (docs/HONDA_KEIHIN_SC59.md). Covers 23 external 256 KiB big-endian Renesas M32R stock calibrations across 4 firmware layouts (15 from GPL-3.0 HondaECU@db0a6cb8 + 8 from MIT ApexECUVault@9fb8f2f5; none bundled; corrupted `38770-MFL-631` `01005E0801` refused due to duplicated 8-byte packet at `0x1C6C0`/`0x1C6C8`, app sum `0xF0`): `mfl_r1` (13 IDs: `MFLA408` `622/644/671/773`, `MFLF101` `691/741/761/861/871`, `MFLG101` `A21/D21/F21/L21`; 60 entries `MS0`+`MS1`), `mfl_r2` (3 JP IDs: `MFLA40C` `702`, `MFLF102` `J41`, `MFLG102` `J21`; 60 entries `MS0`+`MS1`), `mgp_r1` (4 IDs: `MGPA107` `A01/D01/F01/L01`; 41 entries `MS0`+`MS1` fuel/staging/rev + shared `u16be` ignition), and `mgp_r2` (3 IDs: `MGPG102` `A92/D62/F63`; 30 entries single map set, `u16be` MAP axis + `u16be` ignition). Coexists with the unchanged legacy hash-locked `honda_cbr1000rr_2012_us` / `CBR1000RR_2012_US.xdf` path while correcting its structural defects in the clean-room exporter (`MS0/MS1 Gear1..6` ign maps are actually 4 cyl x 3 gear banks `hi/mid/lo`, swapped MAP/TPS axes on MAP fuel and injector balance, omitted `MS0/MS1` rev/ign-offset/speed companions, and transposed `15x10` HESD damper). Verifies reset word `0xFF000048`, independent read-only bootloader sum (`[0,0x4000)` on `MFL`, `[0,0x6000)` on `MGP`, halt `0xC300`, no bypass), `MGP` boot family prefix `@0x5FF0`, app sum and scrubber bypass bit 7 (`0x3FF44 & 0x80 == 0`), `MIKRTH` marker, `(sw_id, ecm_id)` + suffix, `0x3FFDC` bytes, M32R `ld24` xrefs, ROM pointer tables, ignition bank thresholds, and strictly increasing axes; delegates single-byte repair `@0x3FFF8` (`tail-end-8-aaaa` on `MFL`, `tail-end-8-ff` on `MGP`) to `honda_keihin`. Excludes HESD steering damper, `0x33174`/`0x37E06` 5-col correction tables, auxiliary RPM pair (`0x284EA`/`0x288BA`/`0x28666`/`0x257CE`), `MGP-rev2` blank placeholder tables, idle curves, ECMID/bypass flags, and emissions/exhaust-valve/immobilizer switches. `hardware_tested=false`.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 262144
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; 15 stock bins; none bundled; clean-room M32R disassembly)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; 8 valid stock bins + 1 corrupted MFL-631 refused; none bundled)",
+    "guzzionboard/catalog/honda_keihin_corpus.json (15 SC59 SHA-256 pins)",
+    "guzzionboard/protocol/honda_cbr600rr.py (20 SC59 ECMID offsets)",
+    "docs/HONDA_KEIHIN_SC59.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

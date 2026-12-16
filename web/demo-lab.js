@@ -6712,7 +6712,7 @@
       else if (id === 0x130) values = {tpms_front_psi_candidate: d[0] * 0.2, tpms_rear_psi_candidate: d[1] * 0.2, tpms_front_warn: !!d[2], tpms_rear_warn: !!d[3]};
       else if (id === 0x18) values = {brake_depressed: d[0] === 0};
       else if (id === 0x321) values = {engine_running: d[0] === 1, engine_stopped: d[0] === 5};
-      else if (id >= 0x220 && id <= 0x227 && id !== 0x222 && id !== 0x226) values = {status_on: !!d[0]};
+      else if (id >= 0x220 && id <= 0x227 && id !== 0x222 && id !== 0x226) { var kn = {0x220:'ignition_on',0x221:'steering_unlocked',0x223:'steering_unlocked',0x224:'ktrc_enabled',0x225:'kact_high_combined',0x227:'eco_on'}; values = {}; values[kn[id]] = !!d[0]; }
       else if (id === 0x695 || id === 0x696) values = {tpms_sensor_psi_candidate: d[5] * 0.2, counter: d[6], side: id === 0x695 ? 'front' : 'rear'};
       else values = {button_state_raw: d[0]};
       recognized++;
@@ -6806,7 +6806,7 @@
       var id = frame.id, values;
       if (id === 0x0B57ED00) values = {battery_version_candidate: d[0] + '.' + d[1] + '.' + d[2]};
       else if (id === 0x0B57ED01) values = {battery_serial_candidate: d.slice(0, 4).map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join('')};
-      else if (id === 0x0B57ED0F) values = {esc_version_candidate: d[0] + '.' + d[1] + '.' + d[2]};
+      else if (id === 0x0B57ED0F) values = {esc_version_candidate: d[0] + '.' + d[1] + '.' + d[2], esc_serial_candidate: d.slice(4, 8).map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join('')};
       else if (id === 0x0B57ED10) values = {lowest_cell_v_candidate: (d[0] | (d[1] << 8)) * 0.001,
         highest_cell_v_candidate: (d[2] | (d[3] << 8)) * 0.001, pack_voltage_v_candidate: (d[4] | (d[5] << 8)) * 0.001};
       else if (id === 0x0B57ED14) values = {state_of_charge_pct_candidate: d[4]};
@@ -6819,6 +6819,127 @@
     });
     return {profile: 'zero_sr_battery_can_broadcast', events: events, recognized_frames: recognized, invalid_length_frames: invalid,
       ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* CFMoto 450MT / Ibex 450 11-bit 500 kbit/s broadcast IDs from
+   * embeduin/450mt_dbc@09a438979609 (no license declared, open per policy;
+   * facts reimplemented and cited, DBC not vendored). Passive decode only. */
+  function decodeCfmoto450mtCanCapture(frames) {
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    var senders = {
+      0x110: 'ECU', 0x111: 'ECU', 0x120: 'CLU', 0x123: 'ECU', 0x12B: 'ABS',
+      0x12F: 'ABS', 0x151: 'CLU', 0x153: 'CLU', 0x154: 'CLU', 0x163: 'CLU',
+      0x251: 'CLU', 0x2F3: 'CLU', 0x30E: 'CLU', 0x402: 'CLU'
+    };
+    var r1 = function (n) { return Math.round(n * 10) / 10; };
+    var r5 = function (n) { return Math.round(n * 100000) / 100000; };
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(senders, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data;
+      if (d.length !== 8 || d.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) { invalid++; return; }
+      var id = frame.id, values;
+      if (id === 0x110) {
+        values = {
+          rpm_candidate: d[2] * 64,
+          engine_temp_c_candidate: d[4] * 0.75 - 48,
+          fuel_rate_ul_s_candidate: (d[5] << 8) | d[6],
+          side_stand_up_candidate: !!((d[7] >> 3) & 1),
+          clutch_lever_pressed_candidate: !!((d[7] >> 5) & 1),
+          neutral_selected_candidate: !!((d[7] >> 7) & 1),
+          counter: d[1] & 0x0F,
+          checksum_raw: d[0]
+        };
+      } else if (id === 0x111) {
+        values = {
+          throttle_pct_candidate: d[1] * 0.5,
+          voltage_v_candidate: r1(d[6] * 0.1),
+          counter: (d[7] >> 1) & 0x0F,
+          checksum_raw: d[0]
+        };
+      } else if (id === 0x120) {
+        values = { gear_candidate: d[5] & 0x0F, counter: (d[6] >> 4) & 0x0F, checksum_raw: d[7] };
+      } else if (id === 0x123) {
+        values = {
+          torque_request_driver_pct_candidate: ((d[0] << 8) | d[1]) * 0.5 - 2500,
+          torque_request_applied_pct_candidate: ((d[2] << 8) | d[3]) * 0.5 - 2500,
+          counter: (d[6] >> 4) & 0x0F,
+          checksum_raw: d[7]
+        };
+      } else if (id === 0x12B) {
+        values = {
+          wheel_speed_front_kmh_candidate: r5((((d[0] & 0x0F) << 8) | d[1]) * 0.05625),
+          wheel_speed_rear_kmh_candidate: r5((((d[2] & 0x0F) << 8) | d[3]) * 0.05625),
+          torque_limit_traction_pct_candidate: ((d[5] << 8) | d[6]) * 0.5 - 2500,
+          counter: (d[4] >> 4) & 0x0F,
+          checksum_raw: d[7]
+        };
+      } else if (id === 0x12F) {
+        values = {
+          abs_front_braking_candidate: !!(d[2] & 1),
+          abs_rear_braking_candidate: !!((d[2] >> 1) & 1),
+          abs_not_checked_candidate: !!((d[2] >> 3) & 1),
+          regular_braking_candidate: !!((d[2] >> 5) & 1),
+          tc_disable_ack_candidate: !!((d[3] >> 5) & 1),
+          abs_rear_disable_ack_candidate: !!((d[3] >> 7) & 1),
+          counter: (d[6] >> 4) & 0x0F,
+          checksum_raw: d[7]
+        };
+      } else if (id === 0x151) {
+        values = {
+          mileage_total_km_candidate: r1(((d[3] << 16) | (d[4] << 8) | d[5]) * 0.1),
+          general_speed_kmh_candidate: d[7]
+        };
+      } else if (id === 0x153) {
+        values = {
+          fuel_level_pct_candidate: d[0],
+          mileage_trip1_km_candidate: r1((((d[1] & 0x3F) << 8) | d[2]) * 0.1),
+          mileage_trip2_km_candidate: r1(((d[3] << 6) | (d[4] >> 2)) * 0.1),
+          high_beam_on_candidate: !!((d[5] >> 1) & 1)
+        };
+      } else if (id === 0x154) {
+        values = { mileage_until_service_km_candidate: (d[6] << 8) | d[7] };
+      } else if (id === 0x163) {
+        values = {
+          time_trip1_min_candidate: (d[0] << 8) | d[1],
+          time_trip2_min_candidate: (d[2] << 8) | d[3],
+          time_total_min_candidate: (d[4] << 16) | (d[5] << 8) | d[6]
+        };
+      } else if (id === 0x251) {
+        values = {
+          tc_disable_cmd_candidate: !!((d[0] >> 5) & 1),
+          abs_rear_disable_cmd_candidate: !!((d[0] >> 7) & 1)
+        };
+      } else if (id === 0x30E) {
+        values = {
+          tpms_pressure_front_kpa_candidate: (d[0] << 2) | (d[1] >> 6),
+          tpms_pressure_rear_kpa_candidate: ((d[1] & 0x03) << 8) | d[2],
+          tpms_temp_front_c_candidate: d[3] - 40,
+          tpms_temp_rear_c_candidate: d[4] - 40,
+          tpms_warning_front_candidate: !!((d[5] >> 1) & 1),
+          tpms_warning_rear_candidate: !!((d[5] >> 5) & 1)
+        };
+      } else {
+        values = { observed_undecoded: true };
+      }
+      recognized++;
+      if (events.length < 200) events.push({
+        timestamp: frame.timestamp,
+        id: '0x' + id.toString(16).toUpperCase(),
+        sender: senders[id],
+        direction: frame.direction || 'unknown',
+        raw: d.map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join(''),
+        values: values
+      });
+    });
+    return {
+      profile: 'cfmoto_450mt_can_broadcast',
+      events: events,
+      recognized_frames: recognized,
+      invalid_length_frames: invalid,
+      ignored_tx_frames: ignoredTx,
+      omitted_events: Math.max(0, recognized - events.length)
+    };
   }
 
   // Raw per-byte observations only: not a vehicle profile or signal decoder.
@@ -7015,7 +7136,7 @@
         + 'of giving a path (the local workstation reads candump, SavvyCAN '
         + 'CSV and CRTD files).');
     }
-    if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can') throw bad('unknown offline telemetry decoder');
+    if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can' && body.decoder !== 'cfmoto_450mt_can') throw bad('unknown offline telemetry decoder');
     if (body.byte_stats !== undefined && typeof body.byte_stats !== 'boolean') throw bad('byte statistics setting must be true or false');
     if (body.monitor_cadence !== undefined && typeof body.monitor_cadence !== 'boolean') throw bad('cadence monitoring setting must be true or false');
     if (body.byte_stats && (typeof body.filter_ids !== 'string' || !body.filter_ids.trim())) throw bad('byte statistics require an explicit CAN ID filter');
@@ -7046,6 +7167,7 @@
     if (body.decoder === 'ktm_690_can') result.decoder = decodeKtm690CanCapture(parsed.frames);
     if (body.decoder === 'triumph_can') result.decoder = decodeTriumphCanCapture(parsed.frames);
     if (body.decoder === 'zero_sr_battery_can') result.decoder = decodeZeroSrBatteryCanCapture(parsed.frames);
+    if (body.decoder === 'cfmoto_450mt_can') result.decoder = decodeCfmoto450mtCanCapture(parsed.frames);
     if (body.byte_stats) result.byte_stats = summarizeCanBytes(parsed.frames);
     if (body.monitor_cadence) result.monitor = monitorCadence(parsed.frames);
     result.format = parsed.format;
@@ -7447,6 +7569,74 @@
 
   D.register('POST', '/api/tools/honda-shindengen', function () {
     throw httpError(501, 'Honda Shindengen ACG V850/RH850 (30400-*) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-k64', function () {
+    throw httpError(501, 'Honda Keihin CBR250RR MC51 (1 MiB SH7058, 38770-K64-N01/N04/ND1) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mkf', function () {
+    throw httpError(501, 'Honda Keihin CBR1000RR SC77 (1 MiB SH7058, 38770-MKF-D43/L13/TK2, MKFA-D72) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mge', function () {
+    throw httpError(501, 'Honda Keihin VFR1200F SC63 (1 MiB SH7058, 38770-MGE-701/773/D41) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-sc59', function () {
+    throw httpError(501, 'Honda Keihin CBR1000RR SC59 (256 KiB M32R, 23 MFL/MGP IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-sc57', function () {
+    throw httpError(501, 'Honda Keihin CBR1000RR SC57 (256 KiB M32R, 9 MEL IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-cbr600rr', function () {
+    throw httpError(501, 'Honda Keihin CBR600RR PC37/PC40 (256 KiB M32R, 8 MEE/MFJ/MJC IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-cb650', function () {
+    throw httpError(501, 'Honda Keihin CB650F/CBR650F & CB650R/CBR650R (256/512 KiB MPC560x, 7 MJE/MKN IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-cb500', function () {
+    throw httpError(501, 'Honda Keihin CB500F/CB500X/CBR500R (256 KiB MPC560x, 9 MGZ/MJW IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mfn', function () {
+    throw httpError(501, 'Honda Keihin CB1000R SC60 (256 KiB M32R, 38770-MFN-D01/F01) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mgm', function () {
+    throw httpError(501, 'Honda Keihin CB600F/CBR600F PC41 (256 KiB M32R, 38770-MGM-D11) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mgj', function () {
+    throw httpError(501, 'Honda Keihin CBF1000F SC64 (256 KiB M32R, 38770-MGJ-D02) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-men', function () {
+    throw httpError(501, 'Honda Keihin CRF450R PE05 (256 KiB half-populated M32R, 38770-MEN-E21) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mkh', function () {
+    throw httpError(501, 'Honda Keihin X-ADV 750 RC95 (512 KiB MPC560x, 38770-MKH-D42) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-mjm', function () {
+    throw httpError(501, 'Honda Keihin VFR800F RC79 (512 KiB MPC560x, 38770-MJM-D14) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-k61', function () {
+    throw httpError(501, 'Honda Keihin BeAT POP eSP (256 KiB MPC560x, 30400-K61-601) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-h8c', function () {
+    throw httpError(501, 'Honda Keihin small-bike H8/300H (56 KiB, 6 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-keihin-m16c', function () {
+    throw httpError(501, 'Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 22 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/harley-delphi', function () {

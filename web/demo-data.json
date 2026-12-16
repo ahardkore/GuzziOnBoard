@@ -15,7 +15,7 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 72,
+   "ecu_count": 73,
    "vehicle_count": 698,
    "model_count": 601,
    "year_range": [
@@ -1158,6 +1158,39 @@
       "physical_supported": true,
       "simulator_supported": false,
       "physical_evidence_note": "Dynojet lists these models for its Delphi CAN tool; this separate default-session integration has synthetic tests only and is not hardware-tested. Authentication or other protocol differences may prevent replies."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "harley_delphi_offline",
+     "family": "Harley-Delphi-Offline",
+     "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
+     "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; no customer files bundled)",
+      "docs/HARLEY_DELPHI_OFFLINE.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 163840
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+      "simulator_supported": false
      },
      "actuators": [],
      "routines": [],
@@ -22683,6 +22716,40 @@
     ]
    },
    {
+    "id": "harley_delphi_offline",
+    "family": "Harley-Delphi-Offline",
+    "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
+    "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; no customer files bundled)",
+     "docs/HARLEY_DELPHI_OFFLINE.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 163840
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "harley_j1850_harleydroid",
     "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
     "display_name": "Harley J1850 / HarleyDroid (read-only research)",
@@ -38275,6 +38342,28 @@
     "note": "Raw DID candidates only; not verified ECU identity or programming authorization."
    }
   },
+  "harley_delphi_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Harley-Delphi-OfflineHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "harley_j1850_harleydroid": {
    "parameters": {
     "rpm": {
@@ -50894,25 +50983,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "route": "recorded-unimplemented",
-        "families": [],
-        "images_checked": 0,
-        "evidence": [
-         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
-         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
-         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
         ],
-        "limits": [
-         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
-         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
-         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
-        ],
-        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -50976,25 +51056,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "route": "recorded-unimplemented",
-        "families": [],
-        "images_checked": 0,
-        "evidence": [
-         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
-         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
-         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
         ],
-        "limits": [
-         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
-         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
-         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
-        ],
-        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -51029,6 +51100,79 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "harley_delphi_offline",
+      "family": "Harley-Delphi-Offline",
+      "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "harley_delphi_offline",
+         "region": "flash",
+         "contract_sha256": "8e4688b806f93cae8d5e23b9582b58151a98baa31aa670a7d2448e0a46a3b9d8",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -51051,6 +51195,12 @@
      {
       "family": "Harley-Davidson J1850 VPW (HarleyDroid)",
       "profile": "harley_j1850_harleydroid",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Harley-Delphi-Offline",
+      "profile": "harley_delphi_offline",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
@@ -57972,7 +58122,7 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 58,
+   "profiles": 59,
    "with_definitions": 22,
    "models_routed_to_an_editable_family": 328,
    "models_named_by_a_definition": 55,
@@ -58234,6 +58384,30 @@
     "flash_supported": false,
     "hardware_tested": false,
     "caveat": "Offline only; distinct from honda_keihin. Verified on 6 public external stock dumps (none bundled) and confirmed directly in bootloader + app machine code (sum32le[0..len) == 0, 0xA5A5A5A5 @0x10000, bypass byte 0x10004 == 0x00, 0x5A5A5A5A @len-4). Repairs only the unique 4-byte LE32 compensating slot inside app flash; bootloader [0x00000, 0x10000) is read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition stay in raw firmware counts; secondary RPM hysteresis pairs are not altered automatically."
+   },
+   {
+    "id": "harley-delphi",
+    "kind": "container",
+    "make": "Harley-Davidson",
+    "makes": [
+     "Harley-Davidson"
+    ],
+    "label": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori",
+    "profiles": [
+     "harley_delphi_offline"
+    ],
+    "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
+    "checksum_family": "harley_delphi",
+    "editable_map_ids": 4,
+    "scope_summary": "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; 621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only + raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, 34427-10C) dumps",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard harley-delphi",
+    "api": "POST /api/tools/harley-delphi",
+    "doc": "docs/HARLEY_DELPHI_OFFLINE.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; no customer files, VINs, or binaries bundled. Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN + 3 J1850). Per-block u16be two's-complement byte sum (outer BLK1 skips nested BLK2); BLK0/BLK6 vectors are strictly read-only. Centurion header, VIN slot, config_low, config_mid, and page separators are never read and stay byte-identical on repack (and stripped on extract-raw). Excludes early 65,904 B J1850 (32772-01), partial CAN .ori, non-Delphi encrypted .ori, and unverified 2017+ M8 layouts."
    },
    {
     "id": "ktm-keihin-hex",

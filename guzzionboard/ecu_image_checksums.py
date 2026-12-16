@@ -101,6 +101,12 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      0x5A5A5A5A trailer at len-4, whole-image sum32le == 0, and
                      a unique 4-byte-aligned compensating slot anchor inside app
                      flash (bootloader [0x00000, 0x10000) is read-only).
+  - harley_delphi:   Harley-Davidson Delphi CAN (160 KiB cal / 16 KiB BLK2 tune)
+                     and J1850 (64 KiB cal / 2 KiB-aligned BLK2 tune) plus
+                     TechnoResearch Centurion .ori (168,189 B CAN / 67,952 B J1850);
+                     per-block u16be two's-complement byte sum
+                     (stored + sum(bytes[2:])) & 0xFFFF == 0 (outer BLK1 skips
+                     nested BLK2; BLK0/BLK6 vectors are read-only).
   - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
   - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
   - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
@@ -1195,6 +1201,20 @@ def repair_honda_shindengen(img: bytes | bytearray | memoryview) -> bytes:
     return hs.repair_checksum(img)
 
 
+def verify_harley_delphi(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify a Harley-Davidson Delphi CAN/J1850 raw dump or Centurion ``.ori``."""
+    from . import harley_delphi as hd
+
+    return hd.checksum_record(img)
+
+
+def repair_harley_delphi(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair ``BLK2`` (and ``BLK1``) checksums on a Harley-Davidson Delphi image."""
+    from . import harley_delphi as hd
+
+    return hd.repair_checksum(img)
+
+
 def verify_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
     """Verify a KTM Keihin TuneECU ``.hex`` container (header type 97)."""
     from . import ktm_keihin as kk
@@ -1294,6 +1314,7 @@ REPAIRERS = {
     'suzuki_denso_rh850': repair_suzuki_denso_rh850,
     'yamaha_denso_rh850': repair_yamaha_denso_rh850,
     'honda_shindengen': repair_honda_shindengen,
+    'harley_delphi': repair_harley_delphi,
     'ktm_keihin_hex': repair_ktm_keihin_hex,
     'sagem_tuneecu_hex': repair_sagem_tuneecu_hex,
     'delphi_mt05_2': repair_delphi_mt05_2,
@@ -1319,6 +1340,7 @@ VERIFIERS = {
     'suzuki_denso_rh850': verify_suzuki_denso_rh850,
     'yamaha_denso_rh850': verify_yamaha_denso_rh850,
     'honda_shindengen': verify_honda_shindengen,
+    'harley_delphi': verify_harley_delphi,
     'ktm_keihin_hex': verify_ktm_keihin_hex,
     'sagem_tuneecu_hex': verify_sagem_tuneecu_hex,
     'delphi_mt05_2': verify_delphi_mt05_2,
@@ -1401,6 +1423,34 @@ ALGORITHM_METADATA = {
         'source': (
             'https://github.com/kaivyy/ApexECUVault/tree/'
             '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
+        ),
+    },
+    'harley_delphi': {
+        'label': 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori (per-block u16be -sum8)',
+        'tested': (
+            'Verified 24/24 blocks across 8 external public Centurion .ori files (no customer '
+            'files or VINs bundled): 5 CAN 168,189 B files for ECM 41000057 (cal_ver 617 '
+            '41000184F, 41000210C, FP3:15T1031900; 2x cal_ver 621 621SGH203-01) and 3 J1850 '
+            '67,952 B files (32498-05/34245-10: 34232-06, 127NG002-000, 34427-10C). '
+            'Also covers unpacked raw CAN 160 KiB cal / 16 KiB BLK2 tune and raw J1850 '
+            '64 KiB cal / 2 KiB-aligned BLK2 tune.'
+        ),
+        'confirmation': (
+            'Every block stores u16be at +0 such that (stored + sum(bytes[2:])) & 0xFFFF == 0, '
+            'with outer BLK1 skipping the nested BLK2 inclusive address range. Confirmed across '
+            'a 3-way CAN 617 stock/Stage-I/FP3 diff (72 B and 1,024 B inside BLK2) where BLK1 '
+            'remains unchanged (0x261A) while BLK2 updates from 0xF3A0 to 0xF2A9 and 0xF064.'
+        ),
+        'caveat': (
+            'BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly '
+            'read-only end-of-flash vector blocks; corrupt BLK0/BLK6 is refused. Refuses early '
+            '65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, '
+            'and unverified 2017+ M8 layouts. Centurion header/VIN/config_low/config_mid are '
+            'never read and are preserved verbatim. hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/'
+            'a3250e460e1781b8f594e1b400e5a05058d23534'
         ),
     },
     'honda_keihin': {
@@ -1819,6 +1869,9 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
         elif algorithm == 'honda_shindengen':
             if rec.get('checksum_offset') is not None:
                 spans.append((rec['checksum_offset'], 4))
+        elif algorithm == 'harley_delphi':
+            for pair in rec.get('checksum_spans') or ():
+                spans.append((int(pair[0]), int(pair[1])))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
         elif algorithm == 'marelli_7sm':
@@ -1876,6 +1929,15 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
         ):
             continue
         if family == 'honda_shindengen':
+            try:
+                repaired = REPAIRERS[family](cand_b)
+            except ValueError:
+                continue
+        elif family == 'harley_delphi':
+            from . import harley_delphi as hd
+
+            if not hd.diff_is_repairable(orig_b, cand_b):
+                continue
             try:
                 repaired = REPAIRERS[family](cand_b)
             except ValueError:

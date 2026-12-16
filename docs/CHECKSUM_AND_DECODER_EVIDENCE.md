@@ -466,6 +466,42 @@ Bootloader `[0x00000, 0x10000)` is read-only and opaque bootloader/key constants
 are never exposed; `hardware_tested=false`. See
 [HONDA_SHINDENGEN.md](HONDA_SHINDENGEN.md).
 
+### 2.15 Harley-Davidson Delphi CAN/J1850 & Centurion `.ori` (`harley_delphi`)
+
+`guzzionboard/harley_delphi.py` and `verify_harley_delphi` /
+`repair_harley_delphi` implement the per-block big-endian 16-bit
+two's-complement byte-sum checksum across raw Delphi CAN/J1850 dumps and
+TechnoResearch Centurion `.ori` containers (24/24 blocks verified across 8
+external public `.ori` files from
+`aaronlumen/Performance-Harley-Davidson-Tuning@a3250e4`, `GPL-3.0`, mirrored in
+`ApexECUVault@9fb8f2f5`; no customer files, VINs, or binaries bundled):
+
+- **Rule:** every block stores `u16be` at `+0` satisfying
+  `(stored + sum(bytes[2:])) & 0xFFFF == 0`. Outer `BLK1` excludes the nested
+  `BLK2` inclusive address range.
+- **CAN (`168,189` B `.ori`, `0x28000` raw cal `0x7D8000..0x7FFFFF`, `0x4000`
+  raw `BLK2` tune):** `.ori` holds a plaintext `0x170` header (`Delphi\x00` or
+  `Delphi `, `<ff` version `3.0` at `0x24`, `0xFF` padding `[0x9C, 0x170)`) plus
+  an XOR-`0x28` payload of `0x102` zero bytes and 652 256-byte pages interleaved
+  with 651 `0x00` separators (8 `config_low`, 4 `config_mid`, 640 calibration).
+  Verified 15/15 blocks (`BLK1`/`BLK2`/`BLK0`) on 5 files (`cal_version` 617:
+  `41000184F`, `41000210C`, `FP3:15T1031900`, all sharing `BLK1=0x261A` /
+  `BLK0=0xD5EF` with `BLK2` `0xF3A0`/`0xF2A9`/`0xF064`; 2× `cal_version` 621
+  `621SGH203-01`: `0xD17C`/`0xA044`/`0xD5EF`).
+- **J1850 (`67,952` B `.ori`, `0x10000` raw cal `0xF0000..0xFFFFF`, 2 KiB-aligned
+  raw `BLK2`):** `.ori` holds a `0x170` header plus XOR-`0x28` of `0x800`
+  `config_low` and `0x10000` calibration. Verified 9/9 blocks
+  (`BLK1`/`BLK2`/`BLK6`) on 3 files (`34232-06` and `127NG002-000` with
+  `BLK1@0x4000` `0xF4000..0xFF7FF` and `0x1800` `BLK2`; `34427-10C` with
+  `BLK1@0x0000` `0xF0000..0xFF7FF` and `0x2000` `BLK2`).
+- **Exclusions & safety:** `BLK0` (CAN) and `BLK6` (J1850) end-of-flash vector
+  blocks are strictly read-only. Early `65,904` B J1850 (`32772-01` /
+  `BHB10503-000`), partial CAN `.ori` dumps (`90,318`, `110,892` B), non-`Delphi`
+  encrypted `.ori` files (`187,495`, `191,646`, `196,863` B), and unexamined
+  2017+ M8 layouts are refused. Centurion header/VIN/config bytes are never read
+  and stay verbatim on repack. `hardware_tested=false`. See
+  [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md).
+
 ## 3. How to derive a checksum you have no documentation for
 
 The MSE6.0 write-up is the best template available and it generalises:

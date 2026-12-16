@@ -7449,6 +7449,10 @@
     throw httpError(501, 'Honda Shindengen ACG V850/RH850 (30400-*) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
+  D.register('POST', '/api/tools/harley-delphi', function () {
+    throw httpError(501, 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori inspection, extraction and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
   D.register('POST', '/api/tools/ktm-hex', function () {
     throw httpError(501, 'KTM Keihin TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });

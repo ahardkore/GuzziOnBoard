@@ -375,6 +375,55 @@ def build_parser() -> argparse.ArgumentParser:
     )
     hs_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
 
+    hd_cmd = commands.add_parser(
+        "harley-delphi",
+        help="offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori inspect, verify, build, extract-raw, or XDF export",
+    )
+    hd_sub = hd_cmd.add_subparsers(dest="harley_delphi_action", required=True)
+
+    hd_inspect = hd_sub.add_parser(
+        "inspect", help="read-only inspection (VIN slot and opaque config pages are never read)"
+    )
+    hd_inspect.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+    hd_inspect.add_argument("--map", dest="map_name", help="include full grid for one map (CAN 617/621)")
+    hd_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hd_verify = hd_sub.add_parser("verify", help="verify headers, per-block u16be checksums, and CAN 617/621 layout")
+    hd_verify.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+
+    hd_build = hd_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a checksum-repaired offline copy (BLK0/BLK6 read-only)",
+    )
+    hd_build.add_argument("path", help="source local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+    hd_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hd_build.add_argument("--out", help="destination .ori/.bin path (omit to preview without writing)")
+    hd_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hd_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hd_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose BLK1/BLK2 checksum is stale (BLK0/BLK6 stays read-only)",
+    )
+    hd_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hd_extract = hd_sub.add_parser(
+        "extract-raw",
+        help="unpack raw calibration .bin from a Centurion .ori (strips header/VIN/config_low/config_mid)",
+    )
+    hd_extract.add_argument("path", help="source local Centurion .ori path")
+    hd_extract.add_argument("--out", required=True, help="destination raw .bin path")
+    hd_extract.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hd_xdf = hd_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf for verified CAN 617/621 raw calibration/tune offsets",
+    )
+    hd_xdf.add_argument("path", help="source local Centurion .ori or raw CAN .bin path")
+    hd_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hd_xdf.add_argument("--title", help="optional XDF definition title")
+    hd_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
     ktm = commands.add_parser(
         "ktm-hex",
         help="offline KTM Keihin TuneECU .hex (hdr[0]=97) inspect, verify, build, or XDF export",
@@ -931,6 +980,66 @@ def main(argv: list[str] | None = None) -> int:
                 )
         except (ValueError, OSError) as exc:
             print(f"Honda Shindengen command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "harley-delphi":
+        import json
+        import os
+
+        from . import harley_delphi as hd_mod
+        from . import harley_delphi_tune as hdt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.harley_delphi_action == "inspect":
+                result = hdt.inspect_harley_delphi(abs_path, args.map_name)
+                if args.text:
+                    print(hd_mod.format_report(result))
+                    return 0
+            elif args.harley_delphi_action == "verify":
+                result = hdt.verify_harley_delphi(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.harley_delphi_action == "extract-raw":
+                result = hdt.extract_harley_delphi_raw(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    force=args.force,
+                )
+            elif args.harley_delphi_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hdt.preview_harley_delphi_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hdt.write_harley_delphi_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hdt.export_harley_delphi_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Harley Delphi command failed: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0

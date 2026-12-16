@@ -2,7 +2,7 @@
 
 Inventory updated: 2026-12-16. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 72 catalog profiles, including generic, offline-only and
+It covers every one of the 73 catalog profiles, including generic, offline-only and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
@@ -96,6 +96,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `generic_obd_iso9141_kline` | Generic OBD-II ISO 9141-2 K-Line (opt-in) | ECU-only / no catalog mapping | no / unspecified | Standard OBD live PIDs and DTCs do not provide ECU memory or flashing. |
 | `generic_uds_can_11bit` | Generic UDS / ISO 14229 11-bit CAN (opt-in) | ECU-only / no catalog mapping | no / unspecified | The generic UDS profile exposes no memory read and no write path; ReadMemoryByAddress (0x23) and the transfer services are not in the read-only allowlist. |
 | `harley_delphi_can_uds` | Harley Delphi CAN identity (research) | Harley-Davidson | no / unspecified | Source memory access needs a vehicle-specific opaque download payload and identity/fitment are unresolved. |
+| `harley_delphi_offline` | Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only) | ECU-only / no catalog mapping | no / unspecified | Offline per-block `u16be` checksum verifier/repairer (`harley_delphi`, 24/24 blocks across 8 external CAN/J1850 files), privacy-safe Centurion `.ori` decoder/repacker/raw extractor, and bounded 7-table `BLK2` editor (`harley-delphi`, CAN `cal_version` 617/621; J1850 & other CAN checksum-only); no transport or seed/key (`hardware_tested=false`). See [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md). |
 | `harley_j1850_harleydroid` | Harley-Davidson J1850 VPW (HarleyDroid) | Harley-Davidson | no / unspecified | HarleyDroid diagnostic queries do not implement ECU calibration reading or programming. |
 | `honda_cb500_mgz_a03` | CB500-MGZ-A03 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
 | `honda_cb500_mjw` | CB500-MJW | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
@@ -415,7 +416,7 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Ducati | 4 | 4 | 50 | **flash** — `5am`, `59m`, `15m`<br>`edit` — `16m` |
 | GasGas | 2 | 1 | 5 | **flash** — `15p`<br>`definition` — `continental_m3c_tpi_offline` (handled via `container_editors` `m3c-tpi-offline`) |
 | Gilera | 3 | 2 | 5 | **flash** — `5am`, `15p`<br>`definition` — `miu1` (routed, no bundled definition) |
-| Harley-Davidson | 2 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid` |
+| Harley-Davidson | 3 | 0 | 170 | `definition` — `harley_delphi_can_uds`, `harley_j1850_harleydroid`, `harley_delphi_offline` (`harley_delphi` checksum wired; `harley-delphi` container editor covers CAN `cal_version` 617/621 + checksum-only J1850/CAN & Centurion `.ori`) |
 | Honda | 10 | 9 | 102 | **flash** — all nine scoped Keihin profiles plus `honda_pgmfi_research`, whose 96-model family is certified by the modulo-256 tail rule (8 of those 96 are named by a research definition; the make's other 10 named models come from the scoped `honda_*` profiles)<br>`definition` — `honda_shindengen_offline` (6 `30400-*` Shindengen ACG rows handled via `container_editors` `honda-shindengen`) |
 | Husqvarna | 3 | 1 | 6 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11)<br>`definition` — `continental_m3c_tpi_offline`, `ktm_keihin_offline` (handled via `container_editors`) |
 | KTM | 3 | 0 | 12 | `definition` — `kmsk16_kline_research`, `continental_m3c_tpi_offline`, `ktm_keihin_offline` (the two offline profiles are handled via `container_editors`) |

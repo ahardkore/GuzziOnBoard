@@ -97,7 +97,7 @@ MAKE_ALTERNATE_PROFILES = {
     "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
     "Piaggio": ("15p", "miu1"),
     "Vespa": ("miu1",),
-    "Harley-Davidson": ("harley_j1850_harleydroid",),
+    "Harley-Davidson": ("harley_j1850_harleydroid", "harley_delphi_offline"),
     "Husqvarna": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
@@ -129,6 +129,7 @@ ABSENT_CHECKSUM_FAMILIES = {
     "buell_ddfi_eeprom": "buell_ddfi_eeprom",
     "harley_delphi_can_uds": "harley_delphi_can_uds",
     "harley_j1850_harleydroid": "harley_delphi_can_uds",
+    "harley_delphi_offline": "harley_delphi_can_uds",
 }
 KAWASAKI_CHECKSUM_FAMILY = "kawasaki_all"
 
@@ -1760,6 +1761,41 @@ def readiness_report() -> dict[str, Any]:
                     "read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition "
                     "stay in raw firmware counts; secondary RPM hysteresis pairs are not "
                     "altered automatically."
+                ),
+            },
+            {
+                "id": "harley-delphi",
+                "kind": "container",
+                "make": "Harley-Davidson",
+                "makes": ["Harley-Davidson"],
+                "label": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori",
+                "profiles": ["harley_delphi_offline"],
+                "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
+                "checksum_family": "harley_delphi",
+                "editable_map_ids": 4,
+                "scope_summary": (
+                    "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; "
+                    "621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, "
+                    "spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only "
+                    "+ raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, "
+                    "34427-10C) dumps"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard harley-delphi",
+                "api": "POST /api/tools/harley-delphi",
+                "doc": "docs/HARLEY_DELPHI_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; no customer files, VINs, or binaries bundled. Verified 24/24 "
+                    "blocks across 8 external public Centurion .ori files (5 CAN + 3 J1850). "
+                    "Per-block u16be two's-complement byte sum (outer BLK1 skips nested BLK2); "
+                    "BLK0/BLK6 vectors are strictly read-only. Centurion header, VIN slot, "
+                    "config_low, config_mid, and page separators are never read and stay "
+                    "byte-identical on repack (and stripped on extract-raw). Excludes early "
+                    "65,904 B J1850 (32772-01), partial CAN .ori, non-Delphi encrypted .ori, "
+                    "and unverified 2017+ M8 layouts."
                 ),
             },
             {

@@ -183,8 +183,9 @@ def test_checksum_status_separates_stored_values_from_program_frame_values():
     # 5AM's value travels in the 31 01 frame: nothing on disk to verify, so the
     # family is reported as report-only rather than "available".
     assert tune_readiness._checksum_status("5am")["status"] == "report-only"
-    # Harley Delphi has no shipped algorithm at all.
-    assert tune_readiness._checksum_status("harley_delphi_can_uds")["families"] == []
+    # Harley Delphi now ships harley_delphi; Kawasaki stays unimplemented.
+    assert tune_readiness._checksum_status("harley_delphi_can_uds")["families"] == ["harley_delphi"]
+    assert tune_readiness._checksum_status("kawasaki_versys650_2012")["families"] == []
 
 
 def test_provider_for_checksums_repairs_and_verifies_its_own_family():
@@ -956,7 +957,8 @@ def test_the_marelli_tables_are_unchanged_by_the_provider_route():
     """A family-level algorithm and a declared provider must stay distinguishable."""
     assert tune_readiness._checksum_status("7sm")["route"] == "in-image"
     assert tune_readiness._checksum_status("5am")["route"] == "program-frame"
-    assert tune_readiness._checksum_status("harley_delphi_can_uds")["status"] == "unavailable"
+    assert tune_readiness._checksum_status("harley_delphi_can_uds")["status"] == "available"
+    assert tune_readiness._checksum_status("kawasaki_versys650_2012")["status"] == "unavailable"
 
 
 def test_an_unknown_checksum_name_resolves_to_nothing_rather_than_a_guess():

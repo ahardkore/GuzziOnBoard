@@ -502,7 +502,7 @@ def test_cross_brand_bike_still_identifies_over_the_simulator(catalog):
 def test_can_identifiers_are_configurable_only_for_virtual_rehearsal(catalog):
     ws = Workstation(record=False)
     ws.select(
-        model="V7 III Stone", year=2019, transport="can",
+        model="V7 850 Stone", year=2023, transport="can",
         can_tx_id="0x18DA10F1", can_rx_id="0x18DAF110",
     )
     with pytest.raises(TransportUnavailable, match="no transport was constructed"):
@@ -512,23 +512,23 @@ def test_can_identifiers_are_configurable_only_for_virtual_rehearsal(catalog):
     assert ws.log is None and ws.service is None
 
     ws.select(
-        model="V7 III Stone", year=2019, transport="cansim",
+        model="V7 850 Stone", year=2023, transport="cansim",
         can_tx_id="0x18DA10F1", can_rx_id="0x18DAF110",
     )
     transport = ws._build_transport()
     assert (transport.tx_id, transport.rx_id) == (0x18DA10F1, 0x18DAF110)
 
     # Conventional values are explicit virtual-lab defaults, never bike claims.
-    ws.select(model="V7 III Stone", year=2019, transport="cansim")
+    ws.select(model="V7 850 Stone", year=2023, transport="cansim")
     transport = ws._build_transport()
     assert (transport.tx_id, transport.rx_id) == (0x7E0, 0x7E8)
 
     # Garbage is refused, not guessed.
     with pytest.raises(ValueError):
-        ws.select(model="V7 III Stone", year=2019, transport="can",
+        ws.select(model="V7 850 Stone", year=2023, transport="can",
                   can_tx_id="whatever")
     with pytest.raises(ValueError):
-        ws.select(model="V7 III Stone", year=2019, transport="can",
+        ws.select(model="V7 850 Stone", year=2023, transport="can",
                   can_rx_id=0x200000000)
 
 

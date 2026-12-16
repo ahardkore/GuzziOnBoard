@@ -3115,6 +3115,234 @@ class Api:
         except (ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
 
+    def post_tools_yamaha_denso_rh850(self, body: dict) -> tuple[int, dict]:
+        """Offline Yamaha 1 MiB Denso RH850 inspect, verify, preview, build, or export-xdf."""
+        from . import yamaha_denso_rh850_tune as ydrt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title", "all_maps"},
+        }
+        allowed = allowed_by_action.get(action)
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown yamaha-denso-rh850 action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, ydrt.inspect_yamaha_denso_rh850(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, ydrt.verify_yamaha_denso_rh850(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = ydrt.preview_yamaha_denso_rh850_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, ydrt.export_yamaha_denso_rh850_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            all_maps = body.get("all_maps", False)
+            if not isinstance(all_maps, bool):
+                raise ValueError("all_maps must be a boolean")
+            return 200, ydrt.export_yamaha_denso_rh850_xdf(
+                body.get("path"), title=title, all_maps=all_maps
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_honda_shindengen(self, body: dict) -> tuple[int, dict]:
+        """Offline Honda Shindengen V850/RH850 inspect, verify, preview, build, or export-xdf."""
+        from . import honda_shindengen_tune as hst
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "export-xdf": {"action", "path", "title", "all_maps"},
+        }
+        allowed = allowed_by_action.get(action)
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown honda-shindengen action {action!r}; "
+                    "expected inspect, verify, preview, build, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hst.inspect_honda_shindengen(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hst.verify_honda_shindengen(body.get("path"))
+            allow_repair = body.get("allow_checksum_repair", False)
+            if not isinstance(allow_repair, bool):
+                raise ValueError("allow_checksum_repair must be a boolean")
+            if action == "preview":
+                meta, _ = hst.preview_honda_shindengen_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    allow_checksum_repair=allow_repair,
+                )
+                return 200, meta
+            if action == "build":
+                return 200, hst.export_honda_shindengen_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            all_maps = body.get("all_maps", False)
+            if not isinstance(all_maps, bool):
+                raise ValueError("all_maps must be a boolean")
+            return 200, hst.export_honda_shindengen_xdf(
+                body.get("path"), title=title, all_maps=all_maps
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_harley_delphi(self, body: dict) -> tuple[int, dict]:
+        """Offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori workflow."""
+        from . import harley_delphi_tune as hdt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "map"},
+            "verify": {"action", "path"},
+            "preview": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "allow_checksum_repair",
+            },
+            "build": {
+                "action",
+                "path",
+                "edits",
+                "expected_source_sha256",
+                "expected_output_sha256",
+                "confirm",
+                "allow_checksum_repair",
+            },
+            "extract-raw": {"action", "path", "confirm"},
+            "export-xdf": {"action", "path", "title"},
+        }
+        allowed = allowed_by_action.get(action)
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown harley-delphi action {action!r}; "
+                    "expected inspect, verify, preview, build, extract-raw, or export-xdf"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hdt.inspect_harley_delphi(body.get("path"), body.get("map"))
+            if action == "verify":
+                return 200, hdt.verify_harley_delphi(body.get("path"))
+            if action == "extract-raw":
+                return 200, hdt.extract_harley_delphi_raw(
+                    body.get("path"), confirm=body.get("confirm", "")
+                )
+            if action in ("preview", "build"):
+                allow_repair = body.get("allow_checksum_repair", False)
+                if not isinstance(allow_repair, bool):
+                    raise ValueError("allow_checksum_repair must be a boolean")
+                if action == "preview":
+                    meta, _ = hdt.preview_harley_delphi_build(
+                        body.get("path"),
+                        body.get("edits", []),
+                        expected_source_sha256=body.get("expected_source_sha256"),
+                        allow_checksum_repair=allow_repair,
+                    )
+                    return 200, meta
+                return 200, hdt.export_harley_delphi_build(
+                    body.get("path"),
+                    body.get("edits"),
+                    expected_source_sha256=body.get("expected_source_sha256", ""),
+                    expected_output_sha256=body.get("expected_output_sha256", ""),
+                    confirm=body.get("confirm", ""),
+                    allow_checksum_repair=allow_repair,
+                )
+            title = body.get("title")
+            if title is not None and not isinstance(title, str):
+                raise ValueError("title must be a string or null")
+            return 200, hdt.export_harley_delphi_xdf(body.get("path"), title=title)
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
     def post_tools_ktm_hex(self, body: dict) -> tuple[int, dict]:
         """Offline KTM Keihin TuneECU .hex inspect, verify, preview, build, or export-xdf."""
         from . import ktm_keihin_tune as kkt
@@ -3867,6 +4095,9 @@ ROUTES_POST = {
     "/api/tools/suzuki-denso": "post_tools_suzuki_denso",
     "/api/tools/suzuki-denso-sh": "post_tools_suzuki_denso_sh",
     "/api/tools/suzuki-denso-rh850": "post_tools_suzuki_denso_rh850",
+    "/api/tools/yamaha-denso-rh850": "post_tools_yamaha_denso_rh850",
+    "/api/tools/honda-shindengen": "post_tools_honda_shindengen",
+    "/api/tools/harley-delphi": "post_tools_harley_delphi",
     "/api/tools/ktm-hex": "post_tools_ktm_hex",
     "/api/tools/sagem-hex": "post_tools_sagem_hex",
     "/api/tools/delphi-mt05": "post_tools_delphi_mt05",

@@ -712,6 +712,15 @@ class DiagnosticsService:
             value = decode_kawasaki_value(param.local_id, raw)
         elif isinstance(session, Versys2012Session):
             value = decode_versys(param.local_id, raw)
+        elif (
+            isinstance(session, LegacyIAWSession)
+            and param.recip
+            and raw
+            and all(byte == 0xFF for byte in raw)
+        ):
+            # IAW 16M/16F period counters report 0xFFFF (as well as 0x0000)
+            # when the engine is stopped; see vendor/ies2 iaw16f.cs PERIODE().
+            value = 0.0
         else:
             value = apply_scaling(
                 value_raw, scale=param.scale, bias=param.bias, recip=param.recip

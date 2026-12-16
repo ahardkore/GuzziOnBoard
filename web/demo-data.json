@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 70,
-   "vehicle_count": 690,
-   "model_count": 593,
+   "ecu_count": 73,
+   "vehicle_count": 709,
+   "model_count": 603,
    "year_range": [
     1990,
     2027
@@ -29,15 +29,15 @@
      "display_name": "Magneti Marelli 11MP (CAN)",
      "transport": "can",
      "confidence": "unknown",
-     "years": "2019-2026",
-     "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+     "years": "2021-2026",
+     "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
       "Moto Guzzi Euro 5 service-station manuals: IAW 11MP application and diagnostic-tool procedures",
       "Diagcode Piaggio Group 11MP coverage: operation existence only; no wire definitions",
       "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list for 11MP HW002, Euro5 CAN; commercial claims only, no wire bytes)",
-      "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+      "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
      ],
      "memory": {
       "image_size": null,
@@ -76,8 +76,8 @@
      "display_name": "Magneti Marelli IAW 15M",
      "transport": "kline",
      "confidence": "inferred",
-     "years": "1997-2002",
-     "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and LeMans up to 2002. Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
+     "years": "1997-2011",
+     "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and Le Mans up to 2002, and the track-only MGS-01 Corsa (2004-2011). (Catalysed 2003-2005 California Aluminium/Titanium moved to 15RC.) Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -178,8 +178,8 @@
      "display_name": "Magneti Marelli IAW 16M",
      "transport": "kline",
      "confidence": "documented",
-     "years": "1996-2001",
-     "notes": "Sport 1100, V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family, the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract.",
+     "years": "1995-2001",
+     "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@927ef5c, MIT, Ducati 748/916/996), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads and can experience a torn read if the ECU updates between MSB and LSB (IAW-16M-Diag re-reads the MSB to detect rollover). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against.",
      "capabilities": [
       "dtc_read",
       "identify",
@@ -281,7 +281,7 @@
      "transport": "kline",
      "confidence": "verified-capture",
      "years": "2005-2016",
-     "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
+     "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio, and Bellagio 940). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 40 of the 79 answerable identifiers are served from shared zero slots and are marked dead (39 active live channels). PF1C and PF2C linear throttle bodies support the electronic TPS reset; the Bellagio 940's non-linear PF3C throttle body does not and must be set manually with a voltmeter (the safety gate refuses tps_reset when a PF3C/PF09/PF10 vehicle is selected). Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
      "capabilities": [
       "actuators",
       "discover",
@@ -717,7 +717,7 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2013-2021",
-     "notes": "California 1400, Audace, Eldorado, MGX-21 and early V85 TT applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+     "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
      "capabilities": [
       "identify"
      ],
@@ -1158,6 +1158,39 @@
       "physical_supported": true,
       "simulator_supported": false,
       "physical_evidence_note": "Dynojet lists these models for its Delphi CAN tool; this separate default-session integration has synthetic tests only and is not hardware-tested. Authentication or other protocol differences may prevent replies."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "harley_delphi_offline",
+     "family": "Harley-Delphi-Offline",
+     "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
+     "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; no customer files bundled)",
+      "docs/HARLEY_DELPHI_OFFLINE.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 163840
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+      "simulator_supported": false
      },
      "actuators": [],
      "routines": [],
@@ -1738,6 +1771,39 @@
       "simulator_supported": false,
       "tester_present_interval": 2.0,
       "physical_evidence_note": "Sources list PGM-FI models or relevant K-Line ECU examples; Dynojet lists CRF110F for its tool. This separate integration has synthetic tests only; model-specific compatibility is not physically verified."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "honda_shindengen_offline",
+     "family": "Honda-Shindengen-ACG",
+     "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2018-2023",
+     "notes": "Offline checksum verifier/repairer and bounded firmware-referenced table editor via `honda-shindengen` / `POST /api/tools/honda-shindengen` (docs/HONDA_SHINDENGEN.md). Covers 6 stock 30400-* dumps (none bundled): 256 KiB RH850 BeAT 110 eSP (`30400-K1A-N01`, `N11`, `N12`; `SH850T01R100_PV103`; 35x29 fuel/ignition) and 384 KiB V850 PCX 150 (`30400-K97G-N01` CBS, `N31` ABS; `SV850T06C121RV101`; 35x25) and Vario 125 eSP (`30400-K60R-B71`; 29x25). Checks `0xA5A5A5A5` at `0x10000`, bypass byte `0x10004 == 0x00`, `0x5A5A5A5A` at `len - 4`, and whole-image `sum32le[0..len) == 0`, updating only the unique 4-byte `u32le` compensating slot inside app flash (bootloader `[0x00000, 0x10000)` is read-only). Unregistered 256/384 KiB Shindengen dumps with a unique slot anchor are supported for checksum verification/repair only. Distinct from `honda_keihin`. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+      "docs/HONDA_SHINDENGEN.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 393216
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+      "simulator_supported": false
      },
      "actuators": [],
      "routines": [],
@@ -2345,8 +2411,8 @@
      "display_name": "Magneti Marelli MIU G3",
      "transport": "kline",
      "confidence": "inferred",
-     "years": "2012-2016",
-     "notes": "Single-throttle-body V7, V7 II and V9 applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting (not a generic throttle-learning guess) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
+     "years": "2012-2020",
+     "notes": "Single-throttle-body Nevada 750 (2012-2016), V7 (2012-2014), V7 II (2015-2017), V7 III (2017-2020, Euro 4) and V9 (2016-2020, Euro 4) applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting in the OEM training table (not a generic throttle-learning guess; note that GuzziDiag's written V7/V9 guide warns owners against running a 5AM-style TPS reset on MIU G3) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2397,8 +2463,8 @@
      "display_name": "Magneti Marelli MIU G4 (CAN)",
      "transport": "can",
      "confidence": "unknown",
-     "years": "2017-2021",
-     "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+     "years": "2021-2025",
+     "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2407,7 +2473,7 @@
       "Diagcode Piaggio Group coverage: MIU G4 Euro 5 CAN operation existence only",
       "https://www.immo-tools.lt/site/files/failai/ASW-NEXT/MIUG4_UM.pdf (written internals: EEPROM M95640, flash 0x20000-0x7FFFF, DTC/TPS/adaptive services)",
       "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list, Euro5 CAN; commercial claims only)",
-      "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+      "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
      ],
      "memory": {
       "image_size": null,
@@ -2446,12 +2512,12 @@
      "display_name": "Magneti Marelli Weber-Marelli IAW P7",
      "transport": "kline",
      "confidence": "unknown",
-     "years": "1989-1993",
-     "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. and 1000 S i.e. Offline XDF map inspection and tuning plan builds are supported against socketed EPROM images; no validated live diagnostic capture is bundled, so physical sessions remain blocked.",
+     "years": "1990-1993",
+     "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. (1990-1992) and early pre-1993 Daytona 1000 and Quota 1000 applications (the 1990-1993 1000 S was carbureted and had no factory P7 injection). Offline XDF map inspection is supported against socketed 16 KiB EPROM images (note base_offset -0xC000 in P7_GuzziDiag_16k_V1.26.xdf); no validated live diagnostic capture or in-image checksum rule is bundled, so physical sessions and checksum-backed offline builds remain blocked.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
-      "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_04W_V1_0.xdf.zip (PaulDaytona / GuzziDiag P7_04W XDF definition)",
+      "Bundled GuzziDiag P7_GuzziDiag_16k_V1.26.xdf (vendor/guzzidiag/xdf/P7_GuzziDiag_16k_V1.26.zip)",
       "GuzziTek ECU master list (2011)"
      ],
      "memory": {
@@ -3183,6 +3249,40 @@
      "field_confirmation": {}
     },
     {
+     "id": "yamaha_denso_rh850_offline",
+     "family": "Yamaha-Denso-RH850",
+     "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2020-2024",
+     "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror)",
+      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (original dump provenance, no license declared; cited only, not bundled)",
+      "docs/YAMAHA_DENSO_RH850.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 1048576
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "yamaha_kline_research",
      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
      "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
@@ -3205,7 +3305,7 @@
       "https://www.r1-forum.com/threads/can-bus-protocol.512553/ (SySt 2015+ R1/R1M hand reverse-engineering: 500 kbps, ~16 IDs, 0x260 brake pressures, 0x264 wheel speeds, lean angle in 5 deg steps ~100 Hz; forum-only, bot challenge - cited not vendored)",
       "https://github.com/DeziderMesko/motocan (2026 R9 Euro5 connector decode: 0x27C RPM/gear/TCS/PWR, 0x383 brake, 0x512 temps, 0x751 neutral, 0x756/0x765 wheel speeds, 0x758/0x759 throttle, 0x76D/0x76E cruise/PWR/display + candump captures and r9.dbc; corroborates/extends yamaha_r9_can.py)",
       "https://github.com/terrafirma2021/Yamaha-DataLogger/tree/d06a80aef95bf97d6e15eef1c1d851fde6cc4975 (ESP32-S3 Yamaha YDS K-Line 16040-baud broadcast: IMMO 0x3E burst, 5-byte frames [rpm*50, speed, error, coolant-30, sum-csum] + ELM327 mode-01 emulation; no license stated - treated as open per project policy, cited only)",
-      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. NOT bundled and NOT treated as editable: verify_yamaha_mt refuses both images (no software ID trailer), so no checksum path exists for this calibration - see catalog/in_image_checksum.json 'uncovered'."
+      "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. verify_yamaha_mt refuses both images (no software ID trailer; see catalog/in_image_checksum.json 'uncovered'). 2026-12-16 update: the distinct Denso RH850 checksum (sum32be[0x00000..0xBFE00) == 0x5AA55AA5 at 0xBFBFC + read-only PBL zero-sum at 0x0FFFC) is now solved and handled separately under yamaha_denso_rh850 / yamaha_denso_rh850_offline (docs/YAMAHA_DENSO_RH850.md); no binary is bundled."
      ],
      "memory": {
       "image_size": null,
@@ -3290,24 +3390,6 @@
    "Yamaha"
   ],
   "models": [
-   {
-    "model": "1000 S i.e.",
-    "variants": [
-     {
-      "make": "Moto Guzzi",
-      "model": "1000 S i.e.",
-      "year_from": 1990,
-      "year_to": 1993,
-      "ecu": "p7",
-      "displacement": "",
-      "tps": "",
-      "notes": "Weber-Marelli IAW 04W / P7 EPROM injection.",
-      "confidence": "inferred",
-      "label": "1000 S i.e. (1990-1993)",
-      "can": {}
-     }
-    ]
-   },
    {
     "model": "1000 SS",
     "variants": [
@@ -3403,8 +3485,8 @@
       "year_to": 2013,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF3C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+      "tps": "PF2C",
+      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "1200 Sport 8V (2008-2013)",
       "can": {}
@@ -3960,6 +4042,42 @@
     ]
    },
    {
+    "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+      "year_from": 2021,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+      "year_from": 2020,
+      "year_to": 2024,
+      "ecu": "yamaha_denso_rh850_offline",
+      "displacement": "155",
+      "tps": "",
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Atlantic 500",
     "variants": [
      {
@@ -4050,6 +4168,60 @@
     ]
    },
    {
+    "model": "BeAT 110 eSP (30400-K1A-N01)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N01)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 01037A0000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N01) (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "BeAT 110 eSP (30400-K1A-N11)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N11)",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N11) (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "BeAT 110 eSP (30400-K1A-N12)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "BeAT 110 eSP (30400-K1A-N12)",
+      "year_from": 2021,
+      "year_to": 2023,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "110",
+      "tps": "",
+      "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F02, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "BeAT 110 eSP (30400-K1A-N12) (2021-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Bellagio 940",
     "variants": [
      {
@@ -4057,10 +4229,10 @@
       "model": "Bellagio 940",
       "year_from": 2007,
       "year_to": 2013,
-      "ecu": "15rc",
+      "ecu": "5am",
       "displacement": "936",
-      "tps": "PF1C/00",
-      "notes": "Target throttle 3.2-3.6 degrees. Never reset the Bellagio TPS electronically.",
+      "tps": "PF3C",
+      "notes": "CARC frame using IAW 5AM (OEM MG978368 / IAW 5AM.C8) with a non-linear PF3C TPS - the only CARC model fitted with PF3C. Target throttle 3.2-3.6 degrees. Never reset the Bellagio TPS electronically; set manually with a voltmeter.",
       "confidence": "documented",
       "label": "Bellagio 940 (2007-2013)",
       "can": {}
@@ -4207,6 +4379,24 @@
       "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Breva 1100 ABS (2006-2011)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Breva 1200",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "Breva 1200",
+      "year_from": 2007,
+      "year_to": 2011,
+      "ecu": "5am",
+      "displacement": "1151",
+      "tps": "PF1C",
+      "notes": "CARC frame, 2-valve 1151 cc (distinct from the 1200 Sport / Breva 1200 Sport trim). Target throttle 4.6-4.8 degrees. PF1C linear throttle body supports the electronic TPS reset.",
+      "confidence": "documented",
+      "label": "Breva 1200 (2007-2011)",
       "can": {}
      }
     ]
@@ -5627,14 +5817,14 @@
      {
       "make": "Moto Guzzi",
       "model": "California Aluminium",
-      "year_from": 1997,
-      "year_to": 2001,
-      "ecu": "15m",
+      "year_from": 2003,
+      "year_to": 2005,
+      "ecu": "15rc",
       "displacement": "1064",
       "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "notes": "Closed-loop Euro 2 1064 cc California with IAW 15RC and PF3C TPS (per factory brochure/manual). Set the TPS manually with a voltmeter - do not use an electronic reset. Check the ECU label on early non-catalysed 2002/2003 Aluminium units, some of which carried 15M.",
       "confidence": "documented",
-      "label": "California Aluminium (1997-2001)",
+      "label": "California Aluminium (2003-2005)",
       "can": {}
      }
     ]
@@ -5649,7 +5839,7 @@
       "year_to": 2012,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
+      "tps": "PF3C",
       "notes": "Target throttle 3.2-3.6 degrees. Set manually, not electronically.",
       "confidence": "documented",
       "label": "California Classic (2006-2012)",
@@ -5668,7 +5858,7 @@
       "ecu": "15m",
       "displacement": "1064",
       "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "notes": "TPS is set mechanically with a voltmeter - no electronic reset. Very early EV frames (up to KD 115 749) carried P8 before moving to 15M; confirm on the ECU label.",
       "confidence": "documented",
       "label": "California EV (1997-2001)",
       "can": {}
@@ -5698,7 +5888,7 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
+      "tps": "PF3C",
       "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
       "confidence": "documented",
       "label": "California EV Touring (2002-2005)",
@@ -5713,13 +5903,13 @@
       "make": "Moto Guzzi",
       "model": "California III i.e.",
       "year_from": 1993,
-      "year_to": 1997,
+      "year_to": 1993,
       "ecu": "p8",
-      "displacement": "1064",
+      "displacement": "949",
       "tps": "PF09",
-      "notes": "Pre-OBD Marelli P8.",
+      "notes": "Final-year California III i.e. (948.8 cc, 88x78 mm) on Marelli P8; replaced by the 1064 cc California 1100 i.e. for 1994.",
       "confidence": "inferred",
-      "label": "California III i.e. (1993-1997)",
+      "label": "California III i.e. (1993-1993)",
       "can": {}
      },
      {
@@ -5728,9 +5918,9 @@
       "year_from": 1990,
       "year_to": 1992,
       "ecu": "p7",
-      "displacement": "",
-      "tps": "",
-      "notes": "Weber-Marelli IAW 04W / P7 EPROM injection.",
+      "displacement": "949",
+      "tps": "PF09",
+      "notes": "Weber-Marelli IAW 04W / P7 EPROM injection (948.8 cc, 88x78 mm). TPS is set mechanically.",
       "confidence": "inferred",
       "label": "California III i.e. (1990-1992)",
       "can": {}
@@ -5796,7 +5986,7 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
+      "tps": "PF3C",
       "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
       "confidence": "documented",
       "label": "California Special Sport (2002-2005)",
@@ -5827,7 +6017,7 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
+      "tps": "PF3C",
       "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
       "confidence": "documented",
       "label": "California Stone (2002-2005)",
@@ -5859,14 +6049,14 @@
      {
       "make": "Moto Guzzi",
       "model": "California Titanium",
-      "year_from": 1997,
-      "year_to": 2001,
-      "ecu": "15m",
+      "year_from": 2003,
+      "year_to": 2005,
+      "ecu": "15rc",
       "displacement": "1064",
       "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "notes": "Closed-loop Euro 2 1064 cc California with IAW 15RC and PF3C TPS (per factory brochure/manual). Set the TPS manually with a voltmeter - do not use an electronic reset. Check the ECU label on early non-catalysed 2002/2003 Aluminium units, some of which carried 15M.",
       "confidence": "documented",
-      "label": "California Titanium (1997-2001)",
+      "label": "California Titanium (2003-2005)",
       "can": {}
      }
     ]
@@ -5881,7 +6071,7 @@
       "year_to": 2012,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
+      "tps": "PF3C",
       "notes": "Target throttle 3.2-3.6 degrees. Set manually, not electronically.",
       "confidence": "documented",
       "label": "California Vintage (2006-2012)",
@@ -6003,14 +6193,27 @@
      {
       "make": "Moto Guzzi",
       "model": "Daytona 1000",
-      "year_from": 1992,
-      "year_to": 1997,
+      "year_from": 1993,
+      "year_to": 1995,
       "ecu": "p8",
       "displacement": "992",
       "tps": "PF09",
-      "notes": "Pre-OBD Marelli P8. Fitment only; physical diagnostics are unavailable.",
+      "notes": "Pre-OBD Marelli P8 (1993-1995; pre-1993 units used P7). Fitment only; physical diagnostics are unavailable.",
       "confidence": "inferred",
-      "label": "Daytona 1000 (1992-1997)",
+      "label": "Daytona 1000 (1993-1995)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "Daytona 1000",
+      "year_from": 1992,
+      "year_to": 1992,
+      "ecu": "p7",
+      "displacement": "992",
+      "tps": "PF09",
+      "notes": "Early pre-1993 Daytona 1000 on Weber-Marelli P7 (1993-1995 moved to P8). TPS is set mechanically.",
+      "confidence": "inferred",
+      "label": "Daytona 1000 (1992-1992)",
       "can": {}
      }
     ]
@@ -6061,8 +6264,8 @@
       "year_to": 2001,
       "ecu": "16m",
       "displacement": "992",
-      "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "tps": "PF09",
+      "notes": "Non-linear PF09 TPS is set mechanically with a voltmeter - no electronic reset.",
       "confidence": "documented",
       "label": "Daytona RS (1996-2001)",
       "can": {}
@@ -9646,8 +9849,8 @@
       "year_to": 2016,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF3C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+      "tps": "PF2C",
+      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Griso 1200 8V (2007-2016)",
       "can": {}
@@ -9884,6 +10087,24 @@
       "notes": "Marelli MIU1 E3.",
       "confidence": "unknown",
       "label": "LX / S 125-150 i.e. (2009-2014)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "MGS-01 Corsa",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "MGS-01 Corsa",
+      "year_from": 2004,
+      "year_to": 2011,
+      "ecu": "15m",
+      "displacement": "1225",
+      "tps": "PF09",
+      "notes": "Track-only 1225 cc (100x78 mm) 4-valve-per-cylinder model fitted with IAW 15M and non-linear PF09 TPS. Set TPS mechanically.",
+      "confidence": "inferred",
+      "label": "MGS-01 Corsa (2004-2011)",
       "can": {}
      }
     ]
@@ -10672,13 +10893,26 @@
       "make": "Moto Guzzi",
       "model": "Nevada Anniversario 750",
       "year_from": 2010,
-      "year_to": 2012,
+      "year_to": 2011,
       "ecu": "15rc",
       "displacement": "744",
       "tps": "PF1C/00",
-      "notes": "",
+      "notes": "Twin throttle body (2010-2011; 2012+ single-TB update moved to MIU G3).",
       "confidence": "documented",
-      "label": "Nevada Anniversario 750 (2010-2012)",
+      "label": "Nevada Anniversario 750 (2010-2011)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "Nevada Anniversario 750",
+      "year_from": 2012,
+      "year_to": 2013,
+      "ecu": "miug3",
+      "displacement": "744",
+      "tps": "integrated",
+      "notes": "2012+ single-throttle-body update on K-Line MIU G3. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+      "confidence": "documented",
+      "label": "Nevada Anniversario 750 (2012-2013)",
       "can": {}
      }
     ]
@@ -10690,13 +10924,26 @@
       "make": "Moto Guzzi",
       "model": "Nevada Classic 750",
       "year_from": 2004,
-      "year_to": 2012,
+      "year_to": 2011,
       "ecu": "15rc",
       "displacement": "744",
       "tps": "PF1C/00",
-      "notes": "Target throttle about 3.6 degrees.",
+      "notes": "Twin throttle body (2004-2011; 2012+ single-TB update moved to MIU G3). Target throttle about 3.6 degrees.",
       "confidence": "documented",
-      "label": "Nevada Classic 750 (2004-2012)",
+      "label": "Nevada Classic 750 (2004-2011)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "Nevada Classic 750",
+      "year_from": 2012,
+      "year_to": 2016,
+      "ecu": "miug3",
+      "displacement": "744",
+      "tps": "integrated",
+      "notes": "2012+ single-throttle-body update on K-Line MIU G3. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+      "confidence": "documented",
+      "label": "Nevada Classic 750 (2012-2016)",
       "can": {}
      }
     ]
@@ -10984,8 +11231,8 @@
       "year_to": 2016,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF3C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+      "tps": "PF2C",
+      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Norge 1200 GT 8V (2010-2016)",
       "can": {}
@@ -10998,14 +11245,14 @@
      {
       "make": "Moto Guzzi",
       "model": "Norge 1200 GTL",
-      "year_from": 2010,
-      "year_to": 2016,
+      "year_from": 2006,
+      "year_to": 2009,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF3C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+      "tps": "PF1C",
+      "notes": "CARC frame, 2-valve 1151 cc touring trim (succeeded by the 4-valve-per-cylinder Norge 1200 GT 8V from 2010). Target throttle 4.6-4.8 degrees. PF1C linear throttle body supports the electronic TPS reset.",
       "confidence": "documented",
-      "label": "Norge 1200 GTL (2010-2016)",
+      "label": "Norge 1200 GTL (2006-2009)",
       "can": {}
      }
     ]
@@ -11042,6 +11289,42 @@
       "notes": "Marelli MBC1. The bundled MBC1_Nuda_900_V1.00 definition states its addresses are based on BIN 00268L63/8543645 and names the Nuda 900 in its description; it is the mirror's own Husqvarna MBC1 file, not an adaptation.",
       "confidence": "documented",
       "label": "Nuda 900 (2011-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "PCX 150 ABS (30400-K97G-N31)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "PCX 150 ABS (30400-K97G-N31)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103470000, cal rev 0F01, slot 0x1C354). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "PCX 150 ABS (30400-K97G-N31) (2018-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "PCX 150 CBS (30400-K97G-N01)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "PCX 150 CBS (30400-K97G-N01)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "150",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0102C70000, cal rev 0F01, slot 0x1C33C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "PCX 150 CBS (30400-K97G-N01) (2018-2020)",
       "can": {}
      }
     ]
@@ -11155,14 +11438,27 @@
      {
       "make": "Moto Guzzi",
       "model": "Quota 1000",
-      "year_from": 1992,
+      "year_from": 1993,
       "year_to": 1997,
       "ecu": "p8",
-      "displacement": "992",
+      "displacement": "949",
       "tps": "PF09",
-      "notes": "Pre-OBD Marelli P8. Fitment only; physical diagnostics are unavailable.",
+      "notes": "Pre-OBD Marelli P8 (948.8 cc, 88x78 mm; pre-1993 units used P7). Fitment only; physical diagnostics are unavailable.",
       "confidence": "inferred",
-      "label": "Quota 1000 (1992-1997)",
+      "label": "Quota 1000 (1993-1997)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "Quota 1000",
+      "year_from": 1992,
+      "year_to": 1992,
+      "ecu": "p7",
+      "displacement": "949",
+      "tps": "PF09",
+      "notes": "Early pre-1993 Quota 1000 (948.8 cc, 88x78 mm) on Weber-Marelli P7 (1993-1997 moved to P8). TPS is set mechanically.",
+      "confidence": "inferred",
+      "label": "Quota 1000 (1992-1992)",
       "can": {}
      }
     ]
@@ -11177,8 +11473,8 @@
       "year_to": 2001,
       "ecu": "15m",
       "displacement": "1064",
-      "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "tps": "PF10",
+      "notes": "Non-linear PF10 TPS is set mechanically with a voltmeter - no electronic reset.",
       "confidence": "documented",
       "label": "Quota 1100 ES (1998-2001)",
       "can": {}
@@ -11942,6 +12238,24 @@
     ]
    },
    {
+    "model": "Stelvio",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "Stelvio",
+      "year_from": 2024,
+      "year_to": 2026,
+      "ecu": "11mp",
+      "displacement": "1042",
+      "tps": "ride-by-wire",
+      "notes": "1042 cc V100-based Stelvio (distinct from the 2008-2016 1151 cc CARC Stelvio 1200). Fitted with Marelli 11MP ride-by-wire (confirm against the ECU label). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "Stelvio (2024-2026)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Stelvio 1200",
     "variants": [
      {
@@ -11951,28 +12265,10 @@
       "year_to": 2011,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF1C/PF2C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset.",
+      "tps": "PF2C",
+      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Stelvio 1200 (2008-2011)",
-      "can": {}
-     }
-    ]
-   },
-   {
-    "model": "Stelvio 1200 (2024)",
-    "variants": [
-     {
-      "make": "Moto Guzzi",
-      "model": "Stelvio 1200 (2024)",
-      "year_from": 2024,
-      "year_to": 2026,
-      "ecu": "11mp",
-      "displacement": "1042",
-      "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. ECU family not confirmed.",
-      "confidence": "inferred",
-      "label": "Stelvio 1200 (2024) (2024-2026)",
       "can": {}
      }
     ]
@@ -11987,8 +12283,8 @@
       "year_to": 2016,
       "ecu": "5am",
       "displacement": "1151",
-      "tps": "PF3C",
-      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+      "tps": "PF2C",
+      "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Stelvio 1200 8V NTX (2011-2016)",
       "can": {}
@@ -12787,8 +13083,8 @@
       "year_to": 2001,
       "ecu": "16m",
       "displacement": "992",
-      "tps": "PF3C",
-      "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+      "tps": "PF09",
+      "notes": "Non-linear PF09 TPS is set mechanically with a voltmeter - no electronic reset.",
       "confidence": "documented",
       "label": "V10 Centauro (1997-2001)",
       "can": {}
@@ -12806,7 +13102,7 @@
       "ecu": "11mp",
       "displacement": "1042",
       "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. Liquid-cooled compact block; ECU family not confirmed.",
+      "notes": "CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
       "label": "V100 Mandello (2022-2026)",
       "can": {}
@@ -12824,7 +13120,7 @@
       "ecu": "11mp",
       "displacement": "1042",
       "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. Liquid-cooled compact block; ECU family not confirmed.",
+      "notes": "CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
       "label": "V100 Mandello S (2022-2026)",
       "can": {}
@@ -12841,8 +13137,8 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
-      "notes": "",
+      "tps": "PF3C",
+      "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
       "confidence": "documented",
       "label": "V11 Ballabio (2003-2005)",
       "can": {}
@@ -12859,8 +13155,8 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
-      "notes": "",
+      "tps": "PF3C",
+      "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
       "confidence": "documented",
       "label": "V11 Cafe Sport (2003-2005)",
       "can": {}
@@ -12877,8 +13173,8 @@
       "year_to": 2005,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
-      "notes": "",
+      "tps": "PF3C",
+      "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
       "confidence": "documented",
       "label": "V11 Coppa Italia (2003-2005)",
       "can": {}
@@ -12908,8 +13204,8 @@
       "year_to": 2006,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
-      "notes": "Closed loop (CAT models).",
+      "tps": "PF3C",
+      "notes": "Closed loop (CAT models). Non-linear PF3C TPS - set manually, never electronically.",
       "confidence": "documented",
       "label": "V11 Le Mans (2002-2006)",
       "can": {}
@@ -12957,8 +13253,8 @@
       "year_to": 2006,
       "ecu": "15rc",
       "displacement": "1064",
-      "tps": "PF1C/00",
-      "notes": "Closed loop with a lambda sensor in the crossover. A piggyback fuel module is trimmed back out below ~4000 rpm.",
+      "tps": "PF3C",
+      "notes": "Closed loop with a lambda sensor in the crossover. A piggyback fuel module is trimmed back out below ~4000 rpm. Non-linear PF3C TPS - set manually, never electronically.",
       "confidence": "documented",
       "label": "V11 Sport (2002-2006)",
       "can": {}
@@ -12990,13 +13286,26 @@
       "make": "Moto Guzzi",
       "model": "V7 850 Special",
       "year_from": 2021,
-      "year_to": 2026,
+      "year_to": 2024,
       "ecu": "miug4",
       "displacement": "853",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5 cable-throttle 853 cc (2025+ Euro 5+ moved to ride-by-wire 11MP). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
-      "label": "V7 850 Special (2021-2026)",
+      "label": "V7 850 Special (2021-2024)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "V7 850 Special",
+      "year_from": 2025,
+      "year_to": 2026,
+      "ecu": "11mp",
+      "displacement": "853",
+      "tps": "ride-by-wire",
+      "notes": "Euro 5+ 52 mm single-TB ride-by-wire update (replaces 2021-2024 cable-throttle MIU G4). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "V7 850 Special (2025-2026)",
       "can": {}
      }
     ]
@@ -13008,13 +13317,26 @@
       "make": "Moto Guzzi",
       "model": "V7 850 Stone",
       "year_from": 2021,
-      "year_to": 2026,
+      "year_to": 2024,
       "ecu": "miug4",
       "displacement": "853",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5 cable-throttle 853 cc (2025+ Euro 5+ moved to ride-by-wire 11MP). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
-      "label": "V7 850 Stone (2021-2026)",
+      "label": "V7 850 Stone (2021-2024)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "V7 850 Stone",
+      "year_from": 2025,
+      "year_to": 2026,
+      "ecu": "11mp",
+      "displacement": "853",
+      "tps": "ride-by-wire",
+      "notes": "Euro 5+ 52 mm single-TB ride-by-wire update (replaces 2021-2024 cable-throttle MIU G4). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "V7 850 Stone (2025-2026)",
       "can": {}
      }
     ]
@@ -13136,9 +13458,9 @@
       "year_from": 2017,
       "year_to": 2020,
       "ecu": "miug3",
-      "displacement": "",
-      "tps": "",
-      "notes": "MIU G3 calibration variant corresponding to MIUG3_Guzzi_V7_III_V1.00.xdf.",
+      "displacement": "744",
+      "tps": "integrated",
+      "notes": "Generic V7 III Euro 4 calibration row matching the bundled MIUG3_MotoGuzzi_V7III_V1.15.xdf definition label. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "inferred",
       "label": "V7 III (MIU G3) (2017-2020)",
       "can": {}
@@ -13153,10 +13475,10 @@
       "model": "V7 III Carbon",
       "year_from": 2018,
       "year_to": 2020,
-      "ecu": "miug4",
+      "ecu": "miug3",
       "displacement": "744",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "inferred",
       "label": "V7 III Carbon (2018-2020)",
       "can": {}
@@ -13171,10 +13493,10 @@
       "model": "V7 III Racer",
       "year_from": 2017,
       "year_to": 2020,
-      "ecu": "miug4",
+      "ecu": "miug3",
       "displacement": "744",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "inferred",
       "label": "V7 III Racer (2017-2020)",
       "can": {}
@@ -13189,10 +13511,10 @@
       "model": "V7 III Special",
       "year_from": 2017,
       "year_to": 2020,
-      "ecu": "miug4",
+      "ecu": "miug3",
       "displacement": "744",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "inferred",
       "label": "V7 III Special (2017-2020)",
       "can": {}
@@ -13207,10 +13529,10 @@
       "model": "V7 III Stone",
       "year_from": 2017,
       "year_to": 2020,
-      "ecu": "miug4",
+      "ecu": "miug3",
       "displacement": "744",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "inferred",
       "label": "V7 III Stone (2017-2020)",
       "can": {}
@@ -13267,6 +13589,24 @@
     ]
    },
    {
+    "model": "V7 Sport",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "V7 Sport",
+      "year_from": 2025,
+      "year_to": 2026,
+      "ecu": "11mp",
+      "displacement": "853",
+      "tps": "ride-by-wire",
+      "notes": "Euro 5+ 52 mm single-TB ride-by-wire V7 Sport (853 cc, Marelli 11MP, 6-axis IMU). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "V7 Sport (2025-2026)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "V7 Stone",
     "variants": [
      {
@@ -13290,14 +13630,14 @@
      {
       "make": "Moto Guzzi",
       "model": "V85 Strada",
-      "year_from": 2023,
+      "year_from": 2024,
       "year_to": 2026,
       "ecu": "11mp",
       "displacement": "853",
       "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5+ VVT ride-by-wire (introduced for MY2024). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
-      "label": "V85 Strada (2023-2026)",
+      "label": "V85 Strada (2024-2026)",
       "can": {}
      }
     ]
@@ -13309,26 +13649,26 @@
       "make": "Moto Guzzi",
       "model": "V85 TT",
       "year_from": 2019,
-      "year_to": 2021,
+      "year_to": 2020,
       "ecu": "7sm",
       "displacement": "853",
       "tps": "ride-by-wire",
-      "notes": "Ride-by-wire. Handle self-learning must be followed immediately by throttle self-learning. No CO trim. Sources disagree on where the V85 TT moves to the CAN-based 11MP - confirm against the ECU label before trusting the transport.",
+      "notes": "Euro 4 ride-by-wire (IAW 7SM / 7SM2). Handle self-learning must be followed immediately by throttle self-learning. No CO trim. Some transitional 2021-titled bikes (especially outside the EU) are still Euro 4 7SM - confirm against the ECU label.",
       "confidence": "inferred",
-      "label": "V85 TT (2019-2021)",
+      "label": "V85 TT (2019-2020)",
       "can": {}
      },
      {
       "make": "Moto Guzzi",
       "model": "V85 TT",
-      "year_from": 2022,
+      "year_from": 2021,
       "year_to": 2026,
       "ecu": "11mp",
       "displacement": "853",
       "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5 (2021-2023) and Euro 5+ VVT (2024-2026) ride-by-wire. Confirm against the ECU label on transitional 2021 units. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
-      "label": "V85 TT (2022-2026)",
+      "label": "V85 TT (2021-2026)",
       "can": {}
      }
     ]
@@ -13339,14 +13679,27 @@
      {
       "make": "Moto Guzzi",
       "model": "V85 TT Travel",
-      "year_from": 2020,
+      "year_from": 2021,
       "year_to": 2026,
       "ecu": "11mp",
       "displacement": "853",
       "tps": "ride-by-wire",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5 (2021-2023) and Euro 5+ VVT (2024-2026) ride-by-wire (2020 launch year was Euro 4 7SM). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
-      "label": "V85 TT Travel (2020-2026)",
+      "label": "V85 TT Travel (2021-2026)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "V85 TT Travel",
+      "year_from": 2020,
+      "year_to": 2020,
+      "ecu": "7sm",
+      "displacement": "853",
+      "tps": "ride-by-wire",
+      "notes": "Euro 4 launch year (IAW 7SM / 7SM2; 2021+ Euro 5 moved to 11MP). Handle self-learning must be followed immediately by throttle self-learning. Confirm on the ECU label.",
+      "confidence": "inferred",
+      "label": "V85 TT Travel (2020-2020)",
       "can": {}
      }
     ]
@@ -13358,13 +13711,26 @@
       "make": "Moto Guzzi",
       "model": "V9 Bobber",
       "year_from": 2016,
-      "year_to": 2021,
+      "year_to": 2020,
       "ecu": "miug3",
       "displacement": "853",
       "tps": "integrated",
-      "notes": "Single throttle body. Uses throttle self-learning, not a TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+      "notes": "Euro 4 (2016-2020; 2021+ Euro 5 moved to MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "documented",
-      "label": "V9 Bobber (2016-2021)",
+      "label": "V9 Bobber (2016-2020)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "V9 Bobber",
+      "year_from": 2021,
+      "year_to": 2025,
+      "ecu": "miug4",
+      "displacement": "853",
+      "tps": "integrated",
+      "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "V9 Bobber (2021-2025)",
       "can": {}
      }
     ]
@@ -13380,7 +13746,7 @@
       "ecu": "miug4",
       "displacement": "853",
       "tps": "integrated",
-      "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+      "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
       "confidence": "inferred",
       "label": "V9 Bobber Centenario (2021-2023)",
       "can": {}
@@ -13394,13 +13760,26 @@
       "make": "Moto Guzzi",
       "model": "V9 Roamer",
       "year_from": 2016,
-      "year_to": 2021,
+      "year_to": 2020,
       "ecu": "miug3",
       "displacement": "853",
       "tps": "integrated",
-      "notes": "Single throttle body. Uses throttle self-learning, not a TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+      "notes": "Euro 4 (2016-2020; 2021+ Euro 5 moved to MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
       "confidence": "documented",
-      "label": "V9 Roamer (2016-2021)",
+      "label": "V9 Roamer (2016-2020)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "V9 Roamer",
+      "year_from": 2021,
+      "year_to": 2025,
+      "ecu": "miug4",
+      "displacement": "853",
+      "tps": "integrated",
+      "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+      "confidence": "inferred",
+      "label": "V9 Roamer (2021-2025)",
       "can": {}
      }
     ]
@@ -13774,6 +14153,24 @@
       "notes": "WRT Garage lists Indonesian Vario 125 Techno FI 2012-2015 with Keihin 38770-KZR-601 and fast-init K-Line. Source framing differs from this implementation. Source-based read-only diagnostic attempt, not confirmation of ECU, supported tables, readings or physical compatibility. Verify market and ECU label. Synthetic tests only; no memory reading or programming.",
       "confidence": "unknown",
       "label": "Vario 125 Techno FI (2012-2015)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Vario 125 eSP (30400-K60R-B71)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Vario 125 eSP (30400-K60R-B71)",
+      "year_from": 2018,
+      "year_to": 2022,
+      "ecu": "honda_shindengen_offline",
+      "displacement": "125",
+      "tps": "",
+      "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103090000, cal rev 0F01, slot 0x1BF70). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 29x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Vario 125 eSP (30400-K60R-B71) (2018-2022)",
       "can": {}
      }
     ]
@@ -15225,14 +15622,14 @@
    {
     "make": "Moto Guzzi",
     "model": "Daytona 1000",
-    "year_from": 1992,
-    "year_to": 1997,
+    "year_from": 1993,
+    "year_to": 1995,
     "ecu": "p8"
    },
    {
     "make": "Moto Guzzi",
     "model": "Quota 1000",
-    "year_from": 1992,
+    "year_from": 1993,
     "year_to": 1997,
     "ecu": "p8"
    },
@@ -15240,7 +15637,7 @@
     "make": "Moto Guzzi",
     "model": "California III i.e.",
     "year_from": 1993,
-    "year_to": 1997,
+    "year_to": 1993,
     "ecu": "p8"
    },
    {
@@ -15323,16 +15720,16 @@
    {
     "make": "Moto Guzzi",
     "model": "California Aluminium",
-    "year_from": 1997,
-    "year_to": 2001,
-    "ecu": "15m"
+    "year_from": 2003,
+    "year_to": 2005,
+    "ecu": "15rc"
    },
    {
     "make": "Moto Guzzi",
     "model": "California Titanium",
-    "year_from": 1997,
-    "year_to": 2001,
-    "ecu": "15m"
+    "year_from": 2003,
+    "year_to": 2005,
+    "ecu": "15rc"
    },
    {
     "make": "Moto Guzzi",
@@ -15450,14 +15847,14 @@
     "make": "Moto Guzzi",
     "model": "Nevada Classic 750",
     "year_from": 2004,
-    "year_to": 2012,
+    "year_to": 2011,
     "ecu": "15rc"
    },
    {
     "make": "Moto Guzzi",
     "model": "Nevada Anniversario 750",
     "year_from": 2010,
-    "year_to": 2012,
+    "year_to": 2011,
     "ecu": "15rc"
    },
    {
@@ -15486,7 +15883,7 @@
     "model": "Bellagio 940",
     "year_from": 2007,
     "year_to": 2013,
-    "ecu": "15rc"
+    "ecu": "5am"
    },
    {
     "make": "Moto Guzzi",
@@ -15506,6 +15903,13 @@
     "make": "Moto Guzzi",
     "model": "Breva 1100 ABS",
     "year_from": 2006,
+    "year_to": 2011,
+    "ecu": "5am"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Breva 1200",
+    "year_from": 2007,
     "year_to": 2011,
     "ecu": "5am"
    },
@@ -15561,8 +15965,8 @@
    {
     "make": "Moto Guzzi",
     "model": "Norge 1200 GTL",
-    "year_from": 2010,
-    "year_to": 2016,
+    "year_from": 2006,
+    "year_to": 2009,
     "ecu": "5am"
    },
    {
@@ -15646,14 +16050,14 @@
     "make": "Moto Guzzi",
     "model": "V9 Bobber",
     "year_from": 2016,
-    "year_to": 2021,
+    "year_to": 2020,
     "ecu": "miug3"
    },
    {
     "make": "Moto Guzzi",
     "model": "V9 Roamer",
     "year_from": 2016,
-    "year_to": 2021,
+    "year_to": 2020,
     "ecu": "miug3"
    },
    {
@@ -15695,7 +16099,7 @@
     "make": "Moto Guzzi",
     "model": "V85 TT",
     "year_from": 2019,
-    "year_to": 2021,
+    "year_to": 2020,
     "ecu": "7sm"
    },
    {
@@ -15703,41 +16107,41 @@
     "model": "V7 III Stone",
     "year_from": 2017,
     "year_to": 2020,
-    "ecu": "miug4"
+    "ecu": "miug3"
    },
    {
     "make": "Moto Guzzi",
     "model": "V7 III Special",
     "year_from": 2017,
     "year_to": 2020,
-    "ecu": "miug4"
+    "ecu": "miug3"
    },
    {
     "make": "Moto Guzzi",
     "model": "V7 III Racer",
     "year_from": 2017,
     "year_to": 2020,
-    "ecu": "miug4"
+    "ecu": "miug3"
    },
    {
     "make": "Moto Guzzi",
     "model": "V7 III Carbon",
     "year_from": 2018,
     "year_to": 2020,
-    "ecu": "miug4"
+    "ecu": "miug3"
    },
    {
     "make": "Moto Guzzi",
     "model": "V7 850 Stone",
     "year_from": 2021,
-    "year_to": 2026,
+    "year_to": 2024,
     "ecu": "miug4"
    },
    {
     "make": "Moto Guzzi",
     "model": "V7 850 Special",
     "year_from": 2021,
-    "year_to": 2026,
+    "year_to": 2024,
     "ecu": "miug4"
    },
    {
@@ -15750,21 +16154,21 @@
    {
     "make": "Moto Guzzi",
     "model": "V85 TT",
-    "year_from": 2022,
+    "year_from": 2021,
     "year_to": 2026,
     "ecu": "11mp"
    },
    {
     "make": "Moto Guzzi",
     "model": "V85 TT Travel",
-    "year_from": 2020,
+    "year_from": 2021,
     "year_to": 2026,
     "ecu": "11mp"
    },
    {
     "make": "Moto Guzzi",
     "model": "V85 Strada",
-    "year_from": 2023,
+    "year_from": 2024,
     "year_to": 2026,
     "ecu": "11mp"
    },
@@ -15784,7 +16188,7 @@
    },
    {
     "make": "Moto Guzzi",
-    "model": "Stelvio 1200 (2024)",
+    "model": "Stelvio",
     "year_from": 2024,
     "year_to": 2026,
     "ecu": "11mp"
@@ -19116,17 +19520,87 @@
    },
    {
     "make": "Moto Guzzi",
-    "model": "1000 S i.e.",
-    "year_from": 1990,
-    "year_to": 1993,
-    "ecu": "p7"
-   },
-   {
-    "make": "Moto Guzzi",
     "model": "V7 III (MIU G3)",
     "year_from": 2017,
     "year_to": 2020,
     "ecu": "miug3"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Daytona 1000",
+    "year_from": 1992,
+    "year_to": 1992,
+    "ecu": "p7"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Quota 1000",
+    "year_from": 1992,
+    "year_to": 1992,
+    "ecu": "p7"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "MGS-01 Corsa",
+    "year_from": 2004,
+    "year_to": 2011,
+    "ecu": "15m"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Nevada Classic 750",
+    "year_from": 2012,
+    "year_to": 2016,
+    "ecu": "miug3"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Nevada Anniversario 750",
+    "year_from": 2012,
+    "year_to": 2013,
+    "ecu": "miug3"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V85 TT Travel",
+    "year_from": 2020,
+    "year_to": 2020,
+    "ecu": "7sm"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V9 Bobber",
+    "year_from": 2021,
+    "year_to": 2025,
+    "ecu": "miug4"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V9 Roamer",
+    "year_from": 2021,
+    "year_to": 2025,
+    "ecu": "miug4"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V7 850 Stone",
+    "year_from": 2025,
+    "year_to": 2026,
+    "ecu": "11mp"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V7 850 Special",
+    "year_from": 2025,
+    "year_to": 2026,
+    "ecu": "11mp"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V7 Sport",
+    "year_from": 2025,
+    "year_to": 2026,
+    "ecu": "11mp"
    },
    {
     "make": "Honda",
@@ -20051,6 +20525,62 @@
     "year_from": 2018,
     "year_to": 2018,
     "ecu": "delphi_mt05_kline_research"
+   },
+   {
+    "make": "Yamaha",
+    "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+    "year_from": 2020,
+    "year_to": 2024,
+    "ecu": "yamaha_denso_rh850_offline"
+   },
+   {
+    "make": "Yamaha",
+    "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+    "year_from": 2021,
+    "year_to": 2024,
+    "ecu": "yamaha_denso_rh850_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N01)",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N11)",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "BeAT 110 eSP (30400-K1A-N12)",
+    "year_from": 2021,
+    "year_to": 2023,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "PCX 150 CBS (30400-K97G-N01)",
+    "year_from": 2018,
+    "year_to": 2020,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "PCX 150 ABS (30400-K97G-N31)",
+    "year_from": 2018,
+    "year_to": 2020,
+    "ecu": "honda_shindengen_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Vario 125 eSP (30400-K60R-B71)",
+    "year_from": 2018,
+    "year_to": 2022,
+    "ecu": "honda_shindengen_offline"
    }
   ],
   "ecus": [
@@ -20060,15 +20590,15 @@
     "display_name": "Magneti Marelli 11MP (CAN)",
     "transport": "can",
     "confidence": "unknown",
-    "years": "2019-2026",
-    "notes": "Moto Guzzi V85 TT Euro 5, V100 and later applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+    "years": "2021-2026",
+    "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
      "Moto Guzzi Euro 5 service-station manuals: IAW 11MP application and diagnostic-tool procedures",
      "Diagcode Piaggio Group 11MP coverage: operation existence only; no wire definitions",
      "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list for 11MP HW002, Euro5 CAN; commercial claims only, no wire bytes)",
-     "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+     "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
     ],
     "memory": {
      "image_size": null,
@@ -20108,8 +20638,8 @@
     "display_name": "Magneti Marelli IAW 15M",
     "transport": "kline",
     "confidence": "inferred",
-    "years": "1997-2002",
-    "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and LeMans up to 2002. Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
+    "years": "1997-2011",
+    "notes": "California 1997-2001 (EV, Jackal, Stone, Special), Quota 1100 ES, V11 Sport and Le Mans up to 2002, and the track-only MGS-01 Corsa (2004-2011). (Catalysed 2003-2005 California Aluminium/Titanium moved to 15RC.) Open loop on most images; the TPS is set mechanically with a voltmeter. ScanST and GuzziDiag/IAWDiag establish motorcycle applicability and the existence of CO trim, but the deep search found no public diagnostic initialization, frame transcript, identifier table, DTC payload, or control request. The former sibling-KWP guesses have been withdrawn: physical use and every diagnostic capability are blocked rather than asking an owner to characterize the ECU.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -20213,8 +20743,8 @@
     "display_name": "Magneti Marelli IAW 16M",
     "transport": "kline",
     "confidence": "documented",
-    "years": "1996-2001",
-    "notes": "Sport 1100, V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family, the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract.",
+    "years": "1995-2001",
+    "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@927ef5c, MIT, Ducati 748/916/996), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads and can experience a torn read if the ECU updates between MSB and LSB (IAW-16M-Diag re-reads the MSB to detect rollover). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against.",
     "capabilities": [
      "dtc_read",
      "identify",
@@ -20451,7 +20981,7 @@
     "transport": "kline",
     "confidence": "verified-capture",
     "years": "2005-2016",
-    "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 38 of the 79 answerable identifiers are served from shared zero slots and are marked dead. PF1C and PF2C throttle bodies support the electronic TPS reset; PF3C does not and must be set manually with a voltmeter. Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
+    "notes": "Fitted to every CARC-framed Moto Guzzi (Breva 850/1100/1200, Griso, Norge, 1200 Sport, Stelvio, and Bellagio 940). Parameter scalings below were decoded from a live K-Line capture of an IAW 5AM HW610 on a Moto Guzzi. 40 of the 79 answerable identifiers are served from shared zero slots and are marked dead (39 active live channels). PF1C and PF2C linear throttle bodies support the electronic TPS reset; the Bellagio 940's non-linear PF3C throttle body does not and must be set manually with a voltmeter (the safety gate refuses tps_reset when a PF3C/PF09/PF10 vehicle is selected). Established from the published GuzziDiag/IAWDiag changelogs (see docs/PRIOR_ART.md §8), not from a capture: Fast initialisation only. The service interval is reset from the dashboard, not over diagnostics, and the stepper test needs the engine running. EXPERIMENTAL bytes-only write builders (token-gated, no transport) for the documented sequence are in guzzionboard/iaw_5am_write.py (added 2026-11-04); The on-disk write_supported flag remains false; a matching reviewed source contract can now be explicitly authorized for stopped-engine flash programming in this session without requiring a GuzziOnBoard bench test.",
     "capabilities": [
      "actuators",
      "discover",
@@ -21478,7 +22008,7 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2013-2021",
-    "notes": "California 1400, Audace, Eldorado, MGX-21 and early V85 TT applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+    "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
     "capabilities": [
      "identify"
     ],
@@ -22414,6 +22944,40 @@
       "confidence": "unknown"
      }
     ]
+   },
+   {
+    "id": "harley_delphi_offline",
+    "family": "Harley-Delphi-Offline",
+    "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2005-2016 (verified corpus: J1850 32498-05/34245-10, CAN 41000057 cal_ver 617/621)",
+    "notes": "Offline checksum verifier/repairer, Centurion .ori container decoder/repacker, and bounded CAN BLK2 editor via `harley-delphi` / `POST /api/tools/harley-delphi` (docs/HARLEY_DELPHI_OFFLINE.md). Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN 168,189 B + 3 J1850 67,952 B; no customer files, VINs, or binaries bundled). Per-block big-endian 16-bit two's-complement byte sum `(stored + sum(bytes[2:])) & 0xFFFF == 0`, with outer BLK1 skipping nested BLK2; BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly read-only. Accepts raw CAN 160 KiB cal / 16 KiB BLK2 tune, raw J1850 64 KiB cal / 2 KiB-aligned BLK2 tune, and Centurion .ori (preserving header, VIN slot, config_low, config_mid, and page separators opaque and untouched). Bounded map editing (7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary) is gated to verified CAN cal_ver 617 (41000184F, 41000210C, FP3:15T1031900) and 621 (621SGH203-01); all other supported CAN/J1850 images are checksum-only. Excludes early 65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, and unverified 2017+ M8 layouts. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/a3250e460e1781b8f594e1b400e5a05058d23534 (GPL-3.0; no customer files bundled)",
+     "docs/HARLEY_DELPHI_OFFLINE.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 163840
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
    },
    {
     "id": "harley_j1850_harleydroid",
@@ -23714,6 +24278,40 @@
     ]
    },
    {
+    "id": "honda_shindengen_offline",
+    "family": "Honda-Shindengen-ACG",
+    "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2018-2023",
+    "notes": "Offline checksum verifier/repairer and bounded firmware-referenced table editor via `honda-shindengen` / `POST /api/tools/honda-shindengen` (docs/HONDA_SHINDENGEN.md). Covers 6 stock 30400-* dumps (none bundled): 256 KiB RH850 BeAT 110 eSP (`30400-K1A-N01`, `N11`, `N12`; `SH850T01R100_PV103`; 35x29 fuel/ignition) and 384 KiB V850 PCX 150 (`30400-K97G-N01` CBS, `N31` ABS; `SV850T06C121RV101`; 35x25) and Vario 125 eSP (`30400-K60R-B71`; 29x25). Checks `0xA5A5A5A5` at `0x10000`, bypass byte `0x10004 == 0x00`, `0x5A5A5A5A` at `len - 4`, and whole-image `sum32le[0..len) == 0`, updating only the unique 4-byte `u32le` compensating slot inside app flash (bootloader `[0x00000, 0x10000)` is read-only). Unregistered 256/384 KiB Shindengen dumps with a unique slot anchor are supported for checksum verification/repair only. Distinct from `honda_keihin`. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror; no binaries bundled)",
+     "docs/HONDA_SHINDENGEN.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 393216
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "honda_z125m_k0f",
     "family": "Z125M-K0F-A01",
     "display_name": "Honda Monkey 125 / Z125M Keihin K0F-A01 (offline tuning only)",
@@ -24909,8 +25507,8 @@
     "display_name": "Magneti Marelli MIU G3",
     "transport": "kline",
     "confidence": "inferred",
-    "years": "2012-2016",
-    "notes": "Single-throttle-body V7, V7 II and V9 applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting (not a generic throttle-learning guess) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
+    "years": "2012-2020",
+    "notes": "Single-throttle-body Nevada 750 (2012-2016), V7 (2012-2014), V7 II (2015-2017), V7 III (2017-2020, Euro 4) and V9 (2016-2020, Euro 4) applications. The official Piaggio MIU G3 technical-training presentation publishes the RLI, IOLI and RELI tables now recorded here. It does not publish payload widths, byte order, numeric scaling, K-Line initialization, addresses or identification layout. Therefore the known RLI channels are retained only as raw research definitions; physical use and all capabilities are unavailable. RELI 0x21 is explicitly TPS zero-position setting in the OEM training table (not a generic throttle-learning guess; note that GuzziDiag's written V7/V9 guide warns owners against running a 5AM-style TPS reset on MIU G3) and is recorded as a documented operation, but profile-level uncertainty keeps it disabled. IOLI 0x7E adaptation reset and RELI 0x24 P0611 buffer transfer are documented but omitted because their command payload/preconditions are not published.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -25215,8 +25813,8 @@
     "display_name": "Magneti Marelli MIU G4 (CAN)",
     "transport": "can",
     "confidence": "unknown",
-    "years": "2017-2021",
-    "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+    "years": "2021-2025",
+    "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -25225,7 +25823,7 @@
      "Diagcode Piaggio Group coverage: MIU G4 Euro 5 CAN operation existence only",
      "https://www.immo-tools.lt/site/files/failai/ASW-NEXT/MIUG4_UM.pdf (written internals: EEPROM M95640, flash 0x20000-0x7FFFF, DTC/TPS/adaptive services)",
      "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list, Euro5 CAN; commercial claims only)",
-     "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+     "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
     ],
     "memory": {
      "image_size": null,
@@ -25265,12 +25863,12 @@
     "display_name": "Magneti Marelli Weber-Marelli IAW P7",
     "transport": "kline",
     "confidence": "unknown",
-    "years": "1989-1993",
-    "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. and 1000 S i.e. Offline XDF map inspection and tuning plan builds are supported against socketed EPROM images; no validated live diagnostic capture is bundled, so physical sessions remain blocked.",
+    "years": "1990-1993",
+    "notes": "Early Weber-Marelli IAW 04W / P7 EPROM ECU fitted to Moto Guzzi California III i.e. (1990-1992) and early pre-1993 Daytona 1000 and Quota 1000 applications (the 1990-1993 1000 S was carbureted and had no factory P7 injection). Offline XDF map inspection is supported against socketed 16 KiB EPROM images (note base_offset -0xC000 in P7_GuzziDiag_16k_V1.26.xdf); no validated live diagnostic capture or in-image checksum rule is bundled, so physical sessions and checksum-backed offline builds remain blocked.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
-     "https://www.von-der-salierburg.de/download/GuzziDiag/xdf/P7_04W_V1_0.xdf.zip (PaulDaytona / GuzziDiag P7_04W XDF definition)",
+     "Bundled GuzziDiag P7_GuzziDiag_16k_V1.26.xdf (vendor/guzzidiag/xdf/P7_GuzziDiag_16k_V1.26.zip)",
      "GuzziTek ECU master list (2011)"
     ],
     "memory": {
@@ -26576,6 +27174,41 @@
     "parameters": []
    },
    {
+    "id": "yamaha_denso_rh850_offline",
+    "family": "Yamaha-Denso-RH850",
+    "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2020-2024",
+    "notes": "Offline inline-header editor via `yamaha-denso-rh850` / `POST /api/tools/yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Registered for Yamaha Aerox 155 VVA Connected `BBP-H594A-01` (STD, SW `3X30Y051`, HW `BBP1`) and `BBP-H594A-11` (ABS, SW `3X30Y061`, HW `BBP2`): 1 MiB padded readouts (768 KiB active `0x00000..0xBFFFF` + 256 KiB `0xFF` tail), Denso `PBL_RH_TMC_010B_S`. Verifies read-only PBL zero-sum (`sum32be[0x00000..0x10000) == 0`, `@0x0FFFC`), PBL boot stamps (`0xBF9F8`/`0xBF9FC`/`0xBFE00`/`0xBFF00`), entry pointer (`0xBFDE0`), and app/full-ROM sum (`sum32be[0x00000..0xBFE00) == 0x5AA55AA5`, `@0xBFBFC`, confirmed directly in RH850 routine `0x52BE0` / `0x5D276` and incremental `0x45A8E`/`0x46532`). Distinct from `yamaha_mt`. 10 candidate inline 3D maps (8 core fuel/ignition + 2 pressure); O2/lambda tables and unverified scalar limiter guesses excluded. `hardware_tested=false`.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT mirror)",
+     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (original dump provenance, no license declared; cited only, not bundled)",
+     "docs/YAMAHA_DENSO_RH850.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 1048576
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "yamaha_kline_research",
     "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
     "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
@@ -26598,7 +27231,7 @@
      "https://www.r1-forum.com/threads/can-bus-protocol.512553/ (SySt 2015+ R1/R1M hand reverse-engineering: 500 kbps, ~16 IDs, 0x260 brake pressures, 0x264 wheel speeds, lean angle in 5 deg steps ~100 Hz; forum-only, bot challenge - cited not vendored)",
      "https://github.com/DeziderMesko/motocan (2026 R9 Euro5 connector decode: 0x27C RPM/gear/TCS/PWR, 0x383 brake, 0x512 temps, 0x751 neutral, 0x756/0x765 wheel speeds, 0x758/0x759 throttle, 0x76D/0x76E cruise/PWR/display + candump captures and r9.dbc; corroborates/extends yamaha_r9_can.py)",
      "https://github.com/terrafirma2021/Yamaha-DataLogger/tree/d06a80aef95bf97d6e15eef1c1d851fde6cc4975 (ESP32-S3 Yamaha YDS K-Line 16040-baud broadcast: IMMO 0x3E burst, 5-byte frames [rpm*50, speed, error, coolant-30, sum-csum] + ELM327 mode-01 emulation; no license stated - treated as open per project policy, cited only)",
-     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. NOT bundled and NOT treated as editable: verify_yamaha_mt refuses both images (no software ID trailer), so no checksum path exists for this calibration - see catalog/in_image_checksum.json 'uncovered'."
+     "https://github.com/AutotronicCommunity/YAMAHA-AEROX-XDF--BIN/tree/e2a30fc3b9a166c59c922d68b55e3ea8a3b5198d (no license declared): two encrypted Aerox definitions + two 1 MiB images. Both definitions decrypt with NetworkDir/XDFDecrypt's built-in seed (guzzionboard/xdf_decrypt.py) into 36 named tables whose spans all fall inside the images, and both carry identical addresses. verify_yamaha_mt refuses both images (no software ID trailer; see catalog/in_image_checksum.json 'uncovered'). 2026-12-16 update: the distinct Denso RH850 checksum (sum32be[0x00000..0xBFE00) == 0x5AA55AA5 at 0xBFBFC + read-only PBL zero-sum at 0x0FFFC) is now solved and handled separately under yamaha_denso_rh850 / yamaha_denso_rh850_offline (docs/YAMAHA_DENSO_RH850.md); no binary is bundled."
     ],
     "memory": {
      "image_size": null,
@@ -26663,40 +27296,40 @@
   {
    "make": "Moto Guzzi",
    "model": "Daytona 1000",
-   "year_from": 1992,
-   "year_to": 1997,
+   "year_from": 1993,
+   "year_to": 1995,
    "ecu": "p8",
    "displacement": "992",
    "tps": "PF09",
-   "notes": "Pre-OBD Marelli P8. Fitment only; physical diagnostics are unavailable.",
+   "notes": "Pre-OBD Marelli P8 (1993-1995; pre-1993 units used P7). Fitment only; physical diagnostics are unavailable.",
    "confidence": "inferred",
-   "label": "Daytona 1000 (1992-1997)",
+   "label": "Daytona 1000 (1993-1995)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "Quota 1000",
-   "year_from": 1992,
+   "year_from": 1993,
    "year_to": 1997,
    "ecu": "p8",
-   "displacement": "992",
+   "displacement": "949",
    "tps": "PF09",
-   "notes": "Pre-OBD Marelli P8. Fitment only; physical diagnostics are unavailable.",
+   "notes": "Pre-OBD Marelli P8 (948.8 cc, 88x78 mm; pre-1993 units used P7). Fitment only; physical diagnostics are unavailable.",
    "confidence": "inferred",
-   "label": "Quota 1000 (1992-1997)",
+   "label": "Quota 1000 (1993-1997)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "California III i.e.",
    "year_from": 1993,
-   "year_to": 1997,
+   "year_to": 1993,
    "ecu": "p8",
-   "displacement": "1064",
+   "displacement": "949",
    "tps": "PF09",
-   "notes": "Pre-OBD Marelli P8.",
+   "notes": "Final-year California III i.e. (948.8 cc, 88x78 mm) on Marelli P8; replaced by the 1064 cc California 1100 i.e. for 1994.",
    "confidence": "inferred",
-   "label": "California III i.e. (1993-1997)",
+   "label": "California III i.e. (1993-1993)",
    "can": {}
   },
   {
@@ -26732,8 +27365,8 @@
    "year_to": 2001,
    "ecu": "16m",
    "displacement": "992",
-   "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "tps": "PF09",
+   "notes": "Non-linear PF09 TPS is set mechanically with a voltmeter - no electronic reset.",
    "confidence": "documented",
    "label": "Daytona RS (1996-2001)",
    "can": {}
@@ -26745,8 +27378,8 @@
    "year_to": 2001,
    "ecu": "16m",
    "displacement": "992",
-   "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "tps": "PF09",
+   "notes": "Non-linear PF09 TPS is set mechanically with a voltmeter - no electronic reset.",
    "confidence": "documented",
    "label": "V10 Centauro (1997-2001)",
    "can": {}
@@ -26759,7 +27392,7 @@
    "ecu": "15m",
    "displacement": "1064",
    "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "notes": "TPS is set mechanically with a voltmeter - no electronic reset. Very early EV frames (up to KD 115 749) carried P8 before moving to 15M; confirm on the ECU label.",
    "confidence": "documented",
    "label": "California EV (1997-2001)",
    "can": {}
@@ -26845,27 +27478,27 @@
   {
    "make": "Moto Guzzi",
    "model": "California Aluminium",
-   "year_from": 1997,
-   "year_to": 2001,
-   "ecu": "15m",
+   "year_from": 2003,
+   "year_to": 2005,
+   "ecu": "15rc",
    "displacement": "1064",
    "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "notes": "Closed-loop Euro 2 1064 cc California with IAW 15RC and PF3C TPS (per factory brochure/manual). Set the TPS manually with a voltmeter - do not use an electronic reset. Check the ECU label on early non-catalysed 2002/2003 Aluminium units, some of which carried 15M.",
    "confidence": "documented",
-   "label": "California Aluminium (1997-2001)",
+   "label": "California Aluminium (2003-2005)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "California Titanium",
-   "year_from": 1997,
-   "year_to": 2001,
-   "ecu": "15m",
+   "year_from": 2003,
+   "year_to": 2005,
+   "ecu": "15rc",
    "displacement": "1064",
    "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "notes": "Closed-loop Euro 2 1064 cc California with IAW 15RC and PF3C TPS (per factory brochure/manual). Set the TPS manually with a voltmeter - do not use an electronic reset. Check the ECU label on early non-catalysed 2002/2003 Aluminium units, some of which carried 15M.",
    "confidence": "documented",
-   "label": "California Titanium (1997-2001)",
+   "label": "California Titanium (2003-2005)",
    "can": {}
   },
   {
@@ -26875,8 +27508,8 @@
    "year_to": 2001,
    "ecu": "15m",
    "displacement": "1064",
-   "tps": "PF3C",
-   "notes": "TPS is set mechanically with a voltmeter - no electronic reset.",
+   "tps": "PF10",
+   "notes": "Non-linear PF10 TPS is set mechanically with a voltmeter - no electronic reset.",
    "confidence": "documented",
    "label": "Quota 1100 ES (1998-2001)",
    "can": {}
@@ -26940,8 +27573,8 @@
    "year_to": 2006,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
-   "notes": "Closed loop with a lambda sensor in the crossover. A piggyback fuel module is trimmed back out below ~4000 rpm.",
+   "tps": "PF3C",
+   "notes": "Closed loop with a lambda sensor in the crossover. A piggyback fuel module is trimmed back out below ~4000 rpm. Non-linear PF3C TPS - set manually, never electronically.",
    "confidence": "documented",
    "label": "V11 Sport (2002-2006)",
    "can": {}
@@ -26953,8 +27586,8 @@
    "year_to": 2006,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
-   "notes": "Closed loop (CAT models).",
+   "tps": "PF3C",
+   "notes": "Closed loop (CAT models). Non-linear PF3C TPS - set manually, never electronically.",
    "confidence": "documented",
    "label": "V11 Le Mans (2002-2006)",
    "can": {}
@@ -26966,8 +27599,8 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
-   "notes": "",
+   "tps": "PF3C",
+   "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
    "confidence": "documented",
    "label": "V11 Coppa Italia (2003-2005)",
    "can": {}
@@ -26979,8 +27612,8 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
-   "notes": "",
+   "tps": "PF3C",
+   "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
    "confidence": "documented",
    "label": "V11 Ballabio (2003-2005)",
    "can": {}
@@ -26992,8 +27625,8 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
-   "notes": "",
+   "tps": "PF3C",
+   "notes": "Non-linear PF3C TPS - set manually with a voltmeter, never electronically.",
    "confidence": "documented",
    "label": "V11 Cafe Sport (2003-2005)",
    "can": {}
@@ -27005,7 +27638,7 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
+   "tps": "PF3C",
    "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
    "confidence": "documented",
    "label": "California EV Touring (2002-2005)",
@@ -27018,7 +27651,7 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
+   "tps": "PF3C",
    "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
    "confidence": "documented",
    "label": "California Stone (2002-2005)",
@@ -27031,7 +27664,7 @@
    "year_to": 2005,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
+   "tps": "PF3C",
    "notes": "Set the TPS manually on 1100 Californias - do not use the electronic reset.",
    "confidence": "documented",
    "label": "California Special Sport (2002-2005)",
@@ -27044,7 +27677,7 @@
    "year_to": 2012,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
+   "tps": "PF3C",
    "notes": "Target throttle 3.2-3.6 degrees. Set manually, not electronically.",
    "confidence": "documented",
    "label": "California Vintage (2006-2012)",
@@ -27057,7 +27690,7 @@
    "year_to": 2012,
    "ecu": "15rc",
    "displacement": "1064",
-   "tps": "PF1C/00",
+   "tps": "PF3C",
    "notes": "Target throttle 3.2-3.6 degrees. Set manually, not electronically.",
    "confidence": "documented",
    "label": "California Classic (2006-2012)",
@@ -27080,26 +27713,26 @@
    "make": "Moto Guzzi",
    "model": "Nevada Classic 750",
    "year_from": 2004,
-   "year_to": 2012,
+   "year_to": 2011,
    "ecu": "15rc",
    "displacement": "744",
    "tps": "PF1C/00",
-   "notes": "Target throttle about 3.6 degrees.",
+   "notes": "Twin throttle body (2004-2011; 2012+ single-TB update moved to MIU G3). Target throttle about 3.6 degrees.",
    "confidence": "documented",
-   "label": "Nevada Classic 750 (2004-2012)",
+   "label": "Nevada Classic 750 (2004-2011)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "Nevada Anniversario 750",
    "year_from": 2010,
-   "year_to": 2012,
+   "year_to": 2011,
    "ecu": "15rc",
    "displacement": "744",
    "tps": "PF1C/00",
-   "notes": "",
+   "notes": "Twin throttle body (2010-2011; 2012+ single-TB update moved to MIU G3).",
    "confidence": "documented",
-   "label": "Nevada Anniversario 750 (2010-2012)",
+   "label": "Nevada Anniversario 750 (2010-2011)",
    "can": {}
   },
   {
@@ -27146,10 +27779,10 @@
    "model": "Bellagio 940",
    "year_from": 2007,
    "year_to": 2013,
-   "ecu": "15rc",
+   "ecu": "5am",
    "displacement": "936",
-   "tps": "PF1C/00",
-   "notes": "Target throttle 3.2-3.6 degrees. Never reset the Bellagio TPS electronically.",
+   "tps": "PF3C",
+   "notes": "CARC frame using IAW 5AM (OEM MG978368 / IAW 5AM.C8) with a non-linear PF3C TPS - the only CARC model fitted with PF3C. Target throttle 3.2-3.6 degrees. Never reset the Bellagio TPS electronically; set manually with a voltmeter.",
    "confidence": "documented",
    "label": "Bellagio 940 (2007-2013)",
    "can": {}
@@ -27191,6 +27824,19 @@
    "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "Breva 1100 ABS (2006-2011)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Breva 1200",
+   "year_from": 2007,
+   "year_to": 2011,
+   "ecu": "5am",
+   "displacement": "1151",
+   "tps": "PF1C",
+   "notes": "CARC frame, 2-valve 1151 cc (distinct from the 1200 Sport / Breva 1200 Sport trim). Target throttle 4.6-4.8 degrees. PF1C linear throttle body supports the electronic TPS reset.",
+   "confidence": "documented",
+   "label": "Breva 1200 (2007-2011)",
    "can": {}
   },
   {
@@ -27239,8 +27885,8 @@
    "year_to": 2016,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF3C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+   "tps": "PF2C",
+   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "Griso 1200 8V (2007-2016)",
    "can": {}
@@ -27278,8 +27924,8 @@
    "year_to": 2016,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF3C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+   "tps": "PF2C",
+   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "Norge 1200 GT 8V (2010-2016)",
    "can": {}
@@ -27287,14 +27933,14 @@
   {
    "make": "Moto Guzzi",
    "model": "Norge 1200 GTL",
-   "year_from": 2010,
-   "year_to": 2016,
+   "year_from": 2006,
+   "year_to": 2009,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF3C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+   "tps": "PF1C",
+   "notes": "CARC frame, 2-valve 1151 cc touring trim (succeeded by the 4-valve-per-cylinder Norge 1200 GT 8V from 2010). Target throttle 4.6-4.8 degrees. PF1C linear throttle body supports the electronic TPS reset.",
    "confidence": "documented",
-   "label": "Norge 1200 GTL (2010-2016)",
+   "label": "Norge 1200 GTL (2006-2009)",
    "can": {}
   },
   {
@@ -27317,8 +27963,8 @@
    "year_to": 2013,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF3C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+   "tps": "PF2C",
+   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "1200 Sport 8V (2008-2013)",
    "can": {}
@@ -27330,8 +27976,8 @@
    "year_to": 2011,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF1C/PF2C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset.",
+   "tps": "PF2C",
+   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "Stelvio 1200 (2008-2011)",
    "can": {}
@@ -27343,8 +27989,8 @@
    "year_to": 2016,
    "ecu": "5am",
    "displacement": "1151",
-   "tps": "PF3C",
-   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
+   "tps": "PF2C",
+   "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
    "confidence": "documented",
    "label": "Stelvio 1200 8V NTX (2011-2016)",
    "can": {}
@@ -27444,26 +28090,26 @@
    "make": "Moto Guzzi",
    "model": "V9 Bobber",
    "year_from": 2016,
-   "year_to": 2021,
+   "year_to": 2020,
    "ecu": "miug3",
    "displacement": "853",
    "tps": "integrated",
-   "notes": "Single throttle body. Uses throttle self-learning, not a TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+   "notes": "Euro 4 (2016-2020; 2021+ Euro 5 moved to MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "documented",
-   "label": "V9 Bobber (2016-2021)",
+   "label": "V9 Bobber (2016-2020)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "V9 Roamer",
    "year_from": 2016,
-   "year_to": 2021,
+   "year_to": 2020,
    "ecu": "miug3",
    "displacement": "853",
    "tps": "integrated",
-   "notes": "Single throttle body. Uses throttle self-learning, not a TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+   "notes": "Euro 4 (2016-2020; 2021+ Euro 5 moved to MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "documented",
-   "label": "V9 Roamer (2016-2021)",
+   "label": "V9 Roamer (2016-2020)",
    "can": {}
   },
   {
@@ -27535,13 +28181,13 @@
    "make": "Moto Guzzi",
    "model": "V85 TT",
    "year_from": 2019,
-   "year_to": 2021,
+   "year_to": 2020,
    "ecu": "7sm",
    "displacement": "853",
    "tps": "ride-by-wire",
-   "notes": "Ride-by-wire. Handle self-learning must be followed immediately by throttle self-learning. No CO trim. Sources disagree on where the V85 TT moves to the CAN-based 11MP - confirm against the ECU label before trusting the transport.",
+   "notes": "Euro 4 ride-by-wire (IAW 7SM / 7SM2). Handle self-learning must be followed immediately by throttle self-learning. No CO trim. Some transitional 2021-titled bikes (especially outside the EU) are still Euro 4 7SM - confirm against the ECU label.",
    "confidence": "inferred",
-   "label": "V85 TT (2019-2021)",
+   "label": "V85 TT (2019-2020)",
    "can": {}
   },
   {
@@ -27549,10 +28195,10 @@
    "model": "V7 III Stone",
    "year_from": 2017,
    "year_to": 2020,
-   "ecu": "miug4",
+   "ecu": "miug3",
    "displacement": "744",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "inferred",
    "label": "V7 III Stone (2017-2020)",
    "can": {}
@@ -27562,10 +28208,10 @@
    "model": "V7 III Special",
    "year_from": 2017,
    "year_to": 2020,
-   "ecu": "miug4",
+   "ecu": "miug3",
    "displacement": "744",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "inferred",
    "label": "V7 III Special (2017-2020)",
    "can": {}
@@ -27575,10 +28221,10 @@
    "model": "V7 III Racer",
    "year_from": 2017,
    "year_to": 2020,
-   "ecu": "miug4",
+   "ecu": "miug3",
    "displacement": "744",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "inferred",
    "label": "V7 III Racer (2017-2020)",
    "can": {}
@@ -27588,10 +28234,10 @@
    "model": "V7 III Carbon",
    "year_from": 2018,
    "year_to": 2020,
-   "ecu": "miug4",
+   "ecu": "miug3",
    "displacement": "744",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 4 single throttle body on K-Line MIU G3 (not MIU G4). Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "inferred",
    "label": "V7 III Carbon (2018-2020)",
    "can": {}
@@ -27600,26 +28246,26 @@
    "make": "Moto Guzzi",
    "model": "V7 850 Stone",
    "year_from": 2021,
-   "year_to": 2026,
+   "year_to": 2024,
    "ecu": "miug4",
    "displacement": "853",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5 cable-throttle 853 cc (2025+ Euro 5+ moved to ride-by-wire 11MP). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "V7 850 Stone (2021-2026)",
+   "label": "V7 850 Stone (2021-2024)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "V7 850 Special",
    "year_from": 2021,
-   "year_to": 2026,
+   "year_to": 2024,
    "ecu": "miug4",
    "displacement": "853",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5 cable-throttle 853 cc (2025+ Euro 5+ moved to ride-by-wire 11MP). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "V7 850 Special (2021-2026)",
+   "label": "V7 850 Special (2021-2024)",
    "can": {}
   },
   {
@@ -27630,7 +28276,7 @@
    "ecu": "miug4",
    "displacement": "853",
    "tps": "integrated",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
    "label": "V9 Bobber Centenario (2021-2023)",
    "can": {}
@@ -27638,40 +28284,40 @@
   {
    "make": "Moto Guzzi",
    "model": "V85 TT",
-   "year_from": 2022,
+   "year_from": 2021,
    "year_to": 2026,
    "ecu": "11mp",
    "displacement": "853",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5 (2021-2023) and Euro 5+ VVT (2024-2026) ride-by-wire. Confirm against the ECU label on transitional 2021 units. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "V85 TT (2022-2026)",
+   "label": "V85 TT (2021-2026)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "V85 TT Travel",
-   "year_from": 2020,
+   "year_from": 2021,
    "year_to": 2026,
    "ecu": "11mp",
    "displacement": "853",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5 (2021-2023) and Euro 5+ VVT (2024-2026) ride-by-wire (2020 launch year was Euro 4 7SM). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "V85 TT Travel (2020-2026)",
+   "label": "V85 TT Travel (2021-2026)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
    "model": "V85 Strada",
-   "year_from": 2023,
+   "year_from": 2024,
    "year_to": 2026,
    "ecu": "11mp",
    "displacement": "853",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only.",
+   "notes": "Euro 5+ VVT ride-by-wire (introduced for MY2024). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "V85 Strada (2023-2026)",
+   "label": "V85 Strada (2024-2026)",
    "can": {}
   },
   {
@@ -27682,7 +28328,7 @@
    "ecu": "11mp",
    "displacement": "1042",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. Liquid-cooled compact block; ECU family not confirmed.",
+   "notes": "CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
    "label": "V100 Mandello (2022-2026)",
    "can": {}
@@ -27695,22 +28341,22 @@
    "ecu": "11mp",
    "displacement": "1042",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. Liquid-cooled compact block; ECU family not confirmed.",
+   "notes": "CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
    "label": "V100 Mandello S (2022-2026)",
    "can": {}
   },
   {
    "make": "Moto Guzzi",
-   "model": "Stelvio 1200 (2024)",
+   "model": "Stelvio",
    "year_from": 2024,
    "year_to": 2026,
    "ecu": "11mp",
    "displacement": "1042",
    "tps": "ride-by-wire",
-   "notes": "CAN-bus diagnostics over ISO-TP. Request/response identifiers are unconfirmed on this family - the workstation stays read-only. ECU family not confirmed.",
+   "notes": "1042 cc V100-based Stelvio (distinct from the 2008-2016 1151 cc CARC Stelvio 1200). Fitted with Marelli 11MP ride-by-wire (confirm against the ECU label). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
-   "label": "Stelvio 1200 (2024) (2024-2026)",
+   "label": "Stelvio (2024-2026)",
    "can": {}
   },
   {
@@ -33881,24 +34527,11 @@
    "year_from": 1990,
    "year_to": 1992,
    "ecu": "p7",
-   "displacement": "",
-   "tps": "",
-   "notes": "Weber-Marelli IAW 04W / P7 EPROM injection.",
+   "displacement": "949",
+   "tps": "PF09",
+   "notes": "Weber-Marelli IAW 04W / P7 EPROM injection (948.8 cc, 88x78 mm). TPS is set mechanically.",
    "confidence": "inferred",
    "label": "California III i.e. (1990-1992)",
-   "can": {}
-  },
-  {
-   "make": "Moto Guzzi",
-   "model": "1000 S i.e.",
-   "year_from": 1990,
-   "year_to": 1993,
-   "ecu": "p7",
-   "displacement": "",
-   "tps": "",
-   "notes": "Weber-Marelli IAW 04W / P7 EPROM injection.",
-   "confidence": "inferred",
-   "label": "1000 S i.e. (1990-1993)",
    "can": {}
   },
   {
@@ -33907,11 +34540,154 @@
    "year_from": 2017,
    "year_to": 2020,
    "ecu": "miug3",
-   "displacement": "",
-   "tps": "",
-   "notes": "MIU G3 calibration variant corresponding to MIUG3_Guzzi_V7_III_V1.00.xdf.",
+   "displacement": "744",
+   "tps": "integrated",
+   "notes": "Generic V7 III Euro 4 calibration row matching the bundled MIUG3_MotoGuzzi_V7III_V1.15.xdf definition label. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
    "confidence": "inferred",
    "label": "V7 III (MIU G3) (2017-2020)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Daytona 1000",
+   "year_from": 1992,
+   "year_to": 1992,
+   "ecu": "p7",
+   "displacement": "992",
+   "tps": "PF09",
+   "notes": "Early pre-1993 Daytona 1000 on Weber-Marelli P7 (1993-1995 moved to P8). TPS is set mechanically.",
+   "confidence": "inferred",
+   "label": "Daytona 1000 (1992-1992)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Quota 1000",
+   "year_from": 1992,
+   "year_to": 1992,
+   "ecu": "p7",
+   "displacement": "949",
+   "tps": "PF09",
+   "notes": "Early pre-1993 Quota 1000 (948.8 cc, 88x78 mm) on Weber-Marelli P7 (1993-1997 moved to P8). TPS is set mechanically.",
+   "confidence": "inferred",
+   "label": "Quota 1000 (1992-1992)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "MGS-01 Corsa",
+   "year_from": 2004,
+   "year_to": 2011,
+   "ecu": "15m",
+   "displacement": "1225",
+   "tps": "PF09",
+   "notes": "Track-only 1225 cc (100x78 mm) 4-valve-per-cylinder model fitted with IAW 15M and non-linear PF09 TPS. Set TPS mechanically.",
+   "confidence": "inferred",
+   "label": "MGS-01 Corsa (2004-2011)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Nevada Classic 750",
+   "year_from": 2012,
+   "year_to": 2016,
+   "ecu": "miug3",
+   "displacement": "744",
+   "tps": "integrated",
+   "notes": "2012+ single-throttle-body update on K-Line MIU G3. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+   "confidence": "documented",
+   "label": "Nevada Classic 750 (2012-2016)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Nevada Anniversario 750",
+   "year_from": 2012,
+   "year_to": 2013,
+   "ecu": "miug3",
+   "displacement": "744",
+   "tps": "integrated",
+   "notes": "2012+ single-throttle-body update on K-Line MIU G3. Single throttle body. Uses throttle self-learning, not a 5AM-style TPS reset. No CO trim. Target throttle 0.9-1.0 degrees.",
+   "confidence": "documented",
+   "label": "Nevada Anniversario 750 (2012-2013)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V85 TT Travel",
+   "year_from": 2020,
+   "year_to": 2020,
+   "ecu": "7sm",
+   "displacement": "853",
+   "tps": "ride-by-wire",
+   "notes": "Euro 4 launch year (IAW 7SM / 7SM2; 2021+ Euro 5 moved to 11MP). Handle self-learning must be followed immediately by throttle self-learning. Confirm on the ECU label.",
+   "confidence": "inferred",
+   "label": "V85 TT Travel (2020-2020)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V9 Bobber",
+   "year_from": 2021,
+   "year_to": 2025,
+   "ecu": "miug4",
+   "displacement": "853",
+   "tps": "integrated",
+   "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+   "confidence": "inferred",
+   "label": "V9 Bobber (2021-2025)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V9 Roamer",
+   "year_from": 2021,
+   "year_to": 2025,
+   "ecu": "miug4",
+   "displacement": "853",
+   "tps": "integrated",
+   "notes": "Euro 5 cable-throttle 853 cc. CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+   "confidence": "inferred",
+   "label": "V9 Roamer (2021-2025)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V7 850 Stone",
+   "year_from": 2025,
+   "year_to": 2026,
+   "ecu": "11mp",
+   "displacement": "853",
+   "tps": "ride-by-wire",
+   "notes": "Euro 5+ 52 mm single-TB ride-by-wire update (replaces 2021-2024 cable-throttle MIU G4). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+   "confidence": "inferred",
+   "label": "V7 850 Stone (2025-2026)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V7 850 Special",
+   "year_from": 2025,
+   "year_to": 2026,
+   "ecu": "11mp",
+   "displacement": "853",
+   "tps": "ride-by-wire",
+   "notes": "Euro 5+ 52 mm single-TB ride-by-wire update (replaces 2021-2024 cable-throttle MIU G4). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+   "confidence": "inferred",
+   "label": "V7 850 Special (2025-2026)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V7 Sport",
+   "year_from": 2025,
+   "year_to": 2026,
+   "ecu": "11mp",
+   "displacement": "853",
+   "tps": "ride-by-wire",
+   "notes": "Euro 5+ 52 mm single-TB ride-by-wire V7 Sport (853 cc, Marelli 11MP, 6-axis IMU). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
+   "confidence": "inferred",
+   "label": "V7 Sport (2025-2026)",
    "can": {}
   },
   {
@@ -35628,6 +36404,110 @@
    "notes": "Delphi MT05.2 (Infineon XC164CS-32, 256 KiB; firmware ht007r1504 / D000101 / 28097344). Offline 3-block checksum verification, cal-only 0x0AFFE repair, and gated 10-table editing via `delphi-mt05` (docs/DELPHI_MT05_2_OFFLINE.md). No binaries bundled; hardware_tested=false.",
    "confidence": "inferred",
    "label": "Black Seven 125 (Euro 4) (2018-2018)",
+   "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "Aerox 155 VVA Connected STD (BBP-H594A-01)",
+   "year_from": 2020,
+   "year_to": 2024,
+   "ecu": "yamaha_denso_rh850_offline",
+   "displacement": "155",
+   "tps": "",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Aerox 155 VVA Connected STD (BBP-H594A-01) (2020-2024)",
+   "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+   "year_from": 2021,
+   "year_to": 2024,
+   "ecu": "yamaha_denso_rh850_offline",
+   "displacement": "155",
+   "tps": "",
+   "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Aerox 155 VVA Connected ABS (BBP-H594A-11) (2021-2024)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N01)",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 01037A0000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N01) (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N11)",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F01, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N11) (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "BeAT 110 eSP (30400-K1A-N12)",
+   "year_from": 2021,
+   "year_to": 2023,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "110",
+   "tps": "",
+   "notes": "Shindengen ACG RH850 256 KiB (SH850T01R100_PV103, ECMID 0103790000, cal rev 0F02, slot 0x3BF1C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x29 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "BeAT 110 eSP (30400-K1A-N12) (2021-2023)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "PCX 150 CBS (30400-K97G-N01)",
+   "year_from": 2018,
+   "year_to": 2020,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "150",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0102C70000, cal rev 0F01, slot 0x1C33C). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "PCX 150 CBS (30400-K97G-N01) (2018-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "PCX 150 ABS (30400-K97G-N31)",
+   "year_from": 2018,
+   "year_to": 2020,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "150",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103470000, cal rev 0F01, slot 0x1C354). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 35x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "PCX 150 ABS (30400-K97G-N31) (2018-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Vario 125 eSP (30400-K60R-B71)",
+   "year_from": 2018,
+   "year_to": 2022,
+   "ecu": "honda_shindengen_offline",
+   "displacement": "125",
+   "tps": "",
+   "notes": "Shindengen ACG V850 384 KiB (SV850T06C121RV101, ECMID 0103090000, cal rev 0F01, slot 0x1BF70). Offline sum32le==0 checksum repair (bootloader read-only) and bounded 29x25 table editing via `honda-shindengen` (docs/HONDA_SHINDENGEN.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Vario 125 eSP (30400-K60R-B71) (2018-2022)",
    "can": {}
   }
  ],
@@ -37835,6 +38715,28 @@
     "note": "Raw DID candidates only; not verified ECU identity or programming authorization."
    }
   },
+  "harley_delphi_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Harley-Delphi-OfflineHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "harley_j1850_harleydroid": {
    "parameters": {
     "rpm": {
@@ -38784,6 +39686,28 @@
    "identification": {
     "available": true,
     "note": "Raw five-byte ECM ID candidate only; not a verified ECU identity."
+   }
+  },
+  "honda_shindengen_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Honda-Shindengen-ACGHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport or seed/key exchange is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
    }
   },
   "honda_z125m_k0f": {
@@ -40919,6 +41843,28 @@
    "identity": {
     "Drawing": "CM000000",
     "Hardware": "Walbro-ECUA-1HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "yamaha_denso_rh850_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Yamaha-Denso-RH850HW000",
     "Omologation": "SIMULATED",
     "Software": "0000SIM0",
     "Tester": "D00000"
@@ -50410,25 +51356,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "route": "recorded-unimplemented",
-        "families": [],
-        "images_checked": 0,
-        "evidence": [
-         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
-         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
-         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
         ],
-        "limits": [
-         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
-         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
-         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
-        ],
-        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -50492,25 +51429,16 @@
         "stage": "edit",
         "status": "unavailable",
         "authored_only": false,
-        "reason": "there is no definition to name a table with"
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
        },
        {
         "stage": "checksum",
-        "status": "unavailable",
-        "route": "recorded-unimplemented",
-        "families": [],
-        "images_checked": 0,
-        "evidence": [
-         "https://netcult.ch/elmue/HUD%20ECU%20Hacker/ : flashing table lists Delphi MT05/MT05.2 (flash + tune) and, under 'Not Implemented', a 'Harley Dyna 2016' entry whose processor the page describes as MC9S12XEP rather than the MT05's; the page also states 'This ECU cannot be flashed with HUD ECU Hacker because it is completely different'",
-         "https://chiptuningshop.com/product/bitbox-harley-davidson-delphi-module/ : advertises reading, writing and checksum correction for MT05 CAN and VooDoo CAN (a commercial claim, not an algorithm)",
-         "docs/HARLEY_TUNING.md : this project's own note that no Harley calibration checksum provider or validated definition is bundled"
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
         ],
-        "limits": [
-         "No Harley image was examined; this records that a checksum is claimed to exist, not how it works.",
-         "A commercial tool's feature list is not an algorithm; treating it as one would be the fabrication this registry exists to prevent.",
-         "The region the commercial tool corrects (MT05 CAN / VooDoo CAN) may not be the older J1850 Delphi family that harley_j1850_harleydroid routes to."
-        ],
-        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
        },
        {
         "stage": "flash",
@@ -50545,6 +51473,79 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "harley_delphi_offline",
+      "family": "Harley-Delphi-Offline",
+      "display_name": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "the harley_delphi checksum is implemented and would certify an edited file, but no definition names a single table: there is nothing to edit until an attributable image and a definition exist. A checksum without a definition is not a tunable bike"
+       },
+       {
+        "stage": "checksum",
+        "status": "available",
+        "route": "in-image",
+        "families": [
+         "harley_delphi"
+        ],
+        "reason": "edited images can be verified and repaired with the shipped implementation, on the local file only"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "harley_delphi_offline",
+         "region": "flash",
+         "contract_sha256": "8e4688b806f93cae8d5e23b9582b58151a98baa31aa670a7d2448e0a46a3b9d8",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -50569,6 +51570,12 @@
       "profile": "harley_j1850_harleydroid",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Harley-Delphi-Offline",
+      "profile": "harley_delphi_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -50579,6 +51586,9 @@
      "ADV 150",
      "ADV 160",
      "BeAT 110",
+     "BeAT 110 eSP (30400-K1A-N01)",
+     "BeAT 110 eSP (30400-K1A-N11)",
+     "BeAT 110 eSP (30400-K1A-N12)",
      "CB 300",
      "CB1000R",
      "CB1100EX",
@@ -50647,6 +51657,8 @@
      "NC700XD",
      "NC750 / NC750X",
      "NSF250R",
+     "PCX 150 ABS (30400-K97G-N31)",
+     "PCX 150 CBS (30400-K97G-N01)",
      "PCX 160",
      "PCX-150",
      "RS 150",
@@ -50665,6 +51677,7 @@
      "VFR800",
      "VTR250",
      "Vario 125 Techno FI",
+     "Vario 125 eSP (30400-K60R-B71)",
      "Vision 110",
      "Wave 110",
      "Wave 125",
@@ -50673,7 +51686,7 @@
      "XRE 300",
      "Z125M"
     ],
-    "model_count": 96,
+    "model_count": 102,
     "profiles": [
      {
       "profile": "honda_pgmfi_research",
@@ -51742,6 +52755,76 @@
        "status": "blocked",
        "reason": "Offline image editing does not implement ECU programming."
       }
+     },
+     {
+      "profile": "honda_shindengen_offline",
+      "family": "Honda-Shindengen-ACG",
+      "display_name": "Honda Shindengen ACG V850/RH850 30400-* (256/384 KiB, offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "honda_shindengen_offline",
+         "region": "flash",
+         "contract_sha256": "5f6d1445b60103b5c992fd7fb1a2fcde2ee13eba7410a0d49893dbe33b9d0360",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -51793,7 +52876,14 @@
     "model_count_named_by_a_definition": 18,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Honda-Shindengen-ACG",
+      "profile": "honda_shindengen_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Husqvarna",
@@ -53523,13 +54613,13 @@
     "make": "Moto Guzzi",
     "brand": "moto_guzzi",
     "models": [
-     "1000 S i.e.",
      "1200 Sport",
      "1200 Sport 8V",
      "Audace 1400",
      "Bellagio 940",
      "Breva 1100",
      "Breva 1100 ABS",
+     "Breva 1200",
      "Breva 1200 Sport",
      "Breva 750 i.e.",
      "Breva 850",
@@ -53554,6 +54644,7 @@
      "Griso 1100",
      "Griso 1200 8V",
      "Griso 850",
+     "MGS-01 Corsa",
      "MGX-21",
      "Nevada Anniversario 750",
      "Nevada Classic 750",
@@ -53564,8 +54655,8 @@
      "Quota 1000",
      "Quota 1100 ES",
      "Sport 1100 i.e.",
+     "Stelvio",
      "Stelvio 1200",
-     "Stelvio 1200 (2024)",
      "Stelvio 1200 8V NTX",
      "V10 Centauro",
      "V100 Mandello",
@@ -53592,6 +54683,7 @@
      "V7 III Stone",
      "V7 Racer",
      "V7 Special",
+     "V7 Sport",
      "V7 Stone",
      "V85 Strada",
      "V85 TT",
@@ -53600,7 +54692,7 @@
      "V9 Bobber Centenario",
      "V9 Roamer"
     ],
-    "model_count": 76,
+    "model_count": 78,
     "profiles": [
      {
       "profile": "5am",
@@ -54570,6 +55662,76 @@
       }
      },
      {
+      "profile": "miug4",
+      "family": "Marelli MIU G4",
+      "display_name": "Magneti Marelli MIU G4 (CAN)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "miug4",
+         "region": "flash",
+         "contract_sha256": "665edeca5268b275fddca88139324483ccdabd4e55d4c51014acd98fa8a7f350",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Source-tool transport details are recovered but not physically validated; memory geometry and a write path are not established."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
       "profile": "11mp",
       "family": "Marelli 11MP",
       "display_name": "Magneti Marelli 11MP (CAN)",
@@ -54690,6 +55852,12 @@
       "profile": "p7",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "Marelli MIU G4",
+      "profile": "miug4",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      },
      {
       "family": "Marelli 11MP",
@@ -57151,6 +58319,8 @@
     "models": [
      "AEROX 155",
      "AEROX NEW",
+     "Aerox 155 VVA Connected ABS (BBP-H594A-11)",
+     "Aerox 155 VVA Connected STD (BBP-H594A-01)",
      "MT-03",
      "MT-07",
      "MT-09",
@@ -57171,7 +58341,7 @@
      "YZF-R15",
      "YZF-R6"
     ],
-    "model_count": 21,
+    "model_count": 23,
     "profiles": [
      {
       "profile": "yamaha_kline_research",
@@ -57265,6 +58435,76 @@
        "status": "blocked",
        "reason": "Offline checksum research on listed MT images does not establish a memory-access sequence, complete backup geometry or any programming authorization; this build refuses the operation."
       }
+     },
+     {
+      "profile": "yamaha_denso_rh850_offline",
+      "family": "Yamaha-Denso-RH850",
+      "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "yamaha_denso_rh850_offline",
+         "region": "flash",
+         "contract_sha256": "c852bde9e86cfa8d544399a042a05ad11b78aab7d7783ddd608f505fdb8d5813",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -57281,7 +58521,14 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Yamaha-Denso-RH850",
+      "profile": "yamaha_denso_rh850_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    }
   ],
   "summary": {
@@ -57326,9 +58573,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 56,
+   "profiles": 60,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 320,
+   "models_routed_to_an_editable_family": 330,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -57540,6 +58787,78 @@
     "flash_supported": false,
     "hardware_tested": false,
     "caveat": "Offline only; derived clean-room from Gen3-hayabusa-bin-xdf@7fb2e500 (MIT) and verified on 7 plaintext external 2 MiB dumps (none bundled; bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled lower flash and is refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a sum32le == 0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 7/7. OBD-II CVN constant 0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread (0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, emissions, speed-limiter, or code-region edits."
+   },
+   {
+    "id": "yamaha-denso-rh850",
+    "kind": "descriptor-backed-flash",
+    "make": "Yamaha",
+    "makes": [
+     "Yamaha"
+    ],
+    "label": "Yamaha Denso RH850 1 MiB padded (Aerox 155 VVA Connected BBP-H594A)",
+    "profiles": [
+     "yamaha_denso_rh850_offline"
+    ],
+    "format": "1 MiB (0x100000) padded P-Flash .bin (768 KiB active + 256 KiB 0xFF tail, PBL_RH_TMC_010B_S)",
+    "checksum_family": "yamaha_denso_rh850",
+    "editable_map_ids": 2,
+    "scope_summary": "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard yamaha-denso-rh850",
+    "api": "POST /api/tools/yamaha-denso-rh850",
+    "doc": "docs/YAMAHA_DENSO_RH850.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; distinct from yamaha_mt. Verified on both public external 1 MiB padded reads (none bundled) and confirmed directly in RH850 code (0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps 0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda tables and unverified scalar limiter guesses are excluded."
+   },
+   {
+    "id": "honda-shindengen",
+    "kind": "descriptor-backed-flash",
+    "make": "Honda",
+    "makes": [
+     "Honda"
+    ],
+    "label": "Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB)",
+    "profiles": [
+     "honda_shindengen_offline"
+    ],
+    "format": "256 KiB (0x40000) RH850 or 384 KiB (0x60000) V850 flash .bin",
+    "checksum_family": "honda_shindengen",
+    "editable_map_ids": 6,
+    "scope_summary": "6 editable stock 30400-* IDs (BeAT 110 eSP K1A-N01/N11/N12 35x29, PCX 150 K97G-N01/N31 35x25, Vario 125 K60R-B71 29x25); checksum-only for other 256/384 KiB Shindengen dumps carrying a unique slot anchor",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard honda-shindengen",
+    "api": "POST /api/tools/honda-shindengen",
+    "doc": "docs/HONDA_SHINDENGEN.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; distinct from honda_keihin. Verified on 6 public external stock dumps (none bundled) and confirmed directly in bootloader + app machine code (sum32le[0..len) == 0, 0xA5A5A5A5 @0x10000, bypass byte 0x10004 == 0x00, 0x5A5A5A5A @len-4). Repairs only the unique 4-byte LE32 compensating slot inside app flash; bootloader [0x00000, 0x10000) is read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition stay in raw firmware counts; secondary RPM hysteresis pairs are not altered automatically."
+   },
+   {
+    "id": "harley-delphi",
+    "kind": "container",
+    "make": "Harley-Davidson",
+    "makes": [
+     "Harley-Davidson"
+    ],
+    "label": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori",
+    "profiles": [
+     "harley_delphi_offline"
+    ],
+    "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
+    "checksum_family": "harley_delphi",
+    "editable_map_ids": 4,
+    "scope_summary": "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; 621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only + raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, 34427-10C) dumps",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard harley-delphi",
+    "api": "POST /api/tools/harley-delphi",
+    "doc": "docs/HARLEY_DELPHI_OFFLINE.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; no customer files, VINs, or binaries bundled. Verified 24/24 blocks across 8 external public Centurion .ori files (5 CAN + 3 J1850). Per-block u16be two's-complement byte sum (outer BLK1 skips nested BLK2); BLK0/BLK6 vectors are strictly read-only. Centurion header, VIN slot, config_low, config_mid, and page separators are never read and stay byte-identical on repack (and stripped on extract-raw). Excludes early 65,904 B J1850 (32772-01), partial CAN .ori, non-Delphi encrypted .ori, and unverified 2017+ M8 layouts."
    },
    {
     "id": "ktm-keihin-hex",

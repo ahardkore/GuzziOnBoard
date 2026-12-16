@@ -4,8 +4,8 @@
   "display_name": "Magneti Marelli MIU G4 (CAN)",
   "transport": "can",
   "confidence": "unknown",
-  "years": "2017-2021",
-  "notes": "Moto Guzzi V7/V9 Euro 5 applications. The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+  "years": "2021-2025",
+  "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
   "can": {
     "interface": "elm327-serial",
     "channel": "serial",
@@ -42,7 +42,7 @@
     "Diagcode Piaggio Group coverage: MIU G4 Euro 5 CAN operation existence only",
     "https://www.immo-tools.lt/site/files/failai/ASW-NEXT/MIUG4_UM.pdf (written internals: EEPROM M95640, flash 0x20000-0x7FFFF, DTC/TPS/adaptive services)",
     "https://www.diagcode.com/products/diagnostics-for-piaggio-group/ (written service list, Euro5 CAN; commercial claims only)",
-    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
+    "GuzziCanDiag V0.02 (vendor/guzzidiag/tools/GuzziCanDiag_V0.02.zip) static analysis: ELM/STN command generator; see docs/GUZZIDIAG_BINARY_ANALYSIS.md §5"
   ],
   "parameters": [],
   "actuators": [],

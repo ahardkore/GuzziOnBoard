@@ -25,12 +25,12 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 690
+    assert len(catalog.vehicles) == 709
     make = Counter(v.make for v in catalog.vehicles)
     assert len(make) == 23, sorted(make)
-    assert make["Moto Guzzi"] == 84
+    assert make["Moto Guzzi"] == 95
     assert make["Harley-Davidson"] == 207
-    assert make["Honda"] == 129
+    assert make["Honda"] == 135
 
 
 def test_catalog_loads_every_ecu_family(catalog):
@@ -219,7 +219,16 @@ def test_resolution_covers_a_representative_bike_from_each_era(catalog):
         ("Stelvio 1200", 2009): "5am",
         ("V7 II Stone", 2016): "miug3",
         ("California 1400 Touring", 2015): "7sm",
-        ("V7 III Stone", 2018): "miug4",
+        ("V7 III Stone", 2018): "miug3",
+        ("V7 850 Stone", 2023): "miug4",
+        ("V7 850 Stone", 2025): "11mp",
+        ("V7 Sport", 2025): "11mp",
+        ("Bellagio 940", 2010): "5am",
+        ("MGS-01 Corsa", 2005): "15m",
+        ("Stelvio", 2025): "11mp",
+        ("Nevada Classic 750", 2013): "miug3",
+        ("V9 Bobber", 2022): "miug4",
+        ("V85 TT Travel", 2020): "7sm",
         ("V100 Mandello", 2023): "11mp",
     }
     for (model, year), ecu_id in expected.items():
@@ -478,3 +487,58 @@ def test_a_newly_added_row_does_not_outrank_the_family_it_points_at():
         assert vehicle.confidence in ("inferred", "unknown"), (
             make, model, vehicle.confidence
         )
+
+
+def test_moto_guzzi_fitment_displacements_and_tps_regressions(catalog):
+    """Pin the Moto Guzzi catalog facts corrected in the full-family audit."""
+    assert not catalog.find("1000 S i.e.", 1991, "Moto Guzzi")
+    assert not catalog.find("Stelvio 1200 (2024)", 2024, "Moto Guzzi")
+
+    bellagio, _ = catalog.resolve("Bellagio 940", 2010, "Moto Guzzi")
+    assert (bellagio.ecu, bellagio.tps, bellagio.displacement) == ("5am", "PF3C", "936")
+
+    for model in ("Griso 1200 8V", "Norge 1200 GT 8V", "1200 Sport 8V", "Stelvio 1200 8V NTX"):
+        v, _ = catalog.resolve(model, 2012, "Moto Guzzi")
+        assert (v.ecu, v.tps) == ("5am", "PF2C"), (model, v.ecu, v.tps)
+
+    for model in ("V7 III Stone", "V7 III Special", "V7 III Racer", "V7 III Carbon"):
+        v, _ = catalog.resolve(model, 2019, "Moto Guzzi")
+        assert (v.ecu, v.displacement) == ("miug3", "744"), model
+
+    cali_p7, _ = catalog.resolve("California III i.e.", 1991, "Moto Guzzi")
+    cali_p8, _ = catalog.resolve("California III i.e.", 1993, "Moto Guzzi")
+    quota_p7, _ = catalog.resolve("Quota 1000", 1992, "Moto Guzzi")
+    quota_p8, _ = catalog.resolve("Quota 1000", 1995, "Moto Guzzi")
+    assert (cali_p7.ecu, cali_p7.displacement) == ("p7", "949")
+    assert (cali_p8.ecu, cali_p8.displacement) == ("p8", "949")
+    assert (quota_p7.ecu, quota_p7.displacement) == ("p7", "949")
+    assert (quota_p8.ecu, quota_p8.displacement) == ("p8", "949")
+    assert not catalog.find("California III i.e.", 1995, "Moto Guzzi")
+
+    for model in ("California Aluminium", "California Titanium", "V11 Ballabio", "California Vintage"):
+        yr = 2008 if model == "California Vintage" else 2004
+        v, _ = catalog.resolve(model, yr, "Moto Guzzi")
+        assert (v.ecu, v.tps) == ("15rc", "PF3C"), model
+
+    for model in ("Daytona RS", "V10 Centauro"):
+        v, _ = catalog.resolve(model, 1998, "Moto Guzzi")
+        assert (v.ecu, v.tps) == ("16m", "PF09"), model
+
+    assert not catalog.find("V85 Strada", 2023, "Moto Guzzi")
+    strada, _ = catalog.resolve("V85 Strada", 2024, "Moto Guzzi")
+    assert strada.ecu == "11mp"
+    assert catalog.resolve("V85 TT", 2020, "Moto Guzzi")[0].ecu == "7sm"
+    assert catalog.resolve("V85 TT", 2021, "Moto Guzzi")[0].ecu == "11mp"
+
+    # Every Moto Guzzi ECU JSON has no stale GuzziCanDiag.zip / 1000 S i.e. reference.
+    for ecu_id in ("miug4", "11mp"):
+        sources = " ".join(catalog.ecu(ecu_id).sources)
+        assert "GuzziCanDiag_V0.02.zip" in sources
+        assert "GuzziCanDiag.zip" not in sources
+    assert "1000 S" not in " ".join(v.model for v in catalog.vehicles if v.make == "Moto Guzzi")
+
+    breva_1200, _ = catalog.resolve("Breva 1200", 2008, "Moto Guzzi")
+    assert (breva_1200.ecu, breva_1200.displacement, breva_1200.tps) == ("5am", "1151", "PF1C")
+    norge_gtl, _ = catalog.resolve("Norge 1200 GTL", 2008, "Moto Guzzi")
+    assert (norge_gtl.ecu, norge_gtl.tps) == ("5am", "PF1C")
+    assert not catalog.find("Norge 1200 GTL", 2012, "Moto Guzzi")

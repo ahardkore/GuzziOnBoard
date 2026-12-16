@@ -92,12 +92,12 @@ MAKE_ALTERNATE_PROFILES = {
     "Honda": (
         "honda_cb500_mgz_a03", "honda_cbr1000rr_2012_us", "honda_cbr1000rr_mel",
         "honda_cb500_mjw", "honda_crf110f_kyk", "honda_msx125_k26_911",
-        "honda_msx125_k26_sf", "honda_z125m_k0f",
+        "honda_msx125_k26_sf", "honda_z125m_k0f", "honda_shindengen_offline",
     ),
-    "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "11mp"),
+    "Moto Guzzi": ("7sm", "miug3", "15rc", "15m", "16m", "p8", "p7", "miug4", "11mp"),
     "Piaggio": ("15p", "miu1"),
     "Vespa": ("miu1",),
-    "Harley-Davidson": ("harley_j1850_harleydroid",),
+    "Harley-Davidson": ("harley_j1850_harleydroid", "harley_delphi_offline"),
     "Husqvarna": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
@@ -117,6 +117,7 @@ MAKE_ALTERNATE_PROFILES = {
         "triumph_can_research", "triumph_daytona_675_2012",
         "triumph_keihin_offline", "sagem_mc_offline",
     ),
+    "Yamaha": ("yamaha_denso_rh850_offline",),
 }
 
 #: Catalog profile -> the family id an in-image-checksum verdict is recorded
@@ -128,6 +129,7 @@ ABSENT_CHECKSUM_FAMILIES = {
     "buell_ddfi_eeprom": "buell_ddfi_eeprom",
     "harley_delphi_can_uds": "harley_delphi_can_uds",
     "harley_j1850_harleydroid": "harley_delphi_can_uds",
+    "harley_delphi_offline": "harley_delphi_can_uds",
 }
 KAWASAKI_CHECKSUM_FAMILY = "kawasaki_all"
 
@@ -1694,6 +1696,106 @@ def readiness_report() -> dict[str, Any]:
                     "0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread "
                     "(0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, "
                     "emissions, speed-limiter, or code-region edits."
+                ),
+            },
+            {
+                "id": "yamaha-denso-rh850",
+                "kind": "descriptor-backed-flash",
+                "make": "Yamaha",
+                "makes": ["Yamaha"],
+                "label": "Yamaha Denso RH850 1 MiB padded (Aerox 155 VVA Connected BBP-H594A)",
+                "profiles": ["yamaha_denso_rh850_offline"],
+                "format": "1 MiB (0x100000) padded P-Flash .bin (768 KiB active + 256 KiB 0xFF tail, PBL_RH_TMC_010B_S)",
+                "checksum_family": "yamaha_denso_rh850",
+                "editable_map_ids": 2,
+                "scope_summary": (
+                    "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, "
+                    "BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard yamaha-denso-rh850",
+                "api": "POST /api/tools/yamaha-denso-rh850",
+                "doc": "docs/YAMAHA_DENSO_RH850.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; distinct from yamaha_mt. Verified on both public external "
+                    "1 MiB padded reads (none bundled) and confirmed directly in RH850 code "
+                    "(0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute "
+                    "sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps "
+                    "0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes "
+                    "at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a "
+                    "non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda "
+                    "tables and unverified scalar limiter guesses are excluded."
+                ),
+            },
+            {
+                "id": "honda-shindengen",
+                "kind": "descriptor-backed-flash",
+                "make": "Honda",
+                "makes": ["Honda"],
+                "label": "Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB)",
+                "profiles": ["honda_shindengen_offline"],
+                "format": "256 KiB (0x40000) RH850 or 384 KiB (0x60000) V850 flash .bin",
+                "checksum_family": "honda_shindengen",
+                "editable_map_ids": 6,
+                "scope_summary": (
+                    "6 editable stock 30400-* IDs (BeAT 110 eSP K1A-N01/N11/N12 35x29, "
+                    "PCX 150 K97G-N01/N31 35x25, Vario 125 K60R-B71 29x25); checksum-only "
+                    "for other 256/384 KiB Shindengen dumps carrying a unique slot anchor"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard honda-shindengen",
+                "api": "POST /api/tools/honda-shindengen",
+                "doc": "docs/HONDA_SHINDENGEN.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; distinct from honda_keihin. Verified on 6 public external "
+                    "stock dumps (none bundled) and confirmed directly in bootloader + app "
+                    "machine code (sum32le[0..len) == 0, 0xA5A5A5A5 @0x10000, bypass byte "
+                    "0x10004 == 0x00, 0x5A5A5A5A @len-4). Repairs only the unique 4-byte LE32 "
+                    "compensating slot inside app flash; bootloader [0x00000, 0x10000) is "
+                    "read-only and non-zero 0x10004 bypass bytes are refused. Fuel/ignition "
+                    "stay in raw firmware counts; secondary RPM hysteresis pairs are not "
+                    "altered automatically."
+                ),
+            },
+            {
+                "id": "harley-delphi",
+                "kind": "container",
+                "make": "Harley-Davidson",
+                "makes": ["Harley-Davidson"],
+                "label": "Harley-Davidson Delphi CAN/J1850 & Centurion .ori",
+                "profiles": ["harley_delphi_offline"],
+                "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
+                "checksum_family": "harley_delphi",
+                "editable_map_ids": 4,
+                "scope_summary": (
+                    "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; "
+                    "621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, "
+                    "spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only "
+                    "+ raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, "
+                    "34427-10C) dumps"
+                ),
+                "bundled_binary": None,
+                "xdf_export": True,
+                "cli": "python -m guzzionboard harley-delphi",
+                "api": "POST /api/tools/harley-delphi",
+                "doc": "docs/HARLEY_DELPHI_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": (
+                    "Offline only; no customer files, VINs, or binaries bundled. Verified 24/24 "
+                    "blocks across 8 external public Centurion .ori files (5 CAN + 3 J1850). "
+                    "Per-block u16be two's-complement byte sum (outer BLK1 skips nested BLK2); "
+                    "BLK0/BLK6 vectors are strictly read-only. Centurion header, VIN slot, "
+                    "config_low, config_mid, and page separators are never read and stay "
+                    "byte-identical on repack (and stripped on extract-raw). Excludes early "
+                    "65,904 B J1850 (32772-01), partial CAN .ori, non-Delphi encrypted .ori, "
+                    "and unverified 2017+ M8 layouts."
                 ),
             },
             {

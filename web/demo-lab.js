@@ -7441,6 +7441,18 @@
     throw httpError(501, 'Suzuki Denso RH850 (R7F701201) 2 MiB inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
+  D.register('POST', '/api/tools/yamaha-denso-rh850', function () {
+    throw httpError(501, 'Yamaha Denso RH850 (Aerox 155 BBP-H594A) 1 MiB inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/honda-shindengen', function () {
+    throw httpError(501, 'Honda Shindengen ACG V850/RH850 (30400-*) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/harley-delphi', function () {
+    throw httpError(501, 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori inspection, extraction and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
   D.register('POST', '/api/tools/ktm-hex', function () {
     throw httpError(501, 'KTM Keihin TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });

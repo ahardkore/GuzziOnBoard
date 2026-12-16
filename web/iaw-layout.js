@@ -67,10 +67,13 @@ function iawFit(definition, fileLength, base = 0) {
   const outside = [];
   let lowest = Infinity;
   let highest = -Infinity;
+  const baseOffset = Number(definition.baseOffset ?? definition.base_offset) || 0;
+  const baseSubtract = Boolean(definition.baseSubtract ?? definition.base_subtract);
   definition.tables.forEach((table) => {
     if (table.address === null || table.address === undefined) return;
     const size = iawTableBytes(table);
-    const start = table.address - base;
+    const fileAddress = baseSubtract ? table.address - baseOffset : table.address + baseOffset;
+    const start = fileAddress - base;
     const end = start + size;
     lowest = Math.min(lowest, start);
     highest = Math.max(highest, end);
@@ -112,6 +115,8 @@ function iawDefinitions(library, brand) {
       filename: entry.filename,
       family: entry.family || '',
       regionSize: entry.region_size || null,
+      baseOffset: Number(entry.base_offset) || 0,
+      baseSubtract: Boolean(entry.base_subtract),
       tableCount: entry.tables.length,
       tables: entry.tables,
     }))
@@ -129,7 +134,11 @@ if (typeof document !== 'undefined') {
   const setText = (id, text) => { const node = el(id); if (node) node.textContent = text; };
   const setHtml = (id, html) => { const node = el(id); if (node) node.innerHTML = html; };
   const escapeHtml = globalThis.gobEscapeHtml;
-  const hex = (value) => (value === null || value === undefined ? '' : `0x${Number(value).toString(16).toUpperCase()}`);
+  const hex = (value) => {
+    if (value === null || value === undefined) return '';
+    const n = Number(value);
+    return n < 0 ? `-0x${Math.abs(n).toString(16).toUpperCase()}` : `0x${n.toString(16).toUpperCase()}`;
+  };
   const size = (bytes) => (bytes >= 1024 ? `${(bytes / 1024).toFixed(bytes >= 10240 ? 0 : 1)} KiB` : `${bytes} B`);
 
   const state = { library: null, loading: null };
@@ -235,6 +244,7 @@ if (typeof document !== 'undefined') {
           + `<div><span>File starts at</span><b>${hex(base)}</b></div>`
           + `<div><span>Covers image addresses</span><b>${hex(base)}–${hex(base + fileLength - 1)}</b></div>`
           + `<div><span>Definition</span><b>${escapeHtml(definition.filename)}</b></div>`
+          + (definition.baseOffset ? `<div><span>Definition base offset</span><b>${hex(definition.baseSubtract ? -definition.baseOffset : definition.baseOffset)}</b></div>` : '')
           + `<div><span>Tables inside this file</span><b>${fit.inside.length} of ${fit.total}</b></div>`
           + `<div><span>Highest address used</span><b>${fit.needed === null ? '—' : hex(base + fit.needed)}</b></div>`
           + (geometry ? `<div class="full"><span>Geometry preset</span><b>${escapeHtml(geometry.label)}</b> — ${escapeHtml(geometry.note)}</div>` : '')

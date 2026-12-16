@@ -157,3 +157,31 @@ def test_http_fault_response_preserves_legacy_register_provenance(tmp_path):
     assert len(result["registers"]) == 12
     assert "Raw legacy fault registers" in result["note"]
     ws.disconnect()
+
+
+def test_legacy_16m_rpm_0xffff_sentinel_decodes_as_zero_and_stopped_sim_safe(tmp_path):
+    # IAW 16M/16F reports 0xFFFF (and 0x0000) when the engine is stopped.
+    for payload in ([0xFF, 0xFF], [0x00, 0x00]):
+        transport = LegacyTransport(payload)
+        service = DiagnosticsService(
+            load_catalog().ecu("16m"), transport, SafetyGate(mode=Mode.READ_ONLY)
+        )
+        service.connect()
+        sample = service.read_parameters(["rpm"])[0]
+        assert sample.value == 0
+        service.disconnect()
+
+    # The 16M simulator must not overflow to_bytes(2) when engine.rpm == 0.
+    ws = Workstation(session_dir=tmp_path, record=False)
+    ws.select(ecu="16m", transport="simulator")
+    ws.connect(mode="simulator")
+    try:
+        service = ws.require_service()
+        engine = service.transport.ecu.engine
+        engine.running = False
+        assert engine.rpm == 0.0
+        sample = service.read_parameters(["rpm"])[0]
+        assert sample.value == 0
+        assert ws.gate.state.engine_running is False
+    finally:
+        ws.disconnect()

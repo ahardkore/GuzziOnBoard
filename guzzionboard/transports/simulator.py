@@ -538,19 +538,25 @@ class SimulatedEcu:
                 continue
             e = self.engine
             desired = {
-                "rpm": max(1.0, e.rpm),
+                "rpm": max(0.0, e.rpm),
                 "injection_ms": e.injection_ms,
                 "advance": e.advance_deg,
                 "manifold_pressure": 330.0,
                 "battery": e.battery_v,
             }.get(param.key, 0.0)
+            width = len(requests)
+            max_unsigned = (1 << (8 * width)) - 1
             if param.recip:
-                raw_value = round(param.recip / desired) if desired > 0 else 0
+                if desired <= 0:
+                    raw_value = max_unsigned
+                else:
+                    raw_value = min(max_unsigned, round(param.recip / desired))
             elif param.scale:
                 raw_value = round((desired - param.bias) / param.scale)
             else:
                 raw_value = round(desired)
-            width = len(requests)
+            if not param.signed:
+                raw_value = max(0, min(max_unsigned, raw_value))
             raw = int(raw_value).to_bytes(width, param.endian, signed=param.signed)
             return raw[requests.index(request)]
         return 0

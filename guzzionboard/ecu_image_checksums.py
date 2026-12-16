@@ -90,6 +90,23 @@ Algorithms (17 verify/repair families + 3 report-only program-frame checks):
                      CRC-16/CCITT-FALSE at 0x1FFAFE (BE16) plus Field 3
                      sum32le == 0x5AA5A55A at 0x1FFEF8 and sum32be == 0x5AA55AA5
                      at 0x1FFEFC; 0x1FFED4 OBD-II CVN constant is untouched.
+  - yamaha_denso_rh850: Yamaha Denso RH850 1 MiB padded code-flash readout
+                     (768 KiB active + 256 KiB 0xFF tail; Aerox 155 VVA
+                     BBP-H594A-01 3X30Y051 and BBP-H594A-11 3X30Y061); read-only
+                     PBL sum32be[0x00000, 0x10000) == 0 (@0x0FFFC) and
+                     app/full-ROM sum32be[0x00000, 0xBFE00) == 0x5AA55AA5
+                     (@0xBFBFC), plus PBL boot stamps (0xBF9F8/0xBF9FC/0xBFE00).
+  - honda_shindengen: Honda Shindengen ACG V850/RH850 (30400-*, 256/384 KiB);
+                     0xA5A5A5A5 header at 0x10000, bypass byte 0x10004 == 0x00,
+                     0x5A5A5A5A trailer at len-4, whole-image sum32le == 0, and
+                     a unique 4-byte-aligned compensating slot anchor inside app
+                     flash (bootloader [0x00000, 0x10000) is read-only).
+  - harley_delphi:   Harley-Davidson Delphi CAN (160 KiB cal / 16 KiB BLK2 tune)
+                     and J1850 (64 KiB cal / 2 KiB-aligned BLK2 tune) plus
+                     TechnoResearch Centurion .ori (168,189 B CAN / 67,952 B J1850);
+                     per-block u16be two's-complement byte sum
+                     (stored + sum(bytes[2:])) & 0xFFFF == 0 (outer BLK1 skips
+                     nested BLK2; BLK0/BLK6 vectors are read-only).
   - ktm_keihin_hex:  KTM Keihin TuneECU .hex container.
   - sagem_tuneecu_hex: Sagem MC1000/MC2000 TuneECU .hex container.
   - delphi_mt05_2:   Delphi MT05.2 (Infineon XC164CS-32, 256 KiB raw flash);
@@ -1156,6 +1173,48 @@ def repair_suzuki_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
     return sdr.repair_checksum(img)
 
 
+def verify_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify PBL zero-sum, boot stamps, and 0xBFBFC sum32be on a 1 MiB Yamaha RH850 dump."""
+    from . import yamaha_denso_rh850 as ydr
+
+    return ydr.checksum_record(img)
+
+
+def repair_yamaha_denso_rh850(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair only the 4-byte BE32 word at 0xBFBFC on a 1 MiB Yamaha RH850 dump."""
+    from . import yamaha_denso_rh850 as ydr
+
+    return ydr.repair_checksum(img)
+
+
+def verify_honda_shindengen(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify a 256 KiB / 384 KiB Honda Shindengen ACG V850/RH850 dump."""
+    from . import honda_shindengen as hs
+
+    return hs.checksum_record(img)
+
+
+def repair_honda_shindengen(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair only the unique 4-byte LE32 compensating slot on a Honda Shindengen dump."""
+    from . import honda_shindengen as hs
+
+    return hs.repair_checksum(img)
+
+
+def verify_harley_delphi(img: bytes | bytearray | memoryview) -> dict | None:
+    """Verify a Harley-Davidson Delphi CAN/J1850 raw dump or Centurion ``.ori``."""
+    from . import harley_delphi as hd
+
+    return hd.checksum_record(img)
+
+
+def repair_harley_delphi(img: bytes | bytearray | memoryview) -> bytes:
+    """Repair ``BLK2`` (and ``BLK1``) checksums on a Harley-Davidson Delphi image."""
+    from . import harley_delphi as hd
+
+    return hd.repair_checksum(img)
+
+
 def verify_ktm_keihin_hex(img: bytes | bytearray | memoryview) -> list[dict]:
     """Verify a KTM Keihin TuneECU ``.hex`` container (header type 97)."""
     from . import ktm_keihin as kk
@@ -1253,6 +1312,9 @@ REPAIRERS = {
     'suzuki_denso_m32r': repair_suzuki_denso_m32r,
     'suzuki_denso_sh': repair_suzuki_denso_sh,
     'suzuki_denso_rh850': repair_suzuki_denso_rh850,
+    'yamaha_denso_rh850': repair_yamaha_denso_rh850,
+    'honda_shindengen': repair_honda_shindengen,
+    'harley_delphi': repair_harley_delphi,
     'ktm_keihin_hex': repair_ktm_keihin_hex,
     'sagem_tuneecu_hex': repair_sagem_tuneecu_hex,
     'delphi_mt05_2': repair_delphi_mt05_2,
@@ -1276,6 +1338,9 @@ VERIFIERS = {
     'suzuki_denso_m32r': verify_suzuki_denso_m32r,
     'suzuki_denso_sh': verify_suzuki_denso_sh,
     'suzuki_denso_rh850': verify_suzuki_denso_rh850,
+    'yamaha_denso_rh850': verify_yamaha_denso_rh850,
+    'honda_shindengen': verify_honda_shindengen,
+    'harley_delphi': verify_harley_delphi,
     'ktm_keihin_hex': verify_ktm_keihin_hex,
     'sagem_tuneecu_hex': verify_sagem_tuneecu_hex,
     'delphi_mt05_2': verify_delphi_mt05_2,
@@ -1299,6 +1364,94 @@ ALGORITHM_METADATA = {
         'label': 'Yamaha MT series (1 MiB 0x5AA5 / 896 KiB 0xE81F word sum)',
         'tested': 'MT-25 2019, MT-07 2014-2021, MT-09 SP 2019',
         'caveat': 'Only the whole-image 16-bit word sum at end-8 is updated; cryptographic signatures and fitment are not verified.',
+    },
+    'yamaha_denso_rh850': {
+        'label': 'Yamaha Denso RH850 1 MiB padded (PBL zero-sum + 0xBFBFC sum32be 0x5AA55AA5)',
+        'tested': (
+            'Verified on both public 1 MiB padded Yamaha Aerox 155 VVA Connected dumps '
+            '(none bundled; 768 KiB active + 256 KiB 0xFF tail): '
+            'BBP-H594A-01 STD 3X30Y051 / BBP1 (SHA-256 cac271d6..., @0xBFBFC=0x90A34F23, '
+            'PBL @0x0FFFC=0x3B62D811) and BBP-H594A-11 ABS 3X30Y061 / BBP2 '
+            '(SHA-256 ea391447..., @0xBFBFC=0x1C413EFC). The 23 bytes differing between '
+            '-01 and -11 balance exactly to zero modulo 2^32 at 0xBFBFC.'
+        ),
+        'confirmation': (
+            'Confirmed directly in RH850 machine code: routine 0x52BE0 (called from '
+            '0x5D276) uses the firmware only four bsw instructions to compute '
+            'sum32be[0x00000..0x000BFDFF] and 0x5D27A compares the result to 0x5AA55AA5; '
+            '0x45A8E/0x46532 performs the same sum incrementally via 0x15310. PBL routine '
+            '0x0531E/0x0530A checks the three LE32 boot stamps at 0xBF9F8 (0x5AA5A55A), '
+            '0xBF9FC (0xA55A5AA5), and 0xBFE00 (0x5AA5A55A) plus the entry pointer at 0xBFDE0.'
+        ),
+        'caveat': (
+            'Distinct from yamaha_mt (BE16 whole-image sum at end-8). Only registered '
+            'BBP-H594A-01/-11 1 MiB padded reads with an all-0xFF [0xC0000..0x100000) tail '
+            'are accepted (trimmed 768 KiB reads are refused). Only the 4 bytes at 0xBFBFC '
+            'are repaired; PBL [0x00000..0x10000) is read-only and a non-zero PBL sum or '
+            'altered boot stamp blocks repair. Code flash [0x10000..0x7DD77] was identical '
+            'between -01 and -11; hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/kaivyy/ApexECUVault/tree/'
+            '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
+        ),
+    },
+    'honda_shindengen': {
+        'label': 'Honda Shindengen ACG V850/RH850 256/384 KiB (whole-image sum32le == 0)',
+        'tested': (
+            'Verified on 6 public stock Honda 30400-* dumps (none bundled): 3x 256 KiB RH850 '
+            'BeAT 110 eSP (30400-K1A-N01/N11/N12, slot 0x3BF1C) and 3x 384 KiB V850 '
+            '(PCX 150 30400-K97G-N01 slot 0x1C33C, N31 slot 0x1C354; Vario 125 30400-K60R-B71 '
+            'slot 0x1BF70). Between K1A-N11 and K1A-N12 (209 differing bytes), the outside-slot '
+            'u32le delta (0x6EBE5918) and 0x3BF1C delta (0x9141A6E8) sum to 0 mod 2^32.'
+        ),
+        'confirmation': (
+            'Confirmed directly in V850/RH850 machine code: K1A boot loop 0x0140A..0x014B6 '
+            '(r28=0x40000 @0x008EC) and app loop 0x140B0..0x14132 (0x10004 check @0x14122); '
+            'PCX-N01 boot loop 0x04DB8..0x04EA8 and app loop 0x180CC..0x1813C (0x10004 check '
+            '@0x1813C). PCX-N01 0x36C3C (sum16 +/- xor16) populates a live OBD-II Mode 09 PID 06 '
+            'CVN buffer (0x49 0x06 0x01 @0x34B08), not a stored-checksum gate.'
+        ),
+        'caveat': (
+            'Distinct from honda_keihin (38770-* and 30400-K61-601 PPC BAM). Requires size '
+            '256 KiB or 384 KiB, jr32 reset vector (0x02E0), 0xA5A5A5A5 @0x10000, bypass flag '
+            '0x10004 == 0x00, 0x5A5A5A5A @len-4, SH850/SV850 stamp or 91 91 0D 00 marker, and '
+            'a unique 4-byte-aligned compensating slot anchor inside [0x10008, len-32). Only '
+            'the 4-byte slot is rewritten; bootloader [0x00000, 0x10000) is read-only and '
+            'non-zero 0x10004 bypass bytes are refused. hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/kaivyy/ApexECUVault/tree/'
+            '9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b'
+        ),
+    },
+    'harley_delphi': {
+        'label': 'Harley-Davidson Delphi CAN/J1850 & Centurion .ori (per-block u16be -sum8)',
+        'tested': (
+            'Verified 24/24 blocks across 8 external public Centurion .ori files (no customer '
+            'files or VINs bundled): 5 CAN 168,189 B files for ECM 41000057 (cal_ver 617 '
+            '41000184F, 41000210C, FP3:15T1031900; 2x cal_ver 621 621SGH203-01) and 3 J1850 '
+            '67,952 B files (32498-05/34245-10: 34232-06, 127NG002-000, 34427-10C). '
+            'Also covers unpacked raw CAN 160 KiB cal / 16 KiB BLK2 tune and raw J1850 '
+            '64 KiB cal / 2 KiB-aligned BLK2 tune.'
+        ),
+        'confirmation': (
+            'Every block stores u16be at +0 such that (stored + sum(bytes[2:])) & 0xFFFF == 0, '
+            'with outer BLK1 skipping the nested BLK2 inclusive address range. Confirmed across '
+            'a 3-way CAN 617 stock/Stage-I/FP3 diff (72 B and 1,024 B inside BLK2) where BLK1 '
+            'remains unchanged (0x261A) while BLK2 updates from 0xF3A0 to 0xF2A9 and 0xF064.'
+        ),
+        'caveat': (
+            'BLK0 (CAN 0x7FF800..0x7FFFFF) and BLK6 (J1850 0xFF800..0xFFFFF) are strictly '
+            'read-only end-of-flash vector blocks; corrupt BLK0/BLK6 is refused. Refuses early '
+            '65,904 B J1850 (32772-01), partial CAN .ori dumps, non-Delphi encrypted .ori files, '
+            'and unverified 2017+ M8 layouts. Centurion header/VIN/config_low/config_mid are '
+            'never read and are preserved verbatim. hardware_tested=false, flash_ready=false.'
+        ),
+        'source': (
+            'https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning/tree/'
+            'a3250e460e1781b8f594e1b400e5a05058d23534'
+        ),
     },
     'honda_keihin': {
         'label': 'Honda Keihin (layout-resolved single-byte modulo-256 sum)',
@@ -1406,7 +1559,8 @@ ALGORITHM_METADATA = {
             'bound @0x4059a5, device geometry @0x4055ef, frame stamp @0x4059db-@0x405a2e, '
             '31 01 hand-off @0x405b41). The window shape is the same one this project '
             'already ships for MIU G3 from IAWMIUG3Writer V0.06 (@0x40550c-@0x405542) - '
-            'same 0x20000 start, same "stop two bytes short of the region end" rule - but '
+            'same 0x20000 start (MIU1 stops two bytes short of 0x50000 at 0x4FFFD, like '
+            '5AM at 0x4FFFD, whereas MIU G3 sums through 0x7FFFF inclusive) - but '
             'that is a shared writer lineage, not an independent confirmation'
         ),
         'caveat': (
@@ -1710,6 +1864,15 @@ def _checksum_spans(algorithm: str, records: list[dict]) -> list[tuple[int, int]
         elif algorithm == 'suzuki_denso_rh850':
             spans.append((0x1FFAFE, 2))
             spans.append((0x1FFEF8, 8))
+        elif algorithm == 'yamaha_denso_rh850':
+            # Only the 0xBFBFC application word is repairable; PBL 0x0FFFC is read-only.
+            spans.append((0xBFBFC, 4))
+        elif algorithm == 'honda_shindengen':
+            if rec.get('checksum_offset') is not None:
+                spans.append((rec['checksum_offset'], 4))
+        elif algorithm == 'harley_delphi':
+            for pair in rec.get('checksum_spans') or ():
+                spans.append((int(pair[0]), int(pair[1])))
         elif algorithm == 'honda_keihin':
             spans.append((rec['checksum_offset'], 1))
         elif algorithm == 'marelli_7sm':
@@ -1762,7 +1925,26 @@ def proposals(original: bytes, candidate: bytes) -> list[dict]:
             fam_diffs = diff_offsets
         if fam_diffs & protected:
             continue
-        repaired = REPAIRERS[family](cand_b)
+        if family == 'honda_shindengen' and any(
+            pos < 0x10005 or pos >= len(cand_b) - 4 for pos in fam_diffs
+        ):
+            continue
+        if family == 'honda_shindengen':
+            try:
+                repaired = REPAIRERS[family](cand_b)
+            except ValueError:
+                continue
+        elif family == 'harley_delphi':
+            from . import harley_delphi as hd
+
+            if not hd.diff_is_repairable(orig_b, cand_b):
+                continue
+            try:
+                repaired = REPAIRERS[family](cand_b)
+            except ValueError:
+                continue
+        else:
+            repaired = REPAIRERS[family](cand_b)
         rep_recs = _records_list(verify_fn(repaired))
         if not rep_recs or not all(r.get('ok') for r in rep_recs):
             continue

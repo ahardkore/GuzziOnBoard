@@ -287,6 +287,143 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sdrh_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
 
+    ydrh = commands.add_parser(
+        "yamaha-denso-rh850",
+        help="offline Yamaha 1 MiB padded Denso RH850 (Aerox 155 BBP-H594A) inspect, verify, build, or XDF export",
+    )
+    ydrh_sub = ydrh.add_subparsers(dest="yamaha_rh850_action", required=True)
+
+    ydrh_inspect = ydrh_sub.add_parser("inspect", help="read-only inspection of a 1 MiB Yamaha RH850 .bin")
+    ydrh_inspect.add_argument("path", help="local 1 MiB .bin path")
+    ydrh_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    ydrh_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    ydrh_verify = ydrh_sub.add_parser("verify", help="verify SW/HW ID, PBL zero-sum, boot stamps, 0xBFBFC sum32be, and map headers")
+    ydrh_verify.add_argument("path", help="local 1 MiB .bin path")
+
+    ydrh_build = ydrh_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a 0xBFBFC checksum-updated offline copy (PBL read-only)",
+    )
+    ydrh_build.add_argument("path", help="source local 1 MiB .bin path")
+    ydrh_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    ydrh_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    ydrh_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    ydrh_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    ydrh_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose 0xBFBFC word is stale (PBL must still sum to 0)",
+    )
+    ydrh_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    ydrh_xdf = ydrh_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from validated runtime inline 3D headers",
+    )
+    ydrh_xdf.add_argument("path", help="source local 1 MiB .bin path")
+    ydrh_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    ydrh_xdf.add_argument("--title", help="optional XDF definition title")
+    ydrh_xdf.add_argument(
+        "--all-maps",
+        action="store_true",
+        help="include all 10 candidate tables (incl. pressure_1/2) instead of the 8 core fuel/ignition tables",
+    )
+    ydrh_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hs_cmd = commands.add_parser(
+        "honda-shindengen",
+        help="offline Honda Shindengen ACG V850/RH850 (256/384 KiB, 30400-*) inspect, verify, build, or XDF export",
+    )
+    hs_sub = hs_cmd.add_subparsers(dest="honda_shindengen_action", required=True)
+
+    hs_inspect = hs_sub.add_parser("inspect", help="read-only inspection of a Honda Shindengen .bin")
+    hs_inspect.add_argument("path", help="local 256 KiB / 384 KiB .bin path")
+    hs_inspect.add_argument("--map", dest="map_name", help="include full grid for one map")
+    hs_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hs_verify = hs_sub.add_parser("verify", help="verify envelope, 0x10004 bypass flag, sum32le==0, slot anchor, and map pointers")
+    hs_verify.add_argument("path", help="local 256 KiB / 384 KiB .bin path")
+
+    hs_build = hs_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a sum32le-repaired offline copy (bootloader read-only)",
+    )
+    hs_build.add_argument("path", help="source local 256 KiB / 384 KiB .bin path")
+    hs_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hs_build.add_argument("--out", help="destination .bin path (omit to preview without writing)")
+    hs_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hs_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hs_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose compensating LE32 slot is stale",
+    )
+    hs_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hs_xdf = hs_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf from firmware-referenced addresses",
+    )
+    hs_xdf.add_argument("path", help="source local 256 KiB / 384 KiB .bin path")
+    hs_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hs_xdf.add_argument("--title", help="optional XDF definition title")
+    hs_xdf.add_argument(
+        "--all-maps",
+        action="store_true",
+        help="include research-only trim_3d and aux_u16_3d tables in addition to core fuel/ignition/rev-limit tables",
+    )
+    hs_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
+    hd_cmd = commands.add_parser(
+        "harley-delphi",
+        help="offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori inspect, verify, build, extract-raw, or XDF export",
+    )
+    hd_sub = hd_cmd.add_subparsers(dest="harley_delphi_action", required=True)
+
+    hd_inspect = hd_sub.add_parser(
+        "inspect", help="read-only inspection (VIN slot and opaque config pages are never read)"
+    )
+    hd_inspect.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+    hd_inspect.add_argument("--map", dest="map_name", help="include full grid for one map (CAN 617/621)")
+    hd_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    hd_verify = hd_sub.add_parser("verify", help="verify headers, per-block u16be checksums, and CAN 617/621 layout")
+    hd_verify.add_argument("path", help="local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+
+    hd_build = hd_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a checksum-repaired offline copy (BLK0/BLK6 read-only)",
+    )
+    hd_build.add_argument("path", help="source local Centurion .ori or raw Delphi CAN/J1850 .bin path")
+    hd_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    hd_build.add_argument("--out", help="destination .ori/.bin path (omit to preview without writing)")
+    hd_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    hd_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    hd_build.add_argument(
+        "--allow-checksum-repair",
+        action="store_true",
+        help="allow editing/repairing a source file whose BLK1/BLK2 checksum is stale (BLK0/BLK6 stays read-only)",
+    )
+    hd_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hd_extract = hd_sub.add_parser(
+        "extract-raw",
+        help="unpack raw calibration .bin from a Centurion .ori (strips header/VIN/config_low/config_mid)",
+    )
+    hd_extract.add_argument("path", help="source local Centurion .ori path")
+    hd_extract.add_argument("--out", required=True, help="destination raw .bin path")
+    hd_extract.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    hd_xdf = hd_sub.add_parser(
+        "export-xdf",
+        help="export a TunerPro 1.60 .xdf for verified CAN 617/621 raw calibration/tune offsets",
+    )
+    hd_xdf.add_argument("path", help="source local Centurion .ori or raw CAN .bin path")
+    hd_xdf.add_argument("--out", required=True, help="destination .xdf path")
+    hd_xdf.add_argument("--title", help="optional XDF definition title")
+    hd_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
+
     ktm = commands.add_parser(
         "ktm-hex",
         help="offline KTM Keihin TuneECU .hex (hdr[0]=97) inspect, verify, build, or XDF export",
@@ -733,6 +870,176 @@ def main(argv: list[str] | None = None) -> int:
                 )
         except (ValueError, OSError) as exc:
             print(f"Suzuki Denso RH850 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "yamaha-denso-rh850":
+        import json
+        import os
+
+        from . import yamaha_denso_rh850 as ydr_mod
+        from . import yamaha_denso_rh850_tune as ydrt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.yamaha_rh850_action == "inspect":
+                result = ydrt.inspect_yamaha_denso_rh850(abs_path, args.map_name)
+                if args.text:
+                    print(ydr_mod.format_report(result))
+                    return 0
+            elif args.yamaha_rh850_action == "verify":
+                result = ydrt.verify_yamaha_denso_rh850(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.yamaha_rh850_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = ydrt.preview_yamaha_denso_rh850_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = ydrt.write_yamaha_denso_rh850_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = ydrt.export_yamaha_denso_rh850_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    all_maps=args.all_maps,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Yamaha Denso RH850 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "honda-shindengen":
+        import json
+        import os
+
+        from . import honda_shindengen as hs_mod
+        from . import honda_shindengen_tune as hst
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.honda_shindengen_action == "inspect":
+                result = hst.inspect_honda_shindengen(abs_path, args.map_name)
+                if args.text:
+                    print(hs_mod.format_report(result))
+                    return 0
+            elif args.honda_shindengen_action == "verify":
+                result = hst.verify_honda_shindengen(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.honda_shindengen_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hst.preview_honda_shindengen_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hst.write_honda_shindengen_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hst.export_honda_shindengen_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    all_maps=args.all_maps,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Honda Shindengen command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "harley-delphi":
+        import json
+        import os
+
+        from . import harley_delphi as hd_mod
+        from . import harley_delphi_tune as hdt
+
+        abs_path = os.path.abspath(args.path)
+        try:
+            if args.harley_delphi_action == "inspect":
+                result = hdt.inspect_harley_delphi(abs_path, args.map_name)
+                if args.text:
+                    print(hd_mod.format_report(result))
+                    return 0
+            elif args.harley_delphi_action == "verify":
+                result = hdt.verify_harley_delphi(abs_path)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.harley_delphi_action == "extract-raw":
+                result = hdt.extract_harley_delphi_raw(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    force=args.force,
+                )
+            elif args.harley_delphi_action == "build":
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                if args.out is None:
+                    result, _ = hdt.preview_harley_delphi_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                    )
+                else:
+                    result = hdt.write_harley_delphi_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        allow_checksum_repair=args.allow_checksum_repair,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+            else:
+                result = hdt.export_harley_delphi_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out),
+                    title=args.title,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Harley Delphi command failed: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0

@@ -187,3 +187,34 @@ def test_layout_geometry_matches_the_catalog_constant():
     five_am = json.loads(_read(ROOT / "guzzionboard" / "catalog" / "ecus" / "5am.json"))
     flash = five_am["memory"]["regions"]["flash"]
     assert (flash["start"], flash["size"]) == (0x4000, 311296)
+
+
+def test_iaw_layout_honours_xdf_base_offset_for_p7_p8_and_16m_32k():
+    import subprocess
+
+    from guzzionboard.maps import library_payload
+
+    by_name = {row["filename"]: row for row in library_payload()["xdfs"]}
+    cases = [
+        ("P7_GuzziDiag_16k_V1.26.xdf", 0x4000, -0xC000),
+        ("P8_GuzziDiag_32k_V1.30.xdf", 0x8000, -0x8000),
+        ("16M_GuzziDiag_32k_V1.23.xdf", 0x8000, -0x8000),
+    ]
+    script = (
+        "const fs = require('fs');\n"
+        "global.window = {};\n"
+        f"eval(fs.readFileSync({str(WEB / 'iaw-layout.js')!r}, 'utf8'));\n"
+        "const payload = JSON.parse(fs.readFileSync(0, 'utf8'));\n"
+        "const out = payload.map(([entry, size]) => {\n"
+        "  const def = window.gobIawLayout.iawDefinitions({ xdfs: [entry] }, entry.brand)[0];\n"
+        "  const fit = window.gobIawLayout.iawFit(def, size, 0);\n"
+        "  return { fn: entry.filename, total: fit.total, inside: fit.inside.length, outside: fit.outside.length };\n"
+        "});\n"
+        "console.log(JSON.stringify(out));\n"
+    )
+    data = [[by_name[fn], size] for fn, size, _ in cases]
+    for (fn, _, expected_off), row in zip(cases, (d[0] for d in data), strict=True):
+        assert row["base_offset"] == expected_off, fn
+    proc = subprocess.run(["node", "-e", script], input=json.dumps(data), text=True, capture_output=True, check=True)
+    for res in json.loads(proc.stdout):
+        assert res["total"] > 0 and res["outside"] == 0, res

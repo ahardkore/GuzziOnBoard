@@ -436,7 +436,7 @@ def test_every_marelli_family_carries_its_confirmation_status():
 def test_registry_sizes_match_the_re_targets_workbench_row():
     # docs/REVERSE_ENGINEERING_TARGETS.md quotes these counts in its workbench
     # row; when a family is added, both that row and this pin must move together.
-    assert len(cs.VERIFIERS) == 19
+    assert len(cs.VERIFIERS) == 22
     assert len(cs.PROGRAM_FRAME_CHECKS) == 3
     assert set(cs.REPAIRERS) == set(cs.VERIFIERS)
 

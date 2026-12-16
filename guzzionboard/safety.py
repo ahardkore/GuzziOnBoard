@@ -104,6 +104,18 @@ BRICK_WARNING = (
 )
 
 
+#: Non-linear Magneti Marelli TPS families that must be set mechanically with a
+#: voltmeter and must never receive an electronic TPS reset (e.g. Bellagio 940
+#: carries IAW 5AM with a PF3C body, unlike the PF1C/PF2C CARC twins).
+NON_LINEAR_TPS_TYPES = ("PF3C", "PF09", "PF10")
+
+
+def is_non_linear_tps(tps: str) -> bool:
+    """Return True when ``tps`` names a non-linear Marelli TPS body."""
+    upper = (tps or "").strip().upper()
+    return bool(upper) and any(token in upper for token in NON_LINEAR_TPS_TYPES)
+
+
 @dataclass
 class VehicleState:
     """What the workstation currently believes about the bike."""
@@ -125,6 +137,10 @@ class VehicleState:
     base_map_path: str = ""
     #: The user accepted the hardware checklist for this session.
     checklist_accepted: bool = False
+    #: TPS sensor family from the selected catalog vehicle, if known
+    #: (e.g. "PF1C", "PF2C", "PF3C", "PF09"). Used to refuse electronic TPS
+    #: reset routines on non-linear throttle bodies.
+    vehicle_tps: str = ""
 
     def as_dict(self) -> dict:
         return {
@@ -138,6 +154,7 @@ class VehicleState:
             "base_map": self.base_map,
             "base_map_path": self.base_map_path,
             "checklist_accepted": self.checklist_accepted,
+            "vehicle_tps": self.vehicle_tps,
         }
 
 
@@ -419,6 +436,17 @@ class SafetyGate:
         )
 
     def evaluate_routine(self, profile: EcuProfile, routine: Routine) -> Decision:
+        extra: list[Check] = []
+        tps = (self.state.vehicle_tps or "").strip()
+        if routine.key == "tps_reset" and is_non_linear_tps(tps):
+            extra.append(
+                Check(
+                    "linear-tps",
+                    False,
+                    f"selected vehicle uses a non-linear TPS ({tps}); set it "
+                    "mechanically with a voltmeter — never run an electronic TPS reset",
+                )
+            )
         return self.evaluate(
             f"routine:{routine.key}",
             Risk.REVERSIBLE if routine.reversible else Risk.ADAPTATION,
@@ -427,6 +455,7 @@ class SafetyGate:
             operation_confidence=routine.confidence,
             requires_engine_off=routine.requires_engine_off,
             requires_engine_running=routine.requires_engine_running,
+            additional_checks=tuple(extra),
         )
 
     def evaluate_clear_dtcs(self, profile: EcuProfile) -> Decision:

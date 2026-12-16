@@ -407,6 +407,101 @@ and is reported `ok=False` with `code_region_plaintext=False` and refused by
 repair. Bootloader `0x00000..0x0FFFF` is erased `0xFF` in standard reads;
 `hardware_tested=false`. See [SUZUKI_DENSO_RH850.md](SUZUKI_DENSO_RH850.md).
 
+### 2.13 Yamaha Denso RH850 (`BBP-H594A`) 1 MiB padded (`yamaha_denso_rh850`)
+
+`guzzionboard/yamaha_denso_rh850.py` and `verify_yamaha_denso_rh850` /
+`repair_yamaha_denso_rh850` implement the big-endian 32-bit word-sum checksum
+(distinct from `yamaha_mt`'s BE16 rule) for 1 MiB (`0x100000`) padded code-flash
+readouts of the Yamaha Aerox 155 VVA Connected (`BBP-H594A-01` STD `3X30Y051` /
+`BBP1` and `BBP-H594A-11` ABS `3X30Y061` / `BBP2`; 768 KiB active flash
+`0x00000..0xBFFFF` plus 256 KiB blank `0xFF` tail, `PBL_RH_TMC_010B_S`):
+
+- **PBL (`0x00000..0x0FFFF`, BE32 `@0x0FFFC`, read-only):**
+  `sum32be(buf[0x00000:0x10000]) == 0x00000000` (`0x3B62D811` in both dumps).
+- **App / full active ROM (`0x00000..0xBFDFF`, BE32 `@0xBFBFC`):**
+  `sum32be(buf[0x00000:0xBFE00]) == 0x5AA55AA5` (`0x90A34F23` in `-01`,
+  `0x1C413EFC` in `-11`; because the PBL sums to zero, `[0x10000, 0xBFE00)` also
+  sums to `0x5AA55AA5`). Confirmed directly in RH850 routine `0x52BE0` (called
+  from `0x5D276`, using the firmware's only four `bsw` instructions) and
+  incremental `0x45A8E`/`0x46532` (via byte-wise `u32be` helper `0x15310`).
+- **Boot-validity stamps (PBL `0x0531E`/`0x0530A`, read-only):**
+  `u32le(0xBF9F8) == 0x5AA5A55A`, `u32le(0xBF9FC) == 0xA55A5AA5`,
+  `u32le(0xBFE00) == 0x5AA5A55A`, `u32le(0xBFF00) == 0x00000001`, and
+  word-aligned entry pointer `u32le(0xBFDE0) == 0x00010000`.
+
+Only the 4 bytes at `0xBFBFC` are repaired; any non-zero PBL sum, altered boot
+stamp/header, non-blank tail, or trimmed 768 KiB file is refused. Neither real
+binary is bundled; `hardware_tested=false`. See
+[YAMAHA_DENSO_RH850.md](YAMAHA_DENSO_RH850.md).
+
+### 2.14 Honda Shindengen ACG V850/RH850 (`30400-*`, `honda_shindengen`)
+
+`guzzionboard/honda_shindengen.py` and `verify_honda_shindengen` /
+`repair_honda_shindengen` implement the whole-image little-endian 32-bit
+word-sum checksum (distinct from `honda_keihin`) for 256 KiB Renesas RH850
+(`SH850T01R100_PV103`: BeAT 110 eSP `30400-K1A-N01`/`N11`/`N12`) and 384 KiB
+Renesas V850 (`SV850T06C121RV101`: PCX 150 `30400-K97G-N01`/`N31`, Vario 125 eSP
+`30400-K60R-B71`) stock dumps (6/6 verified from `ApexECUVault@9fb8f2f5`, none
+bundled):
+
+- **Envelope:** size in `{0x40000, 0x60000}`, `jr32` reset vector (`0x02E0`) at
+  `0x00000`, `u32le(0x10000) == 0xA5A5A5A5`, `u32le(len - 4) == 0x5A5A5A5A`, and
+  `SH850`/`SV850` stamp or `91 91 0D 00` banner marker in `[0x0400, 0x2000)`.
+- **Bypass flag (`0x10004`):** must be `0x00`. Non-zero values bypass firmware
+  verification and are refused (`ok=false`).
+- **Whole-image zero-sum:** `sum32le(buf[0:len(buf)]) == 0x00000000`, confirmed
+  directly in 16-word-unrolled bootloader and app loops (`K1A` boot
+  `0x0140A..0x014B6` / app `0x140B0..0x14132`; `PCX-N01` boot `0x04DB8..0x04EA8`
+  / app `0x180CC..0x1813C`). The 4-byte compensating `u32le` slot moves per
+  variant (`K1A` `0x3BF1C`, `PCX-N01` `0x1C33C`, `PCX-N31` `0x1C354`, `Vario-B71`
+  `0x1BF70`) and is located via its unique trailer record anchor ending in
+  `0F <ver> EE 00`. Between `K1A-N11` and `K1A-N12` (209 differing bytes), the
+  outside-slot delta (`0x6EBE5918`) and `0x3BF1C` delta (`0x9141A6E8`) sum to
+  `0` mod `2^32`.
+- **OBD-II CVN:** `PCX-N01` `0x36C3C` (`sum16 +/- xor16`) builds a live OBD-II
+  Mode `09` PID `06` response (`0x49 0x06 0x01` + 4 B at caller `0x34B08`), not
+  a stored checksum gate.
+
+Bootloader `[0x00000, 0x10000)` is read-only and opaque bootloader/key constants
+are never exposed; `hardware_tested=false`. See
+[HONDA_SHINDENGEN.md](HONDA_SHINDENGEN.md).
+
+### 2.15 Harley-Davidson Delphi CAN/J1850 & Centurion `.ori` (`harley_delphi`)
+
+`guzzionboard/harley_delphi.py` and `verify_harley_delphi` /
+`repair_harley_delphi` implement the per-block big-endian 16-bit
+two's-complement byte-sum checksum across raw Delphi CAN/J1850 dumps and
+TechnoResearch Centurion `.ori` containers (24/24 blocks verified across 8
+external public `.ori` files from
+`aaronlumen/Performance-Harley-Davidson-Tuning@a3250e4`, `GPL-3.0`, mirrored in
+`ApexECUVault@9fb8f2f5`; no customer files, VINs, or binaries bundled):
+
+- **Rule:** every block stores `u16be` at `+0` satisfying
+  `(stored + sum(bytes[2:])) & 0xFFFF == 0`. Outer `BLK1` excludes the nested
+  `BLK2` inclusive address range.
+- **CAN (`168,189` B `.ori`, `0x28000` raw cal `0x7D8000..0x7FFFFF`, `0x4000`
+  raw `BLK2` tune):** `.ori` holds a plaintext `0x170` header (`Delphi\x00` or
+  `Delphi `, `<ff` version `3.0` at `0x24`, `0xFF` padding `[0x9C, 0x170)`) plus
+  an XOR-`0x28` payload of `0x102` zero bytes and 652 256-byte pages interleaved
+  with 651 `0x00` separators (8 `config_low`, 4 `config_mid`, 640 calibration).
+  Verified 15/15 blocks (`BLK1`/`BLK2`/`BLK0`) on 5 files (`cal_version` 617:
+  `41000184F`, `41000210C`, `FP3:15T1031900`, all sharing `BLK1=0x261A` /
+  `BLK0=0xD5EF` with `BLK2` `0xF3A0`/`0xF2A9`/`0xF064`; 2× `cal_version` 621
+  `621SGH203-01`: `0xD17C`/`0xA044`/`0xD5EF`).
+- **J1850 (`67,952` B `.ori`, `0x10000` raw cal `0xF0000..0xFFFFF`, 2 KiB-aligned
+  raw `BLK2`):** `.ori` holds a `0x170` header plus XOR-`0x28` of `0x800`
+  `config_low` and `0x10000` calibration. Verified 9/9 blocks
+  (`BLK1`/`BLK2`/`BLK6`) on 3 files (`34232-06` and `127NG002-000` with
+  `BLK1@0x4000` `0xF4000..0xFF7FF` and `0x1800` `BLK2`; `34427-10C` with
+  `BLK1@0x0000` `0xF0000..0xFF7FF` and `0x2000` `BLK2`).
+- **Exclusions & safety:** `BLK0` (CAN) and `BLK6` (J1850) end-of-flash vector
+  blocks are strictly read-only. Early `65,904` B J1850 (`32772-01` /
+  `BHB10503-000`), partial CAN `.ori` dumps (`90,318`, `110,892` B), non-`Delphi`
+  encrypted `.ori` files (`187,495`, `191,646`, `196,863` B), and unexamined
+  2017+ M8 layouts are refused. Centurion header/VIN/config bytes are never read
+  and stay verbatim on repack. `hardware_tested=false`. See
+  [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md).
+
 ## 3. How to derive a checksum you have no documentation for
 
 The MSE6.0 write-up is the best template available and it generalises:

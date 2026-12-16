@@ -183,8 +183,9 @@ def test_checksum_status_separates_stored_values_from_program_frame_values():
     # 5AM's value travels in the 31 01 frame: nothing on disk to verify, so the
     # family is reported as report-only rather than "available".
     assert tune_readiness._checksum_status("5am")["status"] == "report-only"
-    # Harley Delphi has no shipped algorithm at all.
-    assert tune_readiness._checksum_status("harley_delphi_can_uds")["families"] == []
+    # Harley Delphi now ships harley_delphi; Kawasaki stays unimplemented.
+    assert tune_readiness._checksum_status("harley_delphi_can_uds")["families"] == ["harley_delphi"]
+    assert tune_readiness._checksum_status("kawasaki_versys650_2012")["families"] == []
 
 
 def test_provider_for_checksums_repairs_and_verifies_its_own_family():
@@ -956,7 +957,8 @@ def test_the_marelli_tables_are_unchanged_by_the_provider_route():
     """A family-level algorithm and a declared provider must stay distinguishable."""
     assert tune_readiness._checksum_status("7sm")["route"] == "in-image"
     assert tune_readiness._checksum_status("5am")["route"] == "program-frame"
-    assert tune_readiness._checksum_status("harley_delphi_can_uds")["status"] == "unavailable"
+    assert tune_readiness._checksum_status("harley_delphi_can_uds")["status"] == "available"
+    assert tune_readiness._checksum_status("kawasaki_versys650_2012")["status"] == "unavailable"
 
 
 def test_an_unknown_checksum_name_resolves_to_nothing_rather_than_a_guess():
@@ -1728,14 +1730,14 @@ def test_every_profile_a_catalogued_vehicle_points_at_is_routed():
         for profile in make["profiles"]
     }
     # Profiles deliberately not routed: research/transport-only entries, and
-    # two real families with catalogued vehicles whose gap is recorded rather
-    # than wired (MIU G4 has no definition, the Kawasaki KDS profile is a
-    # decoder). They are excluded by name so a new one cannot slip in silently.
+    # the Kawasaki KDS decoder profile. They are excluded by name so a new one
+    # cannot slip in silently. `miug4` is now routed under Moto Guzzi (with
+    # `11mp`) so its missing-definition gap is surfaced directly.
     # `bikestudio_reference_only` is a part-fitment reference, not an ECU, and
     # `honda_cbr600rr_2005` is a source-reported decoder lane with no
     # definition; both are named here so their gaps are recorded, not hidden.
     known_unrouted = {
-        "kawasaki_kds_research", "miug4", "bmw_can_research",
+        "kawasaki_kds_research", "bmw_can_research",
         "bikestudio_reference_only", "honda_cbr600rr_2005",
     }
     missing = {

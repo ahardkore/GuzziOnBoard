@@ -14,19 +14,22 @@ The MIU1 rule was recovered in the 2026-12-09 pass and is the newest row.
 | Writer | Recomputes the calibration checksum? | Evidence |
 | --- | --- | --- |
 | IAW 7SM | **Yes** — always, before erase | `IAW7SMWriter V0.08` @ `0x405834`–`0x4059a4` |
-| IAW 5AM / 5x | **Yes** — the value is stamped into the image *and* sent in the program frame | `IAW5xWriter V0.24` @ `0x405bd8`–`0x405daf` |
-| MIU G3 | **Yes** — same two-place write | `IAWMIUG3Writer V0.06` @ `0x4054d3`–`0x405665` |
-| MIU1 / MIU G1 | **Yes** — same two-place write, one device smaller | `IAWMIUWriter V0.01` @ `0x40599b`–`0x405a2e` |
-| IAW 15M/15RC/15P | **Recomputes**, big-endian; rule only partially read, see §3.1 | `IAW15xWriter V0.27` @ `0x403869`–`0x403a03` |
+| IAW 5AM / 5x | **Yes** — sent in the `31 01` program frame (not stored in the image) | `IAW5xWriter V0.24` @ `0x405bd8`–`0x405daf` |
+| MIU G3 | **Yes** — sent in the `31 01` program frame (not stored in the image) | `IAWMIUG3Writer V0.06` @ `0x4054d3`–`0x405665` |
+| MIU1 / MIU G1 | **Yes** — sent in the `31 01` program frame (not stored in the image; one device smaller) | `IAWMIUWriter V0.01` @ `0x40599b`–`0x405a2e` |
+| IAW 15M/15RC/15P | **Yes** — big-endian word sum; bound selection and correction settled by emulation, see §3.1 and §7 | `IAW15xWriter V0.27` @ `0x40377a`–`0x403a03` |
 
 So §0's premise was wrong in one important detail: it is not one fact but one
 fact *per family*, and every family the suite writes does own its checksum.
 The consequences are in [Consequences for GuzziOnBoard](#consequences-for-guzzionboard).
 
-Four of the rules are transcribed to the byte and implemented here, MIU1's
-included (§3.4). The 15x rule is the weakest (§3.1): byte order and field layout
-are clear, the sum range and the `-0xFFFF` are not, so it is recorded and
-deliberately **not** implemented.
+All five rules are implemented in `guzzionboard/ecu_image_checksums.py`: 7SM and
+15M/15RC/15P ship as verify + repair (15x was later settled by isolated
+instruction-level emulation of the writer's own loop — see §3.1 and §7 — and
+still awaits confirmation against a stock read; 7SM matches the single bundled
+HW310 Aprilia Tuono read and still awaits a second image), while 5x, MIU G3 and
+MIU1 (§3.4) ship as report-only `PROGRAM_FRAME_CHECKS` because their sums are
+sent in the `31 01` program frame rather than stored on disk.
 
 The working papers are in the tree at [`docs/re/guzzidiag/`](re/guzzidiag/README.md):
 one `rea inspect-with-objdump` record for each analysed executable, the
@@ -343,9 +346,9 @@ get this wrong:
 1. **The summed window is `0x20000`–`0x4FFFD`.** The loop walks through
    `0x4FFFE` inclusive, and the two words at `0x4FFFE` are the `0xFFFF` stamp
    and the value the writer puts there — neither contributes a meaningful byte
-   to a stock image. This is the same shape as MIU G3 (`0x20000`–`0x7FFFF`),
-   and the *relationship* is what makes me believe it: both start at `0x20000`
-   and both stop "two bytes short" of what the writer calls the region end.
+   to a stock image. Like MIU G3 (§3.3), it starts at `0x20000`, though note the
+   end difference: MIU1 stops two bytes short of `0x50000` at `0x4FFFD` (matching
+   5AM's `0x4FFFD` stop), whereas `MIUG3_SUM_END` runs through `0x7FFFF` inclusive.
 2. **The value is not stored in the file.** It goes out in the `31 01` program
    frame, so the family is report-only here, exactly like 5x and MIU G3. There
    is nothing on disk to compare against, and a module that invented a "stored"
@@ -641,7 +644,8 @@ under `docs/re/` is historical and retains its original, superseded interpretati
 3. **The 5AM path was already correct.** `firmware.iaw5am_upload_checksum` and
    `iaw5am_encode` match the writer byte for byte on random images. That is a
    regression-test opportunity, not a fix.
-4. **7SM keeps a reader that verifies, not repairs,** until the second
+4. **7SM ships `verify_marelli_7sm` and `repair_marelli_7sm`,** though a
+   repair should not be treated as authoritative until the second
    artefact exists — the `-1` and the two-range split are the two things a
    single file can falsify, and the stock read now on hand
    (`hw310-6404DB51-2016Tuono-stock.bin`) did not falsify either.

@@ -13,6 +13,8 @@
    "family": "15P",
    "label": "Aprilia Atlantic 500ie (1P0Z) V1.02",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia",
@@ -415,6 +417,8 @@
    "family": "7SM",
    "label": "Aprilia Caponord 1200 1050Fxxx",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -804,6 +808,8 @@
    "family": "7SM",
    "label": "Aprilia Dorsoduro 1200 1338XXxx V0.14",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -1205,6 +1211,8 @@
    "family": "5AM",
    "label": "Aprilia GP 850 V1.00",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -1882,6 +1890,8 @@
    "family": "5AM",
    "label": "Aprilia Mana V1.38",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -4359,6 +4369,8 @@
    "family": "MIUG3",
    "label": "Aprilia RS4 125 CM088115 V1.02",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -4640,6 +4652,8 @@
    "family": "MIUG3",
    "label": "Aprilia RS4 125 CM227201 V1.02",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -5365,6 +5379,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 1037XXxx V1.03",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -6090,6 +6106,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 1338XXxx V0.14",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -6491,6 +6509,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 13A9XXxx V0.15",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -6988,6 +7008,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 40xxXXxx V0.12",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -7377,6 +7399,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 6403XXxx V0.13",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -7766,6 +7790,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 6404XXxx V0.15",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -8167,6 +8193,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 7614XXxx V0.15",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -8580,6 +8608,8 @@
    "family": "7SM",
    "label": "Aprilia RSV4 7617XXxx V0.15",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -9329,6 +9359,8 @@
    "family": "MIUG3",
    "label": "Aprilia SR MAX 300ie V1.02",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -10066,6 +10098,8 @@
    "family": "5AM",
    "label": "Aprilia SRV 850 V1.00",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -10767,6 +10801,8 @@
    "family": "MIUG3",
    "label": "Aprilia SX125 464EA105 V1.00",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Aprilia"
@@ -11852,6 +11888,8 @@
    "family": "MBC1",
    "label": "BMW C600 V1.01",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "BMW"
@@ -12277,6 +12315,8 @@
    "family": "B3R1D",
    "label": "B3R1D / BUE1D EEPROM four-map source adaptation (research only)",
    "region_size": 3444,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12342,6 +12382,8 @@
    "family": "B3R2D",
    "label": "B3R2D / BUE2D EEPROM four-map source adaptation (research only)",
    "region_size": 3796,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12407,6 +12449,8 @@
    "family": "B3R3D",
    "label": "B3R3D / BUE3D EEPROM four-map source adaptation (research only)",
    "region_size": 3924,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12472,6 +12516,8 @@
    "family": "BUECB",
    "label": "BUECB EEPROM four-map source adaptation (research only)",
    "region_size": 1138,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12537,6 +12583,8 @@
    "family": "BUEGB",
    "label": "BUEGB EEPROM four-map source adaptation (research only)",
    "region_size": 1202,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12602,6 +12650,8 @@
    "family": "BUEGC",
    "label": "BUEGC EEPROM four-map source adaptation (research only)",
    "region_size": 1100,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12667,6 +12717,8 @@
    "family": "BUEIA",
    "label": "BUEIA EEPROM four-map source adaptation (research only)",
    "region_size": 1056,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12732,6 +12784,8 @@
    "family": "BUEIB",
    "label": "BUEIB / BUEIC / B2RIB EEPROM four-map source adaptation (research only)",
    "region_size": 1210,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12797,6 +12851,8 @@
    "family": "BUEJA",
    "label": "BUEJA / BUEKA EEPROM four-map source adaptation (research only)",
    "region_size": 1072,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -12862,6 +12918,8 @@
    "family": "BUEIA",
    "label": "Buell BUE1D / BUEIA EEPROM (EcmSpy - Gunter Baumann, research only)",
    "region_size": 1056,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -13059,6 +13117,8 @@
    "family": "BUEOD",
    "label": "BUEOD EEPROM four-map source adaptation (research only)",
    "region_size": 2820,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -13124,6 +13184,8 @@
    "family": "BUEWD",
    "label": "BUEWD EEPROM four-map source adaptation (research only)",
    "region_size": 3156,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -13189,6 +13251,8 @@
    "family": "BUEYD",
    "label": "BUEYD EEPROM four-map source adaptation (research only)",
    "region_size": 3272,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -13254,6 +13318,8 @@
    "family": "BUEZD",
    "label": "BUEZD EEPROM four-map source adaptation (research only)",
    "region_size": 3412,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Buell"
@@ -13319,6 +13385,8 @@
    "family": "59M",
    "label": "Ducati 1000SS V1.28",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -13684,6 +13752,8 @@
    "family": "5AM",
    "label": "Ducati 1098 S DP V1.1",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -13989,6 +14059,8 @@
    "family": "5AM",
    "label": "Ducati 1098R 22C3 V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -14546,6 +14618,8 @@
    "family": "5AM",
    "label": "Ducati 1198 3213 PQ58 V1.27",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -14959,6 +15033,8 @@
    "family": "5AM",
    "label": "Ducati 1198 328641831D V1.27",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -15312,6 +15388,8 @@
    "family": "5AM",
    "label": "Ducati 1198 DP 96520311B V1.27",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -15725,6 +15803,8 @@
    "family": "5AM",
    "label": "Ducati 1198 SP 96520411B V2.2",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -16246,6 +16326,8 @@
    "family": "16M",
    "label": "Ducati 748/916S V1.10",
    "region_size": 65536,
+   "base_offset": 3,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -16503,6 +16585,8 @@
    "family": "15M",
    "label": "Ducati 750SS V2.28",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -16808,6 +16892,8 @@
    "family": "5AM",
    "label": "Ducati 848 28641571A V1.1",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -17113,6 +17199,8 @@
    "family": "5AM",
    "label": "Ducati 848 96519408B V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -17394,6 +17482,8 @@
    "family": "5AM",
    "label": "Ducati 848 V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -17495,6 +17585,8 @@
    "family": "15M",
    "label": "Ducati 900 SS M15 (TunerPro mirror, 916 RS)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -17704,6 +17796,8 @@
    "family": "5AM",
    "label": "Ducati Hypermotard 1100 V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -17805,6 +17899,8 @@
    "family": "15M",
    "label": "Ducati M900 V1.0",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -18218,6 +18314,8 @@
    "family": "59M",
    "label": "Ducati Monster S4 2002 96508702B V1.28",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -18595,6 +18693,8 @@
    "family": "59M",
    "label": "Ducati Monster S4 28640191B V1.30",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -18972,6 +19072,8 @@
    "family": "5AM",
    "label": "Ducati MTS1000 HW103 V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -19049,6 +19151,8 @@
    "family": "5AM",
    "label": "Ducati MTS1000 HW610 V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -19138,6 +19242,8 @@
    "family": "5AM",
    "label": "Ducati Multistrada 1100 V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -19587,6 +19693,8 @@
    "family": "5AM",
    "label": "Ducati S2-1000R DP V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -20036,6 +20144,8 @@
    "family": "5AM",
    "label": "Ducati S2-800R V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -20485,6 +20595,8 @@
    "family": "5AM",
    "label": "Ducati S4R 996 Monster V1.0",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -20574,6 +20686,8 @@
    "family": "5AM",
    "label": "Ducati SC1000 Biposto (Stock&DP) S4RS V1.35",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -21095,6 +21209,8 @@
    "family": "5AM",
    "label": "Ducati SC1000 Monoposto (DP) V1.35",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -21616,6 +21732,8 @@
    "family": "5AM",
    "label": "Ducati SC1000 Monoposto (Stock) PaulSmart V1.35",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -22137,6 +22255,8 @@
    "family": "59M",
    "label": "Ducati SS-800 28640671A V1.28",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -22514,6 +22634,8 @@
    "family": "5AM",
    "label": "Ducati ST3 S ABS 96517506B V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -22855,6 +22977,8 @@
    "family": "59M",
    "label": "Ducati ST4S 2003 V1.01",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -24000,6 +24124,8 @@
    "family": "5AM",
    "label": "Ducati Streetfighter V1.28",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Ducati"
@@ -24377,6 +24503,8 @@
    "family": "15P",
    "label": "GasGas 400FSE V1.00",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "GasGas"
@@ -25078,6 +25206,8 @@
    "family": "15P",
    "label": "GasGas 450FSE V1.02",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "GasGas"
@@ -25611,6 +25741,8 @@
    "family": "15P",
    "label": "GasGas 450FSR V1.02",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "GasGas"
@@ -26144,6 +26276,8 @@
    "family": "5AM",
    "label": "Gilera GP800 V1.05",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Gilera"
@@ -26473,6 +26607,8 @@
    "family": "15P",
    "label": "Gilera Nexus 500ie (1P10) V1.03",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Gilera",
@@ -26851,6 +26987,8 @@
    "family": "CB500-MJW",
    "label": "Honda CB500F / CBR500R / CB500X 2017–2018 MJW (scoped offline adaptation)",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -27288,6 +27426,8 @@
    "family": "CB500-MGZ-A03",
    "label": "Honda CB500F / CBR500R 2013–2016 MGZ-A03 (scoped offline adaptation)",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -27509,6 +27649,8 @@
    "family": "CBR1000RR-MEL",
    "label": "Honda CBR1000RR 2006–2007 MEL (scoped offline adaptation)",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -28318,6 +28460,8 @@
    "family": "CBR1000RR-2012-US",
    "label": "Honda CBR1000RR 2012 US (HondaECU)",
    "region_size": 262143,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -28803,6 +28947,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda CBR1000RR MEL 2006-2007 / 38770-MEL (research only)",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -29612,6 +29758,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda CBR500R MGZ 2013-2016 / 38770-MGZ (research only) · default endian conflicts with A03",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -29833,6 +29981,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda CBR500R MJW 2017-2018 / 38770-MJW (research only)",
    "region_size": 262144,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -30270,6 +30420,8 @@
    "family": "CRF110F-KYK-D12",
    "label": "Honda CRF110F 2019–2024 KYK-D12 (scoped offline adaptation)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -30419,6 +30571,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF110F KYK 2019 / 38770-KYK-D12 (research only)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -30568,6 +30722,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda CRF450R MKE 2017-2019 / 38770-MKE-DataSettings (research only)",
    "region_size": 8192,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -30729,6 +30885,8 @@
    "family": "Z125M-K0F-A01",
    "label": "Honda Monkey 125 / Z125M 2018–2021 K0F-A01 (scoped offline adaptation)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -30854,6 +31012,8 @@
    "family": "MSX125-K26-911",
    "label": "Honda MSX125 / Grom 2013–2015 K26-911/931 (scoped offline adaptation)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -30967,6 +31127,8 @@
    "family": "MSX125-K26-B13",
    "label": "Honda MSX125 / Grom SF 2016–2020 K26-B13 (scoped offline adaptation)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -31068,6 +31230,8 @@
    "family": "MSX125-K26-C31",
    "label": "Honda MSX125 / Grom SF 2016–2020 K26-C31 (scoped offline adaptation)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Honda"
@@ -31253,6 +31417,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda MSX125 K26 2013-2016 / 38770-K26-911 (research only)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -31366,6 +31532,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda MSX125 K26 2016-2019 / 38770-K26-B13 (research only)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -31467,6 +31635,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda MSX125 K26 2016-2019 / 38770-K26-C31 (research only)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -31652,6 +31822,8 @@
    "family": "Honda Keihin VFR MGE-773",
    "label": "Honda VFR1200F 2010 NA MGE-773 (research only)",
    "region_size": 1048574,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -32209,6 +32381,8 @@
    "family": "Honda Keihin VFR MGE-D41",
    "label": "Honda VFR1200F 2013 German MGE-D41 (research only)",
    "region_size": 1048574,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -32766,6 +32940,8 @@
    "family": "Honda Keihin VFR MGE-701",
    "label": "Honda VFR1200F MGE-701 filename (title says MGE-773; verify before use) (research only)",
    "region_size": 1048574,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -33335,6 +33511,8 @@
    "family": "HONDA-RESEARCH",
    "label": "Honda Z125M K0F 2019 / 38770-K0F-A01 (research only)",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": true,
    "fits_brands": [
     "Honda"
@@ -33460,6 +33638,8 @@
    "family": "MBC1",
    "label": "Husqvarna Nuda 900 V1.00",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Husqvarna"
@@ -33885,6 +34065,8 @@
    "family": "MIUG3",
    "label": "Malaguti XTM 125 4643AFC1 V1.02",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Malaguti"
@@ -34382,6 +34564,8 @@
    "family": "15M",
    "label": "Moto Guzzi 15M - Cali 61600.381.00 V2.52",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -34843,6 +35027,8 @@
    "family": "15M",
    "label": "Moto Guzzi 15M - EEPROM V1.01",
    "region_size": 512,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -34872,6 +35058,8 @@
    "family": "15M",
    "label": "Moto Guzzi 15M - Old Quota V2.28",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -35177,6 +35365,8 @@
    "family": "15M",
    "label": "Moto Guzzi 15M V2.32",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -35698,6 +35888,8 @@
    "family": "15RC",
    "label": "Moto Guzzi 15RC - EEPROM V1.01",
    "region_size": 512,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -35727,6 +35919,8 @@
    "family": "15RC",
    "label": "Moto Guzzi 15RC - V11/Cali V2.17",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -36332,6 +36526,8 @@
    "family": "15RC",
    "label": "Moto Guzzi 15RC - V7 V2.17",
    "region_size": 65535,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -36937,6 +37133,8 @@
    "family": "16M",
    "label": "Moto Guzzi 16M - 32k EPROM V1.23",
    "region_size": 32768,
+   "base_offset": -32768,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -37170,6 +37368,8 @@
    "family": "16M",
    "label": "Moto Guzzi 16M - 64k Daytona RS Kit V1.21",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -37403,6 +37603,8 @@
    "family": "16M",
    "label": "Moto Guzzi 16M - 64k EPROM V1.23",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -37636,6 +37838,8 @@
    "family": "5AM",
    "label": "Moto Guzzi 5AM - EEPROM V1.01",
    "region_size": 2048,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -37761,6 +37965,8 @@
    "family": "5AM",
    "label": "Moto Guzzi 5AM - One Lambda V1.41",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -39386,6 +39592,8 @@
    "family": "5AM",
    "label": "Moto Guzzi 5AM - Two Lambda V1.40",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -42523,6 +42731,8 @@
    "family": "7SM",
    "label": "Moto Guzzi 7SM - 1400 EURO4 V1.04",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -43212,6 +43422,8 @@
    "family": "7SM",
    "label": "Moto Guzzi 7SM - 1400 MGX21 V0.14",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -43589,6 +43801,8 @@
    "family": "7SM",
    "label": "Moto Guzzi 7SM - 1400/1050 EURO3 V1.04",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -44302,6 +44516,8 @@
    "family": "7SM",
    "label": "Moto Guzzi 7SM - V85TT 7621XXxx V1.07",
    "region_size": 720896,
+   "base_offset": 0,
+   "base_subtract": true,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -44967,6 +45183,8 @@
    "family": "MIUG3",
    "label": "Moto Guzzi MIU G3 - V7 II V1.15",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -45476,6 +45694,8 @@
    "family": "MIUG3",
    "label": "Moto Guzzi MIU G3 - V7 III V1.15",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -46057,6 +46277,8 @@
    "family": "MIUG3",
    "label": "Moto Guzzi MIU G3 - V7 V1.10",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -46818,6 +47040,8 @@
    "family": "MIUG3",
    "label": "Moto Guzzi MIU G3 - V9 4640xxxx V1.09",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -47795,6 +48019,8 @@
    "family": "MIUG3",
    "label": "Moto Guzzi MIU G3 - V9 464DVCAO V1.09",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -48904,6 +49130,8 @@
    "family": "P7",
    "label": "Moto Guzzi P7 - 16k EPROM V1.26",
    "region_size": 16384,
+   "base_offset": -49152,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -49149,6 +49377,8 @@
    "family": "P8",
    "label": "Moto Guzzi P8 - 32k EPROM V1.30",
    "region_size": 32768,
+   "base_offset": -32768,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Guzzi"
@@ -49718,6 +49948,8 @@
    "family": "5AM",
    "label": "Morini Corsaro Two Lambda V1.34",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Morini"
@@ -50167,6 +50399,8 @@
    "family": "5AM",
    "label": "Morini Corsaro V1.25",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Morini"
@@ -50832,6 +51066,8 @@
    "family": "5AM",
    "label": "Morini GP 2 Lambda V1.22",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Morini"
@@ -51113,6 +51349,8 @@
    "family": "5AM",
    "label": "Morini Sport GP 95 Scrambler V1.25",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Moto Morini"
@@ -51778,6 +52016,8 @@
    "family": "15P",
    "label": "Piaggio Beverly 500ie (1P0T) V1.02",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -52107,6 +52347,8 @@
    "family": "MIUG3",
    "label": "Piaggio Beverly CM085204 34B9BU42 V1.00",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -52328,6 +52570,8 @@
    "family": "MIUG3",
    "label": "Piaggio Beverly CM085209 4528BU53 V1.00",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -52669,6 +52913,8 @@
    "family": "MIUG3",
    "label": "Piaggio Fly 3V V1.01",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -52890,6 +53136,8 @@
    "family": "MIUG3",
    "label": "Piaggio GTS300 3417BN15 V1.00",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio",
@@ -53232,6 +53480,8 @@
    "family": "MIUG3",
    "label": "Piaggio GTS300 4530xxxx V1.04",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio",
@@ -53574,6 +53824,8 @@
    "family": "MIUG3",
    "label": "Piaggio GTS300 464CDABL V1.04",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio",
@@ -53916,6 +54168,8 @@
    "family": "MIU1",
    "label": "Piaggio GTS300 MIU1 V0.03",
    "region_size": 327680,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -54329,6 +54583,8 @@
    "family": "MIUG3",
    "label": "Piaggio GTS300 V1.03",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio",
@@ -54671,6 +54927,8 @@
    "family": "15P",
    "label": "Piaggio X9 500 (1P0P) V1.03",
    "region_size": 65536,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Piaggio"
@@ -55048,6 +55306,8 @@
    "family": "MIUG3",
    "label": "Scomadi 200 V0.02",
    "region_size": 524288,
+   "base_offset": 0,
+   "base_subtract": false,
    "research_only": false,
    "fits_brands": [
     "Scomadi"

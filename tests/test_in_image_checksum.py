@@ -197,12 +197,14 @@ def test_an_unimplemented_verdict_with_no_image_must_say_how_it_knows(tmp_path, 
     assert in_image_checksum.load_verdicts()[0].verdict == "unimplemented"
 
 
-def test_harley_is_recorded_as_evidenced_and_unread_not_absent():
+def test_harley_records_the_algorithm_this_build_ships():
     verdict = in_image_checksum.verdict_for("harley_delphi_can_uds")
     assert verdict.verdict == "unimplemented"
-    assert verdict.images_checked == 0
+    assert verdict.algorithm == "harley_delphi"
+    assert verdict.images_checked == 8
+    assert "implemented here (harley_delphi)" in verdict.as_dict()["claim"]
     joined = " ".join(verdict.limits).lower()
-    assert "commercial" in joined or "algorithm" in joined
+    assert "commercial" in joined or "hardware_tested" in joined
 
 
 def test_kawasaki_is_recorded_as_unscanned_not_absent():
@@ -212,18 +214,21 @@ def test_kawasaki_is_recorded_as_unscanned_not_absent():
     assert any("unproven" in limit.lower() for limit in verdict.limits)
 
 
-def test_harley_and_kawasaki_still_read_unavailable_at_the_checksum_stage():
-    for profile in ("harley_delphi_can_uds", "harley_j1850_harleydroid",
-                    "kawasaki_versys650_2012", "kawasaki_zx6r_636_2024_2026"):
+def test_kawasaki_reads_unavailable_and_harley_routes_to_harley_delphi():
+    for profile in ("kawasaki_versys650_2012", "kawasaki_zx6r_636_2024_2026"):
         status = tune_readiness._checksum_status(profile)
         assert status["status"] == "unavailable", profile
         assert status["route"] == "recorded-unimplemented", profile
         assert "evidenced to exist" in status["reason"], profile
+    for profile in ("harley_delphi_can_uds", "harley_j1850_harleydroid", "harley_delphi_offline"):
+        status = tune_readiness._checksum_status(profile)
+        assert status["status"] == "available", profile
+        assert status["families"] == ["harley_delphi"], profile
 
 
 def test_the_three_checksum_states_are_all_reachable_and_distinct():
     absent = tune_readiness._checksum_status("buell_ddfi_eeprom")
-    unread = tune_readiness._checksum_status("harley_delphi_can_uds")
+    unread = tune_readiness._checksum_status("kawasaki_versys650_2012")
     other = tune_readiness._checksum_status("7sm")
     assert {absent["status"], unread["status"], other["status"]} == {
         "not-applicable", "unavailable", "available"}

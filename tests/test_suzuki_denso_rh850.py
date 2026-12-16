@@ -40,14 +40,21 @@ def _stamp_trailer(
     struct.pack_into("<I", buf, sdr.F3_TAIL_ONE_OFFSET, 1)
 
 
-def _make_gen3_image(ecu_id: str = "5JCZSJ10", cvn: int = 0xB159) -> bytes:
+def _make_rh850_mapped_image(
+    ecu_id: str,
+    map_specs: dict[str, sdr.MapSpec],
+    scalar_specs: dict[str, sdr.ScalarSpec],
+    stock_raw: dict[str, int],
+    *,
+    cursor_start: int,
+    cvn: int,
+) -> bytes:
     buf = bytearray(b"\xFF" * sdr.FLASH_SIZE)
     # Non-blank, low-entropy plaintext code header at 0x10000
     buf[0x10000:0x10020] = bytes(range(32))
 
-    # Pack all 43 Gen 3 descriptors with non-overlapping axes/data starting at 0x190000
-    cursor = 0x190000
-    for spec in sdr.GEN3_MAPS.values():
+    cursor = cursor_start
+    for spec in map_specs.values():
         x_addr = cursor
         for i in range(spec.cols):
             val = (40000 - i * 800) if spec.x_decreasing else (200 + i * 800)
@@ -85,7 +92,14 @@ def _make_gen3_image(ecu_id: str = "5JCZSJ10", cvn: int = 0xB159) -> bytes:
             z_addr,
         )
 
-    # Stock rev-limiter scalars (raw = RPM * 2.56)
+    for name, sc in scalar_specs.items():
+        struct.pack_into("<H", buf, sc.offset, stock_raw[name])
+
+    _stamp_trailer(buf, ecu_id=ecu_id, cvn=cvn)
+    return sdr.repair_checksum(buf)
+
+
+def _make_gen3_image(ecu_id: str = "5JCZSJ10", cvn: int = 0xB159) -> bytes:
     stock_rpm = {
         "rev_limit_fuel_off": 11100,
         "rev_limit_fuel_on": 11200,
@@ -96,14 +110,55 @@ def _make_gen3_image(ecu_id: str = "5JCZSJ10", cvn: int = 0xB159) -> bytes:
         "rev_limit_ign_off": 11900,
         "rev_limit_ign_on": 12000,
     }
-    for name, sc in sdr.GEN3_SCALARS.items():
-        struct.pack_into("<H", buf, sc.offset, int(round(stock_rpm[name] * sdr.RPM_SCALE)))
+    return _make_rh850_mapped_image(
+        ecu_id,
+        sdr.GEN3_MAPS,
+        sdr.GEN3_SCALARS,
+        {k: int(round(v * sdr.RPM_SCALE)) for k, v in stock_rpm.items()},
+        cursor_start=0x190000,
+        cvn=cvn,
+    )
 
-    _stamp_trailer(buf, ecu_id=ecu_id, cvn=cvn)
-    return sdr.repair_checksum(buf)
+
+def _make_gsxr_m7_image(ecu_id: str = "8J16ST01", cvn: int = 0x3336) -> bytes:
+    stock_raw = {
+        "rev_limit_prog_s1_off": 36847,
+        "rev_limit_prog_s1_on": 36848,
+        "rev_limit_prog_s2_off": 36849,
+        "rev_limit_prog_s2_on": 36850,
+        "rev_limit_prog_s3_off": 36851,
+        "rev_limit_prog_s3_on": 36923,
+        "rev_limit_prog_s4_off": 36995,
+        "rev_limit_prog_s4_on": 37138,
+        "rev_limit_prog_cold_s1_off": 25343,
+        "rev_limit_prog_cold_s1_on": 25344,
+        "rev_limit_prog_cold_s2_off": 25345,
+        "rev_limit_prog_cold_s2_on": 25346,
+        "rev_limit_prog_cold_s3_off": 25347,
+        "rev_limit_prog_cold_s3_on": 25413,
+        "rev_limit_prog_cold_s4_off": 25464,
+        "rev_limit_prog_cold_s4_on": 25600,
+        "rev_limit_neutral_fuel_off": 36365,
+        "rev_limit_neutral_fuel_on": 36467,
+        "rev_limit_neutral_alt_fuel_off": 25464,
+        "rev_limit_neutral_alt_fuel_on": 25600,
+        "rev_limit_ign_off": 37499,
+        "rev_limit_ign_on": 37647,
+    }
+    raw = bytearray(_make_rh850_mapped_image(
+        ecu_id,
+        sdr.GSXR_M7_MAPS,
+        sdr.GSXR_M7_SCALARS,
+        stock_raw,
+        cursor_start=0x176000,
+        cvn=cvn,
+    ))
+    # Disabled factory single in-gear fuel-cut sentinel (25400/25500 RPM)
+    struct.pack_into("<HH", raw, 0x154C34, 0xFE00, 0xFF00)
+    return sdr.repair_checksum(raw)
 
 
-def _make_gsxr_m7_image(ecu_id: str = "8J16ST01") -> bytes:
+def _make_small_inline_image() -> bytes:
     buf = bytearray(b"\xFF" * sdr.FLASH_SIZE)
     buf[0x10000:0x10020] = bytes(range(32))
     # Embed 2 inline LE descriptors (one 3-D, one 2-D)
@@ -116,12 +171,12 @@ def _make_gsxr_m7_image(ecu_id: str = "8J16ST01") -> bytes:
     struct.pack_into("<4H", buf, 0x160110, 1, 2, 3, 4)
     struct.pack_into("<BBxxIIxxxx", buf, 0x151020, 0x0A, 4, 0x160100, 0x160110)
 
-    _stamp_trailer(buf, ecu_id=ecu_id, cvn=0x3336)
+    _stamp_trailer(buf, ecu_id="8J16ST01", cvn=0x3336)
     return sdr.repair_checksum(buf)
 
 
 def test_denso_lookup_little_endian_and_inline_scan() -> None:
-    raw = _make_gsxr_m7_image()
+    raw = _make_small_inline_image()
     entries = denso_lookup.scan_inline_entries(raw, start=sdr.CAL_START, end=sdr.CAL_END)
     assert len(entries) == 2
     e3, e2 = entries
@@ -193,21 +248,89 @@ def test_bundled_scrambled_hayabusa_gen3_refused() -> None:
     assert info["descriptor_summary"]["overlapping_data"] is False
 
 
-def test_gsxr_m7_checksum_only_and_descriptor_summary() -> None:
-    raw = _make_gsxr_m7_image("8J16ST01")
-    rec = eic.verify_suzuki_denso_rh850(raw)
-    assert rec is not None and rec["ok"] is True
-    rep = sdr.verify_image(raw)
-    assert rep.ok is False and rep.editable is False
-    assert "checksum verification only" in rep.blocked_reason
-    info = sdr.inspect_image(raw, "32990-48L00.bin")
-    assert info["map_count"] == 0
-    assert info["descriptor_summary"]["descriptors"] == 2
+def test_gsxr_m7_editable_maps_scalars_bounds_and_xdf() -> None:
+    for eid in ("8J16ST01", "8J16ST11", "8J16ST21", "8J16ST30"):
+        raw = _make_gsxr_m7_image(eid)
+        rec = eic.verify_suzuki_denso_rh850(raw)
+        assert rec is not None and rec["ok"] is True
+        rep = sdr.verify_image(raw)
+        assert rep.ok is True and rep.editable is True and rep.map_count == 43
+        assert rep.profile is not None and rep.profile.family == "gsxr1000_m7"
+
+    raw = _make_gsxr_m7_image("8J16ST01", cvn=0x3336)
+    info = sdr.inspect_image(raw, "32990-48L00.bin", map_name="etv_pwr1_g2")
+    assert info["map_count"] == 43
+    assert len(info["scalars"]) == 22
+    assert "rev_limit_fuel_on" not in info["scalars"]
+    assert info["scalars"]["rev_limit_prog_s1_off"]["rpm"] == 14393.4
+    assert info["scalars"]["rev_limit_prog_s4_on"]["rpm"] == 14507.0
+    assert info["scalars"]["rev_limit_prog_cold_s4_on"]["rpm"] == 10000.0
+    assert info["scalars"]["rev_limit_ign_on"]["rpm"] == 14705.9
     assert "8J16ST01" in sdr.format_report(info)
-    with pytest.raises(ValueError, match="checksum verification only"):
-        sdr.apply_edits(raw, [])
-    with pytest.raises(ValueError, match="checksum verification only"):
-        sdr.export_xdf(raw)
+
+    # Bounded edits succeed up to 16500 RPM; shifting a 4-stage progressive ladder
+    # in one batch works, while disabled sentinel 0x154C34..37 stays untouched.
+    prog_shift = [
+        {"kind": "scalar", "name": f"rev_limit_prog_s{s}_{side}", "raw": raw_v + 256}
+        for s, (off_v, on_v) in enumerate(
+            ((36847, 36848), (36849, 36850), (36851, 36923), (36995, 37138)), start=1
+        )
+        for side, raw_v in (("off", off_v), ("on", on_v))
+    ]
+    res = sdr.apply_edits(raw, [
+        {"kind": "cell", "map": "etv_pwr1_g2", "row": 0, "col": 0, "raw": 2150},
+        {"kind": "scale", "map": "fuel_iap_cyl1", "pct": 3.0},
+        {"kind": "offset", "map": "ign_adv_cyl1", "delta_raw": 2},
+        *prog_shift,
+        {"kind": "scalar", "name": "rev_limit_ign_off", "rpm": 14900},
+        {"kind": "scalar", "name": "rev_limit_ign_on", "rpm": 15000},
+    ])
+    assert res.cvn_preserved and res.checksum_updated and res.changed_scalars == 10
+    assert res.output_bytes[0x154C34:0x154C38] == struct.pack("<HH", 0xFE00, 0xFF00)
+    assert struct.unpack_from("<H", res.output_bytes, 0x154C22)[0] == 37138 + 256
+    assert sdr.verify_image(res.output_bytes).ok is True
+
+    # Contiguous stage boundary (s1_on == s2_off) is allowed; crossing stages is refused
+    res_eq = sdr.apply_edits(raw, [
+        {"kind": "scalar", "name": "rev_limit_prog_s1_on", "raw": 36849},
+    ])
+    assert struct.unpack_from("<H", res_eq.output_bytes, 0x154C16)[0] == 36849
+    with pytest.raises(ValueError, match="stage ordering"):
+        sdr.apply_edits(raw, [
+            {"kind": "scalar", "name": "rev_limit_prog_s1_on", "raw": 36850},
+        ])
+    with pytest.raises(ValueError, match="stage ordering"):
+        sdr.apply_edits(raw, [
+            {"kind": "scalar", "name": "rev_limit_prog_cold_s3_on", "raw": 25465},
+        ])
+    with pytest.raises(ValueError, match="hysteresis"):
+        sdr.apply_edits(raw, [
+            {"kind": "scalar", "name": "rev_limit_prog_s4_off", "raw": 37138},
+        ])
+
+    # Disabled single in-gear slot, out-of-range RPM, hysteresis, and missing descriptors refused
+    with pytest.raises(ValueError, match="unknown scalar"):
+        sdr.apply_edits(raw, [{"kind": "scalar", "name": "rev_limit_fuel_on", "rpm": 14500}])
+    with pytest.raises(ValueError, match="outside 4000..16500"):
+        sdr.apply_edits(raw, [{"kind": "scalar", "name": "rev_limit_ign_on", "rpm": 16600}])
+    with pytest.raises(ValueError, match="hysteresis"):
+        sdr.apply_edits(raw, [{"kind": "scalar", "name": "rev_limit_neutral_alt_fuel_off", "rpm": 10000}])
+    # Hayabusa Gen 3 still enforces 13500 RPM ceiling
+    gen3 = _make_gen3_image()
+    with pytest.raises(ValueError, match="outside 4000..13500"):
+        sdr.apply_edits(gen3, [{"kind": "scalar", "name": "rev_limit_ign_on", "rpm": 14000}])
+
+    # Incomplete 8J16ST01 image fails closed on descriptor resolution
+    small = _make_small_inline_image()
+    assert sdr.verify_image(small).editable is False
+    with pytest.raises(ValueError, match="descriptor"):
+        sdr.apply_edits(small, [])
+
+    # XDF export: 29 compact / 43 all tables + 22 rev-limiter constants
+    xdf_compact = XdfFile.from_string(sdr.export_xdf(raw, all_maps=False))
+    xdf_all = XdfFile.from_string(sdr.export_xdf(raw, all_maps=True))
+    assert len(xdf_compact.tables) == 29 and len(xdf_compact.constants) == 22
+    assert len(xdf_all.tables) == 43 and len(xdf_all.constants) == 22
 
 
 def test_descriptor_validation_rejects_corruption() -> None:
@@ -315,6 +438,7 @@ def test_edits_bounds_hysteresis_xdf_and_workflow(tmp_path: Path, monkeypatch: p
 
     editors = {e["id"]: e for e in tune_readiness.readiness_report()["container_editors"]}
     assert "suzuki-denso-rh850" in editors
+    assert editors["suzuki-denso-rh850"]["editable_map_ids"] == 7
     assert editors["suzuki-denso-rh850"]["hardware_tested"] is False
     assert editors["suzuki-denso-rh850"]["flash_supported"] is False
     assert json.loads(Path(built["manifest_path"]).read_text())["cvn_preserved"] is True

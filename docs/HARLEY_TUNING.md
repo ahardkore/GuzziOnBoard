@@ -287,8 +287,9 @@ J1850 Centurion `.ori` containers plus raw unpacked CAN (`160` / `16` KiB) and
 J1850 (`64` KiB / `BLK2`) dumps — including the `harley_delphi` per-block
 `u16be` two's-complement checksum (24/24 blocks across 8 external files, none
 bundled), privacy-preserving raw calibration extraction (`extract-raw`), and
-bounded 7-table `BLK2` editing + `.xdf` export for CAN `cal_version` `617` and
-`621` — see [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md)
+bounded `BLK2` editing + `.xdf` export for CAN `cal_version` `617`/`621`
+(7 maps each) and single-sample J1850 `cal_version` `9`/`141` (7 maps) and `127`
+(5 maps) — see [HARLEY_DELPHI_OFFLINE.md](HARLEY_DELPHI_OFFLINE.md)
 (`harley_delphi_offline`, `POST /api/tools/harley-delphi`,
 `python -m guzzionboard harley-delphi`). The generic `/api/maps/*` endpoints
 above continue to refuse `.ori` containers verbatim; `flash_ready=false`,

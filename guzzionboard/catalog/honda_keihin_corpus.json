@@ -369,17 +369,18 @@
     }
   ],
   "finding": {
-    "rule": "one byte at end-8 makes the byte sum 0 modulo 256",
+    "rule": "one structurally resolved byte makes the byte sum 0 modulo 256 (end-8 / 0x7FFF8 / 0x3FFFC / 0x3FFE0 / 0x1FFFA / 0xDFEF / 0x7FEF / 0x7600 / 0x0000)",
     "verified": 50,
     "examined": 52,
     "exceptions": [
-      "38770-K64-R02 (1 MiB) sums to 201 rather than 0 - recorded, not explained",
-      "38770-KPP-602 and 38770-KYJ-971 are 56 KiB, a size this rule is not applied to"
+      "38770-K64-R02 (1 MiB, b3981d96...) passes boot sum 0x0000..0x8000 (0x127C) but fails its own active SH-2A app sum 0x8000..0x100000 (0x8D68, *(u8*)0x5401B=0x51 bit 7 clear -> 0xC300 halt) at 201 (0xC9) and carries unexplained 0x40 at 0x7FFF9 (violating FF*3 before AAAAAAAA) - refused and left untouched (a clean K64-R02 with FF*3 matches half-tail-end-8-aaaa at 0x7FFF8)",
+      "38770-KYJ-971 (56 KiB) matches m16c-cal-tail-0xdfef at 0xDFEF but sums to 242 (non-zero; reported ok=False rather than silently accepted)"
     ],
-    "certified_after_identity_check": 48,
+    "certified_after_identity_check": 50,
     "why_fewer_certified": [
-      "38770-MEN-E21 (CRF450R, 256 KiB) sums to zero but carries no MIKRTH marker, and 256 KiB is also a Bosch MSE8 size - so it is left uncertified rather than claimed on size alone.",
-      "38770-KPP-602 and 38770-KYJ-971 are 56 KiB, outside the rule's size table."
+      "38770-K64-R02 (1 MiB) is refused (fails active app sum at 201, unexplained 0x7FFF9=0x40).",
+      "38770-KYJ-971 (56 KiB) matches m16c-cal-tail-0xdfef but fails verification (sum 242).",
+      "38770-KPP-602 (56 KiB, 0xDFEF) and 38770-MEN-E21 (half-populated 256 KiB, 0x1FFFA) are now matched and sum to 0 under marker-gated structural layouts (51/52 matched, 50 ok)."
     ]
   }
 }

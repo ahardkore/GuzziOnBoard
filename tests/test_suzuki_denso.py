@@ -141,11 +141,30 @@ def test_apply_edits_bounds_alias_guard_and_roundtrip():
     assert cs.verify_suzuki_denso_m32r(res.output_bytes)["ok"] is True
     assert res.output_bytes[0x72531] == 0x8F
 
-    # DJ65SE00 profile is present with M32R-verified +0x14 pointer bases.
+    # DJ65SE00 profile shifts all five DJ64SE01 pointer bases by +0x14.
+    p64 = sd.PROFILES["DJ64SE01"]
     p65 = sd.PROFILES["DJ65SE00"]
-    assert (p65.fuel_first, p65.ign_first, p65.inj_bal_first, p65.ign_groups) == (
-        0x5AC68, 0x5A808, 0x5AC50, 4,
+    assert (p65.stp_first, p65.ign_first, p65.inj_bal_first, p65.fuel_first, p65.stp_fuel_first) == (
+        p64.stp_first + 0x14, p64.ign_first + 0x14, p64.inj_bal_first + 0x14,
+        p64.fuel_first + 0x14, p64.stp_fuel_first + 0x14,
     )
+    assert p65.ign_groups == 4
+
+    # All 24 profiles carry STP bases (258 or 282 slots) and profile-scoped scalars (12 or 13).
+    for eid, prof in sd.PROFILES.items():
+        assert prof.stp_first is not None and prof.stp_fuel_first is not None, eid
+        assert len(sd._iter_profile_slots(prof)) in (258, 282), eid
+        expected_scalars = 12 if prof.family == "hayabusa_gen2" else 13
+        assert len(prof.scalars) == expected_scalars, eid
+    assert sd.PROFILES["DJE4SE01"].scalars["fuel_rpm_cut_0"].offset == 0x78EA2
+    assert sd.PROFILES["DJF4SE00"].scalars["fuel_cut_mode"].offset == 0x790C5
+    assert sd.PROFILES["DJ47SE01"].scalars["fuel_cut_mode"].offset == 0x74BC6
+
+    # Gen 2 crossed inverse-RPM ordering is refused (larger raw = lower RPM).
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sd.apply_edits(k8, [{"kind": "scalar", "name": "fuel_rpm_cut_1", "raw": 0x0554}])
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sd.apply_edits(k8, [{"kind": "scalar", "name": "ign_rpm_cut_1", "raw": 0x051E}])
 
     # Checksum-only ID (DJ65SE10) is refused for editing.
     dj65 = bytearray(k8)
@@ -220,3 +239,62 @@ def test_api_cli_and_readiness_container_editor(tmp_path: Path, monkeypatch: pyt
     assert out_bin.is_file()
     assert main(["suzuki-denso", "export-xdf", str(src), "--out", str(out_xdf)]) == 0
     assert out_xdf.is_file()
+
+
+def test_sibling_scalar_edit_and_ordering_synthetic():
+    """Verify non-Gen-2 sibling inspect/edit/refusals without bundling proprietary dumps."""
+    import struct as _st
+
+    prof = sd.PROFILES["DJE4SE01"]
+    buf = bytearray(sd.FLASH_SIZE)
+    buf[0:4] = b"SYN1"  # non-blank header for is_candidate()
+    buf[sd.ECU_ID_OFFSET:sd.ECU_ID_OFFSET + 8] = b"DJE4SE01"
+    buf[0xFFFFA:sd.FLASH_SIZE] = b"\xFF" * 6
+    # Build minimal valid 3-D descriptors + monotonic axes + distinct data spans.
+    x_inc, x_dec, y_inc = 0x90000, 0x90020, 0x90040
+    _st.pack_into(">2H", buf, x_inc, 0x4000, 0x8000)
+    _st.pack_into(">2H", buf, x_dec, 0x8000, 0x4000)
+    _st.pack_into(">2H", buf, y_inc, 0x1000, 0x2000)
+    desc_cursor, data_cursor = 0x80000, 0xA0000
+    for _name, _cat, ptr_off, bits, is_dec, _compact in sd._iter_profile_slots(prof):
+        kind = 0x2A if bits == 16 else 0x29
+        _st.pack_into(">BBBxIIIxxxx", buf, desc_cursor, kind, 2, 2, x_dec if is_dec else x_inc, y_inc, data_cursor)
+        _st.pack_into(">I", buf, ptr_off, desc_cursor)
+        sz = 4 * (bits // 8)
+        buf[data_cursor:data_cursor + sz] = b"\x00\x80" * 4 if bits == 16 else b"\x80" * 4
+        desc_cursor += 20
+        data_cursor += sz
+
+    # Populate stock-like GSX-R600 L1+ limiters + adjacent 0x12 byte after fuel_cut_mode.
+    _st.pack_into(">8H", buf, 0x78EA2, 972, 971, 969, 968, 1132, 1128, 997, 993)
+    _st.pack_into(">2H", buf, 0x7434C, 959, 955)
+    buf[0x790C5:0x790CA] = bytes((0x80, 0x12, 0xFF, 0x00, 0x80))
+    img = cs.repair_suzuki_denso_m32r(bytes(buf))
+
+    info = sd.inspect_image(img, "synth_dje4se01.bin")
+    assert info["verification"]["ok"] is True
+    assert info["verification"]["map_slots"] == 282
+    assert len(info["scalars"]) == 13
+    assert info["scalars"]["fuel_cut_mode"]["label"] == "soft+hard"
+
+    # Valid edit updates fuel_cut_mode (1 byte only, leaving 0x12 intact) + neutral limiter + STP cell.
+    res = sd.apply_edits(img, [
+        {"kind": "scalar", "name": "fuel_cut_mode", "raw": 0xFF},
+        {"kind": "scalar", "name": "fuel_rpm_cut_neutral_on", "raw": 990},
+        {"kind": "scalar", "name": "fuel_gear_limiter", "raw": 0x80},
+        {"kind": "cell", "map": "stp_open_g0_ms0_a", "row": 0, "col": 0, "raw": 0x90},
+    ])
+    assert res.changed_scalars == 3 and res.changed_cells == 1
+    assert res.output_bytes[0x790C5] == 0xFF and res.output_bytes[0x790C6] == 0x12
+    assert res.output_bytes[0x790C7] == 0xFF and res.output_bytes[0x790C8] == 0x80
+    assert cs.verify_suzuki_denso_m32r(res.output_bytes)["ok"] is True
+
+    # Gen 2-only scalar, out-of-range RPM, and crossed hysteresis pair are refused.
+    with pytest.raises(ValueError, match="unknown scalar"):
+        sd.apply_edits(img, [{"kind": "scalar", "name": "abc_mode_selectable", "raw": 0}])
+    with pytest.raises(ValueError, match="outside"):
+        sd.apply_edits(img, [{"kind": "scalar", "name": "fuel_rpm_cut_3", "raw": 500}])
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sd.apply_edits(img, [{"kind": "scalar", "name": "fuel_rpm_cut_neutral_on", "raw": 997}])
+    with pytest.raises(ValueError, match="scalar ordering violated"):
+        sd.apply_edits(img, [{"kind": "scalar", "name": "fuel_rpm_cut_5", "raw": 1132}])

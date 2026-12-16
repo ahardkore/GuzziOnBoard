@@ -1615,7 +1615,7 @@ def readiness_report() -> dict[str, Any]:
                 "checksum_family": "suzuki_denso_m32r",
                 "editable_map_ids": 24,
                 "checksum_only_ids": ["DJ65SE10", "DJ64SE00"],
-                "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 174-282 map slots",
+                "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 258-282 map slots + 12-13 scalars",
                 "bundled_binary": "docs/STOCK ECU OPEN.bin",
                 "xdf_export": True,
                 "cli": "python -m guzzionboard suzuki-denso",
@@ -1625,13 +1625,15 @@ def readiness_report() -> dict[str, Any]:
                 "hardware_tested": False,
                 "caveat": (
                     "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 "
-                    "(GPL-3.0-or-later). Only DJ18SE11 (Hayabusa Gen 2 US) has bundled real "
-                    "binaries in this repo (docs/STOCK ECU OPEN.bin and Boost map ON Legacy.bin); "
-                    "19 sibling B-King / GSX-R600/750/1000 IDs (incl. DJ65SE00 with M32R ld24-"
-                    "verified +0x14 pointer shift) were checked against upstream "
-                    "samples (not redistributed here), and 4 DJ18SE* IDs are source-only. "
-                    "Every Denso descriptor pointer, cell width, and monotonic axis is verified "
-                    "at runtime. No binary code patches or emission opcodes; Gen 2 scalars only."
+                    "(GPL-3.0-or-later) plus M32R ld24 disassembly for GSX-R600/750 STP "
+                    "tables, DJ65SE00 +0x14 shifts, and sibling RPM limiters (incl. L1+ "
+                    "DJE4SE*/DJF4SE* omitted upstream). Only DJ18SE11 (Hayabusa Gen 2 US) "
+                    "has bundled real binaries in this repo (docs/STOCK ECU OPEN.bin and "
+                    "Boost map ON Legacy.bin); 19 sibling B-King / GSX-R600/750/1000 IDs "
+                    "were checked against 21 upstream samples (not redistributed here), "
+                    "and 4 DJ18SE* IDs are source-only. Every Denso descriptor pointer, "
+                    "cell width, monotonic axis, and scalar hysteresis ordering is verified "
+                    "at runtime. No binary code patches or emission opcodes/toggles."
                 ),
             },
             {
@@ -1639,13 +1641,17 @@ def readiness_report() -> dict[str, Any]:
                 "kind": "descriptor-backed-flash",
                 "make": "Suzuki",
                 "makes": ["Suzuki"],
-                "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 2002-2007)",
+                "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 & GSX-R1000 K5/K6)",
                 "profiles": [],
                 "format": "256 KiB Renesas SuperH flat P-Flash .bin (ECU ID at 0x3FFF0)",
                 "checksum_family": "suzuki_denso_sh",
-                "editable_map_ids": 2,
-                "checksum_only_ids": ["D47ASE02"],
-                "scope_summary": "2 ECU IDs (BB34BB51 EU, BB34BB35 US), 49 map descriptors + 14 scalars; D47ASE02 checksum-only",
+                "editable_map_ids": 3,
+                "checksum_only_ids": [],
+                "scope_summary": (
+                    "3 ECU IDs: Hayabusa Gen 1 BB34BB51 (EU) / BB34BB35 (US) "
+                    "(49 maps + 14 scalars); GSX-R1000 K5/K6 D47ASE02 "
+                    "(61 maps + 10 scalars, raw u8 ignition)"
+                ),
                 "bundled_binary": None,
                 "xdf_export": True,
                 "cli": "python -m guzzionboard suzuki-denso-sh",
@@ -1654,15 +1660,19 @@ def readiness_report() -> dict[str, Any]:
                 "flash_supported": False,
                 "hardware_tested": False,
                 "caveat": (
-                    "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 "
-                    "(GPL-3.0-or-later). No 256 KiB binaries are bundled in this repo; unit "
-                    "tests use synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 "
-                    "is verified directly in SH-2 ROM machine code (upstream BusaECUeditor "
-                    "omits Gen 1 checksum updates). Reads addresses from ROM descriptors, "
-                    "avoiding upstream G1/Fuelmap.vb:454 (&H2DA6C vs 0x2DAC6) and touches "
-                    "1 byte at 0x29586 for fuel_cut_mode (preserving 0x29587). D47ASE02 "
-                    "(32920-41G00) is checksum-only plus unlabeled descriptor summary. "
-                    "No opcode/bypass patches, binary patches, or 1999-2001 16-bit ECUs."
+                    "Offline only; Hayabusa Gen 1 derived clean-room from "
+                    "mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later) and GSX-R1000 "
+                    "K5/K6 (D47ASE02, 32920-41G00) mapped via SH-2 ROM disassembly. "
+                    "No 256 KiB binaries are bundled in this repo; unit tests use "
+                    "synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 "
+                    "is verified directly in SH-2 ROM machine code (upstream "
+                    "BusaECUeditor omits Gen 1 checksum updates). Reads addresses "
+                    "from ROM descriptors, avoiding upstream G1/Fuelmap.vb:454 "
+                    "(&H2DA6C vs 0x2DAC6) and touches 1 byte for fuel_cut_mode "
+                    "(0x29586 on Gen 1 preserving 0x29587; 0x3E40C on D47ASE02 "
+                    "preserving 0x3E40D). D47ASE02 ignition remains raw u8 counts "
+                    "and enforces inverse-RPM hysteresis ordering. No opcode/bypass "
+                    "patches, binary patches, or 1999-2001 16-bit ECUs."
                 ),
             },
             {
@@ -1670,14 +1680,15 @@ def readiness_report() -> dict[str, Any]:
                 "kind": "descriptor-backed-flash",
                 "make": "Suzuki",
                 "makes": ["Suzuki"],
-                "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3; GSX-R1000 M7 checksum-only)",
+                "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3 & GSX-R1000/R M7)",
                 "profiles": ["suzuki_denso_rh850_offline"],
                 "format": "2 MiB (0x200000) raw P-Flash .bin (Renesas RH850/E1L R7F701201)",
                 "checksum_family": "suzuki_denso_rh850",
-                "editable_map_ids": 3,
+                "editable_map_ids": 7,
                 "scope_summary": (
-                    "3 editable Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters); "
-                    "4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30) checksum-only + 791 inline descriptors"
+                    "3 Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters) and "
+                    "4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30; 43 ROM-xref active maps + 22 active "
+                    "rev limiters incl. two 4-stage progressive fuel-cut ladders)"
                 ),
                 "bundled_binary": None,
                 "xdf_export": True,
@@ -1710,7 +1721,8 @@ def readiness_report() -> dict[str, Any]:
                 "editable_map_ids": 2,
                 "scope_summary": (
                     "2 editable Aerox 155 VVA Connected IDs (BBP-H594A-01 STD 3X30Y051 / BBP1, "
-                    "BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 candidate inline 3D maps + 70 read-only headers)"
+                    "BBP-H594A-11 ABS 3X30Y061 / BBP2; 10 editable 3D maps + 2 rev-limit scalars; "
+                    "0xA7800 master table: 77 3D + 159 2D = 236 tables)"
                 ),
                 "bundled_binary": None,
                 "xdf_export": True,
@@ -1724,10 +1736,13 @@ def readiness_report() -> dict[str, Any]:
                     "1 MiB padded reads (none bundled) and confirmed directly in RH850 code "
                     "(0x52BE0/0x5D276 and incremental 0x45A8E/0x46532 compute "
                     "sum32be[0x00000..0xBFE00) == 0x5AA55AA5; PBL 0x0531E checks boot stamps "
-                    "0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0). Repairs only the 4 bytes "
-                    "at 0xBFBFC; PBL [0x00000..0x10000) zero-sum (@0x0FFFC) is read-only and a "
-                    "non-zero PBL blocks repair. Trimmed 768 KiB reads are refused. O2/lambda "
-                    "tables and unverified scalar limiter guesses are excluded."
+                    "0xBF9F8/0xBF9FC/0xBFE00 and entry pointer 0xBFDE0; 0x3D4E6 checks p_dup "
+                    "mirror at 0xA7BDC; 0x082778 supplies exact 236-table dtypes; 0x311F4 "
+                    "drives the progressive rev limiter from 0xA70C4/0xA70C6 + 2D[45]). "
+                    "Repairs only the 4 bytes at 0xBFBFC; PBL [0x00000..0x10000) zero-sum "
+                    "(@0x0FFFC) is read-only and a non-zero PBL blocks repair. Trimmed "
+                    "768 KiB reads are refused. O2/lambda tables, over-rev enrichment gates "
+                    "(0xA70D6/0xA70D8), and mislabeled recovered-XDF entries are excluded."
                 ),
             },
             {
@@ -1772,13 +1787,13 @@ def readiness_report() -> dict[str, Any]:
                 "profiles": ["harley_delphi_offline"],
                 "format": "Centurion .ori (168,189 B CAN / 67,952 B J1850) or raw CAN (160/16 KiB) / J1850 (64 KiB / BLK2) .bin",
                 "checksum_family": "harley_delphi",
-                "editable_map_ids": 4,
+                "editable_map_ids": 7,
                 "scope_summary": (
                     "2 editable CAN cal versions (617: 41000184F, 41000210C, FP3:15T1031900; "
-                    "621: 621SGH203-01; 7 tables/scalars: main_lambda, ve_front_tps, ve_rear_tps, "
-                    "spark_front, spark_rear, rpm_limit_table, rpm_limit_secondary); checksum-only "
-                    "+ raw extraction for other matching CAN and J1850 (e.g. 34232-06, 127NG002-000, "
-                    "34427-10C) dumps"
+                    "621: 621SGH203-01; 7 tables/scalars) and 3 single-sample-verified J1850 "
+                    "cal versions (9: 34427-10C [7 maps, MAP-indexed VE]; 141: 34232-06 [7 maps, "
+                    "TPS-indexed VE]; 127: 127NG002-000 [5 maps, RPM-limit block excluded]); "
+                    "checksum-only + raw extraction for other matching CAN and J1850 dumps"
                 ),
                 "bundled_binary": None,
                 "xdf_export": True,

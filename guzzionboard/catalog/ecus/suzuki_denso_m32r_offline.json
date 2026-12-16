@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "inferred",
   "years": "2007-2020",
-  "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+  "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+; 258-282 map slots, 12 Gen 2 scalars / 13 M32R-verified limiter scalars on 19 sibling IDs) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No upstream sibling binaries bundled; hardware_tested=false.",
   "session": {
     "protocol": "offline-tuning-only",
     "physical_supported": false,

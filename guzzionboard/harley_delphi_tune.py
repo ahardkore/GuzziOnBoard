@@ -252,7 +252,7 @@ def export_harley_delphi_xdf(
     title: str | None = None,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Export a TunerPro 1.60 ``.xdf`` for a verified CAN 617/621 calibration or tune."""
+    """Export a TunerPro 1.60 ``.xdf`` for a verified CAN 617/621 or J1850 9/127/141 image."""
     abs_path = _require_abs_path(path)
     raw = _read_stable(Path(abs_path))
     rep = hd.verify_image(raw)

@@ -97,6 +97,7 @@ REF_41G00_SHA256 = (
     "266a52a9896cf7344a3c413cf157294d5b240e8ee6380967f090cf2fd1a2480a"
 )
 STOCK_G1_CODE_SHA256_PREFIX = "27947a0d30b7e64c"
+STOCK_41G00_CODE_SHA256_PREFIX = "63f5530c5a9659af"
 
 # IgnitionMap_Load (G1/Ignitionmap.vb:52-54): _ignDiv = 256, _ignMul = 66, _ignSub = 0.
 IGN_NUMERATOR = 66.0
@@ -123,6 +124,20 @@ class EcuProfile:
     ign_desc_start: int
     dwell_desc_offset: int
     evidence: str
+    fuel_rows: int = 43
+    ign_layout: str = "g1_pair"  # "g1_pair" (16 maps) | "k5_4cyl" (28 maps)
+    ign_raw_only: bool = False
+    mcu: str = "SH7052"
+    fuel_cut_mode_offset: int = 0x29586
+    stock_code_sha256_prefix: str = STOCK_G1_CODE_SHA256_PREFIX
+
+    @property
+    def scalars(self) -> dict[str, "ScalarSpec"]:
+        return _FAMILY_SCALARS[self.family]
+
+    @property
+    def scalar_constraints(self) -> tuple[tuple[str, str, bool], ...]:
+        return _FAMILY_SCALAR_CONSTRAINTS.get(self.family, ())
 
 
 PROFILES: dict[str, EcuProfile] = {p.ecu_id: p for p in (
@@ -134,11 +149,16 @@ PROFILES: dict[str, EcuProfile] = {p.ecu_id: p for p in (
         "BB34BB35", "hayabusa_gen1", "GSX1300R Hayabusa Gen 1 2002-2007 (US)",
         "32920-24FK0", 0x28000, 0x28304, 0x28818, 0x28980, "upstream-binary-checked",
     ),
+    EcuProfile(
+        "D47ASE02", "gsxr1000_k5", "GSX-R1000 K5/K6 2005-2006",
+        "32920-41G00", 0x2C000, 0x2C788, 0x2C1C0, 0x2C418, "sh2-disasm+real-bin",
+        fuel_rows=46, ign_layout="k5_4cyl", ign_raw_only=True, mcu="SH7055",
+        fuel_cut_mode_offset=0x3E40C,
+        stock_code_sha256_prefix=STOCK_41G00_CODE_SHA256_PREFIX,
+    ),
 )}
 
-CHECKSUM_ONLY_MODELS: dict[str, str] = {
-    "D47ASE02": "Suzuki Denso SH7055 (32920-41G00, checksum-only; map names not verified)",
-}
+CHECKSUM_ONLY_MODELS: dict[str, str] = {}
 CHECKSUM_KNOWN_IDS: frozenset[str] = frozenset(PROFILES) | frozenset(CHECKSUM_ONLY_MODELS)
 
 
@@ -197,6 +217,58 @@ GEN1_SCALARS: dict[str, ScalarSpec] = {s.name: s for s in (
                note="Clutch-lever map selection flag from G1/Advsettings.vb:536 (0x01 stock)."),
 )}
 
+# Pure calibration scalars for GSX-R1000 K5/K6 (D47ASE02, 32920-41G00), all inside
+# 0x2C000..0x3FFEF, verified disjoint from all 145 Denso descriptors and traced in
+# SH-2 ROM code (0x13CE4..0x13E98 limiter state machine; 0x0C640 numerator
+# 0xE4E1C000 = 15_000_000 << 8; 0x10D0E..0x119CE ignition selectors).
+# Excludes 0x3E40E (global limiter enable 0xFF), 0x3E410.. (gear/speed/ign limiter
+# words), 0x2CF5D (map A/B override), 0x33D42 (single-cyl/fixed test mode), and
+# 0x33D48..0x33D4D (gear-to-ignition-group selectors).
+GSXR1000_K5_SCALARS: dict[str, ScalarSpec] = {s.name: s for s in (
+    ScalarSpec("fuel_rpm_cut_0", 0x3E3FC, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 1 soft-cut OFF crank period (15e6/raw; stock 1134 ~ 13228 RPM)."),
+    ScalarSpec("fuel_rpm_cut_1", 0x3E3FE, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 1 soft-cut ON crank period (15e6/raw; stock 1132 ~ 13251 RPM)."),
+    ScalarSpec("fuel_rpm_cut_2", 0x3E400, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 1 hard-cut OFF crank period (15e6/raw; stock 1130 ~ 13274 RPM)."),
+    ScalarSpec("fuel_rpm_cut_3", 0x3E402, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 1 hard-cut ON crank period (15e6/raw; stock 1128 ~ 13298 RPM)."),
+    ScalarSpec("fuel_rpm_cut_4", 0x3E404, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 2 hard-only OFF crank period (15e6/raw; stock 1132 ~ 13251 RPM)."),
+    ScalarSpec("fuel_rpm_cut_5", 0x3E406, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 2 hard-only ON crank period (15e6/raw; stock 1128 ~ 13298 RPM)."),
+    ScalarSpec("fuel_rpm_cut_neutral_off", 0x3E408, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 3 (neutral/GPS fault/clutch-in) hard-cut OFF (stock 1167 ~ 12853 RPM)."),
+    ScalarSpec("fuel_rpm_cut_neutral_on", 0x3E40A, 2, "rpm_inv", min_raw=950, max_raw=1400,
+               note="Mode 3 (neutral/GPS fault/clutch-in) hard-cut ON (stock 1163 ~ 12898 RPM)."),
+    ScalarSpec("fuel_cut_mode", 0x3E40C, 1, "enum", allowed=(0x80, 0xFF),
+               labels={0x80: "soft+hard", 0xFF: "hard-cut"},
+               note=(
+                   "Fuel RPM limiter cut style byte (0x13D2A cmp/eq #0x80 -> mode 1, else "
+                   "mode 2; 0x80 stock). Touches 1 byte only so adjacent 0x3E40D (stock "
+                   "0x12, read by 7 separate SH-2 sites) is preserved."
+               )),
+    ScalarSpec("clutch_use_neutral_map", 0x33D47, 1, "enum", allowed=(0x00, 0x01),
+               labels={0x01: "neutral maps when clutch pulled", 0x00: "gear maps when clutch pulled"},
+               note="Clutch-lever ignition map selection flag (0x01 stock; SH-2 0x10D0E..0x119CE)."),
+)}
+
+_FAMILY_SCALARS: dict[str, dict[str, ScalarSpec]] = {
+    "hayabusa_gen1": GEN1_SCALARS,
+    "gsxr1000_k5": GSXR1000_K5_SCALARS,
+}
+
+# (higher_raw, lower_raw, strict): inverse-RPM crank period ordering (larger raw = lower RPM).
+_FAMILY_SCALAR_CONSTRAINTS: dict[str, tuple[tuple[str, str, bool], ...]] = {
+    "gsxr1000_k5": (
+        ("fuel_rpm_cut_0", "fuel_rpm_cut_1", True),
+        ("fuel_rpm_cut_1", "fuel_rpm_cut_2", False),
+        ("fuel_rpm_cut_2", "fuel_rpm_cut_3", True),
+        ("fuel_rpm_cut_4", "fuel_rpm_cut_5", True),
+        ("fuel_rpm_cut_neutral_off", "fuel_rpm_cut_neutral_on", True),
+    ),
+}
+
 NOT_CLAIMED: dict[str, str] = {
     "ECU flashing / Renesas FDT transport": (
         "Offline only. No Renesas FDT, FTDI/D2XX, serial, or K-line boot transport is "
@@ -208,9 +280,14 @@ NOT_CLAIMED: dict[str, str] = {
         "D47ASE02 was checked against the pinned 32920-41G00.bin reference digest in "
         "tests/test_denso_lookup.py. Unit tests run on synthetic fixtures."
     ),
-    "D47ASE02 (32920-41G00) map layout": (
-        "D47ASE02 supports 0x3FFF8 checksum verification/repair and read-only unlabeled "
-        "denso_lookup descriptor summary only. No semantic map names or edits are enabled."
+    "D47ASE02 (32920-41G00) unverified tables & scaling": (
+        "D47ASE02 exposes 61 SH-2-xref-verified descriptors (32 fuel, 28 ignition, 1 dwell) "
+        "and 10 pure calibration scalars inside [0x2C000, 0x3FFF0). Ignition Z values remain "
+        "raw u8 counts (not converted to deg BTDC; stock range 46..250 vs Gen 1 35..136). "
+        "Unlabeled 3-D descriptors (0x2C74C, 0x2C760, 0x2C774, 0x2CA08), global limiter "
+        "enable 0x3E40E, gear/speed/ignition limiter words 0x3E410.., map-bank override "
+        "0x2CF5D, ignition mode byte 0x33D42, and gear-group bytes 0x33D48..0x33D4D remain "
+        "excluded."
     ),
     "no opcode or binary patch injection": (
         "Binary code patches (G1BusaShifter2.bin), code-region (<0x28000) opcode edits "
@@ -304,8 +381,10 @@ def _tps_byte_pct(raw_byte: int) -> float:
     return round(min(100.0, max(0.0, ((raw_byte - 55.0) / 201.0) * 125.0)), 1)
 
 
-def raw_to_display(category: str, raw: int) -> float:
+def raw_to_display(category: str, raw: int, *, ign_raw_only: bool = False) -> float:
     if category == "ign":
+        if ign_raw_only:
+            return float(raw)
         return round(raw * IGN_NUMERATOR / IGN_DENOMINATOR, 2)
     if category == "ign_dwell":
         return float(raw)
@@ -360,8 +439,8 @@ def _iter_profile_slots(
     f_idx = 0
     for bank, is_compact in (("a", True), ("b", False)):
         for cat, cols, rows, x_dec in (
-            ("fuel_iap", 21, 43, True),
-            ("fuel_tps", 23, 43, False),
+            ("fuel_iap", 21, prof.fuel_rows, True),
+            ("fuel_tps", 23, prof.fuel_rows, False),
             ("fuel_iap_idle", 15, 8, True),
             ("fuel_tps_idle", 13, 8, False),
         ):
@@ -379,20 +458,28 @@ def _iter_profile_slots(
                 f_idx += 1
 
     i_idx = 0
+    if prof.ign_layout == "k5_4cyl":
+        ign_suffixes = (
+            "n_cyl14", "n_cyl23",
+            *(f"{gear}_cyl{cyl}" for gear in ("g12", "g34", "g56") for cyl in range(1, 5)),
+        )
+    else:
+        ign_suffixes = tuple(
+            f"{gear}_{pair}" for gear in ("g1", "g2", "g34", "g56") for pair in ("a", "b")
+        )
     for bank, is_compact in (("a", True), ("b", False)):
-        for gear in ("g1", "g2", "g34", "g56"):
-            for pair in ("a", "b"):
-                slots.append((
-                    f"ign_{bank}_{gear}_{pair}",
-                    "ign",
-                    prof.ign_desc_start + i_idx * DESC_STRIDE_3D,
-                    0x29,
-                    23,
-                    36,
-                    False,
-                    is_compact,
-                ))
-                i_idx += 1
+        for suffix in ign_suffixes:
+            slots.append((
+                f"ign_{bank}_{suffix}",
+                "ign",
+                prof.ign_desc_start + i_idx * DESC_STRIDE_3D,
+                0x29,
+                23,
+                36,
+                False,
+                is_compact,
+            ))
+            i_idx += 1
 
     # Ignition coil dwell (G1/Advsettings.vb:104, 498-520): asymmetric kind=0x25
     # (8-bit battery-voltage X x 16-bit RPM Y, u8 raw dwell Z; stock z+27 == 101).
@@ -458,7 +545,7 @@ def _resolve_maps(
                     f"{name} z span [0x{entry.z_address:05X}, 0x{z_end:05X}) "
                     f"overlaps {other} [0x{lo:05X}, 0x{hi:05X})"
                 )
-        for sp in GEN1_SCALARS.values():
+        for sp in prof.scalars.values():
             sp_hi = sp.offset + sp.elem_bytes
             if not (z_end <= sp.offset or entry.z_address >= sp_hi):
                 return {}, f"{name} z span overlaps scalar {sp.name} at 0x{sp.offset:05X}"
@@ -489,7 +576,10 @@ def _resolve_maps(
             elem_bytes=elem_bytes,
             x_bits=entry.x_bits,
             y_bits=entry.y_bits,
-            z_unit="deg BTDC" if cat == "ign" else ("raw" if cat == "ign_dwell" else "raw/24"),
+            z_unit=(
+                "raw" if (cat == "ign_dwell" or (cat == "ign" and prof.ign_raw_only))
+                else ("deg BTDC" if cat == "ign" else "raw/24")
+            ),
             x_unit="battery raw" if cat == "ign_dwell" else ("IAP raw/256" if x_dec else "TPS %"),
             y_unit="RPM",
             x_decreasing=x_dec,
@@ -498,12 +588,13 @@ def _resolve_maps(
     return resolved, ""
 
 
-def _gen1_diagnostics(data: bytes, resolved: dict[str, ResolvedMap]) -> dict[str, Any]:
-    code_prefix = hashlib.sha256(data[:0x28000]).hexdigest()[:16]
-    b_mode = data[0x29586]
-    b_adj = data[0x29587]
-    word_bug = b_mode == 0x00 and b_adj in (0x80, 0xFF)
-    idle_tps_a1 = resolved.get("fuel_tps_idle_a_cyl1")
+def _profile_diagnostics(
+    data: bytes, prof: EcuProfile, resolved: dict[str, ResolvedMap]
+) -> dict[str, Any]:
+    code_prefix = hashlib.sha256(data[: prof.lookup_table_offset]).hexdigest()[:16]
+    m_off = prof.fuel_cut_mode_offset
+    b_mode = data[m_off]
+    b_adj = data[m_off + 1]
     pair_diffs = 0
     for name, rm_a in resolved.items():
         if "_a_" in name:
@@ -513,9 +604,21 @@ def _gen1_diagnostics(data: bytes, resolved: dict[str, ResolvedMap]) -> dict[str
                 zb = data[rm_b.z_offset : rm_b.z_offset + rm_b.byte_size]
                 if za != zb:
                     pair_diffs += 1
+    if prof.family == "gsxr1000_k5":
+        return {
+            "code_sha256_prefix": code_prefix,
+            "matches_stock_code": code_prefix == prof.stock_code_sha256_prefix,
+            "fuel_cut_mode_word_0x3E40C": f"0x{b_mode:02X}{b_adj:02X}",
+            "fuel_cut_mode_adjacent_byte_0x12": b_adj == 0x12,
+            "map_ab_mode_0x2CF5D": f"0x{data[0x2CF5D]:02X}",
+            "ign_gear_groups_0x33D48": list(data[0x33D48:0x33D4E]),
+            "map_a_vs_b_differing_tables": pair_diffs,
+        }
+    word_bug = b_mode == 0x00 and b_adj in (0x80, 0xFF)
+    idle_tps_a1 = resolved.get("fuel_tps_idle_a_cyl1")
     return {
         "code_sha256_prefix": code_prefix,
-        "matches_stock_g1_code": code_prefix == STOCK_G1_CODE_SHA256_PREFIX,
+        "matches_stock_g1_code": code_prefix == prof.stock_code_sha256_prefix,
         "fuel_cut_mode_word_0x29586": f"0x{b_mode:02X}{b_adj:02X}",
         "limiters_vb_word_write_detected": word_bug,
         "fuel_tps_idle_a_cyl1_z_offset": f"0x{idle_tps_a1.z_offset:05X}" if idle_tps_a1 else None,
@@ -594,7 +697,7 @@ class VerifyReport:
 
 
 def verify_image(raw: bytes) -> VerifyReport:
-    """Validate size, known ECU ID, ``0x5AA5`` checksum, and (for Gen 1) descriptors."""
+    """Validate size, known ECU ID, ``0x5AA5`` checksum, and profile descriptors."""
     data = bytes(raw)
     sha = hashlib.sha256(data).hexdigest()
     size = len(data)
@@ -679,8 +782,8 @@ def inspect_image(
                 "unit": rm.z_unit,
                 "raw_range": [min(flat), max(flat)],
                 "display_range": [
-                    raw_to_display(rm.category, min(flat)),
-                    raw_to_display(rm.category, max(flat)),
+                    raw_to_display(rm.category, min(flat), ign_raw_only=rep.profile.ign_raw_only),
+                    raw_to_display(rm.category, max(flat), ign_raw_only=rep.profile.ign_raw_only),
                 ],
                 "compact": rm.compact,
             }
@@ -697,12 +800,13 @@ def inspect_image(
                 entry["y_axis"] = [_axis_y_display(v) for v in y_raw]
                 entry["raw_grid"] = raw_grid
                 entry["display_grid"] = [
-                    [raw_to_display(rm.category, v) for v in row] for row in raw_grid
+                    [raw_to_display(rm.category, v, ign_raw_only=rep.profile.ign_raw_only) for v in row]
+                    for row in raw_grid
                 ]
             maps_out[name] = entry
 
-        diags = _gen1_diagnostics(data, resolved)
-        for sname, sp in GEN1_SCALARS.items():
+        diags = _profile_diagnostics(data, rep.profile, resolved)
+        for sname, sp in rep.profile.scalars.items():
             rv = _read_elem(data, sp.offset, sp.elem_bytes)
             s_entry: dict[str, Any] = {
                 "offset": f"0x{sp.offset:05X}",
@@ -803,7 +907,7 @@ def apply_edits(
     expected_source_sha256: str | None = None,
     allow_checksum_repair: bool = False,
 ) -> BuildResult:
-    """Apply bounded edits to a validated Hayabusa Gen 1 256 KiB image."""
+    """Apply bounded edits to a validated Suzuki 256 KiB Denso SH image."""
     data = bytes(raw)
     src_sha = hashlib.sha256(data).hexdigest()
     if expected_source_sha256 is not None and src_sha != expected_source_sha256.strip():
@@ -919,9 +1023,9 @@ def apply_edits(
             if set(item) != {"kind", "name", "raw"}:
                 raise ValueError(f"edits[{idx}] scalar must have keys kind, name, raw")
             sname = item["name"]
-            if not isinstance(sname, str) or sname not in GEN1_SCALARS:
-                raise ValueError(f"edits[{idx}] unknown scalar {sname!r}")
-            sp = GEN1_SCALARS[sname]
+            if not isinstance(sname, str) or sname not in prof.scalars:
+                raise ValueError(f"edits[{idx}] unknown scalar {sname!r} for {prof.ecu_id}")
+            sp = prof.scalars[sname]
             nv = _require_int(item["raw"], f"edits[{idx}].raw")
             if sp.allowed is not None and nv not in sp.allowed:
                 raise ValueError(f"edits[{idx}] {sname} raw 0x{nv:X} not in allowed {sp.allowed}")
@@ -935,6 +1039,25 @@ def apply_edits(
             raise ValueError(
                 f"edits[{idx}] unsupported kind {kind!r}; expected cell, scale, offset, or scalar"
             )
+
+    if prof.scalar_constraints and touched_bytes:
+        for hi_name, lo_name, strict in prof.scalar_constraints:
+            sp_hi = prof.scalars[hi_name]
+            sp_lo = prof.scalars[lo_name]
+            span = set(range(sp_hi.offset, sp_hi.offset + sp_hi.elem_bytes)) | set(
+                range(sp_lo.offset, sp_lo.offset + sp_lo.elem_bytes)
+            )
+            if not (span & touched_bytes):
+                continue
+            v_hi = _read_elem(out, sp_hi.offset, sp_hi.elem_bytes)
+            v_lo = _read_elem(out, sp_lo.offset, sp_lo.elem_bytes)
+            ok_ord = (v_hi > v_lo) if strict else (v_hi >= v_lo)
+            if not ok_ord:
+                op = ">" if strict else ">="
+                raise ValueError(
+                    f"scalar ordering violated: {hi_name} ({v_hi}) must be {op} {lo_name} ({v_lo}) "
+                    "(inverse-RPM crank period: larger raw = lower RPM)"
+                )
 
     repaired = repair_checksum(bytes(out))
     allowed = touched_bytes | {CHECKSUM_OFFSET, CHECKSUM_OFFSET + 1}
@@ -979,11 +1102,17 @@ def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) 
     prof = rep.profile
     resolved, _ = _resolve_maps(data, prof)
     hdr_title = title or f"Suzuki Denso SH {prof.ecu_id} - {prof.model}"
+    if prof.family == "gsxr1000_k5":
+        src_note = f"SH-2 ROM disassembly of {prof.part_hint} (AGPL-3.0)."
+        author = f"GuzziOnBoard (SH-2 ROM disassembly of {prof.part_hint})"
+    else:
+        src_note = f"Source: {UPSTREAM_SOURCE} ({UPSTREAM_LICENSE})."
+        author = f"GuzziOnBoard (from BusaECUeditor@{UPSTREAM_COMMIT[:8]}, {UPSTREAM_LICENSE})"
     desc = (
         f"Generated offline from validated Denso descriptors for {prof.ecu_id} "
         f"({prof.model}, {prof.part_hint}, SHA-256 {rep.sha256[:16]}). "
         "Repair 0x3FFF8 BE16 checksum (sum16 == 0x5AA5, suzuki_denso_sh) after editing. "
-        f"Offline only; hardware_tested=false. Source: {UPSTREAM_SOURCE} ({UPSTREAM_LICENSE})."
+        f"Offline only; hardware_tested=false. {src_note}"
     )
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -993,12 +1122,12 @@ def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) 
         "    <fileversion>1.0</fileversion>",
         f"    <deftitle>{_xml_escape(hdr_title)}</deftitle>",
         f"    <description>{_xml_escape(desc)}</description>",
-        f"    <author>GuzziOnBoard (from BusaECUeditor@{UPSTREAM_COMMIT[:8]}, {UPSTREAM_LICENSE})</author>",
+        f"    <author>{_xml_escape(author)}</author>",
         '    <BASEOFFSET offset="0" subtract="0" />',
         '    <DEFAULTS datasizeinbits="8" sigdigits="2" outputtype="1" '
         'signed="0" lsbfirst="0" float="0" />',
         f'    <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x{FLASH_SIZE:X}" '
-        'regioncolor="0x0" regionflags="0x0" name="P-Flash" desc="Renesas SH7052 256 KiB" />',
+        f'regioncolor="0x0" regionflags="0x0" name="P-Flash" desc="Renesas {prof.mcu} 256 KiB" />',
         "  </XDFHEADER>",
     ]
     uid = 0x500
@@ -1007,8 +1136,8 @@ def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) 
             continue
         uid += 1
         z_eq, z_dec = (
-            ("X*66/256", 2) if rm.category == "ign"
-            else ("X", 0) if rm.category == "ign_dwell"
+            ("X", 0) if rm.z_unit == "raw"
+            else ("X*66/256", 2) if rm.category == "ign"
             else ("X/24", 2)
         )
         x_eq = (
@@ -1057,13 +1186,23 @@ def format_report(info: dict[str, Any]) -> str:
         lines.append(f"  blocked: {v['blocked_reason']}")
     diags = info.get("diagnostics")
     if diags:
-        lines.append(
-            f"  code_sha256={diags['code_sha256_prefix']} "
-            f"(stock={diags['matches_stock_g1_code']})  "
-            f"word_0x29586={diags['fuel_cut_mode_word_0x29586']} "
-            f"(limiters_vb_bug={diags['limiters_vb_word_write_detected']})  "
-            f"map_a_vs_b_diffs={diags['map_a_vs_b_differing_tables']}"
-        )
+        if "fuel_cut_mode_word_0x3E40C" in diags:
+            lines.append(
+                f"  code_sha256={diags['code_sha256_prefix']} "
+                f"(stock={diags['matches_stock_code']})  "
+                f"word_0x3E40C={diags['fuel_cut_mode_word_0x3E40C']} "
+                f"(adj_0x12={diags['fuel_cut_mode_adjacent_byte_0x12']})  "
+                f"map_ab_mode={diags['map_ab_mode_0x2CF5D']}  "
+                f"map_a_vs_b_diffs={diags['map_a_vs_b_differing_tables']}"
+            )
+        else:
+            lines.append(
+                f"  code_sha256={diags['code_sha256_prefix']} "
+                f"(stock={diags['matches_stock_g1_code']})  "
+                f"word_0x29586={diags['fuel_cut_mode_word_0x29586']} "
+                f"(limiters_vb_bug={diags['limiters_vb_word_write_detected']})  "
+                f"map_a_vs_b_diffs={diags['map_a_vs_b_differing_tables']}"
+            )
     ds = info.get("descriptor_summary")
     if ds:
         lines.append(

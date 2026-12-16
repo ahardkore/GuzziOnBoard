@@ -203,7 +203,7 @@ class MapSpec:
     z_unit: str
     z_eq: str
     z_dec: int
-    x_offset: int | None  # relative to BLK2 start (cols x u16be)
+    x_offset: int | None  # relative to BLK2 start (cols x u8/u16be)
     x_unit: str
     x_eq: str
     x_dec: int
@@ -212,6 +212,8 @@ class MapSpec:
     y_unit: str
     y_labels: tuple[str, ...] | None
     note: str
+    x_elem_bytes: int = 2  # 1 (u8) for J1850 load axes, 2 (u16be) for CAN Q8 & RPM axes
+    x_kind: str = ""  # "map_q8", "tps_q8", "map_j1850", "tps_j1850", "rpm_table_x"
 
     @property
     def cells(self) -> int:
@@ -223,16 +225,24 @@ class MapSpec:
 
 
 @dataclass(frozen=True)
-class CanProfile:
+class CalProfile:
     cal_version: int
     label: str
     model_hint: str
     observed_cal_ids: tuple[str, ...]
     maps: tuple[MapSpec, ...]
+    bus: str = "can"
+    expected_blk2_length: int = CAN_TUNE_SIZE
+    max_y_rpm: int = 9000
+    rpm_pre_desc: tuple[int, int] | None = None  # (blk2_offset, count) strictly decreasing u16be anchor
+    rpm_hyst_offset: int | None = None  # blk2_offset of 2 adjacent u16be RPM hysteresis words
 
     @property
     def map_by_name(self) -> dict[str, MapSpec]:
         return {m.name: m for m in self.maps}
+
+
+CanProfile = CalProfile  # backwards-compatible alias
 
 
 def _make_can_maps(
@@ -280,6 +290,7 @@ def _make_can_maps(
                 f"assumed without a paired PVV/A2L; companion bytes at BLK2+0x{cl_pair_off:04X} "
                 "([232, 210]) are untouched."
             ),
+            x_kind="map_q8",
         ),
         MapSpec(
             name="ve_front_tps",
@@ -303,6 +314,7 @@ def _make_can_maps(
                 "Volumetric efficiency front cylinder vs TPS% (Q8) and RPM "
                 "(27x17 u8, 0.5%/LSB, 0..127.5% range; edits take raw u8 counts 0..255)."
             ),
+            x_kind="tps_q8",
         ),
         MapSpec(
             name="ve_rear_tps",
@@ -326,6 +338,7 @@ def _make_can_maps(
                 "Volumetric efficiency rear cylinder vs TPS% (Q8) and RPM "
                 "(27x17 u8, 0.5%/LSB, 0..127.5% range; edits take raw u8 counts 0..255)."
             ),
+            x_kind="tps_q8",
         ),
         MapSpec(
             name="spark_front",
@@ -350,6 +363,7 @@ def _make_can_maps(
                 "(21x17 u8, raw counts; 0.25 deg/LSB observed from FP3 4-count steps, "
                 "zero-degree offset kept unassumed without live-ECU verification)."
             ),
+            x_kind="map_q8",
         ),
         MapSpec(
             name="spark_rear",
@@ -374,6 +388,7 @@ def _make_can_maps(
                 "(21x17 u8, raw counts; 0.25 deg/LSB observed from FP3 4-count steps, "
                 "zero-degree offset kept unassumed without live-ECU verification)."
             ),
+            x_kind="map_q8",
         ),
         MapSpec(
             name="rpm_limit_table",
@@ -398,6 +413,7 @@ def _make_can_maps(
                 "6400 on 621SGH203-01) indexed by an unverified 9-point u16be axis (0..916). "
                 f"Companion ramp table at BLK2+0x{ramp_off:04X} (3500..5100 RPM) is untouched."
             ),
+            x_kind="rpm_table_x",
         ),
         MapSpec(
             name="rpm_limit_secondary",
@@ -475,6 +491,355 @@ CAN_PROFILES: dict[int, CanProfile] = {
             cl_pair_off=0x0994,
             ramp_off=0x2B77,
             hyst_off=0x2BA6,
+        ),
+    ),
+}
+
+
+def _make_j1850_maps(
+    *,
+    fuel_name: str,
+    fuel_x: int,
+    fuel_y: int,
+    fuel_z: int,
+    fuel_note: str,
+    ve_front_name: str,
+    ve_rear_name: str,
+    ve_x_kind: str,  # "tps_j1850" or "map_j1850"
+    ve_rows: int,
+    ve_x: int,
+    ve_y: int,
+    ve_front_z: int,
+    ve_rear_z: int,
+    spark_rows: int,
+    spark_x: int,
+    spark_y: int,
+    spark_front_z: int,
+    spark_rear_z: int,
+    rev_x: int | None = None,
+    rev_table_z: int | None = None,
+    rev_table_note: str = "",
+    rev_scalar_z: int | None = None,
+    rev_scalar_note: str = "",
+) -> tuple[MapSpec, ...]:
+    ve_axis_desc = (
+        "TPS u8 (raw counts, observed 0..220 matching ~X/2.2% 0..100%; exact slope unassumed)"
+        if ve_x_kind == "tps_j1850"
+        else "MAP u8 (raw 1-bar counts, observed 0..243 matching ~10+X/2.7 kPa; exact scaling unassumed)"
+    )
+    items: list[MapSpec] = [
+        MapSpec(
+            name=fuel_name,
+            category="lambda",
+            rows=17,
+            cols=17,
+            elem_bytes=1,
+            z_offset=fuel_z,
+            z_unit="raw",
+            z_eq="X",
+            z_dec=0,
+            x_offset=fuel_x,
+            x_unit="raw",
+            x_eq="X",
+            x_dec=0,
+            x_labels=None,
+            y_offset=fuel_y,
+            y_unit="RPM",
+            y_labels=None,
+            note=fuel_note,
+            x_elem_bytes=1,
+            x_kind="map_j1850",
+        ),
+        MapSpec(
+            name=ve_front_name,
+            category="ve",
+            rows=ve_rows,
+            cols=17,
+            elem_bytes=1,
+            z_offset=ve_front_z,
+            z_unit="%",
+            z_eq="X * 0.5",
+            z_dec=1,
+            x_offset=ve_x,
+            x_unit="raw",
+            x_eq="X",
+            x_dec=0,
+            x_labels=None,
+            y_offset=ve_y,
+            y_unit="RPM",
+            y_labels=None,
+            note=(
+                f"Volumetric efficiency front cylinder vs {ve_axis_desc} and RPM "
+                f"({ve_rows}x17 u8, 0.5%/LSB, 0..127.5% range; edits take raw u8 counts 0..255)."
+            ),
+            x_elem_bytes=1,
+            x_kind=ve_x_kind,
+        ),
+        MapSpec(
+            name=ve_rear_name,
+            category="ve",
+            rows=ve_rows,
+            cols=17,
+            elem_bytes=1,
+            z_offset=ve_rear_z,
+            z_unit="%",
+            z_eq="X * 0.5",
+            z_dec=1,
+            x_offset=ve_x,
+            x_unit="raw",
+            x_eq="X",
+            x_dec=0,
+            x_labels=None,
+            y_offset=ve_y,
+            y_unit="RPM",
+            y_labels=None,
+            note=(
+                f"Volumetric efficiency rear cylinder vs {ve_axis_desc} and RPM "
+                f"({ve_rows}x17 u8, 0.5%/LSB, 0..127.5% range; edits take raw u8 counts 0..255)."
+            ),
+            x_elem_bytes=1,
+            x_kind=ve_x_kind,
+        ),
+        MapSpec(
+            name="spark_front",
+            category="spark",
+            rows=spark_rows,
+            cols=17,
+            elem_bytes=1,
+            z_offset=spark_front_z,
+            z_unit="raw",
+            z_eq="X",
+            z_dec=0,
+            x_offset=spark_x,
+            x_unit="raw",
+            x_eq="X",
+            x_dec=0,
+            x_labels=None,
+            y_offset=spark_y,
+            y_unit="RPM",
+            y_labels=None,
+            note=(
+                "Main spark advance front cylinder vs MAP u8 (raw counts, observed 0..243, "
+                f"~10+X/2.7 kPa) and RPM ({spark_rows}x17 u8, raw counts; 0.25 deg/LSB observed "
+                "from 4-count steps, zero-degree offset kept unassumed without live-ECU verification)."
+            ),
+            x_elem_bytes=1,
+            x_kind="map_j1850",
+        ),
+        MapSpec(
+            name="spark_rear",
+            category="spark",
+            rows=spark_rows,
+            cols=17,
+            elem_bytes=1,
+            z_offset=spark_rear_z,
+            z_unit="raw",
+            z_eq="X",
+            z_dec=0,
+            x_offset=spark_x,
+            x_unit="raw",
+            x_eq="X",
+            x_dec=0,
+            x_labels=None,
+            y_offset=spark_y,
+            y_unit="RPM",
+            y_labels=None,
+            note=(
+                "Main spark advance rear cylinder vs MAP u8 (raw counts, observed 0..243, "
+                f"~10+X/2.7 kPa) and RPM ({spark_rows}x17 u8, raw counts; 0.25 deg/LSB observed "
+                "from 4-count steps, zero-degree offset kept unassumed without live-ECU verification)."
+            ),
+            x_elem_bytes=1,
+            x_kind="map_j1850",
+        ),
+    ]
+    if rev_table_z is not None:
+        items.append(
+            MapSpec(
+                name="rpm_limit_table",
+                category="rpm_limit",
+                rows=1,
+                cols=9,
+                elem_bytes=2,
+                z_offset=rev_table_z,
+                z_unit="RPM",
+                z_eq="X",
+                z_dec=0,
+                x_offset=rev_x,
+                x_unit="raw" if rev_x is not None else "",
+                x_eq="X",
+                x_dec=0,
+                x_labels=None if rev_x is not None else tuple(str(i) for i in range(9)),
+                y_offset=None,
+                y_unit="",
+                y_labels=("RPM limit",),
+                note=rev_table_note,
+                x_elem_bytes=2,
+                x_kind="rpm_table_x" if rev_x is not None else "",
+            )
+        )
+    if rev_scalar_z is not None:
+        items.append(
+            MapSpec(
+                name="rpm_limit_secondary",
+                category="rpm_limit",
+                rows=1,
+                cols=1,
+                elem_bytes=2,
+                z_offset=rev_scalar_z,
+                z_unit="RPM",
+                z_eq="X",
+                z_dec=0,
+                x_offset=None,
+                x_unit="",
+                x_eq="X",
+                x_dec=0,
+                x_labels=("RPM",),
+                y_offset=None,
+                y_unit="",
+                y_labels=("Limit",),
+                note=rev_scalar_note,
+            )
+        )
+    return tuple(items)
+
+
+J1850_PROFILES: dict[int, CalProfile] = {
+    9: CalProfile(
+        cal_version=9,
+        label="Delphi J1850 cal_ver 9 (0x09)",
+        model_hint="Harley-Davidson ~2010 Touring / Twin Cam (J1850 ECM 34245-10, MAP-indexed VE; single sample: 34427-10C)",
+        observed_cal_ids=("34427-10C",),
+        bus="j1850",
+        expected_blk2_length=0x2000,
+        max_y_rpm=9000,
+        rpm_hyst_offset=0x0BCC,
+        maps=_make_j1850_maps(
+            fuel_name="main_lambda",
+            fuel_x=0x0C5F,
+            fuel_y=0x0C70,
+            fuel_z=0x0C92,
+            fuel_note=(
+                "Main Lambda target table (17x17 u8 vs MAP u8 and RPM, raw firmware counts; "
+                "lower is richer, observed 213..216 cruise and 140 WOT, matching CAN 617/621 "
+                "main_lambda encoding). Exact lambda slope/offset is not assumed without a "
+                "paired PVV/A2L; companion closed-loop threshold bytes at BLK2+0x0DB3 "
+                "([210, 210, 210]) are untouched."
+            ),
+            ve_front_name="ve_front_map",
+            ve_rear_name="ve_rear_map",
+            ve_x_kind="map_j1850",
+            ve_rows=27,
+            ve_x=0x0194,
+            ve_y=0x01A5,
+            ve_front_z=0x01DB,
+            ve_rear_z=0x03A6,
+            spark_rows=21,
+            spark_x=0x058B,
+            spark_y=0x059C,
+            spark_front_z=0x05C6,
+            spark_rear_z=0x072B,
+            rev_x=0x0B67,
+            rev_table_z=0x0B79,
+            rev_table_note=(
+                "9-cell u16be RPM limit table (observed 6400 across all 9 cells on 34427-10C) "
+                "indexed by an unverified 9-point u16be axis (0..256 step 32). Companion ramp "
+                "table at BLK2+0x0B9D (3500..5100 RPM) matches CAN 617 bit-for-bit and is untouched."
+            ),
+            rev_scalar_z=0x0BCA,
+            rev_scalar_note=(
+                "Single u16be secondary RPM limit scalar (observed 5700 on 34427-10C, at the "
+                "same +0x51 byte offset after rpm_limit_table as CAN 617/621 following a 27-byte "
+                "bit-identical header/flag block). Adjacent u16be hysteresis words (200, 50 RPM) "
+                "at BLK2+0x0BCC are not altered automatically."
+            ),
+        ),
+    ),
+    127: CalProfile(
+        cal_version=127,
+        label="Delphi J1850 cal_ver 127 (0x7F)",
+        model_hint="Harley-Davidson 2005 VRSC / V-Rod (J1850 ECM 32498-05 family, TPS-indexed VE; single sample: 127NG002-000)",
+        observed_cal_ids=("127NG002-000",),
+        bus="j1850",
+        expected_blk2_length=0x1800,
+        max_y_rpm=12000,
+        maps=_make_j1850_maps(
+            fuel_name="main_fuel_ratio",
+            fuel_x=0x0ADD,
+            fuel_y=0x0AEE,
+            fuel_z=0x0B10,
+            fuel_note=(
+                "Main target fuel-ratio table (17x17 u8 vs MAP u8 and RPM, raw firmware counts; "
+                "observed 131..144 on active low/mid-RPM cells, 146..165 at 6500..11000 RPM, "
+                "and 187 on repeated trailing 243-count columns). Unlike cal_ver 141/9 and CAN, "
+                "higher raw values correlate with richer high-load cells (consistent with "
+                "~128-scaled equivalence ratio, ~14.6*128/X); exact formula is unassumed without "
+                "a paired PVV/A2L. The 8-word RPM-limit candidate at BLK2+0x0A78 "
+                "(9100/8800/12000/12000/9200/8900/12000/12000) is excluded pending a second sample."
+            ),
+            ve_front_name="ve_front_tps",
+            ve_rear_name="ve_rear_tps",
+            ve_x_kind="tps_j1850",
+            ve_rows=31,
+            ve_x=0x015F,
+            ve_y=0x0170,
+            ve_front_z=0x01AE,
+            ve_rear_z=0x03BD,
+            spark_rows=17,
+            spark_x=0x0606,
+            spark_y=0x0617,
+            spark_front_z=0x0639,
+            spark_rear_z=0x075A,
+        ),
+    ),
+    141: CalProfile(
+        cal_version=141,
+        label="Delphi J1850 cal_ver 141 (0x8D)",
+        model_hint="Harley-Davidson 2006 Touring 1450 (J1850 ECM 32498-05 family, TPS-indexed VE; single sample: 34232-06)",
+        observed_cal_ids=("34232-06",),
+        bus="j1850",
+        expected_blk2_length=0x1800,
+        max_y_rpm=9000,
+        rpm_pre_desc=(0x0A13, 7),
+        rpm_hyst_offset=0x0A3D,
+        maps=_make_j1850_maps(
+            fuel_name="main_afr",
+            fuel_x=0x0AAB,
+            fuel_y=0x0ABC,
+            fuel_z=0x0ADE,
+            fuel_note=(
+                "Main target AFR table (17x17 u8 vs MAP u8 and RPM, raw firmware counts; "
+                "lower is richer, observed 145 at cruise and 125 at high MAP/WOT, consistent "
+                "with 0.1 AFR/LSB). Exact slope/offset is kept unassumed without a paired "
+                "PVV/A2L; edits take raw u8 counts."
+            ),
+            ve_front_name="ve_front_tps",
+            ve_rear_name="ve_rear_tps",
+            ve_x_kind="tps_j1850",
+            ve_rows=27,
+            ve_x=0x0167,
+            ve_y=0x0178,
+            ve_front_z=0x01AE,
+            ve_rear_z=0x0379,
+            spark_rows=17,
+            spark_x=0x057F,
+            spark_y=0x0590,
+            spark_front_z=0x05B2,
+            spark_rear_z=0x06D3,
+            rev_x=None,
+            rev_table_z=0x0A21,
+            rev_table_note=(
+                "9-cell u16be RPM limit table (observed 6200 across all 9 cells on 34232-06, "
+                "no inline X axis; anchored after the 7-word strictly decreasing table at "
+                "BLK2+0x0A13). Five trailing zero words at BLK2+0x0A33 are untouched."
+            ),
+            rev_scalar_z=0x0A41,
+            rev_scalar_note=(
+                "Single u16be secondary RPM limit scalar (observed 6200 on 34232-06, immediately "
+                "after the (200, 100) RPM hysteresis words at BLK2+0x0A3D and before the 0x80C6 "
+                "block marker shared with cal_ver 127). Single-sample verified; hysteresis words "
+                "are not altered automatically."
+            ),
         ),
     ),
 }
@@ -1181,36 +1546,71 @@ def _is_non_decreasing(vals: tuple[int, ...]) -> bool:
     return all(vals[i] <= vals[i + 1] for i in range(len(vals) - 1))
 
 
-def _validate_can_profile(b2: bytes, prof: CanProfile) -> list[str]:
+def _read_axis(b2: bytes, offset: int, count: int, elem_bytes: int) -> tuple[int, ...]:
+    fmt = f">{count}B" if elem_bytes == 1 else f">{count}H"
+    return struct.unpack_from(fmt, b2, offset)
+
+
+def _validate_profile(b2: bytes, prof: CalProfile) -> list[str]:
     errs: list[str] = []
-    if len(b2) != CAN_TUNE_SIZE:
-        return [f"BLK2 size {len(b2)} != {CAN_TUNE_SIZE}"]
+    exp_len = prof.expected_blk2_length
+    if len(b2) != exp_len:
+        return [f"BLK2 size {len(b2)} != {exp_len}"]
     for spec in prof.maps:
-        if spec.z_offset + spec.byte_size > CAN_TUNE_SIZE - 1:
+        if spec.z_offset + spec.byte_size > exp_len - 1:
             errs.append(f"{spec.name}: data overflows BLK2")
+            continue
         if spec.x_offset is not None:
-            xs = struct.unpack_from(f">{spec.cols}H", b2, spec.x_offset)
+            if spec.x_offset + spec.cols * spec.x_elem_bytes > exp_len - 1:
+                errs.append(f"{spec.name}: X axis overflows BLK2")
+                continue
+            xs = _read_axis(b2, spec.x_offset, spec.cols, spec.x_elem_bytes)
             if not _is_non_decreasing(xs) or xs[0] == xs[-1]:
                 errs.append(f"{spec.name}: X axis at +0x{spec.x_offset:04X} not monotonic")
-            if spec.category in ("lambda", "spark"):
+            if spec.x_kind == "map_q8":
                 if not (5 <= xs[0] / 256.0 <= 40 and 80 <= xs[-1] / 256.0 <= 120):
                     errs.append(f"{spec.name}: MAP X axis range out of bounds")
-            elif spec.category == "ve":
+            elif spec.x_kind == "tps_q8":
                 if not (0 <= xs[0] / 256.0 <= 15 and 80 <= xs[-1] / 256.0 <= 105):
                     errs.append(f"{spec.name}: TPS X axis range out of bounds")
-            elif spec.category == "rpm_limit":
+            elif spec.x_kind == "map_j1850":
+                if not (0 <= xs[0] <= 80 and 200 <= xs[-1] <= 255):
+                    errs.append(f"{spec.name}: J1850 MAP X axis range ({xs[0]}..{xs[-1]}) out of bounds")
+            elif spec.x_kind == "tps_j1850":
+                if not (0 <= xs[0] <= 33 and 176 <= xs[-1] <= 255):
+                    errs.append(f"{spec.name}: J1850 TPS X axis range ({xs[0]}..{xs[-1]}) out of bounds")
+            elif spec.x_kind == "rpm_table_x":
                 if not (xs[0] == 0 and 100 <= xs[-1] <= 4096):
                     errs.append(f"{spec.name}: RPM limit X axis range out of bounds")
         if spec.y_offset is not None:
+            if spec.y_offset + spec.rows * 2 > exp_len - 1:
+                errs.append(f"{spec.name}: Y axis overflows BLK2")
+                continue
             ys = struct.unpack_from(f">{spec.rows}H", b2, spec.y_offset)
             if not _is_non_decreasing(ys) or ys[0] == ys[-1]:
                 errs.append(f"{spec.name}: Y axis at +0x{spec.y_offset:04X} not monotonic")
-            if not (400 <= ys[0] <= 1500 and 5000 <= ys[-1] <= 9000):
+            if not (400 <= ys[0] <= 1500 and 5000 <= ys[-1] <= prof.max_y_rpm):
                 errs.append(f"{spec.name}: RPM Y axis range ({ys[0]}..{ys[-1]}) out of bounds")
         if spec.category == "rpm_limit":
             vals = struct.unpack_from(f">{spec.cells}H", b2, spec.z_offset)
             if any(not (RPM_LIMIT_MIN <= v <= RPM_LIMIT_MAX) for v in vals):
                 errs.append(f"{spec.name}: RPM values {vals} outside {RPM_LIMIT_MIN}..{RPM_LIMIT_MAX}")
+    if prof.rpm_pre_desc is not None:
+        p_off, p_cnt = prof.rpm_pre_desc
+        if p_off + p_cnt * 2 > exp_len - 1:
+            errs.append(f"pre-rev-limit anchor at +0x{p_off:04X} overflows BLK2")
+        else:
+            p_vals = struct.unpack_from(f">{p_cnt}H", b2, p_off)
+            if not all(p_vals[i] > p_vals[i + 1] for i in range(p_cnt - 1)):
+                errs.append(f"pre-rev-limit anchor at +0x{p_off:04X} not strictly decreasing")
+    if prof.rpm_hyst_offset is not None:
+        h_off = prof.rpm_hyst_offset
+        if h_off + 4 > exp_len - 1:
+            errs.append(f"RPM hysteresis anchor at +0x{h_off:04X} overflows BLK2")
+        else:
+            h0, h1 = struct.unpack_from(">HH", b2, h_off)
+            if not (10 <= h0 <= 1000 and 10 <= h1 <= 1000):
+                errs.append(f"RPM hysteresis at +0x{h_off:04X} ({h0}, {h1}) outside 10..1000")
     return errs
 
 
@@ -1232,7 +1632,7 @@ class VerificationReport:
     repairable: bool
     editable: bool
     layout_ok: bool
-    profile: CanProfile | None
+    profile: CalProfile | None
     blocks: tuple[BlockInfo, ...]
     blocked_reason: str | None
     layout_errors: tuple[str, ...]
@@ -1264,7 +1664,7 @@ class VerificationReport:
 
 
 def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
-    """Verify structure, per-block checksums, and (if CAN 617/621) map layout."""
+    """Verify structure, per-block checksums, and (if registered) map layout."""
     data = bytes(raw)
     sha = hashlib.sha256(data).hexdigest()
     try:
@@ -1297,16 +1697,17 @@ def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
     ro_ok = all(b.ok for b in parsed.blocks if b.read_only)
     repairable = ro_ok
 
-    prof: CanProfile | None = None
+    prof: CalProfile | None = None
     layout_errors: list[str] = []
     layout_ok = False
     editable = False
     blocked: str | None = None
 
-    if parsed.bus == "can" and parsed.cal_version in CAN_PROFILES:
-        prof = CAN_PROFILES[parsed.cal_version]
+    registry = CAN_PROFILES if parsed.bus == "can" else J1850_PROFILES if parsed.bus == "j1850" else {}
+    if parsed.cal_version in registry:
+        prof = registry[parsed.cal_version]
         b2 = parsed.cal[parsed.blk2_offset : parsed.blk2_offset + parsed.blk2_length]
-        layout_errors = _validate_can_profile(b2, prof)
+        layout_errors = _validate_profile(b2, prof)
         if not parsed.block_version_match:
             layout_errors.append("BLK1 and BLK2 cal_version mismatch")
         layout_ok = not layout_errors
@@ -1316,7 +1717,8 @@ def verify_image(raw: bytes | bytearray | memoryview) -> VerificationReport:
     else:
         blocked = (
             f"checksum-only for {parsed.bus.upper()} cal_version={parsed.cal_version} "
-            "(map editing is limited to verified CAN cal_version 617 and 621)"
+            "(map editing is limited to verified CAN cal_version 617/621 and "
+            "J1850 cal_version 9/127/141)"
         )
 
     if not ro_ok:
@@ -1392,7 +1794,7 @@ def _summarize_map(b2: bytes, spec: MapSpec, *, include_grid: bool) -> dict[str,
         "note": spec.note,
     }
     if spec.x_offset is not None:
-        xr = struct.unpack_from(f">{spec.cols}H", b2, spec.x_offset)
+        xr = _read_axis(b2, spec.x_offset, spec.cols, spec.x_elem_bytes)
         entry["x_axis"] = {"unit": spec.x_unit, "values": _scale_axis(xr, spec.x_eq, spec.x_dec)}
     elif spec.x_labels is not None:
         entry["x_axis"] = {"unit": spec.x_unit, "labels": list(spec.x_labels)}
@@ -1679,8 +2081,12 @@ def apply_edits(
             if extra:
                 raise HarleyDelphiError(f"edit[{idx}] unknown {kind} fields: {sorted(extra)}")
             expected_map = "rpm_limit_table" if kind == "set_all" else "rpm_limit_secondary"
+            if expected_map not in by_name:
+                raise HarleyDelphiError(
+                    f"edit[{idx}] {kind} is not supported on this profile (no {expected_map!r} map)"
+                )
             mname = ed.get("map", expected_map)
-            if mname != expected_map or mname not in by_name:
+            if mname != expected_map:
                 raise HarleyDelphiError(f"edit[{idx}] {kind} requires map={expected_map!r}")
             spec = by_name[mname]
             rpm = _require_int(ed.get("rpm"), f"edit[{idx}].rpm")
@@ -1762,12 +2168,13 @@ def _xdf_embedded_axis_be(
     unit: str,
     equation: str,
     dec: int,
+    elem_bytes: int = 2,
 ) -> str:
     return "\n".join(
         (
             f'    <XDFAXIS id="{axis_id}" uniqueid="0x0">',
             f'      <EMBEDDEDDATA mmedtypeflags="0x00" mmedaddress="0x{addr:X}" '
-            f'mmedelementsizebits="16" mmedcolcount="{count}" '
+            f'mmedelementsizebits="{elem_bytes * 8}" mmedcolcount="{count}" '
             'mmedmajorstridebits="0" mmedminorstridebits="0" />',
             f"      <indexcount>{count}</indexcount>",
             f"      <units>{_xml_escape(unit)}</units>",
@@ -1796,7 +2203,7 @@ def export_xdf(
     *,
     title: str | None = None,
 ) -> str:
-    """Emit a TunerPro 1.60 ``.xdf`` for a verified CAN 617/621 raw calibration or tune."""
+    """Emit a TunerPro 1.60 ``.xdf`` for a verified CAN or J1850 calibration or tune."""
     data = bytes(raw)
     rep = verify_image(data)
     if rep.profile is None or not rep.layout_ok:
@@ -1805,23 +2212,38 @@ def export_xdf(
     prof = rep.profile
     blk2_base = parsed.blk2_offset
     region_size = len(parsed.cal)
-    target_note = (
-        "Targets the unpacked raw 160 KiB calibration (run extract-raw first; "
-        "do NOT load a Centurion .ori directly into TunerPro)."
-        if parsed.is_container
-        else (
-            "Targets the raw 16 KiB BLK2 tune dump (0x7F4000..0x7F7FFF)."
-            if parsed.is_standalone_tune
-            else "Targets the raw 160 KiB calibration dump (0x7D8000..0x7FFFFF)."
+    bus_label = parsed.bus.upper()
+    ro_block = "BLK6" if parsed.bus == "j1850" else "BLK0"
+    if parsed.bus == "j1850":
+        target_note = (
+            "Targets the unpacked raw 64 KiB calibration (run extract-raw first; "
+            "do NOT load a Centurion .ori directly into TunerPro)."
+            if parsed.is_container
+            else (
+                f"Targets the raw {region_size // 1024} KiB BLK2 tune dump "
+                f"(0xF8000..0x{J1850_BLK2_START + region_size - 1:X})."
+                if parsed.is_standalone_tune
+                else "Targets the raw 64 KiB calibration dump (0xF0000..0xFFFFF)."
+            )
         )
-    )
-    hdr_title = title or f"Harley Delphi CAN {prof.cal_version} - {parsed.cal_id}"
+    else:
+        target_note = (
+            "Targets the unpacked raw 160 KiB calibration (run extract-raw first; "
+            "do NOT load a Centurion .ori directly into TunerPro)."
+            if parsed.is_container
+            else (
+                "Targets the raw 16 KiB BLK2 tune dump (0x7F4000..0x7F7FFF)."
+                if parsed.is_standalone_tune
+                else "Targets the raw 160 KiB calibration dump (0x7D8000..0x7FFFFF)."
+            )
+        )
+    hdr_title = title or f"Harley Delphi {bus_label} {prof.cal_version} - {parsed.cal_id}"
     desc = (
         f"Generated offline for {prof.label} (cal_id {parsed.cal_id}, "
         f"cal SHA-256 {parsed.cal_sha256[:16]}). {target_note} "
         "Big-endian (lsbfirst=0). Recompute BLK2 u16be checksum "
         "((stored + sum(bytes[2:])) & 0xFFFF == 0) via harley_delphi after editing; "
-        "BLK1 skips BLK2; BLK0 is read-only. Offline only; hardware_tested=false."
+        f"BLK1 skips BLK2; {ro_block} is read-only. Offline only; hardware_tested=false."
     )
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -1831,13 +2253,13 @@ def export_xdf(
         "    <fileversion>1.0</fileversion>",
         f"    <deftitle>{_xml_escape(hdr_title)}</deftitle>",
         f"    <description>{_xml_escape(desc)}</description>",
-        "    <author>GuzziOnBoard (clean-room Harley Delphi CAN export)</author>",
+        f"    <author>GuzziOnBoard (clean-room Harley Delphi {bus_label} export)</author>",
         '    <BASEOFFSET offset="0" subtract="0" />',
         '    <DEFAULTS datasizeinbits="8" sigdigits="2" outputtype="1" '
         'signed="0" lsbfirst="0" float="0" />',
         f'    <REGION type="0xFFFFFFFF" startaddress="0x0" size="0x{region_size:X}" '
         'regioncolor="0x0" regionflags="0x0" name="Calibration" '
-        f'desc="Harley Delphi CAN ({region_size // 1024} KiB raw)" />',
+        f'desc="Harley Delphi {bus_label} ({region_size // 1024} KiB raw)" />',
         "  </XDFHEADER>",
     ]
     uid = 0xA00
@@ -1847,7 +2269,13 @@ def export_xdf(
         stride = spec.cols * bits
         x_xml = (
             _xdf_embedded_axis_be(
-                "x", blk2_base + spec.x_offset, spec.cols, spec.x_unit, spec.x_eq, spec.x_dec
+                "x",
+                blk2_base + spec.x_offset,
+                spec.cols,
+                spec.x_unit,
+                spec.x_eq,
+                spec.x_dec,
+                elem_bytes=spec.x_elem_bytes,
             )
             if spec.x_offset is not None
             else _xdf_label_axis("x", spec.x_labels or tuple(str(i) for i in range(spec.cols)))

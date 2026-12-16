@@ -11,8 +11,8 @@ Renesas M32R Suzuki Denso P-Flash ``.bin`` dumps:
 * **GSX-R1000 K7–L1** (``32920-21H*`` / ``47H*``: ``DJ0DSE04``, ``DJ0DSE11``,
   ``DJ0HSE01``, ``DJ0HSE50``, ``DJ0HSE51``, ``DJ0HSE70``, ``DJB5SE01``,
   ``DJB5SE10``).
-* **GSX-R750 K8–L1+** (``32920-38H0*`` / ``15J*``: ``DJ64SE01``, ``DJF4SE00``,
-  ``DJF4SE10``).
+* **GSX-R750 K8–L1+** (``32920-38H0*`` / ``15J*``: ``DJ64SE01``, ``DJ65SE00``,
+  ``DJF4SE00``, ``DJF4SE10``).
 * **GSX-R600 K8–L1+** (``32920-37H*`` / ``14J*``: ``DJ55SE00``, ``DJ55SE10``,
   ``DJE4SE01``, ``DJE4SE10``).
 
@@ -99,6 +99,15 @@ class EcuProfile:
     inj_bal_first: int
     evidence: str         # "bundled-binary" | "upstream-binary-checked" | "upstream-source-only"
     upstream_sum_ok: bool | None
+    scalar_group: str = ""
+
+    @property
+    def scalars(self) -> dict[str, "ScalarSpec"]:
+        return _SCALAR_GROUPS.get(self.scalar_group, {})
+
+    @property
+    def scalar_constraints(self) -> tuple[tuple[str, str, bool], ...]:
+        return _SCALAR_CONSTRAINTS.get(self.scalar_group, ())
 
 
 def _g2(ecu_id: str, model: str, part: str, evidence: str, sum_ok: bool | None) -> EcuProfile:
@@ -106,7 +115,7 @@ def _g2(ecu_id: str, model: str, part: str, evidence: str, sum_ok: bool | None) 
         ecu_id=ecu_id, family="hayabusa_gen2", model=model, part_hint=part,
         fuel_first=0x52244, ign_first=0x51D94, ign_groups=4,
         stp_first=0x517B8, stp_fuel_first=0x523E4, inj_bal_first=0x5222C,
-        evidence=evidence, upstream_sum_ok=sum_ok,
+        evidence=evidence, upstream_sum_ok=sum_ok, scalar_group="gen2",
     )
 
 
@@ -115,7 +124,7 @@ def _bking(ecu_id: str, model: str, part: str, sum_ok: bool) -> EcuProfile:
         ecu_id=ecu_id, family="bking", model=model, part_hint=part,
         fuel_first=0x54DF4, ign_first=0x549F4, ign_groups=3,
         stp_first=0x542C8, stp_fuel_first=0x54F74, inj_bal_first=0x54DDC,
-        evidence="upstream-binary-checked", upstream_sum_ok=sum_ok,
+        evidence="upstream-binary-checked", upstream_sum_ok=sum_ok, scalar_group="bking",
     )
 
 
@@ -132,43 +141,61 @@ PROFILES: dict[str, EcuProfile] = {p.ecu_id: p for p in (
     _bking("DJ47SE20", "GSX1300BK B-King (CA)", "32920-23H2*", True),
     # GSX-R1000 K7-L1
     EcuProfile("DJ0DSE04", "gsxr1000", "GSX-R1000 K7 (EU)", "32920-21H0*",
-               0x59984, 0x5956C, 4, 0x58F80, 0x59B04, 0x5996C, "upstream-binary-checked", True),
+               0x59984, 0x5956C, 4, 0x58F80, 0x59B04, 0x5996C, "upstream-binary-checked", True,
+               "gsxr1000_k7"),
     EcuProfile("DJ0DSE11", "gsxr1000", "GSX-R1000 K7 (US)", "32920-21H1*",
-               0x59984, 0x5956C, 4, 0x58F80, 0x59B04, 0x5996C, "upstream-binary-checked", True),
+               0x59984, 0x5956C, 4, 0x58F80, 0x59B04, 0x5996C, "upstream-binary-checked", True,
+               "gsxr1000_k7"),
     EcuProfile("DJ0HSE51", "gsxr1000", "GSX-R1000 K7-K8 (EU)", "32920-21H5*",
-               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", True),
+               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", True,
+               "gsxr1000_k8"),
     EcuProfile("DJ0HSE70", "gsxr1000", "GSX-R1000 K7-K8 (21H7)", "32920-21H7*",
-               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", True),
+               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", True,
+               "gsxr1000_k8"),
     EcuProfile("DJ0HSE50", "gsxr1000", "GSX-R1000 K7-K8 (21H6)", "32920-21H6*",
-               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", False),
+               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", False,
+               "gsxr1000_k8"),
     EcuProfile("DJ0HSE01", "gsxr1000", "GSX-R1000 K7-K8 (21H6)", "32920-21H6*",
-               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", False),
+               0x5A7F0, 0x5A3D8, 4, 0x59DD0, 0x5A970, 0x5A7D8, "upstream-binary-checked", False,
+               "gsxr1000_k8"),
     EcuProfile("DJB5SE01", "gsxr1000", "GSX-R1000 K9-L1 (EU)", "32920-47H0*",
-               0x5CFE8, 0x5CB70, 4, 0x5C450, 0x5D168, 0x5CFD0, "upstream-binary-checked", True),
+               0x5CFE8, 0x5CB70, 4, 0x5C450, 0x5D168, 0x5CFD0, "upstream-binary-checked", True,
+               "gsxr1000_k9"),
     EcuProfile("DJB5SE10", "gsxr1000", "GSX-R1000 K9-L1 (US)", "32920-47H1*",
-               0x5CFE8, 0x5CB70, 4, 0x5C450, 0x5D168, 0x5CFD0, "upstream-binary-checked", True),
-    # GSX-R750 K8-L1+
+               0x5CFE8, 0x5CB70, 4, 0x5C450, 0x5D168, 0x5CFD0, "upstream-binary-checked", True,
+               "gsxr1000_k9"),
+    # GSX-R750 K8-L1+ (STP 42-slot 6x25 tables recovered via M32R ld24 xrefs matching DJB5SE01;
+    # upstream BusaECUeditor main.vb left gixxer_STP_map_first_table* = 0).
     EcuProfile("DJ64SE01", "gsxr750", "GSX-R750 K8-L0 (EU)", "32920-38H0*",
-               0x5AC54, 0x5A7F4, 4, None, None, 0x5AC3C, "upstream-binary-checked", True),
-    # DJ65SE00 shifts all three DJ64SE01 pointer bases by +0x14 (verified by M32R
-    # ld24 instructions on G750K9.bin: 0x389C4 -> 0x05A808 ign, 0x48588 -> 0x05AC68
-    # fuel, 0x3DDCC -> 0x05AC50 inj_bal). Upstream BusaECUeditor main.vb:3820 updated
-    # fuel_first to 0x5AC68 but left ign_first at stale 0x5A7F4 (and inj_bal = 0).
+               0x5AC54, 0x5A7F4, 4, 0x5A164, 0x5ADD4, 0x5AC3C, "upstream-binary-checked", True,
+               "gsxr750_k8"),
+    # DJ65SE00 shifts all five DJ64SE01 pointer bases by +0x14 (verified by M32R
+    # ld24 instructions on G750K9.bin: 0x17738 -> 0x05A178 stp, 0x389C4 -> 0x05A808
+    # ign, 0x3DDCC -> 0x05AC50 inj_bal, 0x48588 -> 0x05AC68 fuel, 0x42014 -> 0x05ADE8
+    # stp_fuel). Upstream BusaECUeditor main.vb:3820 updated fuel_first to 0x5AC68
+    # but left ign_first at stale 0x5A7F4 (and stp/inj_bal = 0).
     EcuProfile("DJ65SE00", "gsxr750", "GSX-R750 K9-L0 (EU)", "32920-38H00",
-               0x5AC68, 0x5A808, 4, None, None, 0x5AC50, "upstream-binary-checked", True),
+               0x5AC68, 0x5A808, 4, 0x5A178, 0x5ADE8, 0x5AC50, "upstream-binary-checked", True,
+               "gsxr750_k8"),
     EcuProfile("DJF4SE00", "gsxr750", "GSX-R750 L1+ (EU)", "32920-15J0*",
-               0x6026C, 0x5FAAC, 3, None, None, 0x60254, "upstream-binary-checked", True),
+               0x6026C, 0x5FAAC, 3, 0x5F284, 0x603EC, 0x60254, "upstream-binary-checked", True,
+               "gsxr750_l1"),
     EcuProfile("DJF4SE10", "gsxr750", "GSX-R750 L1+ (US)", "32920-15J1*",
-               0x6026C, 0x5FAAC, 3, None, None, 0x60254, "upstream-binary-checked", True),
+               0x6026C, 0x5FAAC, 3, 0x5F284, 0x603EC, 0x60254, "upstream-binary-checked", True,
+               "gsxr750_l1"),
     # GSX-R600 K8-L1+
     EcuProfile("DJ55SE00", "gsxr600", "GSX-R600 K8-L0 (EU)", "32920-37H0*",
-               0x5AC54, 0x5A854, 3, None, None, 0x5AC3C, "upstream-binary-checked", True),
+               0x5AC54, 0x5A854, 3, 0x5A164, 0x5ADD4, 0x5AC3C, "upstream-binary-checked", True,
+               "gsxr600_k8"),
     EcuProfile("DJ55SE10", "gsxr600", "GSX-R600 K8-L0 (US)", "32920-37H1*",
-               0x5AC54, 0x5A854, 3, None, None, 0x5AC3C, "upstream-binary-checked", True),
+               0x5AC54, 0x5A854, 3, 0x5A164, 0x5ADD4, 0x5AC3C, "upstream-binary-checked", True,
+               "gsxr600_k8"),
     EcuProfile("DJE4SE01", "gsxr600", "GSX-R600 L1+ (EU)", "32920-14J0*",
-               0x6026C, 0x5FA4C, 4, None, None, 0x60254, "upstream-binary-checked", True),
+               0x6026C, 0x5FA4C, 4, 0x5F284, 0x603EC, 0x60254, "upstream-binary-checked", True,
+               "gsxr600_l1"),
     EcuProfile("DJE4SE10", "gsxr600", "GSX-R600 L1+ (US)", "32920-14J1*",
-               0x6026C, 0x5FA4C, 4, None, None, 0x60254, "upstream-binary-checked", True),
+               0x6026C, 0x5FA4C, 4, 0x5F284, 0x603EC, 0x60254, "upstream-binary-checked", True,
+               "gsxr600_l1"),
 )}
 
 # DJ65SE10 / DJ64SE00 remain checksum-only: neither has an upstream sample binary.
@@ -225,6 +252,115 @@ GEN2_SCALARS: dict[str, ScalarSpec] = {s.name: s for s in (
                note="Global injector scaling enum from K8Advsettings (0x80 stock)."),
 )}
 
+
+def _build_limiter_scalars(
+    *,
+    fuel: int,
+    ign: int,
+    cut: int,
+    gear: int,
+    gsoft: int,
+    fuel_bounds: tuple[int, int],
+    ign_bounds: tuple[int, int],
+) -> dict[str, ScalarSpec]:
+    """Build the 13 M32R-ld24-verified RPM-limiter scalars for a B-King / GSX-R profile.
+
+    Excludes global limiter enable (``cut + 2 = 0xFF``), limp-mode/secondary fuel
+    thresholds (``fuel + 16..``), clutch ignition thresholds (``ign + 4..``), and
+    all emission/sensor toggles or opcode patches. ``fuel_cut_mode`` writes 1 byte
+    only so the adjacent ``0x12`` byte (referenced by 6+ M32R ``ld24`` sites) stays
+    intact.
+    """
+    f_lo, f_hi = fuel_bounds
+    i_lo, i_hi = ign_bounds
+    specs = (
+        ScalarSpec("fuel_rpm_cut_0", fuel + 0, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 1 soft-cut OFF crank period (15e6/raw; larger raw = lower RPM)."),
+        ScalarSpec("fuel_rpm_cut_1", fuel + 2, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 1 soft-cut ON crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_2", fuel + 4, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 1 hard-cut OFF crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_3", fuel + 6, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 1 hard-cut ON crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_4", fuel + 8, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 2 hard-only OFF crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_5", fuel + 10, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 2 hard-only ON crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_neutral_off", fuel + 12, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 3 neutral/GPS-fault/clutch-in OFF crank period (15e6/raw)."),
+        ScalarSpec("fuel_rpm_cut_neutral_on", fuel + 14, 2, "rpm_inv", min_raw=f_lo, max_raw=f_hi,
+                   note="Mode 3 neutral/GPS-fault/clutch-in ON crank period (15e6/raw)."),
+        ScalarSpec("ign_rpm_cut_0", ign + 0, 2, "rpm_inv", min_raw=i_lo, max_raw=i_hi,
+                   note="Ignition RPM limiter normal OFF crank period (15e6/raw)."),
+        ScalarSpec("ign_rpm_cut_1", ign + 2, 2, "rpm_inv", min_raw=i_lo, max_raw=i_hi,
+                   note="Ignition RPM limiter normal ON crank period (15e6/raw)."),
+        ScalarSpec("fuel_cut_mode", cut, 1, "enum", allowed=(0x80, 0xFF),
+                   labels={0x80: "soft+hard", 0xFF: "hard-cut"},
+                   note="Fuel RPM limiter cut style byte (0x80 stock; 1 byte only, preserving 0x12)."),
+        ScalarSpec("fuel_gear_limiter", gear, 1, "enum", allowed=(0x00, 0x80),
+                   labels={0x80: "enabled", 0x00: "disabled"},
+                   note="Fuel limiter by gear enable flag (M32R ld24 verified)."),
+        ScalarSpec("fuel_gear_softcut", gsoft, 1, "enum", allowed=(0x00, 0x80),
+                   labels={0x80: "enabled", 0x00: "disabled"},
+                   note="Fuel limiter by gear soft-cut flag (ld24 +0x88 past fuel_gear_limiter)."),
+    )
+    return {s.name: s for s in specs}
+
+
+# Verified via M32R ld24 xrefs and unique seth+or3 0xE4E1C000 (15_000_000 << 8)
+# across all 21 real upstream dumps (19 ECU IDs; none bundled).
+_SCALAR_GROUPS: dict[str, dict[str, ScalarSpec]] = {
+    "gen2": GEN2_SCALARS,
+    "bking": _build_limiter_scalars(
+        fuel=0x74A7A, ign=0x74358, cut=0x74BC6, gear=0x74BC9, gsoft=0x74BCA,
+        fuel_bounds=(1100, 1700), ign_bounds=(1050, 1700),
+    ),
+    "gsxr1000_k7": _build_limiter_scalars(
+        fuel=0x61356, ign=0x60B14, cut=0x6149E, gear=0x614A1, gsoft=0x614A2,
+        fuel_bounds=(950, 1450), ign_bounds=(900, 1450),
+    ),
+    "gsxr1000_k8": _build_limiter_scalars(
+        fuel=0x61372, ign=0x60B2C, cut=0x614BE, gear=0x614C1, gsoft=0x614C2,
+        fuel_bounds=(950, 1450), ign_bounds=(900, 1450),
+    ),
+    "gsxr1000_k9": _build_limiter_scalars(
+        fuel=0x74DDE, ign=0x74344, cut=0x74F38, gear=0x74F3B, gsoft=0x74F3C,
+        fuel_bounds=(950, 1450), ign_bounds=(900, 1450),
+    ),
+    "gsxr750_k8": _build_limiter_scalars(
+        fuel=0x74A92, ign=0x74374, cut=0x74BE4, gear=0x74BE7, gsoft=0x74BE8,
+        fuel_bounds=(880, 1450), ign_bounds=(850, 1450),
+    ),
+    "gsxr750_l1": _build_limiter_scalars(
+        fuel=0x78EA2, ign=0x7434C, cut=0x790C5, gear=0x790C8, gsoft=0x790C9,
+        fuel_bounds=(880, 1450), ign_bounds=(850, 1450),
+    ),
+    "gsxr600_k8": _build_limiter_scalars(
+        fuel=0x74A92, ign=0x74374, cut=0x74BE4, gear=0x74BE7, gsoft=0x74BE8,
+        fuel_bounds=(830, 1400), ign_bounds=(800, 1400),
+    ),
+    "gsxr600_l1": _build_limiter_scalars(
+        fuel=0x78EA2, ign=0x7434C, cut=0x790C5, gear=0x790C8, gsoft=0x790C9,
+        fuel_bounds=(830, 1400), ign_bounds=(800, 1400),
+    ),
+}
+
+_LIMITER_CONSTRAINTS_COMMON: tuple[tuple[str, str, bool], ...] = (
+    ("fuel_rpm_cut_0", "fuel_rpm_cut_1", True),
+    ("fuel_rpm_cut_1", "fuel_rpm_cut_2", False),
+    ("fuel_rpm_cut_2", "fuel_rpm_cut_3", True),
+    ("ign_rpm_cut_0", "ign_rpm_cut_1", True),
+)
+_LIMITER_CONSTRAINTS_FULL: tuple[tuple[str, str, bool], ...] = (
+    *_LIMITER_CONSTRAINTS_COMMON,
+    ("fuel_rpm_cut_4", "fuel_rpm_cut_5", True),
+    ("fuel_rpm_cut_neutral_off", "fuel_rpm_cut_neutral_on", True),
+)
+_SCALAR_CONSTRAINTS: dict[str, tuple[tuple[str, str, bool], ...]] = {
+    "gen2": _LIMITER_CONSTRAINTS_COMMON,
+    **{k: _LIMITER_CONSTRAINTS_FULL for k in _SCALAR_GROUPS if k != "gen2"},
+}
+
 # Edit safety bounds (reject out-of-range rather than silently clamping).
 SCALE_PCT_BOUNDS: dict[str, tuple[float, float]] = {
     "fuel_iap": (-30.0, 50.0),
@@ -248,10 +384,15 @@ NOT_CLAIMED: dict[str, str] = {
         "still guarded by full runtime descriptor validation."
     ),
     "no opcode or binary patch injection": (
-        "BusaECUeditor binary add-ons (boostfuel.bin, shiftergen2.bin, etc.) and "
-        "emission/sensor opcode patches (0x51794, 0x4068, 0x4760) are not bundled "
-        "or applied. Editing touches only descriptor-declared maps, Gen 2 scalars, "
-        "and the 0xFFFF8 checksum word."
+        "BusaECUeditor binary add-ons (boostfuel.bin, shiftergen2.bin, etc.), "
+        "emission/sensor opcode patches (0x51794, 0x4068, 0x4760, 0x220C4 ABC patch), "
+        "emission toggles (O2, PAIR, EVAP, EXC), global limiter enables (cut+2=0xFF), "
+        "limp-mode/secondary fuel thresholds, clutch ignition thresholds, GSX-R fan "
+        "bytes (upstream GixxerAdvSettings.vb:643 also contains a 0xB9 typo), and the "
+        "18 trailing 6x25 descriptors after stp_first+0xA8 are not bundled or applied. "
+        "Editing touches only descriptor-declared maps, profile-scoped pure scalars "
+        "(12 on Gen 2; 13 M32R-verified limiter scalars on B-King / GSX-R), and the "
+        "0xFFFF8 checksum word."
     ),
     "excluded IDs / Gen 1 / Gen 3": (
         "DJ65SE10 and DJ64SE00 (no upstream sample binary; checksum-only), "
@@ -474,6 +615,11 @@ def _resolve_maps(
     for (a0, a1), (b0, _) in zip(spans, spans[1:]):
         if a1 > b0:
             return {}, {}, f"overlapping unique maps at 0x{a0:05X}..0x{a1:05X} and 0x{b0:05X}"
+    for sp in prof.scalars.values():
+        s0, s1 = sp.offset, sp.offset + sp.elem_bytes
+        for a0, a1 in spans:
+            if not (s1 <= a0 or s0 >= a1):
+                return {}, {}, f"scalar {sp.name} at 0x{s0:05X} overlaps map span 0x{a0:05X}..0x{a1:05X}"
     return resolved, by_z, ""
 
 
@@ -686,19 +832,19 @@ def inspect_image(
 
         if rep.profile.family == "hayabusa_gen2":
             diags = _gen2_diagnostics(data)
-            for sname, sp in GEN2_SCALARS.items():
-                rv = _read_elem(data, sp.offset, sp.elem_bytes)
-                s_entry: dict[str, Any] = {
-                    "offset": f"0x{sp.offset:05X}",
-                    "raw": rv,
-                    "raw_hex": f"0x{rv:0{sp.elem_bytes * 2}X}",
-                    "note": sp.note,
-                }
-                if sp.kind == "rpm_inv" and rv > 0:
-                    s_entry["rpm"] = round(RPM_LIMIT_NUMERATOR / rv, 1)
-                elif sp.labels is not None:
-                    s_entry["label"] = sp.labels.get(rv, "custom")
-                scalars_out[sname] = s_entry
+        for sname, sp in rep.profile.scalars.items():
+            rv = _read_elem(data, sp.offset, sp.elem_bytes)
+            s_entry: dict[str, Any] = {
+                "offset": f"0x{sp.offset:05X}",
+                "raw": rv,
+                "raw_hex": f"0x{rv:0{sp.elem_bytes * 2}X}",
+                "note": sp.note,
+            }
+            if sp.kind == "rpm_inv" and rv > 0:
+                s_entry["rpm"] = round(RPM_LIMIT_NUMERATOR / rv, 1)
+            elif sp.labels is not None:
+                s_entry["label"] = sp.labels.get(rv, "custom")
+            scalars_out[sname] = s_entry
 
     return {
         "writes_file": False,
@@ -893,12 +1039,13 @@ def apply_edits(
         elif kind == "scalar":
             if set(item) != {"kind", "name", "raw"}:
                 raise ValueError(f"edits[{idx}] scalar must have keys kind, name, raw")
-            if prof.family != "hayabusa_gen2":
-                raise ValueError(f"edits[{idx}] scalar edits are only supported on Hayabusa Gen 2")
+            prof_scalars = prof.scalars
+            if not prof_scalars:
+                raise ValueError(f"edits[{idx}] scalar edits are not supported on {prof.ecu_id}")
             sname = item["name"]
-            if not isinstance(sname, str) or sname not in GEN2_SCALARS:
-                raise ValueError(f"edits[{idx}] unknown scalar {sname!r}")
-            sp = GEN2_SCALARS[sname]
+            if not isinstance(sname, str) or sname not in prof_scalars:
+                raise ValueError(f"edits[{idx}] unknown scalar {sname!r} for {prof.ecu_id}")
+            sp = prof_scalars[sname]
             nv = _require_int(item["raw"], f"edits[{idx}].raw")
             if sp.allowed is not None and nv not in sp.allowed:
                 raise ValueError(f"edits[{idx}] {sname} raw 0x{nv:X} not in allowed {sp.allowed}")
@@ -912,6 +1059,25 @@ def apply_edits(
             raise ValueError(
                 f"edits[{idx}] unsupported kind {kind!r}; expected cell, scale, offset, or scalar"
             )
+
+    if prof.scalar_constraints and touched_bytes:
+        prof_scalars = prof.scalars
+        for hi_name, lo_name, strict in prof.scalar_constraints:
+            sp_hi = prof_scalars[hi_name]
+            sp_lo = prof_scalars[lo_name]
+            span = set(range(sp_hi.offset, sp_hi.offset + sp_hi.elem_bytes)) | set(
+                range(sp_lo.offset, sp_lo.offset + sp_lo.elem_bytes)
+            )
+            if not (span & touched_bytes):
+                continue
+            v_hi = _read_elem(out, sp_hi.offset, sp_hi.elem_bytes)
+            v_lo = _read_elem(out, sp_lo.offset, sp_lo.elem_bytes)
+            if not ((v_hi > v_lo) if strict else (v_hi >= v_lo)):
+                op = ">" if strict else ">="
+                raise ValueError(
+                    f"scalar ordering violated: {hi_name} ({v_hi}) must be {op} {lo_name} ({v_lo}) "
+                    "(inverse-RPM crank period: larger raw = lower RPM)"
+                )
 
     repaired = repair_checksum(bytes(out))
     allowed = touched_bytes | {CHECKSUM_OFFSET, CHECKSUM_OFFSET + 1}

@@ -6415,6 +6415,17 @@
     },
     {
       "make": "Suzuki",
+      "model": "GSX-R1000 (K5/K6)",
+      "year_from": 2005,
+      "year_to": 2006,
+      "ecu": "suzuki_denso_sh_offline",
+      "displacement": "999",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Denso SH7055 (256 KiB, 32920-41G00, ECU ID D47ASE02). Offline editing (61 SH-2-xref-verified maps: 32 fuel, 28 raw-u8 ignition, 1 dwell + 10 pure scalars incl. 3-mode rev limiters) and 0x3FFF8 0x5AA5 checksum repair via `suzuki-denso-sh`. No flashing or hardware test."
+    },
+    {
+      "make": "Suzuki",
       "model": "GSX1300R Hayabusa (Gen 1)",
       "year_from": 2002,
       "year_to": 2007,
@@ -6455,7 +6466,7 @@
       "displacement": "1000",
       "tps": "",
       "confidence": "inferred",
-      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test."
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test."
     },
     {
       "make": "Suzuki",
@@ -6466,7 +6477,7 @@
       "displacement": "1000",
       "tps": "",
       "confidence": "inferred",
-      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test."
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Offline editing (43 ROM-xref active maps + 22 active rev limiters incl. two 4-stage progressive fuel-cut ladders) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. No flashing or hardware test."
     },
     {
       "make": "KTM",
@@ -6939,7 +6950,7 @@
       "displacement": "155",
       "tps": "",
       "confidence": "inferred",
-      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y051, HW BBP1, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
     },
     {
       "make": "Yamaha",
@@ -6950,7 +6961,7 @@
       "displacement": "155",
       "tps": "",
       "confidence": "inferred",
-      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-table editing via `yamaha-denso-rh850` (docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
+      "notes": "Denso RH850 1 MiB padded readout (768 KiB active + 256 KiB 0xFF tail; SW 3X30Y061, HW BBP2, PBL_RH_TMC_010B_S). Offline checksum verification, 0xBFBFC repair (PBL read-only), and bounded 10-map + 2 rev-limit scalar editing via `yamaha-denso-rh850` (0xA7800 master table: 77 3D + 159 2D; docs/YAMAHA_DENSO_RH850.md). Distinct from yamaha_mt; no binaries bundled; hardware_tested=false."
     },
     {
       "make": "Honda",

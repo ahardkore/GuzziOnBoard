@@ -3,19 +3,24 @@
 
 Covers Euro 5 / Euro 5+ Suzuki 2 MiB (``0x200000``) Renesas RH850 images:
 
-* **Editable (3 ECU IDs, descriptor-backed):** GSX1300R Hayabusa Gen 3
-  ``5JCZSJ10`` (``32990-10L1*``), ``5JCZSJB0`` (``32920-10LB*``), and
-  ``5JCZSNC0`` (``32920-10LC*``) — 43 active maps (29 compact + 14 ETV PWR 2/3)
-  validated at runtime via :mod:`guzzionboard.denso_lookup` little-endian
-  inline descriptors, plus 8 pure rev-limiter calibration scalars
-  (``0x1542C4..0x1542D3``).
-* **Checksum-only + unlabeled descriptor summary (4 ECU IDs):**
-  GSX-R1000 / GSX-R1000R M7 ``8J16ST01`` (``32990-48L00``), ``8J16ST11``
-  (``32990-48L10`` US), ``8J16ST21`` (``32990-48L20`` EU), and ``8J16ST30``
-  (``32990-48L30``). All 4 carry 791 runtime-scanned inline LE descriptors;
-  auto-ported semantic names are not enabled for editing here (see the
-  already-bundled ``guzzionboard/recovered-xdfs/suzuki_gsxr1000_32990-48L00_v0.1.xdf``
-  for unreviewed auto-ported labels).
+* **Editable (7 ECU IDs, descriptor-backed):**
+  - GSX1300R Hayabusa Gen 3 ``5JCZSJ10`` (``32990-10L1*``), ``5JCZSJB0``
+    (``32920-10LB*``), and ``5JCZSNC0`` (``32920-10LC*``) — 43 active maps
+    (29 compact + 14 ETV PWR 2/3) validated at runtime via
+    :mod:`guzzionboard.denso_lookup` little-endian inline descriptors, plus
+    8 pure rev-limiter calibration scalars (``0x1542C4..0x1542D3``).
+  - GSX-R1000 / GSX-R1000R M7 ``8J16ST01`` (``32990-48L00``), ``8J16ST11``
+    (``32990-48L10`` US), ``8J16ST21`` (``32990-48L20`` EU), and ``8J16ST30``
+    (``32990-48L30``) — 43 active maps (29 compact + 14 ETV PWR 2/3) plus
+    22 active rev-limiter scalars (``0x154C14..0x154C33`` two 4-stage
+    progressive ``(OFF, ON)`` fuel-cut ladders + ``0x154C38..0x154C43`` three
+    single-pair limiters), all independently verified via RH850 ROM code
+    cross-references and disassembly against ``5JCZSJ10`` (identical
+    ``0x10000..0x150000`` code and identical 791/791 inline LE descriptors
+    across all 4 IDs). The factory-disabled single in-gear slot
+    ``0x154C34..0x154C37`` (``25400/25500 RPM``), the mode-select / warm-up /
+    GPS-window gate constants (``0x154DC9..0x154DCC``, ``0x1743B2..0x1743C9``),
+    and the remaining 748 unlabeled descriptors stay unedited.
 * **Read-only scrambled dump (1 ECU ID):** ``5JCXSJ10`` (e.g. the repo-bundled
   ``docs/Hayabusa gen 3 stock.bin``, SHA-256 ``7e6d1145...``), whose lower flash
   ``0x00000..0x0BDC97`` is scrambled/encrypted (entropy ~7.997) while
@@ -131,6 +136,7 @@ CODE_ENTROPY_MAX_PLAINTEXT = 7.5
 RPM_SCALE = 2.56  # exact 64/25 (raw / 2.56 = RPM)
 RPM_MIN = 4000
 RPM_MAX = 13500
+GSXR_M7_RPM_MAX = 16500
 RPM_RAW_MIN = int(round(RPM_MIN * RPM_SCALE))  # 10240
 RPM_RAW_MAX = int(round(RPM_MAX * RPM_SCALE))  # 34560
 
@@ -146,15 +152,6 @@ _W0_WORD_COUNT = (F3_END_EXCL - F3_START) // 4
 _W1_WORD_COUNT = (F3_W1_OFFSET - F3_START) // 4
 _W0_UNPACK = struct.Struct(f"<{_W0_WORD_COUNT}I")
 _W1_UNPACK = struct.Struct(f">{_W1_WORD_COUNT}I")
-
-
-@dataclass(frozen=True)
-class EcuProfile:
-    ecu_id: str
-    family: str
-    model: str
-    part_hint: str
-    evidence: str
 
 
 @dataclass(frozen=True)
@@ -181,6 +178,20 @@ class ScalarSpec:
 
 
 @dataclass(frozen=True)
+class EcuProfile:
+    ecu_id: str
+    family: str
+    model: str
+    part_hint: str
+    evidence: str
+    maps: dict[str, MapSpec]
+    scalars: dict[str, ScalarSpec]
+    rpm_min: int = RPM_MIN
+    rpm_max: int = RPM_MAX
+    scalar_chains: tuple[tuple[str, tuple[str, ...]], ...] = ()
+
+
+@dataclass(frozen=True)
 class ResolvedMap:
     spec: MapSpec
     entry: _dl.MapEntry
@@ -194,38 +205,49 @@ class ResolvedMap:
         return self.entry.z_bytes
 
 
-def _build_gen3_maps() -> dict[str, MapSpec]:
+def _build_rh850_maps(
+    *,
+    iap_base: int,
+    iap_cyl_stride: int,
+    iap_neutral_base: int,
+    tps_base: int,
+    tps_cyl_stride: int,
+    tps_neutral_base: int,
+    ign_base: int,
+    dwell_offsets: tuple[int, int],
+    etv_base: int,
+) -> dict[str, MapSpec]:
     items: list[MapSpec] = []
-    # 4 active in-gear + 4 neutral IAP fuel maps (30x50 u16le, stride 0x58, 6 slots/cyl)
+    # 4 active in-gear + 4 neutral IAP fuel maps (30x50 u16le)
     for cyl in range(4):
         items.append(MapSpec(
-            f"fuel_iap_cyl{cyl + 1}", "fuel_iap", 0x155A40 + cyl * 6 * 0x58,
+            f"fuel_iap_cyl{cyl + 1}", "fuel_iap", iap_base + cyl * iap_cyl_stride,
             0x2A, 30, 50, True, "raw", "raw", True,
         ))
     for cyl in range(4):
         items.append(MapSpec(
-            f"fuel_iap_neutral_cyl{cyl + 1}", "fuel_iap", 0x156280 + cyl * 0x58,
+            f"fuel_iap_neutral_cyl{cyl + 1}", "fuel_iap", iap_neutral_base + cyl * 0x58,
             0x2A, 30, 50, True, "raw", "raw", True,
         ))
-    # 4 active in-gear + 4 neutral TPS fuel maps (26x50 u16le, stride 0x50, 6 slots/cyl)
+    # 4 active in-gear + 4 neutral TPS fuel maps (26x50 u16le)
     for cyl in range(4):
         items.append(MapSpec(
-            f"fuel_tps_cyl{cyl + 1}", "fuel_tps", 0x1563D8 + cyl * 6 * 0x50,
+            f"fuel_tps_cyl{cyl + 1}", "fuel_tps", tps_base + cyl * tps_cyl_stride,
             0x2A, 26, 50, False, "raw", "raw", True,
         ))
     for cyl in range(4):
         items.append(MapSpec(
-            f"fuel_tps_neutral_cyl{cyl + 1}", "fuel_tps", 0x156B58 + cyl * 0x50,
+            f"fuel_tps_neutral_cyl{cyl + 1}", "fuel_tps", tps_neutral_base + cyl * 0x50,
             0x2A, 26, 50, False, "raw", "raw", True,
         ))
     # 4 ignition advance maps (23x39 u8 Z, u16le X/Y, stride 0x1C)
     for cyl in range(4):
         items.append(MapSpec(
-            f"ign_adv_cyl{cyl + 1}", "ign", 0x1831E8 + cyl * 0x1C,
+            f"ign_adv_cyl{cyl + 1}", "ign", ign_base + cyl * 0x1C,
             0x29, 23, 39, False, "raw", "deg BTDC", True,
         ))
     # 2 ignition dwell maps (9x20 u16le, voltage x RPM)
-    for idx, off in enumerate((0x183044, 0x183060), start=1):
+    for idx, off in enumerate(dwell_offsets, start=1):
         items.append(MapSpec(
             f"ign_dwell_{idx}", "ign_dwell", off,
             0x2A, 9, 20, False, "V", "raw", True,
@@ -236,14 +258,43 @@ def _build_gen3_maps() -> dict[str, MapSpec]:
     for pwr in (1, 2, 3):
         for g in gears:
             items.append(MapSpec(
-                f"etv_pwr{pwr}_{g}", "etv", 0x18F344 + slot * 0x1C,
+                f"etv_pwr{pwr}_{g}", "etv", etv_base + slot * 0x1C,
                 0x2A, 23, 39, False, "raw", "raw", pwr == 1,
             ))
             slot += 1
     return {m.name: m for m in items}
 
 
-GEN3_MAPS: dict[str, MapSpec] = _build_gen3_maps()
+GEN3_MAPS: dict[str, MapSpec] = _build_rh850_maps(
+    iap_base=0x155A40,
+    iap_cyl_stride=6 * 0x58,
+    iap_neutral_base=0x156280,
+    tps_base=0x1563D8,
+    tps_cyl_stride=6 * 0x50,
+    tps_neutral_base=0x156B58,
+    ign_base=0x1831E8,
+    dwell_offsets=(0x183044, 0x183060),
+    etv_base=0x18F344,
+)
+
+# Verified via RH850 ROM code xrefs across all 4 identical-code 8J16ST* dumps:
+#   IAP fuel ptr tables 0x1560E4 (code 0x4CAE2), 0x1560F4 (code 0x4CB20);
+#   TPS fuel ptr tables 0x156104 (code 0x4CB84), 0x156114 (code 0x4CBC2);
+#   Ignition advance 0x167BE8 + ptr table 0x1674F8 (code 0x5978A, identical to Gen 3 0x526A8);
+#   Ignition dwell 0x167A44/0x167A60 (code 0x5659E, identical to Gen 3 0x4F3D0);
+#   ETV target 0x174738 + 42-entry 7x6 ptr table 0x192BA8 (code 0x8BE3E == Gen 3 0x7C4E0;
+#   modes 1..3 active with regional US/EU diffs in g1..g6, modes 4..6 all zero).
+GSXR_M7_MAPS: dict[str, MapSpec] = _build_rh850_maps(
+    iap_base=0x157084,
+    iap_cyl_stride=0x58,
+    iap_neutral_base=0x1571E4,
+    tps_base=0x15733C,
+    tps_cyl_stride=0x50,
+    tps_neutral_base=0x15747C,
+    ign_base=0x167BE8,
+    dwell_offsets=(0x167A44, 0x167A60),
+    etv_base=0x174738,
+)
 
 GEN3_SCALARS: dict[str, ScalarSpec] = {
     s.name: s
@@ -291,33 +342,154 @@ GEN3_SCALARS: dict[str, ScalarSpec] = {
     )
 }
 
+def _build_prog_scalars(
+    prefix: str,
+    pair_prefix: str,
+    base: int,
+    label: str,
+    stock_pairs: tuple[tuple[int, int], ...],
+) -> tuple[ScalarSpec, ...]:
+    items: list[ScalarSpec] = []
+    for stage, (off_raw, on_raw) in enumerate(stock_pairs, start=1):
+        off_addr = base + (stage - 1) * 4
+        on_addr = off_addr + 2
+        pk = f"{pair_prefix}_s{stage}"
+        role = "full fuel cut" if stage == 4 else f"partial-cut stage {stage}"
+        items.append(ScalarSpec(
+            f"{prefix}_s{stage}_off", off_addr,
+            f"{label} stage {stage} resume (OFF, {stage}->{stage - 1}, 0x{off_addr:X}); "
+            f"stock {off_raw / RPM_SCALE:.1f} RPM (raw {off_raw}).",
+            pk, False,
+        ))
+        items.append(ScalarSpec(
+            f"{prefix}_s{stage}_on", on_addr,
+            f"{label} stage {stage} trigger (ON, {stage - 1}->{stage}, {role}, 0x{on_addr:X}); "
+            f"stock {on_raw / RPM_SCALE:.1f} RPM (raw {on_raw}).",
+            pk, True,
+        ))
+    return tuple(items)
+
+
+# Verified by RH850 disassembly of 0x2BEFA..0x2C3EC and 0x2C7AC..0x2C82C across all
+# four identical-code 8J16ST* dumps vs 5JCZSJ10 (Hayabusa Gen 3):
+#   - 0x2BF72 checks GPS voltage (-0x5C60[r4]) against 6 [lo, hi] gear windows at
+#     0x1743B2..0x1743C9 (plus 0x174487==0x80 and fault getter 0x85DBE==0) -> bit 3.
+#   - 0x2C048 reads mode byte ROM[0x154DC9] (0x80 on M7 -> mode=1 progressive when
+#     bit 3 == 1; 0x00 at Gen 3 0x154447 -> mode=2 single-pair). When bit 3 == 0 for
+#     >= ROM[0x154DCA] (75) ticks (neutral/between gears/GPS fault; also init @0x2BF60),
+#     mode transitions to 3 (single-pair hard cut).
+#   - 0x2C350 gates bit 4 of 0xFEBF5E96 on coolant-temp hysteresis ROM[0x154DCB/CC]
+#     (64/85 = 0.0/13.1 C at raw/1.6 - 40), post-crank delay vs 13-pt 1-D descriptor
+#     0x150B68, and fault getter 0x36C34==0: bit 4==1 selects warm, bit 4==0 cold.
+#   - 0x2C088 (warm, 0x154C14..23) and 0x2C12A (cold, 0x154C24..33) run a 4-stage
+#     (OFF, ON) hysteresis ladder writing stage in 0..4 to 0xFEBF5E8C (0x2C7AC arbiter:
+#     stage 4 or single-pair bit0/bit1 -> full fuel cut; stages 1..3 -> partial cut,
+#     pattern-indexed at 0x53024). The mode=2 slot 0x154C34/36 holds disabled sentinels
+#     0xFE00/0xFF00 (25400/25500 RPM) and stays withheld.
+_GSXR_M7_PROG_WARM = _build_prog_scalars(
+    "rev_limit_prog", "prog", 0x154C14,
+    "In-gear warm progressive fuel-cut (mode 1, 0x2C088)",
+    ((36847, 36848), (36849, 36850), (36851, 36923), (36995, 37138)),
+)
+_GSXR_M7_PROG_COLD = _build_prog_scalars(
+    "rev_limit_prog_cold", "prog_cold", 0x154C24,
+    "In-gear cold/warmup progressive fuel-cut (mode 1, 0x2C12A)",
+    ((25343, 25344), (25345, 25346), (25347, 25413), (25464, 25600)),
+)
+GSXR_M7_SCALAR_CHAINS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("prog_fuel", tuple(s.name for s in _GSXR_M7_PROG_WARM)),
+    ("prog_cold_fuel", tuple(s.name for s in _GSXR_M7_PROG_COLD)),
+)
+GSXR_M7_SCALARS: dict[str, ScalarSpec] = {
+    s.name: s
+    for s in (
+        *_GSXR_M7_PROG_WARM,
+        *_GSXR_M7_PROG_COLD,
+        ScalarSpec(
+            "rev_limit_neutral_fuel_off", 0x154C38,
+            "Neutral/fallback warm single-pair fuel-cut resume (OFF, mode 3, @0x2C216; "
+            "matches Gen 3 0x1542C8); stock 14205.1 RPM (raw 36365).",
+            "neutral_fuel", False,
+        ),
+        ScalarSpec(
+            "rev_limit_neutral_fuel_on", 0x154C3A,
+            "Neutral/fallback warm single-pair fuel-cut trigger (ON, mode 3, @0x2C21A; "
+            "matches Gen 3 0x1542CA); stock 14244.9 RPM (raw 36467).",
+            "neutral_fuel", True,
+        ),
+        ScalarSpec(
+            "rev_limit_neutral_alt_fuel_off", 0x154C3C,
+            "Neutral/fallback cold/warmup single-pair fuel-cut resume (OFF, mode 3, "
+            "@0x2C250; matches Gen 3 0x1542CC); stock 9946.9 RPM (raw 25464).",
+            "neutral_alt_fuel", False,
+        ),
+        ScalarSpec(
+            "rev_limit_neutral_alt_fuel_on", 0x154C3E,
+            "Neutral/fallback cold/warmup single-pair fuel-cut trigger (ON, mode 3, "
+            "@0x2C254; matches Gen 3 0x1542CE); stock 10000.0 RPM (raw 25600).",
+            "neutral_alt_fuel", True,
+        ),
+        ScalarSpec(
+            "rev_limit_ign_off", 0x154C40,
+            "Ignition-cut backstop rev limiter resume (OFF, @0x2C284; matches "
+            "Gen 3 0x1542D0); stock 14648.0 RPM (raw 37499).",
+            "ign_backstop", False,
+        ),
+        ScalarSpec(
+            "rev_limit_ign_on", 0x154C42,
+            "Ignition-cut backstop rev limiter trigger (ON, @0x2C290; matches "
+            "Gen 3 0x1542D2); stock 14705.9 RPM (raw 37647).",
+            "ign_backstop", True,
+        ),
+    )
+}
+
 PROFILES: dict[str, EcuProfile] = {
     p.ecu_id: p
     for p in (
         EcuProfile(
             "5JCZSJ10", "hayabusa_gen3",
             "GSX1300R Hayabusa Gen 3 (2021-2026)", "32990-10L1*",
-            "real-dump-verified-unbundled",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
         ),
         EcuProfile(
             "5JCZSJB0", "hayabusa_gen3",
             "GSX1300R Hayabusa Gen 3 (2021-2026)", "32920-10LB*",
-            "real-dump-verified-unbundled",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
         ),
         EcuProfile(
             "5JCZSNC0", "hayabusa_gen3",
             "GSX1300R Hayabusa Gen 3 (2021-2026)", "32920-10LC*",
-            "real-dump-verified-unbundled",
+            "real-dump-verified-unbundled", GEN3_MAPS, GEN3_SCALARS,
+        ),
+        EcuProfile(
+            "8J16ST01", "gsxr1000_m7",
+            "GSX-R1000 / GSX-R1000R M7 (2026-2027)", "32990-48L00",
+            "real-dump-verified-unbundled", GSXR_M7_MAPS, GSXR_M7_SCALARS,
+            rpm_max=GSXR_M7_RPM_MAX, scalar_chains=GSXR_M7_SCALAR_CHAINS,
+        ),
+        EcuProfile(
+            "8J16ST11", "gsxr1000_m7",
+            "GSX-R1000 / GSX-R1000R M7 (2026-2027)", "32990-48L10 (US)",
+            "real-dump-verified-unbundled", GSXR_M7_MAPS, GSXR_M7_SCALARS,
+            rpm_max=GSXR_M7_RPM_MAX, scalar_chains=GSXR_M7_SCALAR_CHAINS,
+        ),
+        EcuProfile(
+            "8J16ST21", "gsxr1000_m7",
+            "GSX-R1000 / GSX-R1000R M7 (2026-2027)", "32990-48L20 (EU)",
+            "real-dump-verified-unbundled", GSXR_M7_MAPS, GSXR_M7_SCALARS,
+            rpm_max=GSXR_M7_RPM_MAX, scalar_chains=GSXR_M7_SCALAR_CHAINS,
+        ),
+        EcuProfile(
+            "8J16ST30", "gsxr1000_m7",
+            "GSX-R1000 / GSX-R1000R M7 (2026-2027)", "32990-48L30",
+            "real-dump-verified-unbundled", GSXR_M7_MAPS, GSXR_M7_SCALARS,
+            rpm_max=GSXR_M7_RPM_MAX, scalar_chains=GSXR_M7_SCALAR_CHAINS,
         ),
     )
 }
 
-CHECKSUM_ONLY_MODELS: dict[str, str] = {
-    "8J16ST01": "GSX-R1000 / GSX-R1000R M7 (32990-48L00)",
-    "8J16ST11": "GSX-R1000 / GSX-R1000R M7 (32990-48L10 US)",
-    "8J16ST21": "GSX-R1000 / GSX-R1000R M7 (32990-48L20 EU)",
-    "8J16ST30": "GSX-R1000 / GSX-R1000R M7 (32990-48L30)",
-}
+CHECKSUM_ONLY_MODELS: dict[str, str] = {}
 
 SCRAMBLED_KNOWN_MODELS: dict[str, str] = {
     "5JCXSJ10": "GSX1300R Hayabusa Gen 3 (32990-10L1*, scrambled lower-flash read)",
@@ -350,11 +522,16 @@ NOT_CLAIMED: dict[str, str] = {
         "outside 0x150000..0x1FF000 are excluded. Unlicensed repos and the "
         "paid-origin Suzuki-GSXR1300-32910-10LX0.xdf are not used."
     ),
-    "GSX-R1000 M7 (8J16ST*) checksum-only": (
-        "32990-48L00/10/20/30 verify and repair Field 1 + Field 3a + Field 3b "
-        "and report all 791 inline LE descriptors read-only. Semantic map "
-        "editing is withheld because auto-ported GSX-R labels are not "
-        "individually ROM-verified here."
+    "GSX-R1000 M7 (8J16ST*) withheld rev-cut & remaining descriptors": (
+        "32990-48L00/10/20/30 enable editing only for the 43 ROM-xref-verified "
+        "active maps and 22 active rev-limiter scalars (two 4-stage progressive "
+        "OFF/ON fuel-cut ladders at 0x154C14..0x154C33 plus three single-pair "
+        "limiters at 0x154C38..0x154C43, all disjoint from the 791 descriptors). "
+        "The factory-disabled single in-gear slot 0x154C34..0x154C37 "
+        "(25400/25500 RPM sentinel), the mode-select/debounce/ECT-gate bytes "
+        "(0x154DC9..0x154DCC), the warm-up delay table (0x150B68), the 6 GPS "
+        "gear-voltage windows (0x1743B2..0x1743C9), the 21 all-zero ETV mode "
+        "4..6 slots, and the remaining 748 unlabeled descriptors are excluded."
     ),
     "unbundled binaries & other RH850 IDs": (
         "Only docs/Hayabusa gen 3 stock.bin (5JCXSJ10, scrambled lower flash) "
@@ -586,10 +763,12 @@ def _axis_y_display(raw: int) -> float:
     return round(raw / RPM_SCALE, 1)
 
 
-def _resolve_maps(data: bytes) -> tuple[dict[str, ResolvedMap], str]:
+def _resolve_maps(
+    data: bytes, map_specs: dict[str, MapSpec] = GEN3_MAPS
+) -> tuple[dict[str, ResolvedMap], str]:
     resolved: dict[str, ResolvedMap] = {}
     z_spans: list[tuple[int, int, str]] = []
-    for name, spec in GEN3_MAPS.items():
+    for name, spec in map_specs.items():
         try:
             entry = _dl.read_entry(data, spec.desc_offset, byteorder="little")
         except _dl.DensoLayoutError as exc:
@@ -800,7 +979,7 @@ def verify_image(raw: bytes) -> VerifyReport:
             f"ECU ID {eid!r} supports checksum verification only (map layout not enabled for editing)",
             size, sha, eid, hdr, None, cs_rec, 0,
         )
-    resolved, err = _resolve_maps(data)
+    resolved, err = _resolve_maps(data, prof.maps)
     if err:
         return VerifyReport(False, False, False, err, size, sha, eid, hdr, prof, cs_rec, 0)
     cs_ok = bool(cs_rec["ok"])
@@ -835,7 +1014,7 @@ def inspect_image(
     desc_summary: dict[str, Any] | None = None
 
     if rep.profile is not None and rep.layout_ok:
-        resolved, _ = _resolve_maps(data)
+        resolved, _ = _resolve_maps(data, rep.profile.maps)
         if map_name is not None and map_name not in resolved:
             raise ValueError(f"unknown map {map_name!r} for {rep.ecu_id}")
         for name, rm in resolved.items():
@@ -882,7 +1061,7 @@ def inspect_image(
                 ]
             maps_out[name] = item
 
-        for sname, sc in GEN3_SCALARS.items():
+        for sname, sc in rep.profile.scalars.items():
             rv = _read_elem(data, sc.offset, 2)
             scalars_out[sname] = {
                 "offset": f"0x{sc.offset:06X}",
@@ -981,7 +1160,7 @@ def apply_edits(
     expected_source_sha256: str | None = None,
     allow_checksum_repair: bool = False,
 ) -> BuildResult:
-    """Apply bounded edits to a validated plaintext Hayabusa Gen 3 2 MiB image."""
+    """Apply bounded edits to a validated plaintext Suzuki Denso RH850 2 MiB image."""
     data = bytes(raw)
     src_sha = hashlib.sha256(data).hexdigest()
     if expected_source_sha256 is not None and src_sha != expected_source_sha256.strip():
@@ -1001,7 +1180,9 @@ def apply_edits(
         )
 
     prof = rep.profile
-    resolved, _ = _resolve_maps(data)
+    resolved, _ = _resolve_maps(data, prof.maps)
+    rpm_raw_min = int(round(prof.rpm_min * RPM_SCALE))
+    rpm_raw_max = int(round(prof.rpm_max * RPM_SCALE))
     out = bytearray(data)
     touched: set[int] = set()
     changed_cells = 0
@@ -1101,20 +1282,22 @@ def apply_edits(
                 raise ValueError(f"edit[{idx}] unknown scalar fields: {sorted(extra)}")
             if ("raw" in ed) == ("rpm" in ed):
                 raise ValueError(f"edit[{idx}] scalar edit must specify exactly one of 'raw' or 'rpm'")
-            sc = GEN3_SCALARS.get(ed.get("name"))  # type: ignore[arg-type]
+            sc = prof.scalars.get(ed.get("name"))  # type: ignore[arg-type]
             if sc is None:
                 raise ValueError(f"edit[{idx}] unknown scalar {ed.get('name')!r}")
             if "rpm" in ed:
                 rpm_val = _require_num(ed["rpm"], f"edit[{idx}].rpm")
-                if not (RPM_MIN <= rpm_val <= RPM_MAX):
-                    raise ValueError(f"edit[{idx}].rpm {rpm_val} outside {RPM_MIN}..{RPM_MAX}")
+                if not (prof.rpm_min <= rpm_val <= prof.rpm_max):
+                    raise ValueError(
+                        f"edit[{idx}].rpm {rpm_val} outside {prof.rpm_min}..{prof.rpm_max}"
+                    )
                 new_raw = _round_half_away(rpm_val * RPM_SCALE)
             else:
                 new_raw = _require_int(ed["raw"], f"edit[{idx}].raw")
-            if not (RPM_RAW_MIN <= new_raw <= RPM_RAW_MAX):
+            if not (rpm_raw_min <= new_raw <= rpm_raw_max):
                 raise ValueError(
-                    f"edit[{idx}].raw {new_raw} outside {RPM_RAW_MIN}..{RPM_RAW_MAX} "
-                    f"({RPM_MIN}..{RPM_MAX} RPM)"
+                    f"edit[{idx}].raw {new_raw} outside {rpm_raw_min}..{rpm_raw_max} "
+                    f"({prof.rpm_min}..{prof.rpm_max} RPM)"
                 )
             _claim(sc.offset, 2, sc.name)
             old_raw = _read_elem(out, sc.offset, 2)
@@ -1126,9 +1309,9 @@ def apply_edits(
                 f"edit[{idx}] unknown kind {kind!r}; expected cell, scale, offset, or scalar"
             )
 
-    # Enforce strict OFF < ON hysteresis on all four rev-limiter pairs.
+    # Enforce strict OFF < ON hysteresis on every editable rev-limiter pair.
     pairs: dict[str, dict[bool, int]] = {}
-    for sc in GEN3_SCALARS.values():
+    for sc in prof.scalars.values():
         pairs.setdefault(sc.pair_key, {})[sc.is_on] = _read_elem(out, sc.offset, 2)
     for pair_key, vals in pairs.items():
         if vals[False] >= vals[True]:
@@ -1137,6 +1320,18 @@ def apply_edits(
                 f"OFF ({vals[False] / RPM_SCALE:.1f} RPM) must be < "
                 f"ON ({vals[True] / RPM_SCALE:.1f} RPM)"
             )
+
+    # Enforce non-decreasing stage boundaries across progressive rev-cut ladders
+    # (s1_off < s1_on <= s2_off < s2_on <= s3_off < s3_on <= s4_off < s4_on).
+    for chain_name, names in prof.scalar_chains:
+        cvals = [_read_elem(out, prof.scalars[n].offset, 2) for n in names]
+        for i in range(1, len(cvals) - 1, 2):
+            if cvals[i] > cvals[i + 1]:
+                raise ValueError(
+                    f"rev-limiter stage ordering invalid for {chain_name}: "
+                    f"{names[i]} ({cvals[i] / RPM_SCALE:.1f} RPM) must be <= "
+                    f"{names[i + 1]} ({cvals[i + 1] / RPM_SCALE:.1f} RPM)"
+                )
 
     repaired = repair_checksum(out)
     after_rec = checksum_record(repaired)
@@ -1207,21 +1402,29 @@ def _xdf_axis_xml(
 
 
 def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) -> str:
-    """Emit a TunerPro 1.60 XDF from validated runtime descriptors of a Gen 3 image."""
+    """Emit a TunerPro 1.60 XDF from validated runtime descriptors of an RH850 image."""
     data = bytes(raw)
     rep = verify_image(data)
     if not rep.layout_ok or rep.profile is None:
         raise ValueError(f"XDF export refused: {rep.blocked_reason}")
     prof = rep.profile
-    resolved, _ = _resolve_maps(data)
+    resolved, _ = _resolve_maps(data, prof.maps)
     hdr_title = title or f"Suzuki Denso RH850 {prof.ecu_id} - {prof.model}"
+    prov_suffix = (
+        f"Source: {UPSTREAM_SOURCE} ({UPSTREAM_LICENSE})"
+        + (
+            f" + RH850 ROM xref against ApexECUVault@{VAULT_COMMIT[:8]} (MIT)."
+            if prof.family == "gsxr1000_m7"
+            else "."
+        )
+    )
     desc = (
         f"Generated offline from validated RH850 inline LE Denso descriptors for "
         f"{prof.ecu_id} ({prof.model}, {prof.part_hint}, SHA-256 {rep.sha256[:16]}). "
         "Repair Field 1 (0x1FFAFE CRC-16/CCITT-FALSE), Field 3a (0x1FFEF8 sum32le=0x5AA5A55A), "
         "and Field 3b (0x1FFEFC sum32be=0x5AA55AA5) via suzuki_denso_rh850 after editing; "
         "leave OBD-II CVN constant 0x1FFED4 untouched. Offline only; hardware_tested=false. "
-        f"Source: {UPSTREAM_SOURCE} ({UPSTREAM_LICENSE})."
+        f"{prov_suffix}"
     )
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
@@ -1267,7 +1470,7 @@ def export_xdf(raw: bytes, *, title: str | None = None, all_maps: bool = False) 
             "    </XDFAXIS>",
             "  </XDFTABLE>",
         ))
-    for sc in GEN3_SCALARS.values():
+    for sc in prof.scalars.values():
         uid += 1
         lines.extend((
             f'  <XDFCONSTANT uniqueid="0x{uid:X}" flags="0x0">',

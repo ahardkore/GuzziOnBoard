@@ -1,0 +1,320 @@
+"""Tests for Suzuki 2 MiB Denso RH850 (R7F701201) offline verifier, editor, and LE descriptors."""
+from __future__ import annotations
+
+import json
+import struct
+from pathlib import Path
+
+import pytest
+
+from guzzionboard import (
+    denso_lookup,
+    resources,
+    server,
+    tune_readiness,
+)
+from guzzionboard import ecu_image_checksums as eic
+from guzzionboard import suzuki_denso_rh850 as sdr
+from guzzionboard import suzuki_denso_rh850_tune as sdrt
+from guzzionboard.__main__ import main as cli_main
+from guzzionboard.maps import XdfFile
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BUNDLED_SCRAMBLED = REPO_ROOT / "docs" / "Hayabusa gen 3 stock.bin"
+
+
+def _stamp_trailer(
+    buf: bytearray,
+    *,
+    ecu_id: str = "5JCZSJ10",
+    header_id: str = "ECM-010L0-0",
+    cvn: int = 0xB159,
+) -> None:
+    buf[sdr.HDR_ID_OFFSET : sdr.HDR_ID_OFFSET + sdr.HDR_ID_LEN] = header_id.encode("ascii")
+    struct.pack_into("<IIH", buf, sdr.F1_DESC_OFFSET, sdr.F1_START, sdr.F1_END_INCL, 0)
+    for off in sdr.MAGIC_OFFSETS:
+        buf[off : off + 4] = sdr.MAGIC_BYTES
+    buf[sdr.ECU_ID_OFFSET : sdr.ECU_ID_OFFSET + sdr.ECU_ID_LEN] = ecu_id.encode("ascii")
+    struct.pack_into("<H", buf, sdr.CVN_OFFSET, cvn)
+    struct.pack_into("<II", buf, sdr.F3_DESC_OFFSET, sdr.F3_START, sdr.F3_END_INCL)
+    struct.pack_into("<I", buf, sdr.F3_TAIL_ONE_OFFSET, 1)
+
+
+def _make_gen3_image(ecu_id: str = "5JCZSJ10", cvn: int = 0xB159) -> bytes:
+    buf = bytearray(b"\xFF" * sdr.FLASH_SIZE)
+    # Non-blank, low-entropy plaintext code header at 0x10000
+    buf[0x10000:0x10020] = bytes(range(32))
+
+    # Pack all 43 Gen 3 descriptors with non-overlapping axes/data starting at 0x190000
+    cursor = 0x190000
+    for spec in sdr.GEN3_MAPS.values():
+        x_addr = cursor
+        for i in range(spec.cols):
+            val = (40000 - i * 800) if spec.x_decreasing else (200 + i * 800)
+            struct.pack_into("<H", buf, x_addr + i * 2, val)
+        cursor += spec.cols * 2
+        if cursor & 1:
+            cursor += 1
+        y_addr = cursor
+        for i in range(spec.rows):
+            struct.pack_into("<H", buf, y_addr + i * 2, 2048 + i * 512)
+        cursor += spec.rows * 2
+        if cursor & 1:
+            cursor += 1
+        z_addr = cursor
+        if spec.kind == 0x29:
+            for i in range(spec.rows * spec.cols):
+                buf[z_addr + i] = 120 + (i % 10)
+            cursor += spec.rows * spec.cols
+        else:
+            for i in range(spec.rows * spec.cols):
+                struct.pack_into("<H", buf, z_addr + i * 2, 2000 + (i % 50))
+            cursor += spec.rows * spec.cols * 2
+        if cursor & 1:
+            cursor += 1
+        assert cursor < sdr.CAL_END
+        struct.pack_into(
+            "<BBBxIIIxxxx",
+            buf,
+            spec.desc_offset,
+            spec.kind,
+            spec.cols,
+            spec.rows,
+            x_addr,
+            y_addr,
+            z_addr,
+        )
+
+    # Stock rev-limiter scalars (raw = RPM * 2.56)
+    stock_rpm = {
+        "rev_limit_fuel_off": 11100,
+        "rev_limit_fuel_on": 11200,
+        "rev_limit_neutral_fuel_off": 10700,
+        "rev_limit_neutral_fuel_on": 10800,
+        "rev_limit_neutral_alt_fuel_off": 10700,
+        "rev_limit_neutral_alt_fuel_on": 10800,
+        "rev_limit_ign_off": 11900,
+        "rev_limit_ign_on": 12000,
+    }
+    for name, sc in sdr.GEN3_SCALARS.items():
+        struct.pack_into("<H", buf, sc.offset, int(round(stock_rpm[name] * sdr.RPM_SCALE)))
+
+    _stamp_trailer(buf, ecu_id=ecu_id, cvn=cvn)
+    return sdr.repair_checksum(buf)
+
+
+def _make_gsxr_m7_image(ecu_id: str = "8J16ST01") -> bytes:
+    buf = bytearray(b"\xFF" * sdr.FLASH_SIZE)
+    buf[0x10000:0x10020] = bytes(range(32))
+    # Embed 2 inline LE descriptors (one 3-D, one 2-D)
+    struct.pack_into("<3H", buf, 0x160000, 100, 200, 300)
+    struct.pack_into("<2H", buf, 0x160010, 1000, 2000)
+    struct.pack_into("<6H", buf, 0x160020, 10, 20, 30, 40, 50, 60)
+    struct.pack_into("<BBBxIIIxxxx", buf, 0x151000, 0x2A, 3, 2, 0x160000, 0x160010, 0x160020)
+
+    struct.pack_into("<4H", buf, 0x160100, 10, 20, 30, 40)
+    struct.pack_into("<4H", buf, 0x160110, 1, 2, 3, 4)
+    struct.pack_into("<BBxxIIxxxx", buf, 0x151020, 0x0A, 4, 0x160100, 0x160110)
+
+    _stamp_trailer(buf, ecu_id=ecu_id, cvn=0x3336)
+    return sdr.repair_checksum(buf)
+
+
+def test_denso_lookup_little_endian_and_inline_scan() -> None:
+    raw = _make_gsxr_m7_image()
+    entries = denso_lookup.scan_inline_entries(raw, start=sdr.CAL_START, end=sdr.CAL_END)
+    assert len(entries) == 2
+    e3, e2 = entries
+    assert (e3.is_3d, e3.cols, e3.rows, e3.offset) == (True, 3, 2, 0x151000)
+    assert (e2.is_3d, e2.cols, e2.rows, e2.offset) == (False, 4, 1, 0x151020)
+    assert denso_lookup.read_axis(raw, e3, "x", byteorder="little") == [100.0, 200.0, 300.0]
+    assert denso_lookup.check_axes(raw, e3, byteorder="little")["ordered"] is True
+    # Non-zero trailing padding byte rejects the 2-D entry
+    bad = bytearray(raw)
+    bad[0x151020 + 2] = 0x01
+    assert len(denso_lookup.scan_inline_entries(bad, start=sdr.CAL_START, end=sdr.CAL_END)) == 1
+    with pytest.raises(denso_lookup.DensoLayoutError):
+        denso_lookup.read_entry(raw, 0x151000, byteorder="middle")
+
+
+def test_checksum_roundtrip_spans_and_cvn_preservation() -> None:
+    assert sdr.crc16_ccitt_false(b"123456789") == 0x29B1
+    raw = _make_gen3_image("5JCZSJB0", cvn=0xB9B9)
+    rec = eic.verify_suzuki_denso_rh850(raw)
+    assert rec is not None and rec["ok"] is True and rec["ecu_id"] == "5JCZSJB0"
+    assert rec["cvn_constant"] == 0xB9B9 and rec["cvn_untouched"] is True
+
+    # Mutate a calibration byte and verify computed fields & proposals
+    mut = bytearray(raw)
+    mut[0x1542C4] ^= 0x01
+    r_mut = eic.verify_suzuki_denso_rh850(mut)
+    assert r_mut is not None and r_mut["ok"] is False
+    fixed = eic.repair_suzuki_denso_rh850(mut)
+    r_fix = eic.verify_suzuki_denso_rh850(fixed)
+    assert r_fix is not None and r_fix["ok"] is True
+    assert r_fix["field1_stored"] == r_mut["field1_computed"]
+    assert r_fix["field3_w0_stored"] == r_mut["field3_w0_computed"]
+    assert r_fix["field3_w1_stored"] == r_mut["field3_w1_computed"]
+    assert fixed[sdr.CVN_OFFSET : sdr.CVN_OFFSET + 2] == raw[sdr.CVN_OFFSET : sdr.CVN_OFFSET + 2]
+
+    # Verify _checksum_spans covers exactly the 10 bytes (0x1FFAFE..FF + 0x1FFEF8..FF)
+    assert eic._checksum_spans("suzuki_denso_rh850", [r_mut]) == [(0x1FFAFE, 2), (0x1FFEF8, 8)]
+    props = eic.proposals(raw, bytes(mut))
+    assert any(p["family"] == "suzuki_denso_rh850" for p in props)
+
+    # Reject unknown ECU ID, wrong size, blank code header, or bad trailer
+    assert eic.verify_suzuki_denso_rh850(b"\xFF" * 16) is None
+    unk = bytearray(raw)
+    unk[sdr.ECU_ID_OFFSET : sdr.ECU_ID_OFFSET + 8] = b"ZZZZ9999"
+    assert eic.verify_suzuki_denso_rh850(unk) is None
+    blank = bytearray(raw)
+    blank[0x10000:0x10100] = b"\xFF" * 0x100
+    assert eic.verify_suzuki_denso_rh850(blank) is None
+
+
+def test_bundled_scrambled_hayabusa_gen3_refused() -> None:
+    if not BUNDLED_SCRAMBLED.is_file():
+        pytest.skip("bundled docs/Hayabusa gen 3 stock.bin absent")
+    raw = BUNDLED_SCRAMBLED.read_bytes()
+    rec = eic.verify_suzuki_denso_rh850(raw)
+    assert rec is not None
+    assert rec["ecu_id"] == "5JCXSJ10"
+    assert rec["ok"] is False
+    assert rec["code_region_plaintext"] is False
+    assert rec["boot_region_erased_ff"] is False
+    assert rec["code_entropy_0x10000"] > 7.9
+    # Repair refuses scrambled reads without changing a single byte
+    assert eic.repair_suzuki_denso_rh850(raw) == raw
+    rep = sdr.verify_image(raw)
+    assert rep.ok is False and rep.editable is False
+    assert "non-plaintext" in rep.blocked_reason
+    info = sdr.inspect_image(raw, BUNDLED_SCRAMBLED.name)
+    assert info["descriptor_summary"]["descriptors"] == 748
+    assert info["descriptor_summary"]["overlapping_data"] is False
+
+
+def test_gsxr_m7_checksum_only_and_descriptor_summary() -> None:
+    raw = _make_gsxr_m7_image("8J16ST01")
+    rec = eic.verify_suzuki_denso_rh850(raw)
+    assert rec is not None and rec["ok"] is True
+    rep = sdr.verify_image(raw)
+    assert rep.ok is False and rep.editable is False
+    assert "checksum verification only" in rep.blocked_reason
+    info = sdr.inspect_image(raw, "32990-48L00.bin")
+    assert info["map_count"] == 0
+    assert info["descriptor_summary"]["descriptors"] == 2
+    assert "8J16ST01" in sdr.format_report(info)
+    with pytest.raises(ValueError, match="checksum verification only"):
+        sdr.apply_edits(raw, [])
+    with pytest.raises(ValueError, match="checksum verification only"):
+        sdr.export_xdf(raw)
+
+
+def test_descriptor_validation_rejects_corruption() -> None:
+    good = _make_gen3_image()
+    b = bytearray(good)
+    b[0x155A40] = 0x29
+    assert "kind" in sdr.verify_image(sdr.repair_checksum(b)).blocked_reason
+
+    b = bytearray(good)
+    b[0x155A40 + 1] = 29
+    assert "shape" in sdr.verify_image(sdr.repair_checksum(b)).blocked_reason
+
+    b = bytearray(good)
+    struct.pack_into("<I", b, 0x155A40 + 12, 0x100000)
+    assert "outside calibration region" in sdr.verify_image(sdr.repair_checksum(b)).blocked_reason
+
+    # Overlap fuel_iap_cyl2 Z onto fuel_iap_cyl1 Z
+    b = bytearray(good)
+    b[0x155A40 + 6 * 0x58 : 0x155A40 + 6 * 0x58 + 20] = b[0x155A40 : 0x155A40 + 20]
+    assert "overlaps" in sdr.verify_image(sdr.repair_checksum(b)).blocked_reason
+
+    # Non-zero trailing padding byte
+    b = bytearray(good)
+    b[0x155A40 + 19] = 0x01
+    assert "padding" in sdr.verify_image(sdr.repair_checksum(b)).blocked_reason
+
+
+def test_edits_bounds_hysteresis_xdf_and_workflow(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = _make_gen3_image("5JCZSJ10")
+    info = sdr.inspect_image(raw, "gen3.bin", map_name="fuel_iap_cyl1")
+    assert info["verification"]["ok"] is True
+    assert info["map_count"] == 43
+    assert len(info["scalars"]) == 8
+    assert info["scalars"]["rev_limit_fuel_on"]["rpm"] == 11200.0
+
+    res = sdr.apply_edits(raw, [
+        {"kind": "cell", "map": "fuel_tps_cyl1", "row": 0, "col": 0, "raw": 2200},
+        {"kind": "scale", "map": "fuel_iap_cyl1", "pct": 5.0},
+        {"kind": "offset", "map": "ign_adv_cyl1", "delta_raw": -3},
+        {"kind": "scalar", "name": "rev_limit_fuel_off", "rpm": 11300},
+        {"kind": "scalar", "name": "rev_limit_fuel_on", "rpm": 11400},
+    ])
+    assert res.cvn_preserved and res.checksum_updated and res.changed_scalars == 2
+    assert sdr.verify_image(res.output_bytes).ok is True
+
+    # Bounds & hysteresis refusals
+    with pytest.raises(ValueError, match="outside"):
+        sdr.apply_edits(raw, [{"kind": "scale", "map": "fuel_iap_cyl1", "pct": 50.0}])
+    with pytest.raises(ValueError, match="offset"):
+        sdr.apply_edits(raw, [{"kind": "scale", "map": "ign_adv_cyl1", "pct": 1.0}])
+    with pytest.raises(ValueError, match="ignition maps only"):
+        sdr.apply_edits(raw, [{"kind": "offset", "map": "etv_pwr1_g1", "delta_raw": 1}])
+    with pytest.raises(ValueError, match="hysteresis"):
+        sdr.apply_edits(raw, [{"kind": "scalar", "name": "rev_limit_fuel_off", "rpm": 11200}])
+    with pytest.raises(ValueError, match="overlapping"):
+        sdr.apply_edits(raw, [
+            {"kind": "cell", "map": "fuel_tps_cyl1", "row": 0, "col": 0, "raw": 2001},
+            {"kind": "cell", "map": "fuel_tps_cyl1", "row": 0, "col": 0, "raw": 2002},
+        ])
+
+    # XDF export & parsing (verify little-endian axis & values)
+    xdf_compact = XdfFile.from_string(sdr.export_xdf(raw, all_maps=False))
+    xdf_all = XdfFile.from_string(sdr.export_xdf(raw, all_maps=True))
+    assert len(xdf_compact.tables) == 29 and len(xdf_compact.constants) == 8
+    assert len(xdf_all.tables) == 43 and len(xdf_all.constants) == 8
+    t = next(tb for tb in xdf_all.tables if tb.title == "fuel_iap_cyl1")
+    assert t.embedded.little_endian is True and t.embedded.rows == 50 and t.embedded.cols == 30
+    assert t.values(raw, t.embedded.address, little_endian=True)[0][0] == 2000.0
+
+    # Stale checksum requires allow_checksum_repair=True
+    stale = bytearray(raw)
+    stale[sdr.F1_CRC_OFFSET] ^= 0xFF
+    with pytest.raises(ValueError, match="allow_checksum_repair"):
+        sdr.apply_edits(bytes(stale), [])
+    assert sdr.verify_image(sdr.apply_edits(bytes(stale), [], allow_checksum_repair=True).output_bytes).ok
+
+    # HTTP API + CLI + tune_readiness wiring
+    monkeypatch.setattr(resources, "data_root", lambda: tmp_path / "data")
+    src = tmp_path / "gen3.bin"
+    src.write_bytes(raw)
+    app = server.Api.__new__(server.Api)
+    edits = [{"kind": "scalar", "name": "rev_limit_ign_on", "rpm": 12200}]
+    st, prev = app.post_tools_suzuki_denso_rh850({"action": "preview", "path": str(src), "edits": edits})
+    assert st == 200 and prev["writes_file"] is False
+    st, bad = app.post_tools_suzuki_denso_rh850({
+        "action": "build", "path": str(src), "edits": edits,
+        "expected_source_sha256": prev["source_sha256"],
+        "expected_output_sha256": prev["output_sha256"],
+        "confirm": "WRONG",
+    })
+    assert st == 400 and "confirmation phrase" in bad["error"]
+    st, built = app.post_tools_suzuki_denso_rh850({
+        "action": "build", "path": str(src), "edits": edits,
+        "expected_source_sha256": prev["source_sha256"],
+        "expected_output_sha256": prev["output_sha256"],
+        "confirm": sdrt.CONFIRM_BUILD,
+    })
+    assert st == 200 and built["writes_file"] is True
+    assert Path(built["output_path"]).is_file() and Path(built["manifest_path"]).is_file()
+
+    assert cli_main(["suzuki-denso-rh850", "verify", str(src)]) == 0
+    out_xdf = tmp_path / "cli.xdf"
+    assert cli_main(["suzuki-denso-rh850", "export-xdf", str(src), "--out", str(out_xdf)]) == 0
+    assert out_xdf.is_file()
+
+    editors = {e["id"]: e for e in tune_readiness.readiness_report()["container_editors"]}
+    assert "suzuki-denso-rh850" in editors
+    assert editors["suzuki-denso-rh850"]["hardware_tested"] is False
+    assert editors["suzuki-denso-rh850"]["flash_supported"] is False
+    assert json.loads(Path(built["manifest_path"]).read_text())["cvn_preserved"] is True

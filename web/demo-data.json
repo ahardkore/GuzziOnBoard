@@ -15,12 +15,12 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 62,
-   "vehicle_count": 643,
-   "model_count": 546,
+   "ecu_count": 70,
+   "vehicle_count": 690,
+   "model_count": 593,
    "year_range": [
     1990,
-    2026
+    2027
    ],
    "ecus": [
     {
@@ -864,6 +864,38 @@
      "field_confirmation": {}
     },
     {
+     "id": "continental_m3c_tpi_offline",
+     "family": "Continental-M3C-TPI",
+     "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2020-2023",
+     "notes": "Gated offline editor via `m3c-tpi` / `POST /api/tools/m3c-tpi` (docs/M3C_TPI_OFFLINE.md). Covers 8 verified 2020-2023 KTM/Husqvarna/GasGas 250/300 TPI calibration IDs (5 maps) with `continental_m3c` CRC-16/MODBUS verification and repair. No flashing or static ECU key access; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "docs/M3C_TPI_OFFLINE.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 262144
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "delphi_mt05_kline_research",
      "family": "Delphi MT05/MT05.2 K-Line KWP2000 (research)",
      "display_name": "Delphi MT05 K-Line (candidate)",
@@ -1519,7 +1551,7 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2013-2015",
-     "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C calibration read, checksum at 0x0000) for first-generation MSX125 / Grom. Offline image build accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
+     "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C/R8C calibration read) for first-generation MSX125 / Grom. Offline build updates 0x7600 (preceding 'KWWM404 \\u0000\\u0000' and 16 bytes before the 0x7610 RPM table, inferred from the K26-911/931 factory diff 0x54->0x09 rather than a flashed-ECU test; 0x0000 is the M16C vector table and 0xBFF8 is inside the fixed interrupt vector table). Accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2169,6 +2201,38 @@
      "field_confirmation": {}
     },
     {
+     "id": "ktm_keihin_offline",
+     "family": "KTM-Keihin-TuneECU",
+     "display_name": "KTM / Husqvarna Keihin TuneECU .hex (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2005-2016",
+     "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=97`) via `ktm-hex` / `POST /api/tools/ktm-hex` (docs/KTM_KEIHIN_HEX.md). Covers 37 `valid_mod=0` `mType` IDs across 12 `eAddr` rows (LC8 990/1190 RC8, LC4 690 FI & EP, HV16 701 `typT=140`). No real KTM `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+      "docs/KTM_KEIHIN_HEX.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "mana_tcu",
      "family": "Aprilia Mana CVT TCU",
      "display_name": "Aprilia Mana 850 CVT transmission controller",
@@ -2445,6 +2509,138 @@
       "fault_registers": [],
       "physical_supported": false,
       "physical_blocked_reason": "Automotive IAW-04K evidence defines the legacy direct protocol, but no Moto Guzzi P8 primary definition or capture was recovered."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "sagem_mc_offline",
+     "family": "Sagem-MC1000-MC2000",
+     "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "1999-2006",
+     "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=100`) via `sagem-hex` / `POST /api/tools/sagem-hex` (docs/SAGEM_TUNEECU_HEX.md). Covers 100 `valid_mod=0` `mType` IDs across 13 `eAddr` rows (Triumph 885/955 triples, TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado Tre 900). No real Sagem `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+      "docs/SAGEM_TUNEECU_HEX.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "suzuki_denso_m32r_offline",
+     "family": "Suzuki-Denso-M32R",
+     "display_name": "Suzuki Denso M32R 1 MiB (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2007-2020",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61 (GPL-3.0-or-later)",
+      "docs/SUZUKI_DENSO_M32R.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 1048576
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "suzuki_denso_rh850_offline",
+     "family": "Suzuki-Denso-RH850",
+     "display_name": "Suzuki Denso RH850 R7F701201 2 MiB (offline tuning only)",
+     "transport": "can",
+     "confidence": "inferred",
+     "years": "2021-2027",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars). Checksum-only + 791 inline LE descriptors for GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/7fb2e500ba7c50b06e09b7294e5f9025667688bf (MIT)",
+      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT)",
+      "docs/SUZUKI_DENSO_RH850.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 2097152
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "suzuki_denso_sh_offline",
+     "family": "Suzuki-Denso-SH",
+     "display_name": "Suzuki Denso SH7052/SH7055 256 KiB (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2002-2007",
+     "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and checksum-only `D47ASE02` (`32920-41G00`). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61 (GPL-3.0-or-later)",
+      "docs/SUZUKI_DENSO_SH.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+      "image_size": 262144
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
      },
      "actuators": [],
      "routines": [],
@@ -2923,6 +3119,70 @@
      "field_confirmation": {}
     },
     {
+     "id": "triumph_keihin_offline",
+     "family": "Triumph-Keihin-TuneECU",
+     "display_name": "Triumph Keihin TuneECU .hex (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2004-2017",
+     "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=103`) via `triumph-hex` / `POST /api/tools/triumph-hex` (docs/TRIUMPH_KEIHIN_HEX.md). Covers 543 of 545 `mType` IDs across 22 `eAddr` rows (including `ValidMod` `chkMap` and `0x30000`; excludes `20256Map` and `eAddr[29]`). Cross-verified on bundled `20207Map.hex` (`eAddr[25]`); other rows are synthetic-verified only. hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+      "docs/TRIUMPH_KEIHIN_HEX.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "walbro_ecua1_offline",
+     "family": "Walbro-ECUA-1",
+     "display_name": "Benelli Walbro ECUA-1 TuneECU .hex (offline tuning only)",
+     "transport": "kline",
+     "confidence": "inferred",
+     "years": "2004-2016",
+     "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=104`) via `walbro-hex` / `POST /api/tools/walbro-hex` (docs/WALBRO_ECUA_TUNEECU_HEX.md). Covers all 34 `valid_mod=0` `mType` IDs across 6 `eAddr` rows (`55..60`): 28 dual-map 1130 IDs and 6 single-map 899 IDs. No real Walbro `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+      "docs/WALBRO_ECUA_TUNEECU_HEX.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "offline-tuning-only",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+      "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "yamaha_kline_research",
      "family": "Yamaha K-Line research (MT / YZF / XSR / Tracer)",
      "display_name": "Yamaha K-Line research placeholder (MT / YZF / XSR / Tracer)",
@@ -3007,6 +3267,7 @@
   "makes": [
    "Aprilia",
    "BMW Motorrad",
+   "Benelli",
    "Buell",
    "Ducati",
    "GasGas",
@@ -3014,8 +3275,10 @@
    "Harley-Davidson",
    "Honda",
    "Husqvarna",
+   "KTM",
    "Kawasaki",
    "Malaguti",
+   "Mash",
    "Moto Guzzi",
    "Moto Morini",
    "Piaggio",
@@ -3059,6 +3322,42 @@
       "notes": "Supersport 1000 DS (IAW 59M).",
       "confidence": "inferred",
       "label": "1000 SS (2003-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "1190 RC8",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "1190 RC8",
+      "year_from": 2008,
+      "year_to": 2010,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "1148",
+      "tps": "",
+      "notes": "LC8 1190 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "1190 RC8 (2008-2010)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "1190 RC8 R",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "1190 RC8 R",
+      "year_from": 2009,
+      "year_to": 2015,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "1195",
+      "tps": "",
+      "notes": "LC8 1190 R Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "1190 RC8 R (2009-2015)",
       "can": {}
      }
     ]
@@ -3108,6 +3407,168 @@
       "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
       "confidence": "documented",
       "label": "1200 Sport 8V (2008-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "250 EXC TPI",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "250 EXC TPI",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "249",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "250 EXC TPI (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "250 XC-W TPI",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "250 XC-W TPI",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "249",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "250 XC-W TPI (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "300 EXC TPI",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "300 EXC TPI",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "293",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "300 EXC TPI (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "300 XC-W TPI",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "300 XC-W TPI",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "293",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "300 XC-W TPI (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "690 Duke",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "690 Duke",
+      "year_from": 2008,
+      "year_to": 2011,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "654",
+      "tps": "",
+      "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (no real KTM `.hex` bundled, hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "690 Duke (2008-2011)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "690 Enduro / Enduro R",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "690 Enduro / Enduro R",
+      "year_from": 2008,
+      "year_to": 2011,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "654",
+      "tps": "",
+      "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "690 Enduro / Enduro R (2008-2011)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "690 SMC",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "690 SMC",
+      "year_from": 2008,
+      "year_to": 2011,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "654",
+      "tps": "",
+      "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "690 SMC (2008-2011)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "701 Enduro",
+    "variants": [
+     {
+      "make": "Husqvarna",
+      "model": "701 Enduro",
+      "year_from": 2016,
+      "year_to": 2016,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "690",
+      "tps": "",
+      "notes": "2016 HV16 Keihin (`typT=140`, TuneECU 2.5.x `.hex`, hdr[0]=97, single-overhead-cam single-balancer). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "701 Enduro (2016-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "701 Supermoto",
+    "variants": [
+     {
+      "make": "Husqvarna",
+      "model": "701 Supermoto",
+      "year_from": 2016,
+      "year_to": 2016,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "690",
+      "tps": "",
+      "notes": "2016 HV16 Keihin (`typT=140`, TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "701 Supermoto (2016-2016)",
       "can": {}
      }
     ]
@@ -3283,6 +3744,60 @@
       "notes": "Marelli MIU G3.",
       "confidence": "inferred",
       "label": "946 125 3V (2013-2017)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "990 Adventure / S / R",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "990 Adventure / S / R",
+      "year_from": 2006,
+      "year_to": 2013,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "999",
+      "tps": "",
+      "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "990 Adventure / S / R (2006-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "990 Super Duke / R",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "990 Super Duke / R",
+      "year_from": 2005,
+      "year_to": 2013,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "999",
+      "tps": "",
+      "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "990 Super Duke / R (2005-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "990 Supermoto / SMT / SMR",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "990 Supermoto / SMT / SMR",
+      "year_from": 2008,
+      "year_to": 2013,
+      "ecu": "ktm_keihin_offline",
+      "displacement": "999",
+      "tps": "",
+      "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "990 Supermoto / SMT / SMR (2008-2013)",
       "can": {}
      }
     ]
@@ -3607,6 +4122,24 @@
     ]
    },
    {
+    "model": "Black Seven 125 (Euro 4)",
+    "variants": [
+     {
+      "make": "Mash",
+      "model": "Black Seven 125 (Euro 4)",
+      "year_from": 2018,
+      "year_to": 2018,
+      "ecu": "delphi_mt05_kline_research",
+      "displacement": "124",
+      "tps": "",
+      "notes": "Delphi MT05.2 (Infineon XC164CS-32, 256 KiB; firmware ht007r1504 / D000101 / 28097344). Offline 3-block checksum verification, cal-only 0x0AFFE repair, and gated 10-table editing via `delphi-mt05` (docs/DELPHI_MT05_2_OFFLINE.md). No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Black Seven 125 (Euro 4) (2018-2018)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Bonneville 865 EFI",
     "variants": [
      {
@@ -3620,6 +4153,24 @@
       "notes": "TrECU author reports ISO 9141 OBD testing on one 2009 Bonneville 865 EFI. This adaptation has synthetic tests only; no ECU identification, pending faults, clearing, memory or programming.",
       "confidence": "inferred",
       "label": "Bonneville 865 EFI (2009-2009)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Bonneville T100 / SE (EFI)",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Bonneville T100 / SE (EFI)",
+      "year_from": 2008,
+      "year_to": 2015,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "865",
+      "tps": "",
+      "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`; excludes 2009 `Bonneville 865 EFI` standalone row's K-Line metadata. hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Bonneville T100 / SE (EFI) (2008-2015)",
       "can": {}
      }
     ]
@@ -5483,6 +6034,24 @@
     ]
    },
    {
+    "model": "Daytona 955i",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Daytona 955i",
+      "year_from": 1999,
+      "year_to": 2006,
+      "ecu": "sagem_mc_offline",
+      "displacement": "955",
+      "tps": "",
+      "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Daytona 955i (1999-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Daytona RS",
     "variants": [
      {
@@ -5514,6 +6083,42 @@
       "notes": "Marelli IAW 7SM.",
       "confidence": "inferred",
       "label": "Dorsoduro 1200 (2011-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "EC 250",
+    "variants": [
+     {
+      "make": "GasGas",
+      "model": "EC 250",
+      "year_from": 2021,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "249",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash (TPI two-stroke). Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "EC 250 (2021-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "EC 300",
+    "variants": [
+     {
+      "make": "GasGas",
+      "model": "EC 300",
+      "year_from": 2021,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "293",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash (TPI two-stroke). Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "EC 300 (2021-2023)",
       "can": {}
      }
     ]
@@ -8630,6 +9235,42 @@
     ]
    },
    {
+    "model": "GSX-R1000 (M7)",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX-R1000 (M7)",
+      "year_from": 2026,
+      "year_to": 2027,
+      "ecu": "suzuki_denso_rh850_offline",
+      "displacement": "1000",
+      "tps": "",
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX-R1000 (M7) (2026-2027)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "GSX-R1000R (M7)",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX-R1000R (M7)",
+      "year_from": 2026,
+      "year_to": 2027,
+      "ecu": "suzuki_denso_rh850_offline",
+      "displacement": "1000",
+      "tps": "",
+      "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX-R1000R (M7) (2026-2027)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "GSX-R1300 Hayabusa",
     "variants": [
      {
@@ -8798,6 +9439,24 @@
     ]
    },
    {
+    "model": "GSX1300BK B-King",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX1300BK B-King",
+      "year_from": 2008,
+      "year_to": 2012,
+      "ecu": "suzuki_denso_m32r_offline",
+      "displacement": "1340",
+      "tps": "",
+      "notes": "Denso M32R 1 MiB (DJ47SE* series). Offline descriptor-backed editing and 0xFFFF8 0x5AA5 checksum repair via `suzuki-denso`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX1300BK B-King (2008-2012)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "GSX1300R Hayabusa",
     "variants": [
      {
@@ -8811,6 +9470,42 @@
       "notes": "Offline calibration research only. The two 1 MiB images in this repository carry Denso descriptor tables and the part-number strings 32920-15H1* / 32920-15H0; public parts listings place those on the 2008-2020 GSX1300R Hayabusa. No transport, no read, no write, no table identity and no checksum. Two bundled 1 MiB Denso images carry the 32920-15H1*/32920-15H0 part strings, which public parts listings place on the 2008-2020 GSX1300R; the fitment is therefore documented even though no table is identified.",
       "confidence": "documented",
       "label": "GSX1300R Hayabusa (2008-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "GSX1300R Hayabusa (Gen 1)",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX1300R Hayabusa (Gen 1)",
+      "year_from": 2002,
+      "year_to": 2007,
+      "ecu": "suzuki_denso_sh_offline",
+      "displacement": "1299",
+      "tps": "",
+      "notes": "32-bit Denso SH7052 (256 KiB, BB34BB51 EU / BB34BB35 US). Offline editing and 0x3FFF8 0x5AA5 checksum repair via `suzuki-denso-sh` (49 maps + 14 scalars); 1999-2001 16-bit ECUs are excluded. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX1300R Hayabusa (Gen 1) (2002-2007)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "GSX1300R Hayabusa (Gen 3)",
+    "variants": [
+     {
+      "make": "Suzuki",
+      "model": "GSX1300R Hayabusa (Gen 3)",
+      "year_from": 2021,
+      "year_to": 2026,
+      "ecu": "suzuki_denso_rh850_offline",
+      "displacement": "1340",
+      "tps": "",
+      "notes": "Denso RH850 R7F701201 2 MiB (32990-10L1* / 32920-10LB* / 32920-10LC*; ECU IDs 5JCZSJ10, 5JCZSJB0, 5JCZSNC0). Offline editing (43 active maps + 8 rev limiters) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. Requires plaintext read (bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 is scrambled and refused). No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "GSX1300R Hayabusa (Gen 3) (2021-2026)",
       "can": {}
      }
     ]
@@ -10707,6 +11402,24 @@
     ]
    },
    {
+    "model": "Rocket III",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Rocket III",
+      "year_from": 2004,
+      "year_to": 2017,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "2294",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Rocket III (2004-2017)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Runner ST / VX 125-200",
     "variants": [
      {
@@ -11013,6 +11726,24 @@
     ]
    },
    {
+    "model": "Scrambler 900 (EFI)",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Scrambler 900 (EFI)",
+      "year_from": 2008,
+      "year_to": 2016,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "865",
+      "tps": "",
+      "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`. hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Scrambler 900 (EFI) (2008-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Shadow 750",
     "variants": [
      {
@@ -11062,6 +11793,60 @@
       "notes": "Source lists this model/year for Honda diagnostic use; this is not confirmation that this implementation or every table works. Synthetic tests only; read-only diagnostic attempt, no memory, controls or tuning.",
       "confidence": "unknown",
       "label": "Sonic 150 (2016-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Speed Four",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Speed Four",
+      "year_from": 2002,
+      "year_to": 2006,
+      "ecu": "sagem_mc_offline",
+      "displacement": "599",
+      "tps": "",
+      "notes": "Sagem MC1000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Speed Four (2002-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Speed Triple 1050",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Speed Triple 1050",
+      "year_from": 2005,
+      "year_to": 2010,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "1050",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Speed Triple 1050 (2005-2010)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Speed Triple 955i",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Speed Triple 955i",
+      "year_from": 1999,
+      "year_to": 2004,
+      "ecu": "sagem_mc_offline",
+      "displacement": "955",
+      "tps": "",
+      "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Speed Triple 955i (1999-2004)",
       "can": {}
      }
     ]
@@ -11121,6 +11906,42 @@
     ]
    },
    {
+    "model": "Sprint ST 1050",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Sprint ST 1050",
+      "year_from": 2005,
+      "year_to": 2010,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "1050",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Sprint ST 1050 (2005-2010)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Sprint ST 955i",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Sprint ST 955i",
+      "year_from": 1999,
+      "year_to": 2004,
+      "ecu": "sagem_mc_offline",
+      "displacement": "955",
+      "tps": "",
+      "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Sprint ST 955i (1999-2004)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Stelvio 1200",
     "variants": [
      {
@@ -11170,6 +11991,24 @@
       "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C bodies support the electronic TPS reset. PF3C throttle body: set the TPS manually, never electronically.",
       "confidence": "documented",
       "label": "Stelvio 1200 8V NTX (2011-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Street Triple 675",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Street Triple 675",
+      "year_from": 2007,
+      "year_to": 2012,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "675",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). Cross-verified on bundled `20207Map.hex`; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Street Triple 675 (2007-2012)",
       "can": {}
      }
     ]
@@ -11471,6 +12310,240 @@
     ]
    },
    {
+    "model": "TE 250i",
+    "variants": [
+     {
+      "make": "Husqvarna",
+      "model": "TE 250i",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "249",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "TE 250i (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TE 300i",
+    "variants": [
+     {
+      "make": "Husqvarna",
+      "model": "TE 300i",
+      "year_from": 2020,
+      "year_to": 2023,
+      "ecu": "continental_m3c_tpi_offline",
+      "displacement": "293",
+      "tps": "",
+      "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+      "confidence": "inferred",
+      "label": "TE 300i (2020-2023)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TT600",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "TT600",
+      "year_from": 2000,
+      "year_to": 2003,
+      "ecu": "sagem_mc_offline",
+      "displacement": "599",
+      "tps": "",
+      "notes": "Sagem MC1000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "TT600 (2000-2003)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Thruxton 900 (EFI)",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Thruxton 900 (EFI)",
+      "year_from": 2008,
+      "year_to": 2015,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "865",
+      "tps": "",
+      "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`. hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Thruxton 900 (EFI) (2008-2015)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tiger 1050",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Tiger 1050",
+      "year_from": 2007,
+      "year_to": 2012,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "1050",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Tiger 1050 (2007-2012)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tiger 800 / XC",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Tiger 800 / XC",
+      "year_from": 2011,
+      "year_to": 2014,
+      "ecu": "triumph_keihin_offline",
+      "displacement": "799",
+      "tps": "",
+      "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Tiger 800 / XC (2011-2014)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tiger 955i",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Tiger 955i",
+      "year_from": 2001,
+      "year_to": 2006,
+      "ecu": "sagem_mc_offline",
+      "displacement": "955",
+      "tps": "",
+      "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Tiger 955i (2001-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TnT 1130",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "TnT 1130",
+      "year_from": 2004,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "1131",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 28 dual-map 1130 mType IDs). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "TnT 1130 (2004-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TnT 1130 Cafe Racer",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "TnT 1130 Cafe Racer",
+      "year_from": 2005,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "1131",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "TnT 1130 Cafe Racer (2005-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TnT 899",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "TnT 899",
+      "year_from": 2008,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "898",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 6 single-map 899 mType IDs, typT=2058). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "TnT 899 (2008-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "TnT R160",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "TnT R160",
+      "year_from": 2010,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "1131",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "TnT R160 (2010-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tornado Tre 1130",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "Tornado Tre 1130",
+      "year_from": 2006,
+      "year_to": 2014,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "1131",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Tornado Tre 1130 (2006-2014)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tornado Tre 900",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "Tornado Tre 900",
+      "year_from": 2002,
+      "year_to": 2006,
+      "ecu": "sagem_mc_offline",
+      "displacement": "898",
+      "tps": "",
+      "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100; 12 Benelli mType IDs). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Tornado Tre 900 (2002-2006)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Tracer 700",
     "variants": [
      {
@@ -11520,6 +12593,42 @@
       "notes": "HondaECU-1 lists this ECU/model/year in its checksum table and describes K-Line access; this is not confirmation that these fixed diagnostic tables work. Synthetic tests only; read-only attempt, no memory or programming.",
       "confidence": "unknown",
       "label": "Transalp700 (2013-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tre-K 1130",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "Tre-K 1130",
+      "year_from": 2006,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "1131",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Tre-K 1130 (2006-2016)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tre-K 899",
+    "variants": [
+     {
+      "make": "Benelli",
+      "model": "Tre-K 899",
+      "year_from": 2009,
+      "year_to": 2016,
+      "ecu": "walbro_ecua1_offline",
+      "displacement": "898",
+      "tps": "",
+      "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 6 single-map 899 mType IDs, typT=2058). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+      "confidence": "inferred",
+      "label": "Tre-K 899 (2009-2016)",
       "can": {}
      }
     ]
@@ -18613,6 +19722,335 @@
     "year_from": 2001,
     "year_to": 2002,
     "ecu": "59m"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX1300R Hayabusa (Gen 1)",
+    "year_from": 2002,
+    "year_to": 2007,
+    "ecu": "suzuki_denso_sh_offline"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX1300BK B-King",
+    "year_from": 2008,
+    "year_to": 2012,
+    "ecu": "suzuki_denso_m32r_offline"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX1300R Hayabusa (Gen 3)",
+    "year_from": 2021,
+    "year_to": 2026,
+    "ecu": "suzuki_denso_rh850_offline"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX-R1000 (M7)",
+    "year_from": 2026,
+    "year_to": 2027,
+    "ecu": "suzuki_denso_rh850_offline"
+   },
+   {
+    "make": "Suzuki",
+    "model": "GSX-R1000R (M7)",
+    "year_from": 2026,
+    "year_to": 2027,
+    "ecu": "suzuki_denso_rh850_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "250 EXC TPI",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "300 EXC TPI",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "250 XC-W TPI",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "300 XC-W TPI",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "690 Duke",
+    "year_from": 2008,
+    "year_to": 2011,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "690 SMC",
+    "year_from": 2008,
+    "year_to": 2011,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "690 Enduro / Enduro R",
+    "year_from": 2008,
+    "year_to": 2011,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "990 Super Duke / R",
+    "year_from": 2005,
+    "year_to": 2013,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "990 Adventure / S / R",
+    "year_from": 2006,
+    "year_to": 2013,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "990 Supermoto / SMT / SMR",
+    "year_from": 2008,
+    "year_to": 2013,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "1190 RC8",
+    "year_from": 2008,
+    "year_to": 2010,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "KTM",
+    "model": "1190 RC8 R",
+    "year_from": 2009,
+    "year_to": 2015,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "Husqvarna",
+    "model": "TE 250i",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "Husqvarna",
+    "model": "TE 300i",
+    "year_from": 2020,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "Husqvarna",
+    "model": "701 Enduro",
+    "year_from": 2016,
+    "year_to": 2016,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "Husqvarna",
+    "model": "701 Supermoto",
+    "year_from": 2016,
+    "year_to": 2016,
+    "ecu": "ktm_keihin_offline"
+   },
+   {
+    "make": "GasGas",
+    "model": "EC 250",
+    "year_from": 2021,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "GasGas",
+    "model": "EC 300",
+    "year_from": 2021,
+    "year_to": 2023,
+    "ecu": "continental_m3c_tpi_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Speed Triple 955i",
+    "year_from": 1999,
+    "year_to": 2004,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Daytona 955i",
+    "year_from": 1999,
+    "year_to": 2006,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Sprint ST 955i",
+    "year_from": 1999,
+    "year_to": 2004,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Tiger 955i",
+    "year_from": 2001,
+    "year_to": 2006,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "TT600",
+    "year_from": 2000,
+    "year_to": 2003,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Speed Four",
+    "year_from": 2002,
+    "year_to": 2006,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Street Triple 675",
+    "year_from": 2007,
+    "year_to": 2012,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Speed Triple 1050",
+    "year_from": 2005,
+    "year_to": 2010,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Sprint ST 1050",
+    "year_from": 2005,
+    "year_to": 2010,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Tiger 1050",
+    "year_from": 2007,
+    "year_to": 2012,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Tiger 800 / XC",
+    "year_from": 2011,
+    "year_to": 2014,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Rocket III",
+    "year_from": 2004,
+    "year_to": 2017,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Bonneville T100 / SE (EFI)",
+    "year_from": 2008,
+    "year_to": 2015,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Thruxton 900 (EFI)",
+    "year_from": 2008,
+    "year_to": 2015,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Triumph",
+    "model": "Scrambler 900 (EFI)",
+    "year_from": 2008,
+    "year_to": 2016,
+    "ecu": "triumph_keihin_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "Tornado Tre 900",
+    "year_from": 2002,
+    "year_to": 2006,
+    "ecu": "sagem_mc_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "TnT 1130",
+    "year_from": 2004,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "TnT 1130 Cafe Racer",
+    "year_from": 2005,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "TnT R160",
+    "year_from": 2010,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "Tornado Tre 1130",
+    "year_from": 2006,
+    "year_to": 2014,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "Tre-K 1130",
+    "year_from": 2006,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "TnT 899",
+    "year_from": 2008,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Benelli",
+    "model": "Tre-K 899",
+    "year_from": 2009,
+    "year_to": 2016,
+    "ecu": "walbro_ecua1_offline"
+   },
+   {
+    "make": "Mash",
+    "model": "Black Seven 125 (Euro 4)",
+    "year_from": 2018,
+    "year_to": 2018,
+    "ecu": "delphi_mt05_kline_research"
    }
   ],
   "ecus": [
@@ -20183,6 +21621,39 @@
      "physical_supported": false,
      "simulator_supported": false,
      "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "continental_m3c_tpi_offline",
+    "family": "Continental-M3C-TPI",
+    "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2020-2023",
+    "notes": "Gated offline editor via `m3c-tpi` / `POST /api/tools/m3c-tpi` (docs/M3C_TPI_OFFLINE.md). Covers 8 verified 2020-2023 KTM/Husqvarna/GasGas 250/300 TPI calibration IDs (5 maps) with `continental_m3c` CRC-16/MODBUS verification and repair. No flashing or static ECU key access; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "docs/M3C_TPI_OFFLINE.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 262144
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
     },
     "actuators": [],
     "routines": [],
@@ -21792,7 +23263,7 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2013-2015",
-    "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C calibration read, checksum at 0x0000) for first-generation MSX125 / Grom. Offline image build accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
+    "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C/R8C calibration read) for first-generation MSX125 / Grom. Offline build updates 0x7600 (preceding 'KWWM404 \\u0000\\u0000' and 16 bytes before the 0x7610 RPM table, inferred from the K26-911/931 factory diff 0x54->0x09 rather than a flashed-ECU test; 0x0000 is the M16C vector table and 0xBFF8 is inside the fixed interrupt vector table). Accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -23290,6 +24761,39 @@
     "parameters": []
    },
    {
+    "id": "ktm_keihin_offline",
+    "family": "KTM-Keihin-TuneECU",
+    "display_name": "KTM / Husqvarna Keihin TuneECU .hex (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2005-2016",
+    "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=97`) via `ktm-hex` / `POST /api/tools/ktm-hex` (docs/KTM_KEIHIN_HEX.md). Covers 37 `valid_mod=0` `mType` IDs across 12 `eAddr` rows (LC8 990/1190 RC8, LC4 690 FI & EP, HV16 701 `typT=140`). No real KTM `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+     "docs/KTM_KEIHIN_HEX.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "mana_tcu",
     "family": "Aprilia Mana CVT TCU",
     "display_name": "Aprilia Mana 850 CVT transmission controller",
@@ -23825,6 +25329,142 @@
      "fault_registers": [],
      "physical_supported": false,
      "physical_blocked_reason": "Automotive IAW-04K evidence defines the legacy direct protocol, but no Moto Guzzi P8 primary definition or capture was recovered."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "sagem_mc_offline",
+    "family": "Sagem-MC1000-MC2000",
+    "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "1999-2006",
+    "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=100`) via `sagem-hex` / `POST /api/tools/sagem-hex` (docs/SAGEM_TUNEECU_HEX.md). Covers 100 `valid_mod=0` `mType` IDs across 13 `eAddr` rows (Triumph 885/955 triples, TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado Tre 900). No real Sagem `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+     "docs/SAGEM_TUNEECU_HEX.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "suzuki_denso_m32r_offline",
+    "family": "Suzuki-Denso-M32R",
+    "display_name": "Suzuki Denso M32R 1 MiB (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2007-2020",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso` / `POST /api/tools/suzuki-denso` (docs/SUZUKI_DENSO_M32R.md). Covers 24 verified `DJ*SE*` ECU IDs (Hayabusa Gen 2, B-King, GSX-R600/750/1000 K7-L1+) plus 2 checksum-only (`DJ65SE10`, `DJ64SE00`). Whole-image BE16 sum == 0x5AA5 at 0xFFFF8 (`suzuki_denso_m32r`). No binaries bundled; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61 (GPL-3.0-or-later)",
+     "docs/SUZUKI_DENSO_M32R.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 1048576
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "suzuki_denso_rh850_offline",
+    "family": "Suzuki-Denso-RH850",
+    "display_name": "Suzuki Denso RH850 R7F701201 2 MiB (offline tuning only)",
+    "transport": "can",
+    "confidence": "inferred",
+    "years": "2021-2027",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars). Checksum-only + 791 inline LE descriptors for GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/7fb2e500ba7c50b06e09b7294e5f9025667688bf (MIT)",
+     "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT)",
+     "docs/SUZUKI_DENSO_RH850.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 2097152
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "suzuki_denso_sh_offline",
+    "family": "Suzuki-Denso-SH",
+    "display_name": "Suzuki Denso SH7052/SH7055 256 KiB (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2002-2007",
+    "notes": "Offline descriptor-backed editor via `suzuki-denso-sh` / `POST /api/tools/suzuki-denso-sh` (docs/SUZUKI_DENSO_SH.md). Covers 32-bit Hayabusa Gen 1 2002-2007 (`BB34BB51` EU / `BB34BB35` US, 49 runtime-validated maps + 14 pure scalars) and checksum-only `D47ASE02` (`32920-41G00`). Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 (`suzuki_denso_sh`). 1999-2001 16-bit ECUs are excluded. No binaries bundled; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/mkorkalo/BusaECUeditor/tree/0a6088e128c1887bb014619a1179b83d26cd3e61 (GPL-3.0-or-later)",
+     "docs/SUZUKI_DENSO_SH.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+     "image_size": 262144
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
     },
     "actuators": [],
     "routines": [],
@@ -24868,6 +26508,72 @@
       "confidence": "inferred"
      }
     ]
+   },
+   {
+    "id": "triumph_keihin_offline",
+    "family": "Triumph-Keihin-TuneECU",
+    "display_name": "Triumph Keihin TuneECU .hex (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2004-2017",
+    "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=103`) via `triumph-hex` / `POST /api/tools/triumph-hex` (docs/TRIUMPH_KEIHIN_HEX.md). Covers 543 of 545 `mType` IDs across 22 `eAddr` rows (including `ValidMod` `chkMap` and `0x30000`; excludes `20256Map` and `eAddr[29]`). Cross-verified on bundled `20207Map.hex` (`eAddr[25]`); other rows are synthetic-verified only. hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+     "docs/TRIUMPH_KEIHIN_HEX.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "walbro_ecua1_offline",
+    "family": "Walbro-ECUA-1",
+    "display_name": "Benelli Walbro ECUA-1 TuneECU .hex (offline tuning only)",
+    "transport": "kline",
+    "confidence": "inferred",
+    "years": "2004-2016",
+    "notes": "Offline TuneECU 2.5.x `.hex` container editor (`hdr[0]=104`) via `walbro-hex` / `POST /api/tools/walbro-hex` (docs/WALBRO_ECUA_TUNEECU_HEX.md). Covers all 34 `valid_mod=0` `mType` IDs across 6 `eAddr` rows (`55..60`): 28 dual-map 1130 IDs and 6 single-map 899 IDs. No real Walbro `.hex` is bundled (synthetic-verified only; live_binary_verified=false, hardware_tested=false).",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/AGroupOfBears/OpenShimFTDI/tree/998e2f01874f147b0829d4fdfb1481591c644255 (GPL-3.0)",
+     "docs/WALBRO_ECUA_TUNEECU_HEX.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "offline-tuning-only",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+     "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
    },
    {
     "id": "yamaha_kline_research",
@@ -33312,6 +35018,617 @@
    "confidence": "inferred",
    "label": "Monster S4 916 (2001-2002)",
    "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX1300R Hayabusa (Gen 1)",
+   "year_from": 2002,
+   "year_to": 2007,
+   "ecu": "suzuki_denso_sh_offline",
+   "displacement": "1299",
+   "tps": "",
+   "notes": "32-bit Denso SH7052 (256 KiB, BB34BB51 EU / BB34BB35 US). Offline editing and 0x3FFF8 0x5AA5 checksum repair via `suzuki-denso-sh` (49 maps + 14 scalars); 1999-2001 16-bit ECUs are excluded. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX1300R Hayabusa (Gen 1) (2002-2007)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX1300BK B-King",
+   "year_from": 2008,
+   "year_to": 2012,
+   "ecu": "suzuki_denso_m32r_offline",
+   "displacement": "1340",
+   "tps": "",
+   "notes": "Denso M32R 1 MiB (DJ47SE* series). Offline descriptor-backed editing and 0xFFFF8 0x5AA5 checksum repair via `suzuki-denso`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX1300BK B-King (2008-2012)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX1300R Hayabusa (Gen 3)",
+   "year_from": 2021,
+   "year_to": 2026,
+   "ecu": "suzuki_denso_rh850_offline",
+   "displacement": "1340",
+   "tps": "",
+   "notes": "Denso RH850 R7F701201 2 MiB (32990-10L1* / 32920-10LB* / 32920-10LC*; ECU IDs 5JCZSJ10, 5JCZSJB0, 5JCZSNC0). Offline editing (43 active maps + 8 rev limiters) and Field 1/3 checksum repair via `suzuki-denso-rh850`; OBD-II CVN 0x1FFED4 untouched. Requires plaintext read (bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 is scrambled and refused). No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX1300R Hayabusa (Gen 3) (2021-2026)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX-R1000 (M7)",
+   "year_from": 2026,
+   "year_to": 2027,
+   "ecu": "suzuki_denso_rh850_offline",
+   "displacement": "1000",
+   "tps": "",
+   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX-R1000 (M7) (2026-2027)",
+   "can": {}
+  },
+  {
+   "make": "Suzuki",
+   "model": "GSX-R1000R (M7)",
+   "year_from": 2026,
+   "year_to": 2027,
+   "ecu": "suzuki_denso_rh850_offline",
+   "displacement": "1000",
+   "tps": "",
+   "notes": "Euro 5+ 40th Anniversary Denso RH850 R7F701201 2 MiB (2026 EU / 2027 US; 32990-48L00/10/20/30, IDs 8J16ST01/11/21/30). Checksum verification/repair (Field 1 + Field 3) and 791 unlabeled inline LE descriptors via `suzuki-denso-rh850`; semantic map editing is withheld. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "GSX-R1000R (M7) (2026-2027)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "250 EXC TPI",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "249",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "250 EXC TPI (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "300 EXC TPI",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "293",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "300 EXC TPI (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "250 XC-W TPI",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "249",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "250 XC-W TPI (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "300 XC-W TPI",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "293",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`; reuses `continental_m3c` CRC-16/MODBUS. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "300 XC-W TPI (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "690 Duke",
+   "year_from": 2008,
+   "year_to": 2011,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "654",
+   "tps": "",
+   "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (no real KTM `.hex` bundled, hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "690 Duke (2008-2011)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "690 SMC",
+   "year_from": 2008,
+   "year_to": 2011,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "654",
+   "tps": "",
+   "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "690 SMC (2008-2011)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "690 Enduro / Enduro R",
+   "year_from": 2008,
+   "year_to": 2011,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "654",
+   "tps": "",
+   "notes": "LC4 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97, FI & EP maps). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "690 Enduro / Enduro R (2008-2011)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "990 Super Duke / R",
+   "year_from": 2005,
+   "year_to": 2013,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "999",
+   "tps": "",
+   "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "990 Super Duke / R (2005-2013)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "990 Adventure / S / R",
+   "year_from": 2006,
+   "year_to": 2013,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "999",
+   "tps": "",
+   "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "990 Adventure / S / R (2006-2013)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "990 Supermoto / SMT / SMR",
+   "year_from": 2008,
+   "year_to": 2013,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "999",
+   "tps": "",
+   "notes": "LC8 990 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "990 Supermoto / SMT / SMR (2008-2013)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "1190 RC8",
+   "year_from": 2008,
+   "year_to": 2010,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "1148",
+   "tps": "",
+   "notes": "LC8 1190 Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "1190 RC8 (2008-2010)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "1190 RC8 R",
+   "year_from": 2009,
+   "year_to": 2015,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "1195",
+   "tps": "",
+   "notes": "LC8 1190 R Keihin (TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "1190 RC8 R (2009-2015)",
+   "can": {}
+  },
+  {
+   "make": "Husqvarna",
+   "model": "TE 250i",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "249",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "TE 250i (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Husqvarna",
+   "model": "TE 300i",
+   "year_from": 2020,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "293",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash. Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "TE 300i (2020-2023)",
+   "can": {}
+  },
+  {
+   "make": "Husqvarna",
+   "model": "701 Enduro",
+   "year_from": 2016,
+   "year_to": 2016,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "690",
+   "tps": "",
+   "notes": "2016 HV16 Keihin (`typT=140`, TuneECU 2.5.x `.hex`, hdr[0]=97, single-overhead-cam single-balancer). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "701 Enduro (2016-2016)",
+   "can": {}
+  },
+  {
+   "make": "Husqvarna",
+   "model": "701 Supermoto",
+   "year_from": 2016,
+   "year_to": 2016,
+   "ecu": "ktm_keihin_offline",
+   "displacement": "690",
+   "tps": "",
+   "notes": "2016 HV16 Keihin (`typT=140`, TuneECU 2.5.x `.hex`, hdr[0]=97). Offline container editor via `ktm-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "701 Supermoto (2016-2016)",
+   "can": {}
+  },
+  {
+   "make": "GasGas",
+   "model": "EC 250",
+   "year_from": 2021,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "249",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash (TPI two-stroke). Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "EC 250 (2021-2023)",
+   "can": {}
+  },
+  {
+   "make": "GasGas",
+   "model": "EC 300",
+   "year_from": 2021,
+   "year_to": 2023,
+   "ecu": "continental_m3c_tpi_offline",
+   "displacement": "293",
+   "tps": "",
+   "notes": "Continental M3C 256 KiB P-Flash (TPI two-stroke). Offline gated editing (8 verified calibration IDs, 5 maps) via `m3c-tpi`. No flashing or hardware test.",
+   "confidence": "inferred",
+   "label": "EC 300 (2021-2023)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Speed Triple 955i",
+   "year_from": 1999,
+   "year_to": 2004,
+   "ecu": "sagem_mc_offline",
+   "displacement": "955",
+   "tps": "",
+   "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Speed Triple 955i (1999-2004)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Daytona 955i",
+   "year_from": 1999,
+   "year_to": 2006,
+   "ecu": "sagem_mc_offline",
+   "displacement": "955",
+   "tps": "",
+   "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Daytona 955i (1999-2006)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Sprint ST 955i",
+   "year_from": 1999,
+   "year_to": 2004,
+   "ecu": "sagem_mc_offline",
+   "displacement": "955",
+   "tps": "",
+   "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Sprint ST 955i (1999-2004)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Tiger 955i",
+   "year_from": 2001,
+   "year_to": 2006,
+   "ecu": "sagem_mc_offline",
+   "displacement": "955",
+   "tps": "",
+   "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Tiger 955i (2001-2006)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "TT600",
+   "year_from": 2000,
+   "year_to": 2003,
+   "ecu": "sagem_mc_offline",
+   "displacement": "599",
+   "tps": "",
+   "notes": "Sagem MC1000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "TT600 (2000-2003)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Speed Four",
+   "year_from": 2002,
+   "year_to": 2006,
+   "ecu": "sagem_mc_offline",
+   "displacement": "599",
+   "tps": "",
+   "notes": "Sagem MC1000 (TuneECU 2.5.x `.hex`, hdr[0]=100). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Speed Four (2002-2006)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Street Triple 675",
+   "year_from": 2007,
+   "year_to": 2012,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "675",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). Cross-verified on bundled `20207Map.hex`; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Street Triple 675 (2007-2012)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Speed Triple 1050",
+   "year_from": 2005,
+   "year_to": 2010,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "1050",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Speed Triple 1050 (2005-2010)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Sprint ST 1050",
+   "year_from": 2005,
+   "year_to": 2010,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "1050",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Sprint ST 1050 (2005-2010)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Tiger 1050",
+   "year_from": 2007,
+   "year_to": 2012,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "1050",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Tiger 1050 (2007-2012)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Tiger 800 / XC",
+   "year_from": 2011,
+   "year_to": 2014,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "799",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Tiger 800 / XC (2011-2014)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Rocket III",
+   "year_from": 2004,
+   "year_to": 2017,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "2294",
+   "tps": "",
+   "notes": "Keihin (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex` (543/545 mType IDs). hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Rocket III (2004-2017)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Bonneville T100 / SE (EFI)",
+   "year_from": 2008,
+   "year_to": 2015,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "865",
+   "tps": "",
+   "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`; excludes 2009 `Bonneville 865 EFI` standalone row's K-Line metadata. hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Bonneville T100 / SE (EFI) (2008-2015)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Thruxton 900 (EFI)",
+   "year_from": 2008,
+   "year_to": 2015,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "865",
+   "tps": "",
+   "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`. hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Thruxton 900 (EFI) (2008-2015)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Scrambler 900 (EFI)",
+   "year_from": 2008,
+   "year_to": 2016,
+   "ecu": "triumph_keihin_offline",
+   "displacement": "865",
+   "tps": "",
+   "notes": "Keihin 865 EFI (TuneECU 2.5.x `.hex`, hdr[0]=103). Offline container editor via `triumph-hex`. hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Scrambler 900 (EFI) (2008-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "Tornado Tre 900",
+   "year_from": 2002,
+   "year_to": 2006,
+   "ecu": "sagem_mc_offline",
+   "displacement": "898",
+   "tps": "",
+   "notes": "Sagem MC1000/MC2000 (TuneECU 2.5.x `.hex`, hdr[0]=100; 12 Benelli mType IDs). Offline container editor via `sagem-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Tornado Tre 900 (2002-2006)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "TnT 1130",
+   "year_from": 2004,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "1131",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 28 dual-map 1130 mType IDs). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "TnT 1130 (2004-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "TnT 1130 Cafe Racer",
+   "year_from": 2005,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "1131",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "TnT 1130 Cafe Racer (2005-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "TnT R160",
+   "year_from": 2010,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "1131",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "TnT R160 (2010-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "Tornado Tre 1130",
+   "year_from": 2006,
+   "year_to": 2014,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "1131",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Tornado Tre 1130 (2006-2014)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "Tre-K 1130",
+   "year_from": 2006,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "1131",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Tre-K 1130 (2006-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "TnT 899",
+   "year_from": 2008,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "898",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 6 single-map 899 mType IDs, typT=2058). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "TnT 899 (2008-2016)",
+   "can": {}
+  },
+  {
+   "make": "Benelli",
+   "model": "Tre-K 899",
+   "year_from": 2009,
+   "year_to": 2016,
+   "ecu": "walbro_ecua1_offline",
+   "displacement": "898",
+   "tps": "",
+   "notes": "Walbro ECUA-1 (TuneECU 2.5.x `.hex`, hdr[0]=104; 6 single-map 899 mType IDs, typT=2058). Offline container editor via `walbro-hex`; synthetic-verified only (hardware_tested=false).",
+   "confidence": "inferred",
+   "label": "Tre-K 899 (2009-2016)",
+   "can": {}
+  },
+  {
+   "make": "Mash",
+   "model": "Black Seven 125 (Euro 4)",
+   "year_from": 2018,
+   "year_to": 2018,
+   "ecu": "delphi_mt05_kline_research",
+   "displacement": "124",
+   "tps": "",
+   "notes": "Delphi MT05.2 (Infineon XC164CS-32, 256 KiB; firmware ht007r1504 / D000101 / 28097344). Offline 3-block checksum verification, cal-only 0x0AFFE repair, and gated 10-table editing via `delphi-mt05` (docs/DELPHI_MT05_2_OFFLINE.md). No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Black Seven 125 (Euro 4) (2018-2018)",
+   "can": {}
   }
  ],
  "profiles": {
@@ -34908,6 +37225,28 @@
     "physical_supported": false,
     "simulator_supported": false,
     "physical_evidence_note": "No session is opened. The public DDFI framing (0x42 stock / 0x55 factory-race ECM address, XOR frame checksum, 99-107 byte runtime reply) is described in docs/audits/2026-12-08-buell-ddfi-public-research.md; this profile does not implement or claim it."
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "continental_m3c_tpi_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Continental-M3C-TPIHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
    },
    "identification": {
     "available": false
@@ -37255,6 +39594,28 @@
     "available": false
    }
   },
+  "ktm_keihin_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "KTM-Keihin-TuneECUHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "mana_tcu": {
    "parameters": {},
    "actuators": {},
@@ -37677,6 +40038,94 @@
       "encoding": "ascii"
      }
     ]
+   }
+  },
+  "sagem_mc_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Sagem-MC1000-MC2000HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "suzuki_denso_m32r_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Suzuki-Denso-M32RHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "suzuki_denso_rh850_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Suzuki-Denso-RH850HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "suzuki_denso_sh_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Suzuki-Denso-SHHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
    }
   },
   "suzuki_dl650_2017_research": {
@@ -38436,6 +40885,50 @@
     "simulator_supported": false,
     "tester_present_interval": 2.0,
     "physical_evidence_note": "daytona-kline reports testing slow init and OBD on one 2012 Daytona 675. This port is synthetic-test-only; gauge formulas are not dash-verified."
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "triumph_keihin_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Triumph-Keihin-TuneECUHW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "walbro_ecua1_offline": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Walbro-ECUA-1HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
    },
    "identification": {
     "available": false
@@ -45548,6 +48041,76 @@
        "status": "blocked",
        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
       }
+     },
+     {
+      "profile": "sagem_mc_offline",
+      "family": "Sagem-MC1000-MC2000",
+      "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "sagem_mc_offline",
+         "region": "flash",
+         "contract_sha256": "81f4cfa264591932b621d897a650ac6e62c396233b9fdc0b60a2a8df55c4559d",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -45577,7 +48140,14 @@
     "model_count_named_by_a_definition": 6,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Sagem-MC1000-MC2000",
+      "profile": "sagem_mc_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "BMW Motorrad",
@@ -45702,6 +48272,187 @@
       "profile": "mbc1",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     }
+    ]
+   },
+   {
+    "make": "Benelli",
+    "brand": "benelli",
+    "models": [
+     "TnT 1130",
+     "TnT 1130 Cafe Racer",
+     "TnT 899",
+     "TnT R160",
+     "Tornado Tre 1130",
+     "Tornado Tre 900",
+     "Tre-K 1130",
+     "Tre-K 899"
+    ],
+    "model_count": 8,
+    "profiles": [
+     {
+      "profile": "walbro_ecua1_offline",
+      "family": "Walbro-ECUA-1",
+      "display_name": "Benelli Walbro ECUA-1 TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "walbro_ecua1_offline",
+         "region": "flash",
+         "contract_sha256": "2efb11ea6a23f711356a7858ab82afbef80e6b76d31efe945965ef580affb6a2",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "sagem_mc_offline",
+      "family": "Sagem-MC1000-MC2000",
+      "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "sagem_mc_offline",
+         "region": "flash",
+         "contract_sha256": "81f4cfa264591932b621d897a650ac6e62c396233b9fdc0b60a2a8df55c4559d",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Walbro-ECUA-1",
+      "profile": "walbro_ecua1_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Sagem-MC1000-MC2000",
+      "profile": "sagem_mc_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -46932,11 +49683,13 @@
     "make": "GasGas",
     "brand": "gasgas",
     "models": [
+     "EC 250",
+     "EC 300",
      "FSE 400 / 450",
      "FSR 450 / EC 450",
      "Pampera 450"
     ],
-    "model_count": 3,
+    "model_count": 5,
     "profiles": [
      {
       "profile": "15p",
@@ -47059,6 +49812,76 @@
        "status": "blocked",
        "reason": "Source-tool analysis recovered the 15x handshake, request builders and decoded-buffer checksum. Per-variant applicability, physical geometry and full error/programming behavior remain open; physical memory access is not implemented."
       }
+     },
+     {
+      "profile": "continental_m3c_tpi_offline",
+      "family": "Continental-M3C-TPI",
+      "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "continental_m3c_tpi_offline",
+         "region": "flash",
+         "contract_sha256": "a0258ee4c50f6779b02a0f34e02cf009b0a9bf29b3cfafa2e759d49d86b03eec",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -47075,7 +49898,14 @@
     "model_count_named_by_a_definition": 0,
     "models_covered_by_applicability": [],
     "ecu_families": null,
-    "blocked_families": []
+    "blocked_families": [
+     {
+      "family": "Continental-M3C-TPI",
+      "profile": "continental_m3c_tpi_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Gilera",
@@ -48969,10 +51799,14 @@
     "make": "Husqvarna",
     "brand": "husqvarna",
     "models": [
+     "701 Enduro",
+     "701 Supermoto",
      "Nuda 900",
-     "TE / TC / SMR 250-510 (MBC1)"
+     "TE / TC / SMR 250-510 (MBC1)",
+     "TE 250i",
+     "TE 300i"
     ],
-    "model_count": 2,
+    "model_count": 6,
     "profiles": [
      {
       "profile": "mbc1",
@@ -49060,6 +51894,146 @@
        "status": "unavailable",
        "reason": "no checksum path exists, so an edited image could not be certified"
       }
+     },
+     {
+      "profile": "continental_m3c_tpi_offline",
+      "family": "Continental-M3C-TPI",
+      "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "continental_m3c_tpi_offline",
+         "region": "flash",
+         "contract_sha256": "a0258ee4c50f6779b02a0f34e02cf009b0a9bf29b3cfafa2e759d49d86b03eec",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "ktm_keihin_offline",
+      "family": "KTM-Keihin-TuneECU",
+      "display_name": "KTM / Husqvarna Keihin TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "ktm_keihin_offline",
+         "region": "flash",
+         "contract_sha256": "5a6db10de84c845a4efecc48a6d3917d22b3ad3c9f411860e2f13aa1cf4a0d73",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -49082,14 +52056,39 @@
       "profile": "mbc1",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "Continental-M3C-TPI",
+      "profile": "continental_m3c_tpi_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "KTM-Keihin-TuneECU",
+      "profile": "ktm_keihin_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
    {
     "make": "KTM",
     "brand": "ktm",
-    "models": [],
-    "model_count": 0,
+    "models": [
+     "1190 RC8",
+     "1190 RC8 R",
+     "250 EXC TPI",
+     "250 XC-W TPI",
+     "300 EXC TPI",
+     "300 XC-W TPI",
+     "690 Duke",
+     "690 Enduro / Enduro R",
+     "690 SMC",
+     "990 Adventure / S / R",
+     "990 Super Duke / R",
+     "990 Supermoto / SMT / SMR"
+    ],
+    "model_count": 12,
     "profiles": [
      {
       "profile": "kmsk16_kline_research",
@@ -49160,6 +52159,146 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "continental_m3c_tpi_offline",
+      "family": "Continental-M3C-TPI",
+      "display_name": "Continental M3C MC9S12XET256 256 KiB TPI (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "continental_m3c_tpi_offline",
+         "region": "flash",
+         "contract_sha256": "a0258ee4c50f6779b02a0f34e02cf009b0a9bf29b3cfafa2e759d49d86b03eec",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "ktm_keihin_offline",
+      "family": "KTM-Keihin-TuneECU",
+      "display_name": "KTM / Husqvarna Keihin TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "ktm_keihin_offline",
+         "region": "flash",
+         "contract_sha256": "5a6db10de84c845a4efecc48a6d3917d22b3ad3c9f411860e2f13aa1cf4a0d73",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -49176,6 +52315,18 @@
      {
       "family": "Keihin KMSK16 K-Line (research)",
       "profile": "kmsk16_kline_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Continental-M3C-TPI",
+      "profile": "continental_m3c_tpi_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "KTM-Keihin-TuneECU",
+      "profile": "ktm_keihin_offline",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
@@ -50269,6 +53420,104 @@
     "models_covered_by_applicability": [],
     "ecu_families": null,
     "blocked_families": []
+   },
+   {
+    "make": "Mash",
+    "brand": "mash",
+    "models": [
+     "Black Seven 125 (Euro 4)"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "delphi_mt05_kline_research",
+      "family": "Delphi MT05/MT05.2 K-Line KWP2000 (research)",
+      "display_name": "Delphi MT05 K-Line (candidate)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "delphi_mt05_kline_research",
+         "region": "flash",
+         "contract_sha256": "817b23c7d285131027680b6d132d57025e268e9210726ebfe1ce8d867433e370",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "No memory access; seed/key fact cited only, not implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Delphi MT05/MT05.2 K-Line KWP2000 (research)",
+      "profile": "delphi_mt05_kline_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
    },
    {
     "make": "Moto Guzzi",
@@ -52325,19 +55574,24 @@
      "Bandit 1250",
      "Bandit 650",
      "GSX-R1000",
+     "GSX-R1000 (M7)",
+     "GSX-R1000R (M7)",
      "GSX-R1300 Hayabusa",
      "GSX-R600",
      "GSX-R750",
      "GSX-S1000",
      "GSX-S750",
+     "GSX1300BK B-King",
      "GSX1300R Hayabusa",
+     "GSX1300R Hayabusa (Gen 1)",
+     "GSX1300R Hayabusa (Gen 3)",
      "SV650",
      "SV650AK7",
      "V-Strom DL1000",
      "V-Strom DL650",
      "V-Strom DL650XAL7"
     ],
-    "model_count": 14,
+    "model_count": 19,
     "profiles": [
      {
       "profile": "suzuki_gsxr1000_2004",
@@ -52918,6 +56172,216 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "suzuki_denso_sh_offline",
+      "family": "Suzuki-Denso-SH",
+      "display_name": "Suzuki Denso SH7052/SH7055 256 KiB (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_denso_sh_offline",
+         "region": "flash",
+         "contract_sha256": "468f4807ba257f4aa11a7dc82c6d0b139e6d2c52327c458c574d1b58ed28512b",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_denso_m32r_offline",
+      "family": "Suzuki-Denso-M32R",
+      "display_name": "Suzuki Denso M32R 1 MiB (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_denso_m32r_offline",
+         "region": "flash",
+         "contract_sha256": "1e955f02e9694c54ac0a13d18e931095dcdefae2144f6a5f5457583674716b5f",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "suzuki_denso_rh850_offline",
+      "family": "Suzuki-Denso-RH850",
+      "display_name": "Suzuki Denso RH850 R7F701201 2 MiB (offline tuning only)",
+      "transport": "can",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "suzuki_denso_rh850_offline",
+         "region": "flash",
+         "contract_sha256": "9aa6b12dafb8d352490f9647f3fbb6a89c445a7f84f121221d48ed862712ff52",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -52976,6 +56440,24 @@
       "profile": "suzuki_hayabusa_gen2_research",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki-Denso-SH",
+      "profile": "suzuki_denso_sh_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki-Denso-M32R",
+      "profile": "suzuki_denso_m32r_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Suzuki-Denso-RH850",
+      "profile": "suzuki_denso_rh850_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -52984,9 +56466,24 @@
     "brand": "triumph",
     "models": [
      "Bonneville 865 EFI",
-     "Daytona 675"
+     "Bonneville T100 / SE (EFI)",
+     "Daytona 675",
+     "Daytona 955i",
+     "Rocket III",
+     "Scrambler 900 (EFI)",
+     "Speed Four",
+     "Speed Triple 1050",
+     "Speed Triple 955i",
+     "Sprint ST 1050",
+     "Sprint ST 955i",
+     "Street Triple 675",
+     "TT600",
+     "Thruxton 900 (EFI)",
+     "Tiger 1050",
+     "Tiger 800 / XC",
+     "Tiger 955i"
     ],
-    "model_count": 2,
+    "model_count": 17,
     "profiles": [
      {
       "profile": "triumph_bonneville_865_2009",
@@ -53197,6 +56694,146 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "triumph_keihin_offline",
+      "family": "Triumph-Keihin-TuneECU",
+      "display_name": "Triumph Keihin TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "triumph_keihin_offline",
+         "region": "flash",
+         "contract_sha256": "b08f1e3de16d8d6ab18265cad755505ff1b898486ff10a462a2bc5581861939f",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "sagem_mc_offline",
+      "family": "Sagem-MC1000-MC2000",
+      "display_name": "Sagem MC1000 / MC2000 TuneECU .hex (offline tuning only)",
+      "transport": "kline",
+      "confidence": "inferred",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "sagem_mc_offline",
+         "region": "flash",
+         "contract_sha256": "81f4cfa264591932b621d897a650ac6e62c396233b9fdc0b60a2a8df55c4559d",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "Default physical 5AM readback skips four blocks; incomplete readback is not verified success.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -53225,6 +56862,18 @@
      {
       "family": "2012 Triumph Daytona 675 Keihin (source-reported)",
       "profile": "triumph_daytona_675_2012",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Triumph-Keihin-TuneECU",
+      "profile": "triumph_keihin_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Sagem-MC1000-MC2000",
+      "profile": "sagem_mc_offline",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
@@ -53636,7 +57285,7 @@
    }
   ],
   "summary": {
-   "makes": 21,
+   "makes": 23,
    "tunable_offline": 14,
    "tunable_makes": [
     "Aprilia",
@@ -53677,9 +57326,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 47,
+   "profiles": 56,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 313,
+   "models_routed_to_an_editable_family": 320,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -53728,6 +57377,264 @@
     }
    ]
   },
+  "container_editors": [
+   {
+    "id": "triumph-keihin-hex",
+    "kind": "container",
+    "make": "Triumph",
+    "label": "Triumph Keihin (TuneECU .hex)",
+    "profiles": [],
+    "format": "TuneECU 2.5.x .hex (encrypted sparse container, hdr[0]=103)",
+    "checksum_family": "triumph_keihin_hex",
+    "editable_map_ids": 543,
+    "editable_eaddr_rows": [
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     30,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39
+    ],
+    "bundled_binary_verified_rows": [
+     25
+    ],
+    "bundled_binary": "guzzionboard/xdfs/triumph/20207Map.hex",
+    "xdf_export": true,
+    "cli": "python -m guzzionboard triumph-hex",
+    "api": "POST /api/tools/triumph-hex",
+    "doc": "docs/TRIUMPH_KEIHIN_HEX.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only for 543 of 545 Triumph Keihin (hdr[0]=103) map IDs across 22 eAddr rows (165 valid_mod=0 in 0x50000..0x60000, 51 valid_mod=0 in 0x30000..0x40000, and 327 ValidMod != 0 in 0x50000..0x60000 incl. 2012 Daytona 675 VIN 381275-564947 eAddr[27] valid_mod=3, Street Triple, Speed Triple 1050, Tiger 800, Sprint GT, Rocket III, Daytona 600/650, and parallel twins). Only eAddr[25] (23 IDs, e.g. 20207Map.hex) is verified against a bundled binary; the remaining 21 rows (520 IDs) are synthetic-verified only. Refuses 20256Map (0x02561954), eAddr[29] (1 ID), KTM hdr[0]=97, Sagem, and Walbro."
+   },
+   {
+    "id": "continental-m3c-tpi",
+    "kind": "gated-flat-flash",
+    "make": "KTM",
+    "makes": [
+     "KTM",
+     "Husqvarna",
+     "GasGas"
+    ],
+    "label": "Continental M3C (250/300 TPI 2020-2023)",
+    "profiles": [],
+    "format": "256 KiB MC9S12XET256 flat P-Flash .bin (4-layer gated)",
+    "checksum_family": "continental_m3c",
+    "editable_map_ids": 8,
+    "verified_calibration_ids": [
+     "KM557EU2025001",
+     "KM557EU2025002",
+     "KM557EU2125101",
+     "KM557EU2125102",
+     "KM557EU2125103",
+     "KM557EU2125104",
+     "KM555EU2125101",
+     "KM555EU2125103"
+    ],
+    "editable_maps": [
+     "fuel_1",
+     "fuel_2",
+     "ignition_1",
+     "ignition_2",
+     "oil"
+    ],
+    "scope_summary": "8 calibration IDs, 5 maps",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard m3c-tpi",
+    "api": "POST /api/tools/m3c-tpi",
+    "doc": "docs/M3C_TPI_OFFLINE.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only for the 8 exact 2020-2023 250/300 TPI calibration IDs (2020 APP_CRC 0x5196, 2021+ APP_CRC 0xD52F) across 5 verified maps (fuel_1, fuel_2, ignition_1, ignition_2, oil), all below 0xAE62. Derived clean-room from hardlinetek/OpenM3C@9d175f65 (no license declared; no firmware blobs, no flashing code, no static seed/key read). No real 256 KiB dump is bundled; tested with synthetic images only."
+   },
+   {
+    "id": "suzuki-denso-m32r",
+    "kind": "descriptor-backed-flash",
+    "make": "Suzuki",
+    "makes": [
+     "Suzuki"
+    ],
+    "label": "Suzuki Denso M32R 1 MiB (Hayabusa Gen 2 / B-King / GSX-R K7-L1+)",
+    "profiles": [
+     "suzuki_hayabusa_gen2_research"
+    ],
+    "format": "1 MiB Renesas M32R flat P-Flash .bin (ECU ID at 0xFFFF0)",
+    "checksum_family": "suzuki_denso_m32r",
+    "editable_map_ids": 24,
+    "checksum_only_ids": [
+     "DJ65SE10",
+     "DJ64SE00"
+    ],
+    "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 174-282 map slots",
+    "bundled_binary": "docs/STOCK ECU OPEN.bin",
+    "xdf_export": true,
+    "cli": "python -m guzzionboard suzuki-denso",
+    "api": "POST /api/tools/suzuki-denso",
+    "doc": "docs/SUZUKI_DENSO_M32R.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later). Only DJ18SE11 (Hayabusa Gen 2 US) has bundled real binaries in this repo (docs/STOCK ECU OPEN.bin and Boost map ON Legacy.bin); 19 sibling B-King / GSX-R600/750/1000 IDs (incl. DJ65SE00 with M32R ld24-verified +0x14 pointer shift) were checked against upstream samples (not redistributed here), and 4 DJ18SE* IDs are source-only. Every Denso descriptor pointer, cell width, and monotonic axis is verified at runtime. No binary code patches or emission opcodes; Gen 2 scalars only."
+   },
+   {
+    "id": "suzuki-denso-sh",
+    "kind": "descriptor-backed-flash",
+    "make": "Suzuki",
+    "makes": [
+     "Suzuki"
+    ],
+    "label": "Suzuki Denso SH7052/SH7055 256 KiB (Hayabusa Gen 1 2002-2007)",
+    "profiles": [],
+    "format": "256 KiB Renesas SuperH flat P-Flash .bin (ECU ID at 0x3FFF0)",
+    "checksum_family": "suzuki_denso_sh",
+    "editable_map_ids": 2,
+    "checksum_only_ids": [
+     "D47ASE02"
+    ],
+    "scope_summary": "2 ECU IDs (BB34BB51 EU, BB34BB35 US), 49 map descriptors + 14 scalars; D47ASE02 checksum-only",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard suzuki-denso-sh",
+    "api": "POST /api/tools/suzuki-denso-sh",
+    "doc": "docs/SUZUKI_DENSO_SH.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 (GPL-3.0-or-later). No 256 KiB binaries are bundled in this repo; unit tests use synthetic fixtures. Whole-image BE16 sum == 0x5AA5 at 0x3FFF8 is verified directly in SH-2 ROM machine code (upstream BusaECUeditor omits Gen 1 checksum updates). Reads addresses from ROM descriptors, avoiding upstream G1/Fuelmap.vb:454 (&H2DA6C vs 0x2DAC6) and touches 1 byte at 0x29586 for fuel_cut_mode (preserving 0x29587). D47ASE02 (32920-41G00) is checksum-only plus unlabeled descriptor summary. No opcode/bypass patches, binary patches, or 1999-2001 16-bit ECUs."
+   },
+   {
+    "id": "suzuki-denso-rh850",
+    "kind": "descriptor-backed-flash",
+    "make": "Suzuki",
+    "makes": [
+     "Suzuki"
+    ],
+    "label": "Suzuki Denso RH850 R7F701201 (Hayabusa Gen 3; GSX-R1000 M7 checksum-only)",
+    "profiles": [
+     "suzuki_denso_rh850_offline"
+    ],
+    "format": "2 MiB (0x200000) raw P-Flash .bin (Renesas RH850/E1L R7F701201)",
+    "checksum_family": "suzuki_denso_rh850",
+    "editable_map_ids": 3,
+    "scope_summary": "3 editable Hayabusa Gen 3 IDs (5JCZSJ10/JB0/NC0; 43 active maps + 8 rev limiters); 4 GSX-R1000/R M7 IDs (8J16ST01/11/21/30) checksum-only + 791 inline descriptors",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard suzuki-denso-rh850",
+    "api": "POST /api/tools/suzuki-denso-rh850",
+    "doc": "docs/SUZUKI_DENSO_RH850.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from Gen3-hayabusa-bin-xdf@7fb2e500 (MIT) and verified on 7 plaintext external 2 MiB dumps (none bundled; bundled docs/Hayabusa gen 3 stock.bin 5JCXSJ10 has scrambled lower flash and is refused). Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE), Field 3a sum32le == 0x5AA5A55A (@0x1FFEF8, confirmed in FUN_ram_000279b4), and Field 3b sum32be == 0x5AA55AA5 (@0x1FFEFC) verify 7/7. OBD-II CVN constant 0x1FFED4 is preserved untouched. Bootloader 0x00000..0x0FFFF is unread (0xFF), so extra bootloader checks cannot be ruled out. No DTC-mask, emissions, speed-limiter, or code-region edits."
+   },
+   {
+    "id": "ktm-keihin-hex",
+    "kind": "container",
+    "make": "KTM",
+    "makes": [
+     "KTM",
+     "Husqvarna"
+    ],
+    "label": "KTM Keihin (LC8 990/1190 RC8, LC4 690 FI & EP, HV16)",
+    "profiles": [],
+    "format": "TuneECU 2.5.x .hex container (hdr[0]=97, 64/128 KiB cal window)",
+    "checksum_family": "ktm_keihin_hex",
+    "editable_map_ids": 37,
+    "scope_summary": "37 mType IDs across 12 eAddr rows (28 FI + 9 EP, valid_mod=0)",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard ktm-hex",
+    "api": "POST /api/tools/ktm-hex",
+    "doc": "docs/KTM_KEIHIN_HEX.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 (GPL-3.0). Reuses the TuneECU XOR/CBC codec and BE16 MapChecksum math cross-checked on bundled Triumph 20207Map.hex, while no real KTM .hex binary is bundled (all 37 KTM IDs verified on synthetic fixtures only; live_binary_verified=false). Covers 0x30000..0x40000 (11 eAddr rows) and 0x60000..0x80000 (eAddr[45], 2011+ 1190 RC8 R, including 4x mirrored u8 second throttle). Preserves header[4:20] verbatim (ASCII map ID). No emissions-device disable toggles (eAddr[33..38]) or K-Line flashing."
+   },
+   {
+    "id": "sagem-tuneecu-hex",
+    "kind": "container",
+    "make": "Triumph",
+    "makes": [
+     "Triumph",
+     "Aprilia",
+     "Benelli"
+    ],
+    "label": "Sagem MC1000/MC2000 (Triumph 885/955/TT600/Speed Four, Aprilia ETV/RST1000, Benelli Tornado 900)",
+    "profiles": [],
+    "format": "TuneECU 2.5.x .hex container (hdr[0]=100, 32 KiB cal window 0x08000..0x10000)",
+    "checksum_family": "sagem_tuneecu_hex",
+    "editable_map_ids": 100,
+    "scope_summary": "100 mType IDs across 13 eAddr rows (61 Triumph triple, 8 Triumph four, 19 Aprilia, 12 Benelli; valid_mod=0)",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard sagem-hex",
+    "api": "POST /api/tools/sagem-hex",
+    "doc": "docs/SAGEM_TUNEECU_HEX.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 (GPL-3.0). Reuses the TuneECU XOR/CBC codec and b\"nfo\" framing cross-checked on bundled Triumph 20207Map.hex, while no real Sagem .hex binary is bundled (all 100 Sagem IDs verified on synthetic fixtures only; live_binary_verified=false). 2D tables are column-major and multi-byte words are little-endian. Verifies header[24:28] against mType seed p6 and the 0x6000..0x7FFF low-firmware byte sum; repairs only header[14:16] and the 8-byte dual u32le trailer. Note: Aprilia ETV Caponord 1000 and RST Futura 1000 remain catalog-inferred as 16m pending verification on real hardware. No emissions-device disable toggles (eAddr[33..34]) or K-Line flashing."
+   },
+   {
+    "id": "delphi-mt05-2",
+    "kind": "gated-flat-flash",
+    "make": "Mash",
+    "makes": [
+     "Mash"
+    ],
+    "label": "Delphi MT05.2 (256 KiB XC164CS; ht007r1504 / D000101 mapped, generic checksum)",
+    "profiles": [
+     "delphi_mt05_kline_research"
+    ],
+    "format": "256 KiB Infineon XC164CS raw flash .bin (128-slot JMPS gated)",
+    "checksum_family": "delphi_mt05_2",
+    "editable_map_ids": 1,
+    "scope_summary": "1 mapped firmware (ht007r1504 / D000101, 10 tables: 1x 9x9 candidate VE/load + 9 provisional 1D curves); 3-block checksum verify & cal-only repair for 256 KiB XC164CS MT05.2",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard delphi-mt05",
+    "api": "POST /api/tools/delphi-mt05",
+    "doc": "docs/DELPHI_MT05_2_OFFLINE.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from Njavris/m05.2@e71e2432 (MIT for original analysis/docs/tools; NOTICE excludes vendor dumps and derived tables; no vendor binary bundled). Verified against 4 real Mash Black Seven 125 Euro 4 (2018) read dumps (boot 0xEE88, cal 0x8D79, app 0x25C2); unflashed (upstream ecu_tool marks calibration writing experimental). Fixes upstream ecu_tool main.c:208 app-length bug (0x34FFC excluding 0x3FFFC magic instead of 0x34FFE). Repair updates only 0x0AFFE and refuses corrupt boot/app or 0xAA00 bypass magic. Table editing and XDF export require matching ht007r1504/D000101/28097344 IDs and self-describing headers; unmapped MT05.2 builds are checksum-only. 9 curves and axis bindings are provisional (raw counts / 0-based indices). Refuses 128 KiB XC164CM MT05, MT05.3 CAN, and Harley-Davidson Delphi CAN (MC9S12XEP768). Adaptation log 0x04000..0x04D00 is preserved verbatim; no seed/key unlock or K-Line/CAN flashing."
+   },
+   {
+    "id": "walbro-tuneecu-hex",
+    "kind": "container",
+    "make": "Benelli",
+    "makes": [
+     "Benelli"
+    ],
+    "label": "Walbro ECUA-1 (Benelli TnT/Tornado/Tre-K/R160 1130 & TnT/Tre-K 899)",
+    "profiles": [],
+    "format": "TuneECU 2.5.x .hex container (hdr[0]=104, 64 KiB cal window 0x10000..0x20000)",
+    "checksum_family": "walbro_tuneecu_hex",
+    "editable_map_ids": 34,
+    "scope_summary": "34 mType IDs across 6 eAddr rows 55..60 and 7 eBloc layouts 60..66 (28 dual-map 1130 + 6 single-map 899; valid_mod=0)",
+    "bundled_binary": null,
+    "xdf_export": true,
+    "cli": "python -m guzzionboard walbro-hex",
+    "api": "POST /api/tools/walbro-hex",
+    "doc": "docs/WALBRO_ECUA_TUNEECU_HEX.md",
+    "flash_supported": false,
+    "hardware_tested": false,
+    "caveat": "Offline only; derived clean-room from AGroupOfBears/OpenShimFTDI@998e2f01 (GPL-3.0). Reuses the TuneECU XOR/CBC codec and b\"nfo\" framing cross-checked on bundled Triumph 20207Map.hex, while no real Walbro .hex binary is bundled (all 34 Walbro IDs verified on synthetic fixtures only; live_binary_verified=false). 2D tables (32x16: F0/I0, plus F1/I1 when has_map1) are column-major and multi-byte words are big-endian. Preserves header[0:28] verbatim (typT >= 80 does not write header[14:16]) and repairs only the 8-byte dual u32le trailer (cal_end split primary; cal_base accepted). The synthesized BE16 0x1FFFE flash calibration checksum is computed and reported only (not stored in .hex; TuneECU appends it at 0x1FFE0 during flashing). Fixes upstream IMap.cs:1427 Map 1 fan-off hysteresis read. No O2-sensor disable switches (eAddr[35..36]), seed/key, or K-Line flashing."
+   }
+  ],
   "note": "Offline editing does not guarantee checksum repair for a specific image. A model routed to an editable family is not necessarily a model a definition names: 'models_named_by_a_definition' is the smaller, honest count of bikes with a table to open. 'models_covered_by_applicability' is the weaker tier: a definition whose own description says it fits the bike, without being calibrated to it. Flash is blocked by default where the catalog write gate is closed; reviewed source eligibility is reported separately and does not require a local bench test. nothing in this report authorizes a write to an ECU."
  }
 }

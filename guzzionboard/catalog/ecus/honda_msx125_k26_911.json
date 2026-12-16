@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "inferred",
   "years": "2013-2015",
-  "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C calibration read, checksum at 0x0000) for first-generation MSX125 / Grom. Offline image build accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
+  "notes": "HondaECU identifies 38770-K26-911 and 38770-K26-931 (48 KiB M16C/R8C calibration read) for first-generation MSX125 / Grom. Offline build updates 0x7600 (preceding 'KWWM404 \\u0000\\u0000' and 16 bytes before the 0x7610 RPM table, inferred from the K26-911/931 factory diff 0x54->0x09 rather than a flashed-ECU test; 0x0000 is the M16C vector table and 0xBFF8 is inside the fixed interrupt vector table). Accepts only the pinned adapted XDF and exact 911/931 stock SHA-256 digests.",
   "session": {
     "protocol": "offline-tuning-only",
     "physical_supported": false,

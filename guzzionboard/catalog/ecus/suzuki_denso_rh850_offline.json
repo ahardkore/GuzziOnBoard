@@ -1,0 +1,33 @@
+{
+  "id": "suzuki_denso_rh850_offline",
+  "family": "Suzuki-Denso-RH850",
+  "display_name": "Suzuki Denso RH850 R7F701201 2 MiB (offline tuning only)",
+  "transport": "can",
+  "confidence": "inferred",
+  "years": "2021-2027",
+  "notes": "Offline descriptor-backed editor via `suzuki-denso-rh850` / `POST /api/tools/suzuki-denso-rh850` (docs/SUZUKI_DENSO_RH850.md). Editable for plaintext Hayabusa Gen 3 `5JCZSJ10`, `5JCZSJB0`, and `5JCZSNC0` (43 active maps + 8 rev-limiter scalars). Checksum-only + 791 inline LE descriptors for GSX-R1000/R M7 `8J16ST01`/`11`/`21`/`30` (`32990-48L00..30`). Repairs Field 1 CRC-16/CCITT-FALSE (@0x1FFAFE) and Field 3 sum32le/be (@0x1FFEF8..0x1FFEFF); preserves OBD-II CVN constant 0x1FFED4 untouched; refuses scrambled lower-flash reads (e.g. bundled `docs/Hayabusa gen 3 stock.bin` `5JCXSJ10`). Bootloader 0x00000..0x0FFFF is unread (0xFF); hardware_tested=false.",
+  "session": {
+    "protocol": "offline-tuning-only",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
+    "simulator_supported": false
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Offline editor profile only (flash_ready=false, hardware_tested=false). No ECU diagnostic, read, or programming session is implemented.",
+    "image_size": 2097152
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/clintchipley21-ui/Gen3-hayabusa-bin-xdf/tree/7fb2e500ba7c50b06e09b7294e5f9025667688bf (MIT)",
+    "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT)",
+    "docs/SUZUKI_DENSO_RH850.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

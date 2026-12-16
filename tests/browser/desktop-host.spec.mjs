@@ -287,12 +287,13 @@ test('garage motorcycle search runs brand, then year, then that year\'s models',
   expect(fieldOrder).toEqual(['makeSelect', 'yearSelect', 'modelSelect']);
   await expect(page.locator('#modelSelect')).toBeDisabled();
 
-  // A brand only offers years it has models for: Triumph has 2009 and 2012
-  // entries, with no catalogued model for 2010/2011.
+  // A brand only offers years it has models for: Triumph spans 1999–2017 with
+  // no catalogued model for 1998 or 2018.
   await page.selectOption('#makeSelect', 'Triumph');
   const triumphYears = await page.locator('#yearSelect option').allTextContents();
   expect(triumphYears).toContain('2012');
-  expect(triumphYears).not.toContain('2010');
+  expect(triumphYears).not.toContain('1998');
+  expect(triumphYears).not.toContain('2018');
   await expect(page.locator('#modelSelect')).toBeDisabled();
 
   // Choosing the year offers only that year's models for the brand.

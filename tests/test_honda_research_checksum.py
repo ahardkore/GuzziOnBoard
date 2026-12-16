@@ -219,21 +219,148 @@ def test_an_unidentified_size_is_never_repaired():
     assert cs.repair_honda_keihin(bytes(odd)) == bytes(odd)
 
 
+def _make_honda_image(size: int) -> tuple[bytearray, int]:
+    """Build a minimal synthetic Honda image matching structural layout rules."""
+    img = bytearray(b'\xFF' * size)
+    if size == 0x0C000:
+        img[0x100:0x104] = b'\x11\x22\x33\x44'
+        img[0x7601:0x760B] = b'KWWM404 \x00\x00'
+        return img, 0x7600
+    if size == 0x10000:
+        img[0x0001:0x000B] = b'K03S203 \x00\x00'
+        img[0x100:0x104] = b'\x11\x22\x33\x44'
+        return img, 0x0000
+    if size == 0x80000:
+        img[0:3] = b'MKH'
+        return img, size - 8
+    if size == 0xC0000:
+        img[size - 0x80:size - 0x7D] = b'KN6'
+        img[0x10100:0x10104] = b'\x01\x02\x03\x04'
+        return img, size - 8
+    img[0x100:0x106] = b'MIKRTH'
+    if size == 0x100000:
+        img[0x80100:0x80104] = b'\x01\x02\x03\x04'  # populated upper 512 KiB
+        img[-4:] = b'\xAA' * 4
+    return img, size - 8
+
+
 def test_the_rule_verifies_and_repairs_every_size_it_claims():
     from guzzionboard import ecu_image_checksums as cs
 
-    for size in cs.HONDA_IMAGE_SCOPES:
-        img = bytearray(size)
-        if size == 0x80000:
-            img[0:3] = b'MKH'                    # the documented model marker
-        elif size in cs.HONDA_IDENTITY_SIZES:
-            img[0x100:0x106] = b'MIKRTH'         # required where sizes collide
+    for size in (*cs.HONDA_IMAGE_SCOPES, 0x100000):
+        img, expected_off = _make_honda_image(size)
         r = cs.verify_honda_keihin(bytes(img))
         assert r is not None, hex(size)
+        assert r['checksum_offset'] == expected_off, (hex(size), hex(r['checksum_offset']))
         if not r['ok']:
             fixed = cs.repair_honda_keihin(bytes(img))
-            assert cs.verify_honda_keihin(fixed)['ok'], hex(size)
-            assert sum(1 for a, b in zip(img, fixed) if a != b) == 1
+            rf = cs.verify_honda_keihin(fixed)
+            assert rf is not None and rf['ok'], hex(size)
+            assert [i for i, (a, b) in enumerate(zip(img, fixed)) if a != b] == [expected_off]
+
+
+def test_blank_unmarkered_and_unmatched_tails_are_refused():
+    from guzzionboard import ecu_image_checksums as cs
+
+    for size in (*cs.HONDA_IMAGE_SCOPES, 0x100000):
+        for fill in (0x00, 0xFF):
+            blank = bytes([fill]) * size
+            assert cs.verify_honda_keihin(blank) is None, (hex(size), fill)
+            assert cs.repair_honda_keihin(blank) == blank
+
+    # 768 KiB without KN6 marker at end-0x80 is refused.
+    no_kn6 = bytearray(b'\xFF' * 0xC0000)
+    no_kn6[0x10100] = 0x42
+    assert cs.verify_honda_keihin(bytes(no_kn6)) is None
+    assert cs.repair_honda_keihin(bytes(no_kn6)) == bytes(no_kn6)
+
+    # 256 KiB / 1 MiB with MIKRTH but zeroed (non-0xFF) tail is refused.
+    for size in (0x40000, 0x100000):
+        zero_tail = bytearray(size)
+        zero_tail[0x100:0x106] = b'MIKRTH'
+        assert cs.verify_honda_keihin(bytes(zero_tail)) is None
+        assert cs.repair_honda_keihin(bytes(zero_tail)) == bytes(zero_tail)
+
+    # 48 KiB with live vector tail and no 0x7601 Keihin header is never edited.
+    vec = bytearray(b'\xFF' * 0x0C000)
+    vec[0xBFF8:0xC000] = b'\x00\xe2\x00\xff\x4d\xe2\x00\x36'
+    assert cs.verify_honda_keihin(bytes(vec)) is None
+    assert cs.repair_honda_keihin(bytes(vec)) == bytes(vec)
+
+    # 64 KiB without 0x0001 Keihin header is refused even with 0xFF tail.
+    no_hdr = bytearray(b'\xFF' * 0x10000)
+    no_hdr[0x20] = 0x55
+    assert cs.verify_honda_keihin(bytes(no_hdr)) is None
+
+
+def test_non_end_8_honda_layouts_resolve_and_repair_exact_slot():
+    from guzzionboard import ecu_image_checksums as cs
+
+    # 1 MiB half-populated (upper 512 KiB all 0xFF): repairs 0x7FFF8, including cs == 0xFF.
+    half = bytearray(b'\xFF' * 0x100000)
+    half[0x100:0x106] = b'MIKRTH'
+    half[0x7FFFC:0x80000] = b'\xAA' * 4
+    half[0x7FFF8] = 0xFF
+    half[0x200] = (-sum(half) + half[0x200]) & 0xFF  # stock MGE-773 coincidence: cs == 0xFF
+    r = cs.verify_honda_keihin(bytes(half))
+    assert r and r['ok'] and r['checksum_offset'] == 0x7FFF8 and r['stored'] == 0xFF
+    edited = bytearray(half)
+    edited[0x200] ^= 0x05
+    fixed = cs.repair_honda_keihin(bytes(edited))
+    assert fixed[0xFFFF8] == 0xFF
+    assert [i for i, (a, b) in enumerate(zip(edited, fixed)) if a != b] == [0x7FFF8]
+    props = cs.proposals(bytes(half), bytes(edited))
+    assert any(p['family'] == 'honda_keihin' and p['byte_changes'][0]['offset'] == '0x7FFF8' for p in props)
+
+    # Anomalous K64-R02 tail (0x7FFF9 != 0xFF) is refused and left untouched.
+    anom = bytearray(half)
+    anom[0x7FFF9] = 0x40
+    assert cs.verify_honda_keihin(bytes(anom)) is None
+    assert cs.repair_honda_keihin(bytes(anom)) == bytes(anom)
+
+    # Early 256 KiB MEL: 0x3FFFC, including when repaired byte lands on 0xFF.
+    mel = bytearray(b'\xFF' * 0x40000)
+    mel[0x100:0x106] = b'MIKRTH'
+    mel[0x3FFDE:0x3FFE6] = b'MELA50P '
+    mel[0x3FFFC] = 0xFF
+    mel[0x200] = (-sum(mel) + mel[0x200]) & 0xFF
+    assert cs.verify_honda_keihin(bytes(mel))['checksum_offset'] == 0x3FFFC
+    mel_ed = bytearray(mel); mel_ed[0x200] ^= 0x03
+    mel_fix = cs.repair_honda_keihin(bytes(mel_ed))
+    assert [i for i, (a, b) in enumerate(zip(mel_ed, mel_fix)) if a != b] == [0x3FFFC]
+
+    # 256 KiB MGP (0x3FFF8) vs ambiguous MEE-F02 when 0x3FFE6..0x40000 is all 0xFF.
+    mgp = bytearray(b'\xFF' * 0x40000)
+    mgp[0x100:0x106] = b'MIKRTH'
+    mgp[0x3FFDE:0x3FFE6] = b'MGPA107 '
+    assert cs.verify_honda_keihin(bytes(mgp))['checksum_offset'] == 0x3FFF8
+    mee_f02 = bytearray(mgp)
+    mee_f02[0x3FFDE:0x3FFE6] = b'MEEG10B '
+    assert cs.verify_honda_keihin(bytes(mee_f02)) is None
+
+    # 256 KiB MEE-612/622: 0x3FFC2 ID -> 0x3FFE0, including cs == 0xFF.
+    mee = bytearray(b'\xFF' * 0x40000)
+    mee[0x100:0x106] = b'MIKRTH'
+    mee[0x3FFC2:0x3FFCA] = b'MEEA60C '
+    mee_fix = cs.repair_honda_keihin(bytes(mee))
+    assert [i for i, (a, b) in enumerate(zip(mee, mee_fix)) if a != b] == [0x3FFE0]
+    assert cs.verify_honda_keihin(mee_fix)['ok']
+
+    # 48 KiB K26-911/931: preserves vector tables at 0x0000 and 0xBFF8, edits 0x7600 only.
+    k26 = bytearray(b'\xFF' * 0x0C000)
+    k26[0x0000:0x0004] = b'\x00\xe2\x00\x00'
+    k26[0xBFF8:0xC000] = b'\x00\xe2\x00\xff\x4d\xe2\x00\x36'
+    k26[0x7601:0x760B] = b'KWWM404 \x00\x00'
+    k26_fix = cs.repair_honda_keihin(bytes(k26))
+    assert [i for i, (a, b) in enumerate(zip(k26, k26_fix)) if a != b] == [0x7600]
+    assert k26_fix[0x0000:0x0004] == b'\x00\xe2\x00\x00'
+    assert k26_fix[0xBFF8:0xC000] == b'\x00\xe2\x00\xff\x4d\xe2\x00\x36'
+
+
+def test_msx125_k26_911_offline_spec_uses_0x7600():
+    from guzzionboard import honda_keihin_offline as hko
+
+    assert hko.SPECS['MSX125-K26-911'].checksum_offset == 0x7600
 
 
 def test_an_edited_honda_image_builds_and_certifies_end_to_end():
@@ -251,9 +378,10 @@ def test_an_edited_honda_image_builds_and_certifies_end_to_end():
     from guzzionboard.maps import XdfFile
     from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT, build_tune
 
-    src = bytearray(0x40000)
+    src = bytearray(b'\xFF' * 0x40000)
     src[0x100:0x106] = b'MIKRTH'      # 256 KiB is shared with Bosch MSE8
     src[0x20:0x24] = bytes([10, 20, 30, 40])
+    src[-8] = 0
     src[-8] = (-sum(src)) & 0xFF
     assert cs.verify_honda_keihin(bytes(src))['ok']
     td = Path(tempfile.mkdtemp())

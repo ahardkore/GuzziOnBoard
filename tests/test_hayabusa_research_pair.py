@@ -51,6 +51,10 @@ def test_both_carry_a_denso_descriptor_table(stock, edited):
         assert len(entries) == 311
         assert sum(1 for entry in entries if entry.is_3d) == 266
         assert sum(entry.cells for entry in entries) == 204269
+    report = denso_lookup.describe(stock, position=0x530B8)
+    assert report["unordered_axes"] == 0
+    e_19 = denso_lookup.read_entry(stock, 0x53D90)
+    assert (e_19.kind, e_19.x_bits, e_19.y_bits, e_19.z_bits) == (0x19, 16, 8, 8)
 
 
 def test_the_images_name_their_own_part_numbers(stock):

@@ -116,6 +116,18 @@ def test_a_missing_trailer_is_not_treated_as_a_yamaha_image():
         img = _image(0x100000)
         img[offset] = value
         assert cs.verify_yamaha_mt(bytes(img)) is None, (offset, value)
+        with pytest.raises(ValueError, match="not a Yamaha MT image"):
+            cs.repair_yamaha_mt(bytes(img))
+
+
+def test_repair_refuses_right_size_image_without_id_or_y_marker():
+    for size in TARGETS:
+        with pytest.raises(ValueError, match="not a Yamaha MT image"):
+            cs.repair_yamaha_mt(bytes(size))
+        no_y = _image(size)
+        no_y[-12] = ord("S")
+        with pytest.raises(ValueError, match="not a Yamaha MT image"):
+            cs.repair_yamaha_mt(bytes(no_y))
 
 
 def test_the_family_is_registered_for_both_directions():

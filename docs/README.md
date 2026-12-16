@@ -47,6 +47,15 @@ snapshots at the end. Start with the first group.
 | --- | --- |
 | [XDF library](XDF_LIBRARY.md) · [TunerPro XDF gaps](TUNERPRO_GAPS.md) · [TunerPro RE agent prompt](TUNERPRO_RE_PROMPT.md) · [Checksum plugins](CHECKSUM_PLUGINS.md) | Calibration definitions, what the format surface we cover, the remaining TunerPro questions with an execution prompt, and the plugin contract |
 | [PowerTRONIC .cdat editor](POWERTRONIC_CDAT.md) | Local aftermarket file editing, inspection CLI/API, X440/X440X scope and limitations |
+| [Triumph Keihin TuneECU .hex](TRIUMPH_KEIHIN_HEX.md) | Offline container codec, `ValidMod` + 4-point checksum repair (543/545 IDs), table/scalar editing, XDF export, and limits |
+| [Continental M3C TPI (250/300)](M3C_TPI_OFFLINE.md) | Gated offline 256 KiB `.bin` editor for 8 verified 2020–2023 TPI IDs (5 maps), CRC-16/MODBUS repair, XDF export, and limits |
+| [Suzuki Denso M32R (1 MiB)](SUZUKI_DENSO_M32R.md) | Offline descriptor-backed editor for Hayabusa Gen 2 / B-King / GSX-R K7–L1+ (24 ECU IDs), `0x5AA5` checksum repair, XDF export, and limits |
+| [Suzuki Denso SH (256 KiB)](SUZUKI_DENSO_SH.md) | Offline descriptor-backed editor for Hayabusa Gen 1 2002–2007 (`BB34BB51` EU / `BB34BB35` US, 49 maps + 14 scalars), `0x3FFF8` `0x5AA5` checksum repair (`D47ASE02` checksum-only), XDF export, and limits |
+| [Suzuki Denso RH850 (2 MiB)](SUZUKI_DENSO_RH850.md) | Offline descriptor-backed editor for Hayabusa Gen 3 (`5JCZSJ10`/`JB0`/`NC0`, 43 active maps + 8 rev limiters), Field 1 CRC-16 + Field 3 sum32le/be checksum repair (`8J16ST*` GSX-R1000 M7 checksum-only, `0x1FFED4` CVN untouched), XDF export, and limits |
+| [KTM Keihin TuneECU .hex](KTM_KEIHIN_HEX.md) | Offline container editor for LC8 990/1190 RC8, LC4 690 FI & EP, and HV16 (37 `mType` IDs), `cal_end - 2` + trailer checksum repair, XDF export, and limits |
+| [Sagem MC1000/MC2000 TuneECU .hex](SAGEM_TUNEECU_HEX.md) | Offline container editor for Triumph triples/fours, Aprilia ETV/RST1000, and Benelli Tornado Tre 900 (100 `mType` IDs), `p6`-seeded `header[14:16]` + trailer checksum repair, XDF export, and limits |
+| [Delphi MT05.2 (256 KiB XC164CS)](DELPHI_MT05_2_OFFLINE.md) | Offline 3-block checksum verifier/cal-only repairer for 256 KiB XC164CS `.bin` dumps, gated 10-table editor for `ht007r1504` / `D000101` (Mash Black Seven 125), XDF export, and limits |
+| [Walbro ECUA-1 (Benelli) TuneECU .hex](WALBRO_ECUA_TUNEECU_HEX.md) | Offline container editor for Benelli TnT/Tornado/Tre-K/R160 1130 (dual-map) and 899 (single-map, 34 `mType` IDs total), dual `u32le` trailer repair + reported `0x1FFFE` flash sum, XDF export, and limits |
 | [Tuning gaps by motorcycle and ECU family](TUNING_GAPS_BY_FAMILY.md) | Catalog-wide research inventory, shared blockers and evidence priorities |
 | [Tuning per motorcycle](TUNING_PER_MOTORCYCLE.md) | What is editable per make today, which stage blocks a flash, the guided workflow, and the scriptable bench |
 | [Denso dumps to definitions](DENSO_DUMP_TO_DEFINITION.md) | The descriptor table as the one place a Denso calibration names its own tables, what a draft from it can and cannot say, and what two images of one ECU prove |

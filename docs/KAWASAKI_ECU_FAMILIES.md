@@ -51,7 +51,6 @@ What it gives you:
 ```console
 $ python3 scripts/tune_bench.py denso --image dump.bin
 lookup table at 0x2C000: 145 descriptors (67 3D, 78 2D)
-  30 of them have unordered axis breakpoints - treat those as misplaced, not as tables
   0x2CC52  2D map x17 at 0x2CC52    8b  x 32768..0
   0x2CCB4  2D map x40 at 0x2CCB4    8b  x 2048..30720
 ...
@@ -76,10 +75,14 @@ readiness report shows as `authored-only`. Every table in it:
 - carries real axis breakpoints (read back from the image), not placeholder
   labels from offset 0.
 
-Descriptors whose breakpoints are not ordered are **refused by default** — 30 of
-145 on the real Denso dump used in the tests. An unordered axis is the cheapest
-evidence that a descriptor is aligned to the wrong place, and an editable table
-at the wrong offset is exactly the failure this reader exists to prevent.
+Descriptors whose breakpoints are not ordered are **refused by default**
+(verified on a synthetic dump in `tests/test_denso_lookup.py`). An unordered
+axis is the cheapest evidence that a descriptor is aligned to the wrong place,
+and an editable table at the wrong offset is exactly the failure this reader
+exists to prevent. (On the real `32920-41G00` reference dump, all 145
+descriptors are ordered once the kind byte's 2-bit width fields
+`[5:4]=y, [3:2]=x, [1:0]=z` are decoded without swapping x and y; an earlier
+version misreported 30 valid 8-bit-axis descriptors as unordered.)
 
 ## What the repository's own research already established
 

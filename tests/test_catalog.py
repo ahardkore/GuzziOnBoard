@@ -25,9 +25,9 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 643
+    assert len(catalog.vehicles) == 690
     make = Counter(v.make for v in catalog.vehicles)
-    assert len(make) == 20, sorted(make)
+    assert len(make) == 23, sorted(make)
     assert make["Moto Guzzi"] == 84
     assert make["Harley-Davidson"] == 207
     assert make["Honda"] == 129
@@ -239,18 +239,19 @@ def test_unknown_vehicle_raises_rather_than_guessing(catalog):
 
 def test_cross_brand_makes_are_present(catalog):
     assert set(catalog.makes()) == {
-        "Aprilia", "BMW Motorrad", "Ducati", "GasGas", "Gilera",
-        "Harley-Davidson", "Honda", "Husqvarna", "Kawasaki", "Malaguti",
-        "Moto Guzzi", "Moto Morini", "Piaggio", "Royal Enfield", "Scomadi",
-        "Suzuki", "Triumph", "Vespa", "Yamaha", "Buell",
+        "Aprilia", "Benelli", "BMW Motorrad", "Buell", "Ducati", "GasGas",
+        "Gilera", "Harley-Davidson", "Honda", "Husqvarna", "Kawasaki", "KTM",
+        "Malaguti", "Mash", "Moto Guzzi", "Moto Morini", "Piaggio",
+        "Royal Enfield", "Scomadi", "Suzuki", "Triumph", "Vespa", "Yamaha",
     }
 
 
 def test_brand_year_model_selection_cascade(catalog):
     """Garage search is brand first, then year, then that year's models."""
     # Second step: a brand only offers years it has catalogued models for.
-    # Triumph has explicit 2009 and 2012 entries and nothing in between.
-    assert catalog.years("Triumph") == [2009, 2012]
+    assert catalog.years("Triumph") == list(range(1999, 2018))
+    assert catalog.years("Mash") == [2018]
+    assert catalog.years("KTM") == list(range(2005, 2016)) + list(range(2020, 2024))
     assert 2012 in catalog.years("Moto Guzzi")
     assert 2012 in catalog.years("honda")  # make matching is case-insensitive
     assert catalog.years("No Such Brand") == []

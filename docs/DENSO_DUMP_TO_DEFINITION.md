@@ -79,7 +79,9 @@ believed otherwise would be editing the wrong layer entirely.
 uploads. They are now identified from their own bytes
 (`tests/test_hayabusa_research_pair.py`):
 
-- both carry 311 descriptors at `0x530B8`, 266 of them 3-D, describing 204 269
+- both carry 311 descriptors at `0x530B8`, 266 of them 3-D (all 311 with
+  ordered axes using the 2-bit kind-byte width fields `[5:4]=y, [3:2]=x,
+  [1:0]=z`, where `01` = 8-bit and `10` = 16-bit), describing 204 269
   cells and 319 885 bytes of data reaching `0xDCE00`;
 - both carry `32920-15H1*` / `32920-15H0` at `0x7D0F6`, and public parts listings
   place those numbers on the **2008-2020 Suzuki GSX1300R Hayabusa**;

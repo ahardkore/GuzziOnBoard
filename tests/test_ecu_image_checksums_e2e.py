@@ -94,7 +94,7 @@ def test_proposals_require_valid_original_and_avoid_false_positives():
 
     # Valid Bosch MSE8 256 KiB block proposes exact 4-byte CRC repair
     mse8 = bytearray(0x40000)
-    mse8[0x3FFE0:0x3FFE8] = b"MSE8SIG!"
+    mse8[0x3FFE0:0x3FFE8] = cs.BOSCH_MSE8_FOOTER_SIG
     crc = (zlib.crc32(mse8[:0x3FFF8]) ^ 0xA18AFC77) & 0xFFFFFFFF
     mse8[0x3FFF8:0x3FFFC] = crc.to_bytes(4, "big")
     edited_mse8 = bytearray(mse8)

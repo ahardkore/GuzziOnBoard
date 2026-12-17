@@ -307,6 +307,99 @@ class KawasakiCaptureAnalyzerTests(unittest.TestCase):
         self.assertEqual(report["observations"][2]["operation"], "diagnostic_range_not_decoded")
         self.assertFalse(report["capabilities"]["opens_transport"])
 
+    def test_kds3_tpms_offsets_buttons_statuses_and_ktrc_error(self):
+        frames = [
+            can_line(0x010, bytes.fromhex("01 02 03 04 05 06 07 08")),
+            can_line(0x018, bytes.fromhex("08 00 00 00 00 00 00 00")),
+            can_line(0x050, bytes.fromhex("01 00 00 00 00 00 00 00")),
+            can_line(0x130, bytes.fromhex("D2 D2 00 01")),
+            can_line(0x221, bytes.fromhex("03 00 00 00 00 00 00 00")),
+            can_line(0x225, bytes.fromhex("02 00 00 00 00 00 00 00")),
+            can_line(0x230, bytes.fromhex("AA 00 00 00 00 00 00 00")),
+            can_line(0x695, bytes.fromhex("00 00 00 00 D2 07 D2 00")),
+            can_line(0x696, bytes.fromhex("00 00 00 00 C8 09 C8 00")),
+            can_line(0x695, bytes.fromhex("12 34 56 78 00 BE 00 FF")),
+            can_line(0x696, bytes.fromhex("00 00 00 00 00 00 00 55")),
+        ]
+        report = analyzer.analyze_text("\n".join(frames), lane="kds3-passive-can", source_ref="zggtr table 2")
+        obs = report["observations"]
+        self.assertEqual(obs[0]["candidate_key"], "wheel_speed_raw")
+        self.assertNotIn("raw_value", obs[0])
+        self.assertEqual((obs[1]["brake_depressed"], obs[1]["brake_released"]), (False, True))
+        self.assertEqual((obs[2]["candidate_key"], obs[2]["button"]), ("button", "ktrc"))
+        self.assertEqual((obs[3]["front_psi"], obs[3]["rear_psi"], obs[3]["rear_warning"]), (42.0, 42.0, True))
+        self.assertEqual(obs[4]["candidate_key"], "unlabeled_status")
+        self.assertEqual((obs[5]["low_combined"], obs[5]["high_combined"]), (False, True))
+        self.assertEqual(obs[6]["candidate_key"], "ktrc_error_raw")
+        self.assertEqual((obs[7]["side"], obs[7]["psi"], obs[7]["counter"], obs[7]["psi_repeat"]), ("front", 42.0, 7, 42.0))
+        self.assertEqual((obs[8]["side"], obs[8]["psi"], obs[8]["counter"], obs[8]["psi_repeat"]), ("rear", 40.0, 9, 40.0))
+        self.assertEqual((obs[9]["side"], obs[9]["psi"]), ("unknown", 38.0))
+        self.assertIn("sha256", obs[9]["sensor_id"])
+        self.assertNotIn("hex", obs[9]["sensor_id"])
+        self.assertEqual(obs[10]["interpretation"], "unexpected trailing byte in TPMS sensor frame")
+
+    def test_ninja7_passive_can_lane_decodes_12_ids_and_digests_ecu_id(self):
+        frames = [
+            can_line(0x050, bytes.fromhex("02")),
+            can_line(0x054, bytes.fromhex("5D 02")),
+            can_line(0x121, bytes.fromhex("00 00")),
+            can_line(0x222, bytes.fromhex("00 20")),
+            can_line(0x271, b"ML5EXH\x00\x00"),
+            can_line(0x272, b"123456"),
+            can_line(0x273, b"78901"),
+            can_line(0x280, bytes.fromhex("64 9D 11 00 45 04 00 00")),
+            can_line(0x282, bytes.fromhex("00 64")),
+            can_line(0x284, bytes.fromhex("00 05 00 00 46 50 5A")),
+            can_line(0x720, bytes.fromhex("19 00 1A 80 41 42 43 44")),
+            can_line(0x728, bytes.fromhex("0E")),
+            can_line(0x050, bytes.fromhex("01"), "TX"),
+            can_line(0x746, bytes.fromhex("02 50 80 00 00 00 00 00")),
+            can_line(0x199, bytes.fromhex("00 00")),
+            can_line(0x280, bytes.fromhex("64 9D 11")),
+        ]
+        report = analyzer.analyze_text("\n".join(frames), lane="ninja7-2024-passive-can", source_ref="kawasaki-can-hack MIT")
+        obs = report["observations"]
+        self.assertEqual(obs[0]["value"], "sport")
+        self.assertEqual((obs[1]["ev_bit_set"], obs[1]["powertrain_state_candidate"], obs[1]["drive_mode_candidate"]), (True, "ev", "eco_hybrid"))
+        self.assertTrue(obs[2]["neutral"])
+        self.assertTrue(obs[3]["key_on_candidate"])
+        self.assertEqual(obs[4]["part"], 1)
+        self.assertIn("sha256", obs[4]["value"])
+        self.assertNotIn("ascii", obs[4]["value"])
+        self.assertEqual((obs[5]["part"], obs[6]["part"]), (2, 3))
+        self.assertEqual((obs[7]["powertrain_state_candidate"], obs[7]["drive_mode_candidate"], obs[7]["gear_state_candidate"], obs[7]["engine_active_candidate"]), ("hybrid", "sport_hybrid", "neutral", True))
+        self.assertEqual(obs[8]["value"], 12.5)
+        self.assertEqual(obs[9]["temp_c_candidates"], [30, 40, 50])
+        self.assertEqual((obs[10]["iat1_c_candidate"], obs[10]["iat2_c_candidate"], obs[10]["temp3_c_candidate"], obs[10]["temp6_c_candidate"]), (25.0, 26.5, 25, 28))
+        self.assertEqual(obs[11]["heartbeat_raw"], 0x0E)
+        self.assertEqual(obs[12]["operation"], "transmitted_record_not_decoded_in_passive_lane")
+        self.assertEqual(obs[13]["operation"], "diagnostic_range_not_decoded")
+        self.assertEqual(obs[14]["operation"], "unlisted_passive_broadcast")
+        self.assertEqual(obs[15]["status"], "rejected")
+        self.assertEqual(
+            report["counts"],
+            {
+                "lines": 16,
+                "parsed_records": 16,
+                "unparsed_lines": 0,
+                "observations_retained": 16,
+                "observed": 12,
+                "ignored": 3,
+                "rejected": 1,
+                "blocked": 0,
+            },
+        )
+        sensitive = analyzer.analyze_text(can_line(0x271, b"ML5EXH\x00\x00"), lane="ninja7-2024-passive-can", source_ref="mit", include_sensitive=True)
+        self.assertEqual(sensitive["observations"][0]["value"]["ascii"], "ML5EXH")
+        ext = analyzer.analyze_text(
+            "RX EXT 050#02\nRX 800#02\nRX 18DAF111#02\nRX 18DAF111 [1] 02\nRX id=18DAF111 data=02\nRX 20000000#02\n",
+            lane="ninja7-2024-passive-can",
+            source_ref="mit",
+        )
+        self.assertEqual([o["status"] for o in ext["observations"]], ["rejected"] * 5)
+        self.assertTrue(all(o["extended"] for o in ext["observations"]))
+        self.assertEqual(ext["counts"]["unparsed_lines"], 1)
+
     def test_concours14_source_lane_keeps_broadcast_and_padded_kwp_candidates_scoped(self):
         frames = [
             can_line(0x100, bytes.fromhex("1B 58 00 00 00 00 00 00")),

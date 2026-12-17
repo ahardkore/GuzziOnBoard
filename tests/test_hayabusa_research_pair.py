@@ -30,11 +30,15 @@ EDITED_SHA256 = "b7344fd9f235fd9d55cb70b1dd3cc5ca04e8c99360e28aecbed23eae7a9898c
 
 @pytest.fixture(scope="module")
 def stock() -> bytes:
+    if not STOCK.exists():
+        pytest.skip(f"optional OEM research binary fixture absent: {STOCK.name}")
     return STOCK.read_bytes()
 
 
 @pytest.fixture(scope="module")
 def edited() -> bytes:
+    if not EDITED.exists():
+        pytest.skip(f"optional OEM research binary fixture absent: {EDITED.name}")
     return EDITED.read_bytes()
 
 

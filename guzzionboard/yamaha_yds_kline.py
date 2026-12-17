@@ -86,7 +86,7 @@ def decode_capture(frames) -> dict:
     recognized = invalid = 0
     startup = None
     last_frame = None
-    frames_out = []
+    frames_out: list[dict] = []
     for frame in frames:
         frame = bytes(frame)
         if frame and frame[0] == IMMO_START_BYTE and len(frame) > FRAME_LEN:

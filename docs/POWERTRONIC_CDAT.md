@@ -1,7 +1,8 @@
 # PowerTRONIC V4 `.cdat` inspection
 
 GuzziOnBoard can inspect local calibration files offline. This ports the format
-contract in `tests/Patchrs/01a27122-910f-739e-a5d0-68b862fb8b68.patch`
+contract from the archived `tests/Patchrs/01a27122-910f-739e-a5d0-68b862fb8b68.patch`
+(removed from the working tree after integration; preserved in prior git history)
 from REA to Python; it does not install REA's CLI, MCP server or Evidence system.
 
 ```sh

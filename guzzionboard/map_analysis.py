@@ -217,7 +217,7 @@ def analyze_fuel_log(
         "duplicate_observation": 0,
     }
     parsed: list[dict[str, float | None]] = []
-    timeline_rows: list[dict[str, float | None]] = []
+    timeline_rows: list[dict[str, float]] = []
     time_scale = 0.001 if timestamp_unit == "milliseconds" else 1.0
     original_times: list[float] = []
     state_only_rows = 0
@@ -238,12 +238,12 @@ def analyze_fuel_log(
             try:
                 xv = _number(source.get(x_channel), x_channel)
                 yv = _number(source.get(y_channel), y_channel)
-                tv = (
+                tv: float = (
                     _number(source.get(target_channel_str), target_channel_str)
                     if target_mode == "channel"
-                    else (const_target_value if target_mode == "constant" else 0.0)
+                    else (const_target_value if target_mode == "constant" and const_target_value is not None else 0.0)
                 )
-                state: dict[str, float | None] = {
+                state_row: dict[str, float] = {
                     "x": xv,
                     "y": yv,
                     "target": tv,
@@ -255,7 +255,7 @@ def analyze_fuel_log(
                 continue
             # State rows remain useful interpolation anchors even when that
             # logger tick has no valid wideband observation.
-            timeline_rows.append(state)
+            timeline_rows.append(state_row)
             original_times.append(at)
             try:
                 measured = _number(
@@ -265,7 +265,7 @@ def analyze_fuel_log(
                 skipped["invalid"] += 1
                 state_only_rows += 1
                 continue
-            parsed.append({**state, "measured": measured})
+            parsed.append({**state_row, "measured": measured})
         else:
             try:
                 xv = _number(source.get(x_channel), x_channel)
@@ -276,6 +276,7 @@ def analyze_fuel_log(
                 if target_mode == "channel":
                     tv = _number(source.get(target_channel_str), target_channel_str)
                 elif target_mode == "constant":
+                    assert const_target_value is not None
                     tv = const_target_value
                 else:
                     tv = 0.0
@@ -291,13 +292,13 @@ def analyze_fuel_log(
 
     timeline_reordered = False
     duplicate_timestamps = 0
-    timeline: list[dict[str, float | None]] = []
+    timeline: list[dict[str, float]] = []
     times: list[float] = []
     if time_channel:
         # Loggers can emit more than one state sample at the same clock tick.
         # Conflicting state points form a barrier; duplicate measured
         # observations are rejected below rather than inflating sample counts.
-        by_time = {}
+        by_time: dict[float, dict[str, float]] = {}
         for sample in timeline_rows:
             at = sample["time"]
             if at in by_time and any(
@@ -332,7 +333,7 @@ def analyze_fuel_log(
                 neighbours.append((timeline[position - 1], exact))
             if position + 1 < len(timeline):
                 neighbours.append((exact, timeline[position + 1]))
-            rates = {"x": [], "y": []}
+            rates: dict[str, list[float]] = {"x": [], "y": []}
             for before, after in neighbours:
                 delta = after["time"] - before["time"]
                 if delta <= 0 or delta > gap_s:
@@ -414,14 +415,18 @@ def analyze_fuel_log(
 
     observation_counts = Counter(sample["time"] for sample in parsed) if time_channel else {}
     rejected_times: list[float] = []
-    for sample in parsed:
-        measured = sample["measured"]
-        aligned_time = sample["time"]
-        state = sample
+    for parsed_sample in parsed:
+        measured_opt = parsed_sample["measured"]
+        assert measured_opt is not None
+        measured = measured_opt
+        aligned_time = parsed_sample["time"]
+        state: dict[str, float | None] = parsed_sample
         x_rate = y_rate = 0.0
         if time_channel:
-            aligned_time = sample["time"] - delay_s
-            if observation_counts[sample["time"]] > 1:
+            sample_time = parsed_sample["time"]
+            assert sample_time is not None
+            aligned_time = sample_time - delay_s
+            if observation_counts[sample_time] > 1:
                 rejected_times.append(aligned_time)
                 skipped["duplicate_observation"] += 1
                 continue
@@ -433,28 +438,31 @@ def analyze_fuel_log(
                 rejected_times.append(aligned_time)
                 skipped["alignment_gap"] += 1
                 continue
-            state = aligned
+            state = dict(aligned)
             x_rate, y_rate = aligned["x_rate"], aligned["y_rate"]
-        x_sample, y_sample, target = state["x"], state["y"], state["target"]
+        x_opt, y_opt, target_opt = state["x"], state["y"], state["target"]
+        assert x_opt is not None and y_opt is not None and target_opt is not None
+        x_sample, y_sample, target = x_opt, y_opt, target_opt
         if target_mode == "constant":
+            assert const_target_value is not None
             target = const_target_value
         elif target_mode == "table":
             looked_up = lookup_table_target(x_sample, y_sample)
             if looked_up is None:
-                if time_channel:
+                if aligned_time is not None:
                     rejected_times.append(aligned_time)
                 skipped["outside_axes"] += 1
                 continue
             target = looked_up
         if not (6 <= measured <= 30 and 6 <= target <= 30):
-            if time_channel:
+            if aligned_time is not None:
                 rejected_times.append(aligned_time)
             skipped["afr_out_of_range"] += 1
             continue
         col = _nearest(x_values, x_sample)
         row = _nearest(y_values, y_sample)
         if col is None or row is None:
-            if time_channel:
+            if aligned_time is not None:
                 rejected_times.append(aligned_time)
             skipped["outside_axes"] += 1
             continue
@@ -462,12 +470,12 @@ def analyze_fuel_log(
             (x_rate_limit is not None and abs(x_rate) > x_rate_limit)
             or (y_rate_limit is not None and abs(y_rate) > y_rate_limit)
         )
-        if time_channel:
+        if aligned_time is not None:
             transient = transient or not settled_window(
                 aligned_time - settle_s, aligned_time + settle_s, row, col
             )
         if transient:
-            if time_channel:
+            if aligned_time is not None:
                 rejected_times.append(aligned_time)
             skipped["transient"] += 1
             continue
@@ -480,23 +488,29 @@ def analyze_fuel_log(
     proposals = []
     for (row, col), all_samples in sorted(buckets.items()):
         samples = all_samples
-        segments = [samples]
+        segments: list[list[tuple[float, float, float, float, float | None]]] = [samples]
         if time_channel:
-            ordered = sorted(all_samples, key=lambda sample: sample[4])
+            def _sample_time(item: tuple[float, float, float, float, float | None]) -> float:
+                assert item[4] is not None
+                return item[4]
+
+            ordered = sorted(all_samples, key=_sample_time)
             segments = [[ordered[0]]]
-            for sample in ordered[1:]:
+            for entry in ordered[1:]:
                 previous = segments[-1][-1]
-                start, end = previous[4], sample[4]
+                start, end = _sample_time(previous), _sample_time(entry)
                 rejected_index = bisect_left(rejected_times, start)
                 has_rejection = (rejected_index < len(rejected_times)
                                  and rejected_times[rejected_index] <= end)
                 if has_rejection or not settled_window(start, end, row, col):
                     segments.append([])
-                segments[-1].append(sample)
+                segments[-1].append(entry)
             # Choose longest single visit, then most samples, then earliest.
             # Never combine disconnected visits to compute eligibility or AFR.
             samples = max(segments, key=lambda segment: (
-                segment[-1][4] - segment[0][4], len(segment), -segment[0][4]
+                _sample_time(segment[-1]) - _sample_time(segment[0]),
+                len(segment),
+                -_sample_time(segment[0]),
             ))
         measured_values = [sample[0] for sample in samples]
         target_values = [sample[1] for sample in samples]

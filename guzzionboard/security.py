@@ -26,6 +26,7 @@ locks people out of their own motorcycle.
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import sys
 from dataclasses import dataclass
@@ -286,8 +287,7 @@ def load_plugins(directory: str | Path = PLUGIN_DIR) -> list[Provider]:
             provider = Provider(
                 ecu_id=str(meta["ecu_id"]),
                 name=str(meta.get("name") or path.stem),
-                fn=lambda seed, _path=path, _digest=digest: _run_key_worker(
-                    _path, seed, expected_sha256=_digest),
+                fn=functools.partial(_run_key_worker, path, expected_sha256=digest),
                 verified=bool(meta.get("verified")),
                 note=str(meta.get("note") or ""),
                 source=str(path),

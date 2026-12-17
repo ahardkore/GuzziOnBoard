@@ -5,7 +5,7 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2023–2026",
-  "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor.",
+  "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
   "session": {
     "protocol": "research-only",
     "physical_supported": false,

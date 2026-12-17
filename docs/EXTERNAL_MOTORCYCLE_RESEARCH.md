@@ -954,3 +954,151 @@ offline 9600 8N1 RS485 parser, OEM PDFs excluded). Rejected
   - `mookiedog/umod4@f3de208f` (`MIT`): Aprilia Gen 1 Denso `RP58` RP2350 EPROM
     emulator (Murmur3 `0x4CF503CB` over `0x4003..0x7FFF`, 64 KiB BSON slots); no
     calibration table editor layout.
+
+### 2026-12-17 — VESC XML, TunerStudio `.msq`, and Bazzaz Z-Fi `.zfm1` offline editors
+
+- `vedderb/vesc_tool@070b1dbb48cd8ba26acae3cbf0bb217c8129bc3c` (`GPL-3.0`;
+  [LICENSES/VescTool-GPL-3.0.txt](../LICENSES/VescTool-GPL-3.0.txt)), verified
+  offline against the official 6.06 `parameters_mcconf.xml` (209 params) and
+  `parameters_appconf.xml` (119 params) plus 8 real exported XML files from
+  `DT1000101/flyboi-vesc-configs` (none bundled). Clean-room stdlib-only
+  offline `<MCConfiguration>` / `<APPConfiguration>` editor (`vesc-xml`,
+  `POST /api/tools/vesc-xml`, [VESC_XML_OFFLINE.md](VESC_XML_OFFLINE.md)) with
+  span-preserving edits, optional schema & factory baseline clamping,
+  `vescinterface.cpp` cross-field safety checks, derived e-moto metrics, and
+  offline CRC-16/XMODEM (`0x31C3` check value) packet framing helpers.
+- `rusefi/rusefi@57e686f0e732d246455c7c465178100580d9feec` (`GPL-3.0` +
+  `rusEFI#1-#3` off-road/non-aviation terms, `.msq` format check only) and
+  `noisymime/speeduino@e4a5c4b40f7a9ad12e35f8fba6adf3320c6370d6` (`GPL-2.0`,
+  `.ini` syntax cross-check only; no firmware, code, `.ini`, or tunes bundled).
+  Clean-room stdlib-only offline TunerStudio `.msq` XML editor
+  (`tunerstudio-msq`, `POST /api/tools/tunerstudio-msq`,
+  [TUNERSTUDIO_MSQ_OFFLINE.md](TUNERSTUDIO_MSQ_OFFLINE.md)) covering
+  MicroSquirt, MegaSquirt, Speeduino, and rusEFI. Verified offline against
+  `rusefi/rusefi` `26october.msq` (246 KiB, `ISO-8859-1`, 5 pages, 2,034
+  constants; 0-byte-delta single-cell edit) and `speeduino/reference/speeduino.ini`
+  (821 constants, 15 pages).
+- `HarpPDX/zfismooth@d7964759e9d222a178585f0d699fcd9ce43be596` (`MIT`;
+  [LICENSES/zfismooth-MIT.txt](../LICENSES/zfismooth-MIT.txt)). Clean-room
+  stdlib-only offline Bazzaz Z-Fi 516-byte `.zfm1` fuel map editor (`bazzaz-zfm`,
+  `POST /api/tools/bazzaz-zfm`, [BAZZAZ_ZFM_OFFLINE.md](BAZZAZ_ZFM_OFFLINE.md)).
+  Verified offline against both real 516-byte `.zfm1` maps in the upstream repo
+  (differing in 280 grid cells + 14 label bytes with identical 15-byte header,
+  36 zero row separators, and 6-byte trailer flags, confirming no in-file
+  checksum; neither file bundled).
+- **Also checked / rejected (not implemented):**
+  - `sodove/kelly-connect-oss`: non-commercial license restriction (forbids
+    selling the software; incompatible with `AGPL-3.0-only`).
+  - `sirisakboy/2027` `38700-K16-B01` (48 KiB, SHA-256 `8dab65b12834...`) and
+    `38770-K03-T61` (48 KiB, SHA-256 `9c5f630ff628...`): byte-identical to
+    already-supported `38770-K16-H01` (`KWWM404`) and `38770-KZV-T03`
+    (`KWWM30D`) in `honda_keihin_m16c.py`.
+  - `kaivyy/ApexECUVault` `38770-EKCJ-J000.bin` (256 KiB): non-zero `sum8`
+    (`0x04`, refused). `38770-K2E-T02` (`0xC2`), `38770-K26-901` (`0x10`),
+    `38770-K2J-T01` (`0x28`), and `CBR150R_FACELIFT_2019` (`0xE8`) remain
+    refused for non-zero `sum8`.
+  - `PhatDatPQ/CHECKSUM-APP-FOR-YAMAHA` (unlicensed Delphi `Unit1.pas`): lists
+    Yamaha `uint16`-LE checksum target constants (`2PV0 = 0x87A6`, `BG70 = 0xBF5B`,
+    `2TP0 = 0x9808`, `1SM = 0xE679`, etc.), but its loop indexes `MYBIN[m*2]`
+    for `m=0..sizeBIN` (relying on zero-filled bytes past EOF) and was not
+    backed by full 64/128 KiB Yamaha stock ROMs in the workspace or corpus.
+
+### Offline CANopen `.dcf`, ECUMaster XML, and MaxxECU `.MaxxECU-save` (2026-12-17, pass 2)
+
+- `CANopen CiA 306 .dcf` / `Daxbot/node-canopen-eds@696832e0b4c24b4d1a2b9be946b91d779b8c5665`
+  (`MIT`; [LICENSES/node-canopen-eds-MIT.txt](../LICENSES/node-canopen-eds-MIT.txt),
+  reference only, no code copied). Clean-room stdlib-only offline editor
+  (`canopen-dcf`, `POST /api/tools/canopen-dcf`,
+  [CANOPEN_DCF_OFFLINE.md](CANOPEN_DCF_OFFLINE.md)) for Sevcon Gen4 (Zero
+  Motorcycles S/SR/DS/DSR/FX/FXS/FXE Gen 1–2, Brammo/Victory Empulse, Tacita,
+  Electric Motion, MotoStudent), Curtis CANopen, and standard CiA 306 `.dcf`
+  files. Verified offline (no files bundled) against 6 real Sevcon Gen4 `.dcf`
+  files (`EnekoJL/DCF_app@dcebbb059cc2143d718a186a11132f6ca56993f7`, no license,
+  format verification only, plus `AC24ls.dcf` gist `1e164f0f9ad1a61448a96deb7bd0682c`)
+  and 2 generic CiA 306 files (`sensor.dcf`, `ElmoSimplIQ.dcf`): 8/8 `ok=True`,
+  byte-identical no-op, two's-complement signed hex round-trip (`2870sub3`), and
+  35-change diff confirming no in-file checksum (`0x5620` `CONFIG_CHECKSUM` is a
+  read-only controller snapshot).
+- `ECUMaster EMU / EMU Black XML` / `sbarisic/E78_14T@592aa9898e11b7a916560672ba517afb941df18f`
+  (`Unlicense`; [LICENSES/E78_14T-Unlicense.txt](../LICENSES/E78_14T-Unlicense.txt),
+  no tunes bundled). Clean-room stdlib-only offline editor + `.emubt` exporter
+  (`emublack-xml`, `POST /api/tools/emublack-xml`,
+  [EMUBLACK_XML_OFFLINE.md](EMUBLACK_XML_OFFLINE.md)) for plaintext `.emub`
+  (v2), `.xml.emub3` (v3 XML export), and `.emubt` files; refuses encrypted
+  binary `.emub3` ZIP archives (`*.crypted`). Verified offline (no code or tunes
+  bundled) against 5 real v2 `.emub` files plus 4 v3 `.xml.emub3` files, 1
+  `.emubt` export (`export-emubt` reproduced it byte-for-byte), and 1 encrypted
+  binary `.emub3` ZIP from `4AM365/emu-black-tuning-notes@c775f362aaa7bba6e7ff13760c7c451995a8264f`
+  (unlicensed; format verification only, no code copied). Observed negative
+  sign-magnitude hex tokens inside `storage="ubyte"` / `"u12"` tables
+  (`TPSScaleTbl`, `dwellRPMCorr`, `overrunFuel`, `crankingCorrTbl`) in real
+  exports; `variablesChecksum`/`tablesChecksum` on v3 XML stay read-only and
+  are reported as `unverified_external`.
+- `MaxxECU MTune .MaxxECU-save` / `ClassicMiniDIY/UltraLog@3682be8a296b1a9e2d565765d43bd82c25918ffc`
+  (`AGPL-3.0`; no code or tunes bundled). Clean-room stdlib-only offline editor
+  (`maxxecu-save`, `POST /api/tools/maxxecu-save`,
+  [MAXXECU_SAVE_OFFLINE.md](MAXXECU_SAVE_OFFLINE.md)) preserving MTune's
+  `encoding="utf-16"` XML declaration over UTF-8 bodies, numeric
+  `<ECUSettingsItem>` scalars/vectors, and single-page `<DynamicTable>` tables
+  (4D multi-page tables kept read-only). Verified offline against
+  `MaxxECUBaseMini_excerpt.MaxxECU-save` (MTune 1.149 MINI excerpt, 95 settings
+  and 11 tables with closing tag appended; truncated raw excerpt rejected).
+- **Also checked / rejected (not implemented):**
+  - `kaivyy/ApexECUVault` `01_MOTORCYCLES/{KAWASAKI,YAMAHA,SUZUKI,DUCATI,EUROPEAN_KTM}`
+    small ~1.8–11.8 KB XDFs tagged `[Master Tuning Definition - Antigravity 2026]`
+    (e.g. `KAWASAKI_21175-0920_...ZX636R.xdf`, `YAMAHA_2DP-H591A-00_...NMAX.xdf`):
+    synthetic/AI-generated placeholder templates with placeholder offsets
+    (`0x42000`/`0x43000`/`0x44000`, 800–8000 RPM on a ZX-6R) — never import or
+    trust as real definitions.
+  - `ApexECUVault` `DUCATI_900SS_MARELLI_M153`, `BUELL_BUEIA_ECU`, and 1 MiB
+    Suzuki `DJ*SE*` / `32990-48L*` dumps: already covered by bundled
+    `Ducati_M15_3.xdf`, `BUEIA_V5_ecmspy.xdf`, `suzuki_denso.py`, and
+    `suzuki_denso_rh850.py`.
+  - **ASI BAC / Phaserunner (deferred):** `rberger/asi_bod` (`MIT`),
+    `rberger/phaserunner`, and `ccityninja/ebike-firmware-research` (`MIT`)
+    provide object-dictionary metadata and protocol notes, but no real saved
+    BacDoor tune XML exports were located for end-to-end verification.
+  - Unlicensed / no-spec leads skipped for code: `slothorpe/SabvotonCommandLineInterface`,
+    `soiasauce-create/MQCOM-software`, `tientuk3/DensoToXDF`,
+    `LeoLTM/kls-companion`, `AutotronicCommunity/YAMAHA-AEROX-XDF--BIN`,
+    `pisarenko-net/pcv-streamer`, `gulinodesign-maker/SEVCON_MANGER` (demo stub),
+    `techie66/libIgnitech` (serial read-only, no `.ign` spec), and binary
+    Power Commander `.pvm`/`.djm`/`.pvt` (no open format spec).
+
+### 2026-12-17 — Moto Guzzi completeness audit
+
+- Full per-family status ledger, closed gaps, and remaining hardware/capture
+  blockers are recorded in [Moto Guzzi completeness audit](MOTO_GUZZI_COMPLETENESS.md).
+- Audited and recorded/rejected external leads (`hardware_tested=false`,
+  `flash_open=0`):
+  - `jad3675/IAW-16M-Diag@6ff938e7580a` (`MIT`): cross-confirmed `0x0F` / `0x13`
+    raw registers, `0x10..0x12` / `0x14..0x16` + `0x2B..0x30` candidate fault
+    bits, and the `234 counts = 760 mmHg` barometric note in `16m.json`; its
+    synthetic `0xFFAE`/`0xFFB0` checksum remains deferred pending a real stock
+    Moto Guzzi 16M EPROM dump.
+  - `jeckyllX/iawscan@309b9a02190c` (`BSD-3-Clause`): cited in `p8.json` as an
+    automotive `IAW-04K.P8` Python port (not Moto Guzzi P8 evidence).
+  - `matfroh/hypermotard_821_logger@7a4441ddf562` (`Apache-2.0`): cited in
+    `7sm.json` as Ducati CAN `7E0`/`7E8` KWP `0x21` telemetry (distinct from
+    Moto Guzzi K-Line 7SM; not promoted).
+  - `billyjack2/CAN-DBC-Collection@6e2f88fd6cd9` (no license): no Moto Guzzi
+    folder; `APRILIA/RSV4_EU5/can1.dbc` and `RS660_Trofeo/can1.dbc` are
+    corrupt AiM exports (`DLC=9` on 4 messages, overlapping `@1+` bit fields on
+    6 messages) — rejected.
+  - `victorrgfxx-afk/piaggio-miu@0cbe256926c7`: `SIM_PROFILE` is explicitly
+    invented demo data — rejected.
+  - Moto Guzzi CARC 5AM factory service station manuals (Breva 1100, Griso 8V
+    p. 48, Stelvio 1200 4V p. 55, Norge 1200): 38 verified dashboard/ECU codes
+    added to `catalog/dtc_manufacturer.json` (`513 -> 551`; unprinted
+    `ECU 12/13/31` omitted).
+
+- **2026-12-17 Kawasaki completeness pass** (see [Kawasaki completeness audit](KAWASAKI_COMPLETENESS.md)):
+  - `forum.arduino.cc/t/1455097` (post #3 `ec2021`, reposting `zggtr.org/index.php?topic=20461.0` for 2010+ Concours 14 / 1400GTR, corroborated on a 2011 Concours 14 by `maxkazoo`): fixed `kawasaki_kds3_can.py` + `web/demo-lab.js` parity (`0x221` unlabeled, `0x225` K-ACT `1=low`/`2=high`, `0x010` wheel speed raw, `0x695`/`0x696` TPMS off-by-one byte order, `0x018` `brake_released`, `0x230` raw).
+  - `mgithens1/kawasaki-can-hack@26820ddf88d6` (`MIT`, `LICENSES/Kawasaki-CAN-Hack-MIT.txt`): added offline passive broadcast decoder `guzzionboard/kawasaki_ninja7_can.py` (`kawasaki_ninja7_can` in `canlog.OFFLINE_DECODERS`, `web/index.html`, and `web/demo-lab.js`).
+  - `HerrRiebmann/KDS2Bluetooth@bb8be32a6ed5` (`GPL-3.0`, `TKawa.ino`): cited in `ecu_families/kawasaki.json` for KDS `0x21` PIDs, `0x13 0x01`/`0x02` DTC reads, and `0x12 <n> 0x01 0x54` freeze frames; live session deferred pending hardware capture.
+  - `kaivyy/ApexECUVault@9fb8f2f5` (`MIT`, 15 Kawasaki `.xdf`s, 0 `.bin`s): confirmed AI-generated placeholders (`Antigravity 2026`, `sig扩大="0"`, round offsets, ZX-6R 8000 RPM axis); rejected.
+  - `billyjack2/CAN-DBC-Collection@6e2f88fd6cd9` (no license, `KAWASAKI/*.dbc`): corrupt AiM exports (overlapping `@1+` LE offsets, `DLC=9`, empty `KX` `0x688`); rejected.
+  - Kawasaki factory service manual DFI & ABS/KIBS tables (Z650 ABS `99924-1516-01`, Versys 650, Z1000SX, 2009 ZX-10R, 2003 ZX-6R, Versys-X 300, early dual-CKP Vulcan V-twin): 54 verified service codes added to `catalog/dtc_manufacturer.json` (`551 -> 605`: 35 `KAWASAKI-DFI:*`, 19 `KAWASAKI-ABS:*`).
+
+
+

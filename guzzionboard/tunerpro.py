@@ -53,7 +53,7 @@ import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 #: PE32 keeps its data directories 96 bytes into the optional header; PE32+
 #: keeps them at 112, because its base-of-data and image-base fields are wider.
@@ -492,7 +492,7 @@ def inspect_checksum_abi_bytes(data: bytes, *, name: str = "uploaded.dll") -> Ch
             if version_index is not None:
                 block = [text for _, text in after[version_index:version_index + 4]]
                 identity = (block + [None] * 4)[:4]
-    version, company, name, description = identity
+    version, company, plugin_name, description = identity
 
     # Modes: titles do not end in a period, their descriptions do; the block
     # ends at the first status message a host would surface.
@@ -566,7 +566,7 @@ def inspect_checksum_abi_bytes(data: bytes, *, name: str = "uploaded.dll") -> Ch
         guid=guid,
         version=version,
         company=company,
-        name=name,
+        name=plugin_name,
         description=description,
         modes=tuple(modes),
         error_codes=error_codes,
@@ -729,7 +729,7 @@ def _sum10_accumulate(
     stride = size_bits // 8
     if step > 4:
         raise ValueError("size_bits must describe a field of at most 32 bits")
-    order = "little" if little_endian else "big"
+    order: Literal["little", "big"] = "little" if little_endian else "big"
     total = 0
     offset = start
     while offset <= end:
@@ -858,7 +858,7 @@ def verify_sum10(
         image, data_start, data_end, data_size_bits,
         little_endian=little_endian, mode=mode,
     )
-    order = "little" if little_endian else "big"
+    order: Literal["little", "big"] = "little" if little_endian else "big"
     stored = int.from_bytes(image[store_address : store_address + width], order)
     mask = (1 << store_size_bits) - 1
     return Sum10Check(

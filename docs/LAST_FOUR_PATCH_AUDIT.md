@@ -1,8 +1,9 @@
 # Audit: last four uploaded patches
 
 This audit identifies the four most recent **uploaded patch files** in main's
-history as of commit `9fa3d2d`. Three current `tests/` patches are cumulative;
-the fourth was removed after its code was integrated. This is not a claim that
+history as of commit `9fa3d2d`. All four integrated `.patch` files have since
+been removed from the working tree (their SHA-256 digests and commits remain
+recorded below and in prior git history). This is not a claim that
 all research observations are implemented as live ECU workflows.
 
 | Upload (oldest first) | Contents and integration | Status |

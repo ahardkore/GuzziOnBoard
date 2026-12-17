@@ -5776,6 +5776,49 @@
       return verdict('ok', 'Both sensors agree', measured
         + '. The ECU is starting from a believable picture.');
     },
+
+    tps_rest_check: function (ctx) {
+      var mean = stat(ctx, 'rest', 'throttle', 'mean');
+      var low = stat(ctx, 'rest', 'throttle', 'min');
+      var high = stat(ctx, 'rest', 'throttle', 'max');
+      if (mean === null || low === null || high === null) {
+        return verdict('info', 'Not enough data',
+          'No throttle-position samples were recorded.');
+      }
+      var spread = high - low;
+      var measured = 'closed throttle ' + mean.toFixed(1) + ' deg (range '
+        + low.toFixed(1) + '..' + high.toFixed(1) + ', spread '
+        + spread.toFixed(1) + ')';
+      if (mean <= 0.0 || mean >= 95.0) {
+        return verdict('bad', 'Throttle sensor reading is on a rail', measured
+          + '. Check the sensor connector, 5 V supply and earth before resetting anything.',
+        ['TPS connector or wiring', '5 V sensor reference / earth', 'Worn TPS']);
+      }
+      if (spread > 0.5) {
+        return verdict('warn', 'Closed-throttle reading is unsteady', measured
+          + '. With the grip untouched the reading should hold steady; '
+          + 'clean the connector or check for a noisy potentiometer track.',
+        ['TPS connector', 'Throttle cable slack', 'Worn TPS track']);
+      }
+      var target = ctx.inputs.target_deg;
+      if (typeof target === 'number' && target > 0) {
+        var offset = mean - target;
+        if (Math.abs(offset) > 0.4) {
+          return verdict('warn', 'Closed-throttle angle is off target', measured
+            + ', ' + (offset > 0 ? '+' : '') + offset.toFixed(1)
+            + ' deg from the entered ' + target.toFixed(1) + ' deg target. '
+            + 'Verify cable free play and do not move a factory-sealed throttle stop screw; '
+            + 'on linear PF1C/PF2C bodies run the model\'s TPS reset if the manual calls for it '
+            + '(non-linear PF3C/PF09/PF10 bodies are set mechanically with a voltmeter).',
+          ['Throttle cable free play', 'TPS zero calibration',
+            'Throttle body stop screw disturbed']);
+        }
+        return verdict('ok', 'Closed-throttle reading is steady and on target', measured
+          + ', within tolerance of the entered ' + target.toFixed(1) + ' deg target.');
+      }
+      return verdict('ok', 'Closed-throttle reading is steady', measured
+        + '. Compare against your motorcycle\'s service-manual closed-throttle target.');
+    },
   };
 
   function runState() {
@@ -6692,34 +6735,88 @@
       ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
   }
 
-  /* KDS3-era CAN broadcast candidates, cited from the Arduino forum KDS3
-   * CAN table (ec2021, 2026-08); Round 25. Candidate-grade, offline only. */
+  /* KDS3-era CAN broadcast candidates (2010+ Concours 14 / 1400GTR), cited
+   * from forum.arduino.cc/t/1455097 (ec2021, 2026-08, reposting zggtr.org
+   * topic 20461.0); mirrors guzzionboard/kawasaki_kds3_can.py. Offline only. */
   function decodeKds3CanCapture(frames) {
     var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
     var lengths = {0x10: 8, 0x18: 8, 0x50: 8, 0x58: 8, 0x60: 8, 0x100: 6, 0x110: 6,
       0x120: 6, 0x121: 2, 0x130: 4, 0x220: 8, 0x221: 8, 0x223: 8, 0x224: 8, 0x225: 8, 0x227: 8,
-      0x321: 8, 0x695: 8, 0x696: 8};
+      0x230: 8, 0x321: 8, 0x695: 8, 0x696: 8};
+    var buttons = {0x50: 'ktrc', 0x58: 'kact', 0x60: 'mode_eco'};
+    var bools = {0x220: 'ignition_on', 0x223: 'steering_unlocked', 0x224: 'ktrc_enabled', 0x227: 'eco_on'};
+    function psi(b) { return Math.round(b * 2) / 10; }
+    function toHex(arr) { return arr.map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join(''); }
     frames.forEach(function (frame) {
       if (frame.extended || !Object.hasOwn(lengths, frame.id)) return;
       if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
       var d = frame.data;
       if (d.length !== lengths[frame.id] || d.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) { invalid++; return; }
-      var id = frame.id, values;
-      if (id === 0x100) values = {rpm_candidate: (d[0] << 8) | d[1]};
+      var id = frame.id, rawHex = toHex(d), values;
+      if (id === 0x10) values = {wheel_speed_raw: rawHex};
+      else if (id === 0x18) values = {brake_depressed: d[0] === 0, brake_released: d[0] === 8};
+      else if (Object.hasOwn(buttons, id)) values = {button: buttons[id], button_state_raw: d[0]};
+      else if (id === 0x100) values = {rpm_candidate: (d[0] << 8) | d[1]};
       else if (id === 0x110) values = {speed_raw_candidate: (d[0] << 8) | d[1]};
       else if (id === 0x120) values = {coolant_c_candidate: ((d[0] << 8) | d[1]) - 40};
       else if (id === 0x121) values = {gear_candidate: d[0], neutral_flag: !!d[1]};
-      else if (id === 0x130) values = {tpms_front_psi_candidate: d[0] * 0.2, tpms_rear_psi_candidate: d[1] * 0.2, tpms_front_warn: !!d[2], tpms_rear_warn: !!d[3]};
-      else if (id === 0x18) values = {brake_depressed: d[0] === 0};
+      else if (id === 0x130) values = {tpms_front_psi_candidate: psi(d[0]), tpms_rear_psi_candidate: psi(d[1]), tpms_front_warn: !!d[2], tpms_rear_warn: !!d[3]};
+      else if (id === 0x221) values = {unlabeled_status_raw: d[0]};
+      else if (id === 0x225) values = {kact_mode_raw: d[0], kact_low_combined: d[0] === 1, kact_high_combined: d[0] === 2};
+      else if (Object.hasOwn(bools, id)) { values = {}; values[bools[id]] = !!d[0]; }
+      else if (id === 0x230) values = {ktrc_error_raw: rawHex};
       else if (id === 0x321) values = {engine_running: d[0] === 1, engine_stopped: d[0] === 5};
-      else if (id >= 0x220 && id <= 0x227 && id !== 0x222 && id !== 0x226) { var kn = {0x220:'ignition_on',0x221:'steering_unlocked',0x223:'steering_unlocked',0x224:'ktrc_enabled',0x225:'kact_high_combined',0x227:'eco_on'}; values = {}; values[kn[id]] = !!d[0]; }
-      else if (id === 0x695 || id === 0x696) values = {tpms_sensor_psi_candidate: d[5] * 0.2, counter: d[6], side: id === 0x695 ? 'front' : 'rear'};
-      else values = {button_state_raw: d[0]};
+      else if (id === 0x695 && d[7] === 0xff) values = {side: 'unknown', sensor_id_raw: toHex(d.slice(0, 4)), tpms_sensor_psi_candidate: psi(d[5])};
+      else if (d[7] === 0x00) values = {side: id === 0x695 ? 'front' : 'rear', tpms_sensor_psi_candidate: psi(d[4]), counter: d[5], tpms_sensor_psi_repeat_candidate: psi(d[6])};
+      else values = {side: id === 0x695 ? 'front' : 'rear', tpms_raw: rawHex};
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(),
+        direction: frame.direction || 'unknown', raw: rawHex, values: values});
+    });
+    return {profile: 'kawasaki_kds3_can', events: events, recognized_frames: recognized, invalid_length_frames: invalid,
+      ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* Kawasaki Ninja 7 Hybrid (2024+) passive CAN broadcast decoder, cleanly
+   * mirrors guzzionboard/kawasaki_ninja7_can.py (kawasaki-can-hack MIT,
+   * 26820ddf88d6). Single-bike observation set, offline only. */
+  function decodeNinja7CanCapture(frames) {
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    var minLen = {0x50: 1, 0x54: 2, 0x121: 2, 0x222: 2, 0x271: 1, 0x272: 1, 0x273: 1, 0x280: 6, 0x282: 2, 0x284: 7, 0x720: 8, 0x728: 1};
+    var modes50 = {0: 'eco_off', 1: 'hybrid', 2: 'sport'};
+    var modes54 = {1: 'sport_hybrid', 2: 'eco_hybrid', 3: 'eco_auto', 6: 'walk'};
+    var modes280 = {0x11: 'sport_hybrid', 0x12: 'eco_hybrid', 0x13: 'eco_auto', 0x16: 'walk', 0x19: 'key_off'};
+    var pt = {0x9d: 'hybrid', 0x5d: 'ev', 0x95: 'transition_hybrid', 0x55: 'transition_ev', 0x1d: 'startup'};
+    var gears280 = {0x45: 'neutral', 0x55: 'in_gear'};
+    var idParts = {0x271: 1, 0x272: 2, 0x273: 3};
+    function cleanAscii(arr) {
+      var end = arr.length;
+      while (end > 0 && arr[end - 1] === 0) end--;
+      var out = '';
+      for (var i = 0; i < end; i++) out += arr[i] < 128 ? String.fromCharCode(arr[i]) : '\uFFFD';
+      return out;
+    }
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(minLen, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data;
+      if (d.length < minLen[frame.id] || d.some(function (n) { return !Number.isInteger(n) || n < 0 || n > 255; })) { invalid++; return; }
+      var id = frame.id, values;
+      if (id === 0x50) values = {ride_mode_raw: d[0], ride_mode_candidate: Object.hasOwn(modes50, d[0]) ? modes50[d[0]] : 'unknown'};
+      else if (id === 0x54) values = {ev_flag_raw: d[0], ev_bit_set: !!(d[0] & 0x40), powertrain_state_candidate: Object.hasOwn(pt, d[0]) ? pt[d[0]] : 'unknown', drive_mode_raw: d[1], drive_mode_candidate: Object.hasOwn(modes54, d[1]) ? modes54[d[1]] : 'unknown'};
+      else if (id === 0x121) values = {gear_raw: (d[0] << 8) | d[1], neutral: d[0] === 0 && d[1] === 0, in_gear: d[0] === 1 && d[1] === 0};
+      else if (id === 0x222) { var w = (d[0] << 8) | d[1]; values = {status_raw: w, key_on_candidate: w === 0x0020}; }
+      else if (Object.hasOwn(idParts, id)) values = {ecu_id_part: idParts[id], ecu_id_ascii: cleanAscii(d)};
+      else if (id === 0x280) values = {header_raw: d[0], ev_flag_raw: d[1], ev_bit_set: !!(d[1] & 0x40), powertrain_state_candidate: Object.hasOwn(pt, d[1]) ? pt[d[1]] : 'unknown', drive_mode_raw: d[2], drive_mode_candidate: Object.hasOwn(modes280, d[2]) ? modes280[d[2]] : 'unknown', gear_flag_raw: d[4], gear_state_candidate: Object.hasOwn(gears280, d[4]) ? gears280[d[4]] : 'unknown', engine_flag_raw: d[5], engine_active_candidate: d[5] === 0x04};
+      else if (id === 0x282) values = {battery_v_candidate: d[1] / 8};
+      else if (id === 0x284) values = {drift_raw: d[1], temp_c_candidates: [d[4] - 40, d[5] - 40, d[6] - 40]};
+      else if (id === 0x720) values = {iat1_c_candidate: Math.round(((d[0] << 8) | d[1]) * 100 / 256) / 100, iat2_c_candidate: Math.round(((d[2] << 8) | d[3]) * 100 / 256) / 100, temp3_c_candidate: d[4] - 40, temp4_c_candidate: d[5] - 40, temp5_c_candidate: d[6] - 40, temp6_c_candidate: d[7] - 40};
+      else values = {heartbeat_raw: d[0]};
       recognized++;
       if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(),
         direction: frame.direction || 'unknown', raw: d.map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join(''), values: values});
     });
-    return {profile: 'kawasaki_kds3_can', events: events, recognized_frames: recognized, invalid_length_frames: invalid,
+    return {profile: 'kawasaki_ninja7_can', events: events, recognized_frames: recognized, invalid_length_frames: invalid,
       ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
   }
 
@@ -7393,13 +7490,33 @@
     'Nothing here decodes a payload, identifies a vehicle, or authorises transmission. A rate change says a counter moved, not what it means.'
   ];
 
+  /* Keep keys aligned with guzzionboard.canlog.OFFLINE_DECODERS (pinned by tests/test_canlog.py). */
+  var DEMO_OFFLINE_DECODERS = {
+    bmw_r1200gs_k25_can: decodeBmwR1200gsK25CanCapture,
+    cfmoto_450mt_can: decodeCfmoto450mtCanCapture,
+    ducati_panigale_mitsubishi: decodeDucatiCapture,
+    energica_bms_can: decodeEnergicaBmsCanCapture,
+    harley_hdlan_community: decodeHarleyHdlanCapture,
+    indian_springfield_can: decodeIndianSpringfieldCanCapture,
+    kawasaki_kds3_can: decodeKds3CanCapture,
+    kawasaki_ninja7_can: decodeNinja7CanCapture,
+    ktm_1390_can: decodeKtm1390CanCapture,
+    ktm_690_can: decodeKtm690CanCapture,
+    triumph_can: decodeTriumphCanCapture,
+    yamaha_cp3_can: decodeYamahaCp3CanCapture,
+    yamaha_r9_2026: decodeYamahaR9Capture,
+    zero_can: decodeZeroCanCapture,
+    zero_sr_battery_can: decodeZeroSrBatteryCanCapture,
+  };
+
   D.register('POST', '/api/tools/canlog', function (body) {
     if (body.path && !body.text) {
       throw bad('the hosted demo has no disk: paste the capture lines instead '
         + 'of giving a path (the local workstation reads candump, SavvyCAN '
         + 'CSV and CRTD files).');
     }
-    if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can' && body.decoder !== 'cfmoto_450mt_can' && body.decoder !== 'energica_bms_can' && body.decoder !== 'indian_springfield_can' && body.decoder !== 'zero_can' && body.decoder !== 'bmw_r1200gs_k25_can' && body.decoder !== 'ktm_1390_can' && body.decoder !== 'yamaha_cp3_can') throw bad('unknown offline telemetry decoder');
+    var decoderFn = (body.decoder === undefined || body.decoder === '') ? null : (Object.prototype.hasOwnProperty.call(DEMO_OFFLINE_DECODERS, body.decoder) ? DEMO_OFFLINE_DECODERS[body.decoder] : undefined);
+    if (decoderFn === undefined) throw bad('unknown offline telemetry decoder');
     if (body.byte_stats !== undefined && typeof body.byte_stats !== 'boolean') throw bad('byte statistics setting must be true or false');
     if (body.monitor_cadence !== undefined && typeof body.monitor_cadence !== 'boolean') throw bad('cadence monitoring setting must be true or false');
     if (body.byte_stats && (typeof body.filter_ids !== 'string' || !body.filter_ids.trim())) throw bad('byte statistics require an explicit CAN ID filter');
@@ -7423,20 +7540,7 @@
     });
     result.traffic = Object.values(counts).sort(function (a, b) { return b.frames - a.frames || a.number - b.number || Number(a.extended) - Number(b.extended); }).map(function (item) { delete item.number; return item; });
     result.capture_frames = total; result.filter_ids = filter;
-    if (body.decoder === 'ducati_panigale_mitsubishi') result.decoder = decodeDucatiCapture(parsed.frames);
-    if (body.decoder === 'harley_hdlan_community') result.decoder = decodeHarleyHdlanCapture(parsed.frames);
-    if (body.decoder === 'yamaha_r9_2026') result.decoder = decodeYamahaR9Capture(parsed.frames);
-    if (body.decoder === 'kawasaki_kds3_can') result.decoder = decodeKds3CanCapture(parsed.frames);
-    if (body.decoder === 'ktm_690_can') result.decoder = decodeKtm690CanCapture(parsed.frames);
-    if (body.decoder === 'triumph_can') result.decoder = decodeTriumphCanCapture(parsed.frames);
-    if (body.decoder === 'zero_sr_battery_can') result.decoder = decodeZeroSrBatteryCanCapture(parsed.frames);
-    if (body.decoder === 'cfmoto_450mt_can') result.decoder = decodeCfmoto450mtCanCapture(parsed.frames);
-    if (body.decoder === 'energica_bms_can') result.decoder = decodeEnergicaBmsCanCapture(parsed.frames);
-    if (body.decoder === 'indian_springfield_can') result.decoder = decodeIndianSpringfieldCanCapture(parsed.frames);
-    if (body.decoder === 'zero_can') result.decoder = decodeZeroCanCapture(parsed.frames);
-    if (body.decoder === 'bmw_r1200gs_k25_can') result.decoder = decodeBmwR1200gsK25CanCapture(parsed.frames);
-    if (body.decoder === 'ktm_1390_can') result.decoder = decodeKtm1390CanCapture(parsed.frames);
-    if (body.decoder === 'yamaha_cp3_can') result.decoder = decodeYamahaCp3CanCapture(parsed.frames);
+    if (decoderFn) result.decoder = decoderFn(parsed.frames);
     if (body.byte_stats) result.byte_stats = summarizeCanBytes(parsed.frames);
     if (body.monitor_cadence) result.monitor = monitorCadence(parsed.frames);
     result.format = parsed.format;
@@ -7934,6 +8038,30 @@
 
   D.register('POST', '/api/tools/votol-ini', function () {
     throw httpError(501, 'VOTOL EM-series 119-line .ini parameter backup inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/vesc-xml', function () {
+    throw httpError(501, 'VESC Tool XML inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/tunerstudio-msq', function () {
+    throw httpError(501, 'TunerStudio .msq tune inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/bazzaz-zfm', function () {
+    throw httpError(501, 'Bazzaz Z-Fi .zfm1 fuel map inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/canopen-dcf', function () {
+    throw httpError(501, 'CANopen CiA 306 .dcf inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/emublack-xml', function () {
+    throw httpError(501, 'ECUMaster EMU / EMU Black XML inspection, diffing, offline editing and .emubt export need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/maxxecu-save', function () {
+    throw httpError(501, 'MaxxECU .MaxxECU-save XML inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/walbro-hex', function () {

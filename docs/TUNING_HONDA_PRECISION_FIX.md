@@ -51,7 +51,7 @@ or downstream display-only workaround is introduced.
 
 ### Deliverables
 
-- [Three-site upstream-applicable patch](../experiments/tuning-installers/honda-zero-precision.patch).
+- Three-site upstream-applicable patch (`experiments/tuning-installers/honda-zero-precision.patch`, removed from working tree; preserved in prior git history).
 - [Exact-byte candidate constructor](../experiments/tuning-installers/honda_precision_fix.py).
 - [End-to-end comparison/audit](../experiments/tuning-installers/honda_precision_check.py).
 - [Saved candidate evidence](../experiments/tuning-installers/honda-precision-evidence.json).

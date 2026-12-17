@@ -33,6 +33,20 @@ def _iaw7sm_image(seed: int = 3, size: int = cs.IAW7SM_IMAGE_SIZE) -> bytes:
     return bytes(rnd.randrange(256) for _ in range(size))
 
 
+_STOCK_7SM = (
+    Path(__file__).resolve().parents[1]
+    / 'guzzionboard'
+    / 'xdfs'
+    / 'moto_guzzi'
+    / 'hw310-6404DB51-2016Tuono-stock.bin'
+)
+_SKIP_NO_STOCK_7SM = pytest.mark.skipif(
+    not _STOCK_7SM.exists(),
+    reason='optional OEM 7SM binary fixture hw310-6404DB51-2016Tuono-stock.bin removed from repo',
+)
+
+
+@_SKIP_NO_STOCK_7SM
 def test_iaw7sm_rule_reproduces_the_stock_hw310_read():
     # The one real 7SM image in the tree: an Aprilia Tuono V1100 (HW310, drawing
     # 6404DB51). A rule derived from the writer is only confirmed when it
@@ -55,6 +69,7 @@ def test_iaw7sm_rule_reproduces_the_stock_hw310_read():
     metadata = cs.ALGORITHM_METADATA['marelli_7sm']
     assert 'hw310-6404DB51' in ' '.join(str(v) for v in metadata.values())
 
+@_SKIP_NO_STOCK_7SM
 def test_iaw7sm_program_sum_and_encoding_of_the_stock_read():
     # The writer sums the program region *after* stamping the checksum and
     # carries that sum in `31 C5` (0x404f6b -> 0x407058). On the stock image the
@@ -74,6 +89,7 @@ def test_iaw7sm_program_sum_and_encoding_of_the_stock_read():
         fw.iaw7sm_program_sum(image)
 
 
+@_SKIP_NO_STOCK_7SM
 def test_iaw7sm_admission_matches_the_writers_gate_and_label():
     # The writer's own two decisions, surfaced on the record: the twenty-entry
     # jump-table gate and the eleven-character hardware label.

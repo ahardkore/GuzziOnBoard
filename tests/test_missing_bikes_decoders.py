@@ -269,7 +269,7 @@ def test_energica_and_indian_dtcs_and_catalog_rows():
     indian_keys = [k for k in mfr if k.startswith("INDIAN-TS111:")]
     assert len(energica_keys) == 154
     assert len(indian_keys) == 264
-    assert len(mfr) == 513
+    assert len(mfr) == 798
     assert "P0562" in mfr["ENERGICA:1-0"] and "MIL: no" in mfr["ENERGICA:1-0"]
     assert "MIL: unspecified" in mfr["ENERGICA:63-0"]
     # U0182 appears under two distinct (component, symptom) composite keys.

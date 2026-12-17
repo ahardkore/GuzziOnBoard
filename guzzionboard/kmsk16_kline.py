@@ -68,7 +68,7 @@ def decode_frame(frame: Frame) -> dict | None:
         did = (frame.payload[1] << 8) | frame.payload[2]
         data = frame.payload[3:]
         spec = _DIDS.get(did)
-        values = {'did': f'0x{did:04X}', 'raw': data.hex(' ').upper()}
+        values: dict[str, str | int] = {'did': f'0x{did:04X}', 'raw': data.hex(' ').upper()}
         if spec:
             name, kind = spec
             if kind == 'u16' and len(data) >= 2:
@@ -88,7 +88,8 @@ def decode_frame(frame: Frame) -> dict | None:
 def decode_capture(source) -> dict:
     """source: klinelog text or an iterable of klinelog Frame objects."""
     frames = parse_klinelog(source) if isinstance(source, str) else list(source)
-    events, write_class, invalid = [], 0, 0
+    events: list[dict] = []
+    write_class, invalid = 0, 0
     for fr in frames:
         d = decode_frame(fr)
         if d is None:

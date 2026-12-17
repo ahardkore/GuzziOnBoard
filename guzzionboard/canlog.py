@@ -304,12 +304,12 @@ def parse_capture(text: str) -> tuple[list[CanFrame], str, list[str]]:
     first_meaningful = next((l for l in lines if l.strip()), "")
 
     if first_meaningful.lstrip().startswith(("Time Stamp", "time stamp")) and "," in first_meaningful:
-        frames = _parse_savvycan_csv(
+        csv_frames = _parse_savvycan_csv(
             [l for l in lines if l.strip()]
         )
-        if not frames:
+        if not csv_frames:
             raise CanLogError("the CSV has a header but no frames")
-        return frames, "savvycan-csv", []
+        return csv_frames, "savvycan-csv", []
 
     fmt = "candump"
     frames: list[CanFrame] = []
@@ -498,15 +498,17 @@ def analyze_frames(frames: list[CanFrame]) -> dict:
                 f.extended for f in frames if f.id in (tester_id, ecu_id)
             )
             request_sids = sorted({
-                f"0x{f.payload_sid():02X} {SID_NAMES[f.payload_sid()]}"
+                f"0x{sid:02X} {SID_NAMES[sid]}"
                 for f in frames
                 if f.id == tester_id and _classify_payload(f) == "request"
+                and (sid := f.payload_sid()) is not None
             })
             response_sids = sorted({
-                f"0x{f.payload_sid() - 0x40:02X} "
-                f"{SID_NAMES[f.payload_sid() - 0x40]}"
+                f"0x{sid - 0x40:02X} "
+                f"{SID_NAMES[sid - 0x40]}"
                 for f in frames
                 if f.id == ecu_id and _classify_payload(f) == "response"
+                and (sid := f.payload_sid()) is not None
             })
 
             strong = (ff_to_ecu or fc_to_tester) and (
@@ -545,8 +547,8 @@ def analyze_frames(frames: list[CanFrame]) -> dict:
         deduped.append(pair)
     pairs = deduped
     for pair in pairs:
-        key = (pair["request_id_value"], pair["response_id_value"])
-        pair["matches"] = STANDARD_PAIRS.get(key)
+        ordered_key = (pair["request_id_value"], pair["response_id_value"])
+        pair["matches"] = STANDARD_PAIRS.get(ordered_key)
         pair.pop("request_id_value", None)
         pair.pop("response_id_value", None)
 
@@ -671,6 +673,7 @@ OFFLINE_DECODERS = {
     "harley_hdlan_community": "harley_hdlan_can",
     "indian_springfield_can": "indian_springfield_can",
     "kawasaki_kds3_can": "kawasaki_kds3_can",
+    "kawasaki_ninja7_can": "kawasaki_ninja7_can",
     "ktm_1390_can": "ktm_1390_can",
     "ktm_690_can": "ktm_690_can",
     "triumph_can": "triumph_can",

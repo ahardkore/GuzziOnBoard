@@ -80,7 +80,7 @@ def decode_frame(frame_id: int, data: bytes) -> dict | None:
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in MESSAGES:

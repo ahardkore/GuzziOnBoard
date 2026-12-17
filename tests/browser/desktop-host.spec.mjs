@@ -2423,7 +2423,7 @@ test('desktop help center indexes the live ECU catalog and the bundled XDF libra
   await page.locator('#helpSearchInput').fill('5am');
   await expect(page.locator('#helpSearchResultsPanel .kind-ecu').first()).toBeVisible({ timeout: 30_000 });
 
-  await page.locator('[data-view="help"]').click();
+  await page.locator('.nav[data-view="help"]').click();
   await page.goto('/#help/ecus-overview');
   await expect(page.locator('#helpEcuCatalog .help-ecu-card').first()).toBeVisible({ timeout: 30_000 });
   expect(await page.locator('#helpEcuCatalog .help-ecu-card').count()).toBeGreaterThan(30);

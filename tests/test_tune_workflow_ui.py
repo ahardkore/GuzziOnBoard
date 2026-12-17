@@ -142,12 +142,13 @@ def test_a_make_with_no_definition_is_never_startable(answers):
 def test_the_panel_loads_its_module_before_the_app():
     index = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert index.index("tune-workflow.js") < index.index("app.js")
+    assert index.index("app.js") < index.index("app-shell.js") < index.index("app-tune-flow.js")
     assert 'id="tuneWorkflowCard"' in index
 
 
 def test_the_panel_calls_only_routes_the_server_answers():
     """A panel that calls a missing route is a button that always fails."""
-    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    app = (ROOT / "web" / "app-tune-flow.js").read_text(encoding="utf-8")
     from guzzionboard.server import ROUTES_GET, ROUTES_POST
 
     for route in ("/api/tune/sessions", "/api/tune/definition", "/api/tune/source",
@@ -159,7 +160,7 @@ def test_the_panel_calls_only_routes_the_server_answers():
 
 
 def test_the_panel_says_a_build_is_a_file_not_a_motorcycle():
-    app = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    app = (ROOT / "web" / "app-tune-flow.js").read_text(encoding="utf-8")
     card = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert "does not write to an ECU" in app
     assert "Nothing here writes to a motorcycle" in card
@@ -167,7 +168,7 @@ def test_the_panel_says_a_build_is_a_file_not_a_motorcycle():
 
 def test_the_definition_step_offers_an_authored_definition_and_says_what_it_is():
     """Readiness ships `authored_definitions`; the panel must show them apart."""
-    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    source = (ROOT / "web" / "app-tune-flow.js").read_text(encoding="utf-8")
     assert "profile.authored_definitions" in source
     assert "(authored, not reviewed)" in source
     # The caveat is stated in the step, not left to the filename suffix.
@@ -181,7 +182,7 @@ def test_the_start_step_offers_the_makes_readiness_calls_startable():
     had just counted as startable (because a definition was authored here)
     produced a make with a row and no option at all: the step looked empty.
     """
-    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    source = (ROOT / "web" / "app-tune-flow.js").read_text(encoding="utf-8")
     start = source.split("function drawStart()", 1)[1].split("async function start()", 1)[0]
     assert "(profile.definitions || []).length" in start
     assert "(profile.authored_definitions || []).length" in start, \
@@ -198,7 +199,7 @@ def test_the_panel_reports_ecu_families_not_just_profiles():
     recorded; the panel has to state it, or "3 profiles, 3 tunable" reads as
     total Kawasaki coverage when one family of six can be read at all.
     """
-    source = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    source = (ROOT / "web" / "app-tune-flow.js").read_text(encoding="utf-8")
     assert "function coverageSummary" in source
     assert "make.ecu_families" in source
     assert "definitions_can_be_authored" in source, "the panel must use the server's verdict"

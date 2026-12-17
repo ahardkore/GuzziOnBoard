@@ -590,3 +590,65 @@ def test_artifact_rejects_non_documentation_uploads_in_docs(tmp_path):
     spec = SPEC.read_text(encoding='utf-8')
     assert 'doc.suffix.lower() in {".md", ".json"}' in spec
     assert 'for extra in ("README.md", "docs")' not in spec
+
+
+def test_artifact_rejects_binaries_in_xdfs_and_vendor(tmp_path):
+    build = _load_build_module()
+    suffix = '.exe' if sys.platform == 'win32' else ''
+    folder = tmp_path / 'app'
+    root = folder / '_internal'
+    for name in (
+        'web/index.html',
+        'web/desktop-bridge.js',
+        'guzzionboard/catalog/ecus/5am.json',
+        'guzzionboard/catalog/ecu_families/kawasaki.json',
+        'guzzionboard/xdfs/catalog.json',
+        'vendor/guzzidiag/tools/CDM.zip',
+    ):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('ok')
+    (folder / f'GuzziOnBoard{suffix}').write_text('')
+    (folder / f'GuzziOnBoard-worker{suffix}').write_text('')
+    build.check_artifact(folder)
+    for rel in ('guzzionboard/xdfs/moto_guzzi/stock.bin', 'vendor/installer.exe', 'vendor/plugin.dll'):
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b'binary')
+        with pytest.raises(SystemExit, match='unexpected binary release asset'):
+            build.check_artifact(folder)
+        path.unlink()
+    spec = SPEC.read_text(encoding='utf-8')
+    assert '_EXCLUDED_BUNDLE_SUFFIXES = {".bin", ".exe", ".dll", ".msi"}' in spec
+
+
+def test_the_spec_includes_all_offline_can_decoders_and_excludes_binaries(monkeypatch):
+    from types import SimpleNamespace
+
+    from guzzionboard.canlog import OFFLINE_DECODERS
+
+    analyses: list[tuple[list[str], dict]] = []
+
+    def fake_analysis(scripts, **kwargs):
+        analyses.append((scripts, kwargs))
+        return SimpleNamespace(
+            pure=[], scripts=scripts, binaries=[], datas=kwargs.get("datas", []), zipfiles=[]
+        )
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    ns = {
+        "SPECPATH": str(SPEC.parent),
+        "Analysis": fake_analysis,
+        "PYZ": lambda *a, **kw: None,
+        "EXE": lambda *a, **kw: None,
+        "COLLECT": lambda *a, **kw: None,
+        "BUNDLE": lambda *a, **kw: None,
+    }
+    exec(compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"), ns)
+    assert len(analyses) == 2
+    app_kwargs = analyses[0][1]
+    hidden = set(app_kwargs["hiddenimports"])
+    expected = {f"guzzionboard.{mod}" for mod in OFFLINE_DECODERS.values()}
+    assert expected <= hidden, f"missing decoders in hiddenimports: {sorted(expected - hidden)}"
+    for src, _dest in app_kwargs["datas"]:
+        assert Path(src).suffix.lower() not in {".bin", ".exe", ".dll", ".msi"}, src

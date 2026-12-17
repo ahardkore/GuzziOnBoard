@@ -47,6 +47,7 @@ import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 from . import resources
 
@@ -626,8 +627,12 @@ def inverse_math(
     # Fast exact solution for affine equations.  Checking three consecutive
     # points proves the local slope and the final representability check keeps
     # a non-linear expression from being accepted on a coincidence.
-    points = [(raw, engineering(raw)) for raw in (1, 2, 3) if low <= raw <= high]
-    if len(points) == 3 and all(v is not None for _, v in points):
+    points: list[tuple[int, float]] = [
+        (raw, val)
+        for raw in (1, 2, 3)
+        if low <= raw <= high and (val := engineering(raw)) is not None
+    ]
+    if len(points) == 3:
         slope_a = points[1][1] - points[0][1]
         slope_b = points[2][1] - points[1][1]
         if slope_a and math.isclose(slope_a, slope_b, rel_tol=1e-12, abs_tol=1e-12):
@@ -677,8 +682,9 @@ def inverse_math(
         for raw in range(max(start, hi - 2), min(end, lo + 2) + 1):
             candidates.add(raw)
 
-    evaluated = [(raw, engineering(raw)) for raw in candidates]
-    evaluated = [(raw, val) for raw, val in evaluated if val is not None]
+    evaluated: list[tuple[int, float]] = [
+        (raw, val) for raw in candidates if (val := engineering(raw)) is not None
+    ]
     if not evaluated:
         raise XdfError(f"equation {equation!r} has no usable raw values")
 
@@ -766,7 +772,7 @@ KNOWN_FORMAT_VERSIONS = {"1.40": "text", "1.50": "text", "1.60": "attribute",
 CELL_VARIABLES = {"X"}
 
 
-def _missing_embedded(node: ET.Element, where: str = "") -> str:
+def _missing_embedded(node: ET.Element | None, where: str = "") -> str:
     """Why an item cannot be addressed, in the file's owns terms.
 
     TunerPro items carry their address inside ``<EMBEDDEDDATA>``. An item can
@@ -1375,8 +1381,8 @@ class XdfTable:
     description: str = ""
     category: str = ""
     units: str = ""
-    x: Axis = field(default_factory=Axis)
-    y: Axis = field(default_factory=Axis)
+    x: Axis = field(default_factory=lambda: Axis(ident="x"))
+    y: Axis = field(default_factory=lambda: Axis(ident="y"))
     embedded: Embedded | None = None
     math: str = "X"
     decimalpl: int | None = None
@@ -1756,7 +1762,8 @@ class XdfFile:
         them. A unique id is left exactly as the file wrote it, and the
         address- and title-derived fallbacks are already distinct.
         """
-        for items in (self.tables, self.constants, self.flags, self.patches):
+        groups: tuple[list[Any], ...] = (self.tables, self.constants, self.flags, self.patches)
+        for items in groups:
             declared = [item.item_id for item in items]
             counts: dict[str, int] = {}
             for ident in declared:
@@ -1969,7 +1976,7 @@ class XdfFile:
             (n for n in node.findall("XDFAXIS") if n.get("id") == "z"), None
         )
         z = axes.get("z")
-        if z is None or z.embedded is None:
+        if z is None or z.embedded is None or z_node is None:
             raise XdfError(f"{title}: {_missing_embedded(z_node, 'z')}")
         y_axis = axes.get("y")
         x_axis = axes.get("x")
@@ -1996,14 +2003,14 @@ class XdfFile:
         # Scaling lives on the z axis.
         table.math = cls._check_math(z_node, title, allow_that=True)
         table.that_refs = cls._extract_that_refs(table.math)
-        for axis, axis_node in (
+        for axis, xy_node in (
             (table.x, next((n for n in node.findall("XDFAXIS")
                             if n.get("id") == "x"), None)),
             (table.y, next((n for n in node.findall("XDFAXIS")
                             if n.get("id") == "y"), None)),
         ):
-            if axis_node is not None:
-                axis.math = cls._check_math(axis_node, f"{title} ({axis.ident})")
+            if xy_node is not None:
+                axis.math = cls._check_math(xy_node, f"{title} ({axis.ident})")
         return table
 
     @classmethod
@@ -2134,6 +2141,8 @@ class XdfFile:
         """(what, image offset, span in bits) for every readable item."""
         out: list[tuple[str, int, int]] = []
         for table in self.tables:
+            if table.embedded is None:
+                continue
             base = self.file_offset(table.embedded.address)
             out.append((table.title, base, table.embedded.span_bits))
             for axis in (table.x, table.y):
@@ -2144,6 +2153,8 @@ class XdfFile:
                         axis.embedded.span_bits,
                     ))
         for const in self.constants:
+            if const.embedded is None:
+                continue
             out.append((
                 const.title,
                 self.file_offset(const.embedded.address),
@@ -2314,6 +2325,8 @@ class XdfFile:
         tables: list[dict] = []
         errors: list[dict] = []
         for table in self.tables:
+            if table.embedded is None:
+                continue
             data_offset = self.file_offset(table.embedded.address) - address_base
             offsets = {
                 "data": data_offset,
@@ -2347,6 +2360,8 @@ class XdfFile:
 
         constants: list[dict] = []
         for const in self.constants:
+            if const.embedded is None:
+                continue
             offset = self.file_offset(const.embedded.address) - address_base
             try:
                 constants.append(
@@ -2360,6 +2375,8 @@ class XdfFile:
 
         flags: list[dict] = []
         for flag in self.flags:
+            if flag.embedded is None:
+                continue
             offset = self.file_offset(flag.embedded.address) - address_base
             try:
                 flags.append(
@@ -2406,7 +2423,7 @@ class XdfFile:
 
     def _item(self, kind: str, ref: str):
         """Resolve a stable item id, with an unambiguous title fallback."""
-        collections = {
+        collections: dict[str, list[Any]] = {
             "table": self.tables,
             "constant": self.constants,
             "flag": self.flags,
@@ -2698,8 +2715,9 @@ class XdfFile:
                 units = value_item.units
                 equation = value_item.math
                 decimalpl = None
+                raw_index: Any = change.get("index")
                 try:
-                    index = int(change.get("index"))
+                    index = int(raw_index)
                 except (TypeError, ValueError):
                     raise XdfError(f"{title}: axis changes need a numeric index") from None
                 if embedded is None:
@@ -2724,8 +2742,10 @@ class XdfFile:
                 decimalpl = item.decimalpl
                 if kind == "table":
                     table_for_that = item
+                    raw_row: Any = change.get("row")
+                    raw_col: Any = change.get("col")
                     try:
-                        row, col = int(change.get("row")), int(change.get("col"))
+                        row, col = int(raw_row), int(raw_col)
                     except (TypeError, ValueError):
                         raise XdfError(
                             f"{title}: table changes need numeric row and col"
@@ -2815,10 +2835,11 @@ class XdfFile:
                 if table_for_that is not None and table_for_that.that_refs
                 else equation
             )
+            raw_target: Any = change.get("value")
             if embedded.is_float:
                 new_raw, actual = inverse_float_math(
                     eq_working,
-                    change.get("value"),
+                    raw_target,
                     size_bits=embedded.size_bits,
                     little_endian=eff_le,
                     decimalpl=decimalpl,
@@ -2826,7 +2847,7 @@ class XdfFile:
             else:
                 new_raw, actual = inverse_math(
                     eq_working,
-                    change.get("value"),
+                    raw_target,
                     size_bits=embedded.size_bits,
                     signed=embedded.signed,
                     decimalpl=decimalpl,
@@ -2897,6 +2918,8 @@ class XdfFile:
 
         tables: list[dict] = []
         for table in self.tables:
+            if table.embedded is None:
+                continue
             offset = self.file_offset(table.embedded.address) - address_base
             try:
                 eq_a = (
@@ -2980,6 +3003,8 @@ class XdfFile:
 
         constants = []
         for const in self.constants:
+            if const.embedded is None:
+                continue
             offset = self.file_offset(const.embedded.address) - address_base
             try:
                 va = const.value(a, offset, little_endian=self.little_endian)
@@ -2994,6 +3019,8 @@ class XdfFile:
 
         flags = []
         for flag in self.flags:
+            if flag.embedded is None:
+                continue
             offset = self.file_offset(flag.embedded.address) - address_base
             try:
                 fa = flag.is_set(a, offset, little_endian=self.little_endian)

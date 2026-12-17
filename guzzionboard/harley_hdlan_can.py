@@ -33,7 +33,10 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         if frame.id == 0x521:
             # Source's best-effort fallback, not an inferred signal definition.
             byte_index = 2 if data[1] == 0 and len(data) >= 3 and data[2] else 1
-            values = {"speed_kmh_candidate": data[byte_index], "source_byte_index": byte_index}
+            values: dict[str, int | bool | None] = {
+                "speed_kmh_candidate": data[byte_index],
+                "source_byte_index": byte_index,
+            }
         elif frame.id == 0x5C0:
             values = {"odometer_km_candidate": int.from_bytes(data[5:8], "big")}
         elif frame.id == 0x541:

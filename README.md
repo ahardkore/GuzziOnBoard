@@ -3,9 +3,9 @@
 An open-source, multi-brand motorcycle diagnostics, calibration-research, and workshop workstation. It runs locally on Python with a zero-dependency standard-library backend and web UI, optionally opens in a native desktop window, or runs as an in-browser simulator demo.
 
 - **Version:** `0.4.2` · **Python:** `>= 3.11` (zero mandatory runtime dependencies) · **License:** [AGPL-3.0-only](LICENSE)
-- **Catalog:** **835** vehicle entries across **28** makes (**729** unique make/model names, **1990–2027**), **100** ECU profiles, **513** manufacturer-specific reference DTC labels
-- **Calibration & tools:** **130** bundled TunerPro `.xdf` definitions (**4,461** tables) + **2** recovered definitions, **50** standalone workshop tools across **20** brand groups, **34** CLI subcommands, **14** offline CAN capture decoders (plus passive RS-485 and K-Line/J1850 log decoding)
-- **Safety:** `flash_open = 0` — physical ECU flashing remains **blocked** across every profile, and **no OEM firmware, binaries, or unlock keys** are bundled
+- **Catalog:** **842** vehicle entries across **28** makes (**734** unique make/model names, **1990–2027**), **100** ECU profiles, **798** manufacturer-specific reference DTC labels
+- **Calibration & tools:** **130** bundled TunerPro `.xdf` definitions (**4,461** tables) + **2** recovered definitions, **50** standalone workshop tools across **20** brand groups, **40** CLI subcommands, **15** offline CAN capture decoders (plus passive RS-485 and K-Line/J1850 log decoding)
+- **Safety:** `flash_open = 0` — physical ECU flashing remains **blocked** across every profile. Python wheels, PyInstaller desktop release bundles, and the static site exclude OEM firmware dumps and standalone executables (four legacy research `.bin` fixture images remain in the source repository strictly for automated checksum verification and are excluded from builds and `.assetsignore`)
 
 > **Safety notice — read before connecting to a motorcycle:**
 > GuzziOnBoard's hardware integrations have **not been validated on a physical motorcycle** (they are tested against simulators, synthetic wire frames, and recorded captures). A listed make, model, or matching ECU part number is **not** proof of fitment, pinout, protocol compatibility, or write safety. Physical ECU writing remains blocked. Practice in the simulator first. See [docs/PHYSICAL_WRITE_POLICY.md](docs/PHYSICAL_WRITE_POLICY.md) and [SECURITY.md](SECURITY.md).
@@ -67,10 +67,10 @@ See [docs/DESKTOP.md](docs/DESKTOP.md) for desktop app setup, export folder pres
 
 | Area | Highlights |
 | --- | --- |
-| **Garage & Coverage Matrix** | Brand → year → model selector (835 entries, 28 makes, 1990–2027), manual ECU-profile override, 100-profile coverage matrix with transport/confidence/capability gates, safety checklist, ECU part-number research, and optional offline BikeStudio reference subset (260 listings across 32 Honda/Yamaha model groups). |
-| **Diagnostics & Live Data** | Identification, live gauge cluster with polling and plotting, fault-code viewer (plus 513 manufacturer-specific reference DTC labels across Indian, Energica, Honda, CFMoto, and Yamaha), guided procedures, service actions, actuator tests, and session recording/replay/export. |
+| **Garage & Coverage Matrix** | Brand → year → model selector (842 entries, 28 makes, 1990–2027), manual ECU-profile override, 100-profile coverage matrix with transport/confidence/capability gates, safety checklist, ECU part-number research, and optional offline BikeStudio reference subset (260 listings across 32 Honda/Yamaha model groups). |
+| **Diagnostics & Live Data** | Identification, live gauge cluster with polling and plotting, fault-code viewer (plus 798 manufacturer-specific reference DTC labels across Indian, Harley-Davidson J1850, Energica, Kawasaki, Moto Guzzi CARC, Honda, CFMoto, VOTOL EM, and Yamaha), guided procedures, service actions, actuator tests, and session recording/replay/export. |
 | **ECU Memory & Tune Research** | TunerPro `.xdf` browser and table editor (130 bundled definitions, 4,461 tables), image comparison/diff, staged edits, log-based proposal review, per-make readiness audit (`guzzionboard.tune_readiness`), and checksum inspection/verification/opt-in repair. Physical flashing remains blocked (`flash_open = 0`). |
-| **Bus Discovery & Log Decoding** | Passive CAN / K-Line / J1850 / RS-485 capture inspection, bus discovery, and 14 registered offline CAN decoders plus `surron_light_bee_rs485` — zero frames transmitted to the bike. |
+| **Bus Discovery & Log Decoding** | Passive CAN / K-Line / J1850 / RS-485 capture inspection, bus discovery, and 15 registered offline CAN decoders plus `surron_light_bee_rs485` — zero frames transmitted to the bike. |
 | **Workshop Tools Bench (50 tools)** | Standalone utilities organized across 20 brand groups (`General` 26, `Harley-Davidson` 5, `Honda` 2, plus 17 brand/aftermarket groups) with category tabs, search, brand filter, collapsible brand accordions, active-bike quick filter, and persistent Single-Tool Focus mode. |
 | **Built-in Help & Equipment Guide** | Offline searchable help center with spotlight search and deep links straight into tools/panels (see [docs/HELP_MODULE.md](docs/HELP_MODULE.md)), plus a neutral in-app hardware/adapter/lead checklist. |
 
@@ -80,9 +80,9 @@ See [docs/DESKTOP.md](docs/DESKTOP.md) for desktop app setup, export folder pres
 
 GuzziOnBoard started with Moto Guzzi and now catalogs **28 makes**. What you can actually run depends on the **exact ECU profile**, its **confidence tier**, and whether a **hardware transport** is enabled — every profile stays gated unless evidence exists.
 
-- **Tunable offline (14 makes, 436 models routed to an editable family; 55 named by a definition; 4 covered by applicability):** Aprilia, Buell, Ducati, GasGas, Gilera, Honda, Malaguti, Moto Guzzi, Moto Morini, Piaggio, Scomadi, Suzuki *(authored-only definitions)*, Vespa, Yamaha *(authored-only definitions)*.
+- **Tunable offline (14 makes, 449 models routed to an editable family; 55 named by a definition; 4 covered by applicability):** Aprilia, Buell, Ducati, GasGas, Gilera, Honda, Malaguti, Moto Guzzi, Moto Morini, Piaggio, Scomadi, Suzuki *(authored-only definitions)*, Vespa, Yamaha *(authored-only definitions)*.
 - **Startable in tune readiness (16 makes):** the 14 above plus BMW Motorrad and Husqvarna.
-- **Physical flashing open (`flash_open`):** **`0`** across all 88 tune-readiness profiles (100 catalog ECU profiles). Only `5am` is listed as a `source_authorizable_profiles` candidate, and hardware writes remain blocked until validated.
+- **Physical flashing open (`flash_open`):** **`0`** across all 89 tune-readiness profiles (100 catalog ECU profiles). Only `5am` is listed as a `source_authorizable_profiles` candidate, and hardware writes remain blocked until validated.
 - **Unrouted makes:** `0` · **Orphan definitions:** `0`.
 
 | Make | Catalog entries | Readiness profiles | Offline tunable | Notes |
@@ -101,10 +101,10 @@ GuzziOnBoard started with Moto Guzzi and now catalogs **28 makes**. What you can
 | Husqvarna | 6 | 3 | No *(startable)* | Keihin KMSK16 KWP2000 & Continental M3C TPI research |
 | Indian | 1 | 1 | No | Offline Springfield/TS111 J1939 CAN decoder + 264 SPN/FMI DTCs |
 | KTM | 13 | 4 | No | KMSK16, M3C TPI, offline 690 & 1390 CAN decoders, `ktm-hex` CLI |
-| Kawasaki | 46 | 8 | No | KDS K-Line research & offline KDS3 CAN decoder |
+| Kawasaki | 47 | 9 | No | KDS K-Line research, Ninja 7 Hybrid KWP-on-CAN, offline KDS3 & Ninja 7 CAN decoders + 54 DFI/ABS DTCs |
 | Malaguti | 2 | 1 | Yes | Shared Marelli family |
 | Mash | 1 | 1 | No | Research / catalog entry (Delphi MT05 tooling available offline) |
-| Moto Guzzi | 78 | 10 | Yes | Core Marelli 15M/15RC/5AM/7SM/MIU/11MP catalog (11MP physical blocked) |
+| Moto Guzzi | 82 | 10 | Yes | Core Marelli 15M/15RC/5AM/7SM/MIU/11MP catalog (11MP physical blocked) |
 | Moto Morini | 6 | 1 | Yes | Shared Marelli family |
 | Piaggio | 10 | 3 | Yes | Shared Marelli families |
 | Royal Enfield | 3 | 1 | No | Research / catalog entries |
@@ -133,6 +133,12 @@ Run `guzzionboard <subcommand> --help` for full usage.
 | `aracer-amx` | Offline aRacer RC X-series `.amx`/`.asx` inspect, verify, diff, and bounded build (no keys bundled) |
 | `fardriver-heb` | Offline FarDriver 696-byte compact `.heb` parameter backup inspect, verify, diff, and bounded build |
 | `votol-ini` | Offline VOTOL EM-series 119-line `.ini` parameter backup inspect, verify, diff, and bounded build |
+| `vesc-xml` | Offline VESC Tool `MCConfiguration` / `APPConfiguration` XML inspect, verify, diff, and bounded build |
+| `tunerstudio-msq` | Offline TunerStudio `.msq` (MicroSquirt / MegaSquirt / Speeduino / rusEFI) inspect, verify, diff, and bounded build |
+| `bazzaz-zfm` | Offline Bazzaz Z-Fi 516-byte `.zfm1` fuel map inspect, verify, diff, and bounded build |
+| `canopen-dcf` | Offline CANopen CiA 306 `.dcf` (Sevcon Gen4 / Zero Gen 1–2 / Curtis) inspect, verify, diff, and bounded build |
+| `emublack-xml` | Offline ECUMaster EMU / EMU Black `.emub`/`.xml.emub3`/`.emubt` inspect, verify, diff, build, and `.emubt` export |
+| `maxxecu-save` | Offline MaxxECU MTune `.MaxxECU-save` XML inspect, verify, diff, and bounded build |
 | `triumph-hex` | Triumph Keihin TuneECU `.hex` |
 | `ktm-hex` | KTM Keihin TuneECU `.hex` (`hdr[0]=97`) |
 | `sagem-hex` | Sagem MC1000/MC2000 TuneECU `.hex` (`hdr[0]=100`) |
@@ -151,9 +157,9 @@ Run `guzzionboard <subcommand> --help` for full usage.
 
 ## Offline passive capture decoders
 
-Registered in `guzzionboard.canlog.OFFLINE_DECODERS` (**14** CAN decoders) — decode captured logs with zero wire writes:
+Registered in `guzzionboard.canlog.OFFLINE_DECODERS` (**15** CAN decoders) — decode captured logs with zero wire writes:
 
-- `bmw_r1200gs_k25_can` · `cfmoto_450mt_can` · `ducati_panigale_mitsubishi` · `energica_bms_can` · `harley_hdlan_community` · `indian_springfield_can` · `kawasaki_kds3_can` · `ktm_1390_can` · `ktm_690_can` · `triumph_can` · `yamaha_cp3_can` · `yamaha_r9_2026` · `zero_can` · `zero_sr_battery_can`
+- `bmw_r1200gs_k25_can` · `cfmoto_450mt_can` · `ducati_panigale_mitsubishi` · `energica_bms_can` · `harley_hdlan_community` · `indian_springfield_can` · `kawasaki_kds3_can` · `kawasaki_ninja7_can` · `ktm_1390_can` · `ktm_690_can` · `triumph_can` · `yamaha_cp3_can` · `yamaha_r9_2026` · `zero_can` · `zero_sr_battery_can`
 - Plus passive RS-485 capture decoding in `guzzionboard.surron_light_bee_rs485`, and general K-Line / CAN / J1850 log decoding in `guzzionboard.canlog`.
 
 ---
@@ -178,15 +184,15 @@ Open the in-app **Equipment guide** view (and [docs/INTREPID_HARDWARE.md](docs/I
 
 ```text
 guzzionboard/
-  __main__.py          # CLI entry point (guzzionboard) and 34 subcommands
+  __main__.py          # CLI entry point (guzzionboard) and 40 subcommands
   desktop.py           # Optional pywebview desktop launcher (guzzionboard-desktop)
   server.py            # Local HTTP/API server (strips demo scripts automatically)
-  catalog/             # vehicles.json (835), dtc_manufacturer.json (513), ecus/*.json (100)
+  catalog/             # vehicles.json (842), dtc_manufacturer.json (798), ecus/*.json (100)
   transports/          # simulator, cansim, kline, can, elm_j1850
   xdfs/                # 130 bundled TunerPro .xdf definitions
   recovered-xdfs/      # 2 recovered .xdf definitions
   *_tune.py            # 35 offline tune/image inspection, build & export modules
-  canlog.py            # Passive log parser + 14 registered offline CAN decoders
+  canlog.py            # Passive log parser + 15 registered offline CAN decoders
   tune_readiness.py    # Per-make/per-profile offline tuning readiness report
 web/                   # Zero-build-step frontend (index.html, tour.html, styles.css, app.js, tools, demo snapshot)
 index.html             # Project landing page

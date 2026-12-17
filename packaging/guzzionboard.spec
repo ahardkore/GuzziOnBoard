@@ -28,6 +28,7 @@ Environment:
     GOB_VERSION   version string for the exe metadata (default: the package's)
     GOB_ICON      path to the .ico (default: packaging/icons/guzzionboard.ico)
 """
+import ast
 import os
 import sys
 from pathlib import Path
@@ -64,11 +65,19 @@ datas = [
     (str(ROOT / "web"), "web"),
     (str(ROOT / "guzzionboard" / "catalog"), "guzzionboard/catalog"),
     (str(ROOT / "guzzionboard" / "recovered-xdfs"), "guzzionboard/recovered-xdfs"),
-    (str(ROOT / "guzzionboard" / "xdfs"), "guzzionboard/xdfs"),
-    (str(ROOT / "vendor"), "vendor"),
     (str(SPEC_ROOT / "icons" / "guzzionboard.png"), "packaging/icons"),
     (str(SPEC_ROOT / "icons" / "guzzionboard.ico"), "packaging/icons"),
 ]
+# Keep raw firmware dumps and standalone third-party executables/DLLs out of
+# desktop bundles while preserving definitions, catalogs, licenses, and the
+# mirrored FTDI CDM driver ZIP under "guzzionboard/xdfs" and "vendor".
+_EXCLUDED_BUNDLE_SUFFIXES = {".bin", ".exe", ".dll", ".msi"}
+for _tree_rel in ("guzzionboard/xdfs", "vendor"):
+    _tree_root = ROOT / _tree_rel
+    for _item in sorted(_tree_root.rglob("*")):
+        if _item.is_file() and _item.suffix.lower() not in _EXCLUDED_BUNDLE_SUFFIXES:
+            _dest = Path(_tree_rel) / _item.parent.relative_to(_tree_root)
+            datas.append((str(_item), str(_dest)))
 datas.extend([(str(ROOT / "LICENSE"), "."), (str(ROOT / "LICENSES"), "LICENSES")])
 if (ROOT / "README.md").is_file():
     datas.append((str(ROOT / "README.md"), "."))
@@ -79,9 +88,23 @@ for doc in (ROOT / "docs").rglob("*"):
         dest = Path("docs") / doc.parent.relative_to(ROOT / "docs")
         datas.append((str(doc), str(dest)))
 
-# Optional hardware transports: imported lazily by the transports, so they
-# must be named here or a frozen build loses them.
-hiddenimports = []
+def offline_decoder_modules() -> list[str]:
+    """Read ``OFFLINE_DECODERS`` from ``canlog.py`` without importing the package."""
+    tree = ast.parse((ROOT / "guzzionboard" / "canlog.py").read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "OFFLINE_DECODERS" for t in node.targets
+        ):
+            mapping = ast.literal_eval(node.value)
+            if isinstance(mapping, dict) and mapping:
+                return sorted({f"guzzionboard.{mod}" for mod in mapping.values()})
+    raise RuntimeError("Could not read OFFLINE_DECODERS from guzzionboard/canlog.py")
+
+
+# Dynamically loaded offline CAN capture decoders and optional hardware
+# transports: PyInstaller cannot trace importlib.import_module() calls or
+# optional extras, so they must be named here or a frozen build loses them.
+hiddenimports = offline_decoder_modules()
 if os.environ.get("GOB_WITH_HARDWARE") == "1":
     hiddenimports += ["serial", "serial.tools.list_ports", "can", "can.interfaces",
                       "can.interfaces.virtual", "can.interfaces.socketcan",

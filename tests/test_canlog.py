@@ -430,8 +430,24 @@ def test_every_offered_decoder_dispatches_and_every_decoder_is_offered():
     assert select, "the offline decoder select is missing from web/index.html"
     offered = set(re.findall(r'<option value="([^"]*)"', select.group(1))) - {""}
     assert offered == set(OFFLINE_DECODERS), offered ^ set(OFFLINE_DECODERS)
+    assert f"The {len(OFFLINE_DECODERS)} optional offline decoders" in html, (
+        f"web/index.html prose decoder count drifted from len(OFFLINE_DECODERS)={len(OFFLINE_DECODERS)}"
+    )
 
-    app_js = (Path(__file__).resolve().parent.parent / "web" / "app.js").read_text(encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    demo_js = (root / "web" / "demo-lab.js").read_text(encoding="utf-8")
+    demo_block = re.search(r"var DEMO_OFFLINE_DECODERS = \{(.*?)\};", demo_js, re.S)
+    assert demo_block, "DEMO_OFFLINE_DECODERS map is missing from web/demo-lab.js"
+    demo_keys = set(re.findall(r"\b([a-z0-9_]+)\s*:", demo_block.group(1)))
+    assert demo_keys == set(OFFLINE_DECODERS), demo_keys ^ set(OFFLINE_DECODERS)
+
+    app_js = (root / "web" / "app.js").read_text(encoding="utf-8")
+    ecu_map_block = re.search(r"const ECU_OFFLINE_DECODER = \{(.*?)\};", app_js, re.S)
+    assert ecu_map_block, "ECU_OFFLINE_DECODER map is missing from web/app.js"
+    ecu_dir = root / "guzzionboard" / "catalog" / "ecus"
+    for ecu_id, dec_key in re.findall(r"\b([a-z0-9_]+)\s*:\s*'([^']+)'", ecu_map_block.group(1)):
+        assert (ecu_dir / f"{ecu_id}.json").is_file(), f"unknown ECU {ecu_id} in ECU_OFFLINE_DECODER"
+        assert dec_key in OFFLINE_DECODERS, f"unknown decoder {dec_key} in ECU_OFFLINE_DECODER"
     required_top = {
         "profile", "events", "recognized_frames",
         "invalid_length_frames", "ignored_tx_frames", "omitted_events",
@@ -445,6 +461,7 @@ def test_every_offered_decoder_dispatches_and_every_decoder_is_offered():
         "harley_hdlan_community": "1.0 R11 1F0 00 00 00 00 00 00 00 00\n",
         "indian_springfield_can": "1.0 R29 18F00400 00 00 00 40 1F 00 00 84\n",
         "kawasaki_kds3_can": "1.0 R11 100 1B 58 00 00 00 00\n",
+        "kawasaki_ninja7_can": "1.0 R11 282 00 64 00 00 00 00 00 00\n",
         "ktm_1390_can": "1.0 R11 120 0B 71 08 08 87 00 00 85\n",
         "ktm_690_can": "1.0 R11 120 1B 58 00 00 00 00 00 00\n",
         "triumph_can": "1.0 R11 540 00 00 00 00 00 00 00 00\n",

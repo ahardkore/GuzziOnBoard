@@ -112,9 +112,9 @@ def patch_local_image(image: bytes, offset: int, data: bytes, *, confirm_token: 
         raise ValueError('image too small for IAW 5AM flash region')
     if not (0 <= offset and offset + len(data) <= len(image)):
         raise ValueError('patch outside image bounds')
-    patched = bytearray(image)
-    patched[offset:offset + len(data)] = data
-    patched = bytes(patched)
+    buf = bytearray(image)
+    buf[offset:offset + len(data)] = data
+    patched = bytes(buf)
     return {'image': patched, 'upload_blob': firmware.iaw5am_upload_blob(patched),
             'checksum16': firmware.iaw5am_upload_checksum(patched), 'offset': offset, 'length': len(data)}
 

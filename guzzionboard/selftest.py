@@ -282,9 +282,9 @@ def _run_checks(result: Result, exports: Path, host: str) -> None:
                              {"name": "../escape/report.txt", "content": "selftest"}, token=token)
         saved = json.loads(body or b"{}")
         written = Path(saved.get("path", "")) if saved.get("path") else None
-        inside = bool(written) and written.parent == exports
+        inside = written is not None and written.parent == exports
         result.record(
-            status == 200 and inside and written.is_file(),
+            status == 200 and inside and written is not None and written.is_file(),
             "saving an export lands inside the export folder",
             str(written),
         )

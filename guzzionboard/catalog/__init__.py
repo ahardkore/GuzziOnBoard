@@ -549,19 +549,20 @@ def _apply_field_updates(ecus: dict[str, EcuProfile]) -> dict:
     from ..protocol_updates import load_applied_overlay
 
     overlay, status = load_applied_overlay()
-    report = {"applied": bool(overlay), "status": status, "promotions": {}}
+    promotions: dict[str, dict] = {}
+    report: dict[str, object] = {"applied": bool(overlay), "status": status, "promotions": promotions}
     if not overlay:
         return report
     for ecu_id, promotion in (overlay.get("promotions") or {}).items():
         profile = ecus.get(ecu_id)
         if profile is None:
-            report["promotions"][ecu_id] = {
+            promotions[ecu_id] = {
                 "applied": False,
                 "reason": "the promotion names an ECU this catalog does not have",
             }
             continue
         ecus[ecu_id] = apply_promotion(profile, promotion)
-        report["promotions"][ecu_id] = {
+        promotions[ecu_id] = {
             "applied": True,
             "pack": overlay.get("pack", {}).get("id", ""),
             "confirmations": len(promotion.get("references", [])),

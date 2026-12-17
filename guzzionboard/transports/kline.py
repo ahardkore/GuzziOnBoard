@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 from ..protocol.kwp2000 import ProtocolError, decode_frame, frame_length
 from .base import (
@@ -90,7 +91,7 @@ def keyword_protocol(kw1: int, kw2: int) -> str:
 
 def _require_serial():
     try:
-        import serial  # type: ignore
+        import serial
     except ImportError as exc:  # pragma: no cover - depends on the host
         raise TransportUnavailable(
             "pyserial is not installed. Install the hardware extra:\n"
@@ -103,7 +104,7 @@ def _require_serial():
 class KLineConnection(Connection):
     """A framed, echo-cancelling view of one serial port."""
 
-    port: object                     # serial.Serial
+    port: Any                        # serial.Serial
     echo: bool = True
     inter_byte_delay: float = 0.005  # P4min, ISO 14230-2
     #: Collected for the session log: bytes the cable echoed back at us.
@@ -236,7 +237,7 @@ class KLineTransport(Transport):
     # -- wake-up ----------------------------------------------------------
     def initialize(
         self,
-        connection: KLineConnection,
+        connection: Any,
         *,
         method: str = "fast",
         address: int = ADDRESS_OBD,
@@ -330,7 +331,7 @@ class KLineTransport(Transport):
         if selected == "slow":
             return self._slow_init(connection, address)
 
-        attempts: list[str] = []
+        attempts = []
         result = self._fast_init(
             connection, target=target, source=tester_address,
             functional=fast_functional,
@@ -413,6 +414,16 @@ class KLineTransport(Transport):
                 response=wake,
             )
 
+        expected_checksum = sum(wake[:5]) & 0xFF
+        checksum_note = (
+            ""
+            if wake[5] == expected_checksum
+            else (
+                f" (warning: key-on byte 6 is 0x{wake[5]:02X}, expected "
+                f"0x{expected_checksum:02X} = sum of first five bytes)"
+            )
+        )
+
         time.sleep(LEGACY_AFTER_ISO_S)
         init_request = bytes.fromhex("0F AA CC")
         for index, byte in enumerate(init_request):
@@ -434,8 +445,8 @@ class KLineTransport(Transport):
             request=init_request,
             response=wake,
             detail=(
-                f"received key-on code {wake.hex(' ')}; sent 0F AA CC at "
-                f"1200 baud and switched to {comm_baud} baud"
+                f"received key-on code {wake.hex(' ')}{checksum_note}; sent "
+                f"0F AA CC at 1200 baud and switched to {comm_baud} baud"
             ),
         )
 
@@ -666,7 +677,7 @@ class KLineTransport(Transport):
     def list_ports() -> list[dict]:
         """Enumerate candidate serial adapters, newest FTDI first."""
         try:
-            from serial.tools import list_ports  # type: ignore
+            from serial.tools import list_ports
         except ImportError:
             return []
         found = []

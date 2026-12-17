@@ -1374,7 +1374,8 @@
       "year_to": 2006,
       "ecu": "kawasaki_er6n_2006",
       "confidence": "inferred",
-      "notes": "iKawa author reports testing this model. Read-only KDS adapter; GuzziOnBoard has not hardware-tested its implementation. ECU identity and market unconfirmed; no simulator, DTCs, controls or programming."
+      "notes": "iKawa author reports testing this model. Read-only KDS adapter; GuzziOnBoard has not hardware-tested its implementation. ECU identity and market unconfirmed; no simulator, DTCs, controls or programming.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -1383,7 +1384,8 @@
       "year_to": null,
       "ecu": "kawasaki_ninja7_hybrid",
       "confidence": "inferred",
-      "notes": "Source describes the 2024+ Ninja 7 Hybrid and tested one ECU; market and software applicability to every year are not established. Read-only CAN diagnostics; GuzziOnBoard integration has only synthetic tests. No programming or controls."
+      "notes": "Source describes the 2024+ Ninja 7 Hybrid and tested one ECU; market and software applicability to every year are not established. Read-only CAN diagnostics; GuzziOnBoard integration has only synthetic tests. No programming or controls.",
+      "displacement": "451"
     },
     {
       "make": "Kawasaki",
@@ -1392,7 +1394,8 @@
       "year_to": 2026,
       "ecu": "kawasaki_z650_2023_2026",
       "confidence": "inferred",
-      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile. Vendor product title says 2023–2025 but its feature list says 2023–2026; verify 2026 applicability."
+      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile. Vendor product title says 2023–2025 but its feature list says 2023–2026; verify 2026 applicability.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -1401,7 +1404,8 @@
       "year_to": 2026,
       "ecu": "kawasaki_ninja650_2023_2026",
       "confidence": "inferred",
-      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile."
+      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -1410,7 +1414,8 @@
       "year_to": 2026,
       "ecu": "kawasaki_zx6r_636_2024_2026",
       "confidence": "inferred",
-      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile."
+      "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
+      "displacement": "636"
     },
     {
       "make": "Suzuki",
@@ -3008,7 +3013,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "125"
     },
     {
       "make": "Kawasaki",
@@ -3017,7 +3023,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3026,7 +3033,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3035,7 +3043,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3044,7 +3053,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "125"
     },
     {
       "make": "Kawasaki",
@@ -3053,7 +3063,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3062,7 +3073,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3071,7 +3083,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "449"
     },
     {
       "make": "Kawasaki",
@@ -3080,7 +3093,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3089,7 +3103,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3098,7 +3113,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "296"
     },
     {
       "make": "Kawasaki",
@@ -3107,7 +3123,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3116,7 +3133,8 @@
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3125,7 +3143,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1043"
     },
     {
       "make": "Kawasaki",
@@ -3134,7 +3153,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "903"
     },
     {
       "make": "Kawasaki",
@@ -3143,7 +3163,8 @@
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "2053"
     },
     {
       "make": "Kawasaki",
@@ -3152,7 +3173,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -3161,7 +3183,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1043"
     },
     {
       "make": "Kawasaki",
@@ -3170,7 +3193,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "903"
     },
     {
       "make": "Kawasaki",
@@ -3179,7 +3203,8 @@
       "year_to": 2008,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1470"
     },
     {
       "make": "Kawasaki",
@@ -3188,7 +3213,8 @@
       "year_to": 2009,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1552"
     },
     {
       "make": "Kawasaki",
@@ -3197,7 +3223,8 @@
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "2053"
     },
     {
       "make": "Kawasaki",
@@ -3206,7 +3233,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "773"
     },
     {
       "make": "Kawasaki",
@@ -3215,7 +3243,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3224,7 +3253,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -3233,7 +3263,8 @@
       "year_to": 2012,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "748"
     },
     {
       "make": "Kawasaki",
@@ -3242,7 +3273,8 @@
       "year_to": 2012,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "748"
     },
     {
       "make": "Kawasaki",
@@ -3251,7 +3283,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "806"
     },
     {
       "make": "Kawasaki",
@@ -3260,7 +3293,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "953/1043"
     },
     {
       "make": "Kawasaki",
@@ -3269,7 +3303,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1043"
     },
     {
       "make": "Kawasaki",
@@ -3278,7 +3313,8 @@
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1164"
     },
     {
       "make": "Kawasaki",
@@ -3287,7 +3323,8 @@
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "599/636"
     },
     {
       "make": "Kawasaki",
@@ -3296,7 +3333,8 @@
       "year_to": 2006,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "599"
     },
     {
       "make": "Kawasaki",
@@ -3305,7 +3343,8 @@
       "year_to": 2010,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "998"
     },
     {
       "make": "Kawasaki",
@@ -3314,7 +3353,8 @@
       "year_to": 2006,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1199"
     },
     {
       "make": "Kawasaki",
@@ -3323,7 +3363,8 @@
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1352"
     },
     {
       "make": "Kawasaki",
@@ -3332,7 +3373,8 @@
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning."
+      "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
+      "displacement": "1352"
     },
     {
       "make": "Harley-Davidson",
@@ -4881,7 +4923,8 @@
       "year_to": 2017,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "296"
     },
     {
       "make": "Kawasaki",
@@ -4890,7 +4933,8 @@
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "399"
     },
     {
       "make": "Kawasaki",
@@ -4899,7 +4943,8 @@
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "649"
     },
     {
       "make": "Kawasaki",
@@ -4908,7 +4953,8 @@
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "1043"
     },
     {
       "make": "Kawasaki",
@@ -4917,7 +4963,8 @@
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "636"
     },
     {
       "make": "Kawasaki",
@@ -4926,7 +4973,8 @@
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "998"
     },
     {
       "make": "Kawasaki",
@@ -4935,7 +4983,8 @@
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "1441"
     },
     {
       "make": "Kawasaki",
@@ -4944,7 +4993,8 @@
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "249"
     },
     {
       "make": "Kawasaki",
@@ -4953,7 +5003,8 @@
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "806"
     },
     {
       "make": "Kawasaki",
@@ -4962,7 +5013,8 @@
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
       "confidence": "unknown",
-      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting."
+      "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
+      "displacement": "1043"
     },
     {
       "make": "Suzuki",
@@ -5414,6 +5466,16 @@
       "notes": "KDS2Bluetooth (GPL-3.0) reports broad Kawasaki KDS support; bounded raw KDS research attempt only (synthetic tests), no fitment claim for any specific bike."
     },
     {
+      "make": "Kawasaki",
+      "model": "Concours 14 / 1400GTR",
+      "year_from": 2010,
+      "year_to": 2022,
+      "displacement": "1352",
+      "ecu": "kawasaki_kds3_can_research",
+      "confidence": "unknown",
+      "notes": "Offline passive CAN broadcast reference only (KTRC/K-ACT era; source zggtr.org topic 20461.0 reposted on forum.arduino.cc/t/1455097 and corroborated on a 2011 Concours 14). Physical session blocked."
+    },
+    {
       "make": "BMW Motorrad",
       "model": "R 1250 GS",
       "year_from": 2019,
@@ -5643,6 +5705,72 @@
       "tps": "ride-by-wire",
       "confidence": "inferred",
       "notes": "Euro 5+ 52 mm single-TB ride-by-wire V7 Sport (853 cc, Marelli 11MP, 6-axis IMU). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile)."
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "California Bassa",
+      "year_from": 1999,
+      "year_to": 2000,
+      "ecu": "15m",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "US-market California V11 Bassa; mechanical TPS adjustment only (do not run electronic TPS reset).",
+      "confidence": "inferred"
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "California EV",
+      "year_from": 2002,
+      "year_to": 2005,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "Late hydraulic-tappet / twin-spark California EV (15RC successor to 1997-2001 15M). Mechanical TPS adjustment only.",
+      "confidence": "inferred"
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "California Stone Metal",
+      "year_from": 2002,
+      "year_to": 2003,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "15RC-equipped California Stone Metal continuation after the 15M changeover.",
+      "confidence": "inferred"
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "California 90 Anniversario",
+      "year_from": 2011,
+      "year_to": 2012,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "90th-anniversary final-edition California 1100 using the 15RC controller.",
+      "confidence": "inferred"
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "Stelvio 1200 8V",
+      "year_from": 2012,
+      "year_to": 2016,
+      "ecu": "5am",
+      "displacement": 1151,
+      "tps": "linear (PF2C — electronic reset)",
+      "notes": "Post-2011 standard (non-NTX) Stelvio 1200 8V with dual-lambda 5AM calibration and roller tappets from late 2012.",
+      "confidence": "documented"
+    },
+    {
+      "make": "Moto Guzzi",
+      "model": "V9 Bobber Sport",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "miug3",
+      "displacement": 853,
+      "tps": "integrated (electronic reset)",
+      "notes": "Euro 4 special-edition V9 Bobber Sport (MIU G3 single-throttle-body ECU).",
+      "confidence": "inferred"
     },
     {
       "make": "Honda",

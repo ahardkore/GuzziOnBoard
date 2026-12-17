@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 from ..protocol.isotp import IsoTpError, Reassembler, segment
 from .base import (
@@ -63,7 +64,7 @@ def validate_slcan_selection(channel):
 
 def _require_can():
     try:
-        import can  # type: ignore
+        import can
     except ImportError as exc:  # pragma: no cover - depends on the host
         raise TransportUnavailable(
             "python-can is not installed. Install the hardware extra:\n"
@@ -76,7 +77,7 @@ def _require_can():
 class CanConnection(Connection):
     """ISO-TP framed view of a CAN bus."""
 
-    bus: object                  # can.BusABC
+    bus: Any                     # can.BusABC
     tx_id: int
     rx_id: int
     dlc: int = 8
@@ -236,7 +237,7 @@ class CanTransport(Transport):
                 raise TransportUnavailable(str(exc)) from exc
             kwargs["channel"] = channel
             try:
-                import ics  # type: ignore
+                import ics
                 if not callable(getattr(ics, "find_devices", None)):
                     raise ImportError("python_ics native module did not load")
             except (ImportError, OSError) as exc:
@@ -257,11 +258,12 @@ class CanTransport(Transport):
                 f"cannot open CAN {self.interface}:{self.channel}: {exc}"
             ) from exc
         # Values were validated above; keep the connection type strictly int.
+        assert self.tx_id is not None and self.rx_id is not None
         return CanConnection(
             bus=bus, tx_id=int(self.tx_id), rx_id=int(self.rx_id), padding=self.padding
         )
 
-    def initialize(self, connection: CanConnection, **_) -> InitResult:
+    def initialize(self, connection: Connection, **_) -> InitResult:
         """CAN needs no K-Line wake-up; ISO-TP is ready once the bus is open."""
         if self.bitrate is None or self.tx_id is None or self.rx_id is None:
             raise TransportUnavailable("CAN hardware profile is incomplete")

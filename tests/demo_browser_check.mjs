@@ -987,7 +987,7 @@ check('the report carries the safety audit',
 
 /* Guided tests. */
 const procedures = await api('/api/procedures');
-check('the real procedures are offered', procedures.payload.procedures.length === 5);
+check('the real procedures are offered', procedures.payload.procedures.length === 6);
 check('procedures carry their caveats and availability',
   procedures.payload.procedures.every((p) => typeof p.available === 'boolean'));
 check('the procedure note admits the compression',

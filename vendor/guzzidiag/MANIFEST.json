@@ -1,8 +1,8 @@
 {
   "origin": "https://www.von-der-salierburg.de/download/GuzziDiag/",
   "note": "Byte-for-byte mirror of the GuzziDiag archive as published. Nothing here is authored by this project; see docs/XDF_LIBRARY.md for provenance and licensing.",
-  "file_count": 118,
-  "total_bytes": 4348064,
+  "file_count": 117,
+  "total_bytes": 4184736,
   "files": [
     {
       "filename": "15M_428_00_GuzziDiag_V2.28.zip",
@@ -1858,14 +1858,6 @@
           "modified": "2021-04-22T14:14:18"
         }
       ]
-    },
-    {
-      "filename": "ManaTCU_V1.03.exe",
-      "section": "tools",
-      "path": "vendor/guzzidiag/tools/ManaTCU_V1.03.exe",
-      "bytes": 163328,
-      "sha256": "4a6be01aab739bdbacde3dfa19b69f73a97f664ddbcd7d93e7f7af578b6ae245",
-      "source_url": "https://www.von-der-salierburg.de/download/GuzziDiag/ManaTCU_V1.03.exe"
     },
     {
       "filename": "RPMSensorEmu_V0.17.zip",

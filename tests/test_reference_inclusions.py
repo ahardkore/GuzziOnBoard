@@ -130,8 +130,11 @@ def test_the_gearspeed_model_table_is_vendored():
 
     presets = tools.GEARING_PRESETS
     # the reference binary carries 63 entries but duplicates five of them
-    # ("...again") with identical ratios; a dict legitimately collapses those
-    assert len(presets) == 58
+    # ("...again") with identical ratios; a dict legitimately collapses those.
+    # Two post-GearSpeed Compact Block 1042 cc Moto Guzzi entries (Stelvio 1042
+    # and V100 Mandello) plus eight Kawasaki OEM-spec entries are appended from
+    # factory manual / spec-sheet tooth ratios (58 + 2 + 8).
+    assert len(presets) == 68
     for name, data in presets.items():
         assert data["gears"], name
         assert all(ratio > 0 for ratio in data["gears"]), (
@@ -161,7 +164,7 @@ def test_gearing_endpoint_with_a_model_preset(api):
     assert out["rpm"] == [1000, 2000]
     assert out["gear_ratios_used"] == pytest.approx([2.3636, 1.6429, 1.2778, 1.0556, 0.9])
     # every response carries the full preset table for the client dropdown
-    assert len(out["presets"]) == 58
+    assert len(out["presets"]) == 68
 
 
 def test_gearing_endpoint_custom_ratios_override_the_preset(api):

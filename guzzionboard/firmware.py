@@ -23,6 +23,7 @@ import re
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 from .storage import atomic_write
 
@@ -53,7 +54,7 @@ def word_sum16(data: bytes, *, endian: str = "big") -> int:
     """Sum of 16-bit words, which some loaders use instead of a byte sum."""
     if len(data) % 2:
         data = data + b"\x00"
-    order = "big" if endian == "big" else "little"
+    order: Literal["big", "little"] = "big" if endian == "big" else "little"
     total = 0
     for i in range(0, len(data), 2):
         total += int.from_bytes(data[i : i + 2], order)

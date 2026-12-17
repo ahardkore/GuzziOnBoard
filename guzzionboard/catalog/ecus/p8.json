@@ -63,6 +63,7 @@
   "capabilities": [],
   "sources": [
     "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw04k.cs (automotive IAW-04K.P8; application to Moto Guzzi remains unconfirmed)",
+    "https://github.com/jeckyllX/iawscan/tree/309b9a02190c (BSD-3-Clause, Python port of IES2 iaw04k.py; automotive IAW-04K.P8 only, not Moto Guzzi P8 evidence)",
     "GuzziDiag / IAWDiag changelogs and feature list (family support only; not wire evidence)"
   ],
   "parameters": [],

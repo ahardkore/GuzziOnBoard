@@ -16,8 +16,8 @@
     "status": {}
    },
    "ecu_count": 100,
-   "vehicle_count": 835,
-   "model_count": 729,
+   "vehicle_count": 842,
+   "model_count": 734,
    "year_range": [
     1990,
     2027
@@ -30,7 +30,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2021-2026",
-     "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+     "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md. For standard Euro 5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin Euro 5 adapter (where the bike supports ISO 15765-4), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim).",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -82,7 +82,8 @@
      "effective_capabilities": [],
      "sources": [
       "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
-      "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)"
+      "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
+      "docs/MOTO_GUZZI_COMPLETENESS.md & reports/marelli-security/ (offline XDF/marelli_15x checksum boundary; physical_supported remains false pending capture)"
      ],
      "memory": {
       "image_size": null,
@@ -150,7 +151,8 @@
      "effective_capabilities": [],
      "sources": [
       "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
-      "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)"
+      "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
+      "docs/MOTO_GUZZI_COMPLETENESS.md & reports/marelli-security/ (offline XDF/marelli_15x checksum boundary; physical_supported remains false pending capture)"
      ],
      "memory": {
       "image_size": null,
@@ -179,7 +181,7 @@
      "transport": "kline",
      "confidence": "documented",
      "years": "1995-2001",
-     "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@927ef5c, MIT, Ducati 748/916/996), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against.",
+     "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@6ff938e7580a, MIT, Ducati 748/916/996 & MV Agusta F4/Brutale), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Register 0x06 (manifold_pressure) retains the legacy 3.0 mmHg/count scaling; IAW-16M-Diag@6ff938e7580a documents the barometric sensor limp value at 234 counts = 760 mmHg (~3.248 mmHg/count), kept as a note until confirmed on a Moto Guzzi 16M capture. Register 0x22 (fuel_trim_raw) comes from automotive 16F (ALFAU MSB) and is a spare byte on stock Ducati/MV 1.6M builds; registers 0x0F (tps_trim_raw) and 0x13 (status_flags_raw) are cross-confirmed raw reads in both 16F and 1.6M sources. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against (the candidate 0xFFAE/0xFFB0 BE16 word-sum rule in IAW-16M-Diag remains unverified on a real Moto Guzzi 16M image; see docs/MOTO_GUZZI_COMPLETENESS.md).",
      "capabilities": [
       "dtc_read",
       "identify",
@@ -193,6 +195,7 @@
      "sources": [
       "Marelli 3.00600 / 16F Technical Information (November 1997 production standard)",
       "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw16f.cs",
+      "https://github.com/jad3675/IAW-16M-Diag/tree/6ff938e7580a (MIT, Ducati 748/916/996 & MV Agusta F4/Brutale 1.6M: Model.kt register/fault/baro notes; docs/chip.js checksum note)",
       "Weber Marelli 1.6M ECU Tools Open Source thread: field initialization capture and diagnostic jump table",
       "ScanST documentation: tested Moto Guzzi 16M identification, parameters, faults and active diagnostics"
      ],
@@ -229,6 +232,143 @@
        47,
        48
       ],
+      "fault_bit_candidates": {
+       "note": "16F/1.6M family-level candidate bit descriptions cross-confirmed between IAW Scan 2 (iaw16f.cs, BSD-3-Clause) and jad3675/IAW-16M-Diag@6ff938e7580a (Model.kt, MIT, Ducati/MV 1.6M). Not verified on a Moto Guzzi 16M capture; raw registers above remain authoritative and unused automotive bits may not apply.",
+       "groups": [
+        {
+         "group": "sensor",
+         "current_error_register": 16,
+         "current_sign_register": 43,
+         "stored_error_register": 20,
+         "stored_sign_register": 46,
+         "bits": {
+          "0": {
+           "name": "Throttle position sensor",
+           "when_set": "signal low (shorted to ground)",
+           "when_clear": "signal high (shorted to supply)"
+          },
+          "1": {
+           "name": "MAP / barometric pressure sensor",
+           "when_set": "signal high (shorted to supply)",
+           "when_clear": "signal low (shorted to ground)"
+          },
+          "2": {
+           "name": "Lambda sensor (typically not fitted on 16M)",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "3": {
+           "name": "Engine / water temperature sensor",
+           "when_set": "signal low (shorted to ground)",
+           "when_clear": "signal high (open circuit or shorted to supply)"
+          },
+          "4": {
+           "name": "Intake air temperature sensor",
+           "when_set": "signal low (shorted to ground)",
+           "when_clear": "signal high (open circuit or shorted to supply)"
+          },
+          "5": {
+           "name": "Battery voltage out of range",
+           "when_set": "at max / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)",
+           "when_clear": "at min / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)"
+          },
+          "6": {
+           "name": "Idle regulator (16F automotive bit)",
+           "when_set": "",
+           "when_clear": ""
+          }
+         }
+        },
+        {
+         "group": "output",
+         "current_error_register": 17,
+         "current_sign_register": 44,
+         "stored_error_register": 21,
+         "stored_sign_register": 47,
+         "bits": {
+          "0": {
+           "name": "Injector",
+           "when_set": "short circuit / thermal overload",
+           "when_clear": "open circuit"
+          },
+          "1": {
+           "name": "Ignition coil 1",
+           "when_set": "shorted to supply",
+           "when_clear": "shorted to ground or open"
+          },
+          "2": {
+           "name": "Ignition coil 2",
+           "when_set": "shorted to supply",
+           "when_clear": "shorted to ground or open"
+          },
+          "3": {
+           "name": "Output 3 (idle stepper on 16F cars)",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "4": {
+           "name": "Output 4 (EVAP canister valve on 16F cars)",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "5": {
+           "name": "Output 5 (A/C relay on 16F cars)",
+           "when_set": "shorted to supply",
+           "when_clear": "shorted to ground or open"
+          },
+          "6": {
+           "name": "Fuel pump relay",
+           "when_set": "shorted to supply",
+           "when_clear": "shorted to ground or open"
+          },
+          "7": {
+           "name": "Output 7 (generic relay on 16F cars)",
+           "when_set": "shorted to supply",
+           "when_clear": "shorted to ground or open"
+          }
+         }
+        },
+        {
+         "group": "function",
+         "current_error_register": 18,
+         "current_sign_register": 45,
+         "stored_error_register": 22,
+         "stored_sign_register": 48,
+         "bits": {
+          "0": {
+           "name": "Self-adaptation limit (16F automotive bit)",
+           "when_set": "max rich",
+           "when_clear": "max lean"
+          },
+          "1": {
+           "name": "ECU RAM",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "2": {
+           "name": "ECU ROM (EPROM checksum)",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "3": {
+           "name": "ECU EEPROM",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "4": {
+           "name": "ECU processor",
+           "when_set": "",
+           "when_clear": ""
+          },
+          "5": {
+           "name": "Engine speed / timing pickup",
+           "when_set": "",
+           "when_clear": ""
+          }
+         }
+        }
+       ]
+      },
       "physical_supported": true,
       "physical_evidence_note": "Marelli 3.00600/16F family definition plus the published 1.6M implementation define the key-on initialization and byte-query transport."
      },
@@ -717,7 +857,7 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2013-2021",
-     "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+     "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed. Note: matfroh/hypermotard_821_logger@7a4441ddf562 documents Ducati Hypermotard 821 7SM KWP2000 0x21 PIDs over CAN 7E0/7E8 (not Moto Guzzi K-Line 7SM) and is not promoted here. See docs/7SM_WORKFLOW.md and docs/MOTO_GUZZI_COMPLETENESS.md.",
      "capabilities": [
       "identify"
      ],
@@ -728,6 +868,7 @@
       "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
       "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
       "Published 7SM session log (ApriliaForum): init, identity block, baud switch",
+      "https://github.com/matfroh/hypermotard_821_logger/tree/7a4441ddf562 (Apache-2.0; Ducati Hypermotard 821 7SM over CAN 7E0/7E8 KWP 0x21 — distinct from Moto Guzzi K-Line 7SM, not promoted)",
       "ISO 14230-2 and ISO 14230-3"
      ],
      "memory": {
@@ -2683,8 +2824,8 @@
      "display_name": "Kawasaki KDS3 CAN (candidate broadcast decode)",
      "transport": "can",
      "confidence": "unknown",
-     "years": "2018+ Euro5 CAN models (source-observed)",
-     "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, buttons/status). Source: Arduino forum KDS3 CAN table (ec2021, 2026-08), cited Round 25. Candidate-grade single-observation decode; diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
+     "years": "2010–2022 Concours 14 / 1400GTR (source-observed; KDS3-era CAN)",
+     "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs on the 2010+ Kawasaki Concours 14 / 1400GTR (0x010 wheel speed raw, 0x018 brake, 0x050/0x058/0x060 KTRC/KACT/mode buttons, 0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, 0x220/0x221/0x223/0x224/0x225/0x227 statuses, 0x230 KTRC error, 0x321 engine status). Source: zggtr.org/index.php?topic=20461.0 reposted on forum.arduino.cc/t/1455097 (ec2021, 2026-08) and corroborated on a 2011 Concours 14 (maxkazoo, post #6). Note formula drift: forum post #1 reports 0x120 as raw - 40 degC, whereas maxkazoo's later Kawasaki-CAN-Torque-Adapter (DataConversion.cpp @ ce06cf7ab28a; no root LICENSE, cite-only, handled in scripts/analyze_kawasaki_capture.py concours14-2011-kds3-can lane) uses Data1 - 60 degC for 0x120, BE16 / 10 km/h for 0x110, 0x32F raw fuel flow, and 0x7E4/0x746 padded KWP-like frames; verify on hardware before relying on 0x110/0x120 scaling. Candidate-grade single-model observation; do not extrapolate to unrelated CAN lanes (e.g. Ninja 7 Hybrid, which uses kawasaki_ninja7_can). Diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
      "capabilities": [
       "live"
      ],
@@ -2692,7 +2833,8 @@
       "live"
      ],
      "sources": [
-      "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 table, 2026-08)"
+      "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 post #3 / maxkazoo post #6, 2026-08)",
+      "http://zggtr.org/index.php?topic=20461.0 (cited upstream 2010+ Concours 14 / 1400GTR CAN message table)"
      ],
      "memory": {
       "read_supported": false,
@@ -2810,7 +2952,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2023–2026",
-     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming.",
+     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2841,7 +2983,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2024+",
-     "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator.",
+     "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator. For offline passive CAN broadcast captures (0x050/0x054/0x280 drive & EV mode, 0x121 gear, 0x222 status, 0x271-0x273 ASCII ECU ID, 0x282 battery voltage, 0x284/0x720 temperatures, 0x728 heartbeat), see guzzionboard/kawasaki_ninja7_can.py (canlog decoder kawasaki_ninja7_can, from the same MIT source).",
      "capabilities": [
       "identify",
       "live",
@@ -2886,7 +3028,7 @@
      "transport": "kline",
      "confidence": "unknown",
      "years": "2012",
-     "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator.",
+     "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator. Upstream aster94/Keyword-Protocol-2000 (src/ISO.h lines 81-82) assigns PID 0x05 to IAT and PID 0x07 to IAP, which is swapped relative to iKawa, HerrRiebmann/KDS2Bluetooth (TKawa.ino), and mgithens1/kawasaki-can-hack (all 0x05=IAP, 0x07=IAT). This profile keeps the verbatim aster94 assignment; cross-check both values against ambient temperature and manifold/barometric pressure on hardware before relying on them.",
      "capabilities": [
       "live"
      ],
@@ -2927,7 +3069,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2023–2026",
-     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor.",
+     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -2958,7 +3100,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2024–2026",
-     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming.",
+     "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -3242,7 +3384,8 @@
       "IAWDiag V0.52 and IAWMIUG3 Reader/Writer binaries: implementation existence only; no unpublished constants promoted",
       "Moto Guzzi V7 II service-station manual: application, DTC descriptions and service conditions",
       "https://www.guzzitek.org/documents/injection/ECU_MIU-G3_Training.pdf (OEM training doc: Alpha-n, 10x10 self-adaptive matrices, adaptive fuel correction readable by diagnostic tool)",
-      "https://www.griso.org/GuzziDiag%20for%20V7-V9.pdf (written GuzziDiag manual: reader log, per-model throttle references, no TPS reset on MIU G3)"
+      "https://www.griso.org/GuzziDiag%20for%20V7-V9.pdf (written GuzziDiag manual: reader log, per-model throttle references, no TPS reset on MIU G3)",
+      "https://www.guzzitek.org/documents/injection/ECU_MIU-G3_Training.pdf (official Moto Guzzi MIU G3 training: P0611 safety data buffer full, RELI 0x21 TPS zero, RELI 0x24 data buffer transfer, IOLI 0x7E auto-adaptive reset; offline reference only, physical_supported remains false)"
      ],
      "memory": {
       "image_size": null,
@@ -3286,7 +3429,7 @@
      "transport": "can",
      "confidence": "unknown",
      "years": "2021-2025",
-     "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+     "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md. For standard Euro 5 emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin Euro 5 adapter (where the bike supports ISO 15765-4), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim).",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
@@ -3374,6 +3517,7 @@
      "effective_capabilities": [],
      "sources": [
       "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw04k.cs (automotive IAW-04K.P8; application to Moto Guzzi remains unconfirmed)",
+      "https://github.com/jeckyllX/iawscan/tree/309b9a02190c (BSD-3-Clause, Python port of IES2 iaw04k.py; automotive IAW-04K.P8 only, not Moto Guzzi P8 evidence)",
       "GuzziDiag / IAWDiag changelogs and feature list (family support only; not wire evidence)"
      ],
      "memory": {
@@ -8241,6 +8385,24 @@
     ]
    },
    {
+    "model": "California 90 Anniversario",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "California 90 Anniversario",
+      "year_from": 2011,
+      "year_to": 2012,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "90th-anniversary final-edition California 1100 using the 15RC controller.",
+      "confidence": "inferred",
+      "label": "California 90 Anniversario (2011-2012)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "California Aluminium",
     "variants": [
      {
@@ -8254,6 +8416,24 @@
       "notes": "Closed-loop Euro 2 1064 cc California with IAW 15RC and PF3C TPS (per factory brochure/manual). Set the TPS manually with a voltmeter - do not use an electronic reset. Check the ECU label on early non-catalysed 2002/2003 Aluminium units, some of which carried 15M.",
       "confidence": "documented",
       "label": "California Aluminium (2003-2005)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "California Bassa",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "California Bassa",
+      "year_from": 1999,
+      "year_to": 2000,
+      "ecu": "15m",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "US-market California V11 Bassa; mechanical TPS adjustment only (do not run electronic TPS reset).",
+      "confidence": "inferred",
+      "label": "California Bassa (1999-2000)",
       "can": {}
      }
     ]
@@ -8290,6 +8470,19 @@
       "notes": "TPS is set mechanically with a voltmeter - no electronic reset. Very early EV frames (up to KD 115 749) carried P8 before moving to 15M; confirm on the ECU label.",
       "confidence": "documented",
       "label": "California EV (1997-2001)",
+      "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "California EV",
+      "year_from": 2002,
+      "year_to": 2005,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "Late hydraulic-tappet / twin-spark California EV (15RC successor to 1997-2001 15M). Mechanical TPS adjustment only.",
+      "confidence": "inferred",
+      "label": "California EV (2002-2005)",
       "can": {}
      }
     ]
@@ -8469,6 +8662,19 @@
       "confidence": "documented",
       "label": "California Stone Metal (1997-2001)",
       "can": {}
+     },
+     {
+      "make": "Moto Guzzi",
+      "model": "California Stone Metal",
+      "year_from": 2002,
+      "year_to": 2003,
+      "ecu": "15rc",
+      "displacement": 1064,
+      "tps": "non-linear (PF3C — set mechanically)",
+      "notes": "15RC-equipped California Stone Metal continuation after the 15M changeover.",
+      "confidence": "inferred",
+      "label": "California Stone Metal (2002-2003)",
+      "can": {}
      }
     ]
    },
@@ -8563,6 +8769,24 @@
     ]
    },
    {
+    "model": "Concours 14 / 1400GTR",
+    "variants": [
+     {
+      "make": "Kawasaki",
+      "model": "Concours 14 / 1400GTR",
+      "year_from": 2010,
+      "year_to": 2022,
+      "ecu": "kawasaki_kds3_can_research",
+      "displacement": "1352",
+      "tps": "",
+      "notes": "Offline passive CAN broadcast reference only (KTRC/K-ACT era; source zggtr.org topic 20461.0 reposted on forum.arduino.cc/t/1455097 and corroborated on a 2011 Concours 14). Physical session blocked.",
+      "confidence": "unknown",
+      "label": "Concours 14 / 1400GTR (2010-2022)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Continental GT 650",
     "variants": [
      {
@@ -8625,7 +8849,7 @@
       "year_from": 2010,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "125",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -8782,7 +9006,7 @@
       "year_from": 2006,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -8800,7 +9024,7 @@
       "year_from": 2006,
       "year_to": 2006,
       "ecu": "kawasaki_er6n_2006",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "iKawa author reports testing this model. Read-only KDS adapter; GuzziOnBoard has not hardware-tested its implementation. ECU identity and market unconfirmed; no simulator, DTCs, controls or programming.",
       "confidence": "inferred",
@@ -8813,7 +9037,7 @@
       "year_from": 2007,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -12439,7 +12663,7 @@
       "year_from": 2006,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -12457,7 +12681,7 @@
       "year_from": 2010,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "125",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -12475,7 +12699,7 @@
       "year_from": 2006,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -12493,7 +12717,7 @@
       "year_from": 2011,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -12511,7 +12735,7 @@
       "year_from": 2009,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "449",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13638,7 +13862,7 @@
       "year_from": 2011,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1043",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13651,7 +13875,7 @@
       "year_from": 2016,
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1043",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -13669,7 +13893,7 @@
       "year_from": 2014,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13687,7 +13911,7 @@
       "year_from": 2008,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13705,7 +13929,7 @@
       "year_from": 2013,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "296",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13718,7 +13942,7 @@
       "year_from": 2016,
       "year_to": 2017,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "296",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -13736,7 +13960,7 @@
       "year_from": 2018,
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "399",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -13754,7 +13978,7 @@
       "year_from": 2012,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13767,7 +13991,7 @@
       "year_from": 2016,
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -13785,7 +14009,7 @@
       "year_from": 2023,
       "year_to": 2026,
       "ecu": "kawasaki_ninja650_2023_2026",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
       "confidence": "inferred",
@@ -13803,7 +14027,7 @@
       "year_from": 2006,
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -13821,7 +14045,7 @@
       "year_from": 2024,
       "year_to": null,
       "ecu": "kawasaki_ninja7_hybrid",
-      "displacement": "",
+      "displacement": "451",
       "tps": "",
       "notes": "Source describes the 2024+ Ninja 7 Hybrid and tested one ECU; market and software applicability to every year are not established. Read-only CAN diagnostics; GuzziOnBoard integration has only synthetic tests. No programming or controls.",
       "confidence": "inferred",
@@ -13839,7 +14063,7 @@
       "year_from": 2024,
       "year_to": 2026,
       "ecu": "kawasaki_zx6r_636_2024_2026",
-      "displacement": "",
+      "displacement": "636",
       "tps": "",
       "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
       "confidence": "inferred",
@@ -15076,6 +15300,24 @@
       "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "Stelvio 1200 (2008-2011)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Stelvio 1200 8V",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "Stelvio 1200 8V",
+      "year_from": 2012,
+      "year_to": 2016,
+      "ecu": "5am",
+      "displacement": 1151,
+      "tps": "linear (PF2C — electronic reset)",
+      "notes": "Post-2011 standard (non-NTX) Stelvio 1200 8V with dual-lambda 5AM calibration and roller tappets from late 2012.",
+      "confidence": "documented",
+      "label": "Stelvio 1200 8V (2012-2016)",
       "can": {}
      }
     ]
@@ -16687,6 +16929,24 @@
     ]
    },
    {
+    "model": "V9 Bobber Sport",
+    "variants": [
+     {
+      "make": "Moto Guzzi",
+      "model": "V9 Bobber Sport",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "miug3",
+      "displacement": 853,
+      "tps": "integrated (electronic reset)",
+      "notes": "Euro 4 special-edition V9 Bobber Sport (MIU G3 single-throttle-body ECU).",
+      "confidence": "inferred",
+      "label": "V9 Bobber Sport (2019-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "V9 Roamer",
     "variants": [
      {
@@ -16883,7 +17143,7 @@
       "year_from": 2004,
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "2053",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -16901,7 +17161,7 @@
       "year_from": 2006,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "903",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17189,7 +17449,7 @@
       "year_from": 2006,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17207,7 +17467,7 @@
       "year_from": 2012,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1043",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17261,7 +17521,7 @@
       "year_from": 2001,
       "year_to": 2008,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1470",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17279,7 +17539,7 @@
       "year_from": 2003,
       "year_to": 2009,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1552",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17297,7 +17557,7 @@
       "year_from": 2004,
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "2053",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17315,7 +17575,7 @@
       "year_from": 2006,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "903",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -17333,7 +17593,7 @@
       "year_from": 2011,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "773",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18440,7 +18700,7 @@
       "year_from": 2003,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "953/1043",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18453,7 +18713,7 @@
       "year_from": 2016,
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1043",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18471,7 +18731,7 @@
       "year_from": 2011,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1043",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18507,7 +18767,7 @@
       "year_from": 2013,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18520,7 +18780,7 @@
       "year_from": 2015,
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18538,7 +18798,7 @@
       "year_from": 2014,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "249",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18574,7 +18834,7 @@
       "year_from": 2023,
       "year_to": 2026,
       "ecu": "kawasaki_z650_2023_2026",
-      "displacement": "",
+      "displacement": "649",
       "tps": "",
       "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile. Vendor product title says 2023–2025 but its feature list says 2023–2026; verify 2026 applicability.",
       "confidence": "inferred",
@@ -18592,7 +18852,7 @@
       "year_from": 2004,
       "year_to": 2012,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "748",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18610,7 +18870,7 @@
       "year_from": 2011,
       "year_to": 2012,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "748",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18628,7 +18888,7 @@
       "year_from": 2013,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "806",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18641,7 +18901,7 @@
       "year_from": 2015,
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "806",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18677,7 +18937,7 @@
       "year_from": 2009,
       "year_to": 2014,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1164",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18695,7 +18955,7 @@
       "year_from": 2004,
       "year_to": 2010,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "998",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18708,7 +18968,7 @@
       "year_from": 2011,
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "998",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18726,7 +18986,7 @@
       "year_from": 2000,
       "year_to": 2006,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1199",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18744,7 +19004,7 @@
       "year_from": 2006,
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1352",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18762,7 +19022,7 @@
       "year_from": 2012,
       "year_to": 2016,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1441",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18780,7 +19040,7 @@
       "year_from": 2003,
       "year_to": 2015,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "599/636",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18793,7 +19053,7 @@
       "year_from": 2016,
       "year_to": 2020,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "636",
       "tps": "",
       "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
       "confidence": "unknown",
@@ -18811,7 +19071,7 @@
       "year_from": 2003,
       "year_to": 2006,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "599",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -18829,7 +19089,7 @@
       "year_from": 2006,
       "year_to": 2011,
       "ecu": "kawasaki_kds_research",
-      "displacement": "",
+      "displacement": "1352",
       "tps": "",
       "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
       "confidence": "unknown",
@@ -22695,6 +22955,13 @@
     "ecu": "kawasaki_kds_research"
    },
    {
+    "make": "Kawasaki",
+    "model": "Concours 14 / 1400GTR",
+    "year_from": 2010,
+    "year_to": 2022,
+    "ecu": "kawasaki_kds3_can_research"
+   },
+   {
     "make": "BMW Motorrad",
     "model": "R 1250 GS",
     "year_from": 2019,
@@ -22840,6 +23107,48 @@
     "year_from": 2025,
     "year_to": 2026,
     "ecu": "11mp"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "California Bassa",
+    "year_from": 1999,
+    "year_to": 2000,
+    "ecu": "15m"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "California EV",
+    "year_from": 2002,
+    "year_to": 2005,
+    "ecu": "15rc"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "California Stone Metal",
+    "year_from": 2002,
+    "year_to": 2003,
+    "ecu": "15rc"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "California 90 Anniversario",
+    "year_from": 2011,
+    "year_to": 2012,
+    "ecu": "15rc"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "Stelvio 1200 8V",
+    "year_from": 2012,
+    "year_to": 2016,
+    "ecu": "5am"
+   },
+   {
+    "make": "Moto Guzzi",
+    "model": "V9 Bobber Sport",
+    "year_from": 2019,
+    "year_to": 2020,
+    "ecu": "miug3"
    },
    {
     "make": "Honda",
@@ -24712,7 +25021,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2021-2026",
-    "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+    "notes": "Moto Guzzi V85 TT / Travel (Euro 5 and Euro 5+, 2021-2026), V85 Strada (2024-2026), V100 Mandello (2022-2026), Stelvio 1042 cc (2024-2026), and Euro 5+ ride-by-wire V7 (2025-2026) applications. OEM/service and commercial material proves this is a CAN diagnostic controller and lists identification, DTC, learning and stored-data functions. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was unsupported and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md. For standard Euro 5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin Euro 5 adapter (where the bike supports ISO 15765-4), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim).",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -24765,7 +25074,8 @@
     "effective_capabilities": [],
     "sources": [
      "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
-     "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)"
+     "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
+     "docs/MOTO_GUZZI_COMPLETENESS.md & reports/marelli-security/ (offline XDF/marelli_15x checksum boundary; physical_supported remains false pending capture)"
     ],
     "memory": {
      "image_size": null,
@@ -24835,7 +25145,8 @@
     "effective_capabilities": [],
     "sources": [
      "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
-     "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)"
+     "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
+     "docs/MOTO_GUZZI_COMPLETENESS.md & reports/marelli-security/ (offline XDF/marelli_15x checksum boundary; physical_supported remains false pending capture)"
     ],
     "memory": {
      "image_size": null,
@@ -24865,7 +25176,7 @@
     "transport": "kline",
     "confidence": "documented",
     "years": "1995-2001",
-    "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@927ef5c, MIT, Ducati 748/916/996), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against.",
+    "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@6ff938e7580a, MIT, Ducati 748/916/996 & MV Agusta F4/Brutale), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Register 0x06 (manifold_pressure) retains the legacy 3.0 mmHg/count scaling; IAW-16M-Diag@6ff938e7580a documents the barometric sensor limp value at 234 counts = 760 mmHg (~3.248 mmHg/count), kept as a note until confirmed on a Moto Guzzi 16M capture. Register 0x22 (fuel_trim_raw) comes from automotive 16F (ALFAU MSB) and is a spare byte on stock Ducati/MV 1.6M builds; registers 0x0F (tps_trim_raw) and 0x13 (status_flags_raw) are cross-confirmed raw reads in both 16F and 1.6M sources. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against (the candidate 0xFFAE/0xFFB0 BE16 word-sum rule in IAW-16M-Diag remains unverified on a real Moto Guzzi 16M image; see docs/MOTO_GUZZI_COMPLETENESS.md).",
     "capabilities": [
      "dtc_read",
      "identify",
@@ -24879,6 +25190,7 @@
     "sources": [
      "Marelli 3.00600 / 16F Technical Information (November 1997 production standard)",
      "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw16f.cs",
+     "https://github.com/jad3675/IAW-16M-Diag/tree/6ff938e7580a (MIT, Ducati 748/916/996 & MV Agusta F4/Brutale 1.6M: Model.kt register/fault/baro notes; docs/chip.js checksum note)",
      "Weber Marelli 1.6M ECU Tools Open Source thread: field initialization capture and diagnostic jump table",
      "ScanST documentation: tested Moto Guzzi 16M identification, parameters, faults and active diagnostics"
     ],
@@ -24915,6 +25227,143 @@
       47,
       48
      ],
+     "fault_bit_candidates": {
+      "note": "16F/1.6M family-level candidate bit descriptions cross-confirmed between IAW Scan 2 (iaw16f.cs, BSD-3-Clause) and jad3675/IAW-16M-Diag@6ff938e7580a (Model.kt, MIT, Ducati/MV 1.6M). Not verified on a Moto Guzzi 16M capture; raw registers above remain authoritative and unused automotive bits may not apply.",
+      "groups": [
+       {
+        "group": "sensor",
+        "current_error_register": 16,
+        "current_sign_register": 43,
+        "stored_error_register": 20,
+        "stored_sign_register": 46,
+        "bits": {
+         "0": {
+          "name": "Throttle position sensor",
+          "when_set": "signal low (shorted to ground)",
+          "when_clear": "signal high (shorted to supply)"
+         },
+         "1": {
+          "name": "MAP / barometric pressure sensor",
+          "when_set": "signal high (shorted to supply)",
+          "when_clear": "signal low (shorted to ground)"
+         },
+         "2": {
+          "name": "Lambda sensor (typically not fitted on 16M)",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "3": {
+          "name": "Engine / water temperature sensor",
+          "when_set": "signal low (shorted to ground)",
+          "when_clear": "signal high (open circuit or shorted to supply)"
+         },
+         "4": {
+          "name": "Intake air temperature sensor",
+          "when_set": "signal low (shorted to ground)",
+          "when_clear": "signal high (open circuit or shorted to supply)"
+         },
+         "5": {
+          "name": "Battery voltage out of range",
+          "when_set": "at max / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)",
+          "when_clear": "at min / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)"
+         },
+         "6": {
+          "name": "Idle regulator (16F automotive bit)",
+          "when_set": "",
+          "when_clear": ""
+         }
+        }
+       },
+       {
+        "group": "output",
+        "current_error_register": 17,
+        "current_sign_register": 44,
+        "stored_error_register": 21,
+        "stored_sign_register": 47,
+        "bits": {
+         "0": {
+          "name": "Injector",
+          "when_set": "short circuit / thermal overload",
+          "when_clear": "open circuit"
+         },
+         "1": {
+          "name": "Ignition coil 1",
+          "when_set": "shorted to supply",
+          "when_clear": "shorted to ground or open"
+         },
+         "2": {
+          "name": "Ignition coil 2",
+          "when_set": "shorted to supply",
+          "when_clear": "shorted to ground or open"
+         },
+         "3": {
+          "name": "Output 3 (idle stepper on 16F cars)",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "4": {
+          "name": "Output 4 (EVAP canister valve on 16F cars)",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "5": {
+          "name": "Output 5 (A/C relay on 16F cars)",
+          "when_set": "shorted to supply",
+          "when_clear": "shorted to ground or open"
+         },
+         "6": {
+          "name": "Fuel pump relay",
+          "when_set": "shorted to supply",
+          "when_clear": "shorted to ground or open"
+         },
+         "7": {
+          "name": "Output 7 (generic relay on 16F cars)",
+          "when_set": "shorted to supply",
+          "when_clear": "shorted to ground or open"
+         }
+        }
+       },
+       {
+        "group": "function",
+        "current_error_register": 18,
+        "current_sign_register": 45,
+        "stored_error_register": 22,
+        "stored_sign_register": 48,
+        "bits": {
+         "0": {
+          "name": "Self-adaptation limit (16F automotive bit)",
+          "when_set": "max rich",
+          "when_clear": "max lean"
+         },
+         "1": {
+          "name": "ECU RAM",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "2": {
+          "name": "ECU ROM (EPROM checksum)",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "3": {
+          "name": "ECU EEPROM",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "4": {
+          "name": "ECU processor",
+          "when_set": "",
+          "when_clear": ""
+         },
+         "5": {
+          "name": "Engine speed / timing pickup",
+          "when_set": "",
+          "when_clear": ""
+         }
+        }
+       }
+      ]
+     },
      "physical_supported": true,
      "physical_evidence_note": "Marelli 3.00600/16F family definition plus the published 1.6M implementation define the key-on initialization and byte-query transport."
     },
@@ -25036,6 +25485,34 @@
       "group": "electrical",
       "digits": 2,
       "default": true,
+      "states": {},
+      "min": null,
+      "max": null,
+      "confidence": "documented"
+     },
+     {
+      "key": "tps_trim_raw",
+      "name": "TPS trim / idle trim (raw, 0x0F)",
+      "local_id": 15,
+      "request_ids": [],
+      "unit": "count",
+      "group": "air",
+      "digits": 0,
+      "default": false,
+      "states": {},
+      "min": null,
+      "max": null,
+      "confidence": "documented"
+     },
+     {
+      "key": "status_flags_raw",
+      "name": "ECU status flags (raw, 0x13)",
+      "local_id": 19,
+      "request_ids": [],
+      "unit": "mask",
+      "group": "state",
+      "digits": 0,
+      "default": false,
       "states": {},
       "min": null,
       "max": null,
@@ -26129,7 +26606,7 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2013-2021",
-    "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+    "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed. Note: matfroh/hypermotard_821_logger@7a4441ddf562 documents Ducati Hypermotard 821 7SM KWP2000 0x21 PIDs over CAN 7E0/7E8 (not Moto Guzzi K-Line 7SM) and is not promoted here. See docs/7SM_WORKFLOW.md and docs/MOTO_GUZZI_COMPLETENESS.md.",
     "capabilities": [
      "identify"
     ],
@@ -26140,6 +26617,7 @@
      "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
      "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
      "Published 7SM session log (ApriliaForum): init, identity block, baud switch",
+     "https://github.com/matfroh/hypermotard_821_logger/tree/7a4441ddf562 (Apache-2.0; Ducati Hypermotard 821 7SM over CAN 7E0/7E8 KWP 0x21 — distinct from Moto Guzzi K-Line 7SM, not promoted)",
      "ISO 14230-2 and ISO 14230-3"
     ],
     "memory": {
@@ -29484,8 +29962,8 @@
     "display_name": "Kawasaki KDS3 CAN (candidate broadcast decode)",
     "transport": "can",
     "confidence": "unknown",
-    "years": "2018+ Euro5 CAN models (source-observed)",
-    "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, buttons/status). Source: Arduino forum KDS3 CAN table (ec2021, 2026-08), cited Round 25. Candidate-grade single-observation decode; diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
+    "years": "2010–2022 Concours 14 / 1400GTR (source-observed; KDS3-era CAN)",
+    "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs on the 2010+ Kawasaki Concours 14 / 1400GTR (0x010 wheel speed raw, 0x018 brake, 0x050/0x058/0x060 KTRC/KACT/mode buttons, 0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, 0x220/0x221/0x223/0x224/0x225/0x227 statuses, 0x230 KTRC error, 0x321 engine status). Source: zggtr.org/index.php?topic=20461.0 reposted on forum.arduino.cc/t/1455097 (ec2021, 2026-08) and corroborated on a 2011 Concours 14 (maxkazoo, post #6). Note formula drift: forum post #1 reports 0x120 as raw - 40 degC, whereas maxkazoo's later Kawasaki-CAN-Torque-Adapter (DataConversion.cpp @ ce06cf7ab28a; no root LICENSE, cite-only, handled in scripts/analyze_kawasaki_capture.py concours14-2011-kds3-can lane) uses Data1 - 60 degC for 0x120, BE16 / 10 km/h for 0x110, 0x32F raw fuel flow, and 0x7E4/0x746 padded KWP-like frames; verify on hardware before relying on 0x110/0x120 scaling. Candidate-grade single-model observation; do not extrapolate to unrelated CAN lanes (e.g. Ninja 7 Hybrid, which uses kawasaki_ninja7_can). Diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
     "capabilities": [
      "live"
     ],
@@ -29493,7 +29971,8 @@
      "live"
     ],
     "sources": [
-     "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 table, 2026-08)"
+     "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 post #3 / maxkazoo post #6, 2026-08)",
+     "http://zggtr.org/index.php?topic=20461.0 (cited upstream 2010+ Concours 14 / 1400GTR CAN message table)"
     ],
     "memory": {
      "read_supported": false,
@@ -29812,7 +30291,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2023–2026",
-    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming.",
+    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -29844,7 +30323,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2024+",
-    "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator.",
+    "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator. For offline passive CAN broadcast captures (0x050/0x054/0x280 drive & EV mode, 0x121 gear, 0x222 status, 0x271-0x273 ASCII ECU ID, 0x282 battery voltage, 0x284/0x720 temperatures, 0x728 heartbeat), see guzzionboard/kawasaki_ninja7_can.py (canlog decoder kawasaki_ninja7_can, from the same MIT source).",
     "capabilities": [
      "identify",
      "live",
@@ -30017,7 +30496,7 @@
     "transport": "kline",
     "confidence": "unknown",
     "years": "2012",
-    "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator.",
+    "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator. Upstream aster94/Keyword-Protocol-2000 (src/ISO.h lines 81-82) assigns PID 0x05 to IAT and PID 0x07 to IAP, which is swapped relative to iKawa, HerrRiebmann/KDS2Bluetooth (TKawa.ino), and mgithens1/kawasaki-can-hack (all 0x05=IAP, 0x07=IAT). This profile keeps the verbatim aster94 assignment; cross-check both values against ambient temperature and manifold/barometric pressure on hardware before relying on them.",
     "capabilities": [
      "live"
     ],
@@ -30158,7 +30637,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2023–2026",
-    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor.",
+    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. The source feature list says 2023–2026, while its product title says 2023–2025; confirm 2026 support with the vendor. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -30190,7 +30669,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2024–2026",
-    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming.",
+    "notes": "Commercial listing reports candidate ECU part numbers for this model/year range; exact year, market, ECU part and software require independent verification. This profile does not establish ECU identity, tune compatibility, communications, checksum or programming. For standard Euro 5/5+ emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin ISO 15765-4 adapter (where supported by the bike), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim; this placeholder profile remains blocked).",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -30482,7 +30961,8 @@
      "IAWDiag V0.52 and IAWMIUG3 Reader/Writer binaries: implementation existence only; no unpublished constants promoted",
      "Moto Guzzi V7 II service-station manual: application, DTC descriptions and service conditions",
      "https://www.guzzitek.org/documents/injection/ECU_MIU-G3_Training.pdf (OEM training doc: Alpha-n, 10x10 self-adaptive matrices, adaptive fuel correction readable by diagnostic tool)",
-     "https://www.griso.org/GuzziDiag%20for%20V7-V9.pdf (written GuzziDiag manual: reader log, per-model throttle references, no TPS reset on MIU G3)"
+     "https://www.griso.org/GuzziDiag%20for%20V7-V9.pdf (written GuzziDiag manual: reader log, per-model throttle references, no TPS reset on MIU G3)",
+     "https://www.guzzitek.org/documents/injection/ECU_MIU-G3_Training.pdf (official Moto Guzzi MIU G3 training: P0611 safety data buffer full, RELI 0x21 TPS zero, RELI 0x24 data buffer transfer, IOLI 0x7E auto-adaptive reset; offline reference only, physical_supported remains false)"
     ],
     "memory": {
      "image_size": null,
@@ -30780,7 +31260,7 @@
     "transport": "can",
     "confidence": "unknown",
     "years": "2021-2025",
-    "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md.",
+    "notes": "Moto Guzzi V7 850 (2021-2024) and V9 (2021-2025) Euro 5 cable-throttle applications (2017-2020 V7 III used K-Line MIU G3; 2025+ Euro 5+ ride-by-wire V7 moved to 11MP). The Moto Guzzi service manual and MIUG4 technical material prove CAN diagnostics and commercial tools prove identification, DTC, TPS/adaptation and memory functions exist. The old 0x7E0/0x7E8 plus K-Line-style 1A 80 definition was generic inference, not evidence, and has been removed. 2026-12-14 audit correction: GuzziCanDiag V0.02 emits ATSP 6 and 0x7A0/0x7A8 adapter filters. Standard ELM protocol 6 denotes ISO 15765-4 11-bit CAN at 500 kbit/s, not ISO 9141-2 (selector 3). Static adapter commands do not verify the actual ECU transport, bitrate, application dialect, memory geometry or identifier scaling. The older contrary interpretation was incorrect. Physical sessions and memory access remain blocked; see docs/audits/2026-12-14-tuning-code-research-audit.md. For standard Euro 5 emission-related OBD-II live PIDs and Mode 03 DTCs over a 6-pin Euro 5 adapter (where the bike supports ISO 15765-4), owners may separately select the opt-in read-only generic_obd_can_11bit profile (no model-specific fitment claim).",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
@@ -30870,6 +31350,7 @@
     "effective_capabilities": [],
     "sources": [
      "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw04k.cs (automotive IAW-04K.P8; application to Moto Guzzi remains unconfirmed)",
+     "https://github.com/jeckyllX/iawscan/tree/309b9a02190c (BSD-3-Clause, Python port of IES2 iaw04k.py; automotive IAW-04K.P8 only, not Moto Guzzi P8 evidence)",
      "GuzziDiag / IAWDiag changelogs and feature list (family support only; not wire evidence)"
     ],
     "memory": {
@@ -33973,7 +34454,7 @@
    "year_from": 2006,
    "year_to": 2006,
    "ecu": "kawasaki_er6n_2006",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "iKawa author reports testing this model. Read-only KDS adapter; GuzziOnBoard has not hardware-tested its implementation. ECU identity and market unconfirmed; no simulator, DTCs, controls or programming.",
    "confidence": "inferred",
@@ -33986,7 +34467,7 @@
    "year_from": 2024,
    "year_to": null,
    "ecu": "kawasaki_ninja7_hybrid",
-   "displacement": "",
+   "displacement": "451",
    "tps": "",
    "notes": "Source describes the 2024+ Ninja 7 Hybrid and tested one ECU; market and software applicability to every year are not established. Read-only CAN diagnostics; GuzziOnBoard integration has only synthetic tests. No programming or controls.",
    "confidence": "inferred",
@@ -33999,7 +34480,7 @@
    "year_from": 2023,
    "year_to": 2026,
    "ecu": "kawasaki_z650_2023_2026",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile. Vendor product title says 2023–2025 but its feature list says 2023–2026; verify 2026 applicability.",
    "confidence": "inferred",
@@ -34012,7 +34493,7 @@
    "year_from": 2023,
    "year_to": 2026,
    "ecu": "kawasaki_ninja650_2023_2026",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
    "confidence": "inferred",
@@ -34025,7 +34506,7 @@
    "year_from": 2024,
    "year_to": 2026,
    "ecu": "kawasaki_zx6r_636_2024_2026",
-   "displacement": "",
+   "displacement": "636",
    "tps": "",
    "notes": "Vendor year range and ECU numbers are research leads, not proof for every market, year or motorcycle. No physical diagnostics, simulation or programming in this profile.",
    "confidence": "inferred",
@@ -36183,7 +36664,7 @@
    "year_from": 2010,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "125",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36196,7 +36677,7 @@
    "year_from": 2006,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36209,7 +36690,7 @@
    "year_from": 2007,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36222,7 +36703,7 @@
    "year_from": 2006,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36235,7 +36716,7 @@
    "year_from": 2010,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "125",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36248,7 +36729,7 @@
    "year_from": 2006,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36261,7 +36742,7 @@
    "year_from": 2011,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36274,7 +36755,7 @@
    "year_from": 2009,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "449",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36287,7 +36768,7 @@
    "year_from": 2008,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36300,7 +36781,7 @@
    "year_from": 2014,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36313,7 +36794,7 @@
    "year_from": 2013,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "296",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36326,7 +36807,7 @@
    "year_from": 2012,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36339,7 +36820,7 @@
    "year_from": 2006,
    "year_to": 2011,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36352,7 +36833,7 @@
    "year_from": 2011,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1043",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36365,7 +36846,7 @@
    "year_from": 2006,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "903",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36378,7 +36859,7 @@
    "year_from": 2004,
    "year_to": 2011,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "2053",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36391,7 +36872,7 @@
    "year_from": 2006,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36404,7 +36885,7 @@
    "year_from": 2012,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1043",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36417,7 +36898,7 @@
    "year_from": 2006,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "903",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36430,7 +36911,7 @@
    "year_from": 2001,
    "year_to": 2008,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1470",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36443,7 +36924,7 @@
    "year_from": 2003,
    "year_to": 2009,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1552",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36456,7 +36937,7 @@
    "year_from": 2004,
    "year_to": 2011,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "2053",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36469,7 +36950,7 @@
    "year_from": 2011,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "773",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36482,7 +36963,7 @@
    "year_from": 2013,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36495,7 +36976,7 @@
    "year_from": 2014,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36508,7 +36989,7 @@
    "year_from": 2004,
    "year_to": 2012,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "748",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36521,7 +37002,7 @@
    "year_from": 2011,
    "year_to": 2012,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "748",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36534,7 +37015,7 @@
    "year_from": 2013,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "806",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36547,7 +37028,7 @@
    "year_from": 2003,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "953/1043",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36560,7 +37041,7 @@
    "year_from": 2011,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1043",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36573,7 +37054,7 @@
    "year_from": 2009,
    "year_to": 2014,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1164",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36586,7 +37067,7 @@
    "year_from": 2003,
    "year_to": 2015,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "599/636",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36599,7 +37080,7 @@
    "year_from": 2003,
    "year_to": 2006,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "599",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36612,7 +37093,7 @@
    "year_from": 2004,
    "year_to": 2010,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "998",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36625,7 +37106,7 @@
    "year_from": 2000,
    "year_to": 2006,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1199",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36638,7 +37119,7 @@
    "year_from": 2006,
    "year_to": 2011,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1352",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -36651,7 +37132,7 @@
    "year_from": 2006,
    "year_to": 2011,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1352",
    "tps": "",
    "notes": "A vendor lists this model/year for its Kawasaki diagnostic tool; this separate KDS request sequence has synthetic tests only and may not work on this ECU. Raw reads only; no memory or tuning.",
    "confidence": "unknown",
@@ -38874,7 +39355,7 @@
    "year_from": 2016,
    "year_to": 2017,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "296",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38887,7 +39368,7 @@
    "year_from": 2018,
    "year_to": 2020,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "399",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38900,7 +39381,7 @@
    "year_from": 2016,
    "year_to": 2020,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "649",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38913,7 +39394,7 @@
    "year_from": 2016,
    "year_to": 2020,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1043",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38926,7 +39407,7 @@
    "year_from": 2016,
    "year_to": 2020,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "636",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38939,7 +39420,7 @@
    "year_from": 2011,
    "year_to": 2020,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "998",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38952,7 +39433,7 @@
    "year_from": 2012,
    "year_to": 2016,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1441",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38965,7 +39446,7 @@
    "year_from": 2015,
    "year_to": 2016,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "249",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38978,7 +39459,7 @@
    "year_from": 2015,
    "year_to": 2016,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "806",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -38991,7 +39472,7 @@
    "year_from": 2016,
    "year_to": 2016,
    "ecu": "kawasaki_kds_research",
-   "displacement": "",
+   "displacement": "1043",
    "tps": "",
    "notes": "Adapter seller lists this model/year for a Kawasaki KDS K-Line adapter; connector variants and ECU support vary. The separate Aster-derived raw requests are not documented for this model. This is a read-only diagnostic attempt with synthetic tests only; no ECU memory or programming. Verify connector and K-Line before attempting.",
    "confidence": "unknown",
@@ -39532,6 +40013,19 @@
    "can": {}
   },
   {
+   "make": "Kawasaki",
+   "model": "Concours 14 / 1400GTR",
+   "year_from": 2010,
+   "year_to": 2022,
+   "ecu": "kawasaki_kds3_can_research",
+   "displacement": "1352",
+   "tps": "",
+   "notes": "Offline passive CAN broadcast reference only (KTRC/K-ACT era; source zggtr.org topic 20461.0 reposted on forum.arduino.cc/t/1455097 and corroborated on a 2011 Concours 14). Physical session blocked.",
+   "confidence": "unknown",
+   "label": "Concours 14 / 1400GTR (2010-2022)",
+   "can": {}
+  },
+  {
    "make": "BMW Motorrad",
    "model": "R 1250 GS",
    "year_from": 2019,
@@ -39802,6 +40296,84 @@
    "notes": "Euro 5+ 52 mm single-TB ride-by-wire V7 Sport (853 cc, Marelli 11MP, 6-axis IMU). CAN diagnostics; physical sessions are blocked because target transport, identifier scalings, and memory geometry are unverified (see ECU profile).",
    "confidence": "inferred",
    "label": "V7 Sport (2025-2026)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "California Bassa",
+   "year_from": 1999,
+   "year_to": 2000,
+   "ecu": "15m",
+   "displacement": 1064,
+   "tps": "non-linear (PF3C — set mechanically)",
+   "notes": "US-market California V11 Bassa; mechanical TPS adjustment only (do not run electronic TPS reset).",
+   "confidence": "inferred",
+   "label": "California Bassa (1999-2000)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "California EV",
+   "year_from": 2002,
+   "year_to": 2005,
+   "ecu": "15rc",
+   "displacement": 1064,
+   "tps": "non-linear (PF3C — set mechanically)",
+   "notes": "Late hydraulic-tappet / twin-spark California EV (15RC successor to 1997-2001 15M). Mechanical TPS adjustment only.",
+   "confidence": "inferred",
+   "label": "California EV (2002-2005)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "California Stone Metal",
+   "year_from": 2002,
+   "year_to": 2003,
+   "ecu": "15rc",
+   "displacement": 1064,
+   "tps": "non-linear (PF3C — set mechanically)",
+   "notes": "15RC-equipped California Stone Metal continuation after the 15M changeover.",
+   "confidence": "inferred",
+   "label": "California Stone Metal (2002-2003)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "California 90 Anniversario",
+   "year_from": 2011,
+   "year_to": 2012,
+   "ecu": "15rc",
+   "displacement": 1064,
+   "tps": "non-linear (PF3C — set mechanically)",
+   "notes": "90th-anniversary final-edition California 1100 using the 15RC controller.",
+   "confidence": "inferred",
+   "label": "California 90 Anniversario (2011-2012)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "Stelvio 1200 8V",
+   "year_from": 2012,
+   "year_to": 2016,
+   "ecu": "5am",
+   "displacement": 1151,
+   "tps": "linear (PF2C — electronic reset)",
+   "notes": "Post-2011 standard (non-NTX) Stelvio 1200 8V with dual-lambda 5AM calibration and roller tappets from late 2012.",
+   "confidence": "documented",
+   "label": "Stelvio 1200 8V (2012-2016)",
+   "can": {}
+  },
+  {
+   "make": "Moto Guzzi",
+   "model": "V9 Bobber Sport",
+   "year_from": 2019,
+   "year_to": 2020,
+   "ecu": "miug3",
+   "displacement": 853,
+   "tps": "integrated (electronic reset)",
+   "notes": "Euro 4 special-edition V9 Bobber Sport (MIU G3 single-throttle-body ECU).",
+   "confidence": "inferred",
+   "label": "V9 Bobber Sport (2019-2020)",
    "can": {}
   },
   {
@@ -43451,6 +44023,32 @@
      "local_id": 10,
      "states": {}
     },
+    "tps_trim_raw": {
+     "offset": 0,
+     "length": 1,
+     "endian": "big",
+     "signed": false,
+     "scale": 1.0,
+     "bias": 0.0,
+     "recip": 0.0,
+     "digits": 0,
+     "dead": false,
+     "local_id": 15,
+     "states": {}
+    },
+    "status_flags_raw": {
+     "offset": 0,
+     "length": 1,
+     "endian": "big",
+     "signed": false,
+     "scale": 1.0,
+     "bias": 0.0,
+     "recip": 0.0,
+     "digits": 0,
+     "dead": false,
+     "local_id": 19,
+     "states": {}
+    },
     "fuel_trim_raw": {
      "offset": 0,
      "length": 1,
@@ -43493,6 +44091,143 @@
      47,
      48
     ],
+    "fault_bit_candidates": {
+     "note": "16F/1.6M family-level candidate bit descriptions cross-confirmed between IAW Scan 2 (iaw16f.cs, BSD-3-Clause) and jad3675/IAW-16M-Diag@6ff938e7580a (Model.kt, MIT, Ducati/MV 1.6M). Not verified on a Moto Guzzi 16M capture; raw registers above remain authoritative and unused automotive bits may not apply.",
+     "groups": [
+      {
+       "group": "sensor",
+       "current_error_register": 16,
+       "current_sign_register": 43,
+       "stored_error_register": 20,
+       "stored_sign_register": 46,
+       "bits": {
+        "0": {
+         "name": "Throttle position sensor",
+         "when_set": "signal low (shorted to ground)",
+         "when_clear": "signal high (shorted to supply)"
+        },
+        "1": {
+         "name": "MAP / barometric pressure sensor",
+         "when_set": "signal high (shorted to supply)",
+         "when_clear": "signal low (shorted to ground)"
+        },
+        "2": {
+         "name": "Lambda sensor (typically not fitted on 16M)",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "3": {
+         "name": "Engine / water temperature sensor",
+         "when_set": "signal low (shorted to ground)",
+         "when_clear": "signal high (open circuit or shorted to supply)"
+        },
+        "4": {
+         "name": "Intake air temperature sensor",
+         "when_set": "signal low (shorted to ground)",
+         "when_clear": "signal high (open circuit or shorted to supply)"
+        },
+        "5": {
+         "name": "Battery voltage out of range",
+         "when_set": "at max / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)",
+         "when_clear": "at min / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)"
+        },
+        "6": {
+         "name": "Idle regulator (16F automotive bit)",
+         "when_set": "",
+         "when_clear": ""
+        }
+       }
+      },
+      {
+       "group": "output",
+       "current_error_register": 17,
+       "current_sign_register": 44,
+       "stored_error_register": 21,
+       "stored_sign_register": 47,
+       "bits": {
+        "0": {
+         "name": "Injector",
+         "when_set": "short circuit / thermal overload",
+         "when_clear": "open circuit"
+        },
+        "1": {
+         "name": "Ignition coil 1",
+         "when_set": "shorted to supply",
+         "when_clear": "shorted to ground or open"
+        },
+        "2": {
+         "name": "Ignition coil 2",
+         "when_set": "shorted to supply",
+         "when_clear": "shorted to ground or open"
+        },
+        "3": {
+         "name": "Output 3 (idle stepper on 16F cars)",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "4": {
+         "name": "Output 4 (EVAP canister valve on 16F cars)",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "5": {
+         "name": "Output 5 (A/C relay on 16F cars)",
+         "when_set": "shorted to supply",
+         "when_clear": "shorted to ground or open"
+        },
+        "6": {
+         "name": "Fuel pump relay",
+         "when_set": "shorted to supply",
+         "when_clear": "shorted to ground or open"
+        },
+        "7": {
+         "name": "Output 7 (generic relay on 16F cars)",
+         "when_set": "shorted to supply",
+         "when_clear": "shorted to ground or open"
+        }
+       }
+      },
+      {
+       "group": "function",
+       "current_error_register": 18,
+       "current_sign_register": 45,
+       "stored_error_register": 22,
+       "stored_sign_register": 48,
+       "bits": {
+        "0": {
+         "name": "Self-adaptation limit (16F automotive bit)",
+         "when_set": "max rich",
+         "when_clear": "max lean"
+        },
+        "1": {
+         "name": "ECU RAM",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "2": {
+         "name": "ECU ROM (EPROM checksum)",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "3": {
+         "name": "ECU EEPROM",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "4": {
+         "name": "ECU processor",
+         "when_set": "",
+         "when_clear": ""
+        },
+        "5": {
+         "name": "Engine speed / timing pickup",
+         "when_set": "",
+         "when_clear": ""
+        }
+       }
+      }
+     ]
+    },
     "physical_supported": true,
     "physical_evidence_note": "Marelli 3.00600/16F family definition plus the published 1.6M implementation define the key-on initialization and byte-query transport."
    },
@@ -49285,15 +50020,19 @@
   "P0030": "Lambda heater control circuit, bank 1 sensor 1",
   "P0036": "Lambda heater control circuit, bank 2 sensor 1",
   "P0105": "Manifold absolute pressure sensor circuit",
+  "P0106": "MAP / barometric pressure range / performance",
   "P0107": "Manifold absolute pressure sensor circuit low",
   "P0108": "Manifold absolute pressure sensor circuit high",
   "P0110": "Intake air temperature sensor circuit",
+  "P0111": "Intake air temperature sensor range / performance",
   "P0112": "Intake air temperature sensor circuit low",
   "P0113": "Intake air temperature sensor circuit high",
   "P0115": "Engine/head temperature sensor circuit",
+  "P0116": "Engine coolant / head temperature sensor range / performance",
   "P0117": "Engine/head temperature sensor circuit low",
   "P0118": "Engine/head temperature sensor circuit high",
   "P0120": "Throttle position sensor circuit",
+  "P0121": "Throttle / pedal position sensor A range / performance",
   "P0122": "Throttle position sensor circuit low - check the TPS and its reference voltage",
   "P0123": "Throttle position sensor circuit high - check the TPS and its reference voltage",
   "P0130": "Lambda sensor circuit, bank 1 sensor 1",
@@ -49306,13 +50045,33 @@
   "P0138": "Lambda sensor circuit high voltage, bank 2",
   "P0140": "Lambda sensor no activity, bank 2",
   "P0141": "Lambda heater circuit, bank 2 sensor 1",
+  "P0150": "O2 sensor circuit (bank 2, sensor 1)",
+  "P0151": "O2 sensor circuit low voltage (bank 2, sensor 1)",
+  "P0152": "O2 sensor circuit high voltage (bank 2, sensor 1)",
+  "P0153": "O2 sensor slow response (bank 2, sensor 1)",
+  "P0154": "O2 sensor no activity detected (bank 2, sensor 1)",
+  "P0155": "O2 sensor heater circuit (bank 2, sensor 1)",
   "P0170": "Fuel trim fault, bank 1 - adaptation at its limit",
+  "P0171": "System too lean (bank 1)",
+  "P0172": "System too rich (bank 1)",
   "P0173": "Fuel trim fault, bank 2 - adaptation at its limit",
+  "P0174": "System too lean (bank 2)",
+  "P0175": "System too rich (bank 2)",
+  "P0195": "Engine oil temperature sensor circuit",
+  "P0196": "Engine oil temperature sensor range / performance",
+  "P0197": "Engine oil temperature sensor low",
+  "P0198": "Engine oil temperature sensor high",
   "P0201": "Injector circuit, cylinder 1 (front)",
   "P0202": "Injector circuit, cylinder 2 (rear)",
   "P0203": "Injector circuit, cylinder 3",
   "P0204": "Injector circuit, cylinder 4",
+  "P0220": "Throttle / pedal position sensor B circuit",
+  "P0221": "Throttle / pedal position sensor B range / performance",
+  "P0222": "Throttle / pedal position sensor B circuit low",
+  "P0223": "Throttle / pedal position sensor B circuit high",
   "P0230": "Fuel pump relay circuit",
+  "P0231": "Fuel pump secondary circuit low",
+  "P0232": "Fuel pump secondary circuit high",
   "P0261": "Injector 1 circuit low",
   "P0262": "Injector 1 circuit high",
   "P0264": "Injector 2 circuit low",
@@ -49320,37 +50079,112 @@
   "P0300": "Random or multiple cylinder misfire",
   "P0301": "Cylinder 1 (front) misfire",
   "P0302": "Cylinder 2 (rear) misfire",
+  "P0320": "Ignition / distributor engine speed input circuit",
+  "P0321": "Ignition / distributor engine speed input range / performance",
+  "P0322": "Ignition / distributor engine speed input no signal",
   "P0325": "Knock sensor circuit",
+  "P0326": "Knock sensor 1 range / performance",
+  "P0330": "Knock sensor 2 circuit",
   "P0335": "Crankshaft position sensor circuit - the bike will not start if this is current",
   "P0336": "Crankshaft position sensor range or performance",
   "P0340": "Camshaft position sensor circuit",
+  "P0341": "Camshaft / phase position sensor A range / performance",
   "P0350": "Ignition coil primary/secondary circuit",
   "P0351": "Ignition coil A primary/secondary - front cylinder",
   "P0352": "Ignition coil B primary/secondary - rear cylinder",
+  "P0410": "Secondary air injection system",
+  "P0413": "Secondary air injection switching valve A circuit open",
+  "P0414": "Secondary air injection switching valve A circuit shorted",
+  "P0418": "Secondary air injection control A circuit",
+  "P0420": "Catalyst system efficiency below threshold (bank 1)",
+  "P0430": "Catalyst system efficiency below threshold (bank 2)",
   "P0443": "Canister purge valve circuit",
+  "P0444": "EVAP purge control valve circuit open",
+  "P0445": "EVAP purge control valve circuit shorted",
+  "P0460": "Fuel level sensor circuit",
+  "P0462": "Fuel level sensor circuit low",
+  "P0463": "Fuel level sensor circuit high",
   "P0480": "Cooling fan relay circuit",
+  "P0481": "Cooling fan 2 control circuit",
   "P0500": "Vehicle speed sensor",
+  "P0501": "Vehicle speed sensor A range / performance",
+  "P0502": "Vehicle speed sensor A circuit low",
+  "P0503": "Vehicle speed sensor A intermittent / erratic / high",
+  "P0504": "Brake switch A / B correlation",
   "P0505": "Idle control system - stepper or air leak",
   "P0506": "Idle speed below target",
   "P0507": "Idle speed above target - check for an air leak",
   "P0510": "Closed throttle position switch",
+  "P0513": "Incorrect immobilizer key",
+  "P0520": "Engine oil pressure sensor / switch circuit",
+  "P0522": "Engine oil pressure sensor / switch low",
+  "P0523": "Engine oil pressure sensor / switch high",
   "P0560": "System voltage",
+  "P0561": "System voltage unstable",
   "P0562": "System voltage low - charging or battery fault",
   "P0563": "System voltage high - regulator fault",
+  "P0571": "Brake switch A circuit",
   "P0601": "ECU internal memory checksum",
   "P0602": "ECU not programmed",
+  "P0603": "ECU internal keep-alive memory (KAM) error",
   "P0604": "ECU internal RAM",
   "P0605": "ECU internal ROM",
+  "P0606": "ECU processor fault",
+  "P0607": "ECU control module performance",
+  "P0608": "ECU control module VSS output A / Marelli level-2 safety reset",
+  "P0609": "ECU control module VSS output B / Marelli safety engine stop",
+  "P0610": "ECU vehicle options / reset-lines error",
+  "P0611": "Fuel injector control module performance (Moto Guzzi MIU G3: safety event data buffer full — download before clearing)",
+  "P0615": "Starter relay circuit",
   "P0616": "Starter relay circuit low",
   "P0617": "Starter relay circuit high",
+  "P0627": "Fuel pump A control circuit / open",
+  "P0628": "Fuel pump A control circuit low",
+  "P0629": "Fuel pump A control circuit high",
+  "P0630": "VIN / homologation not programmed or incompatible",
+  "P0638": "Throttle actuator control range / performance (bank 1)",
+  "P0641": "Sensor reference voltage A circuit / open",
+  "P0642": "Sensor reference voltage A circuit low",
+  "P0643": "Sensor reference voltage A circuit high",
   "P0650": "Warning lamp control circuit",
+  "P0651": "Sensor reference voltage B circuit / open",
+  "P0652": "Sensor reference voltage B circuit low",
+  "P0653": "Sensor reference voltage B circuit high",
+  "P0685": "ECM / PCM power relay control circuit / open",
+  "P0686": "ECM / PCM power relay control circuit low",
+  "P0687": "ECM / PCM power relay control circuit high",
+  "P0704": "Clutch switch input circuit malfunction",
+  "P0705": "Transmission range / gear position sensor circuit",
+  "P0850": "Park / neutral switch input circuit",
   "P1000": "Marelli: self-adaptation not complete",
   "P1500": "Marelli: side stand or kill switch input",
   "P1600": "Marelli: immobilizer communication",
   "P1601": "Marelli: immobilizer code not stored",
   "P1602": "Marelli: immobilizer key not recognised",
+  "P1607": "Marelli / Piaggio safety stored-data file full (level-2 safety event buffer; service-manual download/reset required)",
+  "P2100": "Throttle actuator control motor circuit / open",
+  "P2101": "Throttle actuator control motor range / performance",
+  "P2102": "Throttle actuator control motor circuit low",
+  "P2103": "Throttle actuator control motor circuit high",
+  "P2107": "Throttle actuator control module processor",
+  "P2110": "Throttle actuator control system — forced limited RPM",
+  "P2111": "Throttle actuator control system — stuck open",
+  "P2112": "Throttle actuator control system — stuck closed",
+  "P2118": "Throttle actuator control motor current range / performance",
+  "P2119": "Throttle actuator control throttle body range / performance",
+  "P2120": "Throttle / pedal position (twistgrip) sensor D circuit",
+  "P2122": "Throttle / pedal position (twistgrip) sensor D circuit low",
+  "P2123": "Throttle / pedal position (twistgrip) sensor D circuit high",
+  "P2125": "Throttle / pedal position (twistgrip) sensor E circuit",
+  "P2127": "Throttle / pedal position (twistgrip) sensor E circuit low",
+  "P2128": "Throttle / pedal position (twistgrip) sensor E circuit high",
+  "P2135": "Throttle / pedal position sensor A / B voltage correlation",
+  "P2138": "Throttle / pedal position (twistgrip) sensor D / E voltage correlation",
   "U0001": "CAN bus communication",
+  "U0073": "Control module communication bus off",
   "U0100": "Lost communication with the ECU",
+  "U0121": "Lost communication with ABS / traction control module",
+  "U0140": "Lost communication with body / dashboard control module",
   "U0155": "Lost communication with the instrument cluster"
  },
  "sim_faults": [
@@ -49978,6 +50812,69 @@
      "input_unit": ""
     }
    ]
+  },
+  {
+   "key": "tps_rest_check",
+   "name": "Closed-throttle TPS check",
+   "purpose": "Check that the closed-throttle reading is steady and close to your service-manual target before or after a TPS reset. Read-only: nothing is reset or commanded.",
+   "engine": "off",
+   "caveat": "Read-only inspection. On PF3C, PF09 and PF10 non-linear sensors, never run an electronic TPS reset; set mechanically with a voltmeter.",
+   "steps": [
+    {
+     "key": "prepare",
+     "kind": "instruct",
+     "title": "Engine stopped, grip fully released",
+     "text": "Ignition on, engine off, throttle grip untouched against its stop with normal cable free play. Do not touch a factory-sealed throttle stop screw.",
+     "channels": [],
+     "seconds": 5.0,
+     "actuator": "",
+     "pulse_s": 2.0,
+     "input_kind": "number",
+     "input_label": "",
+     "input_unit": ""
+    },
+    {
+     "key": "target_deg",
+     "kind": "input",
+     "title": "Enter the manual's target angle (optional)",
+     "text": "For example 4.7 deg on many CARC 5AM models (4.6-4.8 deg) or 0 to check sensor stability only.",
+     "channels": [],
+     "seconds": 5.0,
+     "actuator": "",
+     "pulse_s": 2.0,
+     "input_kind": "number",
+     "input_label": "Target closed-throttle angle (0 to skip)",
+     "input_unit": "deg"
+    },
+    {
+     "key": "rest",
+     "kind": "observe",
+     "title": "Sample throttle position at rest",
+     "text": "",
+     "channels": [
+      "throttle"
+     ],
+     "seconds": 3.0,
+     "actuator": "",
+     "pulse_s": 2.0,
+     "input_kind": "number",
+     "input_label": "",
+     "input_unit": ""
+    },
+    {
+     "key": "result",
+     "kind": "verdict",
+     "title": "Result",
+     "text": "",
+     "channels": [],
+     "seconds": 5.0,
+     "actuator": "",
+     "pulse_s": 2.0,
+     "input_kind": "number",
+     "input_label": "",
+     "input_unit": ""
+    }
+   ]
   }
  ],
  "gearing_presets": {
@@ -50255,6 +51152,17 @@
    ],
    "max_rpm": 8750
   },
+  "Moto Guzzi — Stelvio (1042)": {
+   "gears": [
+    2.6429,
+    1.9412,
+    1.55,
+    1.2727,
+    1.0833,
+    0.96
+   ],
+   "max_rpm": 9500
+  },
   "Moto Guzzi — V7": {
    "gears": [
     2.3636,
@@ -50381,6 +51289,17 @@
     0.8889
    ],
    "max_rpm": 7500
+  },
+  "Moto Guzzi — V100 Mandello": {
+   "gears": [
+    2.6429,
+    1.9412,
+    1.55,
+    1.2727,
+    1.0833,
+    0.96
+   ],
+   "max_rpm": 9500
   },
   "Aprilia — RSV4 Factory": {
    "gears": [
@@ -50601,6 +51520,93 @@
     1.318
    ],
    "max_rpm": 15000
+  },
+  "Kawasaki — Ninja 400 / Z400": {
+   "gears": [
+    2.9286,
+    2.0556,
+    1.619,
+    1.3333,
+    1.1538,
+    1.037
+   ],
+   "max_rpm": 12000
+  },
+  "Kawasaki — Ninja 650 / Z650 / Versys 650": {
+   "gears": [
+    2.4375,
+    1.7143,
+    1.3333,
+    1.1111,
+    0.9655,
+    0.8519
+   ],
+   "max_rpm": 10000
+  },
+  "Kawasaki — Z900": {
+   "gears": [
+    2.6,
+    1.95,
+    1.6,
+    1.3889,
+    1.2174,
+    1.069
+   ],
+   "max_rpm": 11000
+  },
+  "Kawasaki — Ninja ZX-4RR": {
+   "gears": [
+    2.9286,
+    2.0556,
+    1.619,
+    1.3333,
+    1.1538,
+    1.037
+   ],
+   "max_rpm": 16000
+  },
+  "Kawasaki — Ninja ZX-6R (636)": {
+   "gears": [
+    2.8462,
+    2.2,
+    1.85,
+    1.6,
+    1.4211,
+    1.3
+   ],
+   "max_rpm": 15500
+  },
+  "Kawasaki — Ninja ZX-10R / ZX-10RR (2021+)": {
+   "gears": [
+    2.6,
+    2.1579,
+    1.8824,
+    1.65,
+    1.4762,
+    1.3043
+   ],
+   "max_rpm": 14700
+  },
+  "Kawasaki — Ninja H2 / H2R": {
+   "gears": [
+    3.1875,
+    2.5263,
+    2.0455,
+    1.7273,
+    1.5238,
+    1.3478
+   ],
+   "max_rpm": 14000
+  },
+  "Kawasaki — KLR650 (2022+)": {
+   "gears": [
+    2.2667,
+    1.4444,
+    1.1364,
+    0.9545,
+    0.7917
+   ],
+   "max_rpm": 7500
   }
  },
  "gearing_defaults": {
@@ -58158,7 +59164,7 @@
          "eligible": false,
          "ecu": "16m",
          "region": "flash",
-         "contract_sha256": "480f16fe320d53dd3f360aeb6fdbc6895f6ebff1902adae2273f4ec298b0f828",
+         "contract_sha256": "34d524fb34d456bd4fd20790a77e021df3468da9b02542327e2181a332694db3",
          "engine_running_allowed": false,
          "gob_hardware_tested": false,
          "bench_test_required_for_authorization": false,
@@ -62740,6 +63746,7 @@
     "make": "Kawasaki",
     "brand": "kawasaki",
     "models": [
+     "Concours 14 / 1400GTR",
      "D-Tracker 125",
      "ER-6f",
      "ER-6n",
@@ -62787,7 +63794,7 @@
      "ZX-6RR Ninja",
      "ZZR1400"
     ],
-    "model_count": 46,
+    "model_count": 47,
     "profiles": [
      {
       "profile": "kawasaki_versys650_2012",
@@ -62828,7 +63835,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -62909,7 +63917,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -62990,7 +63999,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63071,7 +64081,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63090,6 +64101,88 @@
          "ecu": "kawasaki_kds_generic_research",
          "region": "flash",
          "contract_sha256": "b4438888c991374b6344a632126d9f37148f7abea9ae67f4cb7fc04380ce6315",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "No source-specific ECU memory access, checksums or programming implemented."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "kawasaki_kds_research",
+      "family": "Kawasaki KDS K-Line (research)",
+      "display_name": "Kawasaki KDS (raw read-only attempt)",
+      "transport": "kline",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "route": "recorded-unimplemented",
+        "families": [],
+        "images_checked": 0,
+        "evidence": [
+         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
+         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
+        ],
+        "limits": [
+         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
+         "It could be wrong in the other direction - a family whose checksum is frame-only would also look like this from outside.",
+         "Absence remains unproven; only a scan of two independent Kawasaki images could move this."
+        ],
+        "reason": "a calibration checksum is evidenced to exist and is not implemented here (0 images scanned); an edited image may be rejected by the ECU, and nothing here certifies one"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "kawasaki_kds_research",
+         "region": "flash",
+         "contract_sha256": "09c7797a3bf876d1347d529f4dd78189edf992567e16f39dea7cd30c74798eb1",
          "engine_running_allowed": false,
          "gob_hardware_tested": false,
          "bench_test_required_for_authorization": false,
@@ -63152,7 +64245,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63233,7 +64327,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63314,7 +64409,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63395,7 +64491,8 @@
         "evidence": [
          "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
          "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+         "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+         "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
         ],
         "limits": [
          "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",
@@ -63597,9 +64694,10 @@
         "Z400",
         "ZX-14",
         "ZX-14R Ninja",
-        "ZZR1400"
+        "ZZR1400",
+        "Concours 14 / 1400GTR"
        ],
-       "model_count": 6,
+       "model_count": 7,
        "dump_supported": false,
        "definitions_can_be_authored": false,
        "checksum": "not established",
@@ -63618,7 +64716,8 @@
        "models": [
         "ZX-14",
         "ZZR1400",
-        "ZX-14R Ninja"
+        "ZX-14R Ninja",
+        "Concours 14 / 1400GTR"
        ],
        "claim": "ECU family",
        "sources": [
@@ -63645,7 +64744,8 @@
       "Z400",
       "ZX-14",
       "ZX-14R Ninja",
-      "ZZR1400"
+      "ZZR1400",
+      "Concours 14 / 1400GTR"
      ]
     },
     "blocked_families": [
@@ -63670,6 +64770,12 @@
      {
       "family": "Kawasaki KDS K-Line (ECU-only research)",
       "profile": "kawasaki_kds_generic_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Kawasaki KDS K-Line (research)",
+      "profile": "kawasaki_kds_research",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      },
@@ -63930,7 +65036,9 @@
      "California 1100 i.e.",
      "California 1400 Custom",
      "California 1400 Touring",
+     "California 90 Anniversario",
      "California Aluminium",
+     "California Bassa",
      "California Classic",
      "California EV",
      "California EV Touring",
@@ -63961,6 +65069,7 @@
      "Sport 1100 i.e.",
      "Stelvio",
      "Stelvio 1200",
+     "Stelvio 1200 8V",
      "Stelvio 1200 8V NTX",
      "V10 Centauro",
      "V100 Mandello",
@@ -63994,9 +65103,10 @@
      "V85 TT Travel",
      "V9 Bobber",
      "V9 Bobber Centenario",
+     "V9 Bobber Sport",
      "V9 Roamer"
     ],
-    "model_count": 78,
+    "model_count": 82,
     "profiles": [
      {
       "profile": "5am",
@@ -64762,7 +65872,7 @@
          "eligible": false,
          "ecu": "16m",
          "region": "flash",
-         "contract_sha256": "480f16fe320d53dd3f360aeb6fdbc6895f6ebff1902adae2273f4ec298b0f828",
+         "contract_sha256": "34d524fb34d456bd4fd20790a77e021df3468da9b02542327e2181a332694db3",
          "engine_running_allowed": false,
          "gob_hardware_tested": false,
          "bench_test_required_for_authorization": false,
@@ -68285,9 +69395,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 88,
+   "profiles": 89,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 445,
+   "models_routed_to_an_editable_family": 449,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,

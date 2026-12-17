@@ -155,7 +155,7 @@ def run(port: object, mode: object, action: object, expected: object = None,
         raise ValueError('Enter the exact ECM version reported by identify.')
     if type(compare_repeat) is not bool or (compare_repeat and action not in ('read', 'image')):
         raise ValueError('Repeat comparison must be a boolean used only for an EEPROM read.')
-    if action == 'image' and expected[:5] not in IMAGE_LAYOUTS:
+    if action == 'image' and (not isinstance(expected, str) or expected[:5] not in IMAGE_LAYOUTS):
         raise ValueError('No source-scoped image layout is available for this ECM version.')
     if action == 'read':
         page = _integer(page, 'page', 1, 31)  # exclude page zero and the known virtual/service page 0x20 and above
@@ -182,7 +182,7 @@ def run(port: object, mode: object, action: object, expected: object = None,
             version = version_bytes.decode('ascii').strip()
             if not re.fullmatch(r'[A-Z0-9]{5}[A-Za-z0-9 ./_-]*', version):
                 raise TransportError('Unrecognized ECM version response.')
-            result = {'version': version, 'mode': mode, 'synthetic_tested': True}
+            result: dict[str, object] = {'version': version, 'mode': mode, 'synthetic_tested': True}
             if action != 'identify' and expected != version:
                 raise TransportError('ECM version differs from the selected version; no data request sent.')
             if action == 'runtime':

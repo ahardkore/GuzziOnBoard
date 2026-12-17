@@ -36,7 +36,7 @@ def parse_ini(text: object) -> tuple[str, int]:
         raise ValueError('Select a matching INI no larger than 2 MiB.')
     wanted = {'signature', 'pagesize', 'pageidentifier', 'pagereadcommand',
               'pagechunkwrite', 'burncommand', 'crc32checkcommand'}
-    fields = {}
+    fields: dict[str, str] = {}
     section, conditional = '', 0
     for line in text.lstrip('\ufeff').splitlines():
         stripped = line.strip()
@@ -162,19 +162,21 @@ def read_original(port: object, baud: object, ini: object) -> tuple[dict, Eviden
     device = wire.validate_port(port)
     rate = _check_baud(baud)
     signature, size = parse_ini(ini)
+    assert isinstance(ini, str)
     with _connection(device, rate) as conn:
         _identify(conn, signature)
         data = b''.join(_read(conn, at, min(CHUNK, size-at)) for at in range(0, size, CHUNK))
     if not any(data):
         raise TransportError('Page is all zero: locked controllers can return zeros; no write evidence created.')
-    result = {'signature': signature, 'length': size, 'sha256': _sha(data),
-              'ini_sha256': _sha(ini.encode('utf-8')), 'synthetic_tested': True}
+    ini_sha256 = _sha(ini.encode('utf-8'))
+    result: dict[str, object] = {'signature': signature, 'length': size, 'sha256': _sha(data),
+                                 'ini_sha256': ini_sha256, 'synthetic_tested': True}
     try:
         path = _save(data)
     except OSError as exc:
         result['write_review_unavailable'] = f'Could not save original: {exc}'
         return result, None
-    evidence = Evidence(device, rate, signature, result['ini_sha256'], data, path)
+    evidence = Evidence(device, rate, signature, ini_sha256, data, path)
     result.update(original_path=path, original_verified=False)
     return result, evidence
 
@@ -209,6 +211,7 @@ def prepare(evidence: Evidence, target_path: object) -> Plan:
         ranges.append((start, i))
     if not ranges:
         raise ValueError('Edited image has no changes.')
+    assert isinstance(target_path, str)
     return Plan(evidence, target, str(Path(target_path).expanduser()), tuple(ranges))
 
 

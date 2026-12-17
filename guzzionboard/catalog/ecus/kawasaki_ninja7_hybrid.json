@@ -5,7 +5,7 @@
   "transport": "can",
   "confidence": "unknown",
   "years": "2024+",
-  "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator.",
+  "notes": "Source reports Ninja 7 Hybrid 2024+ on one researched ECU. Source-described read-only KWP-on-CAN, synthetic integration tests only. Market and exact software compatibility are not established. No clears, controls, security access, ECU memory, tuning or simulator. For offline passive CAN broadcast captures (0x050/0x054/0x280 drive & EV mode, 0x121 gear, 0x222 status, 0x271-0x273 ASCII ECU ID, 0x282 battery voltage, 0x284/0x720 temperatures, 0x728 heartbeat), see guzzionboard/kawasaki_ninja7_can.py (canlog decoder kawasaki_ninja7_can, from the same MIT source).",
   "session": {
     "protocol": "kawasaki-ninja7-can",
     "physical_supported": true,

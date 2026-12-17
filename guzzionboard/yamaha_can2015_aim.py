@@ -62,6 +62,7 @@ def _u(raw: bytes, bit_start: int, bits: int) -> int:
 def decode_frame(frame: CanFrame) -> dict:
     data = frame.data
     fid = frame.id
+    values: dict[str, int | float | str | bool | None]
     if fid == 0x205:
         values = {'wheel_speed_f_kmh_candidate': round(_u(data, 8, 16) * 0.01, 2),
                   'wheel_speed_r_kmh_candidate': round(_u(data, 24, 16) * 0.01, 2)}
@@ -105,7 +106,7 @@ def decode_frame(frame: CanFrame) -> dict:
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:

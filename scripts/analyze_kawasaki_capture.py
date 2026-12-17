@@ -15,7 +15,9 @@ Supported lanes:
 * ``w230-2024-26-kline`` - the W230 source's KDS capture lane;
 * ``z1000sx-2013-kline`` - a source-reported 2013 Z1000SX/Ninja 1000
   KDS candidate lane from kawaduino; it has no committed raw transcript;
-* ``ninja7-2024-hybrid-can`` - KWP-on-CAN observations for the Ninja 7 lane;
+* ``ninja7-2024-hybrid-can`` - active KWP-on-CAN observations for the Ninja 7 lane;
+* ``ninja7-2024-passive-can`` - passive 11-bit CAN broadcast observations for
+  the Ninja 7 Hybrid (12 candidate IDs; ECU ID parts digested by default);
 * ``concours14-2011-kds3-can`` - source-reported 2011 Concours 14 KDS3
   passive/diagnostic candidates; no raw CAN capture is committed;
 * ``ninja650-2025-obd-can`` - the source-reported 2025 Ninja 650/EX650
@@ -151,6 +153,15 @@ LANES: dict[str, dict[str, Any]] = {
             0x0B: 1, 0x0C: 1, 0x0D: 2, 0x76: 1,
         },
     },
+    "ninja7-2024-passive-can": {
+        "model_claim": "Kawasaki Ninja 7 Hybrid 2024+ passive CAN observation",
+        "transport": "11-bit CAN broadcast",
+        "source_protocol": "mgithens1/kawasaki-can-hack (MIT)",
+        "source_url": "https://github.com/mgithens1/kawasaki-can-hack/tree/26820ddf88d682c7071b0825252c7fa0b82c709a",
+        "source_commit": "26820ddf88d682c7071b0825252c7fa0b82c709a",
+        "bitrate": 500000,
+        "kind": "ninja7-passive",
+    },
     "ninja650-2025-obd-can": {
         "model_claim": "Kawasaki Ninja 650 / EX650 2025 source-reported target",
         "transport": "11-bit CAN/ISO-TP/standard OBD",
@@ -161,10 +172,11 @@ LANES: dict[str, dict[str, Any]] = {
         "kind": "isotp-obd",
     },
     "kds3-passive-can": {
-        "model_claim": "Kawasaki KDS3-era passive CAN observation",
+        "model_claim": "Kawasaki Concours 14 / 1400GTR (2010+) KDS3-era passive CAN observation",
         "transport": "11-bit CAN broadcast",
-        "source_protocol": "Arduino forum candidate table",
+        "source_protocol": "Arduino forum candidate table (zggtr.org topic 20461.0 via forum.arduino.cc/t/1455097)",
         "kind": "kds3",
+        "notes": "Uses 0x120 raw-40 from the Aug 8 forum post; Maxkazoo/Kawasaki-CAN-Torque-Adapter@ce06cf7ab28a (concours14-2011-kds3-can) later uses Data1-60 for 0x120 and BE16/10 for 0x110. Do not assume either without hardware verification.",
     },
     "synthetic-kds-lab": {
         "model_claim": "Synthetic Kawasaki-shaped lab fixture; not a vehicle",
@@ -292,16 +304,16 @@ _DIRECTION_RE = re.compile(
 _BYTE_RE = re.compile(r"(?<![0-9A-Fa-f])(?:0x)?([0-9A-Fa-f]{2})(?![0-9A-Fa-f])")
 _COMPACT_RE = re.compile(r"(?<![0-9A-Fa-f])([0-9A-Fa-f]{4,})(?![0-9A-Fa-f])")
 _CAN_HASH_RE = re.compile(
-    r"(?<![0-9A-Fa-f])(?:0x)?([0-9A-Fa-f]{1,3})#([0-9A-Fa-f]{0,16})(?![0-9A-Fa-f])",
+    r"(?<![0-9A-Fa-f])(?:0x)?([0-9A-Fa-f]{1,8})#([0-9A-Fa-f]{0,16})(?![0-9A-Fa-f])",
     re.IGNORECASE,
 )
 _CAN_BRACKET_RE = re.compile(
-    r"(?<![0-9A-Fa-f])(?:0x)?([0-9A-Fa-f]{1,3})\s*\[(\d{1,2})\]\s*"
+    r"(?<![0-9A-Fa-f])(?:0x)?([0-9A-Fa-f]{1,8})\s*\[(\d{1,2})\]\s*"
     r"((?:[0-9A-Fa-f]{2}[\s,]*){0,8})",
     re.IGNORECASE,
 )
 _CAN_KEY_VALUE_RE = re.compile(
-    r"\b(?:id|can_id)\s*[=:]\s*(?:0x)?([0-9A-Fa-f]{1,3}).*?"
+    r"\b(?:id|can_id)\s*[=:]\s*(?:0x)?([0-9A-Fa-f]{1,8}).*?"
     r"\b(?:data|payload)\s*[=:]\s*([0-9A-Fa-f]{0,16})\b",
     re.IGNORECASE,
 )
@@ -344,7 +356,7 @@ def _parse_can(line: str) -> tuple[int, bytes, bool] | None:
     if match:
         can_id = int(match.group(1), 16)
         compact = match.group(2)
-        if len(compact) % 2 or len(compact) > 16:
+        if can_id > 0x1FFFFFFF or len(compact) % 2 or len(compact) > 16:
             return None
         return can_id, bytes.fromhex(compact), can_id > 0x7FF or bool(
             re.search(r"\b(?:EXT|EXTENDED)\b", line, re.IGNORECASE)
@@ -355,7 +367,7 @@ def _parse_can(line: str) -> tuple[int, bytes, bool] | None:
         can_id = int(match.group(1), 16)
         declared = int(match.group(2))
         tokens = re.findall(r"[0-9A-Fa-f]{2}", match.group(3))
-        if declared > 8 or len(tokens) != declared:
+        if can_id > 0x1FFFFFFF or declared > 8 or len(tokens) != declared:
             return None
         return can_id, bytes.fromhex("".join(tokens)), can_id > 0x7FF or bool(
             re.search(r"\b(?:EXT|EXTENDED)\b", line, re.IGNORECASE)
@@ -365,9 +377,11 @@ def _parse_can(line: str) -> tuple[int, bytes, bool] | None:
     if match:
         can_id = int(match.group(1), 16)
         compact = match.group(2)
-        if len(compact) % 2:
+        if can_id > 0x1FFFFFFF or len(compact) % 2:
             return None
-        return can_id, bytes.fromhex(compact), can_id > 0x7FF
+        return can_id, bytes.fromhex(compact), can_id > 0x7FF or bool(
+            re.search(r"\b(?:EXT|EXTENDED)\b", line, re.IGNORECASE)
+        )
     return None
 
 
@@ -503,8 +517,15 @@ def _decode_kline_value(lane: str, local_id: int, data: bytes) -> dict[str, Any]
                 value=(data[0] - 48) / 1.6,
                 unit="°C",
             )
+            if local_id == 0x05:
+                result["note"] = "upstream aster94 ISO.h:81-82 assigns 0x05=IAT (swapped vs iKawa/KDS2Bluetooth/kawasaki-can-hack 0x05=IAP)"
         elif local_id == 0x07:
-            result.update(candidate_key="intake_pressure", value=data[0] * 4 * 0.136, unit="kPa")
+            result.update(
+                candidate_key="intake_pressure",
+                value=data[0] * 4 * 0.136,
+                unit="kPa",
+                note="upstream aster94 ISO.h:81-82 assigns 0x07=IAP (swapped vs iKawa/KDS2Bluetooth/kawasaki-can-hack 0x07=IAT)",
+            )
         elif local_id == 0x0C and len(data) == 1:
             result.update(candidate_key="vehicle_speed", value=data[0], unit="km/h")
         else:
@@ -915,7 +936,7 @@ def _decode_kds3(record: CaptureRecord, include_raw: bool) -> dict[str, Any]:
         0x010: 8, 0x018: 8, 0x050: 8, 0x058: 8, 0x060: 8,
         0x100: 6, 0x110: 6, 0x120: 6, 0x121: 2, 0x130: 4,
         0x220: 8, 0x221: 8, 0x223: 8, 0x224: 8, 0x225: 8,
-        0x227: 8, 0x321: 8, 0x695: 8, 0x696: 8,
+        0x227: 8, 0x230: 8, 0x321: 8, 0x695: 8, 0x696: 8,
     }
     expected = lengths.get(record.can_id)
     if expected is None:
@@ -926,27 +947,114 @@ def _decode_kds3(record: CaptureRecord, include_raw: bool) -> dict[str, Any]:
                                  error=f"candidate frame length mismatch: expected {expected}")
     data = record.data
     values: dict[str, Any]
-    if record.can_id == 0x100:
+    button_names = {0x050: "ktrc", 0x058: "kact", 0x060: "mode_eco"}
+    bool_status_names = {
+        0x220: "ignition_on",
+        0x223: "steering_unlocked",
+        0x224: "ktrc_enabled",
+        0x227: "eco_on",
+    }
+    if record.can_id == 0x010:
+        values = {
+            "candidate_key": "wheel_speed_raw",
+            "raw_data_sha256": _sha256(data),
+            "unit": "raw",
+            "interpretation": "front/rear wheel speed; byte layout not specified in source",
+        }
+        if include_raw:
+            values["raw_value"] = data.hex().upper()
+    elif record.can_id == 0x018:
+        values = {
+            "candidate_key": "brake",
+            "brake_depressed": data[0] == 0,
+            "brake_released": data[0] == 8,
+            "unit": "candidate",
+        }
+    elif record.can_id in button_names:
+        values = {
+            "candidate_key": "button",
+            "button": button_names[record.can_id],
+            "raw_value": data[0],
+            "unit": "candidate",
+        }
+    elif record.can_id == 0x100:
         values = {"candidate_key": "engine_speed", "value": int.from_bytes(data[:2], "big"), "unit": "rpm"}
     elif record.can_id == 0x110:
         values = {"candidate_key": "vehicle_speed_raw", "value": int.from_bytes(data[:2], "big"), "unit": "raw"}
     elif record.can_id == 0x120:
-        values = {"candidate_key": "coolant_temperature", "value": int.from_bytes(data[:2], "big") - 40, "unit": "°C"}
+        values = {
+            "candidate_key": "coolant_temperature",
+            "value": int.from_bytes(data[:2], "big") - 40,
+            "unit": "°C",
+            "note": "forum post #1 uses raw-40; Maxkazoo DataConversion.cpp later uses Data1-60",
+        }
     elif record.can_id == 0x121:
         values = {"candidate_key": "gear", "value": data[0], "unit": "candidate", "neutral_flag": bool(data[1])}
     elif record.can_id == 0x130:
-        values = {"candidate_key": "tpms", "front_psi": data[0] * 0.2, "rear_psi": data[1] * 0.2,
-                  "front_warning": bool(data[2]), "rear_warning": bool(data[3]), "unit": "candidate"}
-    elif record.can_id == 0x018:
-        values = {"candidate_key": "brake", "brake_depressed": data[0] == 0, "unit": "candidate"}
+        values = {
+            "candidate_key": "tpms",
+            "front_psi": round(data[0] * 0.2, 1),
+            "rear_psi": round(data[1] * 0.2, 1),
+            "front_warning": bool(data[2]),
+            "rear_warning": bool(data[3]),
+            "unit": "candidate",
+        }
+    elif record.can_id == 0x221:
+        values = {"candidate_key": "unlabeled_status", "raw_value": data[0], "unit": "candidate"}
+    elif record.can_id == 0x225:
+        values = {
+            "candidate_key": "kact_mode",
+            "raw_value": data[0],
+            "low_combined": data[0] == 1,
+            "high_combined": data[0] == 2,
+            "unit": "candidate",
+        }
+    elif record.can_id in bool_status_names:
+        values = {
+            "candidate_key": bool_status_names[record.can_id],
+            "value": bool(data[0]),
+            "raw_value": data[0],
+            "unit": "candidate",
+        }
+    elif record.can_id == 0x230:
+        values = {
+            "candidate_key": "ktrc_error_raw",
+            "raw_data_sha256": _sha256(data),
+            "unit": "raw",
+        }
+        if include_raw:
+            values["raw_value"] = data.hex().upper()
     elif record.can_id == 0x321:
         values = {"candidate_key": "engine_state", "running": data[0] == 1, "stopped": data[0] == 5,
                   "unit": "candidate"}
-    elif record.can_id in (0x695, 0x696):
-        values = {"candidate_key": "tpms_sensor", "side": "front" if record.can_id == 0x695 else "rear",
-                  "psi": data[5] * 0.2, "counter": data[6], "unit": "candidate"}
-    else:
-        values = {"candidate_key": "status_or_button", "raw_value": data[0], "unit": "candidate"}
+    else:  # 0x695 / 0x696 TPMS sensor messages (Table 2)
+        if record.can_id == 0x695 and data[7] == 0xFF:
+            values = {
+                "candidate_key": "tpms_sensor",
+                "side": "unknown",
+                "sensor_id": _hash_or_value(data[:4], include_raw),
+                "psi": round(data[5] * 0.2, 1),
+                "unit": "candidate",
+            }
+        elif data[7] == 0x00:
+            values = {
+                "candidate_key": "tpms_sensor",
+                "side": "front" if record.can_id == 0x695 else "rear",
+                "psi": round(data[4] * 0.2, 1),
+                "counter": data[5],
+                "psi_repeat": round(data[6] * 0.2, 1),
+                "unit": "candidate",
+            }
+        else:
+            values = {
+                "candidate_key": "tpms_sensor",
+                "side": "front" if record.can_id == 0x695 else "rear",
+                "raw_data_sha256": _sha256(data),
+                "unit": "raw",
+                "interpretation": "unexpected trailing byte in TPMS sensor frame",
+            }
+            if include_raw:
+                values["raw_value"] = data.hex().upper()
     values["evidence"] = "single forum observation set; passive candidate only"
     return _lane_observation(record, status="observed", include_raw=include_raw, **values)
 
@@ -1151,6 +1259,124 @@ def _decode_synthetic_isotp_payload(
     return _lane_observation(record, status="observed", include_raw=include_raw, **result)
 
 
+def _decode_ninja7_passive(
+    record: CaptureRecord,
+    include_raw: bool,
+    include_sensitive: bool,
+) -> dict[str, Any]:
+    """Decode Ninja 7 Hybrid (2024+) passive CAN broadcasts (kawasaki-can-hack, MIT)."""
+    assert record.can_id is not None
+    if record.extended:
+        return _lane_observation(record, status="rejected", include_raw=include_raw,
+                                 error="passive Ninja 7 table is standard 11-bit CAN only")
+    if record.direction != "rx":
+        return _lane_observation(record, status="ignored", include_raw=include_raw,
+                                 operation="transmitted_record_not_decoded_in_passive_lane")
+    min_lengths = {
+        0x050: 1, 0x054: 2, 0x121: 2, 0x222: 2,
+        0x271: 1, 0x272: 1, 0x273: 1,
+        0x280: 6, 0x282: 2, 0x284: 7, 0x720: 8, 0x728: 1,
+    }
+    minimum = min_lengths.get(record.can_id)
+    if minimum is None:
+        if 0x700 <= record.can_id <= 0x7FF:
+            return _lane_observation(record, status="ignored", include_raw=include_raw,
+                                     operation="diagnostic_range_not_decoded")
+        return _lane_observation(record, status="ignored", include_raw=include_raw,
+                                 operation="unlisted_passive_broadcast")
+    if len(record.data) < minimum:
+        return _lane_observation(record, status="rejected", include_raw=include_raw,
+                                 error=f"candidate frame too short: expected at least {minimum}")
+    data = record.data
+    fid = record.can_id
+    powertrain_states = {
+        0x9D: "hybrid",
+        0x5D: "ev",
+        0x95: "transition_hybrid",
+        0x55: "transition_ev",
+        0x1D: "startup",
+    }
+    values: dict[str, Any]
+    if fid == 0x050:
+        values = {
+            "candidate_key": "ride_mode",
+            "ride_mode_raw": data[0],
+            "value": {0: "eco_off", 1: "hybrid", 2: "sport"}.get(data[0], "unknown"),
+            "unit": "candidate",
+        }
+    elif fid == 0x054:
+        values = {
+            "candidate_key": "ride_mode_ev",
+            "ev_flag_raw": data[0],
+            "ev_bit_set": bool(data[0] & 0x40),
+            "powertrain_state_candidate": powertrain_states.get(data[0], "unknown"),
+            "drive_mode_raw": data[1],
+            "drive_mode_candidate": {1: "sport_hybrid", 2: "eco_hybrid", 3: "eco_auto", 6: "walk"}.get(
+                data[1], "unknown"
+            ),
+            "unit": "candidate",
+        }
+    elif fid == 0x121:
+        values = {
+            "candidate_key": "gear",
+            "gear_raw": (data[0] << 8) | data[1],
+            "neutral": data[0] == 0 and data[1] == 0,
+            "in_gear": data[0] == 1 and data[1] == 0,
+            "unit": "candidate",
+        }
+    elif fid == 0x222:
+        word = (data[0] << 8) | data[1]
+        values = {"candidate_key": "status", "status_raw": word, "key_on_candidate": word == 0x0020, "unit": "candidate"}
+    elif fid in (0x271, 0x272, 0x273):
+        values = {
+            "candidate_key": "ecu_id_part",
+            "part": {0x271: 1, 0x272: 2, 0x273: 3}[fid],
+            "identity_status": "unverified_passive_broadcast_not_ecu_authentication",
+            "value": _hash_or_value(data.rstrip(b"\x00"), include_sensitive),
+        }
+    elif fid == 0x280:
+        values = {
+            "candidate_key": "full_status",
+            "header_raw": data[0],
+            "ev_flag_raw": data[1],
+            "ev_bit_set": bool(data[1] & 0x40),
+            "powertrain_state_candidate": powertrain_states.get(data[1], "unknown"),
+            "drive_mode_raw": data[2],
+            "drive_mode_candidate": {
+                0x11: "sport_hybrid", 0x12: "eco_hybrid", 0x13: "eco_auto", 0x16: "walk", 0x19: "key_off",
+            }.get(data[2], "unknown"),
+            "gear_flag_raw": data[4],
+            "gear_state_candidate": {0x45: "neutral", 0x55: "in_gear"}.get(data[4], "unknown"),
+            "engine_flag_raw": data[5],
+            "engine_active_candidate": data[5] == 0x04,
+            "unit": "candidate",
+        }
+    elif fid == 0x282:
+        values = {"candidate_key": "battery_voltage", "value": data[1] / 8.0, "unit": "V"}
+    elif fid == 0x284:
+        values = {
+            "candidate_key": "temp_tracking_a",
+            "drift_raw": data[1],
+            "temp_c_candidates": [data[4] - 40, data[5] - 40, data[6] - 40],
+            "unit": "°C",
+        }
+    elif fid == 0x720:
+        values = {
+            "candidate_key": "temperature_sensors",
+            "iat1_c_candidate": round(((data[0] << 8) | data[1]) / 256.0, 2),
+            "iat2_c_candidate": round(((data[2] << 8) | data[3]) / 256.0, 2),
+            "temp3_c_candidate": data[4] - 40,
+            "temp4_c_candidate": data[5] - 40,
+            "temp5_c_candidate": data[6] - 40,
+            "temp6_c_candidate": data[7] - 40,
+            "unit": "°C",
+        }
+    else:  # 0x728
+        values = {"candidate_key": "heartbeat", "heartbeat_raw": data[0], "unit": "raw"}
+    values["evidence"] = "single Ninja 7 Hybrid observation set (kawasaki-can-hack MIT); passive candidate only"
+    return _lane_observation(record, status="observed", include_raw=include_raw, **values)
+
+
 def _decode_can_record(
     record: CaptureRecord,
     lane: str,
@@ -1163,6 +1389,8 @@ def _decode_can_record(
         return _decode_kds3(record, include_raw)
     if definition["kind"] == "can-kds3":
         return _decode_concours14_can(record, include_raw)
+    if definition["kind"] == "ninja7-passive":
+        return _decode_ninja7_passive(record, include_raw, include_sensitive)
     assert record.can_id is not None
     if record.extended:
         return _lane_observation(record, status="rejected", include_raw=include_raw,

@@ -21,8 +21,8 @@ from .kwp2000 import (
 
 
 class AsterKLineSession(KWP2000Session):
-    target = None
-    allowed = frozenset()
+    target: int = -1  # invalid sentinel; every concrete subclass sets its ECU address
+    allowed: frozenset[bytes] = frozenset()
 
     def request(self, payload, *, timeout=None):
         payload = bytes(payload)

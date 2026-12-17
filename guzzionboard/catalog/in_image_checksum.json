@@ -63,7 +63,8 @@
       "evidence": [
         "docs/KAWASAKI_ECU_FAMILIES.md : every Kawasaki family records checksum 'not established'",
         "docs/XDF_AUDIT.md : the only public Kawasaki XDF source found (kaivyy/ApexECUVault) shipped no .bin at all",
-        "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle"
+        "karmanauto/oldskulltuning listings: vendors sell Kawasaki flashing and definitions, which implies a checksum exists to handle",
+        "2026-12-17 sweep: 8 GitHub code searches (21175/model .bin/.xdf), kaivyy/ApexECUVault@9fb8f2f5 (00_TOOLS_AND_CHECKSUM_ENGINES/ plus 15 placeholder Kawasaki .xdf files with synthetic headers and round offsets), and 8 GitHub repo searches found zero real Kawasaki .bin dumps and zero Kawasaki checksum algorithms."
       ],
       "limits": [
         "Zero images scanned: this says nothing about which algorithm, span or slot a Kawasaki image uses.",

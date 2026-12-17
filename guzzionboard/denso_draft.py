@@ -132,14 +132,14 @@ def compare_images(stock: bytes, edited: bytes,
             "the stock image holds no descriptors, so there is nothing to "
             "compare an edit against")
     spans = _table_spans(entries, len(stock))
-    owner = [None] * len(stock)
+    owner: list[int | None] = [None] * len(stock)
     for start, end, descriptor in spans:
         for index in range(start, end):
             owner[index] = descriptor
     differing = [i for i in range(len(stock)) if stock[i] != edited[i]]
     inside = [i for i in differing if owner[i] is not None]
     outside = [i for i in differing if owner[i] is None]
-    changed = sorted({owner[i] for i in inside})
+    changed = sorted({desc for i in inside if (desc := owner[i]) is not None})
     erased = False
     if differing:
         first, last = differing[0], differing[-1]

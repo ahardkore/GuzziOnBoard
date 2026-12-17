@@ -96,7 +96,7 @@ class Iso9141ObdSession:
         self.resp_header = bytes(resp_header)
         self.inter_frame_delay = inter_frame_delay
         self.supported = None
-        self.support_pages = set()
+        self.support_pages: set[int] = set()
         self.vehicle_info_supported = None
 
     # -- framing ----------------------------------------------------------

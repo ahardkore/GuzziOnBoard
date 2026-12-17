@@ -228,7 +228,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
     connect_detail = _detail(connect) if connect else {}
     tx_frames = [e for e in events if e["kind"] == "frame" and e.get("dir") == "tx"]
     rx_frames = [e for e in events if e["kind"] == "frame" and e.get("dir") == "rx"]
-    if connect and connect_detail.get("ok") and tx_frames and rx_frames:
+    if connect and connect_index is not None and connect_detail.get("ok") and tx_frames and rx_frames:
         add(
             "handshake",
             _window(events, connect_index) + [connect],
@@ -239,7 +239,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
 
     identify_index, identify = _action(events, "identify")
     identify_fields = _detail(identify).get("fields") if identify else None
-    if identify and identify_fields:
+    if identify and identify_index is not None and identify_fields:
         add(
             "identify",
             _window(events, identify_index) + [identify],
@@ -263,7 +263,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
         add("live", samples, keys=keys, per_key=per_key)
 
     dtc_index, dtc_action = _action(events, "read_dtcs")
-    if dtc_action is not None:
+    if dtc_action is not None and dtc_index is not None:
         add(
             "dtc_read",
             _window(events, dtc_index) + [dtc_action],
@@ -271,7 +271,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
         )
 
     clear_index, clear_action = _action(events, "clear_dtcs")
-    if clear_action is not None and _detail(clear_action).get("result") == "ok":
+    if clear_action is not None and clear_index is not None and _detail(clear_action).get("result") == "ok":
         add("dtc_clear", _window(events, clear_index) + [clear_action])
 
     actuator_events = [
@@ -327,7 +327,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
         break
 
     backup_index, backup = _action(events, "backup")
-    if backup is not None and _detail(backup).get("verified"):
+    if backup is not None and backup_index is not None and _detail(backup).get("verified"):
         detail = _detail(backup)
         add(
             "memory_backup",
@@ -337,7 +337,7 @@ def derive_claims(events: list[dict]) -> dict[str, dict]:
         )
 
     discover_index, discover = _action(events, "discover")
-    if discover is not None:
+    if discover is not None and discover_index is not None:
         add(
             "discover",
             _window(events, discover_index) + [discover],

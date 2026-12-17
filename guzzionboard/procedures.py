@@ -288,6 +288,50 @@ def _cold_sensor_verdict(ctx: Context) -> dict:
                    f"{measured}. The ECU is starting from a believable picture.")
 
 
+def _tps_rest_verdict(ctx: Context) -> dict:
+    mean = ctx.stat("rest", "throttle", "mean")
+    low = ctx.stat("rest", "throttle", "min")
+    high = ctx.stat("rest", "throttle", "max")
+    if mean is None or low is None or high is None:
+        return verdict("info", "Not enough data",
+                       "No throttle-position samples were recorded.")
+    spread = high - low
+    measured = f"closed throttle {mean:.1f} deg (range {low:.1f}..{high:.1f}, spread {spread:.1f})"
+    if mean <= 0.0 or mean >= 95.0:
+        return verdict(
+            "bad", "Throttle sensor reading is on a rail",
+            f"{measured}. Check the sensor connector, 5 V supply and earth before resetting anything.",
+            ["TPS connector or wiring", "5 V sensor reference / earth", "Worn TPS"],
+        )
+    if spread > 0.5:
+        return verdict(
+            "warn", "Closed-throttle reading is unsteady",
+            f"{measured}. With the grip untouched the reading should hold steady; "
+            "clean the connector or check for a noisy potentiometer track.",
+            ["TPS connector", "Throttle cable slack", "Worn TPS track"],
+        )
+    target = ctx.value("target_deg")
+    if isinstance(target, (int, float)) and target > 0:
+        offset = mean - float(target)
+        if abs(offset) > 0.4:
+            return verdict(
+                "warn", "Closed-throttle angle is off target",
+                f"{measured}, {offset:+.1f} deg from the entered {float(target):.1f} deg target. "
+                "Verify cable free play and do not move a factory-sealed throttle stop screw; "
+                "on linear PF1C/PF2C bodies run the model's TPS reset if the manual calls for it "
+                "(non-linear PF3C/PF09/PF10 bodies are set mechanically with a voltmeter).",
+                ["Throttle cable free play", "TPS zero calibration", "Throttle body stop screw disturbed"],
+            )
+        return verdict(
+            "ok", "Closed-throttle reading is steady and on target",
+            f"{measured}, within tolerance of the entered {float(target):.1f} deg target.",
+        )
+    return verdict(
+        "ok", "Closed-throttle reading is steady",
+        f"{measured}. Compare against your motorcycle's service-manual closed-throttle target.",
+    )
+
+
 # --------------------------------------------------------- the procedures
 
 PROCEDURES: tuple[Procedure, ...] = (
@@ -396,6 +440,29 @@ PROCEDURES: tuple[Procedure, ...] = (
             Step("result", "verdict", "Result", evaluate=_cold_sensor_verdict),
         ),
     ),
+    Procedure(
+        "tps_rest_check", "Closed-throttle TPS check",
+        "Check that the closed-throttle reading is steady and close to your "
+        "service-manual target before or after a TPS reset. Read-only: nothing "
+        "is reset or commanded.",
+        "off",
+        (
+            Step("prepare", "instruct", "Engine stopped, grip fully released",
+                 "Ignition on, engine off, throttle grip untouched against its "
+                 "stop with normal cable free play. Do not touch a "
+                 "factory-sealed throttle stop screw."),
+            Step("target_deg", "input", "Enter the manual's target angle (optional)",
+                 "For example 4.7 deg on many CARC 5AM models (4.6-4.8 deg) or "
+                 "0 to check sensor stability only.",
+                 input_label="Target closed-throttle angle (0 to skip)",
+                 input_unit="deg"),
+            Step("rest", "observe", "Sample throttle position at rest",
+                 channels=("throttle",), seconds=3.0),
+            Step("result", "verdict", "Result", evaluate=_tps_rest_verdict),
+        ),
+        caveat="Read-only inspection. On PF3C, PF09 and PF10 non-linear sensors, "
+               "never run an electronic TPS reset; set mechanically with a voltmeter.",
+    ),
 )
 
 PROCEDURES_BY_KEY = {p.key: p for p in PROCEDURES}
@@ -488,6 +555,7 @@ class ProcedureRun:
                 "detail": "Confirmed by the operator."}
 
     def _do_input(self, step: Step, value) -> dict:
+        parsed: bool | float
         if step.input_kind == "yesno":
             if value is None:
                 raise ProcedureError(f"{step.key}: answer the question first")

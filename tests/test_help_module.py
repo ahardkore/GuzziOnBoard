@@ -383,11 +383,11 @@ def test_both_brand_dropdowns_offer_exactly_the_documented_brands(index_html: st
 
 
 def test_the_bench_and_help_lists_stay_in_step(content: str):
-    """web/app.js (the bench) and help-content.js (the directory) each keep a
+    """web/app-shell.js (the bench) and help-content.js (the directory) each keep a
     brand list; they must agree, in order, or a heading and a filter diverge."""
-    app = _read(WEB / "app.js")
+    app = _read(WEB / "app-shell.js")
     block = re.search(r"const TOOL_BRANDS = \[(.*?)\n  \];", app, re.S)
-    assert block, "web/app.js should declare TOOL_BRANDS"
+    assert block, "web/app-shell.js should declare TOOL_BRANDS"
     app_ids = re.findall(r"\{ id: '([a-z0-9-]+)', label:", block.group(1))
     assert app_ids == _brand_ids(content)
 
@@ -412,7 +412,7 @@ def test_help_tool_entries_carry_the_brand_of_their_bench_panel(content: str):
 
 
 def test_bench_js_has_the_brand_plumbing():
-    app = _read(WEB / "app.js")
+    app = _read(WEB / "app-shell.js")
     for symbol in ("TOOL_BRANDS", "initToolsBranding", "setToolBrand", "data-brand-only", "data-tool-brand"):
         assert symbol in app, symbol
     # Filtering must combine category, brand and search.

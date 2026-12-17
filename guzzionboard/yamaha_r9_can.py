@@ -18,7 +18,7 @@ MAX_EVENTS = 200
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:
@@ -30,6 +30,7 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         if len(data) != FRAME_LENGTHS[frame.id]:
             invalid += 1
             continue
+        values: dict[str, int | float]
         if frame.id == 0x27C:
             values = {'rpm_candidate': ((data[0] * 256 + data[1]) * 100) // 256,
                       'gear_raw_candidate': data[4] & 7,

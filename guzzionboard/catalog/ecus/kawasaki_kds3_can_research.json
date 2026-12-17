@@ -4,8 +4,8 @@
   "display_name": "Kawasaki KDS3 CAN (candidate broadcast decode)",
   "transport": "can",
   "confidence": "unknown",
-  "years": "2018+ Euro5 CAN models (source-observed)",
-  "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, buttons/status). Source: Arduino forum KDS3 CAN table (ec2021, 2026-08), cited Round 25. Candidate-grade single-observation decode; diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
+  "years": "2010–2022 Concours 14 / 1400GTR (source-observed; KDS3-era CAN)",
+  "notes": "Offline passive decoder of observed KDS3-era CAN broadcast IDs on the 2010+ Kawasaki Concours 14 / 1400GTR (0x010 wheel speed raw, 0x018 brake, 0x050/0x058/0x060 KTRC/KACT/mode buttons, 0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, 0x130/0x695/0x696 TPMS, 0x220/0x221/0x223/0x224/0x225/0x227 statuses, 0x230 KTRC error, 0x321 engine status). Source: zggtr.org/index.php?topic=20461.0 reposted on forum.arduino.cc/t/1455097 (ec2021, 2026-08) and corroborated on a 2011 Concours 14 (maxkazoo, post #6). Note formula drift: forum post #1 reports 0x120 as raw - 40 degC, whereas maxkazoo's later Kawasaki-CAN-Torque-Adapter (DataConversion.cpp @ ce06cf7ab28a; no root LICENSE, cite-only, handled in scripts/analyze_kawasaki_capture.py concours14-2011-kds3-can lane) uses Data1 - 60 degC for 0x120, BE16 / 10 km/h for 0x110, 0x32F raw fuel flow, and 0x7E4/0x746 padded KWP-like frames; verify on hardware before relying on 0x110/0x120 scaling. Candidate-grade single-model observation; do not extrapolate to unrelated CAN lanes (e.g. Ninja 7 Hybrid, which uses kawasaki_ninja7_can). Diagnostic range 0x700-0x7FF not decoded. guzzionboard/kawasaki_kds3_can.py; synthetic tests only.",
   "session": {
     "protocol": "kawasaki-kds3-can-research",
     "physical_supported": false,
@@ -24,6 +24,7 @@
     "live"
   ],
   "sources": [
-    "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 table, 2026-08)"
+    "https://forum.arduino.cc/t/kawasaki-kds3-can-protocol-looking-for-request-response-ids-and-frame-format/1455097 (ec2021 post #3 / maxkazoo post #6, 2026-08)",
+    "http://zggtr.org/index.php?topic=20461.0 (cited upstream 2010+ Concours 14 / 1400GTR CAN message table)"
   ]
 }

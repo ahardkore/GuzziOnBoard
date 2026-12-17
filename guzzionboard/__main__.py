@@ -1386,6 +1386,212 @@ def build_parser() -> argparse.ArgumentParser:
     vt_build.add_argument("--factory", dest="factory_path", help="optional factory baseline .ini path")
     vt_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
 
+    vx_cmd = commands.add_parser(
+        "vesc-xml",
+        help="offline VESC Tool MCConfiguration/APPConfiguration XML inspect, verify, diff, or build",
+    )
+    vx_sub = vx_cmd.add_subparsers(dest="vx_action", required=True)
+
+    vx_inspect = vx_sub.add_parser("inspect", help="read-only inspection of a VESC XML file")
+    vx_inspect.add_argument("path", help="local VESC .xml path")
+    vx_inspect.add_argument("--group", help="optional parameter group filter (e.g. limits_current, foc)")
+    vx_inspect.add_argument("--editable-only", action="store_true", help="show only editable parameters")
+    vx_inspect.add_argument("--schema", dest="schema_path", help="optional parameters_{mc,app}conf.xml")
+    vx_inspect.add_argument("--factory", dest="factory_path", help="optional factory baseline .xml")
+    vx_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    vx_verify = vx_sub.add_parser("verify", help="verify VESC XML structure and safety invariants")
+    vx_verify.add_argument("path", help="local VESC .xml path")
+    vx_verify.add_argument("--schema", dest="schema_path", help="optional parameters_{mc,app}conf.xml")
+    vx_verify.add_argument("--factory", dest="factory_path", help="optional factory baseline .xml")
+
+    vx_diff = vx_sub.add_parser("diff", help="compare two VESC XML files")
+    vx_diff.add_argument("path_a", help="first local .xml path")
+    vx_diff.add_argument("path_b", help="second local .xml path")
+
+    vx_build = vx_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a span-preserving offline VESC XML copy",
+    )
+    vx_build.add_argument("path", help="source local VESC .xml path")
+    vx_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of {name, value}")
+    vx_build.add_argument("--out", help="destination .xml path (omit to preview without writing)")
+    vx_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    vx_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    vx_build.add_argument("--schema", dest="schema_path", help="optional parameters_{mc,app}conf.xml")
+    vx_build.add_argument("--factory", dest="factory_path", help="optional factory baseline .xml")
+    vx_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    msq_cmd = commands.add_parser(
+        "tunerstudio-msq",
+        help="offline TunerStudio .msq (MicroSquirt/MegaSquirt/Speeduino/rusEFI) inspect, verify, diff, or build",
+    )
+    msq_sub = msq_cmd.add_subparsers(dest="msq_action", required=True)
+
+    msq_inspect = msq_sub.add_parser("inspect", help="read-only inspection of a TunerStudio .msq file")
+    msq_inspect.add_argument("path", help="local .msq path")
+    msq_inspect.add_argument("--constant", dest="constant_name", help="include full values for one constant")
+    msq_inspect.add_argument("--page", type=int, help="optional 0-based page number filter")
+    msq_inspect.add_argument("--kind", choices=("scalar", "string", "vector", "matrix"), help="filter by kind")
+    msq_inspect.add_argument("--editable-only", action="store_true", help="show only editable constants")
+    msq_inspect.add_argument("--ini", dest="ini_path", help="optional TunerStudio .ini definition")
+    msq_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    msq_verify = msq_sub.add_parser("verify", help="verify MSQ XML structure, shapes, and optional INI")
+    msq_verify.add_argument("path", help="local .msq path")
+    msq_verify.add_argument("--ini", dest="ini_path", help="optional TunerStudio .ini definition")
+
+    msq_diff = msq_sub.add_parser("diff", help="compare two TunerStudio .msq files")
+    msq_diff.add_argument("path_a", help="first local .msq path")
+    msq_diff.add_argument("path_b", help="second local .msq path")
+
+    msq_build = msq_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a span-preserving offline .msq copy",
+    )
+    msq_build.add_argument("path", help="source local .msq path")
+    msq_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    msq_build.add_argument("--out", help="destination .msq path (omit to preview without writing)")
+    msq_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    msq_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    msq_build.add_argument("--ini", dest="ini_path", help="optional TunerStudio .ini definition")
+    msq_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    bz_cmd = commands.add_parser(
+        "bazzaz-zfm",
+        help="offline Bazzaz Z-Fi 516-byte .zfm1 fuel map inspect, verify, diff, or build",
+    )
+    bz_sub = bz_cmd.add_subparsers(dest="bz_action", required=True)
+
+    bz_inspect = bz_sub.add_parser("inspect", help="read-only inspection of a Bazzaz .zfm1 file")
+    bz_inspect.add_argument("path", help="local .zfm1 path")
+    bz_inspect.add_argument("--no-grid", dest="no_grid", action="store_true", help="omit 36x12 grid from JSON")
+    bz_inspect.add_argument("--outlier-threshold", type=int, default=10, help="neighbor delta flag threshold (default 10)")
+    bz_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    bz_verify = bz_sub.add_parser("verify", help="verify 516-byte Bazzaz .zfm1 layout and range")
+    bz_verify.add_argument("path", help="local .zfm1 path")
+    bz_verify.add_argument("--outlier-threshold", type=int, default=10, help="neighbor delta flag threshold (default 10)")
+
+    bz_diff = bz_sub.add_parser("diff", help="compare two Bazzaz .zfm1 files")
+    bz_diff.add_argument("path_a", help="first local .zfm1 path")
+    bz_diff.add_argument("path_b", help="second local .zfm1 path")
+
+    bz_build = bz_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write an offline .zfm1 copy",
+    )
+    bz_build.add_argument("path", help="source local .zfm1 path")
+    bz_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    bz_build.add_argument("--out", help="destination .zfm1 path (omit to preview without writing)")
+    bz_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    bz_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    bz_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    dcf_cmd = commands.add_parser(
+        "canopen-dcf",
+        help="offline CANopen CiA 306 .dcf (Sevcon Gen4 / Zero / Curtis) inspect, verify, diff, or build",
+    )
+    dcf_sub = dcf_cmd.add_subparsers(dest="dcf_action", required=True)
+
+    dcf_inspect = dcf_sub.add_parser("inspect", help="read-only inspection of a CANopen .dcf file")
+    dcf_inspect.add_argument("path", help="local .dcf path")
+    dcf_inspect.add_argument("--id", dest="object_id", help="inspect one object (e.g. 6076, 4611sub4, 4611:4)")
+    dcf_inspect.add_argument("--category", help="filter by ;SEVCONFIELD CATEGORY")
+    dcf_inspect.add_argument("--search", help="case-insensitive substring match on id/name/symbol")
+    dcf_inspect.add_argument("--editable-only", action="store_true", help="show only editable objects")
+    dcf_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    dcf_verify = dcf_sub.add_parser("verify", help="verify CiA 306 .dcf structure, types, and limits")
+    dcf_verify.add_argument("path", help="local .dcf path")
+
+    dcf_diff = dcf_sub.add_parser("diff", help="compare two CANopen .dcf files")
+    dcf_diff.add_argument("path_a", help="first local .dcf path")
+    dcf_diff.add_argument("path_b", help="second local .dcf path")
+
+    dcf_build = dcf_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a byte-span-preserving offline .dcf copy",
+    )
+    dcf_build.add_argument("path", help="source local .dcf path")
+    dcf_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    dcf_build.add_argument("--out", help="destination .dcf path (omit to preview without writing)")
+    dcf_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    dcf_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    dcf_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    emu_cmd = commands.add_parser(
+        "emublack-xml",
+        help="offline ECUMaster EMU / EMU Black .emub/.xml.emub3/.emubt inspect, verify, diff, build, or export-emubt",
+    )
+    emu_sub = emu_cmd.add_subparsers(dest="emu_action", required=True)
+
+    emu_inspect = emu_sub.add_parser("inspect", help="read-only inspection of a plaintext ECUMaster XML file")
+    emu_inspect.add_argument("path", help="local .emub, .xml.emub3, or .emubt path")
+    emu_inspect.add_argument("--symbol", help="include full values for one variable or table")
+    emu_inspect.add_argument("--kind", choices=("variable", "table"), help="filter by symbol kind")
+    emu_inspect.add_argument("--search", help="case-insensitive substring match on symbol name")
+    emu_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    emu_verify = emu_sub.add_parser("verify", help="verify ECUMaster XML structure and sign-magnitude hex tables")
+    emu_verify.add_argument("path", help="local .emub, .xml.emub3, or .emubt path")
+
+    emu_diff = emu_sub.add_parser("diff", help="compare two plaintext ECUMaster XML files")
+    emu_diff.add_argument("path_a", help="first local XML path")
+    emu_diff.add_argument("path_b", help="second local XML path")
+
+    emu_build = emu_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a span-preserving offline XML copy",
+    )
+    emu_build.add_argument("path", help="source local XML path")
+    emu_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    emu_build.add_argument("--out", help="destination path (omit to preview without writing)")
+    emu_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    emu_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    emu_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    emu_exp = emu_sub.add_parser(
+        "export-emubt",
+        help="export one or more tables as a double-quoted .emubt import file",
+    )
+    emu_exp.add_argument("path", help="source local .emub, .xml.emub3, or .emubt path")
+    emu_exp.add_argument("--table", dest="tables", action="append", required=True, help="table symbol name (repeatable)")
+    emu_exp.add_argument("--out", required=True, help="destination .emubt path")
+    emu_exp.add_argument("--edits", help="optional JSON file or inline JSON list of edits applied before export")
+    emu_exp.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    mx_cmd = commands.add_parser(
+        "maxxecu-save",
+        help="offline MaxxECU MTune .MaxxECU-save XML inspect, verify, diff, or build",
+    )
+    mx_sub = mx_cmd.add_subparsers(dest="mx_action", required=True)
+
+    mx_inspect = mx_sub.add_parser("inspect", help="read-only inspection of a .MaxxECU-save XML file")
+    mx_inspect.add_argument("path", help="local .MaxxECU-save path")
+    mx_inspect.add_argument("--name", help="include full values for one setting or DynamicTable")
+    mx_inspect.add_argument("--kind", choices=("setting", "table"), help="filter by item kind")
+    mx_inspect.add_argument("--search", help="case-insensitive substring match on name")
+    mx_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    mx_verify = mx_sub.add_parser("verify", help="verify .MaxxECU-save XML structure, encoding, and tables")
+    mx_verify.add_argument("path", help="local .MaxxECU-save path")
+
+    mx_diff = mx_sub.add_parser("diff", help="compare two .MaxxECU-save XML files")
+    mx_diff.add_argument("path_a", help="first local .MaxxECU-save path")
+    mx_diff.add_argument("path_b", help="second local .MaxxECU-save path")
+
+    mx_build = mx_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a span-preserving offline .MaxxECU-save copy",
+    )
+    mx_build.add_argument("path", help="source local .MaxxECU-save path")
+    mx_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    mx_build.add_argument("--out", help="destination .MaxxECU-save path (omit to preview without writing)")
+    mx_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    mx_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    mx_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
     whex = commands.add_parser(
         "walbro-hex",
         help="offline Walbro ECUA-1 (Benelli) TuneECU .hex inspect, verify, build, or XDF export",
@@ -3191,6 +3397,320 @@ def main(argv: list[str] | None = None) -> int:
                     )
         except (ValueError, OSError) as exc:
             print(f"VOTOL INI command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "vesc-xml":
+        import json
+        import os
+
+        from . import vesc_xml as vx_mod
+        from . import vesc_xml_tune as vxt
+
+        try:
+            sp = os.path.abspath(args.schema_path) if getattr(args, "schema_path", None) else None
+            fp = os.path.abspath(args.factory_path) if getattr(args, "factory_path", None) else None
+            if args.vx_action == "inspect":
+                result = vxt.inspect_vesc_xml_file(
+                    os.path.abspath(args.path),
+                    group=args.group,
+                    editable_only=args.editable_only,
+                    schema_path=sp,
+                    factory_path=fp,
+                )
+                if args.text:
+                    print(vx_mod.format_inspect_text(result))
+                    return 0
+            elif args.vx_action == "verify":
+                result = vxt.verify_vesc_xml_file(
+                    os.path.abspath(args.path), schema_path=sp, factory_path=fp
+                )
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.vx_action == "diff":
+                result = vxt.diff_vesc_xml_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                edits = vx_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = vxt.preview_vesc_xml_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        schema_path=sp,
+                        factory_path=fp,
+                    )
+                else:
+                    result = vxt.write_vesc_xml_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        schema_path=sp,
+                        factory_path=fp,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"VESC XML command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "tunerstudio-msq":
+        import json
+        import os
+
+        from . import tunerstudio_msq as tm_mod
+        from . import tunerstudio_msq_tune as tmt
+
+        try:
+            ip = os.path.abspath(args.ini_path) if getattr(args, "ini_path", None) else None
+            if args.msq_action == "inspect":
+                result = tmt.inspect_msq_file(
+                    os.path.abspath(args.path),
+                    constant_name=args.constant_name,
+                    page=args.page,
+                    kind=args.kind,
+                    editable_only=args.editable_only,
+                    ini_path=ip,
+                )
+                if args.text:
+                    print(tm_mod.format_inspect_text(result))
+                    return 0
+            elif args.msq_action == "verify":
+                result = tmt.verify_msq_file(os.path.abspath(args.path), ini_path=ip)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.msq_action == "diff":
+                result = tmt.diff_msq_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                edits = tm_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = tmt.preview_msq_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        ini_path=ip,
+                    )
+                else:
+                    result = tmt.write_msq_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        ini_path=ip,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"TunerStudio MSQ command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "bazzaz-zfm":
+        import json
+        import os
+
+        from . import bazzaz_zfm as bz_mod
+        from . import bazzaz_zfm_tune as bzt
+
+        try:
+            if args.bz_action == "inspect":
+                result = bzt.inspect_zfm_file(
+                    os.path.abspath(args.path),
+                    include_grid=not args.no_grid,
+                    outlier_threshold=args.outlier_threshold,
+                )
+                if args.text:
+                    print(bz_mod.format_inspect_text(result))
+                    return 0
+            elif args.bz_action == "verify":
+                result = bzt.verify_zfm_file(
+                    os.path.abspath(args.path),
+                    outlier_threshold=args.outlier_threshold,
+                )
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.bz_action == "diff":
+                result = bzt.diff_zfm_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                edits = bz_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = bzt.preview_zfm_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                    )
+                else:
+                    result = bzt.write_zfm_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"Bazzaz Z-Fi command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "canopen-dcf":
+        import json
+        import os
+
+        from . import canopen_dcf as dcf_mod
+        from . import canopen_dcf_tune as dcft
+
+        try:
+            if args.dcf_action == "inspect":
+                result = dcft.inspect_dcf_file(
+                    os.path.abspath(args.path),
+                    object_id=args.object_id,
+                    category=args.category,
+                    search=args.search,
+                    editable_only=args.editable_only,
+                )
+                if args.text:
+                    print(dcf_mod.format_inspect_text(result))
+                    return 0
+            elif args.dcf_action == "verify":
+                result = dcft.verify_dcf_file(os.path.abspath(args.path))
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.dcf_action == "diff":
+                result = dcft.diff_dcf_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                edits = dcf_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = dcft.preview_dcf_build(
+                        abs_path, edits, expected_source_sha256=args.expected_source_sha256
+                    )
+                else:
+                    result = dcft.write_dcf_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"CANopen DCF command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "emublack-xml":
+        import json
+        import os
+
+        from . import emublack_xml as emu_mod
+        from . import emublack_xml_tune as emut
+
+        try:
+            if args.emu_action == "inspect":
+                result = emut.inspect_emublack_file(
+                    os.path.abspath(args.path),
+                    symbol=args.symbol,
+                    kind=args.kind,
+                    search=args.search,
+                )
+                if args.text:
+                    print(emu_mod.format_inspect_text(result))
+                    return 0
+            elif args.emu_action == "verify":
+                result = emut.verify_emublack_file(os.path.abspath(args.path))
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.emu_action == "diff":
+                result = emut.diff_emublack_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            elif args.emu_action == "export-emubt":
+                edits = emu_mod.load_edits_arg(args.edits) if args.edits else None
+                result = emut.export_emubt_file(
+                    os.path.abspath(args.path),
+                    list(args.tables),
+                    output_path=os.path.abspath(args.out),
+                    edits=edits,
+                    force=args.force,
+                )
+            else:
+                edits = emu_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = emut.preview_emublack_build(
+                        abs_path, edits, expected_source_sha256=args.expected_source_sha256
+                    )
+                else:
+                    result = emut.write_emublack_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"ECUMaster XML command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "maxxecu-save":
+        import json
+        import os
+
+        from . import maxxecu_save as mx_mod
+        from . import maxxecu_save_tune as mxt
+
+        try:
+            if args.mx_action == "inspect":
+                result = mxt.inspect_maxxecu_file(
+                    os.path.abspath(args.path),
+                    name=args.name,
+                    kind=args.kind,
+                    search=args.search,
+                )
+                if args.text:
+                    print(mx_mod.format_inspect_text(result))
+                    return 0
+            elif args.mx_action == "verify":
+                result = mxt.verify_maxxecu_file(os.path.abspath(args.path))
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["ok"] else 1
+            elif args.mx_action == "diff":
+                result = mxt.diff_maxxecu_files(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                edits = mx_mod.load_edits_arg(args.edits)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = mxt.preview_maxxecu_build(
+                        abs_path, edits, expected_source_sha256=args.expected_source_sha256
+                    )
+                else:
+                    result = mxt.write_maxxecu_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"MaxxECU save command failed: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0

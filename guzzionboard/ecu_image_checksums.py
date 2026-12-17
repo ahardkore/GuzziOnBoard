@@ -60,8 +60,8 @@ program-frame checks):
                      (KTM / Husqvarna TPI two-strokes, e.g. TE300i 256 KB);
                      FF FF FF FF + BE16 CRC-16/MODBUS + BE16 count + count
                      banked [00 PP AAAA] start/end pairs on 16 KB PPAGE windows.
-  - marelli_7sm:     Magneti Marelli IAW 7SM (Moto Guzzi V85 TT / V100, Aprilia
-                     RSV4); LE 16-bit word sum over 0x6000..0x7FFF plus
+  - marelli_7sm:     Magneti Marelli IAW 7SM (Moto Guzzi California 1400 / V85
+                     TT Euro 4, Aprilia RSV4; note V100 Mandello uses 11MP); LE 16-bit word sum over 0x6000..0x7FFF plus
                      0x18000..0xAFFFF, minus one, at 0x8FF9A, with 0xFFFF - sum
                      at 0x8FF9C.
   - marelli_5x:      Magneti Marelli IAW 5AM / 59M / 5SM / 5DM; byte sum of
@@ -1043,14 +1043,14 @@ def verify_marelli_7sm(img: bytes):
 
 def repair_marelli_7sm(img: bytes) -> bytes:
     """Rewrite 0x8FF9A/0x8FF9C from the image contents. Unknown size raises."""
-    img = bytearray(img)
-    if len(img) != IAW7SM_IMAGE_SIZE:
+    buf = bytearray(img)
+    if len(buf) != IAW7SM_IMAGE_SIZE:
         raise ValueError(f'7SM image must be exactly {IAW7SM_IMAGE_SIZE:#x} bytes')
-    img[IAW7SM_SUM_OFFSET:IAW7SM_INV_OFFSET + 2] = b'\x00\x00\x00\x00'
-    total = _iaw7sm_sum(bytes(img))
-    img[IAW7SM_SUM_OFFSET:IAW7SM_SUM_OFFSET + 2] = total.to_bytes(2, 'little')
-    img[IAW7SM_INV_OFFSET:IAW7SM_INV_OFFSET + 2] = ((0xFFFF - total) & 0xFFFF).to_bytes(2, 'little')
-    return bytes(img)
+    buf[IAW7SM_SUM_OFFSET:IAW7SM_INV_OFFSET + 2] = b'\x00\x00\x00\x00'
+    total = _iaw7sm_sum(bytes(buf))
+    buf[IAW7SM_SUM_OFFSET:IAW7SM_SUM_OFFSET + 2] = total.to_bytes(2, 'little')
+    buf[IAW7SM_INV_OFFSET:IAW7SM_INV_OFFSET + 2] = ((0xFFFF - total) & 0xFFFF).to_bytes(2, 'little')
+    return bytes(buf)
 
 
 def verify_marelli_5x(img: bytes):
@@ -1187,18 +1187,18 @@ def repair_marelli_15x(img: bytes) -> bytes:
     makes the sum equal the target without touching the target itself.
     Refuses images of the wrong size or without the FA 00 cold jump vector
     at 0xFFFE: the writer rejects both before touching the checksum."""
-    img = bytearray(img)
-    if len(img) != IAW15X_IMAGE_SIZE:
+    buf = bytearray(img)
+    if len(buf) != IAW15X_IMAGE_SIZE:
         raise ValueError(f'15x image must be exactly {IAW15X_IMAGE_SIZE:#x} bytes')
-    if img[IAW15X_MARKER_OFFSET:IAW15X_MARKER_OFFSET + 2] != IAW15X_MARKER:
+    if buf[IAW15X_MARKER_OFFSET:IAW15X_MARKER_OFFSET + 2] != IAW15X_MARKER:
         raise ValueError('15x image lacks the FA 00 cold jump vector at 0xFFFE')
-    computed = _iaw15x_sum(bytes(img))
-    target = _be16(img, IAW15X_TARGET_OFFSET)
+    computed = _iaw15x_sum(bytes(buf))
+    target = _be16(buf, IAW15X_TARGET_OFFSET)
     if computed != target:
-        old = _be16(img, IAW15X_CORRECTION_OFFSET)
+        old = _be16(buf, IAW15X_CORRECTION_OFFSET)
         new = (old + target - computed) & 0xFFFF
-        img[IAW15X_CORRECTION_OFFSET:IAW15X_CORRECTION_OFFSET + 2] = new.to_bytes(2, 'big')
-    return bytes(img)
+        buf[IAW15X_CORRECTION_OFFSET:IAW15X_CORRECTION_OFFSET + 2] = new.to_bytes(2, 'big')
+    return bytes(buf)
 
 
 # ---- Opt-in repair (author-confirmed; local file images only) -------------
@@ -1247,22 +1247,22 @@ def repair_honda_keihin(img: bytes) -> bytes:
 
 
 def repair_bosch_mse6(img: bytes, scan_start=0x140000, scan_end=0x140400) -> bytes:
-    img = bytearray(img)
-    for rec in verify_bosch_mse6(bytes(img), scan_start, scan_end):
+    buf = bytearray(img)
+    for rec in verify_bosch_mse6(bytes(buf), scan_start, scan_end):
         if not rec['ok']:
             off = rec['record_offset']
-            img[off + 8:off + 12] = rec['computed'].to_bytes(4, 'big')
-            img[off + 12:off + 16] = (~rec['computed'] & 0xFFFFFFFF).to_bytes(4, 'big')
-    return bytes(img)
+            buf[off + 8:off + 12] = rec['computed'].to_bytes(4, 'big')
+            buf[off + 12:off + 16] = (~rec['computed'] & 0xFFFFFFFF).to_bytes(4, 'big')
+    return bytes(buf)
 
 
 def repair_bosch_mse8(img: bytes) -> bytes:
-    img = bytearray(img)
-    r = verify_bosch_mse8(bytes(img))
+    buf = bytearray(img)
+    r = verify_bosch_mse8(bytes(buf))
     if r and not r['ok']:
         base = r['block']
-        img[base + 0x3FFF8:base + 0x3FFFC] = (r['computed'] & 0xFFFFFFFF).to_bytes(4, 'big')
-    return bytes(img)
+        buf[base + 0x3FFF8:base + 0x3FFFC] = (r['computed'] & 0xFFFFFFFF).to_bytes(4, 'big')
+    return bytes(buf)
 
 
 def repair_bosch_mg1(img: bytes, *, mode: str = 'update') -> bytes:
@@ -1316,27 +1316,27 @@ def repair_qh250(img: bytes) -> bytes:
 
 
 def repair_italjet_suzuki(img: bytes) -> bytes:
-    img = bytearray(img)
-    loc = _find_italjet_suzuki_loc(img)
+    buf = bytearray(img)
+    loc = _find_italjet_suzuki_loc(buf)
     if loc < 0:
-        return bytes(img)
-    v = _compute_italjet_suzuki(img, loc)
-    img[loc:loc + 2] = v.to_bytes(2, 'little')
-    img[loc + 2:loc + 4] = (~v & 0xFFFF).to_bytes(2, 'little')
-    return bytes(img)
+        return bytes(buf)
+    v = _compute_italjet_suzuki(buf, loc)
+    buf[loc:loc + 2] = v.to_bytes(2, 'little')
+    buf[loc + 2:loc + 4] = (~v & 0xFFFF).to_bytes(2, 'little')
+    return bytes(buf)
 
 
 def repair_continental_m3c(img: bytes) -> bytes:
-    img = bytearray(img)
-    descriptors = _find_continental_m3c(img)
+    buf = bytearray(img)
+    descriptors = _find_continental_m3c(buf)
     if not descriptors:
-        return bytes(img)
+        return bytes(buf)
     # Two passes in case one segment's range covers another segment's CRC word.
     for _ in range(2):
         for d in descriptors:
-            v = _crc16_modbus(img, d['ranges'])
-            img[d['offset']:d['offset'] + 2] = v.to_bytes(2, 'big')
-    return bytes(img)
+            v = _crc16_modbus(buf, d['ranges'])
+            buf[d['offset']:d['offset'] + 2] = v.to_bytes(2, 'big')
+    return bytes(buf)
 
 
 def _is_triumph_keihin_candidate(img: bytes | bytearray | memoryview) -> bool:

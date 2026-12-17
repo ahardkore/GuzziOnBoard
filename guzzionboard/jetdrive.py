@@ -75,7 +75,8 @@ def observe(group: object, interface: object, request_info: object = False) -> d
     if type(request_info) is not bool:
         raise ValueError('Metadata request must be true or false.')
     iface = str(address)
-    metadata, samples = {}, []
+    metadata: dict = {}
+    samples: list = []
     packets, invalid, dropped, info_sent = 0, 0, 0, False
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)

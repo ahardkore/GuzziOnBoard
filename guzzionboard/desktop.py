@@ -45,6 +45,7 @@ import webbrowser
 from dataclasses import asdict, dataclass
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, TextIO
 from urllib.parse import urlsplit
 
 from . import resources
@@ -649,18 +650,19 @@ class DesktopApp:
         self.token = secrets.token_urlsafe(32)
         self.instances = InstanceDirectory()
         self.desk = ExportDesk(export_dir)
-        self.backend, self.webview = choose_backend(
+        self.backend, webview_mod = choose_backend(
             prefer_browser=prefer_browser, gui=gui
         )
+        self.webview: Any = webview_mod
         self.mode = "headless" if no_window else (
             "window" if self.backend.native else "browser"
         )
         self.gui = gui
 
-        self.workstation = None
-        self.handler = None
+        self.workstation: Any = None
+        self.handler: Any = None
         self.httpd: ThreadingHTTPServer | None = None
-        self.window = None
+        self.window: Any = None
         self.bridge = DesktopBridge(self)
         self.exit_code = 0
 
@@ -669,11 +671,11 @@ class DesktopApp:
         self._stopping = threading.Event()
         self._stopped = False
         self._closing_anyway = False
-        self._log_handle = None
-        self._orig_stdout = None
-        self._orig_stderr = None
-        self._tee_stdout = None
-        self._tee_stderr = None
+        self._log_handle: TextIO | None = None
+        self._orig_stdout: Any = None
+        self._orig_stderr: Any = None
+        self._tee_stdout: _Tee | None = None
+        self._tee_stderr: _Tee | None = None
         #: Set by the window watchdog when the window never appeared; a
         #: support question can be answered from the log alone.
         self.window_watchdog_fired = False
@@ -1133,7 +1135,7 @@ def _windows_message_box(title: str, message: str) -> None:  # pragma: no cover
     try:
         import ctypes
 
-        ctypes.windll.user32.MessageBoxW(None, message, title, 0x10)
+        getattr(ctypes, "windll").user32.MessageBoxW(None, message, title, 0x10)
     except Exception:
         pass
 

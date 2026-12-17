@@ -524,9 +524,9 @@ def decode_line(line: str) -> Decoded:
         elif service in (0x31, 0x32):
             if len(data) >= 2:
                 identifier = (data[0] << 8) | data[1]
-                name = ROUTINES.get(identifier) or ROUTINES.get(data[0])
+                routine_name = ROUTINES.get(identifier) or ROUTINES.get(data[0])
                 lines.append(f"Routine 0x{identifier:04X}: "
-                             + (name or "not in the KMSK16 list"))
+                             + (routine_name or "not in the KMSK16 list"))
         elif service == 0x27:
             lines.append("Security access — the key is not in this project, and this "
                          "panel never sends anything.")

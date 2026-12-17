@@ -21,17 +21,19 @@ const BRAND_FRAME_PROFILES = {
     profile: 'kawasaki_er6n',
     hint: 'A complete addressed K-Line response: 80 F1 11 <len> 61 <local id> <data> <checksum>.',
     placeholder: '80 F1 11 04 61 0C 03 1A 10',
-    // Only the local identifiers the browser decoder actually interprets. The
-    // Python module knows more request lengths (0x02, 0x05, 0x08, 0x44); listing
-    // them here would advertise formulas this panel cannot produce.
+    // Matches all 11 local identifiers implemented in guzzionboard/protocol/kawasaki_er6n.py.
     table: [
+      ['0x02', 'Starter switch', 'a !== 0 (boolean candidate)'],
       ['0x04', 'Throttle', '((raw − 226) × 100 / 635) + 2 %, source calibration'],
+      ['0x05', 'Intake air pressure', '(a × 100 + b) / 2 (decimal weighting, units unverified)'],
       ['0x06', 'Coolant', '(a − 48) / 1.6 °C'],
       ['0x07', 'Intake air', '(a − 48) / 1.6 °C'],
+      ['0x08', 'Atmospheric pressure', 'trunc(a / 2) (units unverified)'],
       ['0x09', 'Engine speed', 'a × 100 + b rpm (decimal weighting)'],
       ['0x0A', 'Battery', 'a / 12.75 V'],
       ['0x0B', 'Gear byte', 'raw, interpretation unverified'],
-      ['0x0C', 'Road speed', '(a × 100 + b) / 2 km/h'],
+      ['0x0C', 'Road speed', 'trunc((a × 100 + b) / 2) km/h'],
+      ['0x44', 'Elapsed counter', 'floor(u32be / 60) / 60 h (meaning unverified)'],
     ],
   },
   suzuki: {

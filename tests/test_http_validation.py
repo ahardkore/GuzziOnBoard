@@ -119,7 +119,7 @@ def test_non_string_and_unhashable_fields_return_400_not_500(server, tmp_path):
         assert status == expected, f"{route} {body!r} -> {status} {data!r}"
         assert "error" in data
 
-    # All 29 offline container-editor routes reject unhashable actions with 400.
+    # All 38 offline container-editor routes reject unhashable actions with 400.
     non_honda = {
         "/api/tools/triumph-hex",
         "/api/tools/m3c-tpi",
@@ -135,10 +135,16 @@ def test_non_string_and_unhashable_fields_return_400_not_500(server, tmp_path):
         "/api/tools/aracer-amx",
         "/api/tools/fardriver-heb",
         "/api/tools/votol-ini",
+        "/api/tools/vesc-xml",
+        "/api/tools/tunerstudio-msq",
+        "/api/tools/bazzaz-zfm",
+        "/api/tools/canopen-dcf",
+        "/api/tools/emublack-xml",
+        "/api/tools/maxxecu-save",
         "/api/tools/walbro-hex",
     }
     honda = {r for r in ROUTES_POST if r.startswith("/api/tools/honda-keihin-")}
-    assert len(non_honda) == 15 and len(honda) == 17
+    assert len(non_honda) == 21 and len(honda) == 17
     for route in sorted(non_honda | honda):
         for bad_action in (["inspect"], {"a": 1}):
             status, data = _post_json(server, route, {"action": bad_action})

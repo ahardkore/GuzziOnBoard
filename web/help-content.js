@@ -862,7 +862,7 @@
     {
       id: 'kawasaki-kds-decoder', name: 'Kawasaki KDS · K-Line capture decoder', category: 'diagnostics', brand: 'kawasaki',
       view: 'tools', selector: '#kawasakiKds',
-      summary: 'Turns a complete Kawasaki KDS K-Line answer into the channel its local identifier carries: throttle, coolant, intake air, engine speed, battery, road speed and the unverified gear byte.',
+      summary: 'Turns a complete Kawasaki KDS K-Line answer into the channel its local identifier carries (all 11 ER-6n IDs): starter switch, throttle, intake air pressure, coolant, intake air, atmospheric pressure, engine speed, battery, unverified gear byte, road speed and elapsed counter.',
       steps: [
         'Capture the answer while connected, or paste one from an earlier session. The panel decodes; it never transmits.',
         'Paste the whole addressed response — 80 F1 11 <len> 61 <local id> <data> <checksum>. A frame whose length byte and checksum disagree is rejected before anything is interpreted.',
@@ -870,7 +870,7 @@
         'Where a channel is marked unverified — the gear byte, engine hours — the value is shown raw. Do not turn it into a gear number by eye.',
       ],
       caution: 'Kawasaki defines its own local identifiers; they are not SAE PIDs, and the scalings come from one reverse-engineered source (iKawa) reading one 2006 ER-6n. A value from this panel is a lead for the model in the source, not a fitment claim for another Kawasaki.',
-      tags: ['kawasaki', 'kds', 'k-line', 'er-6n', 'er6', 'kwp', 'local identifier', 'throttle', 'coolant'],
+      tags: ['kawasaki', 'kds', 'k-line', 'er-6n', 'er6', 'kwp', 'local identifier', 'throttle', 'coolant', 'starter', 'pressure', 'elapsed'],
     },
     {
       id: 'ktm-kmsk16-decoder', name: 'KTM · Keihin KMSK16 K-Line capture decoder', category: 'diagnostics', brand: 'ktm',
@@ -1385,7 +1385,7 @@
 <h3>Profiles</h3>
 <ul>
   <li><b>Suzuki</b>: GSX-R / Hayabusa SDS research, SV650 2003–2005, SV650AK7 2007, GSX-R600 2011, GSX-R1000 2004, V-Strom DL650 2017, plus an ECU-only generic attempt.</li>
-  <li><b>Kawasaki</b>: ER-6n 2006, Versys 650 2012, KDS generic research, and 2023–2026 Ninja 650 / Z650 / ZX-6R CAN research entries.</li>
+  <li><b>Kawasaki</b>: ER-6n 2006, Versys 650 2012, KDS research (catalogued models), KDS generic research, Concours 14 / 1400GTR passive CAN research (<code>kawasaki_kds3_can_research</code>), Ninja 7 Hybrid (KWP-on-CAN plus passive <code>kawasaki_ninja7_can</code>), and 2023–2026 Ninja 650 / Z650 / ZX-6R CAN research entries.</li>
 </ul>
 
 <h3>Honesty rules</h3>
@@ -2485,8 +2485,8 @@
 </ul>
 <h3>Kawasaki</h3>
 <ul>
-  <li>ER-6n 2006, Versys 650 2012, KDS generic research (K-Line).</li>
-  <li>Ninja 650 / Z650 / ZX-6R 2023–2026 (CAN research) and Ninja 7 Hybrid (KWP-on-CAN, identify/live/DTC).</li>
+  <li>ER-6n 2006, Versys 650 2012, KDS research, and KDS generic research (K-Line).</li>
+  <li>Concours 14 / 1400GTR 2010–2022 (offline passive CAN decoder <code>kawasaki_kds3_can</code>), Ninja 650 / Z650 / ZX-6R 2023–2026 (CAN research), and Ninja 7 Hybrid (KWP-on-CAN, identify/live/DTC, plus offline passive CAN decoder <code>kawasaki_ninja7_can</code>).</li>
 </ul>
 
 <h3>What a snapshot is not</h3>
@@ -3007,6 +3007,10 @@ def verify(image: bytes, context: dict) -&gt; bool:
     'generic_obd_iso9141_kline': 'Standard OBD-II over ISO 9141-2 K-Line (5-baud init, key bytes 08 08 / 94 94), opt-in. Live PIDs and stored DTCs only — no memory, no programming.',
     'generic_kwp2000_kline': 'Standard KWP2000 (ISO 14230) read-only over K-Line (fast or 5-baud init), opt-in. Identification, local-identifier reads and stored DTCs only — every mutating service is refused.',
     'generic_uds_can_11bit': 'Standard UDS (ISO 14229) read-only over 11-bit CAN at 500 kbit/s, opt-in. Session control, ReadDataByIdentifier, ReadDTCInformation and TesterPresent only — no writes, clears, routines or programming.',
+    'kawasaki_er6n_2006': 'Source-reported iKawa KDS K-Line profile (10,250 baud, 0x11/0xF1, 11 local IDs). Matches the Kawasaki KDS offline capture decoder in Tools. Read-only candidates; synthetic-tested only.',
+    'kawasaki_versys650_2012': 'Source-reported Aster94 KDS K-Line profile. Note: upstream ISO.h assigns 0x05 to intake air temperature and 0x07 to intake pressure, which is swapped relative to iKawa, KDS2Bluetooth and kawasaki-can-hack; retained verbatim pending hardware capture.',
+    'kawasaki_kds3_can_research': 'Offline passive CAN broadcast profile for 2010–2022 Concours 14 / 1400GTR (kawasaki_kds3_can, 500 kbit/s). Uses raw − 40 °C on 0x120 per the forum table; a later adapter repo by the same author uses Data1 − 60 °C. No live ECU session or writes.',
+    'kawasaki_ninja7_hybrid': 'Source-reported 2024+ Ninja 7 Hybrid KWP-on-CAN (0x764/0x746, identify/live/DTC; nonzero DTC layout unconfirmed, 0x27 security access unsolved). Pair captured logs with the offline kawasaki_ninja7_can passive decoder.',
     'suzuki_sds_gsxr_research': 'A raw SDS request/response snapshot from separate sources. Candidates only; no identity, faults or memory.',
     'triumph_bonneville_865_2009': 'ISO 9141-2 OBD read-only. SAE gauge formulas, not dash-verified. No clears, memory or tuning.',
   };

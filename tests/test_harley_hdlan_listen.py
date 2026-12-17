@@ -171,3 +171,14 @@ def test_indian_springfield_j1939_filters_sources_and_unavailable_values(monkeyp
     assert events[65276] == {'fuel_percent_candidate': None}
     assert events[65215] == {'front_speed_kmh_candidate': None, 'rear_slip_kmh_candidate': -7.8125}
     assert result['invalid_length_frames'] == 1 and not bus.send_called and bus.shutdown_called
+
+
+def test_ui_live_can_profile_select_matches_backend_profiles():
+    import re
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parent.parent / 'web' / 'index.html').read_text(encoding='utf-8')
+    select = re.search(r'<select id="harleyLiveProfile">(.*?)</select>', html, re.S)
+    assert select, 'harleyLiveProfile select missing from web/index.html'
+    offered = set(re.findall(r'<option value="([^"]*)"', select.group(1)))
+    assert offered == set(listen.PROFILES), offered ^ set(listen.PROFILES)

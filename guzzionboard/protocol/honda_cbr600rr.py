@@ -345,6 +345,7 @@ def read_honda_research_image(session, progress=None) -> tuple[bytes, bytes]:
     """
     # Local import avoids the session module's import of this module.
     from .honda_pgmfi import HondaPgmfiFlashResearchSession
+    allowed: dict[bytes, str] | dict[bytes, tuple[str, int]]
     if type(session) is HondaCB500FDashSession:
         allowed = MGZ_ECM_IDS
     elif type(session) is HondaPgmfiFlashResearchSession:

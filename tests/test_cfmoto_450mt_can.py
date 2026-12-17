@@ -359,5 +359,4 @@ process.stdout.write(JSON.stringify(mod.exports(input)));
     js_dec = json.loads(proc.stdout)
     assert js_dec == py_dec
     demo_src = (ROOT / "web" / "demo-lab.js").read_text(encoding="utf-8")
-    assert "body.decoder !== 'cfmoto_450mt_can'" in demo_src
-    assert "decodeCfmoto450mtCanCapture(parsed.frames)" in demo_src
+    assert "cfmoto_450mt_can: decodeCfmoto450mtCanCapture" in demo_src

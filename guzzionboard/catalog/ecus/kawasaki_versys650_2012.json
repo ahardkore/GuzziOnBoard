@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "unknown",
   "years": "2012",
-  "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator.",
+  "notes": "Upstream reports this model/year tested. This adaptation has only synthetic tests. ECU part, firmware and market are not established. Sensor conversions are source-reported candidates; no identity, DTC, memory, controls or simulator. Upstream aster94/Keyword-Protocol-2000 (src/ISO.h lines 81-82) assigns PID 0x05 to IAT and PID 0x07 to IAP, which is swapped relative to iKawa, HerrRiebmann/KDS2Bluetooth (TKawa.ino), and mgithens1/kawasaki-can-hack (all 0x05=IAP, 0x07=IAT). This profile keeps the verbatim aster94 assignment; cross-check both values against ambient temperature and manifold/barometric pressure on hardware before relying on them.",
   "session": {
     "protocol": "aster-versys-2012",
     "physical_supported": true,
@@ -56,7 +56,8 @@
       "length": 1,
       "digits": 1,
       "default": true,
-      "confidence": "inferred"
+      "confidence": "inferred",
+      "notes": "Upstream aster94 ISO.h assigns 0x05=IAT; other KDS sources assign 0x05=IAP (verify on bike)."
     },
     {
       "key": "map",
@@ -66,7 +67,8 @@
       "length": 1,
       "digits": 1,
       "default": true,
-      "confidence": "inferred"
+      "confidence": "inferred",
+      "notes": "Upstream aster94 ISO.h assigns 0x07=IAP; other KDS sources assign 0x07=IAT (verify on bike)."
     },
     {
       "key": "gear",

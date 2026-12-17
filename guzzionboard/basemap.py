@@ -183,6 +183,7 @@ class BaseMapVault:
                 points.append(dict(previous, note="superseded base map"))
             index[key] = dict(record, restore_points=points[-10:])
         else:
+            assert entry is not None
             points = list(entry.get("restore_points") or [])
             points.append(record)
             entry["restore_points"] = points[-10:]

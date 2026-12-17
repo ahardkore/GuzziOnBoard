@@ -100,6 +100,29 @@ class Gearing:
 #: table that app ships, so the gearing view presets feel familiar to anyone
 #: coming from it. Ratios are exactly as published there; entries that pad a
 #: 5-speed box to six slots with "0.0000" are trimmed to the real gear count.
+#: Two post-GearSpeed Compact Block 1042 cc Moto Guzzi entries (Stelvio 1042
+#: and V100 Mandello) are appended from the Moto Guzzi factory owner's manual
+#: tooth counts: 1st 37/14, 2nd 33/17, 3rd 31/20, 4th 28/22, 5th 26/24,
+#: 6th 24/25 (primary 48/31 = 1.5484, final shaft drive 38/12 = 3.1667).
+#: Eight Kawasaki entries are appended from published Kawasaki OEM
+#: specification-sheet internal gearbox tooth counts (primary and final-drive
+#: ratios are set separately in Gearing):
+#:   Ninja 400 / Z400 (2018-2024): 41/14, 37/18, 34/21, 32/24, 30/26, 28/27
+#:     (primary 71/32 = 2.219, final 41/14 = 2.929, rear 150/60-17)
+#:   Ninja 650 / Z650 / Versys 650: 39/16, 36/21, 32/24, 30/27, 28/29, 23/27
+#:     (primary 88/42 = 2.095, final 46/15 = 3.067, rear 160/60-17)
+#:   Z900: 39/15, 39/20, 24/15, 25/18, 28/23, 31/29
+#:     (primary 83/51 = 1.627, final 44/15 = 2.933, rear 180/55-17)
+#:   Ninja ZX-4RR: 41/14, 37/18, 34/21, 32/24, 30/26, 28/27
+#:     (primary 69/34 = 2.029, final 48/14 = 3.429, rear 160/60-17)
+#:   Ninja ZX-6R (636): 37/13, 33/15, 37/20, 32/20, 27/19, 26/20
+#:     (primary 76/40 = 1.900, final 43/15 = 2.867, rear 180/55-17)
+#:   Ninja ZX-10R / ZX-10RR (2021+): 39/15, 41/19, 32/17, 33/20, 31/21, 30/23
+#:     (primary 79/47 = 1.681, final 41/17 = 2.412, rear 190/55-17)
+#:   Ninja H2 / H2R: 51/16, 48/19, 45/22, 38/22, 32/21, 31/23
+#:     (primary 76/49 = 1.551, final H2 44/18 = 2.444 / H2R 42/18 = 2.333)
+#:   KLR650 (2022+, 5-speed): 34/15, 26/18, 25/22, 21/22, 19/24
+#:     (primary 75/33 = 2.273, final 43/15 = 2.867, rear 130/80-17)
 GEARING_PRESETS: dict[str, dict] = {
     "Moto Guzzi — 1000 G5":          {"gears": [2.0000, 1.3889, 1.0476, 0.8696, 0.7500], "max_rpm": 8750},
     "Moto Guzzi — 1200 Sport":       {"gears": [2.2353, 1.7000, 1.3478, 1.1154, 0.9355, 0.8000], "max_rpm": 8750},
@@ -127,6 +150,7 @@ GEARING_PRESETS: dict[str, dict] = {
     "Moto Guzzi — Quota 1100 ES":    {"gears": [2.0000, 1.3158, 1.0000, 0.8462, 0.7308], "max_rpm": 8750},
     "Moto Guzzi — Sport 1100 i":     {"gears": [1.8125, 1.2500, 1.0000, 0.8333, 0.7308], "max_rpm": 8750},
     "Moto Guzzi — Stelvio":          {"gears": [2.2353, 1.7000, 1.3478, 1.1154, 0.9677, 0.8621], "max_rpm": 8750},
+    "Moto Guzzi — Stelvio (1042)":   {"gears": [2.6429, 1.9412, 1.5500, 1.2727, 1.0833, 0.9600], "max_rpm": 9500},
     "Moto Guzzi — V7":               {"gears": [2.3636, 1.6429, 1.2778, 1.0556, 0.9000], "max_rpm": 7500},
     "Moto Guzzi — V7 II":            {"gears": [2.6429, 1.7778, 1.3333, 1.0833, 0.9600, 0.8889], "max_rpm": 7500},
     "Moto Guzzi — V7 III":           {"gears": [2.4375, 1.7778, 1.3333, 1.0833, 0.9600, 0.8571], "max_rpm": 7500},
@@ -139,6 +163,7 @@ GEARING_PRESETS: dict[str, dict] = {
     "Moto Guzzi — V35 / V35TT / V50": {"gears": [2.727, 1.733, 1.277, 1.045, 0.909], "max_rpm": 8000},
     "Moto Guzzi — V65 / V65 Lario":  {"gears": [2.3636, 1.6428, 1.2777, 1.0555, 0.9000], "max_rpm": 8000},
     "Moto Guzzi — V85TT":            {"gears": [2.4375, 1.7778, 1.3333, 1.0833, 0.9600, 0.8889], "max_rpm": 7500},
+    "Moto Guzzi — V100 Mandello":    {"gears": [2.6429, 1.9412, 1.5500, 1.2727, 1.0833, 0.9600], "max_rpm": 9500},
     "Aprilia — RSV4 Factory":        {"gears": [2.3750, 1.9444, 1.6471, 1.4545, 1.3077, 1.2222], "max_rpm": 14000},
     "BMW — HP4 Race":                {"gears": [2.3889, 2.0000, 1.7273, 1.5455, 1.4000, 1.2917], "max_rpm": 14500},
     "BMW — S 1000 RR":               {"gears": [2.647, 2.091, 1.727, 1.500, 1.360, 1.261], "max_rpm": 14000},
@@ -159,6 +184,14 @@ GEARING_PRESETS: dict[str, dict] = {
     "MV Agusta — Turismo Veloce":    {"gears": [2.846, 2.188, 1.778, 1.5, 1.318, 1.19], "max_rpm": 13000},
     "MV Agusta — B3 675 (<Y16)":     {"gears": [2.846, 2.125, 1.778, 1.579, 1.429, 1.318], "max_rpm": 13000},
     "MV Agusta — F3 675 / 800":      {"gears": [2.846, 2.125, 1.778, 1.579, 1.429, 1.318], "max_rpm": 15000},
+    "Kawasaki — Ninja 400 / Z400":   {"gears": [2.9286, 2.0556, 1.6190, 1.3333, 1.1538, 1.0370], "max_rpm": 12000},
+    "Kawasaki — Ninja 650 / Z650 / Versys 650": {"gears": [2.4375, 1.7143, 1.3333, 1.1111, 0.9655, 0.8519], "max_rpm": 10000},
+    "Kawasaki — Z900":               {"gears": [2.6000, 1.9500, 1.6000, 1.3889, 1.2174, 1.0690], "max_rpm": 11000},
+    "Kawasaki — Ninja ZX-4RR":       {"gears": [2.9286, 2.0556, 1.6190, 1.3333, 1.1538, 1.0370], "max_rpm": 16000},
+    "Kawasaki — Ninja ZX-6R (636)":  {"gears": [2.8462, 2.2000, 1.8500, 1.6000, 1.4211, 1.3000], "max_rpm": 15500},
+    "Kawasaki — Ninja ZX-10R / ZX-10RR (2021+)": {"gears": [2.6000, 2.1579, 1.8824, 1.6500, 1.4762, 1.3043], "max_rpm": 14700},
+    "Kawasaki — Ninja H2 / H2R":     {"gears": [3.1875, 2.5263, 2.0455, 1.7273, 1.5238, 1.3478], "max_rpm": 14000},
+    "Kawasaki — KLR650 (2022+)":     {"gears": [2.2667, 1.4444, 1.1364, 0.9545, 0.7917], "max_rpm": 7500},
 }
 
 

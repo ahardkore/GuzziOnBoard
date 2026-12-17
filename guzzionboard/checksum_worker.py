@@ -41,10 +41,10 @@ def _install_audit_guard(plugin: Path) -> None:
     bundle = getattr(sys, "_MEIPASS", None)
     if bundle:
         roots.add(Path(bundle).resolve())
-    for value in (sys.base_prefix, sys.prefix, getattr(sys, "executable", None)):
-        if value and Path(os.fspath(value)).exists():
+    for root_value in (sys.base_prefix, sys.prefix, getattr(sys, "executable", None)):
+        if root_value and Path(os.fspath(root_value)).exists():
             try:
-                roots.add(Path(os.fspath(value)).resolve())
+                roots.add(Path(os.fspath(root_value)).resolve())
             except OSError:      # pragma: no cover - odd install layouts
                 pass
 

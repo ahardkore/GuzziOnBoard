@@ -34,7 +34,7 @@ def _gear(data: bytes) -> str:
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:
@@ -46,6 +46,7 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         if len(data) != FRAME_LENGTHS[frame.id]:
             invalid += 1
             continue
+        values: dict[str, int | float | str]
         if frame.id == GEAR_POSITION_ID:
             values = {'gear_candidate': _gear(data)}
         elif frame.id == TPS_ID:

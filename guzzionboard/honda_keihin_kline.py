@@ -87,18 +87,18 @@ def decode_table17(reply: bytes) -> dict:
     if not verify_response(reply):
         raise ValueError('checksum mismatch')
     b = reply
-    iat1 = iat2 = 0 if b[15] == 0xFF else (b[15] * 19.6, b[16] - 40)
-    map1 = map2 = 0 if b[17] == 0xFF else (b[17] * 19.6, b[18])
+    iat = (0.0, 0) if b[15] == 0xFF else (b[15] * 19.6, b[16] - 40)
+    map_val = (0.0, 0) if b[17] == 0xFF else (b[17] * 19.6, b[18])
     return {
         'rpm': (b[9] << 8) | b[10],
         'tps1_mv_candidate': round(b[11] * 19.6, 1),
         'tps2_pct_candidate': round(b[12] * 1.57, 2),
         'ect1_mv_candidate': round(b[13] * 19.6, 1),
         'ect2_c_candidate': b[14] - 40,
-        'iat1_mv_candidate': round(iat1[0], 1) if iat1 else 0.0,
-        'iat2_c_candidate': iat2[1] if iat2 else 0,
-        'map1_mv_candidate': round(map1[0], 1) if map1 else 0.0,
-        'map2_kpa_candidate': map2[1] if map2 else 0,
+        'iat1_mv_candidate': round(iat[0], 1),
+        'iat2_c_candidate': iat[1],
+        'map1_mv_candidate': round(map_val[0], 1),
+        'map2_kpa_candidate': map_val[1],
         'battery_v_candidate': round(b[19] / 10.0, 2),
         'injector_us_candidate': round(((b[20] << 8) | b[21]) * 3.92, 2),
         'ignition_deg_candidate': round(-64 + b[22] * 0.5, 2),
@@ -157,7 +157,7 @@ def decode_capture(frames) -> dict:
 #: HONDA BIKE" poster (AutotronicCommunity/Protokol-Live-Data-PGM-FI-Honda-
 #: Bike). D# is the reply byte index (reply[0] == 0x02). Formulas are the
 #: poster's own; all values are candidate-grade.
-TABLES = {
+TABLES: dict[int, dict] = {
     0x10: {'alias': 0x60, 'params': [
         ('rpm', 9, 'D9*256+D10', 'rpm'), ('tps_v', 11, 'D11*5/256', 'V'),
         ('tps_pct', 12, 'D12*0.5', '%'), ('ect_v', 13, 'D13*5/256', 'V'),
@@ -225,9 +225,10 @@ def decode_table(reply: bytes, table: int) -> dict:
         raise ValueError(f'not a Honda 0x71/0x{table:02X} reply')
     if not verify_response(reply):
         raise ValueError('checksum mismatch')
-    out = {'table': f'0x{table:02X}', 'raw': reply.hex().upper(), 'params': {}}
+    params: dict[str, dict] = {}
+    out: dict[str, object] = {'table': f'0x{table:02X}', 'raw': reply.hex().upper(), 'params': params}
     for name, off, formula, unit in spec['params']:
-        out['params'][name] = {
+        params[name] = {
             'raw': reply[off] if off < len(reply) else None,
             'formula': formula, 'unit': unit, 'verified': False}
     return out

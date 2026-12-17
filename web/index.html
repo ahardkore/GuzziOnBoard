@@ -2213,7 +2213,7 @@
       </details>
       <div class="toolbar">
         <label class="inline">Filter IDs (hex, optional) <input id="canlogFilter" type="text" placeholder="7E0, 7E8" size="24"></label>
-        <label class="inline">Offline decoder <select id="canlogDecoder"><option value="">None</option><option value="bmw_r1200gs_k25_can">BMW R 1200 GS K25 CAN (research candidates)</option><option value="cfmoto_450mt_can">CFMoto 450MT / Ibex 450 CAN (research candidates)</option><option value="ducati_panigale_mitsubishi">Ducati Mitsubishi (research only)</option><option value="energica_bms_can">Energica Eva Ribelle CAN (research candidates)</option><option value="harley_hdlan_community">Harley HDLAN community (best-effort)</option><option value="indian_springfield_can">Indian Springfield J1939 CAN (research candidates)</option><option value="kawasaki_kds3_can">Kawasaki KDS3-era CAN (forum candidates)</option><option value="ktm_1390_can">KTM 1390 Super Duke R EVO CAN (research candidates)</option><option value="ktm_690_can">KTM 690 CAN (research candidates)</option><option value="triumph_can">Triumph CAN (research candidates)</option><option value="yamaha_cp3_can">Yamaha Tracer 9 / CP3 2021–2024 CAN (research candidates)</option><option value="yamaha_r9_2026">Yamaha R9 2026 (source-specific research)</option><option value="zero_can">Zero Motorcycles 11-bit CAN (research candidates)</option><option value="zero_sr_battery_can">Zero SR battery CAN (research candidates)</option></select></label>
+        <label class="inline">Offline decoder <select id="canlogDecoder"><option value="">None</option><option value="bmw_r1200gs_k25_can">BMW R 1200 GS K25 CAN (research candidates)</option><option value="cfmoto_450mt_can">CFMoto 450MT / Ibex 450 CAN (research candidates)</option><option value="ducati_panigale_mitsubishi">Ducati Mitsubishi (research only)</option><option value="energica_bms_can">Energica Eva Ribelle CAN (research candidates)</option><option value="harley_hdlan_community">Harley HDLAN community (best-effort)</option><option value="indian_springfield_can">Indian Springfield J1939 CAN (research candidates)</option><option value="kawasaki_kds3_can">Kawasaki KDS3-era CAN (Concours 14 forum candidates)</option><option value="kawasaki_ninja7_can">Kawasaki Ninja 7 Hybrid CAN (research candidates)</option><option value="ktm_1390_can">KTM 1390 Super Duke R EVO CAN (research candidates)</option><option value="ktm_690_can">KTM 690 CAN (research candidates)</option><option value="triumph_can">Triumph CAN (research candidates)</option><option value="yamaha_cp3_can">Yamaha Tracer 9 / CP3 2021–2024 CAN (research candidates)</option><option value="yamaha_r9_2026">Yamaha R9 2026 (source-specific research)</option><option value="zero_can">Zero Motorcycles 11-bit CAN (research candidates)</option><option value="zero_sr_battery_can">Zero SR battery CAN (research candidates)</option></select></label>
         <label class="inline"><input id="canlogByteStats" type="checkbox"> Summarize raw byte changes</label>
         <label class="inline"><input id="canlogMonitor" type="checkbox"> Monitor cadence (silent or flooding nodes)</label>
       </div>
@@ -2224,7 +2224,7 @@
       </div>
       <p class="muted small">Raw byte statistics require an ID filter. Use a single-bus capture: bus/interface is not retained. Values are observations, not decoded signals or proof of vehicle compatibility.</p>
       <p class="muted small">Cadence monitoring needs a capture with timestamps. It compares each identifier against its own typical arrival rate and reports a node that went quiet or changed speed. It does not decode anything, and a silent identifier may simply be a sensor this bike does not have.</p>
-      <p class="muted small">The 14 optional offline decoders use different source-described layouts and do not identify a vehicle or authorize transmission. HarleyDroid EVO describes its HDLAN mappings as best-effort and model/year-dependent, with tentative RPM. Check raw bytes against the exact vehicle.</p>
+      <p class="muted small">The 15 optional offline decoders use different source-described layouts and do not identify a vehicle or authorize transmission. HarleyDroid EVO describes its HDLAN mappings as best-effort and model/year-dependent, with tentative RPM. Check raw bytes against the exact vehicle.</p>
       <details class="advanced">
         <summary>or paste a few lines</summary>
         <textarea id="canlogText" rows="5" aria-label="Paste CAN capture lines" placeholder="(1700000000.123456) can0 7E0#023E00AAAAAAAAAA" spellcheck="false"></textarea>
@@ -3033,6 +3033,8 @@
 <script src="atlas-interpolation.js"></script>
 <script src="tune-workflow.js"></script>
 <script src="app.js"></script>
+<script src="app-shell.js"></script>
+<script src="app-tune-flow.js"></script>
 <script src="workshop.js"></script>
 <script src="ecu-lookup.js"></script>
 <script src="bikestudio-fitment.js"></script>

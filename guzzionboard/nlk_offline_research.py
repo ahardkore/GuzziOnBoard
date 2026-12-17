@@ -872,6 +872,7 @@ def trace_host_no_data_timeout_candidate(
     if not timeout_due:
         action = "wait"
     elif state == 0x69:
+        assert n_no_rt_after is not None
         n_no_rt_after += 1
         if n_no_rt_after < 2:
             action = "request-command-0x69"

@@ -37,6 +37,7 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         if len(data) < minimum or len(data) > 8:
             short += 1
             continue
+        values: dict[str, int | float]
         if frame.id == 0x80:
             values = {"throttle_percent": data[4] // 2, "rpm": data[5] * 256 + data[6]}
         elif frame.id == 0x18:

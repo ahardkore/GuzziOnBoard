@@ -68,14 +68,14 @@ def build_tune_frames(image: bytes, patches: dict, *, confirm_token: str) -> lis
     apply the same changes on a bench. Chunks each page write to MAX_PAGE_WRITE."""
     if confirm_token != CONFIRM_TOKEN:
         raise PermissionError('experimental write path requires the confirmation token')
-    image = bytearray(image)
+    buf = bytearray(image)
     frames = []
     for off, val in sorted(patches.items()):
-        if not 0 <= off < len(image):
+        if not 0 <= off < len(buf):
             raise ValueError(f'patch offset {off:#x} outside image')
         page = page_for_offset(off)
         start = next(s for p, s, z in BUEIB_PAGES if p == page)
         rel = off - start
-        image[off] = val & 0xFF
+        buf[off] = val & 0xFF
         frames.append(build_set_pdu(rel, page, bytes([val & 0xFF]), confirm_token=confirm_token))
     return frames

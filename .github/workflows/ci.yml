@@ -20,6 +20,10 @@ on:
     tags: ['v*']
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # One fast gate, so a lint or type error is reported in a minute rather than
   # after the four-minute suite.
@@ -73,14 +77,31 @@ jobs:
       - name: Frame checksum research tests
         run: node --test tests/unit/audits/*.test.mjs
 
-      - name: Static type check (advisory)
-        continue-on-error: true
+      - name: Static type check (ratchet)
         run: |
-          pip install mypy
-          mypy guzzionboard
+          pip install mypy==2.5.0
+          python3 scripts/check_mypy_ratchet.py
 
       - name: The page's script list matches the files on disk
         run: pytest -q tests/test_web_sources.py
+
+      - name: No unexpected firmware binaries, executables, or patch files
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          bad_bins = [
+              p for p in tracked
+              if p.lower().endswith((".bin", ".exe", ".dll", ".msi"))
+          ]
+          bad_patches = [
+              p for p in tracked
+              if p.lower().endswith(".patch")
+          ]
+          assert not bad_bins, f"unexpected tracked binaries: {bad_bins}"
+          assert not bad_patches, f"unexpected tracked patches: {bad_patches}"
+          print("binary/patch hygiene check passed")
+          PY
 
       - name: The offline auditors pass their own suite
         # scripts/ is outside pytest's testpaths on purpose (they are standalone
@@ -127,11 +148,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install npm deps
-        run: |
-          npm ci
-          npx playwright install --with-deps
-
       - name: Run built-in self-test
         run: python -m guzzionboard --selftest
 
@@ -151,12 +167,6 @@ jobs:
         if: matrix.python == '3.11'
         run: coverage report --fail-under=86
 
-      - name: Run Playwright browser tests (static/demo host)
-        run: npx playwright test --reporter=list
-
-      - name: Run Playwright browser tests (desktop host)
-        run: npm run test:browser:desktop
-
       - name: Upload coverage
         if: matrix.python == '3.11'
         uses: actions/upload-artifact@v4
@@ -164,6 +174,50 @@ jobs:
           name: coverage
           path: coverage.xml
           if-no-files-found: ignore
+
+  # Browser tests run once on Python 3.11 instead of installing and executing
+  # Chromium three times across the Python version matrix.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.11-${{ hashFiles('**/pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-3.11-
+            ${{ runner.os }}-pip-
+
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -e '.[dev,hardware]'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install npm deps and browsers
+        run: |
+          npm ci
+          npx playwright install --with-deps
+
+      - name: Run Playwright browser tests (static/demo host)
+        run: npx playwright test --reporter=list
+
+      - name: Run Playwright browser tests (desktop host)
+        run: npm run test:browser:desktop
 
   # A browser test that is only run by hand is a browser test that is broken.
   # This is the hosted-demo path: the page served statically, demo-api.js
@@ -179,10 +233,20 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-3.11-${{ hashFiles('**/pyproject.toml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-3.11-
+            ${{ runner.os }}-pip-
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Install deps
         run: |
@@ -220,15 +284,21 @@ jobs:
           python -m pip install --upgrade pip build
           python -m build --wheel --outdir dist
 
-      - name: The UI is inside the wheel
+      - name: The UI and catalog data are inside the wheel (and no stray binaries)
         run: |
           python - <<'PY'
           import glob, zipfile
           wheel = sorted(glob.glob("dist/*.whl"))[-1]
           names = zipfile.ZipFile(wheel).namelist()
-          for required in ("guzzionboard/web/index.html", "guzzionboard/web/app.js"):
+          for required in (
+              "guzzionboard/web/index.html",
+              "guzzionboard/web/app.js",
+              "guzzionboard/catalog/ecu_families/kawasaki.json",
+          ):
               assert required in names, f"{required} missing from {wheel}"
-          print(f"{wheel}: {len(names)} entries, UI present")
+          bad = [n for n in names if n.lower().endswith((".bin", ".exe", ".dll", ".msi"))]
+          assert not bad, f"unexpected binaries in {wheel}: {bad}"
+          print(f"{wheel}: {len(names)} entries, UI and catalog data present")
           PY
 
       - name: Install into a clean environment and run the self-test
@@ -237,6 +307,7 @@ jobs:
           /tmp/wheelcheck/bin/pip install --upgrade pip
           /tmp/wheelcheck/bin/pip install dist/*.whl
           /tmp/wheelcheck/bin/guzzionboard --selftest
+          /tmp/wheelcheck/bin/python -c "from guzzionboard.catalog import ecu_family_document; assert ecu_family_document('Kawasaki') is not None"
 
       - name: The installed copy serves the page, not a 404
         run: |

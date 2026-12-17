@@ -116,6 +116,18 @@ def check_artifact(folder: Path, *, expect_worker: bool = True) -> None:
         for path in docs.rglob("*"):
             if path.is_file() and path.suffix.lower() not in {".md", ".json"}:
                 raise SystemExit(f"unexpected non-documentation release asset: {path.name}")
+    # Fail closed if raw firmware dumps or standalone executables/DLLs slip into
+    # the bundled package data or vendor tree (only the two top-level built
+    # GuzziOnBoard executables and documented driver/tool ZIPs are shipped).
+    for tree_rel in ("guzzionboard", "vendor"):
+        tree = root / tree_rel
+        if not tree.exists():
+            continue
+        for path in tree.rglob("*"):
+            if path.is_file() and path.suffix.lower() in {".bin", ".exe", ".dll", ".msi"}:
+                raise SystemExit(
+                    f"unexpected binary release asset in {tree_rel}: {path.relative_to(root)}"
+                )
 
 
 def selftest(folder: Path, *, enabled: bool, hardware: bool = False) -> Path | None:

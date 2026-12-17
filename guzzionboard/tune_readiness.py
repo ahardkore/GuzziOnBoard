@@ -117,9 +117,9 @@ MAKE_ALTERNATE_PROFILES = {
     "Husqvarna": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
     "Kawasaki": (
         "kawasaki_er6n_2006", "kawasaki_kds3_can_research",
-        "kawasaki_kds_generic_research", "kawasaki_ninja650_2023_2026",
-        "kawasaki_ninja7_hybrid", "kawasaki_z650_2023_2026",
-        "kawasaki_zx6r_636_2024_2026",
+        "kawasaki_kds_generic_research", "kawasaki_kds_research",
+        "kawasaki_ninja650_2023_2026", "kawasaki_ninja7_hybrid",
+        "kawasaki_z650_2023_2026", "kawasaki_zx6r_636_2024_2026",
     ),
     "KTM": ("continental_m3c_tpi_offline", "ktm_keihin_offline", "ktm_1390_can_research"),
     "Suzuki": (
@@ -1080,7 +1080,7 @@ def program_frame_checksum(image: bytes) -> dict:
             "candidates": candidates,
             "reason": (
                 "more than one program-frame family recognises these bytes ("
-                + ", ".join(c["algorithm"] for c in candidates)
+                + ", ".join(str(c["algorithm"]) for c in candidates)
                 + ") and their sums differ, so no single value is reported; "
                 "the image does not identify its own ECU"
             ),
@@ -1250,7 +1250,7 @@ def profile_readiness(profile_id: str, make: str | None = None) -> dict[str, Any
         ),
     }
 
-    stages = [definition_stage, image_stage, edit_stage, checksum, _write_gate(profile)]
+    stages: list[dict] = [definition_stage, image_stage, edit_stage, checksum, _write_gate(profile)]
     blocked = next((s for s in stages if s["status"] in ("missing", "unavailable", "blocked")), None)
     return {
         "profile": profile_id,

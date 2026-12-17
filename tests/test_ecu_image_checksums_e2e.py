@@ -373,7 +373,18 @@ def test_proposals_and_inspect_handle_unrepairable_family_errors(tmp_path, monke
 def test_ecu_checksum_api_rejects_non_string_path_and_supports_centurion_ori(
     tmp_path, monkeypatch
 ):
-    from test_harley_delphi import _build_can_ori
+    import importlib.util
+    from pathlib import Path
+
+    # Load sibling tests/test_harley_delphi.py explicitly; earlier tests (e.g.
+    # test_demo_mode.py) prepend scripts/ to sys.path, which shadows it with
+    # scripts/test_harley_delphi.py.
+    hd_path = Path(__file__).resolve().with_name("test_harley_delphi.py")
+    spec = importlib.util.spec_from_file_location("_tests_test_harley_delphi", hd_path)
+    assert spec is not None and spec.loader is not None
+    hd_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hd_mod)
+    _build_can_ori = hd_mod._build_can_ori
 
     from guzzionboard import harley_delphi as hd
 

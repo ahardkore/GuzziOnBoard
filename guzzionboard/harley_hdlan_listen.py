@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections.abc import Collection
 
 from .canlog import CanFrame
 from .cfmoto_450mt_can import FRAME_LENGTHS as CFMOTO_450MT_LENGTH
@@ -24,6 +25,14 @@ from .yamaha_r9_can import decode_capture as decode_r9
 
 DURATION = 2.0
 MAX_FRAMES = 10000
+PROFILES = (
+    'community',
+    'sportster_2017',
+    'ducati_mitsubishi',
+    'yamaha_r9_2026',
+    'indian_springfield_2017',
+    'cfmoto_450mt_can',
+)
 DUCATI_LENGTH = {0x18: 6, 0x80: 7, 0x100: 6}
 SPORTSTER_LENGTH = {0x550: (6, 8), 0x544: (8,), 0x542: (8,), 0x530: (8,)}
 
@@ -56,12 +65,17 @@ def decode_sportster(frames):
 def listen(channel: str, profile: str = "community") -> dict:
     if not isinstance(channel, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,15}', channel):
         raise ValueError('Enter a valid existing SocketCAN interface name (1–15 characters).')
-    if profile not in ('community', 'sportster_2017', 'ducati_mitsubishi', 'yamaha_r9_2026', 'indian_springfield_2017', 'cfmoto_450mt_can'):
+    if profile not in PROFILES:
         raise ValueError('Unknown CAN observation profile.')
-    filters = {'community': MIN_LENGTH, 'ducati_mitsubishi': DUCATI_LENGTH,
-               'sportster_2017': SPORTSTER_LENGTH, 'yamaha_r9_2026': R9_LENGTH,
-               'indian_springfield_2017': INDIAN_IDS,
-               'cfmoto_450mt_can': CFMOTO_450MT_LENGTH}[profile]
+    profile_filters: dict[str, Collection[int]] = {
+        'community': MIN_LENGTH,
+        'ducati_mitsubishi': DUCATI_LENGTH,
+        'sportster_2017': SPORTSTER_LENGTH,
+        'yamaha_r9_2026': R9_LENGTH,
+        'indian_springfield_2017': INDIAN_IDS,
+        'cfmoto_450mt_can': CFMOTO_450MT_LENGTH,
+    }
+    filters = profile_filters[profile]
     can = _require_can()
     try:
         # SocketCAN bitrate and controller listen-only mode must already be
@@ -93,7 +107,7 @@ def listen(channel: str, profile: str = "community") -> dict:
                             else len(data) in SPORTSTER_LENGTH[msg.arbitration_id] if profile == 'sportster_2017'
                             else len(data) == R9_LENGTH[msg.arbitration_id] if profile == 'yamaha_r9_2026'
                             else len(data) == CFMOTO_450MT_LENGTH[msg.arbitration_id] if profile == 'cfmoto_450mt_can'
-                            else filters[msg.arbitration_id] <= len(data) <= 8)
+                            else (MIN_LENGTH if profile == 'community' else DUCATI_LENGTH)[msg.arbitration_id] <= len(data) <= 8)
             if not valid_length:
                 invalid += 1
                 continue

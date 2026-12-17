@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "inferred",
   "years": "2013-2021",
-  "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed.",
+  "notes": "California 1400, Audace, Eldorado, MGX-21 and Euro 4 V85 TT / V85 TT Travel (2019-2020; some transitional 2021-titled units) applications. A published diagnostic session log establishes K-Line initialization/session behaviour, the 1A 80 identification block (Drawing / Hardware / Software / Omologation / Serial / Tester), and a baud switch. Therefore identification alone is exposed. GuzziDiag/IAWDiag changelogs establish that separate handle/throttle learning and other service functions exist, but do not disclose complete payloads, timing, security, or preconditions; all inferred routine, DTC, live-data, discovery, and memory definitions have been removed. Note: matfroh/hypermotard_821_logger@7a4441ddf562 documents Ducati Hypermotard 821 7SM KWP2000 0x21 PIDs over CAN 7E0/7E8 (not Moto Guzzi K-Line 7SM) and is not promoted here. See docs/7SM_WORKFLOW.md and docs/MOTO_GUZZI_COMPLETENESS.md.",
   "kline": {
     "baud": 10400,
     "init": "fast",
@@ -75,6 +75,7 @@
     "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
     "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
     "Published 7SM session log (ApriliaForum): init, identity block, baud switch",
+    "https://github.com/matfroh/hypermotard_821_logger/tree/7a4441ddf562 (Apache-2.0; Ducati Hypermotard 821 7SM over CAN 7E0/7E8 KWP 0x21 — distinct from Moto Guzzi K-Line 7SM, not promoted)",
     "ISO 14230-2 and ISO 14230-3"
   ],
   "parameters": [],

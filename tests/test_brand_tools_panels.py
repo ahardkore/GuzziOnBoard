@@ -107,7 +107,7 @@ def test_kawasaki_reference_table_lists_only_decodable_local_ids(brand_js: str, 
     sizes = re.search(r"const sizes = \{(.*?)\};", multi_js, re.S)
     assert sizes, "multibrand-offline.js should declare a local-ID length table"
     implemented = {int(key) for key in re.findall(r"(\d+): \d+", sizes.group(1))}
-    assert implemented == {4, 6, 7, 9, 10, 11, 12}
+    assert implemented == {2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 68}
 
     block = re.search(r"kawasaki: \{(.*?)\n  \},\n  suzuki:", brand_js, re.S)
     assert block, "web/brand-tools.js should describe the Kawasaki profile"

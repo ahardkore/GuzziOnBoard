@@ -262,7 +262,7 @@ class TuneWorkflow:
     def choose_source(self, session: TuneSession, path: str,
                       *, address_base: int | None = None) -> dict:
         """Load and hash an image, reporting what fitment the size implies."""
-        if not session.definition_sha256:
+        if not session.definition_sha256 or session.xdf is None:
             raise WorkflowError("choose a calibration definition first")
         image = FirmwareImage.from_file(path)
         if not 0 < image.size <= 16 * 1024 * 1024:
@@ -296,7 +296,7 @@ class TuneWorkflow:
     # -- step 3: edits ----------------------------------------------------
     def set_edits(self, session: TuneSession, changes: list[dict]) -> dict:
         """Validate edits against the loaded image without writing anything."""
-        if session.image is None:
+        if session.image is None or session.xdf is None:
             raise WorkflowError("load a source image before editing")
         if not isinstance(changes, list) or not changes:
             raise WorkflowError("at least one change is required")
@@ -431,7 +431,7 @@ class TuneWorkflow:
           explicit ``apply_checksum_repair`` writes the repaired bytes as a
           separate recorded output.
         """
-        if session.review is None:
+        if session.review is None or session.xdf is None:
             raise WorkflowError("review the edits before building")
         if expected_plan_sha256 != session.review["plan_sha256"]:
             raise WorkflowError(
@@ -440,6 +440,8 @@ class TuneWorkflow:
         families = _implemented_families(session.profile)
         declared = {str(name) for name in (session.xdf.checksums or ())}
         provider = _provider_for_declared(session.xdf)
+        if session.image is None:
+            raise WorkflowError("load a source image before building")
         kwargs: dict[str, Any] = {}
         if output_dir:
             kwargs["output_dir"] = output_dir

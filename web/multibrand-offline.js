@@ -52,17 +52,22 @@ function researchKawasaki(bytes) {
   const p = researchKwp(bytes, 0x11);
   if (p[0] !== 0x61) throw new Error('Only positive 0x61 responses are interpreted.');
   const id = p[1], v = p.slice(2);
-  const sizes = { 4: 2, 6: 1, 7: 1, 9: 2, 10: 1, 11: 1, 12: 2 };
+  const sizes = { 2: 1, 4: 2, 5: 2, 6: 1, 7: 1, 8: 1, 9: 2, 10: 1, 11: 1, 12: 2, 68: 4 };
   if (!Object.hasOwn(sizes, id) || v.length !== sizes[id]) throw new Error('Unknown or incorrectly sized Kawasaki local identifier.');
   const pair = () => v[0] * 100 + v[1];
+  const u32be = () => (((v[0] * 256 + v[1]) * 256 + v[2]) * 256 + v[3]);
   const values = {
+    2: () => `Starter switch candidate: ${v[0] !== 0 ? 1 : 0} (raw ${v[0]}, source boolean)`,
     4: () => `Throttle candidate: ${Math.trunc(((((v[0] << 8) + v[1]) - 226) * 100) / 635) + 2} % (source-specific calibration)`,
+    5: () => `Intake air pressure candidate: ${pair() / 2} (decimal weighting, units unverified)`,
     6: () => `Coolant candidate: ${(v[0] - 48) / 1.6} °C`,
     7: () => `Intake-air candidate: ${(v[0] - 48) / 1.6} °C`,
+    8: () => `Atmospheric pressure candidate: ${Math.trunc(v[0] / 2)} (units unverified)`,
     9: () => `Engine speed candidate: ${pair()} rpm`,
     10: () => `Battery candidate: ${v[0] / 12.75} V`,
     11: () => `Gear byte: ${v[0]} (interpretation unverified)`,
     12: () => `Speed candidate: ${Math.trunc(pair() / 2)} km/h`,
+    68: () => `Elapsed counter candidate: ${Math.floor(u32be() / 60) / 60} h (meaning unverified)`,
   };
   return [`Kawasaki local ID 0x${id.toString(16).padStart(2, '0')}`, values[id]()];
 }

@@ -222,12 +222,13 @@ def _raw_dimension_findings(text: str) -> list[Finding]:
             if axis is None:
                 continue
             count = (axis.findtext("indexcount") or "").strip()
-            if not count or declared[key] is None:
+            declared_val = declared[key]
+            if not count or declared_val is None:
                 continue
-            if count != declared[key].strip():
+            if count != declared_val.strip():
                 inconsistent.append(
                     f"{title}: the {axis_id} axis declares {count} breakpoints but "
-                    f"the data declares {declared[key]} {key}s")
+                    f"the data declares {declared_val} {key}s")
     if not inconsistent:
         return []
     return [_warn(
@@ -245,6 +246,8 @@ def _coherence_findings(parsed: maps.XdfFile, header_endian: str) -> list[Findin
     odd_widths: list[str] = []
     for table in parsed.tables:
         embedded = table.embedded
+        if embedded is None:
+            continue
         if embedded.size_bits not in SANE_ELEMENT_BITS:
             odd_widths.append(f"{table.title}: {embedded.size_bits}-bit cells")
         declared = embedded.rows * embedded.cols

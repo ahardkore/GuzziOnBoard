@@ -25,7 +25,8 @@
   "actuators": [],
   "sources": [
     "GuzziDiag / IAWDiag changelogs and feature list (von-der-salierburg.de)",
-    "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)"
+    "Guzzitek ECU master list and La Guzzitheque injection bible (guzzitek.org)",
+    "docs/MOTO_GUZZI_COMPLETENESS.md & reports/marelli-security/ (offline XDF/marelli_15x checksum boundary; physical_supported remains false pending capture)"
   ],
   "parameters": [],
   "routines": []

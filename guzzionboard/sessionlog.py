@@ -18,7 +18,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator
+from typing import Iterator, TextIO
 
 from . import resources
 
@@ -42,7 +42,7 @@ class SessionLog:
     #: Keep the last N events in memory for the UI without re-reading the file.
     ring_size: int = 2000
 
-    _handle: object = field(default=None, init=False, repr=False)
+    _handle: TextIO | None = field(default=None, init=False, repr=False)
     _recent: list[dict] = field(default_factory=list, init=False, repr=False)
     _counts: dict = field(default_factory=dict, init=False, repr=False)
     #: Recording is called from the diagnostics thread, from job threads and

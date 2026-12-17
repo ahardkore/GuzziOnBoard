@@ -5,7 +5,7 @@ structural reason: **every Kawasaki ECU part number starts `21175-`, whatever
 silicon is inside it.** A part number therefore does not identify an ECU family,
 and a model name only weakly predicts one.
 
-On top of that, this catalog routes 49 of its 55 Kawasaki model rows to a single
+On top of that, this catalog routes 49 of its 56 Kawasaki model rows to a single
 diagnostic profile (`kawasaki_kds_research`), because that is what the KDS
 protocol can address - not because those 49 motorcycles share an ECU, a
 calibration format or a checksum.
@@ -24,12 +24,18 @@ The machine-readable census lives in
 | `mitsubishi_mh8xxx` | Mitsubishi Electric MH8xxx | nothing but catalog research | 5 |
 | `keihin_kline_small` | Keihin K-Line | nothing but a vendor listing | 2 |
 | `kds_kline_diagnostic_only` | mixed | read-only KDS diagnostics | 13 |
-| `unresolved` | not established | nothing — and deliberately not guessed | 6 |
+| `unresolved` | not established | nothing — and deliberately not guessed | 7 |
 
-Plus two recorded **disputes** (ZX-14/ZZR1400 family, and the ZX-10R vendor across
-generations). Those models sit in `unresolved` rather than being assigned to the
-likelier family: a census that resolves conflicts by preference is worse than no
-census, because it looks like evidence.
+Plus two recorded **disputes**: `ZX-14` / `ZZR1400` / `ZX-14R Ninja` /
+`Concours 14 / 1400GTR` (Denso vs. Mitsubishi Electric — all four sit in
+`unresolved` rather than being assigned by preference), and `ZX-10R Ninja`
+(2004–2005 board-dissection primary source reports Mitsubishi SH7052-based
+hardware while a secondary listing says Denso — placed in `mitsubishi_mh8xxx`
+with the disagreement recorded explicitly in `disputed`). Note also that eight
+named models (`Ninja 500`, `Z500`, `H2`, `H2R`, `H2 SX`, `Z H2`, `KLX230`,
+`KLX300`) appear in this census from commercial silicon listings without a
+`vehicles.json` diagnostic row; see
+[Kawasaki completeness audit](KAWASAKI_COMPLETENESS.md).
 
 ## The one family that can be taken from a dump to a definition
 

@@ -128,8 +128,9 @@ def validate_package(value: dict, *, path: str = "") -> dict:
                 "expected_hex": [h.strip().lower() for h in expected_hex],
                 "value": val,
             }
-            identity = ("patch", item_id)
+            identity: tuple[object, ...] = ("patch", item_id)
         elif kind == "flag":
+            expected_raw: int | float
             try:
                 raw_value = change["expected_raw"]
                 expected_raw = int(raw_value)

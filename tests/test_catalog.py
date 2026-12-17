@@ -25,10 +25,11 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 835
+    assert len(catalog.vehicles) == 842
     make = Counter(v.make for v in catalog.vehicles)
     assert len(make) == 28, sorted(make)
-    assert make["Moto Guzzi"] == 95
+    assert make["Moto Guzzi"] == 101
+    assert make["Kawasaki"] == 56
     assert make["Harley-Davidson"] == 207
     assert make["Honda"] == 247
     assert make["CFMoto"] == 3
@@ -270,11 +271,12 @@ def test_brand_year_model_selection_cascade(catalog):
     assert 2012 in catalog.years("Moto Guzzi")
     assert 2012 in catalog.years("honda")  # make matching is case-insensitive
     assert catalog.years("No Such Brand") == []
-    # Kawasaki has no catalogued model for 2021/2022, so those gap years
-    # must not be offered even though neighbouring years are.
-    kawasaki_years = catalog.years("Kawasaki")
-    assert 2020 in kawasaki_years and 2023 in kawasaki_years
-    assert 2021 not in kawasaki_years and 2022 not in kawasaki_years
+    # Gap years must not be offered even when neighbouring years are (KTM has
+    # no catalogued model for 2016-2019; Kawasaki 2021-2022 is covered only by
+    # the Concours 14 / 1400GTR offline broadcast reference row).
+    assert 2016 not in catalog.years("KTM") and 2019 not in catalog.years("KTM")
+    assert catalog.models("Kawasaki", 2021) == ["Concours 14 / 1400GTR"]
+    assert catalog.models("Kawasaki", 2022) == ["Concours 14 / 1400GTR"]
 
     # Third step: only the models catalogued for the chosen brand + year.
     assert "Griso 1200 8V" in catalog.models("Moto Guzzi", 2012)
@@ -416,6 +418,12 @@ def test_manufacturer_dtc_dictionary_loads_into_profiles():
         assert mfr[f"CFMOTO-450MT-CLU:{code}"] == desc
     for code, desc in cf.ABS_DTC_DESCRIPTIONS.items():
         assert mfr[f"CFMOTO-450MT-ABS:{code}"] == desc
+    from guzzionboard import harley_dtc_descriptions as hd
+    for code, desc in hd.DESCRIPTIONS.items():
+        assert mfr[f"HARLEY-J1850:{code}"] == desc
+    from guzzionboard import votol_ini
+    for mask, name in votol_ini.FAULT_BITS.items():
+        assert mfr[f"VOTOL-EM:0x{mask:08X}"].startswith(f"{name} ")
 
 
 def test_the_summary_reports_open_ended_coverage_up_to_this_year():

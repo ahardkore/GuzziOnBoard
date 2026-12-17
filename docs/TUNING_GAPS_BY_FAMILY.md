@@ -1,8 +1,8 @@
 # Tuning research gaps by motorcycle and ECU family
 
-Inventory updated: 2026-12-16. This is a source-tree research inventory, not a
+Inventory updated: 2026-12-17. This is a source-tree research inventory, not a
 claim of compatibility or an exhaustive inventory of motorcycles ever made.
-It covers every one of the 92 catalog profiles, including generic, offline-only and
+It covers every one of the 100 catalog profiles, including generic, offline-only and
 ECU-only profiles, plus the bundled XDF families and separate research tools.
 A model/year mapping is a lead, not ECU identification. Check the exact entry
 in `guzzionboard/catalog/vehicles.json` and the profile JSON before drawing any
@@ -132,7 +132,7 @@ all six shared requirements above still apply. Search the profile ID in
 | `honda_keihin_m16c_offline` | Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 30 IDs, offline tuning only) | Honda | no / unspecified | Clean-room offline verifier/editor (`honda-keihin-m16c`, 30 verified 48/64/96 KiB M16C/R8C calibrations across 15 SW-IDs / 8 layouts; read-only 8 KiB boot + `honda_keihin` repair; coexists with untouched `honda_keihin_offline.py`; `hardware_tested=false`). See [HONDA_KEIHIN_M16C.md](HONDA_KEIHIN_M16C.md). |
 | `honda_z125m_k0f` | Z125M-K0F-A01 | Honda | no / unspecified | Offline image editing does not implement ECU programming. |
 | `kawasaki_er6n_2006` | 2006 Kawasaki ER-6n KDS (source-reported) | Kawasaki | no / unspecified | Research-only profile; programming and checksum verification are not implemented. |
-| `kawasaki_kds3_can_research` | Kawasaki KDS3-era CAN broadcast (research) | ECU-only / no catalog mapping | no / unspecified | Broadcast only; no ECU memory access. |
+| `kawasaki_kds3_can_research` | Kawasaki KDS3-era CAN broadcast (research) | Kawasaki | no / unspecified | Broadcast only (2010–2022 Concours 14 / 1400GTR); no ECU memory access. |
 | `kawasaki_kds_generic_research` | Kawasaki KDS K-Line (ECU-only research) | ECU-only / no catalog mapping | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_kds_research` | Kawasaki KDS K-Line (research) | Kawasaki | no / unspecified | No source-specific ECU memory access, checksums or programming implemented. |
 | `kawasaki_ninja650_2023_2026` | Kawasaki Ninja 650 / EX650 research (2023–2026) | Kawasaki | no / unspecified | No applicable memory protocol, validated definition, checksum or recovery path is integrated. |
@@ -350,7 +350,7 @@ reports five stages per ECU profile — `definition`, `image`, `edit`, `checksum
 is tunable; it is the single place the join is maintained and it is tested
 against the demo snapshot, so a change in either direction shows up as a test.
 
-As of 2026-12-16: **28 makes, 88 make↔profile routes, 16 makes with a
+As of 2026-12-17: **28 makes, 89 make↔profile routes, 16 makes with a
 startable session, 14 with offline editing, `flash_open: 0`.** The definition
 column below counts only the bundled library (22 distinct profiles). Suzuki
 and Yamaha are startable solely on unreviewed recovered definitions. Neither
@@ -454,10 +454,10 @@ shared: 5AM alone answers for Guzzi, Aprilia, Ducati, Gilera and Moto Morini.
 | Husqvarna | 3 | 1 | 6 | `edit` — `mbc1` (the bundled MBC1 definition names the Nuda 900, which the catalog did not list until 2026-12-11)<br>`definition` — `continental_m3c_tpi_offline`, `ktm_keihin_offline` (handled via `container_editors`) |
 | Indian | 1 | 0 | 1 | `definition` — `indian_springfield_j1939_research` (passive J1939 broadcast decode + DTC labels only) |
 | KTM | 4 | 0 | 13 | `definition` — `kmsk16_kline_research`, `continental_m3c_tpi_offline`, `ktm_keihin_offline`, `ktm_1390_can_research` (the two offline profiles are handled via `container_editors`; `ktm_1390_can_research` is passive CAN decode only) |
-| Kawasaki | 8 | 0 | 46 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
+| Kawasaki | 9 | 0 | 47 | `definition` — `kawasaki_versys650_2012`, `kawasaki_er6n_2006`, `kawasaki_kds3_can_research`, `kawasaki_kds_generic_research`, `kawasaki_kds_research`, `kawasaki_ninja650_2023_2026`, `kawasaki_ninja7_hybrid`, `kawasaki_z650_2023_2026`, `kawasaki_zx6r_636_2024_2026` |
 | Malaguti | 1 | 1 | 2 | **flash** — `miug3` (the bundled XTM 125 definition names a model the catalog did not list until 2026-12-11) |
 | Mash | 1 | 0 | 1 | `definition` — `delphi_mt05_kline_research` (handled via `container_editors` `delphi-mt05-2`) |
-| Moto Guzzi | 10 | 8 | 78 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `miug4`, `11mp` |
+| Moto Guzzi | 10 | 8 | 82 | **flash** — `5am`, `7sm`, `miug3`, `15rc`, `15m`<br>`edit` — `16m`, `p8`, `p7`<br>`definition` — `miug4`, `11mp` |
 | Moto Morini | 1 | 1 | 6 | **flash** — `5am` |
 | Piaggio | 3 | 3 | 10 | **flash** — `miug3`, `15p`, `miu1` (the MIU1 byte sum was recovered on 2026-12-09) |
 | Royal Enfield | 1 | 0 | 3 | `definition` — `generic_obd_can_11bit` |

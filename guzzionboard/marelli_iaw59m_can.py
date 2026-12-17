@@ -39,7 +39,7 @@ def _u(raw: bytes, bit_start: int, bits: int) -> int:
 
 
 def decode_capture(frames: Iterable[CanFrame]) -> dict:
-    events = []
+    events: list[dict] = []
     recognized = invalid = ignored_tx = 0
     for frame in frames:
         if frame.extended or frame.id not in FRAME_LENGTHS:
@@ -51,6 +51,7 @@ def decode_capture(frames: Iterable[CanFrame]) -> dict:
         if len(data) != FRAME_LENGTHS[frame.id]:
             invalid += 1
             continue
+        values: dict[str, int | float]
         if frame.id == 0x020:
             values = {'intake_air_temp_c_candidate': data[0] - 40}
         elif frame.id == 0x100:

@@ -27,7 +27,7 @@ import math
 import time
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Sequence
 
 TESTER_ADDRESS = 0xF1
 ECU_ADDRESS = 0x10
@@ -404,7 +404,7 @@ class KWP2000Session:
     ``read_frame(timeout) -> bytes``.
     """
 
-    connection: object
+    connection: Any
     timing: TimingParameters = field(default_factory=TimingParameters)
     target: int = ECU_ADDRESS
     source: int = TESTER_ADDRESS

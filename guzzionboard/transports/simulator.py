@@ -17,7 +17,7 @@ import math
 import random
 import time
 from dataclasses import dataclass, field
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from ..catalog import EcuProfile
 from ..firmware import IAW5AM_CHECKSUM_LEN, iaw5am_decode, iaw5am_decode_byte
@@ -557,7 +557,8 @@ class SimulatedEcu:
                 raw_value = round(desired)
             if not param.signed:
                 raw_value = max(0, min(max_unsigned, raw_value))
-            raw = int(raw_value).to_bytes(width, param.endian, signed=param.signed)
+            byte_order: Literal["big", "little"] = "big" if param.endian == "big" else "little"
+            raw = int(raw_value).to_bytes(width, byte_order, signed=param.signed)
             return raw[requests.index(request)]
         return 0
 
@@ -1103,7 +1104,7 @@ class SimulatorTransport(Transport):
     def open(self) -> SimulatorConnection:
         return SimulatorConnection(ecu=self.ecu)
 
-    def initialize(self, connection: SimulatorConnection, **kwargs) -> InitResult:
+    def initialize(self, connection: Connection, **kwargs) -> InitResult:
         requested = kwargs.get("method", self.profile.kline.get("init", "fast"))
         protocol = self.profile.session.get("protocol", "iso14230")
         if protocol == "legacy-iaw":

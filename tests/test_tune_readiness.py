@@ -33,11 +33,66 @@ from guzzionboard.server import Api
 from guzzionboard.tuning import TUNING_ACKNOWLEDGEMENT
 from guzzionboard.workstation import Workstation
 
-#: A real bundled 7SM calibration whose own checksum verifies, so the workflow
-#: can be exercised end to end without inventing an image or a layout.
+#: Optional OEM 7SM calibration path; when omitted from the checkout, the
+#: module-scoped fixture below synthesizes a deterministic valid-checksum 7SM
+#: image with table-like regions so every workflow test continues to execute.
 STOCK_7SM = ROOT / "guzzionboard/xdfs/moto_guzzi/hw310-6404DB51-2016Tuono-stock.bin"
 STOCK_7SM_DEFINITION = "7SM_MotoGuzzi_1400_EURO4_V1.04.xdf"
 FUEL_TABLE = "0x6367"
+
+
+def _build_synthetic_7sm(path: Path) -> Path:
+    import random
+    import struct
+
+    rnd = random.Random(750)
+    buf = bytearray(rnd.randrange(256) for _ in range(checksums.IAW7SM_IMAGE_SIZE))
+    for index in range(1, 21):
+        buf[4 * index:4 * index + 2] = checksums.IAW7SM_GATE_WORD.to_bytes(2, "little")
+    # Smooth, low-entropy calibration region (0x60000..0x6FFFF) so
+    # definition_authoring.screen_image discovers table-like regions.
+    for offset in range(0x60000, 0x70000, 2):
+        val = ((offset - 0x60000) // 2) % 256
+        buf[offset:offset + 2] = (val * 4).to_bytes(2, "big")
+    # Populate the four linked axis legend tables plus modest non-saturated cell
+    # values for FUEL_TABLE (0x6367 @ 0x90A80) and LOG_TABLE (0x6768 @ 0x95BBE).
+    def _write_i16le(addr: int, vals: list[int]) -> None:
+        buf[addr:addr + 2 * len(vals)] = struct.pack(f"<{len(vals)}h", *vals)
+
+    _write_i16le(0x90A4C, [v * 10 for v in range(5, 105, 5)])
+    _write_i16le(0x92C12, [v * 10 for v in (400, 450, 500, 550, 575, 600, 650, 700, 750, 800)])
+    _write_i16le(0x92C4E, [1000 + i * 500 for i in range(24)])
+    _write_i16le(0x92C9E, [9500, 10000, 10500, 11000, 11500, 12000, 12500, 13000])
+    _write_i16le(0x90A80, [350 + (i % 64) for i in range(24 * 20)])
+    _write_i16le(0x95BBE, [200 + (i % 32) for i in range(8 * 10)])
+    # Ensure flipping bit 1 at 0x20000 carries across both bytes of the stored
+    # 16-bit checksum and its complement (matching the original stock test).
+    buf[0x20000] = 0x02
+    for tweak in range(65536):
+        buf[0x20010:0x20012] = tweak.to_bytes(2, "little")
+        base = checksums.repair_marelli_7sm(bytes(buf))
+        probe = bytearray(base)
+        probe[0x20000] ^= 0x02
+        rep = checksums.repair_marelli_7sm(bytes(probe))
+        changed = {i for i, (a, b) in enumerate(zip(probe, rep)) if a != b}
+        if len(changed) == 4:
+            path.write_bytes(base)
+            return path
+    raise AssertionError("could not synthesize 7SM image with 4-byte checksum delta")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _ensure_7sm_fixture(tmp_path_factory: pytest.TempPathFactory):
+    global STOCK_7SM
+    original = STOCK_7SM
+    if not STOCK_7SM.exists():
+        STOCK_7SM = _build_synthetic_7sm(
+            tmp_path_factory.mktemp("synthetic_7sm") / "synthetic-7sm.bin"
+        )
+    try:
+        yield
+    finally:
+        STOCK_7SM = original
 
 
 @pytest.fixture()
@@ -1134,10 +1189,11 @@ def test_the_api_lists_an_authored_definition_with_its_status(tmp_path, monkeypa
 
 def test_the_panel_labels_an_authored_definition(monkeypatch):
     """The label the operator reads must say which kind of file this is."""
-    source = (ROOT / "web/app.js").read_text(encoding="utf-8")
-    assert "entry.authored" in source
-    assert "unreviewed, authored here" in source
-    assert "authored, not reviewed" in source
+    app_source = (ROOT / "web/app.js").read_text(encoding="utf-8")
+    tune_source = (ROOT / "web/app-tune-flow.js").read_text(encoding="utf-8")
+    assert "entry.authored" in app_source
+    assert "unreviewed, authored here" in app_source
+    assert "authored, not reviewed" in tune_source
 
 
 # -- "has a definition" is not "can be edited" ------------------------------
@@ -1833,13 +1889,13 @@ def test_an_applicability_statement_must_name_the_model_exactly():
             f"{model} must not be credited via {other}"
         )
 
-    # Re-derived 2026-12-11 against the whole library, not just these three
+    # Re-derived 2026-12-17 against the whole library, not just these three
     # cases: the cheapest available relaxation - drop the displacement from
-    # both sides and require two or more matching words - credits exactly four
-    # models across every make, and two of them are the false positives above.
-    # The one true gain it buys is the 5AM Two Lambda file's own description
-    # ("for the Norge GT 8V and Stelvio 8V"), i.e. one correct "may fit" for
-    # two wrong ones. The rule stays strict.
+    # both sides and require two or more matching words - credits exactly five
+    # models across every make, and three of them are the Ducati false
+    # positives above. The two true gains are the 5AM Two Lambda file's
+    # own description ("for the Norge GT 8V and Stelvio 8V"), so the rule stays
+    # strict.
     relaxed_credits = set()
     from guzzionboard.catalog import load_catalog
 
@@ -1865,6 +1921,7 @@ def test_an_applicability_statement_must_name_the_model_exactly():
         ("5am", "ST4 S (IAW 5AM)"),
         ("59m", "Monster S4 916"),
         ("5am", "Norge 1200 GT 8V"),
+        ("5am", "Stelvio 1200 8V"),
     }, sorted(relaxed_credits)
 
 

@@ -22,6 +22,8 @@ GEN3 = ROOT / "docs" / "Hayabusa gen 3 stock.bin"
 
 def _stock_k8_bytes() -> bytes:
     """Restore the two K8Advsettings.vb TOS-bug bytes to recover clean K8.bin."""
+    if not STOCK.exists():
+        pytest.skip(f"optional OEM research binary fixture absent: {STOCK.name}")
     buf = bytearray(STOCK.read_bytes())
     assert buf[0x04069] == 0x9A and buf[0x04761] == 0x9A
     buf[0x04069] = 0x80
@@ -39,7 +41,8 @@ def test_registry_and_non_matching_images_rejected():
     assert cs.verify_suzuki_denso_m32r(bytes(0x100000)) is None
     assert cs.verify_suzuki_denso_m32r(b"\xFF" * 0x100000) is None
     assert cs.verify_suzuki_denso_m32r(bytes(0x40000)) is None
-    assert cs.verify_suzuki_denso_m32r(GEN3.read_bytes()) is None
+    if GEN3.exists():
+        assert cs.verify_suzuki_denso_m32r(GEN3.read_bytes()) is None
     # 1 MiB image with a Honda marker (no DJ*SE* ID) must never match.
     honda = bytearray(0x100000)
     honda[:8] = b"\x01\x02\x03\x04\x05\x06\x07\x08"
@@ -49,6 +52,8 @@ def test_registry_and_non_matching_images_rejected():
 
 
 def test_bundled_hayabusa_pair_and_recovered_k8_checksum():
+    if not STOCK.exists() or not BOOST.exists():
+        pytest.skip("optional OEM Hayabusa binary fixtures absent")
     stock_raw = STOCK.read_bytes()
     assert hashlib.sha256(stock_raw).hexdigest() == sd.BUNDLED_STOCK_SHA256
     rec = cs.verify_suzuki_denso_m32r(stock_raw)
@@ -96,6 +101,8 @@ def test_bundled_hayabusa_pair_and_recovered_k8_checksum():
 
 
 def test_apply_edits_bounds_alias_guard_and_roundtrip():
+    if not STOCK.exists():
+        pytest.skip(f"optional OEM research binary fixture absent: {STOCK.name}")
     stock_raw = STOCK.read_bytes()
     # Stale checksum is refused without allow_checksum_repair=True.
     with pytest.raises(ValueError, match="allow_checksum_repair"):
@@ -176,6 +183,8 @@ def test_apply_edits_bounds_alias_guard_and_roundtrip():
 
 
 def test_xdf_export_renders_via_maps_module():
+    if not STOCK.exists():
+        pytest.skip(f"optional OEM research binary fixture absent: {STOCK.name}")
     stock_raw = STOCK.read_bytes()
     compact_xml = sd.export_xdf(stock_raw)
     xf = maps.XdfFile.from_string(compact_xml)

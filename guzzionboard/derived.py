@@ -104,27 +104,35 @@ def _inj_duty(r: Readings) -> float | None:
     window is ``120 / rpm`` seconds. Anything approaching 100% means the
     injector is open essentially all the time and cannot add more fuel.
     """
-    if not r.has("injection_ms", "rpm") or r.v("rpm") < 200:
+    inj = r.v("injection_ms")
+    rpm = r.v("rpm")
+    if inj is None or rpm is None or rpm < 200:
         return None
-    return r.v("injection_ms") * r.v("rpm") / 1200.0
+    return inj * rpm / 1200.0
 
 
 def _idle_error(r: Readings) -> float | None:
-    if not r.has("rpm", "idle_target") or r.v("rpm") < 200:
+    rpm = r.v("rpm")
+    target = r.v("idle_target")
+    if rpm is None or target is None or rpm < 200:
         return None
-    return r.v("rpm") - r.v("idle_target")
+    return rpm - target
 
 
 def _stepper_drift(r: Readings) -> float | None:
-    if not r.has("stepper_position", "stepper_base"):
+    pos = r.v("stepper_position")
+    base = r.v("stepper_base")
+    if pos is None or base is None:
         return None
-    return r.v("stepper_position") - r.v("stepper_base")
+    return pos - base
 
 
 def _temp_split(r: Readings) -> float | None:
-    if not r.has("coolant_temp", "air_temp"):
+    coolant = r.v("coolant_temp")
+    air = r.v("air_temp")
+    if coolant is None or air is None:
         return None
-    return r.v("coolant_temp") - r.v("air_temp")
+    return coolant - air
 
 
 def _warmup_rate(r: Readings) -> float | None:
@@ -132,9 +140,11 @@ def _warmup_rate(r: Readings) -> float | None:
 
 
 def _bank_balance(r: Readings) -> float | None:
-    if not r.has("lambda_int_f", "lambda_int_r"):
+    front = r.v("lambda_int_f")
+    rear = r.v("lambda_int_r")
+    if front is None or rear is None:
         return None
-    return r.v("lambda_int_f") - r.v("lambda_int_r")
+    return front - rear
 
 
 def _lambda_swing(bank: str) -> Callable[[Readings], float | None]:
@@ -152,16 +162,19 @@ def _closed_loop_share(r: Readings) -> float | None:
 
 
 def _advance_split(r: Readings) -> float | None:
-    if not r.has("advance", "advance_latched"):
+    advance = r.v("advance")
+    latched = r.v("advance_latched")
+    if advance is None or latched is None:
         return None
-    return r.v("advance") - r.v("advance_latched")
+    return advance - latched
 
 
 def _charge_margin(r: Readings) -> float | None:
     """Battery volts above the 12.8 V a healthy resting battery holds."""
-    if not r.has("battery"):
+    battery = r.v("battery")
+    if battery is None:
         return None
-    return r.v("battery") - 12.8
+    return battery - 12.8
 
 
 CHANNELS: tuple[DerivedChannel, ...] = (
@@ -264,8 +277,9 @@ def _running(r: Readings) -> bool | None:
     text = r.text("stop_state")
     if text:
         return text == "Running"
-    if r.has("rpm"):
-        return r.v("rpm") > 200
+    rpm = r.v("rpm")
+    if rpm is not None:
+        return rpm > 200
     return None
 
 

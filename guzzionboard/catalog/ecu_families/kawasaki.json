@@ -74,9 +74,10 @@
       "evidence": [
         "Vendor flashing add-on modules name RH850 processors as the unlock for newer Kawasaki ECUs (motoflasher FAQ).",
         "Vendor XDF listings for this era are per part number: Ninja 500/Z500 Denso 1 MB 21175-1980/1982; Z1000SX Denso 2 MB 21175-1564 HKP320; plus the 2023+ Ninja 650/Z650/ZX-6R part numbers in docs/ECU_NUMBER_RESEARCH.md.",
-        "KDS3-era CAN broadcast identifiers (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear) are decoded read-only by guzzionboard/kawasaki_kds3_can.py.",
+        "Concours 14 / 1400GTR (2010+) KDS3-era CAN broadcast identifiers (0x100 RPM, 0x110 speed, 0x120 coolant, 0x121 gear, TPMS, statuses) are decoded read-only by guzzionboard/kawasaki_kds3_can.py; keep separate from newer RH850 lanes.",
         "The Ninja 7 Hybrid KWP-on-CAN identifiers are source-observed in docs/ECU_NUMBER_RESEARCH.md.",
-        "The repo's 2026-12-08 audit separates four modern CAN lanes that must not be merged: KDS3 broadcast candidates, the 2011 Concours 14 KWP-like 0x7E4/0x746 path, the Ninja 7 Hybrid 0x764/0x746 KWP-on-CAN path, and the 2025 Ninja 650 OBD 0x7DF/0x7E0/0x7E8 path."
+        "The repo's 2026-12-08 audit separates four modern CAN lanes that must not be merged: KDS3 broadcast candidates, the 2011 Concours 14 KWP-like 0x7E4/0x746 path, the Ninja 7 Hybrid 0x764/0x746 KWP-on-CAN path, and the 2025 Ninja 650 OBD 0x7DF/0x7E0/0x7E8 path.",
+        "Ninja 7 Hybrid (2024+) passive CAN broadcasts (0x050/0x054/0x280/0x282/0x284/0x720/0x728 and 0x271-0x273 ASCII ECU ID) are decoded read-only by guzzionboard/kawasaki_ninja7_can.py (mgithens1/kawasaki-can-hack@26820ddf88d6, MIT). Note that its observed hybrid controller part numbers are 49245- and 26105- rather than 21175-."
       ],
       "limits": [
         "No public calibration layout: the Denso SuperH descriptor table does not apply to RH850 images.",
@@ -172,7 +173,8 @@
       ],
       "evidence": [
         "KDS reads are sourced from iKawa (2006 ER-6n), aster94's Versys 650 profile, digitwolf/w230 and kawaduino, and are implemented read-only in guzzionboard/protocol/kawasaki_*.py and aster_kline.py.",
-        "A vendor application list (37 model labels) is what ties many of these models to KDS at all; it does not establish their ECU or calibration."
+        "A vendor application list (37 model labels) is what ties many of these models to KDS at all; it does not establish their ECU or calibration.",
+        "HerrRiebmann/KDS2Bluetooth (GPL-3.0, bb8be32a6ed5, TKawa.ino) independently documents KDS K-Line 0x21 live reads (0x04-0x0C, 0x44 runtime, 0x56 fault count, 0x5B STPS, 0x5F internal 5V, 0x66 exhaust valve angle), 0x13 0x01/0x02 DTC reads, and 0x12 <n> 0x01 0x54 freeze-frame reads; not yet wired as a live GuzziOnBoard session pending hardware capture verification."
       ],
       "limits": [
         "A diagnostic session proves sensors answer; it says nothing about where a map lives.",
@@ -195,7 +197,8 @@
         "Z400",
         "ZX-14",
         "ZX-14R Ninja",
-        "ZZR1400"
+        "ZZR1400",
+        "Concours 14 / 1400GTR"
       ],
       "evidence": [],
       "limits": [
@@ -210,7 +213,8 @@
       "models": [
         "ZX-14",
         "ZZR1400",
-        "ZX-14R Ninja"
+        "ZX-14R Ninja",
+        "Concours 14 / 1400GTR"
       ],
       "claim": "ECU family",
       "sources": [

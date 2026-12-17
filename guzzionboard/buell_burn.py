@@ -275,7 +275,7 @@ def execute(plan: Plan) -> dict:
                 for pos in indices:
                     target[pos - start] = plan.target[pos]
                 attempted += 1  # ACK failure may mean the SET took effect.
-                buell_ddfi._exchange_wire(conn, ecm, _set_request(ecm, page, offset, target))
+                buell_ddfi._exchange_wire(conn, ecm, _set_request(ecm, page, offset, bytes(target)))
                 actual = buell_ddfi._exchange(conn, ecm, bytes((0x52, offset, page, size)))
                 if actual != target:
                     raise TransportError(f'Readback mismatch for page {page}, offset {offset}.')

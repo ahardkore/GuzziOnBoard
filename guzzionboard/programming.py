@@ -390,6 +390,7 @@ class ProgrammingService:
                 session.source = old_source
                 raise ProgrammingError("ECU did not confirm the baud switch; reconnect before retrying")
             if self.diag.transport.is_physical:
+                assert callable(set_baud)
                 self._wait(0.06)
                 try:
                     set_baud(baud["baud"])
@@ -445,6 +446,7 @@ class ProgrammingService:
         # timing request. On a physical link, sending timing at the previous
         # diagnostic baud would fail before a write could even start.
         if self.diag.transport.is_physical and wsess.get("baud"):
+            assert callable(set_baud)
             self._wait(0.06)
             try:
                 set_baud(wsess["baud"])
@@ -613,7 +615,7 @@ class ProgrammingService:
         else:
             data = reader(region)
         image = FirmwareImage(
-            data=data,
+            data=bytes(data),
             ecu_id=self.profile.id,
             region=region_name,
             source="research-read" if partial_5am else "read",
@@ -678,7 +680,7 @@ class ProgrammingService:
                 self._emit("research-read", done, total, "Experimental Honda read; not a verified backup")
             data, ecm_id = read_honda_research_image(session, progress)
         part, id_offset = HONDA_RESEARCH_LAYOUTS[ecm_id]
-        image = FirmwareImage(data=bytearray(data), ecu_id=self.profile.id, region=region_name,
+        image = FirmwareImage(data=bytes(data), ecu_id=self.profile.id, region=region_name,
                               source="research-read", identity={"ECM ID candidate": ecm_id.hex(' ').upper(),
                                                                "Source part candidate": part,
                                                                **({"Conflicting source example label": HONDA_RESEARCH_EXAMPLE_PARTS[ecm_id]}
@@ -1459,7 +1461,7 @@ class ProgrammingService:
                 Service.START_ROUTINE_BY_LOCAL_ID,
                 Service.REQUEST_ROUTINE_RESULTS,  # 5AM erase/program trigger
             }
-            session.write_guard = self.gate.session_guard(armed)
+            session.write_guard = self.gate.session_guard({int(s) for s in armed})
             try:
                 self._pre_write_records()
                 # Treat the erase arm itself as the point of no return: a

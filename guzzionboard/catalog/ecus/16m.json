@@ -5,7 +5,7 @@
   "transport": "kline",
   "confidence": "documented",
   "years": "1995-2001",
-  "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@927ef5c, MIT, Ducati 748/916/996), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against.",
+  "notes": "Sport 1100 i.e. (1995-1999), V10 Centauro and Daytona RS. This controller uses Marelli's pre-KWP echoed one-byte diagnostic protocol, not ISO 14230 frames. The physical initialization and register layout are corroborated by a field capture/open implementation for the IAW 1.6M family (including jad3675/IAW-16M-Diag@6ff938e7580a, MIT, Ducati 748/916/996 & MV Agusta F4/Brutale), the published Marelli 16F protocol, IAW Scan 2's independent 16F implementation, and ScanST's tested Moto Guzzi 16M support. The 68HC11 SCI runs at a nominal 7812.5 baud (7680 is the conventional UART rate, within ~1.7%). Two-byte channels are fetched as separate single-byte reads; LegacyIAWSession.query_word re-reads the MSB after the LSB to reject torn reads across rollover (matching IAW-16M-Diag's MSB-LSB-MSB check, failing closed if the high byte keeps changing). Temperature conversion differs between the 16F publication (-40 C) and the recovered 1.6M implementation (-55 C), so the workstation deliberately exposes those channels as raw counts. Register 0x06 (manifold_pressure) retains the legacy 3.0 mmHg/count scaling; IAW-16M-Diag@6ff938e7580a documents the barometric sensor limp value at 234 counts = 760 mmHg (~3.248 mmHg/count), kept as a note until confirmed on a Moto Guzzi 16M capture. Register 0x22 (fuel_trim_raw) comes from automotive 16F (ALFAU MSB) and is a spare byte on stock Ducati/MV 1.6M builds; registers 0x0F (tps_trim_raw) and 0x13 (status_flags_raw) are cross-confirmed raw reads in both 16F and 1.6M sources. Active-test bytes, clear-errors and reset bytes are known but intentionally unavailable: they are ECU-timed single-byte commands and do not fit the workstation's explicit on/off safety contract. No EPROM checksum verifier is shipped because no stock Moto Guzzi 16M read is bundled to confirm one against (the candidate 0xFFAE/0xFFB0 BE16 word-sum rule in IAW-16M-Diag remains unverified on a real Moto Guzzi 16M image; see docs/MOTO_GUZZI_COMPLETENESS.md).",
   "kline": {
     "baud": 1200,
     "comm_baud": 7680,
@@ -31,6 +31,143 @@
       47,
       48
     ],
+    "fault_bit_candidates": {
+      "note": "16F/1.6M family-level candidate bit descriptions cross-confirmed between IAW Scan 2 (iaw16f.cs, BSD-3-Clause) and jad3675/IAW-16M-Diag@6ff938e7580a (Model.kt, MIT, Ducati/MV 1.6M). Not verified on a Moto Guzzi 16M capture; raw registers above remain authoritative and unused automotive bits may not apply.",
+      "groups": [
+        {
+          "group": "sensor",
+          "current_error_register": 16,
+          "current_sign_register": 43,
+          "stored_error_register": 20,
+          "stored_sign_register": 46,
+          "bits": {
+            "0": {
+              "name": "Throttle position sensor",
+              "when_set": "signal low (shorted to ground)",
+              "when_clear": "signal high (shorted to supply)"
+            },
+            "1": {
+              "name": "MAP / barometric pressure sensor",
+              "when_set": "signal high (shorted to supply)",
+              "when_clear": "signal low (shorted to ground)"
+            },
+            "2": {
+              "name": "Lambda sensor (typically not fitted on 16M)",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "3": {
+              "name": "Engine / water temperature sensor",
+              "when_set": "signal low (shorted to ground)",
+              "when_clear": "signal high (open circuit or shorted to supply)"
+            },
+            "4": {
+              "name": "Intake air temperature sensor",
+              "when_set": "signal low (shorted to ground)",
+              "when_clear": "signal high (open circuit or shorted to supply)"
+            },
+            "5": {
+              "name": "Battery voltage out of range",
+              "when_set": "at max / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)",
+              "when_clear": "at min / outside 6.1-15.5 V (1.6M firmware does not separate high vs low)"
+            },
+            "6": {
+              "name": "Idle regulator (16F automotive bit)",
+              "when_set": "",
+              "when_clear": ""
+            }
+          }
+        },
+        {
+          "group": "output",
+          "current_error_register": 17,
+          "current_sign_register": 44,
+          "stored_error_register": 21,
+          "stored_sign_register": 47,
+          "bits": {
+            "0": {
+              "name": "Injector",
+              "when_set": "short circuit / thermal overload",
+              "when_clear": "open circuit"
+            },
+            "1": {
+              "name": "Ignition coil 1",
+              "when_set": "shorted to supply",
+              "when_clear": "shorted to ground or open"
+            },
+            "2": {
+              "name": "Ignition coil 2",
+              "when_set": "shorted to supply",
+              "when_clear": "shorted to ground or open"
+            },
+            "3": {
+              "name": "Output 3 (idle stepper on 16F cars)",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "4": {
+              "name": "Output 4 (EVAP canister valve on 16F cars)",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "5": {
+              "name": "Output 5 (A/C relay on 16F cars)",
+              "when_set": "shorted to supply",
+              "when_clear": "shorted to ground or open"
+            },
+            "6": {
+              "name": "Fuel pump relay",
+              "when_set": "shorted to supply",
+              "when_clear": "shorted to ground or open"
+            },
+            "7": {
+              "name": "Output 7 (generic relay on 16F cars)",
+              "when_set": "shorted to supply",
+              "when_clear": "shorted to ground or open"
+            }
+          }
+        },
+        {
+          "group": "function",
+          "current_error_register": 18,
+          "current_sign_register": 45,
+          "stored_error_register": 22,
+          "stored_sign_register": 48,
+          "bits": {
+            "0": {
+              "name": "Self-adaptation limit (16F automotive bit)",
+              "when_set": "max rich",
+              "when_clear": "max lean"
+            },
+            "1": {
+              "name": "ECU RAM",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "2": {
+              "name": "ECU ROM (EPROM checksum)",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "3": {
+              "name": "ECU EEPROM",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "4": {
+              "name": "ECU processor",
+              "when_set": "",
+              "when_clear": ""
+            },
+            "5": {
+              "name": "Engine speed / timing pickup",
+              "when_set": "",
+              "when_clear": ""
+            }
+          }
+        }
+      ]
+    },
     "physical_supported": true,
     "physical_evidence_note": "Marelli 3.00600/16F family definition plus the published 1.6M implementation define the key-on initialization and byte-query transport."
   },
@@ -72,6 +209,7 @@
   "sources": [
     "Marelli 3.00600 / 16F Technical Information (November 1997 production standard)",
     "IAW Scan 2 source a5995eab86e82be60386e99b2eecc9c14810ec85: ECU/ecu.cs and ECU/iaw16f.cs",
+    "https://github.com/jad3675/IAW-16M-Diag/tree/6ff938e7580a (MIT, Ducati 748/916/996 & MV Agusta F4/Brutale 1.6M: Model.kt register/fault/baro notes; docs/chip.js checksum note)",
     "Weber Marelli 1.6M ECU Tools Open Source thread: field initialization capture and diagnostic jump table",
     "ScanST documentation: tested Moto Guzzi 16M identification, parameters, faults and active diagnostics"
   ],
@@ -172,6 +310,26 @@
       "digits": 2,
       "group": "electrical",
       "default": true,
+      "confidence": "documented"
+    },
+    {
+      "key": "tps_trim_raw",
+      "name": "TPS trim / idle trim (raw, 0x0F)",
+      "local_id": 15,
+      "unit": "count",
+      "length": 1,
+      "digits": 0,
+      "group": "air",
+      "confidence": "documented"
+    },
+    {
+      "key": "status_flags_raw",
+      "name": "ECU status flags (raw, 0x13)",
+      "local_id": 19,
+      "unit": "mask",
+      "length": 1,
+      "digits": 0,
+      "group": "state",
       "confidence": "documented"
     },
     {

@@ -69,7 +69,7 @@ def to_csv(events, include_raw: bool = True) -> str:
     """
     sweep_list = sweeps(events)
     keys = channels(sweep_list)
-    units = {}
+    units: dict[str, str] = {}
     for sweep in sweep_list:
         for key, entry in sweep["values"].items():
             units.setdefault(key, entry.get("unit", ""))

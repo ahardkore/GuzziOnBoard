@@ -43,7 +43,7 @@ from .simulator import SimulatedEcu
 
 def _require_can():
     try:
-        import can  # type: ignore
+        import can
     except ImportError as exc:  # pragma: no cover - depends on the host
         raise TransportUnavailable(
             "python-can is not installed. Install the hardware extra:\n"

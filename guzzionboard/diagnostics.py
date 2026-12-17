@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 from .catalog import Catalog, EcuProfile, Parameter, load_catalog
 from .protocol.aster_kline import (
@@ -124,7 +126,7 @@ class DiagnosticsService:
         self.catalog = catalog or load_catalog()
 
         self.connection: Connection | None = None
-        self.session: KWP2000Session | LegacyIAWSession | Iso9141ObdSession | None = None
+        self.session: Any = None
         self.init_result: InitResult | None = None
         self.identity: Identity | None = None
         self.last_samples: dict[str, Sample] = {}
@@ -392,13 +394,13 @@ class DiagnosticsService:
                     if (not self.init_result.handshake_complete or wake.target != 0xF1
                             or wake.source != target or not wake_ok):
                         raise ProtocolError("Source-scoped K-Line requires addressed C1 and source-specific key bytes")
-                    cls = {"aster-versys-2012": Versys2012Session, "kawasaki-kds-research": KawasakiKdsResearchSession, "aster-gsxr600-2011": Gsxr6002011Session, "suzuki-gsxr1000-2004": Gsxr10002004Session, "suzuki-sv650ak7-2007": Sv650Ak7Session, "suzuki-sv650-2003": Sv6502003Session, "suzuki-sds-gsxr-research": SuzukiGsxrResearchSession}[exact_method]
+                    aster_cls: type[AsterKLineSession] = {"aster-versys-2012": Versys2012Session, "kawasaki-kds-research": KawasakiKdsResearchSession, "aster-gsxr600-2011": Gsxr6002011Session, "suzuki-gsxr1000-2004": Gsxr10002004Session, "suzuki-sv650ak7-2007": Sv650Ak7Session, "suzuki-sv650-2003": Sv6502003Session, "suzuki-sds-gsxr-research": SuzukiGsxrResearchSession}[exact_method]
                     if self.profile.id in ("suzuki_sds_generic_research", "suzuki_dl650_2017_research"):
                         # Some SDS ECUs have different snapshot sizes; preserve
                         # bounded raw bytes rather than guessing a sensor layout.
-                        cls = Gsxr10002004Session
-                    self.session = cls(connection=self.connection, target=target, source=0xF1,
-                                       on_frame=self.log.frame, write_guard=lambda _: False)
+                        aster_cls = Gsxr10002004Session
+                    self.session = aster_cls(connection=self.connection, target=target, source=0xF1,
+                                             on_frame=self.log.frame, write_guard=lambda _: False)
                     if target == 0x11:
                         self.session.request(b"\x10\x80")
                 except Exception:
@@ -502,15 +504,22 @@ class DiagnosticsService:
                         self.session.close()
                 except Exception:
                     pass
-            if self.connection is not None:
-                self.connection.close()
-            self.log.action("disconnect", {})
-            self.session = None
-            self.connection = None
-            self.identity = None
-            # Drop the hardware identity with the session that produced it,
-            # so a stale string from ECU A can never vouch for ECU B.
-            self.gate.state.ecu_hardware = ""
+            close_error: str | None = None
+            try:
+                if self.connection is not None:
+                    try:
+                        self.connection.close()
+                    except Exception as exc:
+                        close_error = str(exc)
+            finally:
+                self.session = None
+                self.connection = None
+                self.identity = None
+                # Drop the hardware identity with the session that produced it,
+                # so a stale string from ECU A can never vouch for ECU B.
+                self.gate.state.ecu_hardware = ""
+                payload = {"close_error": close_error} if close_error is not None else {}
+                self.log.action("disconnect", payload)
 
     def _require(self) -> KWP2000Session | LegacyIAWSession | HarleyJ1850Session:
         if not self.connected:
@@ -747,6 +756,7 @@ class DiagnosticsService:
                 raise ProtocolError(
                     f"{self.profile.family}: live-data requests are not validated"
                 )
+            params: Sequence[Parameter]
             if keys is None:
                 params = self.profile.default_parameters or self.profile.live_parameters
             else:
@@ -821,12 +831,12 @@ class DiagnosticsService:
                                         error=errors[param.local_id])
                     else:
                         raw = snapshots[param.local_id][param.key]
-                        value = (decode_honda_ctx(param.key, raw) if isinstance(session, HondaCTX700Session)
-                                 else decode_honda(param.key, raw))
-                        value = round(value, param.digits) if param.digits else int(round(value))
-                        text = param.states.get(str(int(value)), "") if param.states else ""
-                        sample = Sample(param.key, param.name, param.local_id, raw, value, param.unit, text=text)
-                        self.log.sample(param.key, param.local_id, raw, value, param.unit)
+                        decoded_honda = float(decode_honda_ctx(param.key, raw) if isinstance(session, HondaCTX700Session)
+                                              else decode_honda(param.key, raw))
+                        honda_val: int | float = round(decoded_honda, param.digits) if param.digits else int(round(decoded_honda))
+                        text = param.states.get(str(int(honda_val)), "") if param.states else ""
+                        sample = Sample(param.key, param.name, param.local_id, raw, honda_val, param.unit, text=text)
+                        self.log.sample(param.key, param.local_id, raw, honda_val, param.unit)
                     self.last_samples[param.key] = sample
                     samples.append(sample)
                 return samples
@@ -877,11 +887,11 @@ class DiagnosticsService:
                     else:
                         raw_value = decode_raw_value(raw, offset=param.offset, length=param.length,
                                                      endian=param.endian, signed=param.signed)
-                        value = apply_scaling(raw_value, scale=param.scale, bias=param.bias, recip=param.recip)
-                        value = round(value, param.digits) if param.digits else int(round(value))
-                        sample = Sample(param.key, param.name, param.local_id, raw, value, param.unit)
-                        self.log.sample(param.key, param.local_id, raw, value, param.unit)
-                        self._update_inferred_state(param.key, value, "")
+                        scaled = apply_scaling(raw_value, scale=param.scale, bias=param.bias, recip=param.recip)
+                        scaled_val: int | float = round(scaled, param.digits) if param.digits else int(round(scaled))
+                        sample = Sample(param.key, param.name, param.local_id, raw, scaled_val, param.unit)
+                        self.log.sample(param.key, param.local_id, raw, scaled_val, param.unit)
+                        self._update_inferred_state(param.key, scaled_val, "")
                     self.last_samples[param.key] = sample
                     samples.append(sample)
                 self._touch()
@@ -922,6 +932,10 @@ class DiagnosticsService:
                 return result
             if isinstance(session, KawasakiNinja7Session):
                 dtcs = session.read_stored_codes()
+                for item in dtcs:
+                    known = self.profile.dtc_descriptions.get(item.get("code", ""))
+                    if known:
+                        item["description"] = f"{known} (candidate layout; nonzero records not confirmed)"
                 self._touch()
                 self.log.action("read_dtcs", {"count": len(dtcs), "dtcs": dtcs, "format": "kawasaki-ninja7"})
                 return {"dtcs": dtcs, "format": "kawasaki-ninja7", "context": {},
@@ -974,10 +988,12 @@ class DiagnosticsService:
         """
         requests = self.profile.session.get("fault_registers", [])
         registers = []
+        values_by_reg: dict[int, int] = {}
         flags = []
         for request in requests:
             identifier = int(request)
-            value = session.query(identifier)
+            value = int(session.query(identifier))
+            values_by_reg[identifier] = value
             set_bits = [bit for bit in range(8) if value & (1 << bit)]
             registers.append(
                 {
@@ -1002,7 +1018,7 @@ class DiagnosticsService:
                         "warning_indicator": False,
                     }
                 )
-        return {
+        result = {
             "format": "legacy-fault-bitfields",
             "dtcs": flags,
             "registers": registers,
@@ -1011,6 +1027,68 @@ class DiagnosticsService:
                 "register and bit positions are shown without guessed meanings."
             ),
         }
+        candidate_spec = self.profile.session.get("fault_bit_candidates")
+        if isinstance(candidate_spec, dict):
+            candidates: list[dict] = []
+            for group_entry in candidate_spec.get("groups", ()):
+                group = str(group_entry.get("group", ""))
+                bits_meta = group_entry.get("bits") or {}
+                for state, err_key, sign_key in (
+                    ("current", "current_error_register", "current_sign_register"),
+                    ("stored", "stored_error_register", "stored_sign_register"),
+                ):
+                    err_reg = group_entry.get(err_key)
+                    if err_reg is None or int(err_reg) not in values_by_reg:
+                        continue
+                    err_val = values_by_reg[int(err_reg)]
+                    sign_reg = group_entry.get(sign_key)
+                    sign_val = (
+                        values_by_reg.get(int(sign_reg))
+                        if sign_reg is not None
+                        else None
+                    )
+                    for bit in range(8):
+                        if not (err_val & (1 << bit)):
+                            continue
+                        meta = bits_meta.get(str(bit)) or {}
+                        name = str(meta.get("name") or f"Unknown {group} bit {bit}")
+                        detail = ""
+                        if sign_val is not None:
+                            has_polarity = bool(
+                                meta.get("when_set") or meta.get("when_clear")
+                            )
+                            if has_polarity:
+                                detail = str(
+                                    meta.get("when_set")
+                                    if (sign_val & (1 << bit))
+                                    else meta.get("when_clear")
+                                    or ""
+                                )
+                            elif group == "function" and sign_val:
+                                detail = f"flags 0x{sign_val:02X}"
+                        candidates.append(
+                            {
+                                "code": f"REG-{int(err_reg):02X}-BIT-{bit}",
+                                "state": state,
+                                "group": group,
+                                "name": name,
+                                "detail": detail,
+                                "error_register": f"0x{int(err_reg):02X}",
+                                "sign_register": (
+                                    f"0x{int(sign_reg):02X}"
+                                    if sign_reg is not None
+                                    else None
+                                ),
+                                "bit": bit,
+                                "confidence": "candidate",
+                            }
+                        )
+            result["candidate_faults"] = candidates
+            result["candidate_note"] = str(
+                candidate_spec.get("note")
+                or "Family-level candidate bit descriptions; not verified on a Moto Guzzi capture."
+            )
+        return result
 
     def _read_context(self, limit: int = 8) -> dict[str, dict]:
         """A handful of default channels, best effort, honestly labelled."""
@@ -1191,6 +1269,10 @@ class DiagnosticsService:
                     f"{self.profile.family}: identifier discovery is not validated"
                 )
             session = self._require()
+            if isinstance(session, HarleyJ1850Session):
+                raise ProtocolError(
+                    f"{self.profile.family}: identifier discovery is not validated"
+                )
             found: dict[int, dict] = {}
             for local_id in range(start, end + 1):
                 try:

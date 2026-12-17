@@ -15,9 +15,9 @@
     "applied": false,
     "status": {}
    },
-   "ecu_count": 92,
-   "vehicle_count": 816,
-   "model_count": 710,
+   "ecu_count": 100,
+   "vehicle_count": 835,
+   "model_count": 729,
    "year_range": [
     1990,
     2027
@@ -828,6 +828,42 @@
      "field_confirmation": {}
     },
     {
+     "id": "bmw_r1200gs_k25_can_research",
+     "family": "BMW R 1200 GS K25 CAN (research)",
+     "display_name": "BMW R 1200 GS K25 / K255 CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2004-2012 (K25; 2010 source-observed)",
+     "notes": "Offline passive decoder (guzzionboard/bmw_r1200gs_k25_can.py, decoder key bmw_r1200gs_k25_can) for 8 11-bit 500 kbit/s DLC-8 broadcast IDs (0x10C, 0x130, 0x294, 0x2A8, 0x2BC, 0x2D0, 0x32F, 0x3FF) on the BMW R 1200 GS K25 (BMSK/ZFE/ABS/RDC/cluster). Cleanly reimplemented from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense, LICENSES/RealDash-Extras-Unlicense.txt) and cross-checked against 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, LICENSES/BMW-GS-CAN-Sniffer-MIT.txt, 2010 K25). Note: BMW-GS-CAN-Sniffer attributes odometer to 0x3F8 while RealDash-extras decodes 0x3FF b5-7; some bikes expose CAN on the cluster/ZFE/alarm harness rather than the 10-pin diagnostic socket; K255 Adventure may differ in fuel scaling and options. Passive decode only; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/janimm/RealDash-extras/tree/cedfdf491b53 (Unlicense; LICENSES/RealDash-Extras-Unlicense.txt)",
+      "https://github.com/4G-Gregg/BMW-GS-CAN-Sniffer/tree/6d402668f95d (MIT; LICENSES/BMW-GS-CAN-Sniffer-MIT.txt)",
+      "https://github.com/zooo00/esp32-CAN/tree/8d6eb6da0b47 (MIT; bus/harness notes)"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "bmw-r1200gs-k25-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline passive broadcast decoder only; no BMW diagnostic session or memory protocol is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "buell_ddfi_eeprom",
      "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
      "display_name": "Buell DDFI EEPROM (offline research)",
@@ -999,6 +1035,41 @@
       "physical_supported": false,
       "simulator_supported": false,
       "physical_evidence_note": "Addressing/init facts from public docs; no verified session."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "energica_eva_can_research",
+     "family": "Energica Eva Ribelle CAN (research)",
+     "display_name": "Energica Eva Ribelle CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2021 (single source-observed motorcycle)",
+     "notes": "Offline passive decoder (guzzionboard/energica_bms_can.py, decoder key energica_bms_can) for 11-bit 500 kbit/s broadcast frames on a 2021 Energica Eva Ribelle, refreshed from danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 2026-12-12). Covers LiBAL s-BMS frames (0x200-0x203, 0x205-0x207, 0x300, plus 0x660-0x665 extended-config markers) and VCU/inverter/ABS/PSU/charger frames (0x020, 0x022, 0x025, 0x02C, 0x0A0, 0x101, 0x104, 0x109, 0x10A, 0x10B, 0x125, 0x127, 0x305, 0x306, 0x412, 0x501). Caveats: 0x200 b0/b3 temperatures are as seen by the VCU (custom BMS configs may shift them above 28 C); 0x501 b6-7 P_TEMP is omitted (vendor scaling refuted); 0x10B omits saturated 0/>=65000 readings. 154 component/symptom DTC labels from cool-eva/src/diagnostics/dtc-table.ts are indexed in catalog/dtc_manufacturer.json under ENERGICA:<component>-<symptom>. Read-only OBD-II Modes 03/07/0A target VCU response 0x7EF (metadata only, no TX). No transmit, charge/mode commands, Mode 04 clear, or SecurityAccess; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/danieltroger/cool-eva/tree/154a8b66e8a6 (AGPL-3.0, 2026-12-12; src/can/*.ts, src/diagnostics/dtc-table.ts)",
+      "docs/audits/2026-12-16-missing-bikes-research.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "energica-eva-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline passive broadcast decoder and DTC label lookup only; no live diagnostic session or transmit path is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
      },
      "actuators": [],
      "routines": [],
@@ -2081,17 +2152,18 @@
     {
      "id": "honda_keihin_h8c_offline",
      "family": "Honda-Keihin-H8C",
-     "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL-* (56 KiB H8/300H, offline only)",
+     "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL/KWW-* (56 KiB H8/300H, offline only)",
      "transport": "kline",
      "confidence": "inferred",
-     "years": "2010-2014",
-     "notes": "Clean-room offline verifier, inspector, bounded H8/300H-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-h8c` / `POST /api/tools/honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Covers 6 verified external 56 KiB (0xE000) big-endian Renesas H8/300H stock calibrations across 2 layouts and 5 SW-IDs: `h8c_56k` (`KPPS101` 38770-KPP-602/N02 CBR150R, `KPPP206` 38770-KPP-T03 CBR150R, `KYJA203` 38770-KYJ-922 CBR250R MC41, `KYTA101` 38770-KYT-901 Scoopy i 110; independent 4 KiB read-only bootloader [0,0x1000) sum8==0, bypass @0x0FFE==0, app checksum @0xDFEF, 29x22 fuel_map/fuel_tps/ign_main + ign_alt except KYTA101 + Q16 RPM rev_limit_main @0xB582) and `h8c_32k_in_56k` (`KYLG102` 38770-KYL-T01 Wave 125i AFS125; independent 2 KiB read-only bootloader [0,0x0800) sum8==0, bypass @0x07FE==0, active 32 KiB app checksum @0x7FEF, erased 0xFF [0x8000,0xE000), 26x18 fuel_map/fuel_tps/ign_main/ign_alt + Q16 RPM rev_limit_main @0x7166). Note: ecu_image_checksums keeps legacy layout names `m16c-cal-tail-0xdfef` and `m16c-cal-tail-0x7fef` though the MCU is H8/300H. No binaries bundled; hardware_tested=false.",
+     "years": "2009-2014",
+     "notes": "Clean-room offline verifier, inspector, bounded H8/300H-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-h8c` / `POST /api/tools/honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Covers 7 verified external 56 KiB (0xE000) big-endian Renesas H8/300H stock calibrations across 2 layouts and 6 SW-IDs: `h8c_56k` (`KPPS101` 38770-KPP-602/N02 CBR150R, `KPPP206` 38770-KPP-T03 CBR150R, `KYJA203` 38770-KYJ-922 CBR250R MC41, `KYTA101` 38770-KYT-901 Scoopy i 110; independent 4 KiB read-only bootloader [0,0x1000) sum8==0, bypass @0x0FFE==0, app checksum @0xDFEF, 29x22 fuel_map/fuel_tps/ign_main + ign_alt except KYTA101 + Q16 RPM rev_limit_main @0xB582) and `h8c_32k_in_56k` (`KYLG102` 38770-KYL-T01 Wave 125i AFS125 with erased 0xFF [0x8000,0xE000), and `KWWA101` 38770-KWW-601 Wave 110i S3 with erased 0xFF [0x8000,0xD400) plus resident read-only 3 KiB flash loader [0xD400,0xE000) sum8==0 enabled by @0x07FD==0xFF; independent 2 KiB read-only bootloader [0,0x0800) sum8==0, bypass @0x07FE==0, active 32 KiB app checksum @0x7FEF, 26x18 fuel_map/fuel_tps/ign_main/ign_alt + Q16 RPM rev_limit_main @0x7166). Note: ecu_image_checksums keeps legacy layout names `m16c-cal-tail-0xdfef` and `m16c-cal-tail-0x7fef` though the MCU is H8/300H. No binaries bundled; hardware_tested=false.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
       "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; KPP-602/N02/T03, KYJ-922; none bundled)",
       "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; KYT-901, KYL-T01; none bundled)",
       "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; none bundled)",
+      "https://github.com/sirisakboy/file/tree/185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; KWW-601 verified externally; none bundled)",
       "docs/HONDA_KEIHIN_H8C.md"
      ],
      "memory": {
@@ -2120,13 +2192,14 @@
      "transport": "kline",
      "confidence": "inferred",
      "years": "2011-2024",
-     "notes": "Clean-room offline verifier, inspector, bounded M16C/R8C-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-m16c` / `POST /api/tools/honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Covers 22 verified external little-endian Renesas M16C/R8C stock readouts across 12 SW-IDs and 3 flash sizes: 48 KiB (`KWWM30B`, `KWWM30D`, `KWWM404`, 9 bins, base +0x4000, hdr/cs @0x7600, independent read-only 8 KiB boot [0xA000,0xC000) sum8==0, bypass @0xBFD6==0), 64 KiB (`K03S10A`, `K03S203`, `K03S301`, `K1MA101`, `K28J103`, `K45N101`, 9 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0), and 96 KiB (`K0FA103`, `K26P102`, `K94A102`, 4 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0). Every table is anchored by its exact 8-byte `eb 4f <lo16> eb 5f 00 00` 20-bit load instruction. Non-contiguous inline rev limiters (`75 c1 <u16le> 7e bf <bit16> (6c|68) 05 75 c1 <u16le>`) are opcode-verified before any immediate is edited and exported as separate XDFCONSTANTs so the intervening `7e bf` opcode is never overwritten. Coexists with untouched legacy SHA-pinned `honda_keihin_offline` profiles (`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_crf110f_kyk`, `honda_z125m_k0f`). No binaries bundled; hardware_tested=false.",
+     "notes": "Clean-room offline verifier, inspector, bounded M16C/R8C-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-m16c` / `POST /api/tools/honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Covers 30 verified external little-endian Renesas M16C/R8C stock readouts across 15 SW-IDs and 3 flash sizes: 48 KiB (`KWWM30B`, `KWWM30D`, `KWWM404`, 9 bins, base +0x4000, hdr/cs @0x7600, independent read-only 8 KiB boot [0xA000,0xC000) sum8==0, bypass @0xBFD6==0), 64 KiB (`K03S10A`, `K03S203`, `K03S301`, `K1MA101`, `K28J103`, `K45N101`, `K58M101`, `K73K101`, `K76L102`, 17 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0), and 96 KiB (`K0FA103`, `K26P102`, `K94A102`, 4 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0). Every table is anchored by its exact 8-byte `eb 4f <lo16> eb 5f 00 00` 20-bit load instruction. Non-contiguous inline rev limiters (`75 c1 <u16le> 7e bf <bit16> (6c|68) 05 75 c1 <u16le>`) are opcode-verified before any immediate is edited and exported as separate XDFCONSTANTs so the intervening `7e bf` opcode is never overwritten. Coexists with untouched legacy SHA-pinned `honda_keihin_offline` profiles (`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_crf110f_kyk`, `honda_z125m_k0f`). No binaries bundled; hardware_tested=false.",
      "capabilities": [],
      "effective_capabilities": [],
      "sources": [
       "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; K26-911/931/B13/C31, KYK-D12, K0F-A01; none bundled)",
       "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; none bundled)",
       "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; none bundled)",
+      "https://github.com/sirisakboy/file/tree/185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; 8 additional 64 KiB bins verified externally; none bundled)",
       "docs/HONDA_KEIHIN_M16C.md"
      ],
      "memory": {
@@ -2525,6 +2598,41 @@
      "field_confirmation": {}
     },
     {
+     "id": "indian_springfield_j1939_research",
+     "family": "Indian Springfield J1939 CAN (research)",
+     "display_name": "Indian Thunder Stroke 111 J1939 CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2017 (single source-observed motorcycle)",
+     "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/indian_springfield_can.py, decoder key indian_springfield_can) for 29-bit extended 250 kbit/s SAE J1939 broadcast frames observed on a 2017 Indian Springfield (Thunder Stroke 111, air-cooled). Updated from Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 2026-12-11, LICENSES/Indian-Thunderstroke-CAN-MIT.txt). Covers five source-scoped PGN/SA pairs: 61444/SA0 (RPM/demand), 65262/SA0 (cylinder-head temp), 65265/SA11 (rear speed), 65276/SA0 (fuel level), and 65215/SA11 (front speed + SPN 907 rear-minus-front slip (b4-125)/16 km/h). Thunder Stroke 111 SPN/FMI fault-code labels from Dtc.kt are indexed in catalog/dtc_manufacturer.json under INDIAN-TS111:SPN<spn>-FMI<fmi>. Passive decode only; no transmit, no DTC clear, no memory access; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/Prinsessen/indian-thunderstroke-canbus/tree/f28cbfba61ff (MIT, 2026-12-11; LICENSES/Indian-Thunderstroke-CAN-MIT.txt)",
+      "docs/audits/2026-12-16-missing-bikes-research.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 250000
+     },
+     "session": {
+      "protocol": "indian-springfield-j1939-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline/receive-only J1939 broadcast decoder and DTC label lookup only; no diagnostic session is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "kawasaki_er6n_2006",
      "family": "2006 Kawasaki ER-6n KDS (source-reported)",
      "display_name": "Kawasaki ER-6n 2006 (read-only KDS)",
@@ -2910,6 +3018,41 @@
      "field_confirmation": {}
     },
     {
+     "id": "ktm_1390_can_research",
+     "family": "KTM 1390 Super Duke R EVO CAN (research)",
+     "display_name": "KTM 1390 Super Duke R EVO CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2024+ (single source-observed motorcycle)",
+     "notes": "Offline passive decoder (guzzionboard/ktm_1390_can.py, decoder key ktm_1390_can) for 8 11-bit DLC-8 broadcast IDs (0x120, 0x129, 0x12A, 0x140, 0x290, 0x4EA, 0x550, 0x5D1) on the 2024+ KTM 1390 Super Duke R EVO. Cleanly reimplemented from sruon/ktm-1390-can@c5cdfefc929d (MIT, LICENSES/KTM-1390-CAN-MIT.txt) and verified directly against its raw candump logs (none bundled): resolves MSB-0 bit numbering (1 << (7 - k)), uses 0x129 for gear/clutch (upstream README had a 0x128 typo while clutch.log toggles 0x129 D[0] 0x00/0x08), and reads slip adjuster as (0x12A D[3] >> 2) & 0x0F. Rolling checksum bytes are not verified. Passive decode only; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/sruon/ktm-1390-can/tree/c5cdfefc929d (MIT, 2025-02-04; LICENSES/KTM-1390-CAN-MIT.txt)",
+      "docs/audits/2026-12-16-missing-bikes-research.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "ktm-1390-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline passive broadcast decoder only; no diagnostic session or memory access is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "ktm_690_can_research",
      "family": "KTM 690 LC4 CAN broadcast (research)",
      "display_name": "KTM 690 CAN (candidate broadcast decode)",
@@ -3286,6 +3429,39 @@
       "physical_supported": false,
       "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
       "simulator_supported": false
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "surron_light_bee_rs485_research",
+     "family": "Sur-Ron Light Bee Greenway LP008 RS485 (research)",
+     "display_name": "Sur-Ron Light Bee BMS RS485 (offline capture decode)",
+     "transport": "none",
+     "confidence": "unknown",
+     "years": "2022-2024 (source pack mfg 2022-03-01)",
+     "notes": "Offline passive RS485 serial decoder (guzzionboard/surron_light_bee_rs485.py) for the 6-pin Greenway LP008 BMS bus (9600 baud, 8N1) on Sur-Ron Light Bee / Firefly, cleanly reimplemented from patagonaa/surron-light-bee@9f66a79d0a35 (CC0 1.0 Universal, LICENSES/Surron-Light-Bee-CC0-1.0.txt). Decodes checksum-verified 0x46 read requests, 0x47 BMS (0x0116) responses (temperatures, pack voltage/current, SoC/SoH, capacity, statistics, status, cycles, versions, manufacture date, RTC, ASCII strings, cell voltages, history), and 0x57 ESC (0x0183) unsolicited status frames (params 72/75). Not a CAN bus (follows buell_ddfi2_serial.py convention rather than canlog.OFFLINE_DECODERS). OEM PDFs from upstream docs/ are not bundled. Strictly read-only offline parser; no request builder or serial I/O; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/patagonaa/surron-light-bee/tree/9f66a79d0a35 (CC0-1.0, 2025-06-30; LICENSES/Surron-Light-Bee-CC0-1.0.txt)",
+      "docs/audits/2026-12-16-missing-bikes-research.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {},
+     "session": {
+      "protocol": "surron-light-bee-rs485-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline RS485 hex-log parser only; no RS485 transport driver, request encoder, or write path is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
      },
      "actuators": [],
      "routines": [],
@@ -3934,6 +4110,41 @@
      "field_confirmation": {}
     },
     {
+     "id": "yamaha_cp3_can_research",
+     "family": "Yamaha Tracer 9 / CP3 CAN (research)",
+     "display_name": "Yamaha Tracer 9 / CP3 2021-2024 CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2021-2024 (RN70; 2022 EU base checked)",
+     "notes": "Offline passive decoder (guzzionboard/yamaha_cp3_can.py, decoder key yamaha_cp3_can) covering all 18 11-bit 500 kbit/s broadcast IDs (13 decoded carrying 48 unsigned Motorola @0+ signals plus derived wheel slip; 5 observed-undecoded) from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data — yamaha-cp3-can contributors, LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt; DBC not vendored). Verified upstream on a single 2022 Yamaha Tracer 9 base (RN70, EU Euro 5, ECU SW 12165003); hypothesis signals carry _hypothesis suffixes; GT/GT+ and MT-09/XSR900/Niken GT siblings are unchecked. Passive decode only; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/bratukh/yamaha-cp3-can/tree/57a36db5119b (MIT code / CC BY 4.0 data, 2026-11-24; LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt)",
+      "docs/audits/2026-12-16-missing-bikes-research.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "yamaha-cp3-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline passive broadcast decoder only; no OBD-II/UDS diagnostic session or memory access is implemented under this profile.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "yamaha_denso_rh850_offline",
      "family": "Yamaha-Denso-RH850",
      "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
@@ -4013,6 +4224,76 @@
      "field_confirmation": {}
     },
     {
+     "id": "yamaha_r9_can_research",
+     "family": "Yamaha YZF-R9 2026 CAN (research)",
+     "display_name": "Yamaha YZF-R9 2026 CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "2026 (single source-observed motorcycle)",
+     "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/yamaha_r9_can.py, decoder key yamaha_r9_2026) for 2026 Yamaha YZF-R9 11-bit broadcast frames (0x27C RPM/gear/TCS/PWR, 0x512 coolant/air temperatures) from DeziderMesko/motocan@acdb1464e327 (DBC/captures not vendored). Single source motorcycle; passive decode only; no diagnostic session, XDF, or flashing; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/DeziderMesko/motocan/tree/acdb1464e327 (2026 R9 Euro 5+ decode; NOASSERTION)",
+      "docs/EXTERNAL_MOTORCYCLE_RESEARCH.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "yamaha-r9-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline/receive-only CAN broadcast decoder only; no diagnostic session is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
+     "id": "zero_can_research",
+     "family": "Zero Motorcycles 11-bit CAN (research)",
+     "display_name": "Zero Motorcycles 11-bit CAN (candidate broadcast decode)",
+     "transport": "can",
+     "confidence": "unknown",
+     "years": "Gen 2 (source discovery library, 2022 snapshot)",
+     "notes": "Offline passive decoder (guzzionboard/zero_can.py, decoder key zero_can) for 31 11-bit DLC-8 broadcast message IDs mapped across controller, dash, BMS0, BMS1 (Power Tank), and Calex charger from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23). Extracts raw field candidates from library getters (0x281 throttle u16le@4, 0x408/0x409 amps u16le@3, 0x388/0x389 voltage u32le@3, 0x288/0x289 sag adjust u16le@0) and tags remaining IDs by message name. No raw capture is bundled upstream. For 29-bit SR/SR-F battery/ESC broadcasts see zero_sr_battery_can_research. Passive decode only; hardware_tested=false.",
+     "capabilities": [],
+     "effective_capabilities": [],
+     "sources": [
+      "https://github.com/RIAEvangelist/zero-motorcycle-canbus/tree/2d9cac6d87b9c9a3a7028e46b2a0dc28d6cd70c8 (MIT, 2022-01-23)",
+      "docs/CAPTURE_SEARCH_2026-11-03.md"
+     ],
+     "memory": {
+      "read_supported": false,
+      "write_supported": false,
+      "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+     },
+     "kline": {},
+     "can": {
+      "bitrate": 500000
+     },
+     "session": {
+      "protocol": "zero-can-research",
+      "physical_supported": false,
+      "physical_blocked_reason": "Offline passive broadcast decoder only; no raw capture bundled upstream and no diagnostic session is implemented.",
+      "simulator_supported": false,
+      "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+     },
+     "actuators": [],
+     "routines": [],
+     "capability_confidence": {},
+     "field_confirmation": {}
+    },
+    {
      "id": "zero_sr_battery_can_research",
      "family": "Zero SR/SR-F battery & ESC CAN (research)",
      "display_name": "Zero SR battery CAN (candidate broadcast decode)",
@@ -4056,11 +4337,13 @@
    "Buell",
    "CFMoto",
    "Ducati",
+   "Energica",
    "GasGas",
    "Gilera",
    "Harley-Davidson",
    "Honda",
    "Husqvarna",
+   "Indian",
    "KTM",
    "Kawasaki",
    "Malaguti",
@@ -4070,10 +4353,12 @@
    "Piaggio",
    "Royal Enfield",
    "Scomadi",
+   "Sur-Ron",
    "Suzuki",
    "Triumph",
    "Vespa",
-   "Yamaha"
+   "Yamaha",
+   "Zero Motorcycles"
   ],
   "models": [
    {
@@ -4175,6 +4460,24 @@
       "notes": "CARC frame. Target throttle 4.6-4.8 degrees. PF1C/PF2C linear throttle bodies support the electronic TPS reset.",
       "confidence": "documented",
       "label": "1200 Sport 8V (2008-2013)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "1390 Super Duke R EVO",
+    "variants": [
+     {
+      "make": "KTM",
+      "model": "1390 Super Duke R EVO",
+      "year_from": 2024,
+      "year_to": 2026,
+      "ecu": "ktm_1390_can_research",
+      "displacement": "1350",
+      "tps": "",
+      "notes": "Source-observed 2024+ 1390 Super Duke R EVO in sruon/ktm-1390-can@c5cdfefc929d (MIT; raw dumps not vendored). Passive offline 11-bit broadcast decode via ktm_1390_can (8 IDs, MSB-0 bit numbering and 0x129 clutch ID verified against upstream dumps). No TX, checksum check, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "1390 Super Duke R EVO (2024-2026)",
       "can": {}
      }
     ]
@@ -8556,6 +8859,24 @@
     ]
    },
    {
+    "model": "Eva Ribelle",
+    "variants": [
+     {
+      "make": "Energica",
+      "model": "Eva Ribelle",
+      "year_from": 2021,
+      "year_to": 2021,
+      "ecu": "energica_eva_can_research",
+      "displacement": "0",
+      "tps": "",
+      "notes": "Single source-observed 2021 Eva Ribelle in danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 500 kbit/s 11-bit CAN). Passive offline broadcast decode via energica_bms_can plus 154 ENERGICA:<comp>-<sym> DTC labels; read-only OBD-II Modes 03/07/0A target VCU 0x7EF (metadata only). No TX, charge/mode commands, Mode 04 clear, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "Eva Ribelle (2021-2021)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "F 850 GS",
     "variants": [
      {
@@ -12254,6 +12575,24 @@
     ]
    },
    {
+    "model": "Light Bee",
+    "variants": [
+     {
+      "make": "Sur-Ron",
+      "model": "Light Bee",
+      "year_from": 2022,
+      "year_to": 2024,
+      "ecu": "surron_light_bee_rs485_research",
+      "displacement": "0",
+      "tps": "",
+      "notes": "Source-observed Light Bee / Firefly Greenway LP008 6-pin RS485 BMS (pack mfg 2022-03-01, sniffed 2024) in patagonaa/surron-light-bee@9f66a79d0a35 (CC0-1.0; OEM PDFs not bundled). Offline passive 9600 8N1 hex-log decoder via guzzionboard/surron_light_bee_rs485.py. No transport driver, TX, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "Light Bee (2022-2024)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "MGS-01 Corsa",
     "variants": [
      {
@@ -12424,6 +12763,24 @@
       "notes": "Offline map editing for pinned 38770-K26-911/931 calibrations. The bundled definition names calibration 38770-K26-911/931, so the fitment rests on Honda's own part number rather than on a sibling family's assumption.",
       "confidence": "documented",
       "label": "MSX125 / Grom (K26-911) (2013-2015)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "MSX125 / Grom SF (38770-K26-B02)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "MSX125 / Grom SF (38770-K26-B02)",
+      "year_from": 2017,
+      "year_to": 2018,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S203, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 9ef359abdfac, stock rev 9050/9250 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "MSX125 / Grom SF (38770-K26-B02) (2017-2018)",
       "can": {}
      }
     ]
@@ -13770,6 +14127,24 @@
     ]
    },
    {
+    "model": "R 1200 GS (K25)",
+    "variants": [
+     {
+      "make": "BMW Motorrad",
+      "model": "R 1200 GS (K25)",
+      "year_from": 2004,
+      "year_to": 2012,
+      "ecu": "bmw_r1200gs_k25_can_research",
+      "displacement": "1170",
+      "tps": "",
+      "notes": "Mapped from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense) and 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, 2010 K25). Passive offline 11-bit 500 kbit/s broadcast decode via bmw_r1200gs_k25_can (8 IDs). Source-observed on 2010 K25; 0x3F8 vs 0x3FF odometer diverges between sources; K255 Adventure may differ. Hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "R 1200 GS (K25) (2004-2012)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "R 1250 GS",
     "variants": [
      {
@@ -14022,6 +14397,24 @@
     ]
    },
    {
+    "model": "S / DS / FX (11-bit CAN)",
+    "variants": [
+     {
+      "make": "Zero Motorcycles",
+      "model": "S / DS / FX (11-bit CAN)",
+      "year_from": 2019,
+      "year_to": 2022,
+      "ecu": "zero_can_research",
+      "displacement": "0",
+      "tps": "",
+      "notes": "Mapped from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23 snapshot; exact model year/trim not pinned upstream, no raw capture bundled). Passive offline 11-bit 500 kbit/s broadcast decode via zero_can (31 IDs). No TX, diagnostics, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "S / DS / FX (11-bit CAN) (2019-2022)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "S 1000 RR",
     "variants": [
      {
@@ -14107,6 +14500,24 @@
       "notes": "The model-to-ECU mapping does not validate application bytes on this make; only separately evidenced family capabilities are exposed, and controls stay disabled.",
       "confidence": "inferred",
       "label": "SL Falco 1000 (2000-2003)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "SR / SR-F (29-bit battery CAN)",
+    "variants": [
+     {
+      "make": "Zero Motorcycles",
+      "model": "SR / SR-F (29-bit battery CAN)",
+      "year_from": 2020,
+      "year_to": 2022,
+      "ecu": "zero_sr_battery_can_research",
+      "displacement": "0",
+      "tps": "",
+      "notes": "Mapped from rscullin/beambreak SR_Battery.dbc (no license stated, open per policy; DBC not vendored; 250 kbit/s 29-bit extended IDs). Passive offline broadcast decode via zero_sr_battery_can; upstream battery/ESC TX emulator deliberately omitted. Exact model year not pinned upstream; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "SR / SR-F (29-bit battery CAN) (2020-2022)",
       "can": {}
      }
     ]
@@ -14580,6 +14991,24 @@
     ]
    },
    {
+    "model": "Springfield (Thunder Stroke 111)",
+    "variants": [
+     {
+      "make": "Indian",
+      "model": "Springfield (Thunder Stroke 111)",
+      "year_from": 2017,
+      "year_to": 2017,
+      "ecu": "indian_springfield_j1939_research",
+      "displacement": "1811",
+      "tps": "",
+      "notes": "Single source-observed 2017 Springfield (air-cooled Thunder Stroke 111) in Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 250 kbit/s 29-bit J1939). Passive offline and receive-only SocketCAN decode via indian_springfield_can plus INDIAN-TS111:SPN*-FMI* DTC labels. No TX, DTC clear, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "Springfield (Thunder Stroke 111) (2017-2017)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Sprint ST 1050",
     "variants": [
      {
@@ -14742,6 +15171,24 @@
     ]
    },
    {
+    "model": "Super Cub 110 (38770-KZV-A61)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Super Cub 110 (38770-KZV-A61)",
+      "year_from": 2016,
+      "year_to": 2017,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4050e2fa2e57, stock rev 9800/10000 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Super Cub 110 (38770-KZV-A61) (2016-2017)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Super Cub 110 (38770-KZV-T03)",
     "variants": [
      {
@@ -14773,6 +15220,24 @@
       "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K1MA101, ApexECUVault@9fb8f2f5 (MIT), SHA-256 19b1ec280f24, stock rev 9000/9200 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
       "confidence": "inferred",
       "label": "Super Cub 110 (TH) (38770-K1M-T01) (2021-2022)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Super Cub 110i / Dream (38770-K76-T62)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Super Cub 110i / Dream (38770-K76-T62)",
+      "year_from": 2018,
+      "year_to": 2019,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K76L102, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e2eb485ae2a7, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Super Cub 110i / Dream (38770-K76-T62) (2018-2019)",
       "can": {}
      }
     ]
@@ -15128,6 +15593,24 @@
     ]
    },
    {
+    "model": "Tiger 1200 (Gen 3)",
+    "variants": [
+     {
+      "make": "Triumph",
+      "model": "Tiger 1200 (Gen 3)",
+      "year_from": 2017,
+      "year_to": 2021,
+      "ecu": "triumph_can_research",
+      "displacement": "1215",
+      "tps": "",
+      "notes": "Source-observed 2017-2021 Tiger 1200 Gen 3 in talss89/motorcycle-canbus-info (MIT, LICENSES/MotorcycleCanbusInfo-MIT.txt; 0x210, 0x500, 0x567, 0x600). Passive offline CAN broadcast decode via triumph_can only; no diagnostic session, TX, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "Tiger 1200 (Gen 3) (2017-2021)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Tiger 800 / XC",
     "variants": [
      {
@@ -15285,6 +15768,24 @@
       "notes": "Passive MT-03 dashboard-stream observation and offline Yamaha MT checksum research only; no diagnostic initialization or wire definition recovered. Placeholder provides no live, simulated or programming support and refuses physical sessions.",
       "confidence": "unknown",
       "label": "Tracer 700 (2016-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Tracer 9 (RN70)",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "Tracer 9 (RN70)",
+      "year_from": 2021,
+      "year_to": 2024,
+      "ecu": "yamaha_cp3_can_research",
+      "displacement": "890",
+      "tps": "",
+      "notes": "Mapped from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data, 500 kbit/s 11-bit CAN, 18 IDs / 48 signals; DBC not vendored). Tested upstream on a single 2022 EU Euro 5 base RN70 (ECU SW 12165003); 2021-2024 generation/GT/GT+ unchecked. Passive offline decode via yamaha_cp3_can only; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "Tracer 9 (RN70) (2021-2024)",
       "can": {}
      }
     ]
@@ -16891,6 +17392,24 @@
     ]
    },
    {
+    "model": "Wave 110i (38770-K58-T81)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 110i (38770-K58-T81)",
+      "year_from": 2017,
+      "year_to": 2018,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S301, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 23ba20913517, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 110i (38770-K58-T81) (2017-2018)",
+      "can": {}
+     }
+    ]
+   },
+   {
     "model": "Wave 110i / Revo (38770-K03-H01)",
     "variants": [
      {
@@ -16922,6 +17441,60 @@
       "notes": "Keihin Renesas M16C/R8C 48 KiB readout (SW KWWM30D, ApexECUVault@9fb8f2f5 (MIT), SHA-256 85ea6e34a06f, stock rev 9800/10000 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
       "confidence": "inferred",
       "label": "Wave 110i / Revo (38770-KWW-643) (2012-2014)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Wave 110i LED (38770-K58-TC2)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 110i LED (38770-K58-TC2)",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 14f2babd7e0f, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 110i LED (38770-K58-TC2) (2019-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Wave 110i LED (38770-K58M-TC1-TH)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 110i LED (38770-K58M-TC1-TH)",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 8eaaef4d4d29, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 110i LED (38770-K58M-TC1-TH) (2019-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Wave 110i S3 (AFS110) (38770-KWW-601)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 110i S3 (AFS110) (38770-KWW-601)",
+      "year_from": 2009,
+      "year_to": 2010,
+      "ecu": "honda_keihin_h8c_offline",
+      "displacement": "109",
+      "tps": "",
+      "notes": "Keihin Renesas H8/300H 56 KiB readout (SW KWWA101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4fdd8c34ccd9, stock rev 9800/10000 RPM, resident read-only 3 KiB flash loader [0xD400,0xE000)). Offline bounded editing via `honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Coexists with untouched existing rows. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 110i S3 (AFS110) (38770-KWW-601) (2009-2010)",
       "can": {}
      }
     ]
@@ -16976,6 +17549,42 @@
       "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S203, ApexECUVault@9fb8f2f5 (MIT), SHA-256 89e0eeb8888d, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
       "confidence": "inferred",
       "label": "Wave 125i / Supra X 125 (38770-K73-T32) (2016-2018)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+      "year_from": 2014,
+      "year_to": 2017,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 c9f05d1f278e, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 125i / Supra X 125 (38770-KYZ-T41) (2014-2017)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "Wave 125i LED (38770-K73-T61)",
+    "variants": [
+     {
+      "make": "Honda",
+      "model": "Wave 125i LED (38770-K73-T61)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K73K101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e4dac4946719, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+      "confidence": "inferred",
+      "label": "Wave 125i LED (38770-K73-T61) (2018-2020)",
       "can": {}
      }
     ]
@@ -17800,6 +18409,24 @@
       "notes": "Passive MT-03 dashboard-stream observation and offline Yamaha MT checksum research only; no diagnostic initialization or wire definition recovered. Placeholder provides no live, simulated or programming support and refuses physical sessions.",
       "confidence": "unknown",
       "label": "YZF-R6 (2017-2020)",
+      "can": {}
+     }
+    ]
+   },
+   {
+    "model": "YZF-R9",
+    "variants": [
+     {
+      "make": "Yamaha",
+      "model": "YZF-R9",
+      "year_from": 2026,
+      "year_to": 2026,
+      "ecu": "yamaha_r9_can_research",
+      "displacement": "890",
+      "tps": "",
+      "notes": "Single source-observed 2026 YZF-R9 in DeziderMesko/motocan@acdb1464e327 (NOASSERTION; DBC/captures not vendored). Passive offline and receive-only SocketCAN decode via yamaha_r9_2026 (0x27C, 0x512). No TX, diagnostic session, XDF, or flashing; hardware_tested=false.",
+      "confidence": "unknown",
+      "label": "YZF-R9 (2026-2026)",
       "can": {}
      }
     ]
@@ -23770,6 +24397,13 @@
    },
    {
     "make": "Honda",
+    "model": "Wave 110i S3 (AFS110) (38770-KWW-601)",
+    "year_from": 2009,
+    "year_to": 2010,
+    "ecu": "honda_keihin_h8c_offline"
+   },
+   {
+    "make": "Honda",
     "model": "Click / Vario 110 (38770-KVB-S53)",
     "year_from": 2011,
     "year_to": 2013,
@@ -23923,6 +24557,62 @@
     "ecu": "honda_keihin_m16c_offline"
    },
    {
+    "make": "Honda",
+    "model": "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+    "year_from": 2014,
+    "year_to": 2017,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Super Cub 110 (38770-KZV-A61)",
+    "year_from": 2016,
+    "year_to": 2017,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "MSX125 / Grom SF (38770-K26-B02)",
+    "year_from": 2017,
+    "year_to": 2018,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Wave 110i (38770-K58-T81)",
+    "year_from": 2017,
+    "year_to": 2018,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Wave 110i LED (38770-K58M-TC1-TH)",
+    "year_from": 2019,
+    "year_to": 2020,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Wave 110i LED (38770-K58-TC2)",
+    "year_from": 2019,
+    "year_to": 2020,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Wave 125i LED (38770-K73-T61)",
+    "year_from": 2018,
+    "year_to": 2020,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
+    "make": "Honda",
+    "model": "Super Cub 110i / Dream (38770-K76-T62)",
+    "year_from": 2018,
+    "year_to": 2019,
+    "ecu": "honda_keihin_m16c_offline"
+   },
+   {
     "make": "CFMoto",
     "model": "250NK (F01R00DG1Z_X10A04B228)",
     "year_from": 2024,
@@ -23942,6 +24632,76 @@
     "year_from": 2026,
     "year_to": 2026,
     "ecu": "cfmoto_450mt_can_research"
+   },
+   {
+    "make": "Energica",
+    "model": "Eva Ribelle",
+    "year_from": 2021,
+    "year_to": 2021,
+    "ecu": "energica_eva_can_research"
+   },
+   {
+    "make": "Indian",
+    "model": "Springfield (Thunder Stroke 111)",
+    "year_from": 2017,
+    "year_to": 2017,
+    "ecu": "indian_springfield_j1939_research"
+   },
+   {
+    "make": "Zero Motorcycles",
+    "model": "S / DS / FX (11-bit CAN)",
+    "year_from": 2019,
+    "year_to": 2022,
+    "ecu": "zero_can_research"
+   },
+   {
+    "make": "Zero Motorcycles",
+    "model": "SR / SR-F (29-bit battery CAN)",
+    "year_from": 2020,
+    "year_to": 2022,
+    "ecu": "zero_sr_battery_can_research"
+   },
+   {
+    "make": "Triumph",
+    "model": "Tiger 1200 (Gen 3)",
+    "year_from": 2017,
+    "year_to": 2021,
+    "ecu": "triumph_can_research"
+   },
+   {
+    "make": "Yamaha",
+    "model": "YZF-R9",
+    "year_from": 2026,
+    "year_to": 2026,
+    "ecu": "yamaha_r9_can_research"
+   },
+   {
+    "make": "Yamaha",
+    "model": "Tracer 9 (RN70)",
+    "year_from": 2021,
+    "year_to": 2024,
+    "ecu": "yamaha_cp3_can_research"
+   },
+   {
+    "make": "BMW Motorrad",
+    "model": "R 1200 GS (K25)",
+    "year_from": 2004,
+    "year_to": 2012,
+    "ecu": "bmw_r1200gs_k25_can_research"
+   },
+   {
+    "make": "KTM",
+    "model": "1390 Super Duke R EVO",
+    "year_from": 2024,
+    "year_to": 2026,
+    "ecu": "ktm_1390_can_research"
+   },
+   {
+    "make": "Sur-Ron",
+    "model": "Light Bee",
+    "year_from": 2022,
+    "year_to": 2024,
+    "ecu": "surron_light_bee_rs485_research"
    }
   ],
   "ecus": [
@@ -25483,6 +26243,43 @@
     "parameters": []
    },
    {
+    "id": "bmw_r1200gs_k25_can_research",
+    "family": "BMW R 1200 GS K25 CAN (research)",
+    "display_name": "BMW R 1200 GS K25 / K255 CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2004-2012 (K25; 2010 source-observed)",
+    "notes": "Offline passive decoder (guzzionboard/bmw_r1200gs_k25_can.py, decoder key bmw_r1200gs_k25_can) for 8 11-bit 500 kbit/s DLC-8 broadcast IDs (0x10C, 0x130, 0x294, 0x2A8, 0x2BC, 0x2D0, 0x32F, 0x3FF) on the BMW R 1200 GS K25 (BMSK/ZFE/ABS/RDC/cluster). Cleanly reimplemented from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense, LICENSES/RealDash-Extras-Unlicense.txt) and cross-checked against 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, LICENSES/BMW-GS-CAN-Sniffer-MIT.txt, 2010 K25). Note: BMW-GS-CAN-Sniffer attributes odometer to 0x3F8 while RealDash-extras decodes 0x3FF b5-7; some bikes expose CAN on the cluster/ZFE/alarm harness rather than the 10-pin diagnostic socket; K255 Adventure may differ in fuel scaling and options. Passive decode only; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/janimm/RealDash-extras/tree/cedfdf491b53 (Unlicense; LICENSES/RealDash-Extras-Unlicense.txt)",
+     "https://github.com/4G-Gregg/BMW-GS-CAN-Sniffer/tree/6d402668f95d (MIT; LICENSES/BMW-GS-CAN-Sniffer-MIT.txt)",
+     "https://github.com/zooo00/esp32-CAN/tree/8d6eb6da0b47 (MIT; bus/harness notes)"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "bmw-r1200gs-k25-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline passive broadcast decoder only; no BMW diagnostic session or memory protocol is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "buell_ddfi_eeprom",
     "family": "Buell DDFI EEPROM (BUEIB / DDFI-2 research)",
     "display_name": "Buell DDFI EEPROM (offline research)",
@@ -25658,6 +26455,42 @@
      "physical_supported": false,
      "simulator_supported": false,
      "physical_evidence_note": "Addressing/init facts from public docs; no verified session."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "energica_eva_can_research",
+    "family": "Energica Eva Ribelle CAN (research)",
+    "display_name": "Energica Eva Ribelle CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2021 (single source-observed motorcycle)",
+    "notes": "Offline passive decoder (guzzionboard/energica_bms_can.py, decoder key energica_bms_can) for 11-bit 500 kbit/s broadcast frames on a 2021 Energica Eva Ribelle, refreshed from danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 2026-12-12). Covers LiBAL s-BMS frames (0x200-0x203, 0x205-0x207, 0x300, plus 0x660-0x665 extended-config markers) and VCU/inverter/ABS/PSU/charger frames (0x020, 0x022, 0x025, 0x02C, 0x0A0, 0x101, 0x104, 0x109, 0x10A, 0x10B, 0x125, 0x127, 0x305, 0x306, 0x412, 0x501). Caveats: 0x200 b0/b3 temperatures are as seen by the VCU (custom BMS configs may shift them above 28 C); 0x501 b6-7 P_TEMP is omitted (vendor scaling refuted); 0x10B omits saturated 0/>=65000 readings. 154 component/symptom DTC labels from cool-eva/src/diagnostics/dtc-table.ts are indexed in catalog/dtc_manufacturer.json under ENERGICA:<component>-<symptom>. Read-only OBD-II Modes 03/07/0A target VCU response 0x7EF (metadata only, no TX). No transmit, charge/mode commands, Mode 04 clear, or SecurityAccess; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/danieltroger/cool-eva/tree/154a8b66e8a6 (AGPL-3.0, 2026-12-12; src/can/*.ts, src/diagnostics/dtc-table.ts)",
+     "docs/audits/2026-12-16-missing-bikes-research.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "energica-eva-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline passive broadcast decoder and DTC label lookup only; no live diagnostic session or transmit path is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
     },
     "actuators": [],
     "routines": [],
@@ -27699,17 +28532,18 @@
    {
     "id": "honda_keihin_h8c_offline",
     "family": "Honda-Keihin-H8C",
-    "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL-* (56 KiB H8/300H, offline only)",
+    "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL/KWW-* (56 KiB H8/300H, offline only)",
     "transport": "kline",
     "confidence": "inferred",
-    "years": "2010-2014",
-    "notes": "Clean-room offline verifier, inspector, bounded H8/300H-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-h8c` / `POST /api/tools/honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Covers 6 verified external 56 KiB (0xE000) big-endian Renesas H8/300H stock calibrations across 2 layouts and 5 SW-IDs: `h8c_56k` (`KPPS101` 38770-KPP-602/N02 CBR150R, `KPPP206` 38770-KPP-T03 CBR150R, `KYJA203` 38770-KYJ-922 CBR250R MC41, `KYTA101` 38770-KYT-901 Scoopy i 110; independent 4 KiB read-only bootloader [0,0x1000) sum8==0, bypass @0x0FFE==0, app checksum @0xDFEF, 29x22 fuel_map/fuel_tps/ign_main + ign_alt except KYTA101 + Q16 RPM rev_limit_main @0xB582) and `h8c_32k_in_56k` (`KYLG102` 38770-KYL-T01 Wave 125i AFS125; independent 2 KiB read-only bootloader [0,0x0800) sum8==0, bypass @0x07FE==0, active 32 KiB app checksum @0x7FEF, erased 0xFF [0x8000,0xE000), 26x18 fuel_map/fuel_tps/ign_main/ign_alt + Q16 RPM rev_limit_main @0x7166). Note: ecu_image_checksums keeps legacy layout names `m16c-cal-tail-0xdfef` and `m16c-cal-tail-0x7fef` though the MCU is H8/300H. No binaries bundled; hardware_tested=false.",
+    "years": "2009-2014",
+    "notes": "Clean-room offline verifier, inspector, bounded H8/300H-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-h8c` / `POST /api/tools/honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Covers 7 verified external 56 KiB (0xE000) big-endian Renesas H8/300H stock calibrations across 2 layouts and 6 SW-IDs: `h8c_56k` (`KPPS101` 38770-KPP-602/N02 CBR150R, `KPPP206` 38770-KPP-T03 CBR150R, `KYJA203` 38770-KYJ-922 CBR250R MC41, `KYTA101` 38770-KYT-901 Scoopy i 110; independent 4 KiB read-only bootloader [0,0x1000) sum8==0, bypass @0x0FFE==0, app checksum @0xDFEF, 29x22 fuel_map/fuel_tps/ign_main + ign_alt except KYTA101 + Q16 RPM rev_limit_main @0xB582) and `h8c_32k_in_56k` (`KYLG102` 38770-KYL-T01 Wave 125i AFS125 with erased 0xFF [0x8000,0xE000), and `KWWA101` 38770-KWW-601 Wave 110i S3 with erased 0xFF [0x8000,0xD400) plus resident read-only 3 KiB flash loader [0xD400,0xE000) sum8==0 enabled by @0x07FD==0xFF; independent 2 KiB read-only bootloader [0,0x0800) sum8==0, bypass @0x07FE==0, active 32 KiB app checksum @0x7FEF, 26x18 fuel_map/fuel_tps/ign_main/ign_alt + Q16 RPM rev_limit_main @0x7166). Note: ecu_image_checksums keeps legacy layout names `m16c-cal-tail-0xdfef` and `m16c-cal-tail-0x7fef` though the MCU is H8/300H. No binaries bundled; hardware_tested=false.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
      "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; KPP-602/N02/T03, KYJ-922; none bundled)",
      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; KYT-901, KYL-T01; none bundled)",
      "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; none bundled)",
+     "https://github.com/sirisakboy/file/tree/185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; KWW-601 verified externally; none bundled)",
      "docs/HONDA_KEIHIN_H8C.md"
     ],
     "memory": {
@@ -27739,13 +28573,14 @@
     "transport": "kline",
     "confidence": "inferred",
     "years": "2011-2024",
-    "notes": "Clean-room offline verifier, inspector, bounded M16C/R8C-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-m16c` / `POST /api/tools/honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Covers 22 verified external little-endian Renesas M16C/R8C stock readouts across 12 SW-IDs and 3 flash sizes: 48 KiB (`KWWM30B`, `KWWM30D`, `KWWM404`, 9 bins, base +0x4000, hdr/cs @0x7600, independent read-only 8 KiB boot [0xA000,0xC000) sum8==0, bypass @0xBFD6==0), 64 KiB (`K03S10A`, `K03S203`, `K03S301`, `K1MA101`, `K28J103`, `K45N101`, 9 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0), and 96 KiB (`K0FA103`, `K26P102`, `K94A102`, 4 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0). Every table is anchored by its exact 8-byte `eb 4f <lo16> eb 5f 00 00` 20-bit load instruction. Non-contiguous inline rev limiters (`75 c1 <u16le> 7e bf <bit16> (6c|68) 05 75 c1 <u16le>`) are opcode-verified before any immediate is edited and exported as separate XDFCONSTANTs so the intervening `7e bf` opcode is never overwritten. Coexists with untouched legacy SHA-pinned `honda_keihin_offline` profiles (`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_crf110f_kyk`, `honda_z125m_k0f`). No binaries bundled; hardware_tested=false.",
+    "notes": "Clean-room offline verifier, inspector, bounded M16C/R8C-verified calibration editor, and TunerPro 1.60 XDF exporter via `honda-keihin-m16c` / `POST /api/tools/honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Covers 30 verified external little-endian Renesas M16C/R8C stock readouts across 15 SW-IDs and 3 flash sizes: 48 KiB (`KWWM30B`, `KWWM30D`, `KWWM404`, 9 bins, base +0x4000, hdr/cs @0x7600, independent read-only 8 KiB boot [0xA000,0xC000) sum8==0, bypass @0xBFD6==0), 64 KiB (`K03S10A`, `K03S203`, `K03S301`, `K1MA101`, `K28J103`, `K45N101`, `K58M101`, `K73K101`, `K76L102`, 17 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0), and 96 KiB (`K0FA103`, `K26P102`, `K94A102`, 4 bins, base +0x8000, hdr/cs @0x0000, independent read-only 8 KiB boot [0x6000,0x8000) sum8==0, bypass @0x7FD6==0). Every table is anchored by its exact 8-byte `eb 4f <lo16> eb 5f 00 00` 20-bit load instruction. Non-contiguous inline rev limiters (`75 c1 <u16le> 7e bf <bit16> (6c|68) 05 75 c1 <u16le>`) are opcode-verified before any immediate is edited and exported as separate XDFCONSTANTs so the intervening `7e bf` opcode is never overwritten. Coexists with untouched legacy SHA-pinned `honda_keihin_offline` profiles (`honda_msx125_k26_911`, `honda_msx125_k26_sf`, `honda_crf110f_kyk`, `honda_z125m_k0f`). No binaries bundled; hardware_tested=false.",
     "capabilities": [],
     "effective_capabilities": [],
     "sources": [
      "https://github.com/AlexKovalevich/HondaECU/tree/db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0; K26-911/931/B13/C31, KYK-D12, K0F-A01; none bundled)",
      "https://github.com/kaivyy/ApexECUVault/tree/9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT; none bundled)",
      "https://github.com/aeaphichart/HondaECU-1/tree/b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0; none bundled)",
+     "https://github.com/sirisakboy/file/tree/185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; 8 additional 64 KiB bins verified externally; none bundled)",
      "docs/HONDA_KEIHIN_M16C.md"
     ],
     "memory": {
@@ -28399,6 +29234,42 @@
      "physical_supported": false,
      "physical_blocked_reason": "Honda diagnostic and programming sessions are not implemented for this offline tuning profile.",
      "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "indian_springfield_j1939_research",
+    "family": "Indian Springfield J1939 CAN (research)",
+    "display_name": "Indian Thunder Stroke 111 J1939 CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2017 (single source-observed motorcycle)",
+    "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/indian_springfield_can.py, decoder key indian_springfield_can) for 29-bit extended 250 kbit/s SAE J1939 broadcast frames observed on a 2017 Indian Springfield (Thunder Stroke 111, air-cooled). Updated from Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 2026-12-11, LICENSES/Indian-Thunderstroke-CAN-MIT.txt). Covers five source-scoped PGN/SA pairs: 61444/SA0 (RPM/demand), 65262/SA0 (cylinder-head temp), 65265/SA11 (rear speed), 65276/SA0 (fuel level), and 65215/SA11 (front speed + SPN 907 rear-minus-front slip (b4-125)/16 km/h). Thunder Stroke 111 SPN/FMI fault-code labels from Dtc.kt are indexed in catalog/dtc_manufacturer.json under INDIAN-TS111:SPN<spn>-FMI<fmi>. Passive decode only; no transmit, no DTC clear, no memory access; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/Prinsessen/indian-thunderstroke-canbus/tree/f28cbfba61ff (MIT, 2026-12-11; LICENSES/Indian-Thunderstroke-CAN-MIT.txt)",
+     "docs/audits/2026-12-16-missing-bikes-research.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 250000
+    },
+    "session": {
+     "protocol": "indian-springfield-j1939-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline/receive-only J1939 broadcast decoder and DTC label lookup only; no diagnostic session is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
     },
     "actuators": [],
     "routines": [],
@@ -29381,6 +30252,42 @@
     "parameters": []
    },
    {
+    "id": "ktm_1390_can_research",
+    "family": "KTM 1390 Super Duke R EVO CAN (research)",
+    "display_name": "KTM 1390 Super Duke R EVO CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2024+ (single source-observed motorcycle)",
+    "notes": "Offline passive decoder (guzzionboard/ktm_1390_can.py, decoder key ktm_1390_can) for 8 11-bit DLC-8 broadcast IDs (0x120, 0x129, 0x12A, 0x140, 0x290, 0x4EA, 0x550, 0x5D1) on the 2024+ KTM 1390 Super Duke R EVO. Cleanly reimplemented from sruon/ktm-1390-can@c5cdfefc929d (MIT, LICENSES/KTM-1390-CAN-MIT.txt) and verified directly against its raw candump logs (none bundled): resolves MSB-0 bit numbering (1 << (7 - k)), uses 0x129 for gear/clutch (upstream README had a 0x128 typo while clutch.log toggles 0x129 D[0] 0x00/0x08), and reads slip adjuster as (0x12A D[3] >> 2) & 0x0F. Rolling checksum bytes are not verified. Passive decode only; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/sruon/ktm-1390-can/tree/c5cdfefc929d (MIT, 2025-02-04; LICENSES/KTM-1390-CAN-MIT.txt)",
+     "docs/audits/2026-12-16-missing-bikes-research.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "ktm-1390-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline passive broadcast decoder only; no diagnostic session or memory access is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "ktm_690_can_research",
     "family": "KTM 690 LC4 CAN broadcast (research)",
     "display_name": "KTM 690 CAN (candidate broadcast decode)",
@@ -30019,6 +30926,40 @@
      "physical_supported": false,
      "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
      "simulator_supported": false
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "surron_light_bee_rs485_research",
+    "family": "Sur-Ron Light Bee Greenway LP008 RS485 (research)",
+    "display_name": "Sur-Ron Light Bee BMS RS485 (offline capture decode)",
+    "transport": "none",
+    "confidence": "unknown",
+    "years": "2022-2024 (source pack mfg 2022-03-01)",
+    "notes": "Offline passive RS485 serial decoder (guzzionboard/surron_light_bee_rs485.py) for the 6-pin Greenway LP008 BMS bus (9600 baud, 8N1) on Sur-Ron Light Bee / Firefly, cleanly reimplemented from patagonaa/surron-light-bee@9f66a79d0a35 (CC0 1.0 Universal, LICENSES/Surron-Light-Bee-CC0-1.0.txt). Decodes checksum-verified 0x46 read requests, 0x47 BMS (0x0116) responses (temperatures, pack voltage/current, SoC/SoH, capacity, statistics, status, cycles, versions, manufacture date, RTC, ASCII strings, cell voltages, history), and 0x57 ESC (0x0183) unsolicited status frames (params 72/75). Not a CAN bus (follows buell_ddfi2_serial.py convention rather than canlog.OFFLINE_DECODERS). OEM PDFs from upstream docs/ are not bundled. Strictly read-only offline parser; no request builder or serial I/O; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/patagonaa/surron-light-bee/tree/9f66a79d0a35 (CC0-1.0, 2025-06-30; LICENSES/Surron-Light-Bee-CC0-1.0.txt)",
+     "docs/audits/2026-12-16-missing-bikes-research.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {},
+    "session": {
+     "protocol": "surron-light-bee-rs485-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline RS485 hex-log parser only; no RS485 transport driver, request encoder, or write path is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
     },
     "actuators": [],
     "routines": [],
@@ -31239,6 +32180,42 @@
     "parameters": []
    },
    {
+    "id": "yamaha_cp3_can_research",
+    "family": "Yamaha Tracer 9 / CP3 CAN (research)",
+    "display_name": "Yamaha Tracer 9 / CP3 2021-2024 CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2021-2024 (RN70; 2022 EU base checked)",
+    "notes": "Offline passive decoder (guzzionboard/yamaha_cp3_can.py, decoder key yamaha_cp3_can) covering all 18 11-bit 500 kbit/s broadcast IDs (13 decoded carrying 48 unsigned Motorola @0+ signals plus derived wheel slip; 5 observed-undecoded) from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data — yamaha-cp3-can contributors, LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt; DBC not vendored). Verified upstream on a single 2022 Yamaha Tracer 9 base (RN70, EU Euro 5, ECU SW 12165003); hypothesis signals carry _hypothesis suffixes; GT/GT+ and MT-09/XSR900/Niken GT siblings are unchecked. Passive decode only; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/bratukh/yamaha-cp3-can/tree/57a36db5119b (MIT code / CC BY 4.0 data, 2026-11-24; LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt)",
+     "docs/audits/2026-12-16-missing-bikes-research.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "yamaha-cp3-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline passive broadcast decoder only; no OBD-II/UDS diagnostic session or memory access is implemented under this profile.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
     "id": "yamaha_denso_rh850_offline",
     "family": "Yamaha-Denso-RH850",
     "display_name": "Yamaha Denso RH850 1 MiB padded (Aerox 155 BBP-H594A, offline tuning only)",
@@ -31312,6 +32289,78 @@
     "session": {
      "physical_supported": false,
      "physical_blocked_reason": "Only passive stream observations and offline checksum research exist; no family-specific initialization transcript or primary diagnostic wire definition was recovered."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "yamaha_r9_can_research",
+    "family": "Yamaha YZF-R9 2026 CAN (research)",
+    "display_name": "Yamaha YZF-R9 2026 CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "2026 (single source-observed motorcycle)",
+    "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/yamaha_r9_can.py, decoder key yamaha_r9_2026) for 2026 Yamaha YZF-R9 11-bit broadcast frames (0x27C RPM/gear/TCS/PWR, 0x512 coolant/air temperatures) from DeziderMesko/motocan@acdb1464e327 (DBC/captures not vendored). Single source motorcycle; passive decode only; no diagnostic session, XDF, or flashing; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/DeziderMesko/motocan/tree/acdb1464e327 (2026 R9 Euro 5+ decode; NOASSERTION)",
+     "docs/EXTERNAL_MOTORCYCLE_RESEARCH.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "yamaha-r9-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline/receive-only CAN broadcast decoder only; no diagnostic session is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+    },
+    "actuators": [],
+    "routines": [],
+    "capability_confidence": {},
+    "field_confirmation": {},
+    "parameters": []
+   },
+   {
+    "id": "zero_can_research",
+    "family": "Zero Motorcycles 11-bit CAN (research)",
+    "display_name": "Zero Motorcycles 11-bit CAN (candidate broadcast decode)",
+    "transport": "can",
+    "confidence": "unknown",
+    "years": "Gen 2 (source discovery library, 2022 snapshot)",
+    "notes": "Offline passive decoder (guzzionboard/zero_can.py, decoder key zero_can) for 31 11-bit DLC-8 broadcast message IDs mapped across controller, dash, BMS0, BMS1 (Power Tank), and Calex charger from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23). Extracts raw field candidates from library getters (0x281 throttle u16le@4, 0x408/0x409 amps u16le@3, 0x388/0x389 voltage u32le@3, 0x288/0x289 sag adjust u16le@0) and tags remaining IDs by message name. No raw capture is bundled upstream. For 29-bit SR/SR-F battery/ESC broadcasts see zero_sr_battery_can_research. Passive decode only; hardware_tested=false.",
+    "capabilities": [],
+    "effective_capabilities": [],
+    "sources": [
+     "https://github.com/RIAEvangelist/zero-motorcycle-canbus/tree/2d9cac6d87b9c9a3a7028e46b2a0dc28d6cd70c8 (MIT, 2022-01-23)",
+     "docs/CAPTURE_SEARCH_2026-11-03.md"
+    ],
+    "memory": {
+     "read_supported": false,
+     "write_supported": false,
+     "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+    },
+    "kline": {},
+    "can": {
+     "bitrate": 500000
+    },
+    "session": {
+     "protocol": "zero-can-research",
+     "physical_supported": false,
+     "physical_blocked_reason": "Offline passive broadcast decoder only; no raw capture bundled upstream and no diagnostic session is implemented.",
+     "simulator_supported": false,
+     "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
     },
     "actuators": [],
     "routines": [],
@@ -41643,6 +42692,19 @@
   },
   {
    "make": "Honda",
+   "model": "Wave 110i S3 (AFS110) (38770-KWW-601)",
+   "year_from": 2009,
+   "year_to": 2010,
+   "ecu": "honda_keihin_h8c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas H8/300H 56 KiB readout (SW KWWA101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4fdd8c34ccd9, stock rev 9800/10000 RPM, resident read-only 3 KiB flash loader [0xD400,0xE000)). Offline bounded editing via `honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Coexists with untouched existing rows. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 110i S3 (AFS110) (38770-KWW-601) (2009-2010)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
    "model": "Click / Vario 110 (38770-KVB-S53)",
    "year_from": 2011,
    "year_to": 2013,
@@ -41928,6 +42990,110 @@
    "can": {}
   },
   {
+   "make": "Honda",
+   "model": "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+   "year_from": 2014,
+   "year_to": 2017,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "125",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 c9f05d1f278e, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 125i / Supra X 125 (38770-KYZ-T41) (2014-2017)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Super Cub 110 (38770-KZV-A61)",
+   "year_from": 2016,
+   "year_to": 2017,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4050e2fa2e57, stock rev 9800/10000 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Super Cub 110 (38770-KZV-A61) (2016-2017)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "MSX125 / Grom SF (38770-K26-B02)",
+   "year_from": 2017,
+   "year_to": 2018,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "125",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S203, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 9ef359abdfac, stock rev 9050/9250 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "MSX125 / Grom SF (38770-K26-B02) (2017-2018)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Wave 110i (38770-K58-T81)",
+   "year_from": 2017,
+   "year_to": 2018,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S301, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 23ba20913517, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 110i (38770-K58-T81) (2017-2018)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Wave 110i LED (38770-K58M-TC1-TH)",
+   "year_from": 2019,
+   "year_to": 2020,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 8eaaef4d4d29, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 110i LED (38770-K58M-TC1-TH) (2019-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Wave 110i LED (38770-K58-TC2)",
+   "year_from": 2019,
+   "year_to": 2020,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 14f2babd7e0f, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 110i LED (38770-K58-TC2) (2019-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Wave 125i LED (38770-K73-T61)",
+   "year_from": 2018,
+   "year_to": 2020,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "125",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K73K101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e4dac4946719, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Wave 125i LED (38770-K73-T61) (2018-2020)",
+   "can": {}
+  },
+  {
+   "make": "Honda",
+   "model": "Super Cub 110i / Dream (38770-K76-T62)",
+   "year_from": 2018,
+   "year_to": 2019,
+   "ecu": "honda_keihin_m16c_offline",
+   "displacement": "109",
+   "tps": "",
+   "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K76L102, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e2eb485ae2a7, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false.",
+   "confidence": "inferred",
+   "label": "Super Cub 110i / Dream (38770-K76-T62) (2018-2019)",
+   "can": {}
+  },
+  {
    "make": "CFMoto",
    "model": "250NK (F01R00DG1Z_X10A04B228)",
    "year_from": 2024,
@@ -41964,6 +43130,136 @@
    "notes": "Single source-observed 2026MY motorcycle in embeduin/450mt_dbc@09a438979609 and companion article habr.com/ru/articles/1092146/ (16-pin OBD-II under seat, pin 6 CAN-H / pin 14 CAN-L, 500 kbit/s). Passive broadcast decode only via cfmoto_450mt_can (offline capture or receive-only SocketCAN) plus read-only UDS addressing and CLU/ABS DTC labels (docs/CFMOTO.md). No transmit, seed-key, memory read, XDF, or flashing; hardware_tested=false.",
    "confidence": "unknown",
    "label": "450MT / Ibex 450 (2026-2026)",
+   "can": {}
+  },
+  {
+   "make": "Energica",
+   "model": "Eva Ribelle",
+   "year_from": 2021,
+   "year_to": 2021,
+   "ecu": "energica_eva_can_research",
+   "displacement": "0",
+   "tps": "",
+   "notes": "Single source-observed 2021 Eva Ribelle in danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 500 kbit/s 11-bit CAN). Passive offline broadcast decode via energica_bms_can plus 154 ENERGICA:<comp>-<sym> DTC labels; read-only OBD-II Modes 03/07/0A target VCU 0x7EF (metadata only). No TX, charge/mode commands, Mode 04 clear, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "Eva Ribelle (2021-2021)",
+   "can": {}
+  },
+  {
+   "make": "Indian",
+   "model": "Springfield (Thunder Stroke 111)",
+   "year_from": 2017,
+   "year_to": 2017,
+   "ecu": "indian_springfield_j1939_research",
+   "displacement": "1811",
+   "tps": "",
+   "notes": "Single source-observed 2017 Springfield (air-cooled Thunder Stroke 111) in Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 250 kbit/s 29-bit J1939). Passive offline and receive-only SocketCAN decode via indian_springfield_can plus INDIAN-TS111:SPN*-FMI* DTC labels. No TX, DTC clear, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "Springfield (Thunder Stroke 111) (2017-2017)",
+   "can": {}
+  },
+  {
+   "make": "Zero Motorcycles",
+   "model": "S / DS / FX (11-bit CAN)",
+   "year_from": 2019,
+   "year_to": 2022,
+   "ecu": "zero_can_research",
+   "displacement": "0",
+   "tps": "",
+   "notes": "Mapped from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23 snapshot; exact model year/trim not pinned upstream, no raw capture bundled). Passive offline 11-bit 500 kbit/s broadcast decode via zero_can (31 IDs). No TX, diagnostics, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "S / DS / FX (11-bit CAN) (2019-2022)",
+   "can": {}
+  },
+  {
+   "make": "Zero Motorcycles",
+   "model": "SR / SR-F (29-bit battery CAN)",
+   "year_from": 2020,
+   "year_to": 2022,
+   "ecu": "zero_sr_battery_can_research",
+   "displacement": "0",
+   "tps": "",
+   "notes": "Mapped from rscullin/beambreak SR_Battery.dbc (no license stated, open per policy; DBC not vendored; 250 kbit/s 29-bit extended IDs). Passive offline broadcast decode via zero_sr_battery_can; upstream battery/ESC TX emulator deliberately omitted. Exact model year not pinned upstream; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "SR / SR-F (29-bit battery CAN) (2020-2022)",
+   "can": {}
+  },
+  {
+   "make": "Triumph",
+   "model": "Tiger 1200 (Gen 3)",
+   "year_from": 2017,
+   "year_to": 2021,
+   "ecu": "triumph_can_research",
+   "displacement": "1215",
+   "tps": "",
+   "notes": "Source-observed 2017-2021 Tiger 1200 Gen 3 in talss89/motorcycle-canbus-info (MIT, LICENSES/MotorcycleCanbusInfo-MIT.txt; 0x210, 0x500, 0x567, 0x600). Passive offline CAN broadcast decode via triumph_can only; no diagnostic session, TX, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "Tiger 1200 (Gen 3) (2017-2021)",
+   "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "YZF-R9",
+   "year_from": 2026,
+   "year_to": 2026,
+   "ecu": "yamaha_r9_can_research",
+   "displacement": "890",
+   "tps": "",
+   "notes": "Single source-observed 2026 YZF-R9 in DeziderMesko/motocan@acdb1464e327 (NOASSERTION; DBC/captures not vendored). Passive offline and receive-only SocketCAN decode via yamaha_r9_2026 (0x27C, 0x512). No TX, diagnostic session, XDF, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "YZF-R9 (2026-2026)",
+   "can": {}
+  },
+  {
+   "make": "Yamaha",
+   "model": "Tracer 9 (RN70)",
+   "year_from": 2021,
+   "year_to": 2024,
+   "ecu": "yamaha_cp3_can_research",
+   "displacement": "890",
+   "tps": "",
+   "notes": "Mapped from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data, 500 kbit/s 11-bit CAN, 18 IDs / 48 signals; DBC not vendored). Tested upstream on a single 2022 EU Euro 5 base RN70 (ECU SW 12165003); 2021-2024 generation/GT/GT+ unchecked. Passive offline decode via yamaha_cp3_can only; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "Tracer 9 (RN70) (2021-2024)",
+   "can": {}
+  },
+  {
+   "make": "BMW Motorrad",
+   "model": "R 1200 GS (K25)",
+   "year_from": 2004,
+   "year_to": 2012,
+   "ecu": "bmw_r1200gs_k25_can_research",
+   "displacement": "1170",
+   "tps": "",
+   "notes": "Mapped from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense) and 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, 2010 K25). Passive offline 11-bit 500 kbit/s broadcast decode via bmw_r1200gs_k25_can (8 IDs). Source-observed on 2010 K25; 0x3F8 vs 0x3FF odometer diverges between sources; K255 Adventure may differ. Hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "R 1200 GS (K25) (2004-2012)",
+   "can": {}
+  },
+  {
+   "make": "KTM",
+   "model": "1390 Super Duke R EVO",
+   "year_from": 2024,
+   "year_to": 2026,
+   "ecu": "ktm_1390_can_research",
+   "displacement": "1350",
+   "tps": "",
+   "notes": "Source-observed 2024+ 1390 Super Duke R EVO in sruon/ktm-1390-can@c5cdfefc929d (MIT; raw dumps not vendored). Passive offline 11-bit broadcast decode via ktm_1390_can (8 IDs, MSB-0 bit numbering and 0x129 clutch ID verified against upstream dumps). No TX, checksum check, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "1390 Super Duke R EVO (2024-2026)",
+   "can": {}
+  },
+  {
+   "make": "Sur-Ron",
+   "model": "Light Bee",
+   "year_from": 2022,
+   "year_to": 2024,
+   "ecu": "surron_light_bee_rs485_research",
+   "displacement": "0",
+   "tps": "",
+   "notes": "Source-observed Light Bee / Firefly Greenway LP008 6-pin RS485 BMS (pack mfg 2022-03-01, sniffed 2024) in patagonaa/surron-light-bee@9f66a79d0a35 (CC0-1.0; OEM PDFs not bundled). Offline passive 9600 8N1 hex-log decoder via guzzionboard/surron_light_bee_rs485.py. No transport driver, TX, or flashing; hardware_tested=false.",
+   "confidence": "unknown",
+   "label": "Light Bee (2022-2024)",
    "can": {}
   }
  ],
@@ -43544,6 +44840,29 @@
    },
    "identification": {}
   },
+  "bmw_r1200gs_k25_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "BMWR1200GSK25CAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "bmw-r1200gs-k25-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no BMW diagnostic session or memory protocol is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "buell_ddfi_eeprom": {
    "parameters": {},
    "actuators": {},
@@ -43650,6 +44969,29 @@
     "physical_supported": false,
     "simulator_supported": false,
     "physical_evidence_note": "Addressing/init facts from public docs; no verified session."
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "energica_eva_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "EnergicaEvaRibelleCAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "energica-eva-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder and DTC label lookup only; no live diagnostic session or transmit path is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
    },
    "identification": {
     "available": false
@@ -45607,6 +46949,29 @@
     "available": false
    }
   },
+  "indian_springfield_j1939_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "IndianSpringfieldJ1939CAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "indian-springfield-j1939-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline/receive-only J1939 broadcast decoder and DTC label lookup only; no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "kawasaki_er6n_2006": {
    "parameters": {
     "rpm": {
@@ -46371,6 +47736,29 @@
     "available": false
    }
   },
+  "ktm_1390_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "KTM1390SuperDukeREVOCAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "ktm-1390-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no diagnostic session or memory access is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "ktm_690_can_research": {
    "parameters": {},
    "actuators": {},
@@ -46856,6 +48244,29 @@
     "physical_supported": false,
     "physical_blocked_reason": "Offline-only calibration research profile; no physical ECU transport is implemented.",
     "simulator_supported": false
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "surron_light_bee_rs485_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "Sur-RonLightBeeGreenwayLP008RS485(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "surron-light-bee-rs485-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline RS485 hex-log parser only; no RS485 transport driver, request encoder, or write path is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
    },
    "identification": {
     "available": false
@@ -47738,6 +49149,29 @@
     "available": false
    }
   },
+  "yamaha_cp3_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "YamahaTracer9/CP3CAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "yamaha-cp3-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no OBD-II/UDS diagnostic session or memory access is implemented under this profile.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
+  },
   "yamaha_denso_rh850_offline": {
    "parameters": {},
    "actuators": {},
@@ -47777,6 +49211,52 @@
     "physical_blocked_reason": "Only passive stream observations and offline checksum research exist; no family-specific initialization transcript or primary diagnostic wire definition was recovered."
    },
    "identification": {}
+  },
+  "yamaha_r9_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "YamahaYZF-R92026CAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "yamaha-r9-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline/receive-only CAN broadcast decoder only; no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
+  },
+  "zero_can_research": {
+   "parameters": {},
+   "actuators": {},
+   "routines": {},
+   "identity": {
+    "Drawing": "CM000000",
+    "Hardware": "ZeroMotorcycles11-bitCAN(research)HW000",
+    "Omologation": "SIMULATED",
+    "Software": "0000SIM0",
+    "Tester": "D00000"
+   },
+   "dtc_overrides": {},
+   "session": {
+    "protocol": "zero-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no raw capture bundled upstream and no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+   },
+   "identification": {
+    "available": false
+   }
   },
   "zero_sr_battery_can_research": {
    "parameters": {},
@@ -54983,13 +56463,14 @@
      "F 850 GS",
      "F 900 XR",
      "G 310 R",
+     "R 1200 GS (K25)",
      "R 1250 GS",
      "R 1300 GS",
      "R nineT",
      "S 1000 RR",
      "S 1000 XR"
     ],
-    "model_count": 10,
+    "model_count": 11,
     "profiles": [
      {
       "profile": "mbc1",
@@ -55076,6 +56557,75 @@
        "status": "unavailable",
        "reason": "no checksum path exists, so an edited image could not be certified"
       }
+     },
+     {
+      "profile": "bmw_r1200gs_k25_can_research",
+      "family": "BMW R 1200 GS K25 CAN (research)",
+      "display_name": "BMW R 1200 GS K25 / K255 CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "bmw_r1200gs_k25_can_research",
+         "region": "flash",
+         "contract_sha256": "2315e5f1d0b163ae6408ce15bab6a5e716ba60b14b1671dffd5f498e509c9a53",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -55096,6 +56646,12 @@
       "profile": "mbc1",
       "stage": "edit",
       "reason": "no checksum path exists, so an edited image could not be certified"
+     },
+     {
+      "family": "BMW R 1200 GS K25 CAN (research)",
+      "profile": "bmw_r1200gs_k25_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    },
@@ -56681,6 +58237,103 @@
     ]
    },
    {
+    "make": "Energica",
+    "brand": "energica",
+    "models": [
+     "Eva Ribelle"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "energica_eva_can_research",
+      "family": "Energica Eva Ribelle CAN (research)",
+      "display_name": "Energica Eva Ribelle CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "energica_eva_can_research",
+         "region": "flash",
+         "contract_sha256": "56dff453423103e943ccdb395de04beb6f99524dfbf1b1b529577415f67f7396",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Energica Eva Ribelle CAN (research)",
+      "profile": "energica_eva_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
+   },
+   {
     "make": "GasGas",
     "brand": "gasgas",
     "models": [
@@ -57781,6 +59434,7 @@
      "MSX125 / Grom (38770-K26-931)",
      "MSX125 / Grom (JC92) (38770-K26-G01)",
      "MSX125 / Grom (K26-911)",
+     "MSX125 / Grom SF (38770-K26-B02)",
      "MSX125 / Grom SF (38770-K26-B13)",
      "MSX125 / Grom SF (38770-K26-C31)",
      "MSX125 / Grom SF (K26-B13/C31)",
@@ -57809,8 +59463,10 @@
      "Sonic 150",
      "Spacy / BeAT FI (38770-KZL-C03)",
      "Super Cub 110",
+     "Super Cub 110 (38770-KZV-A61)",
      "Super Cub 110 (38770-KZV-T03)",
      "Super Cub 110 (TH) (38770-K1M-T01)",
+     "Super Cub 110i / Dream (38770-K76-T62)",
      "Supra GTR 150",
      "Supra X 125 (38770-KYZ-T03)",
      "Supra X 125 Helm-In",
@@ -57828,11 +59484,17 @@
      "Vario 125 eSP (30400-K60R-B71)",
      "Vision 110",
      "Wave 110",
+     "Wave 110i (38770-K58-T81)",
      "Wave 110i / Revo (38770-K03-H01)",
      "Wave 110i / Revo (38770-KWW-643)",
+     "Wave 110i LED (38770-K58-TC2)",
+     "Wave 110i LED (38770-K58M-TC1-TH)",
+     "Wave 110i S3 (AFS110) (38770-KWW-601)",
      "Wave 125",
      "Wave 125i (AFS125) (38770-KYL-T01)",
      "Wave 125i / Supra X 125 (38770-K73-T32)",
+     "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+     "Wave 125i LED (38770-K73-T61)",
      "Winner 150",
      "X-ADV 750",
      "X-ADV 750 RC95 35 kW (38770-MKH-D42)",
@@ -57840,7 +59502,7 @@
      "Z125M",
      "Zoomer-X / BeAT (38770-K20-T01)"
     ],
-    "model_count": 205,
+    "model_count": 214,
     "profiles": [
      {
       "profile": "honda_pgmfi_research",
@@ -60056,7 +61718,7 @@
      {
       "profile": "honda_keihin_h8c_offline",
       "family": "Honda-Keihin-H8C",
-      "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL-* (56 KiB H8/300H, offline only)",
+      "display_name": "Honda Keihin H8C Small-Bike 38770-KPP/KYJ/KYT/KYL/KWW-* (56 KiB H8/300H, offline only)",
       "transport": "kline",
       "confidence": "inferred",
       "definitions": [],
@@ -60638,11 +62300,109 @@
     ]
    },
    {
+    "make": "Indian",
+    "brand": "indian",
+    "models": [
+     "Springfield (Thunder Stroke 111)"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "indian_springfield_j1939_research",
+      "family": "Indian Springfield J1939 CAN (research)",
+      "display_name": "Indian Thunder Stroke 111 J1939 CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "indian_springfield_j1939_research",
+         "region": "flash",
+         "contract_sha256": "397c3de5172514e6561cafddd9223d49c418498681ecdb6f408ca56e27ca4b67",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Indian Springfield J1939 CAN (research)",
+      "profile": "indian_springfield_j1939_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
+   },
+   {
     "make": "KTM",
     "brand": "ktm",
     "models": [
      "1190 RC8",
      "1190 RC8 R",
+     "1390 Super Duke R EVO",
      "250 EXC TPI",
      "250 XC-W TPI",
      "300 EXC TPI",
@@ -60654,7 +62414,7 @@
      "990 Super Duke / R",
      "990 Supermoto / SMT / SMR"
     ],
-    "model_count": 12,
+    "model_count": 13,
     "profiles": [
      {
       "profile": "kmsk16_kline_research",
@@ -60868,6 +62628,75 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "ktm_1390_can_research",
+      "family": "KTM 1390 Super Duke R EVO CAN (research)",
+      "display_name": "KTM 1390 Super Duke R EVO CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "ktm_1390_can_research",
+         "region": "flash",
+         "contract_sha256": "04dce83b1ea8758ba91df876c88cc67a40d20b89feda99d8515a8b93ad607183",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -60896,6 +62725,12 @@
      {
       "family": "KTM-Keihin-TuneECU",
       "profile": "ktm_keihin_offline",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "KTM 1390 Super Duke R EVO CAN (research)",
+      "profile": "ktm_1390_can_research",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
@@ -64191,6 +66026,103 @@
     "blocked_families": []
    },
    {
+    "make": "Sur-Ron",
+    "brand": "sur_ron",
+    "models": [
+     "Light Bee"
+    ],
+    "model_count": 1,
+    "profiles": [
+     {
+      "profile": "surron_light_bee_rs485_research",
+      "family": "Sur-Ron Light Bee Greenway LP008 RS485 (research)",
+      "display_name": "Sur-Ron Light Bee BMS RS485 (offline capture decode)",
+      "transport": "none",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "surron_light_bee_rs485_research",
+         "region": "flash",
+         "contract_sha256": "350d01fef43a5ecd4129b138f2b3c19805296dafd7dd332f81534f31649c4bc3",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Sur-Ron Light Bee Greenway LP008 RS485 (research)",
+      "profile": "surron_light_bee_rs485_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
+   },
+   {
     "make": "Suzuki",
     "brand": "suzuki",
     "models": [
@@ -65102,10 +67034,11 @@
      "TT600",
      "Thruxton 900 (EFI)",
      "Tiger 1050",
+     "Tiger 1200 (Gen 3)",
      "Tiger 800 / XC",
      "Tiger 955i"
     ],
-    "model_count": 17,
+    "model_count": 18,
     "profiles": [
      {
       "profile": "triumph_bonneville_865_2009",
@@ -65784,6 +67717,7 @@
      "NMAX 155",
      "NMAX NEW",
      "Tracer 700",
+     "Tracer 9 (RN70)",
      "Tracer 900 GT",
      "WR 155",
      "XMAX",
@@ -65792,9 +67726,10 @@
      "XSR900",
      "YZF-R1",
      "YZF-R15",
-     "YZF-R6"
+     "YZF-R6",
+     "YZF-R9"
     ],
-    "model_count": 23,
+    "model_count": 25,
     "profiles": [
      {
       "profile": "yamaha_kline_research",
@@ -65959,6 +67894,144 @@
        "status": "missing",
        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
       }
+     },
+     {
+      "profile": "yamaha_cp3_can_research",
+      "family": "Yamaha Tracer 9 / CP3 CAN (research)",
+      "display_name": "Yamaha Tracer 9 / CP3 2021-2024 CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "yamaha_cp3_can_research",
+         "region": "flash",
+         "contract_sha256": "70ce7adbb38b861c80e05dd1b541394339630c0972d303ae19b83664a664a0c5",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "yamaha_r9_can_research",
+      "family": "Yamaha YZF-R9 2026 CAN (research)",
+      "display_name": "Yamaha YZF-R9 2026 CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "yamaha_r9_can_research",
+         "region": "flash",
+         "contract_sha256": "5f3f305104b97f2390fa5822f2a2c010b7ae143189699b84d2060d85f289f462",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
      }
     ],
     "unmapped": false,
@@ -65981,12 +68054,197 @@
       "profile": "yamaha_denso_rh850_offline",
       "stage": "definition",
       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Yamaha Tracer 9 / CP3 CAN (research)",
+      "profile": "yamaha_cp3_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Yamaha YZF-R9 2026 CAN (research)",
+      "profile": "yamaha_r9_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     }
+    ]
+   },
+   {
+    "make": "Zero Motorcycles",
+    "brand": "zero_motorcycles",
+    "models": [
+     "S / DS / FX (11-bit CAN)",
+     "SR / SR-F (29-bit battery CAN)"
+    ],
+    "model_count": 2,
+    "profiles": [
+     {
+      "profile": "zero_can_research",
+      "family": "Zero Motorcycles 11-bit CAN (research)",
+      "display_name": "Zero Motorcycles 11-bit CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "zero_can_research",
+         "region": "flash",
+         "contract_sha256": "2fa0bdd2588ef5bbd80bf5f370b41644ab23861fb09aa53ef6f74eb668944d79",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Passive research decode profile only; no ECU memory access or flashing."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     },
+     {
+      "profile": "zero_sr_battery_can_research",
+      "family": "Zero SR/SR-F battery & ESC CAN (research)",
+      "display_name": "Zero SR battery CAN (candidate broadcast decode)",
+      "transport": "can",
+      "confidence": "unknown",
+      "definitions": [],
+      "stages": [
+       {
+        "stage": "definition",
+        "status": "missing",
+        "definitions": 0,
+        "files": [],
+        "research_only": 0,
+        "authored": 0,
+        "authored_files": [],
+        "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+       },
+       {
+        "stage": "image",
+        "status": "file-only",
+        "read_supported": false,
+        "reason": "no memory read is admitted; an image must come from an external source and carries no workspace provenance"
+       },
+       {
+        "stage": "edit",
+        "status": "unavailable",
+        "authored_only": false,
+        "reason": "there is no definition to name a table with"
+       },
+       {
+        "stage": "checksum",
+        "status": "unavailable",
+        "families": [],
+        "reason": "no in-image checksum algorithm is implemented for this family, so an edited image cannot be checksum-certified here"
+       },
+       {
+        "stage": "flash",
+        "status": "blocked",
+        "write_supported": false,
+        "source_write_authorization": {
+         "basis": "not-authorized",
+         "eligible": false,
+         "ecu": "zero_sr_battery_can_research",
+         "region": "flash",
+         "contract_sha256": "7d873f863641b3032ed0cc47d9d7fab9a41373f0e164e07a8906ceae8525c1e6",
+         "engine_running_allowed": false,
+         "gob_hardware_tested": false,
+         "bench_test_required_for_authorization": false,
+         "source": null,
+         "reason": "No reviewed source authorization matches this ECU/region/wire contract.",
+         "limitations": [
+          "Exact ECU/image compatibility, backup and recovery remain operator responsibilities.",
+          "No engine-running map writes, hardware-tested claim or automatic recovery."
+         ]
+        },
+        "session_authorization_available": false,
+        "reason": "Broadcast only; no ECU memory access."
+       }
+      ],
+      "tunable_now": false,
+      "editable_offline": false,
+      "authored_definitions": [],
+      "first_blocker": {
+       "stage": "definition",
+       "status": "missing",
+       "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+      }
+     }
+    ],
+    "unmapped": false,
+    "tunable_now": false,
+    "startable": false,
+    "authored_only_families": [],
+    "editable_families": [],
+    "definition_families": [],
+    "models_named_by_a_definition": [],
+    "model_count_named_by_a_definition": 0,
+    "models_covered_by_applicability": [],
+    "ecu_families": null,
+    "blocked_families": [
+     {
+      "family": "Zero Motorcycles 11-bit CAN (research)",
+      "profile": "zero_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
+     },
+     {
+      "family": "Zero SR/SR-F battery & ESC CAN (research)",
+      "profile": "zero_sr_battery_can_research",
+      "stage": "definition",
+      "reason": "no calibration definition ships for this ECU family; author one from an attributable dump before any table can be named"
      }
     ]
    }
   ],
   "summary": {
-   "makes": 24,
+   "makes": 28,
    "tunable_offline": 14,
    "tunable_makes": [
     "Aprilia",
@@ -66027,9 +68285,9 @@
     "Vespa",
     "Yamaha"
    ],
-   "profiles": 79,
+   "profiles": 88,
    "with_definitions": 22,
-   "models_routed_to_an_editable_family": 434,
+   "models_routed_to_an_editable_family": 445,
    "models_named_by_a_definition": 55,
    "models_covered_by_applicability": 4,
    "flash_open": 0,
@@ -66635,14 +68893,14 @@
     "makes": [
      "Honda"
     ],
-    "label": "Honda Keihin Small-Bike H8/300H (56 KiB, 6 IDs)",
+    "label": "Honda Keihin Small-Bike H8/300H (56 KiB, 7 IDs)",
     "profiles": [
      "honda_keihin_h8c_offline"
     ],
     "format": "Raw 56 KiB Renesas H8/300H big-endian .bin (m16c-cal-tail-0xdfef / 0x7fef)",
     "checksum_family": "honda_keihin",
-    "editable_map_ids": 6,
-    "scope_summary": "6 verified 56 KiB H8/300H stock calibrations across 5 SW-IDs and 2 layouts (CBR150R KPP-602/N02/T03, CBR250R KYJ-922, Scoopy i KYT-901, Wave 125i KYL-T01): 29x22/25x22 fuel, ign_main (and ign_alt on non-CVT layouts; omitted on KYTA101), rev_limit_main",
+    "editable_map_ids": 7,
+    "scope_summary": "7 verified 56 KiB H8/300H stock calibrations across 6 SW-IDs and 2 layouts (CBR150R KPP-602/N02/T03, CBR250R KYJ-922, Scoopy i KYT-901, Wave 125i KYL-T01, Wave 110i S3 KWW-601): 29x22/26x18 fuel, ign_main (and ign_alt on non-CVT layouts; omitted on KYTA101), rev_limit_main",
     "cli": "python -m guzzionboard honda-keihin-h8c",
     "api": "POST /api/tools/honda-keihin-h8c",
     "doc": "docs/HONDA_KEIHIN_H8C.md",
@@ -66657,14 +68915,14 @@
     "makes": [
      "Honda"
     ],
-    "label": "Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 22 IDs)",
+    "label": "Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 30 IDs)",
     "profiles": [
      "honda_keihin_m16c_offline"
     ],
     "format": "Raw 48/64/96 KiB Renesas M16C/R8C little-endian .bin (8 KiB boot + cal-tail)",
     "checksum_family": "honda_keihin",
-    "editable_map_ids": 22,
-    "scope_summary": "22 verified 48/64/96 KiB M16C/R8C stock calibrations across 12 SW-IDs and 8 layouts (9x48K KWWM30B/30D/404, 9x64K K03S10A/203/301/K1MA101/K28J103/K45N101, 4x96K K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs",
+    "editable_map_ids": 30,
+    "scope_summary": "30 verified 48/64/96 KiB M16C/R8C stock calibrations across 15 SW-IDs and 8 layouts (9x48K KWWM30B/30D/404, 17x64K K03S10A/203/301/K1MA101/K28J103/K45N101/K58M101/K73K101/K76L102, 4x96K K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs",
     "cli": "python -m guzzionboard honda-keihin-m16c",
     "api": "POST /api/tools/honda-keihin-m16c",
     "doc": "docs/HONDA_KEIHIN_M16C.md",

@@ -4689,6 +4689,228 @@ class Api:
         except (ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
 
+    def post_tools_aracer_amx(self, body: dict) -> tuple[int, dict]:
+        """Offline aRacer RC X-series .amx/.asx inspect, verify, diff, preview, or build."""
+        from . import aracer_amx_tune as amxt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "table", "control_file", "scale_data", "key1", "key2"},
+            "verify": {"action", "path", "control_file", "scale_data", "key1", "key2"},
+            "diff": {"action", "path_a", "path_b", "control_file", "key1", "key2"},
+            "preview": {
+                "action", "path", "edits", "expected_source_sha256",
+                "control_file", "key1", "key2", "last_save_time",
+            },
+            "build": {
+                "action", "path", "edits", "expected_source_sha256",
+                "expected_output_sha256", "confirm",
+                "control_file", "key1", "key2", "last_save_time",
+            },
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown aracer-amx action {action!r}; "
+                    "expected inspect, verify, diff, preview, or build"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, amxt.inspect_aracer_amx(
+                    body.get("path"),
+                    table=body.get("table"),
+                    control_file=body.get("control_file"),
+                    scale_data=body.get("scale_data"),
+                    key1=body.get("key1"),
+                    key2=body.get("key2"),
+                )
+            if action == "verify":
+                return 200, amxt.verify_aracer_amx(
+                    body.get("path"),
+                    control_file=body.get("control_file"),
+                    scale_data=body.get("scale_data"),
+                    key1=body.get("key1"),
+                    key2=body.get("key2"),
+                )
+            if action == "diff":
+                return 200, amxt.diff_aracer_amx(
+                    body.get("path_a"),
+                    body.get("path_b"),
+                    control_file=body.get("control_file"),
+                    key1=body.get("key1"),
+                    key2=body.get("key2"),
+                )
+            if action == "preview":
+                meta, _ = amxt.preview_aracer_amx_build(
+                    body.get("path"),
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    control_file=body.get("control_file"),
+                    key1=body.get("key1"),
+                    key2=body.get("key2"),
+                    last_save_time=body.get("last_save_time"),
+                )
+                return 200, meta
+            return 200, amxt.export_aracer_amx_build(
+                body.get("path"),
+                body.get("edits"),
+                expected_source_sha256=body.get("expected_source_sha256", ""),
+                expected_output_sha256=body.get("expected_output_sha256", ""),
+                confirm=body.get("confirm", ""),
+                control_file=body.get("control_file"),
+                key1=body.get("key1"),
+                key2=body.get("key2"),
+                last_save_time=body.get("last_save_time"),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_fardriver_heb(self, body: dict) -> tuple[int, dict]:
+        """Offline FarDriver 696-byte .heb inspect, verify, diff, preview, or build."""
+        from . import fardriver_heb_tune as fdt
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "kind", "editable_only", "factory_path"},
+            "verify": {"action", "path", "factory_path"},
+            "diff": {"action", "path_a", "path_b"},
+            "preview": {
+                "action", "path", "edits", "expected_source_sha256",
+                "factory_path", "allow_untested_firmware",
+            },
+            "build": {
+                "action", "path", "edits", "expected_source_sha256",
+                "expected_output_sha256", "confirm",
+                "factory_path", "allow_untested_firmware",
+            },
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown fardriver-heb action {action!r}; "
+                    "expected inspect, verify, diff, preview, or build"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, fdt.inspect_fardriver_heb(
+                    body.get("path"),  # type: ignore[arg-type]
+                    kind=body.get("kind"),
+                    editable_only=body.get("editable_only", False),
+                    factory_path=body.get("factory_path"),
+                )
+            if action == "verify":
+                return 200, fdt.verify_fardriver_heb(
+                    body.get("path"),  # type: ignore[arg-type]
+                    factory_path=body.get("factory_path"),
+                )
+            if action == "diff":
+                return 200, fdt.diff_fardriver_heb(
+                    body.get("path_a"),  # type: ignore[arg-type]
+                    body.get("path_b"),  # type: ignore[arg-type]
+                )
+            if action == "preview":
+                meta, _ = fdt.preview_fardriver_heb_build(
+                    body.get("path"),  # type: ignore[arg-type]
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    factory_path=body.get("factory_path"),
+                    allow_untested_firmware=body.get("allow_untested_firmware", False),
+                )
+                return 200, meta
+            return 200, fdt.export_fardriver_heb_build(
+                body.get("path"),  # type: ignore[arg-type]
+                body.get("edits"),  # type: ignore[arg-type]
+                expected_source_sha256=body.get("expected_source_sha256", ""),
+                expected_output_sha256=body.get("expected_output_sha256", ""),
+                confirm=body.get("confirm", ""),
+                factory_path=body.get("factory_path"),
+                allow_untested_firmware=body.get("allow_untested_firmware", False),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_votol_ini(self, body: dict) -> tuple[int, dict]:
+        """Offline VOTOL EM 119-line .ini inspect, verify, diff, preview, or build."""
+        from . import votol_ini_tune as vit
+
+        if not isinstance(body, dict):
+            return 400, {"error": "JSON object body required"}
+        action = body.get("action")
+        allowed_by_action = {
+            "inspect": {"action", "path", "group", "editable_only", "include_ports", "factory_path"},
+            "verify": {"action", "path", "factory_path"},
+            "diff": {"action", "path_a", "path_b"},
+            "preview": {
+                "action", "path", "edits", "expected_source_sha256", "factory_path",
+            },
+            "build": {
+                "action", "path", "edits", "expected_source_sha256",
+                "expected_output_sha256", "confirm", "factory_path",
+            },
+        }
+        allowed = allowed_by_action.get(action) if isinstance(action, str) else None
+        if allowed is None:
+            return 400, {
+                "error": (
+                    f"Unknown votol-ini action {action!r}; "
+                    "expected inspect, verify, diff, preview, or build"
+                )
+            }
+        extra = set(body) - allowed
+        if extra:
+            return 400, {"error": f"Unknown fields for {action}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, vit.inspect_votol_ini(
+                    body.get("path"),  # type: ignore[arg-type]
+                    group=body.get("group"),
+                    editable_only=body.get("editable_only", False),
+                    include_ports=body.get("include_ports", False),
+                    factory_path=body.get("factory_path"),
+                )
+            if action == "verify":
+                return 200, vit.verify_votol_ini(
+                    body.get("path"),  # type: ignore[arg-type]
+                    factory_path=body.get("factory_path"),
+                )
+            if action == "diff":
+                return 200, vit.diff_votol_ini(
+                    body.get("path_a"),  # type: ignore[arg-type]
+                    body.get("path_b"),  # type: ignore[arg-type]
+                )
+            if action == "preview":
+                meta, _ = vit.preview_votol_ini_build(
+                    body.get("path"),  # type: ignore[arg-type]
+                    body.get("edits", []),
+                    expected_source_sha256=body.get("expected_source_sha256"),
+                    factory_path=body.get("factory_path"),
+                )
+                return 200, meta
+            return 200, vit.export_votol_ini_build(
+                body.get("path"),  # type: ignore[arg-type]
+                body.get("edits"),  # type: ignore[arg-type]
+                expected_source_sha256=body.get("expected_source_sha256", ""),
+                expected_output_sha256=body.get("expected_output_sha256", ""),
+                confirm=body.get("confirm", ""),
+                factory_path=body.get("factory_path"),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
     def post_tools_walbro_hex(self, body: dict) -> tuple[int, dict]:
         """Offline inspect, verify, preview, build, or XDF export for Walbro ECUA-1 .hex."""
         from . import walbro_tuneecu_tune as wtt
@@ -5313,6 +5535,9 @@ ROUTES_POST = {
     "/api/tools/ktm-hex": "post_tools_ktm_hex",
     "/api/tools/sagem-hex": "post_tools_sagem_hex",
     "/api/tools/delphi-mt05": "post_tools_delphi_mt05",
+    "/api/tools/aracer-amx": "post_tools_aracer_amx",
+    "/api/tools/fardriver-heb": "post_tools_fardriver_heb",
+    "/api/tools/votol-ini": "post_tools_votol_ini",
     "/api/tools/walbro-hex": "post_tools_walbro_hex",
     "/api/tools/rusefi-read": "post_tools_rusefi_read",
     "/api/tools/yamaha-mt03-listen": "post_tools_yamaha_mt03_listen",

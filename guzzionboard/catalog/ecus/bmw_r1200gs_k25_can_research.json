@@ -1,0 +1,36 @@
+{
+  "id": "bmw_r1200gs_k25_can_research",
+  "family": "BMW R 1200 GS K25 CAN (research)",
+  "display_name": "BMW R 1200 GS K25 / K255 CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2004-2012 (K25; 2010 source-observed)",
+  "notes": "Offline passive decoder (guzzionboard/bmw_r1200gs_k25_can.py, decoder key bmw_r1200gs_k25_can) for 8 11-bit 500 kbit/s DLC-8 broadcast IDs (0x10C, 0x130, 0x294, 0x2A8, 0x2BC, 0x2D0, 0x32F, 0x3FF) on the BMW R 1200 GS K25 (BMSK/ZFE/ABS/RDC/cluster). Cleanly reimplemented from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense, LICENSES/RealDash-Extras-Unlicense.txt) and cross-checked against 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, LICENSES/BMW-GS-CAN-Sniffer-MIT.txt, 2010 K25). Note: BMW-GS-CAN-Sniffer attributes odometer to 0x3F8 while RealDash-extras decodes 0x3FF b5-7; some bikes expose CAN on the cluster/ZFE/alarm harness rather than the 10-pin diagnostic socket; K255 Adventure may differ in fuel scaling and options. Passive decode only; hardware_tested=false.",
+  "session": {
+    "protocol": "bmw-r1200gs-k25-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no BMW diagnostic session or memory protocol is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/janimm/RealDash-extras/tree/cedfdf491b53 (Unlicense; LICENSES/RealDash-Extras-Unlicense.txt)",
+    "https://github.com/4G-Gregg/BMW-GS-CAN-Sniffer/tree/6d402668f95d (MIT; LICENSES/BMW-GS-CAN-Sniffer-MIT.txt)",
+    "https://github.com/zooo00/esp32-CAN/tree/8d6eb6da0b47 (MIT; bus/harness notes)"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

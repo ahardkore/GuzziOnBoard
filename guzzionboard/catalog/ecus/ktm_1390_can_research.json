@@ -1,0 +1,35 @@
+{
+  "id": "ktm_1390_can_research",
+  "family": "KTM 1390 Super Duke R EVO CAN (research)",
+  "display_name": "KTM 1390 Super Duke R EVO CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2024+ (single source-observed motorcycle)",
+  "notes": "Offline passive decoder (guzzionboard/ktm_1390_can.py, decoder key ktm_1390_can) for 8 11-bit DLC-8 broadcast IDs (0x120, 0x129, 0x12A, 0x140, 0x290, 0x4EA, 0x550, 0x5D1) on the 2024+ KTM 1390 Super Duke R EVO. Cleanly reimplemented from sruon/ktm-1390-can@c5cdfefc929d (MIT, LICENSES/KTM-1390-CAN-MIT.txt) and verified directly against its raw candump logs (none bundled): resolves MSB-0 bit numbering (1 << (7 - k)), uses 0x129 for gear/clutch (upstream README had a 0x128 typo while clutch.log toggles 0x129 D[0] 0x00/0x08), and reads slip adjuster as (0x12A D[3] >> 2) & 0x0F. Rolling checksum bytes are not verified. Passive decode only; hardware_tested=false.",
+  "session": {
+    "protocol": "ktm-1390-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no diagnostic session or memory access is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/sruon/ktm-1390-can/tree/c5cdfefc929d (MIT, 2025-02-04; LICENSES/KTM-1390-CAN-MIT.txt)",
+    "docs/audits/2026-12-16-missing-bikes-research.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

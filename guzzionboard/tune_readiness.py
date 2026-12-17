@@ -56,11 +56,13 @@ MAKE_PROFILE = {
     "BMW Motorrad": "mbc1",
     "CFMoto": "cfmoto_bosch_mse6_offline",
     "Ducati": "5am",
+    "Energica": "energica_eva_can_research",
     "GasGas": "15p",
     "Gilera": "5am",
     "Harley-Davidson": "harley_delphi_can_uds",
     "Honda": "honda_pgmfi_research",
     "Husqvarna": "mbc1",
+    "Indian": "indian_springfield_j1939_research",
     "Kawasaki": "kawasaki_versys650_2012",
     "KTM": "kmsk16_kline_research",
     "Malaguti": "miug3",
@@ -70,6 +72,7 @@ MAKE_PROFILE = {
     "Piaggio": "miug3",
     "Royal Enfield": "generic_obd_can_11bit",
     "Scomadi": "miug3",
+    "Sur-Ron": "surron_light_bee_rs485_research",
     "Suzuki": "suzuki_gsxr1000_2004",
     "Triumph": "triumph_bonneville_865_2009",
     # Vespa's own small-block models split across two families: GTS/GTV/LX/S and
@@ -77,11 +80,13 @@ MAKE_PROFILE = {
     # archive attributes "IAW MIUG Vespa GTS300" files to the Vespa brand.
     "Vespa": "miug3",
     "Yamaha": "yamaha_kline_research",
+    "Zero Motorcycles": "zero_can_research",
 }
 
 MAKE_ALTERNATE_PROFILES = {
     "Aprilia": ("7sm", "miug3", "15p", "sagem_mc_offline"),
     "Benelli": ("sagem_mc_offline",),
+    "BMW Motorrad": ("bmw_r1200gs_k25_can_research",),
     "CFMoto": ("cfmoto_450mt_can_research",),
     "Ducati": ("59m", "15m", "16m"),
     "GasGas": ("continental_m3c_tpi_offline",),
@@ -116,7 +121,7 @@ MAKE_ALTERNATE_PROFILES = {
         "kawasaki_ninja7_hybrid", "kawasaki_z650_2023_2026",
         "kawasaki_zx6r_636_2024_2026",
     ),
-    "KTM": ("continental_m3c_tpi_offline", "ktm_keihin_offline"),
+    "KTM": ("continental_m3c_tpi_offline", "ktm_keihin_offline", "ktm_1390_can_research"),
     "Suzuki": (
         "suzuki_sv650_2003", "suzuki_sv650ak7_2007", "suzuki_dl650_2017_research",
         "suzuki_gsxr600_2011", "suzuki_sds_generic_research",
@@ -128,7 +133,8 @@ MAKE_ALTERNATE_PROFILES = {
         "triumph_can_research", "triumph_daytona_675_2012",
         "triumph_keihin_offline", "sagem_mc_offline",
     ),
-    "Yamaha": ("yamaha_denso_rh850_offline",),
+    "Yamaha": ("yamaha_denso_rh850_offline", "yamaha_cp3_can_research", "yamaha_r9_can_research"),
+    "Zero Motorcycles": ("zero_sr_battery_can_research",),
 }
 
 #: Catalog profile -> the family id an in-image-checksum verdict is recorded
@@ -2370,16 +2376,17 @@ def readiness_report() -> dict[str, Any]:
                 "kind": "container",
                 "make": "Honda",
                 "makes": ["Honda"],
-                "label": "Honda Keihin Small-Bike H8/300H (56 KiB, 6 IDs)",
+                "label": "Honda Keihin Small-Bike H8/300H (56 KiB, 7 IDs)",
                 "profiles": ["honda_keihin_h8c_offline"],
                 "format": "Raw 56 KiB Renesas H8/300H big-endian .bin (m16c-cal-tail-0xdfef / 0x7fef)",
                 "checksum_family": "honda_keihin",
-                "editable_map_ids": 6,
+                "editable_map_ids": 7,
                 "scope_summary": (
-                    "6 verified 56 KiB H8/300H stock calibrations across 5 SW-IDs and "
+                    "7 verified 56 KiB H8/300H stock calibrations across 6 SW-IDs and "
                     "2 layouts (CBR150R KPP-602/N02/T03, CBR250R KYJ-922, Scoopy i "
-                    "KYT-901, Wave 125i KYL-T01): 29x22/25x22 fuel, ign_main (and "
-                    "ign_alt on non-CVT layouts; omitted on KYTA101), rev_limit_main"
+                    "KYT-901, Wave 125i KYL-T01, Wave 110i S3 KWW-601): 29x22/26x18 "
+                    "fuel, ign_main (and ign_alt on non-CVT layouts; omitted on "
+                    "KYTA101), rev_limit_main"
                 ),
                 "cli": "python -m guzzionboard honda-keihin-h8c",
                 "api": "POST /api/tools/honda-keihin-h8c",
@@ -2398,16 +2405,16 @@ def readiness_report() -> dict[str, Any]:
                 "kind": "container",
                 "make": "Honda",
                 "makes": ["Honda"],
-                "label": "Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 22 IDs)",
+                "label": "Honda Keihin Small-Bike M16C/R8C (48/64/96 KiB, 30 IDs)",
                 "profiles": ["honda_keihin_m16c_offline"],
                 "format": "Raw 48/64/96 KiB Renesas M16C/R8C little-endian .bin (8 KiB boot + cal-tail)",
                 "checksum_family": "honda_keihin",
-                "editable_map_ids": 22,
+                "editable_map_ids": 30,
                 "scope_summary": (
-                    "22 verified 48/64/96 KiB M16C/R8C stock calibrations across 12 "
-                    "SW-IDs and 8 layouts (9x48K KWWM30B/30D/404, 9x64K "
-                    "K03S10A/203/301/K1MA101/K28J103/K45N101, 4x96K "
-                    "K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs"
+                    "30 verified 48/64/96 KiB M16C/R8C stock calibrations across 15 "
+                    "SW-IDs and 8 layouts (9x48K KWWM30B/30D/404, 17x64K "
+                    "K03S10A/203/301/K1MA101/K28J103/K45N101/K58M101/K73K101/K76L102, "
+                    "4x96K K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs"
                 ),
                 "cli": "python -m guzzionboard honda-keihin-m16c",
                 "api": "POST /api/tools/honda-keihin-m16c",

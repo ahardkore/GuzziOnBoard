@@ -31,7 +31,16 @@ def _make_synthetic(
     rev = next(r for r in h8c.REVISIONS if r.code_rev == code_rev)
     buf = bytearray(b"\x00" * h8c.FLASH_SIZE)
     if rev.active_end < h8c.FLASH_SIZE:
-        buf[rev.active_end:] = b"\xff" * (h8c.FLASH_SIZE - rev.active_end)
+        erased_end = rev.aux_boot_span[0] if rev.aux_boot_span is not None else h8c.FLASH_SIZE
+        buf[rev.active_end:erased_end] = b"\xff" * (erased_end - rev.active_end)
+    if rev.aux_boot_flag_offset is not None:
+        buf[rev.aux_boot_flag_offset] = 0xFF
+    if rev.aux_boot_span is not None:
+        aux_lo, aux_hi = rev.aux_boot_span
+        buf[aux_lo:aux_hi] = b"\xff" * (aux_hi - aux_lo)
+        buf[aux_lo : aux_lo + 4] = b"\xa8\x06\x54\x70"
+        buf[aux_hi - 1] = 0
+        buf[aux_hi - 1] = (-sum(buf[aux_lo:aux_hi])) & 0xFF
     if rev.unused_ff_span is not None:
         lo, hi = rev.unused_ff_span
         buf[lo:hi] = b"\xff" * (hi - lo)
@@ -61,8 +70,8 @@ def _make_synthetic(
 
 
 def test_registry_invariants_and_disjoint_spans():
-    assert len(h8c.REVISIONS) == 5
-    assert len(h8c.PROFILES) == 6
+    assert len(h8c.REVISIONS) == 6
+    assert len(h8c.PROFILES) == 7
     for rev in h8c.REVISIONS:
         cw_used: set[int] = set()
         for off, _ in rev.code_words:
@@ -83,7 +92,7 @@ def test_registry_invariants_and_disjoint_spans():
 
 @pytest.mark.parametrize("code_rev,exp_maps,exp_tbl", [
     ("kpps101", 5, 4), ("kppp206", 5, 4), ("kyja203", 5, 4),
-    ("kyta101", 4, 3), ("kylg102", 5, 4),
+    ("kyta101", 4, 3), ("kylg102", 5, 4), ("kwwa101", 5, 4),
 ])
 def test_all_revisions_verify_edit_and_xdf(code_rev: str, exp_maps: int, exp_tbl: int):
     raw = _make_synthetic(code_rev)
@@ -127,6 +136,16 @@ def test_fail_closed_and_bounds():
     kyl = bytearray(_make_synthetic("kylg102"))
     kyl[0x8000] = 0x00
     assert not h8c.verify_image(bytes(kyl)).layout_ok
+
+    kww = _make_synthetic("kwwa101", rev_rpm=(9800, 10000))
+    bad_aux = bytearray(kww)
+    bad_aux[0xD500] ^= 1
+    ra = h8c.verify_image(bytes(bad_aux))
+    assert not ra.ok and not ra.boot_ok and not ra.repairable
+    bad_flag = bytearray(kww)
+    bad_flag[0x07FD] = 0x00
+    bad_flag[0x07FF] = (-sum(bad_flag[:0x07FF])) & 0xFF
+    assert not h8c.verify_image(bytes(bad_flag)).layout_ok
 
     stale = bytearray(raw)
     stale[0xDFEF] ^= 0x11

@@ -438,13 +438,19 @@ def test_every_offered_decoder_dispatches_and_every_decoder_is_offered():
     }
     required_event = {"timestamp", "id", "direction", "raw", "values"}
     sample_lines = {
+        "bmw_r1200gs_k25_can": "1.0 R11 10C 00 00 00 00 00 00 00 00\n",
         "cfmoto_450mt_can": "1.0 R11 110 00 00 00 00 00 00 00 00\n",
         "ducati_panigale_mitsubishi": "1.0 R11 100 00 00 00 00 00 00 00 00\n",
+        "energica_bms_can": "1.0 R11 200 1E 2B 62 21 0C E4 FF 9C\n",
         "harley_hdlan_community": "1.0 R11 1F0 00 00 00 00 00 00 00 00\n",
+        "indian_springfield_can": "1.0 R29 18F00400 00 00 00 40 1F 00 00 84\n",
         "kawasaki_kds3_can": "1.0 R11 100 1B 58 00 00 00 00\n",
+        "ktm_1390_can": "1.0 R11 120 0B 71 08 08 87 00 00 85\n",
         "ktm_690_can": "1.0 R11 120 1B 58 00 00 00 00 00 00\n",
         "triumph_can": "1.0 R11 540 00 00 00 00 00 00 00 00\n",
+        "yamaha_cp3_can": "1.0 R11 268 00 01 00 00 08 00\n",
         "yamaha_r9_2026": "1.0 R11 27C 00 00 00 00 00 00 00\n",
+        "zero_can": "1.0 R11 281 00 00 00 00 10 27 00 00\n",
         "zero_sr_battery_can": "1.0 R29 0B57ED14 00 00 00 00 00 00 00 00\n",
     }
     for key, module_name in OFFLINE_DECODERS.items():

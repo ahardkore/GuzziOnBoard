@@ -1,8 +1,8 @@
 # Honda Keihin M16C/R8C Small-Bike (48 / 64 / 96 KiB, offline only)
 
 Clean-room offline verifier, inspector, bounded calibration editor, and TunerPro
-1.60 XDF exporter for **22 verified external** little-endian **Renesas
-M16C/R8C** stock readouts across **12 SW-IDs** and **3 flash sizes**:
+1.60 XDF exporter for **30 verified external** little-endian **Renesas
+M16C/R8C** stock readouts across **15 SW-IDs** and **3 flash sizes**:
 
 - **Profile ID:** `honda_keihin_m16c_offline` (`guzzionboard/catalog/ecus/honda_keihin_m16c_offline.json`)
 - **CLI:** `python -m guzzionboard honda-keihin-m16c {inspect|verify|build|export-xdf}`
@@ -25,22 +25,35 @@ fault `0xC300`/`0xC302`), with boot bypass byte at CPU `0xFFD6` (`== 0x00`):
 - **96 KiB (`98304` B, CPU base `+0x8000`):** boot `[0x6000, 0x8000)`, bypass
   `@0x7FD6`, SW-ID `@0x0001..0x0009`, app checksum `@0x0000` (`m16c-cal-header-0x0000`).
 
-## 2. Verified calibrations (22 bins, 12 SW-IDs)
+## 2. Verified calibrations (30 bins, 15 SW-IDs)
 
-| Size | SW-ID | Grid | RPM unit | MAP | Part numbers (22 bins) |
+| Size | SW-ID | Grid | RPM unit | MAP | Part numbers (30 bins) |
 | --- | --- | --- | --- | --- | --- |
 | 48K | `KWWM30B` | `29x25` | Q16 | No | `38770-KVB-S53` (Click/Vario 110) |
 | 48K | `KWWM30D` | `29x25` | Q16 | No | `38770-KZV-T03` (Super Cub 110), `38770-KYZ-T03` (Supra X 125), `38770-KWW-643` (Wave 110i) |
 | 48K | `KWWM404` | `29x25` | Q16 | No | `38770-K26-911/931` (MSX125/Grom), `38770-K16-901/H01` (Scoopy i), `38770-KZL-C03` (Spacy/BeAT FI) |
-| 64K | `K03S10A` | `29x25` | Q16 | No | `38770-K16-B61` (Scoopy i), `38770-K03-H01` (Wave 110i), `38770-K20-T01` (Zoomer-X) |
-| 64K | `K03S203` | `29x25` | Q16 | No | `38770-K26-B13` (Grom SF), `38770-K73-T32` (Wave 125i / Supra X 125) |
-| 64K | `K03S301` | `29x25` | Q16 | No | `38770-K26-C31` (Grom SF, +`ign_tps_fail`) |
+| 64K | `K03S10A` | `29x25` | Q16 | No | `38770-K16-B61` (Scoopy i), `38770-K03-H01` (Wave 110i), `38770-K20-T01` (Zoomer-X), `38770-KYZ-T41` (Wave 125i), `38770-KZV-A61` (Super Cub 110) |
+| 64K | `K03S203` | `29x25` | Q16 | No | `38770-K26-B13` (Grom SF), `38770-K73-T32` (Wave 125i / Supra X 125), `38770-K26-B02` (Grom SF) |
+| 64K | `K03S301` | `29x25` | Q16 | No | `38770-K26-C31` (Grom SF), `38770-K58-T81` (Wave 110i) (+`ign_tps_fail`) |
 | 64K | `K1MA101` | `29x29` | Q16 | No | `38770-K1M-T01` (Super Cub 110 TH; non-strict TPS tail `743x4`) |
 | 64K | `K28J103` | `29x29` | Direct | Yes | `38770-KYK-D12` (CRF110F; 5 ign maps) |
 | 64K | `K45N101` | `29x29` | Direct | Yes | `38770-K45-TA1` (CBR150R K45; 5 ign maps) |
+| 64K | `K58M101` | `29x29` | Q16 | No | `38770-K58M-TC1-TH`, `38770-K58-TC2` (Wave 110i LED; +`ign_tps_fail`) |
+| 64K | `K73K101` | `29x29` | Q16 | No | `38770-K73-T61` (Wave 125i LED; +`ign_tps_fail`) |
+| 64K | `K76L102` | `29x25` | Q16 | No | `38770-K76-T62` (Super Cub 110i / Dream; +`ign_tps_fail`) |
 | 96K | `K0FA103` | `29x29` | Q16 | No | `38770-K0F-A01/T01` (Monkey 125; +`fuel_tps_fail`) |
 | 96K | `K26P102` | `29x25` | Q16 | No | `38770-K26-G01` (Grom JC92; +`fuel_tps_fail`) |
 | 96K | `K94A102` | `29x29` | Direct | Yes | `38770-K94-T02` (CB150R ExMotion; 5 ign + `fuel_tps_fail`) |
+
+The 8 additional 64 KiB bins (`KYZ-T41`, `KZV-A61`, `K26-B02`, `K58-T81`,
+`K58M-TC1-TH`, `K58-TC2`, `K73-T61`, `K76-T62`) were verified externally
+against `sirisakboy/file@185ce183` (no license declared; consulted under the
+standing policy in [EXTERNAL_MOTORCYCLE_RESEARCH.md](EXTERNAL_MOTORCYCLE_RESEARCH.md);
+none bundled). Candidate dumps with non-zero `sum8` (including `K2EA103`
+`38770-K2E-T02`, `X58M101` `38770-K2J-T01`, `s1MA101` `38770-K2J-T01-003`,
+`K15M101`, and stale copies of `K76-T62`, `KYZ-T41`, `K58-T81`, `K26-901`, and
+`K45N101` 2019) are refused until a clean unmodified `sum8 == 0` readout is
+available.
 
 ## 3. Anchors, inline rev limiters & exclusions
 

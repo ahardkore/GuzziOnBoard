@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GuzziOnBoard — motorcycle workshop workstation</title>
 <link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🏍️</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='7' fill='%2320c997'/%3E%3Ctext x='18' y='24' text-anchor='middle' font-family='ui-monospace,monospace' font-weight='800' font-size='15' fill='%23062118'%3EGO%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 
@@ -188,7 +188,7 @@
         </label>
         <div class="menu-sep" role="separator"></div>
         <button type="button" class="menu-item primary" id="openPreferencesBtn" role="menuitem">
-          <span>&#9881; Preferences&hellip;</span><kbd>Ctrl+,</kbd>
+          <span class="menu-item-label"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></svg> Preferences&hellip;</span><kbd>Ctrl+,</kbd>
         </button>
       </div>
     </div>
@@ -251,7 +251,7 @@
 
   <div class="menubar-right">
     <button type="button" class="menubar-chip" id="menubarHelpSearchBtn" title="Search every tool, ECU, protocol, checksum &amp; guide (Ctrl+K)">
-      <span>&#128269; Search &amp; Help <kbd class="menubar-kbd">Ctrl+K</kbd></span>
+      <svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><span>Search &amp; Help</span><kbd class="menubar-kbd">Ctrl+K</kbd>
     </button>
     <button type="button" class="menubar-chip" id="menubarPresetSummary" title="Open Save &amp; Load Location Presets in Preferences">
       <span id="menubarPresetText">Save: Default Exports &middot; Load: ECU Images</span>
@@ -305,14 +305,14 @@
   <div class="ribbon-controls">
     <button type="button" class="btn small ribbon-poll-btn" id="ribbonPollBtn" disabled title="Start or stop live ECU telemetry polling"><span class="poll-glyph" aria-hidden="true"></span><span id="ribbonPollLabel">Poll</span></button>
     <label class="unit-pick" title="Celsius is what the ECU sends; Fahrenheit is converted for display only">
-      <span>Temp</span>
-      <select id="tempUnit">
+      <span class="sr-only">Temperature unit</span>
+      <select id="tempUnit" aria-label="Temperature unit">
         <option value="C">&deg;C</option>
         <option value="F">&deg;F</option>
       </select>
     </label>
     <label class="unit-pick" title="Adjust interface spacing; no diagnostic settings are changed">
-      <span>Layout</span><select id="layoutDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+      <span class="sr-only">Layout density</span><select id="layoutDensity" aria-label="Layout density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
     </label>
     <button class="btn small" id="printBtn" title="Print this view or save it as PDF">Print / PDF</button>
   </div>
@@ -343,35 +343,35 @@
   <nav aria-label="Workstation sections" id="explorerNav">
     <div class="nav-group">
       <span class="nav-label">01 &middot; Vehicle &amp; Link</span>
-      <button class="nav active" data-view="garage"><i>▣</i> Garage</button>
-      <button class="nav" data-view="overview"><i>◉</i> Overview</button>
-      <button class="nav" data-view="equipment"><i>⌁</i> Equipment guide</button>
+      <button class="nav active" data-view="garage"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="1.8"/><rect x="5.3" y="5.3" width="5.4" height="5.4" rx=".8"/></svg> Garage</button>
+      <button class="nav" data-view="overview"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg> Overview</button>
+      <button class="nav" data-view="equipment"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h3.2l2-4 2.2 8 1.6-4H14"/></svg> Equipment guide</button>
     </div>
     <div class="nav-group">
       <span class="nav-label">02 &middot; Dash &amp; Logs</span>
-      <button class="nav" data-view="live"><i>∿</i> Live data</button>
-      <button class="nav" data-view="sessions"><i>▤</i> Sessions</button>
-      <button class="nav" data-view="simulator"><i>🧪</i> Simulated bike</button>
+      <button class="nav" data-view="live"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 10c1.6-5.5 3.2-5.5 4.8 0s3.2 5.5 4.8 0 1.8-3 2.8-2"/></svg> Live data</button>
+      <button class="nav" data-view="sessions"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="2.5" width="11.6" height="11" rx="1.5"/><path d="M4.8 6h6.4M4.8 8.6h6.4M4.8 11.2h4"/></svg> Sessions</button>
+      <button class="nav" data-view="simulator"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.2h4M6.8 2.2v4.1L3.3 12.2a1.2 1.2 0 0 0 1 1.8h7.4a1.2 1.2 0 0 0 1-1.8L9.2 6.3V2.2"/><path d="M5 10h6"/></svg> Simulated bike</button>
     </div>
     <div class="nav-group">
       <span class="nav-label">03 &middot; Calibration &amp; ROM</span>
-      <button class="nav" data-view="firmware"><i>▥</i> ECU memory</button>
+      <button class="nav" data-view="firmware"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6 1.8v2.2M10 1.8v2.2M6 12v2.2M10 12v2.2M1.8 6H4M1.8 10H4M12 6h2.2M12 10h2.2"/></svg> ECU memory</button>
     </div>
     <div class="nav-group">
       <span class="nav-label">04 &middot; Diagnostics &amp; I/O</span>
-      <button class="nav" data-view="faults"><i>⚠</i> Fault codes <b id="faultBadge" class="badge hidden">0</b></button>
-      <button class="nav" data-view="procedures"><i>✓</i> Guided tests</button>
-      <button class="nav" data-view="service"><i>⚙</i> Service actions</button>
+      <button class="nav" data-view="faults"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.4v3.2M8 11.3h.01"/></svg> Fault codes <b id="faultBadge" class="badge hidden">0</b></button>
+      <button class="nav" data-view="procedures"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m5.5 8.1 1.7 1.7 3.3-3.5"/></svg> Guided tests</button>
+      <button class="nav" data-view="service"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.9v1.5M8 12.6v1.5M1.9 8h1.5M12.6 8h1.5M3.7 3.7l1.1 1.1M11.2 11.2l1.1 1.1M12.3 3.7l-1.1 1.1M4.8 11.2l-1.1 1.1"/></svg> Service actions</button>
     </div>
     <div class="nav-group">
       <span class="nav-label">05 &middot; Bench &amp; Reports</span>
-      <button class="nav" data-view="tools"><i>🧰</i> Tools</button>
-      <button class="nav" data-view="discovery"><i>🔍</i> Discovery</button>
-      <button class="nav" data-view="report"><i>⎙</i> Report</button>
+      <button class="nav" data-view="tools"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.4 2.7a3 3 0 0 0-3.6 3.9L2.9 10.5a1.3 1.3 0 0 0 1.8 1.8l3.9-3.9a3 3 0 0 0 4.5-3.4l-1.8 1.8-1.5-1.5 1.8-1.8c-.3-.4-.7-.6-1.2-.8Z"/></svg> Tools</button>
+      <button class="nav" data-view="discovery"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.1" cy="7.1" r="4.5"/><path d="m10.6 10.6 3.2 3.2"/></svg> Discovery</button>
+      <button class="nav" data-view="report"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.2 5.5V2.5h7.6v3"/><rect x="2.2" y="5.5" width="11.6" height="5.5" rx="1.2"/><path d="M4.6 9.5h6.8v4H4.6z"/></svg> Report</button>
     </div>
     <div class="nav-group">
       <span class="nav-label">06 &middot; Help &amp; Reference</span>
-      <button class="nav" data-view="help"><i>?</i> Help &amp; guides</button>
+      <button class="nav" data-view="help"><svg class="ui-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6.4 6.2a1.7 1.7 0 0 1 3.1.9c0 1.1-1.5 1.4-1.5 2.4M8 11.6h.01"/></svg> Help &amp; guides</button>
     </div>
   </nav>
 
@@ -415,45 +415,45 @@
     <div class="flow-intro"><span class="flow-step">Equipment guide</span><span>Start with the bike’s ECU and protocol, then choose the matching interface and harness.</span></div>
     <article class="panel equipment-intro">
       <h2 id="equipmentHeading">Find the right connection</h2>
-      <p><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. The links below are affiliate links; they open Amazon.com search results tagged <code>hardkore26-20</code>.</p>
+      <p><strong>Affiliate disclosure:</strong> As an Amazon Associate I earn from qualifying purchases. The links below are affiliate links; they open Amazon.com search results tagged <code style="white-space:nowrap">hardkore26-20</code>.</p>
       <p class="muted small">These are search links, not inspected product listings or endorsements. Availability, prices, wiring and compatibility can change. Amazon receives the search when you click; no Amazon request is made just by viewing this guide. Other retailers are available.</p>
       <div class="gate-card warn"><h4>Before buying or connecting</h4><p>Confirm your exact motorcycle, year, ECU, connector, pinout, voltage and protocol. Select one appropriate interface and the matching bike lead; you do not need every item below. A cable does not unlock an unsupported ECU or make flashing safe. Catalog entries may be offline or research-only; many physical integrations are synthetic-tested only. Physical 5AM writing remains disabled. The hosted browser demo cannot connect to hardware.</p></div>
-      <h3>Typical setup</h3><p class="small">Bike diagnostic connector → verified bike-specific lead → protocol-matched interface → laptop running the desktop app. Some older three-pin leads need separate fused battery power and ground; verify the bike’s wiring first. Install the interface driver manually if needed, then select the actual serial port or CAN channel in Garage. Driver and OS support vary; neoVI requires separate hardware and setup and is not bundled.</p>
+      <h3>Typical setup</h3><p class="small">Bike diagnostic connector <svg class="ui-ico ui-ico-inline" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h8.8M8 3.6 11.4 7 8 10.4"/></svg> verified bike-specific lead <svg class="ui-ico ui-ico-inline" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h8.8M8 3.6 11.4 7 8 10.4"/></svg> protocol-matched interface <svg class="ui-ico ui-ico-inline" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7h8.8M8 3.6 11.4 7 8 10.4"/></svg> laptop running the desktop app. Some older three-pin leads need separate fused battery power and ground; verify the bike’s wiring first. Install the interface driver manually if needed, then select the actual serial port or CAN channel in Garage. Driver and OS support vary; neoVI requires separate hardware and setup and is not bundled.</p>
     </article>
     <article class="panel equipment-section"><h2>Choose the interface for the protocol</h2><p class="muted small">Select one compatible interface—not every interface. Connector shape alone does not identify the protocol.</p><div class="equipment-grid">
-      <div class="equipment-card"><h3>USB KKL / FTDI K-Line</h3><p>For source-scoped K-Line sessions, including the catalogued Griso 5AM. A USB serial chip alone is not a K-Line interface; check for the K-Line transceiver, echo and supported baud rates.</p><a class="equipment-link" href="https://www.amazon.com/s?k=FTDI+KKL+409.1+USB+K+line+diagnostic+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB KKL / FTDI K-Line (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>USB CAN · SLCAN</h3><p>For supported classic-CAN workflows using the SLCAN backend. Check firmware, bitrate, driver, pinout and operating-system support; not all USB CAN devices speak SLCAN.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+CAN+adapter+SLCAN+Lawicel+serial&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB CAN · SLCAN (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Linux SocketCAN interface</h3><p>For supported classic-CAN workflows on Linux, choose hardware with a Linux SocketCAN driver. The network interface and bitrate usually need to be configured outside GuzziOnBoard.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+CAN+adapter+Linux+SocketCAN&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Linux SocketCAN interface (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>PCAN USB interface</h3><p>For supported PCAN classic-CAN workflows with the matching PCAN driver. Verify interface model and system support.</p><a class="equipment-link" href="https://www.amazon.com/s?k=PEAK+PCAN+USB+interface&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for PCAN USB interface (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>ELM327 · J1850 VPW</h3><p>For the separate Harley J1850 read-only research path: use a serial ELM interface that explicitly supports SAE J1850 VPW and 38400 baud. Many adapters do not; this is not the KKL or CAN path.</p><a class="equipment-link" href="https://www.amazon.com/s?k=ELM327+USB+J1850+VPW+diagnostic+interface&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for ELM327 · J1850 VPW (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Buell DDFI TTL serial cable</h3><p>For the separate Buell DDFI tools: use the correct Buell diagnostic TTL serial interface, signal voltage and wiring. TTL is not RS-232, K-Line or J1850.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Buell+ECM+diagnostic+USB+TTL+cable+ECMSpy&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Buell DDFI TTL serial cable (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>OBD breakout box</h3><p>Optional bench aid to inspect the correct pins and power before connecting. Does not provide a diagnostic protocol or identify a connector.</p><a class="equipment-link" href="https://www.amazon.com/s?k=OBD2+diagnostic+breakout+box+pin+test&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for OBD breakout box (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
+      <div class="equipment-card"><h3>USB KKL / FTDI K-Line</h3><p>For source-scoped K-Line sessions, including the catalogued Griso 5AM. A USB serial chip alone is not a K-Line interface; check for the K-Line transceiver, echo and supported baud rates.</p><a class="equipment-link" href="https://www.amazon.com/s?k=FTDI+KKL+409.1+USB+K+line+diagnostic+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB KKL / FTDI K-Line (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>USB CAN · SLCAN</h3><p>For supported classic-CAN workflows using the SLCAN backend. Check firmware, bitrate, driver, pinout and operating-system support; not all USB CAN devices speak SLCAN.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+CAN+adapter+SLCAN+Lawicel+serial&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB CAN · SLCAN (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Linux SocketCAN interface</h3><p>For supported classic-CAN workflows on Linux, choose hardware with a Linux SocketCAN driver. The network interface and bitrate usually need to be configured outside GuzziOnBoard.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+CAN+adapter+Linux+SocketCAN&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Linux SocketCAN interface (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>PCAN USB interface</h3><p>For supported PCAN classic-CAN workflows with the matching PCAN driver. Verify interface model and system support.</p><a class="equipment-link" href="https://www.amazon.com/s?k=PEAK+PCAN+USB+interface&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for PCAN USB interface (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>ELM327 · J1850 VPW</h3><p>For the separate Harley J1850 read-only research path: use a serial ELM interface that explicitly supports SAE J1850 VPW and 38400 baud. Many adapters do not; this is not the KKL or CAN path.</p><a class="equipment-link" href="https://www.amazon.com/s?k=ELM327+USB+J1850+VPW+diagnostic+interface&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for ELM327 · J1850 VPW (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Buell DDFI TTL serial cable</h3><p>For the separate Buell DDFI tools: use the correct Buell diagnostic TTL serial interface, signal voltage and wiring. TTL is not RS-232, K-Line or J1850.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Buell+ECM+diagnostic+USB+TTL+cable+ECMSpy&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Buell DDFI TTL serial cable (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>OBD breakout box</h3><p>Optional bench aid to inspect the correct pins and power before connecting. Does not provide a diagnostic protocol or identify a connector.</p><a class="equipment-link" href="https://www.amazon.com/s?k=OBD2+diagnostic+breakout+box+pin+test&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for OBD breakout box (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
     </div></article>
     <article class="panel equipment-section"><h2>Bike-specific diagnostic leads</h2><p class="muted small">A lead adapts a motorcycle connector to an interface; it does not convert K-Line, CAN, J1850 or TTL. Compare the connector, pinout, power and exact model/year/ECU before ordering.</p><div class="equipment-grid">
-      <div class="equipment-card"><h3>Moto Guzzi · 3-pin lead</h3><p>Common search for older 5AM Guzzi applications such as the Griso. Confirm your bike’s diagnostic plug, polarity, ground and any battery-clamp power leads.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Moto+Guzzi+3+pin+diagnostic+to+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Moto Guzzi · 3-pin lead (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Ducati diagnostic leads</h3><p>Ducati connectors and communication methods vary by year and ECU; compare the connector and wiring.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Ducati+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Ducati diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Aprilia diagnostic leads</h3><p>Search by exact model, year and ECU; a similar-looking connector is not proof of the same protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Aprilia+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Aprilia diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Harley-Davidson · 4-pin</h3><p>A search for older four-pin leads. Check whether your exact fuel-injected ECU uses J1850 and whether the chosen lead is wired for it.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+4+pin+diagnostic+to+OBD2+adapter&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 4-pin (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Harley-Davidson · 6-pin</h3><p>A search for six-pin leads; compare connector keying and the ECU’s bus and wiring before purchase.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+6+pin+diagnostic+to+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 6-pin (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Harley-Davidson · 9-pin</h3><p>A search for nine-pin leads; verify the connector, CAN wiring and exact model/year.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+9+pin+diagnostic+to+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 9-pin (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Honda diagnostic leads</h3><p>Honda diagnostic connectors differ by model and year. A four-pin appearance does not establish HDS/PGM-FI pinout or protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Honda+motorcycle+diagnostic+adapter+cable+OBD2+HDS&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Honda diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Kawasaki diagnostic leads</h3><p>Confirm KDS versus CAN, connector type and exact model/year; our research profiles are not a blanket fitment claim.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Kawasaki+motorcycle+KDS+diagnostic+adapter+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Kawasaki diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Suzuki diagnostic leads</h3><p>Confirm the SDS connector, wiring and K-Line/CAN interface for the particular motorcycle.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Suzuki+motorcycle+SDS+diagnostic+adapter+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Suzuki diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Yamaha diagnostic leads</h3><p>Connector type, pinout and protocol vary; verify the specific model/year before choosing a cable.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Yamaha+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Yamaha diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Triumph diagnostic leads</h3><p>Some Triumph applications use an OBD-style connector; confirm the actual plug, wiring and K-Line or CAN protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Triumph+motorcycle+diagnostic+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Triumph diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Buell DDFI diagnostic lead</h3><p>Choose a lead for the actual DDFI ECU and compatible TTL interface. Do not substitute an OBD KKL cable.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Buell+DDFI+diagnostic+cable+USB+TTL&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Buell DDFI diagnostic lead (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Indian diagnostic leads</h3><p>For research workflows only: verify connector, CAN wiring, model/year and adapter support independently.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Indian+motorcycle+diagnostic+connector+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Indian diagnostic leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
+      <div class="equipment-card"><h3>Moto Guzzi · 3-pin lead</h3><p>Common search for older 5AM Guzzi applications such as the Griso. Confirm your bike’s diagnostic plug, polarity, ground and any battery-clamp power leads.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Moto+Guzzi+3+pin+diagnostic+to+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Moto Guzzi · 3-pin lead (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Ducati diagnostic leads</h3><p>Ducati connectors and communication methods vary by year and ECU; compare the connector and wiring.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Ducati+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Ducati diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Aprilia diagnostic leads</h3><p>Search by exact model, year and ECU; a similar-looking connector is not proof of the same protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Aprilia+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Aprilia diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Harley-Davidson · 4-pin</h3><p>A search for older four-pin leads. Check whether your exact fuel-injected ECU uses J1850 and whether the chosen lead is wired for it.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+4+pin+diagnostic+to+OBD2+adapter&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 4-pin (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Harley-Davidson · 6-pin</h3><p>A search for six-pin leads; compare connector keying and the ECU’s bus and wiring before purchase.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+6+pin+diagnostic+to+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 6-pin (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Harley-Davidson · 9-pin</h3><p>A search for nine-pin leads; verify the connector, CAN wiring and exact model/year.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Harley+Davidson+9+pin+diagnostic+to+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Harley-Davidson · 9-pin (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Honda diagnostic leads</h3><p>Honda diagnostic connectors differ by model and year. A four-pin appearance does not establish HDS/PGM-FI pinout or protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Honda+motorcycle+diagnostic+adapter+cable+OBD2+HDS&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Honda diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Kawasaki diagnostic leads</h3><p>Confirm KDS versus CAN, connector type and exact model/year; our research profiles are not a blanket fitment claim.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Kawasaki+motorcycle+KDS+diagnostic+adapter+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Kawasaki diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Suzuki diagnostic leads</h3><p>Confirm the SDS connector, wiring and K-Line/CAN interface for the particular motorcycle.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Suzuki+motorcycle+SDS+diagnostic+adapter+OBD2+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Suzuki diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Yamaha diagnostic leads</h3><p>Connector type, pinout and protocol vary; verify the specific model/year before choosing a cable.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Yamaha+motorcycle+diagnostic+adapter+cable+OBD2&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Yamaha diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Triumph diagnostic leads</h3><p>Some Triumph applications use an OBD-style connector; confirm the actual plug, wiring and K-Line or CAN protocol.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Triumph+motorcycle+diagnostic+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Triumph diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Buell DDFI diagnostic lead</h3><p>Choose a lead for the actual DDFI ECU and compatible TTL interface. Do not substitute an OBD KKL cable.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Buell+DDFI+diagnostic+cable+USB+TTL&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Buell DDFI diagnostic lead (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Indian diagnostic leads</h3><p>For research workflows only: verify connector, CAN wiring, model/year and adapter support independently.</p><a class="equipment-link" href="https://www.amazon.com/s?k=Indian+motorcycle+diagnostic+connector+OBD2+adapter+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Indian diagnostic leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
     </div></article>
     <article class="panel equipment-section"><h2>Power, checks &amp; tuning accessories</h2><p class="muted small">Use stable power and verify all connections. These accessories are optional or task-dependent; none enables an unsupported ECU protocol.</p><div class="equipment-grid">
-      <div class="equipment-card"><h3>Battery maintainer / charger</h3><p>Use an appropriate charger or stable regulated support for the battery and task; a small maintainer is not necessarily a programming power supply.</p><a class="equipment-link" href="https://www.amazon.com/s?k=motorcycle+battery+charger+maintainer+12v&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Battery maintainer / charger (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Regulated 12 V bench power supply</h3><p>For bench work, select current capacity and protection suitable for the ECU and wiring. Verify polarity and use appropriate fusing.</p><a class="equipment-link" href="https://www.amazon.com/s?k=12v+regulated+bench+power+supply+current+limit&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Regulated 12 V bench power supply (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Digital multimeter</h3><p>Check power, ground, continuity and polarity before connecting an interface.</p><a class="equipment-link" href="https://www.amazon.com/s?k=digital+multimeter+automotive+voltage+continuity&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Digital multimeter (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Fused test leads</h3><p>Optional protected leads for safe bench and battery connections; match voltage, fuse and current ratings.</p><a class="equipment-link" href="https://www.amazon.com/s?k=automotive+fused+test+leads+alligator+clips&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Fused test leads (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>OBD-II extension cable</h3><p>Optional extension when the connector is difficult to reach. Confirm all pins are wired through correctly.</p><a class="equipment-link" href="https://www.amazon.com/s?k=OBD2+16+pin+diagnostic+extension+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for OBD-II extension cable (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>USB data cable</h3><p>For an adapter or aftermarket ECU that needs one; confirm connector type, data capability and operating-system compatibility.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+data+cable+USB+C+micro+USB+automotive&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB data cable (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Wideband AFR controller and sensor</h3><p>Optional for supported logging and tuning analysis. Sensor/controller output and calibration must match the logging setup; it does not authorize a flash.</p><a class="equipment-link" href="https://www.amazon.com/s?k=wideband+air+fuel+ratio+gauge+controller+sensor&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Wideband AFR controller and sensor (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Dynamometer / tuning equipment</h3><p>Optional professional tuning equipment. A dyno session and safe fueling require appropriate expertise; verify tool and vehicle compatibility.</p><a class="equipment-link" href="https://www.amazon.com/s?k=motorcycle+tuning+dyno+accessories&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Dynamometer / tuning equipment (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
-      <div class="equipment-card"><h3>Aftermarket rusEFI USB connection</h3><p>For compatible aftermarket rusEFI hardware only. Use the USB data cable specified by the ECU; this is not a stock motorcycle flash interface.</p><a class="equipment-link" href="https://www.amazon.com/s?k=rusEFI+ECU+USB+data+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Aftermarket rusEFI USB connection (affiliate link)">Search Amazon <span aria-hidden="true">↗</span></a></div>
+      <div class="equipment-card"><h3>Battery maintainer / charger</h3><p>Use an appropriate charger or stable regulated support for the battery and task; a small maintainer is not necessarily a programming power supply.</p><a class="equipment-link" href="https://www.amazon.com/s?k=motorcycle+battery+charger+maintainer+12v&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Battery maintainer / charger (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Regulated 12 V bench power supply</h3><p>For bench work, select current capacity and protection suitable for the ECU and wiring. Verify polarity and use appropriate fusing.</p><a class="equipment-link" href="https://www.amazon.com/s?k=12v+regulated+bench+power+supply+current+limit&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Regulated 12 V bench power supply (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Digital multimeter</h3><p>Check power, ground, continuity and polarity before connecting an interface.</p><a class="equipment-link" href="https://www.amazon.com/s?k=digital+multimeter+automotive+voltage+continuity&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Digital multimeter (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Fused test leads</h3><p>Optional protected leads for safe bench and battery connections; match voltage, fuse and current ratings.</p><a class="equipment-link" href="https://www.amazon.com/s?k=automotive+fused+test+leads+alligator+clips&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Fused test leads (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>OBD-II extension cable</h3><p>Optional extension when the connector is difficult to reach. Confirm all pins are wired through correctly.</p><a class="equipment-link" href="https://www.amazon.com/s?k=OBD2+16+pin+diagnostic+extension+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for OBD-II extension cable (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>USB data cable</h3><p>For an adapter or aftermarket ECU that needs one; confirm connector type, data capability and operating-system compatibility.</p><a class="equipment-link" href="https://www.amazon.com/s?k=USB+data+cable+USB+C+micro+USB+automotive&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for USB data cable (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Wideband AFR controller and sensor</h3><p>Optional for supported logging and tuning analysis. Sensor/controller output and calibration must match the logging setup; it does not authorize a flash.</p><a class="equipment-link" href="https://www.amazon.com/s?k=wideband+air+fuel+ratio+gauge+controller+sensor&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Wideband AFR controller and sensor (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Dynamometer / tuning equipment</h3><p>Optional professional tuning equipment. A dyno session and safe fueling require appropriate expertise; verify tool and vehicle compatibility.</p><a class="equipment-link" href="https://www.amazon.com/s?k=motorcycle+tuning+dyno+accessories&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Dynamometer / tuning equipment (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
+      <div class="equipment-card"><h3>Aftermarket rusEFI USB connection</h3><p>For compatible aftermarket rusEFI hardware only. Use the USB data cable specified by the ECU; this is not a stock motorcycle flash interface.</p><a class="equipment-link" href="https://www.amazon.com/s?k=rusEFI+ECU+USB+data+cable&amp;tag=hardkore26-20" target="_blank" rel="sponsored noopener noreferrer" aria-label="Search Amazon for Aftermarket rusEFI USB connection (affiliate link)">Search Amazon <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a></div>
     </div></article>
   </section>
 
@@ -579,6 +579,7 @@
           <label class="check"><input type="checkbox" id="checklistAccept"> I have checked all of the above.</label>
         </div>
         <button class="btn primary block" id="connectBtn" disabled>Connect</button>
+        <p class="muted small connect-hint" id="connectHint" aria-live="polite" hidden></p>
       </article>
     </div>
 
@@ -673,7 +674,7 @@
     </article>
 
     <div class="metrics-heading"><span class="section-kicker">INSTRUMENT GAUGE CLUSTER</span><span class="muted small">Decoded channels &amp; raw provenance</span></div>
-    <div id="liveGrid" class="metrics"></div>
+    <div id="liveGrid" class="metrics"><div class="live-empty" data-live-empty><svg class="ui-ico live-empty-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5a8.5 8.5 0 1 1 15 0"/><path d="M12 14 16 9.5"/><circle cx="12" cy="14" r="1.4"/></svg><div class="live-empty-copy"><strong>No live channels sampled yet</strong><p class="muted small">Connect to a motorcycle in Garage, then click <b>Start polling</b> above (or <b>Poll</b> in the ribbon) to stream channels here.</p></div></div></div>
 
     <article class="panel plot-panel" id="livePlotPanel">
       <div class="plot-heading">
@@ -859,8 +860,9 @@
           <p class="muted">Standalone helpers that need no ECU connection. Pick a <b>brand</b> to see only that manufacturer&rsquo;s modules, filter by category, jump to a module, or search by bike, ECU family, or task.</p>
         </div>
         <div class="organizer-head-actions">
+          <button type="button" class="btn small" id="toolsCollapseAllBtn" title="Collapse or expand all brand sections in the Tools bench" aria-pressed="false">Collapse all</button>
           <button type="button" class="btn small" id="toolsFocusModeBtn" title="Switch between 2-column grid bench and single-tool focus pane">2-Column Bench</button>
-          <span class="pill ghost" id="toolsCountBadge">49 of 49 tools</span>
+          <span class="pill ghost" id="toolsCountBadge">50 of 50 tools</span>
         </div>
       </div>
       <div class="organizer-bar" id="toolsOrganizer">
@@ -895,6 +897,7 @@
               </optgroup>
             </select>
           </label>
+          <button type="button" class="btn small hidden" id="toolsMyBikeBtn" title="Filter tools to your currently selected motorcycle brand"></button>
           <span class="tool-brand-badge" id="toolsBrandBadge" aria-live="polite">All brands</span>
         </div>
         <div class="filter-pills" role="tablist" aria-label="Workshop tool categories">
@@ -911,17 +914,18 @@
         </div>
       </div>
       <div class="tools-quick-jump" id="toolsQuickJump" aria-label="Quick jump to tool"></div>
+      <div class="tools-focus-banner hidden" id="toolsFocusBanner" aria-live="polite"></div>
       <p class="muted small hidden" id="toolsEmptyNote">No tools match your current filter. Click <b>Clear</b> or choose <b>All</b> to show every utility.</p>
     </article>
 
     <article class="panel" id="ecuLookup" data-tool-cat="reference" data-tool-brand="general">
       <h2>ECU number &amp; bike research</h2>
       <p class="muted small">Enter identifiers from the ECU label or identification report, not a VIN. Exact identifier matches are leads, not proof of fitment, software compatibility, checksum or flashing support. Hardware, software, part numbers and source reference codes are compared separately; a source code is not assumed to be a software ID.</p>
-      <div class="toolbar">
-        <label class="inline">ECU part number or ECM type <input id="ecuPart" maxlength="80" placeholder="e.g. 38770-MGZ-A03"></label>
-        <label class="inline">Hardware ID <input id="ecuHardware" maxlength="80" placeholder="e.g. MGZA401"></label>
-        <label class="inline">Software ID <input id="ecuSoftware" maxlength="80" placeholder="e.g. 0101250501"></label>
-        <label class="inline">Source reference code <input id="ecuReference" maxlength="80" placeholder="e.g. TMQ2KQE1"></label>
+      <div class="form-grid-2">
+        <label><span>ECU part number or ECM type</span><input id="ecuPart" maxlength="80" placeholder="e.g. 38770-MGZ-A03"></label>
+        <label><span>Hardware ID</span><input id="ecuHardware" maxlength="80" placeholder="e.g. MGZA401"></label>
+        <label><span>Software ID</span><input id="ecuSoftware" maxlength="80" placeholder="e.g. 0101250501"></label>
+        <label><span>Source reference code</span><input id="ecuReference" maxlength="80" placeholder="e.g. TMQ2KQE1"></label>
       </div>
       <div class="toolbar"><button class="btn" id="ecuLookupBtn">Compare locally</button><button class="btn small" id="ecuLookupClear">Clear</button></div>
       <div id="ecuLookupOut" aria-live="polite"></div>
@@ -1361,13 +1365,13 @@
       </div>
       <p class="muted small">Paste the ZDL CSV export below (both comma- and semicolon-delimited
       exports, and comma decimals, are understood):</p>
-      <textarea id="z2In" class="mono-in" rows="6" spellcheck="false"
+      <textarea id="z2In" class="mono-in" aria-label="Zeitronix ZT-2 CSV input" rows="6" spellcheck="false"
         placeholder="AFR,RPM,TPS&#10;11.2,2400,12&#10;11.4,2450,13&#10;11.3,2500,14"></textarea>
       <div class="toolbar">
         <button class="btn primary" id="z2ConvertBtn">Convert to DIF</button>
         <span class="muted small" id="z2Meta"></span>
       </div>
-      <textarea id="z2Out" class="mono-out" rows="8" readonly spellcheck="false"
+      <textarea id="z2Out" class="mono-out" aria-label="Converted DIF table output" rows="8" readonly spellcheck="false"
         placeholder="The DIF table appears here after conversion."></textarea>
       <div class="toolbar">
         <button class="btn" id="z2DownloadBtn" disabled>Download .dif</button>
@@ -1412,7 +1416,7 @@
       <p class="muted small">…or run a batch program, same format as the reference tool's
       <code>.rbt</code> files &mdash; one line per step: <code>duration ms | rpm | optional rpm-to</code>
       (ramps linearly; durations in whole 100&nbsp;ms):</p>
-      <textarea id="sigBatch" class="mono-in" rows="3" spellcheck="false"
+      <textarea id="sigBatch" class="mono-in" aria-label="RPM bench signal batch sequence" rows="3" spellcheck="false"
         placeholder="3000|1000&#10;5000|1000|3000&#10;2000|3000"></textarea>
       <div class="toolbar">
         <button class="btn" id="sigBatchBtn">Generate from batch</button>
@@ -1553,7 +1557,7 @@
         <div class="spacer"></div>
         <span class="muted small" id="wbMeta"></span>
       </div>
-      <textarea id="wbIn" class="mono-in" rows="6" spellcheck="false"
+      <textarea id="wbIn" class="mono-in" aria-label="Wideband voltage log input" rows="6" spellcheck="false"
         placeholder="volts&#10;0.82&#10;0.86&#10;0.91"></textarea>
       <div id="wbOut"></div>
       <div class="toolbar">
@@ -1572,7 +1576,7 @@
         uses. Everything is arithmetic on text you paste &mdash; no adapter, no bus, no ECU.
       </p>
       <div class="toolbar"><span class="muted small">Paste candump lines &mdash; <code>can0 18FEF100 [8] 01 02 …</code> or <code>can0 18FEF100#0102…</code>:</span></div>
-      <textarea id="frameLabIn" class="mono-in" rows="5" spellcheck="false"
+      <textarea id="frameLabIn" class="mono-in" aria-label="CAN frame lab candump input" rows="5" spellcheck="false"
         placeholder="can0 18FEF10B [8] 00 00 40 00 00 00 00 00&#10;can0 0CF00400 [8] 00 00 00 00 00 00 00 00"></textarea>
       <div class="toolbar">
         <button class="btn primary" id="frameLabDecode">Decode</button>
@@ -1642,7 +1646,7 @@
         <div class="spacer"></div>
         <span class="muted small" id="dbcMeta"></span>
       </div>
-      <textarea id="dbcIn" class="mono-in" rows="4" spellcheck="false"
+      <textarea id="dbcIn" class="mono-in" aria-label="DBC definition snippet input" rows="4" spellcheck="false"
         placeholder="VERSION &quot;&quot;&#10;BO_ 595 SoC_Percentage: 8 Vector__XXX&#10; SG_ SoC : 0|8@1+ (1,0) [0|100] &quot;%&quot; Vector__XXX"></textarea>
       <div class="toolbar">
         <button class="btn primary" id="dbcParse">Parse the database</button>
@@ -1650,7 +1654,7 @@
       </div>
       <div id="dbcOut"></div>
       <h3>Decode a capture</h3>
-      <textarea id="dbcLog" class="mono-in" rows="5" spellcheck="false"
+      <textarea id="dbcLog" class="mono-in" aria-label="CAN capture log for DBC decoding" rows="5" spellcheck="false"
         placeholder="can0 253#6400C80000000000&#10;can0 18FEF100 [8] 01 02 03 04 05 06 07 08"></textarea>
       <div class="toolbar">
         <button class="btn primary" id="dbcDecode">Decode frames</button>
@@ -1681,7 +1685,7 @@
         <summary>Channels this profile reads</summary>
         <ul class="small" id="obdPidList"></ul>
       </details>
-      <textarea id="obdIn" class="mono-in" rows="7" spellcheck="false"
+      <textarea id="obdIn" class="mono-in" aria-label="OBD-II hex transcript input" rows="7" spellcheck="false"
         placeholder="&gt;010C&#10;41 0C 1A F8&#10;41 0D 3C&#10;43 01 01 33 00 00 00 00&#10;can0 7E8#104902013147314A"></textarea>
       <div class="toolbar">
         <button class="btn primary" id="obdDecodeBtn">Decode</button>
@@ -2209,7 +2213,7 @@
       </details>
       <div class="toolbar">
         <label class="inline">Filter IDs (hex, optional) <input id="canlogFilter" type="text" placeholder="7E0, 7E8" size="24"></label>
-        <label class="inline">Offline decoder <select id="canlogDecoder"><option value="">None</option><option value="cfmoto_450mt_can">CFMoto 450MT / Ibex 450 CAN (research candidates)</option><option value="ducati_panigale_mitsubishi">Ducati Mitsubishi (research only)</option><option value="harley_hdlan_community">Harley HDLAN community (best-effort)</option><option value="yamaha_r9_2026">Yamaha R9 2026 (source-specific research)</option><option value="kawasaki_kds3_can">Kawasaki KDS3-era CAN (forum candidates)</option><option value="ktm_690_can">KTM 690 CAN (research candidates)</option><option value="triumph_can">Triumph CAN (research candidates)</option><option value="zero_sr_battery_can">Zero SR battery CAN (research candidates)</option></select></label>
+        <label class="inline">Offline decoder <select id="canlogDecoder"><option value="">None</option><option value="bmw_r1200gs_k25_can">BMW R 1200 GS K25 CAN (research candidates)</option><option value="cfmoto_450mt_can">CFMoto 450MT / Ibex 450 CAN (research candidates)</option><option value="ducati_panigale_mitsubishi">Ducati Mitsubishi (research only)</option><option value="energica_bms_can">Energica Eva Ribelle CAN (research candidates)</option><option value="harley_hdlan_community">Harley HDLAN community (best-effort)</option><option value="indian_springfield_can">Indian Springfield J1939 CAN (research candidates)</option><option value="kawasaki_kds3_can">Kawasaki KDS3-era CAN (forum candidates)</option><option value="ktm_1390_can">KTM 1390 Super Duke R EVO CAN (research candidates)</option><option value="ktm_690_can">KTM 690 CAN (research candidates)</option><option value="triumph_can">Triumph CAN (research candidates)</option><option value="yamaha_cp3_can">Yamaha Tracer 9 / CP3 2021–2024 CAN (research candidates)</option><option value="yamaha_r9_2026">Yamaha R9 2026 (source-specific research)</option><option value="zero_can">Zero Motorcycles 11-bit CAN (research candidates)</option><option value="zero_sr_battery_can">Zero SR battery CAN (research candidates)</option></select></label>
         <label class="inline"><input id="canlogByteStats" type="checkbox"> Summarize raw byte changes</label>
         <label class="inline"><input id="canlogMonitor" type="checkbox"> Monitor cadence (silent or flooding nodes)</label>
       </div>
@@ -2220,10 +2224,10 @@
       </div>
       <p class="muted small">Raw byte statistics require an ID filter. Use a single-bus capture: bus/interface is not retained. Values are observations, not decoded signals or proof of vehicle compatibility.</p>
       <p class="muted small">Cadence monitoring needs a capture with timestamps. It compares each identifier against its own typical arrival rate and reports a node that went quiet or changed speed. It does not decode anything, and a silent identifier may simply be a sensor this bike does not have.</p>
-      <p class="muted small">The optional Ducati and Harley decoders use different source-described layouts and do not identify a vehicle or authorize transmission. HarleyDroid EVO describes its HDLAN mappings as best-effort and model/year-dependent, with tentative RPM. Check raw bytes against the exact vehicle.</p>
+      <p class="muted small">The 14 optional offline decoders use different source-described layouts and do not identify a vehicle or authorize transmission. HarleyDroid EVO describes its HDLAN mappings as best-effort and model/year-dependent, with tentative RPM. Check raw bytes against the exact vehicle.</p>
       <details class="advanced">
         <summary>or paste a few lines</summary>
-        <textarea id="canlogText" rows="5" placeholder="(1700000000.123456) can0 7E0#023E00AAAAAAAAAA" spellcheck="false"></textarea>
+        <textarea id="canlogText" rows="5" aria-label="Paste CAN capture lines" placeholder="(1700000000.123456) can0 7E0#023E00AAAAAAAAAA" spellcheck="false"></textarea>
         <div class="toolbar"><button class="btn" id="canlogPasteBtn">Analyse pasted lines</button>
           <span class="muted small">candump, SavvyCAN CSV or CRTD — auto-detected</span></div>
       </details>
@@ -2272,7 +2276,7 @@
       </div>
       <details class="advanced">
         <summary>or paste the capture</summary>
-        <textarea id="klinelogText" rows="5" placeholder="0.000 tx 80 10 F1 02 21 30 1D&#10;0.020 rx 80 F1 10 04 61 30 0B B8 ..." spellcheck="false"></textarea>
+        <textarea id="klinelogText" rows="5" aria-label="Paste K-Line capture lines" placeholder="0.000 tx 80 10 F1 02 21 30 1D&#10;0.020 rx 80 F1 10 04 61 30 0B B8 ..." spellcheck="false"></textarea>
         <div class="toolbar"><button class="btn" id="klinelogPasteBtn">Analyse pasted capture</button>
           <span class="muted small">session JSONL, timestamped hex lines, or a bare hex dump — auto-detected</span></div>
       </details>
@@ -2629,7 +2633,7 @@
       from the bytes that were recorded then.</p>
       <div class="toolbar">
         <button class="btn" id="replayPlayBtn" disabled>Play</button>
-        <input type="range" id="replayScrub" min="0" max="0" value="0" disabled>
+        <input type="range" id="replayScrub" aria-label="Session replay frame scrubber" min="0" max="0" value="0" disabled>
         <span class="muted small" id="replayClock">no session loaded</span>
       </div>
       <div id="replayGrid" class="metrics"></div>
@@ -2761,16 +2765,16 @@
     <span id="statusBarStaged">0 cells</span>
   </div>
   <div class="status-spacer"></div>
-  <div class="status-seg status-hide-narrow">
+  <div class="status-seg status-hide-narrow status-poll-seg">
     <span class="status-key">POLL:</span>
     <span id="statusBarPoll">250 ms</span>
   </div>
-  <div class="status-seg status-hide-narrow">
+  <div class="status-seg status-presets-dup" aria-hidden="true">
     <span id="statusBarPresets">Save: Default Exports &middot; Load: ECU Images</span>
   </div>
 </footer>
 
-<button type="button" id="backToTopBtn" class="back-to-top no-print hidden" title="Scroll back to the top of this view" aria-label="Scroll back to top">&uarr; Top</button>
+<button type="button" id="backToTopBtn" class="back-to-top no-print hidden" title="Scroll back to the top of this view" aria-label="Scroll back to top"><svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10V2.5M2.8 5.6 6 2.4l3.2 3.2"/></svg> Top</button>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

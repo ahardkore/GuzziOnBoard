@@ -1,0 +1,35 @@
+{
+  "id": "zero_can_research",
+  "family": "Zero Motorcycles 11-bit CAN (research)",
+  "display_name": "Zero Motorcycles 11-bit CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "Gen 2 (source discovery library, 2022 snapshot)",
+  "notes": "Offline passive decoder (guzzionboard/zero_can.py, decoder key zero_can) for 31 11-bit DLC-8 broadcast message IDs mapped across controller, dash, BMS0, BMS1 (Power Tank), and Calex charger from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23). Extracts raw field candidates from library getters (0x281 throttle u16le@4, 0x408/0x409 amps u16le@3, 0x388/0x389 voltage u32le@3, 0x288/0x289 sag adjust u16le@0) and tags remaining IDs by message name. No raw capture is bundled upstream. For 29-bit SR/SR-F battery/ESC broadcasts see zero_sr_battery_can_research. Passive decode only; hardware_tested=false.",
+  "session": {
+    "protocol": "zero-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no raw capture bundled upstream and no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/RIAEvangelist/zero-motorcycle-canbus/tree/2d9cac6d87b9c9a3a7028e46b2a0dc28d6cd70c8 (MIT, 2022-01-23)",
+    "docs/CAPTURE_SEARCH_2026-11-03.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

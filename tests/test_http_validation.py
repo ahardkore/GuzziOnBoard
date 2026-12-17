@@ -132,10 +132,13 @@ def test_non_string_and_unhashable_fields_return_400_not_500(server, tmp_path):
         "/api/tools/ktm-hex",
         "/api/tools/sagem-hex",
         "/api/tools/delphi-mt05",
+        "/api/tools/aracer-amx",
+        "/api/tools/fardriver-heb",
+        "/api/tools/votol-ini",
         "/api/tools/walbro-hex",
     }
     honda = {r for r in ROUTES_POST if r.startswith("/api/tools/honda-keihin-")}
-    assert len(non_honda) == 12 and len(honda) == 17
+    assert len(non_honda) == 15 and len(honda) == 17
     for route in sorted(non_honda | honda):
         for bad_action in (["inspect"], {"a": 1}):
             status, data = _post_json(server, route, {"action": bad_action})

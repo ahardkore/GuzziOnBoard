@@ -1,271 +1,250 @@
 # GuzziOnBoard
 
-**A multi-brand motorcycle diagnostics, calibration research and workshop workstation.**
+An open-source, multi-brand motorcycle diagnostics, calibration-research, and workshop workstation. It runs locally on Python with a zero-dependency standard-library backend and web UI, optionally opens in a native desktop window, or runs as an in-browser simulator demo.
 
-GuzziOnBoard brings a motorcycle garage, diagnostic sessions, ECU map tools and
-workshop utilities into one open-source application. It started with Moto Guzzi
-and now includes information and workflows for other makes, including Ducati,
-Aprilia, Honda, Kawasaki, Triumph, Suzuki, BMW and Harley-Davidson. Coverage is
-specific to the ECU, software and operation—not a promise of full support for
-every motorcycle from those manufacturers.
+- **Version:** `0.4.2` · **Python:** `>= 3.11` (zero mandatory runtime dependencies) · **License:** [AGPL-3.0-only](LICENSE)
+- **Catalog:** **835** vehicle entries across **28** makes (**729** unique make/model names, **1990–2027**), **100** ECU profiles, **513** manufacturer-specific reference DTC labels
+- **Calibration & tools:** **130** bundled TunerPro `.xdf` definitions (**4,461** tables) + **2** recovered definitions, **50** standalone workshop tools across **20** brand groups, **34** CLI subcommands, **14** offline CAN capture decoders (plus passive RS-485 and K-Line/J1850 log decoding)
+- **Safety:** `flash_open = 0` — physical ECU flashing remains **blocked** across every profile, and **no OEM firmware, binaries, or unlock keys** are bundled
 
-[Try the browser demo](https://ahardkore.github.io/GuzziOnBoard/web/index.html) ·
-[Visit the project site](https://ahardkore.github.io/GuzziOnBoard/) ·
-[Desktop releases](https://github.com/ahardkore/GuzziOnBoard/releases) ·
-[Documentation](#documentation)
+> **Safety notice — read before connecting to a motorcycle:**
+> GuzziOnBoard's hardware integrations have **not been validated on a physical motorcycle** (they are tested against simulators, synthetic wire frames, and recorded captures). A listed make, model, or matching ECU part number is **not** proof of fitment, pinout, protocol compatibility, or write safety. Physical ECU writing remains blocked. Practice in the simulator first. See [docs/PHYSICAL_WRITE_POLICY.md](docs/PHYSICAL_WRITE_POLICY.md) and [SECURITY.md](SECURITY.md).
 
-> **Know the limits before connecting.** The hosted demo is simulated and
-> cannot connect to a motorcycle. GuzziOnBoard's hardware integrations have
-> not been validated by this project on a physical motorcycle. A supported
-> source, a catalog entry or a matching identifier is not proof of compatibility.
-> The standard physical ECU flashing path is blocked pending evidence and bench
-> confirmation. Separate experimental Buell DDFI, Harley Delphi and rusEFI Tools workflows
-> can send writes under explicit confirmation; they are not physically validated
-> and can alter an ECU. No OEM firmware is included.
+---
 
-Honda source-scoped research reads, automatic candidate XDF review and offline checksum-copy review are described in [Honda VFR research](docs/HONDA_VFR_RESEARCH.md). GuzziOnBoard has synthetic tests only; no Honda flash writing or recovery is implemented.
+## Live demo & screenshots
 
-## What you can do
+- **Project site & browser demo:** `https://ahardkore.github.io/GuzziOnBoard/` (served from [index.html](index.html), guided tour in [web/tour.html](web/tour.html), interactive workstation demo in [web/index.html](web/index.html))
+- **Desktop releases:** `https://github.com/ahardkore/GuzziOnBoard/releases` *(pre-built releases may lag the latest source)*
 
-- **Explore diagnostics:** select a motorcycle or ECU profile, review the
-  evidence and available capabilities, and use supported identification, live
-  data, fault or service workflows where the selected profile permits them.
-- **Practice without a bike:** use the simulator for diagnostics, fault
-  injection, guided tests and a simulated backup/write/verify cycle. The
-  hosted workstation runs in the browser with labelled virtual fixtures and
-  offers no real-bike transport.
-- **Review calibration data:** render and compare bundled or user-supplied
-  TunerPro XDF definitions, inspect maps, stage edits, visualize tables and
-  analyze logs. Research-only definitions allow preview but block image builds.
-  Building an offline file is not the same as writing an ECU.
-- **Cross-reference ECU families:** browse model/year entries sharing a catalog
-  profile across makes, and source-labelled XDF families, without assuming the
-  exact part number or calibration is interchangeable.
-- **Investigate ECU numbers:** compare part, hardware and software identifiers
-  against a small attributed reference set or a local list. Optional
-  MotoBinFiles search links open only when requested; no ECU image is uploaded
-  by GuzziOnBoard.
-- **Work with captures and records:** inspect CAN and K-Line captures, use
-  offline multi-brand decoders, record and compare sessions, and produce
-  reports. Workshop tools include service-interval arithmetic, manual-text
-  search, gearing, log conversion and a bench signal generator.
-- **Find a tool by brand:** the Tools bench groups modules by manufacturer —
-  General tools that suit any motorcycle, then Aprilia, Bajaj, BMW, Buell,
-  CFMoto, Ducati, Harley-Davidson, Honda, Husqvarna, Indian, Kawasaki, KTM,
-  Moto Guzzi, Suzuki, Triumph and Yamaha, plus aftermarket entries for BRT
-  Juken, Dynojet and rusEFI. A Brand dropdown narrows the bench, brand and category
-  filters combine with the search box, and the same grouping drives the Help
-  center's tool directory.
-- **Check a file before you trust it:** a checksum workbench finds and repairs a
-  stored checksum in a copy of an image, a ROM entropy map shows where the
-  tables are, an XDF library finder searches all 128 bundled definitions by
-  table, unit or address, a wideband lab converts logged volts to AFR and
-  lambda against the controller's own curve, and a J1939/ISO-TP frame lab
-  decodes captures and composes KWP2000 requests. All five work offline.
-- **Bring your own files:** import TunerStudio/MegaLogViewer `.mlg` logs, read a
-  Vector `.dbc` and decode a capture against it, decode OBD-II live data, trouble
-  codes and the VIN from an ELM327 transcript or candump capture, and compare two
-  tunes constant by constant and cell by cell.
-- **Use the desktop or browser interface:** the installed desktop shell and
-  local browser workstation share the same application. The static hosted
-  demo is useful for exploring the interface without installation.
-- **Look anything up in the program:** the Help & guides workspace documents
-  every tool, wire protocol, ECU family, checksum concept and workshop
-  workflow. `Ctrl`/`Cmd`+`K` searches all of it plus every panel, menu command,
-  catalog ECU and bundled XDF, and every article has a `#help/...` permalink.
+The hosted browser demo shares the exact workstation UI and catalog snapshot ([web/demo-data.json](web/demo-data.json)), but runs entirely against a virtual motorcycle and ECU in your browser tab — nothing in the hosted demo can connect to hardware or upload local files.
 
-## Coverage: what is and isn't enabled
+---
 
-| Area | Current scope |
-| --- | --- |
-| Marelli profiles | A catalog of Moto Guzzi and selected Ducati/Aprilia applications, with capability and confidence gates. The 5AM flash path can be explicitly session-authorized against its reviewed 5am_util contract without a local bench prerequisite. Fresh stable-identity, exact-zero RPM and battery-voltage preflights, compatible image, backup and per-write gates remain. Default readback is partial, so it cannot certify a complete write; GuzziOnBoard hardware-test status remains false. See [source-backed tuning](docs/SOURCE_BACKED_TUNING.md) and the [5AM completion ledger](docs/5AM_COMPLETION.md). |
-| Kawasaki, Suzuki and Triumph | Source-informed read-only paths for the 2006 Kawasaki ER-6n, 2012 Versys 650, 2011 Suzuki GSX-R600, a raw snapshot attempt for the 2004 GSX-R1000, Ninja 7 Hybrid 2024+ (CAN), and 2012 Triumph Daytona 675. Another 37 source-listed Kawasaki model labels can attempt raw KDS reads; compatibility is not guaranteed. Sensor interpretations can be uncertain; the GuzziOnBoard integrations have synthetic tests, not physical validation. |
-| Kawasaki ZX-6R and 650 | 2024–2026 ZX-6R (636), 2023–2026 Ninja 650 and Z650 research entries and source-labelled ECU-number leads. The Z650 vendor year descriptions conflict. No live diagnostics or flashing are enabled for these entries. |
-| Harley-Davidson | Read-only J1850/ELM327 and Delphi CAN identity/raw-DID research profiles; 121 J1850 and 80 CAN source-listed Harley model labels can select those attempts from Garage, plus offline J1850 and best-effort HDLAN capture analysis. Linux SocketCAN can also observe source-scoped Harley HDLAN broadcasts without application CAN transmissions. These diagnostic integrations do not provide fault clearing, memory reading or flashing. A separate experimental Tools panel can use one source-scoped Delphi CAN tune or calibration read to automatically save a research original and open review for a 16 KiB tune write, using a user-supplied authorized authentication capture. It does not re-read the original immediately before writing; checksum, recovery and universal fitment are unknown. Authentication itself sends an opaque download and may alter ECU state. All of these live integrations have synthetic tests only, not hardware testing. Delphi user-XDF research edits are not checksum-verified or flash-ready. |
-| Honda | A source-listed PGM-FI K-Line read-only attempt for 76 Honda model labels (tables and compatibility vary; no hardware validation); source-scoped, synthetic-tested live data for the 2005 CBR600RR and an ECU-only CB500F DashBle option (source year/ECU unspecified), with unverified raw ECM ID candidates. An explicitly confirmed experimental ECU-only image-read attempt covers 60 source-derived Honda ECM ID candidates, but has no hardware validation and cannot create a verified backup; other Honda profiles use offline K-Line response decoding and XDF research. Nine narrowly scoped offline checksum builders cover exact source-image/XDF pairs for the CBR1000RR A01 and MEL adaptations, CB500/CBR500R MGZ-A03 and MJW, CRF110F KYK-D12, MSX125 K26-911/B13/C31 and Z125M K0F-A01; readiness names the provider that claims a definition's declared checksum. The MGZ byte order is inferred; none of these builders identifies an ECU or enables flashing. |
-| Aftermarket rusEFI | Experimental Tools workflow for one settings-page read, review of an externally edited same-size copy, and separately confirmed RAM write and burn using a matching supported rusEFI INI. This is not stock Harley Delphi or full firmware flashing; it does not decode INI maps, check RPM or prove persistent flash. Synthetic tests only; see [rusEFI research](docs/RUSEFI_AND_POWERVISION_RESEARCH.md). |
-| BikeStudio fitment reference | Garage includes an offline, source-linked partial index of 260 Honda/Yamaha ECU part listings and sixteen reference-only model labels, with an optional public model lookup in the local app (synthetic-tested only; live connection not verified). Source years, markets and displacement may be inconsistent; these entries do not imply a shared ECU family, live diagnostics or programming. [Details and source links](docs/BIKESTUDIO_REFERENCE.md). |
-| Ducati broadcast observation | A bounded receive-only Linux SocketCAN observer uses existing Ducati Mitsubishi source mappings for the Panigale, Multistrada 1200 and Diavel models named by that source. No diagnostic requests, identification, memory or flashing; synthetic-tested only. |
-| Other research | A source-scoped Linux Yamaha MT-03 660 (2010) K-Line dashboard-stream observer is live receive-only. Selected Suzuki and BMW capture decoders, CFMoto checksum inspection, and Yamaha MT and Bajaj RS200 checksum-corrected copies are offline research—not universal diagnostic or tuning support. These integrations have only synthetic tests in this project and do not authorize flashing. |
-| CAN and J2534 | Passive capture analysis and virtual CAN rehearsal are available. An opt-in ECU-only generic OBD-II 11-bit CAN profile reads supported standard live PIDs, stored emissions codes and optional Mode 09 VIN/calibration IDs on ECUs that answer it; it is not a vehicle fitment claim and has synthetic/virtual tests only. It cannot read ECU images. Physical MIU G4/11MP sessions remain blocked; J2534 is driver inventory only, not a transport. |
-
-The catalog describes **individual** ECU profiles and their permitted actions.
-Vehicle selection, shared ECU families, file sizes and hashes do not by themselves
-establish fitment, a safe tune, or permission to program. See
-[physical validation](docs/PHYSICAL_VALIDATION.md),
-[Harley scope](docs/HARLEY_TUNING.md), and the
-[XDF library](docs/XDF_LIBRARY.md) for the details.
-
-## Get started
-
-### Try the browser demo
-
-Open the [hosted workstation](https://ahardkore.github.io/GuzziOnBoard/web/index.html),
-select a simulator-supported bike in **Garage**, and connect. The demo runs
-locally in the page; its virtual motorcycle, adapter and memory operations are
-simulated. Local research tools can process files you choose in the browser.
-It cannot communicate with real hardware or run the desktop checksum providers.
-
-### Install the desktop app
-
-Find the available platform builds on the
-[releases page](https://github.com/ahardkore/GuzziOnBoard/releases). Releases
-may lag the current source branch. Windows, macOS and Linux packaging differ;
-Linux builds may open the system browser if a window engine is unavailable.
-See [Desktop setup](docs/DESKTOP.md) for installation, exports, troubleshooting
-and the installation self-test.
+## Quick start
 
 ### Run from source
 
-Python 3.11 or newer is required. From a checkout:
-
 ```bash
-python3 run_server.py
+git clone https://github.com/ahardkore/GuzziOnBoard.git
+cd GuzziOnBoard
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e .                 # zero runtime deps (Python stdlib only)
+guzzionboard --selftest          # verify catalog, UI, API, and worker
+guzzionboard                     # starts http://127.0.0.1:8000 (simulator needs no hardware)
 ```
 
-Open `http://127.0.0.1:8000`, choose a simulator-supported motorcycle such as
-**Moto Guzzi → 2012 → Griso 1200 8V**, and connect in simulator mode. The
-server binds to localhost by default.
+Open `http://127.0.0.1:8000`, pick a motorcycle in the **Garage**, and connect with the built-in simulator.
 
-For the desktop shell or optional hardware transport dependencies:
+### Optional extras
+
+| Extra | Command | What it installs |
+| --- | --- | --- |
+| Hardware adapters | `pip install -e '.[hardware]'` | `pyserial` (K-Line / serial) and `python-can` (CAN) |
+| Native desktop window | `pip install -e '.[desktop]'` | `pywebview` (`guzzionboard --desktop` or `guzzionboard-desktop`) |
+| Intrepid ICS hardware | `pip install -e '.[intrepid]'` | `python-ics` (optional `python-can` backend) |
+| Development & tests | `pip install -e '.[dev]'` | `pytest`, `pytest-xdist`, `ruff`, `mypy`, etc. |
+| Packaging | `pip install -e '.[build]'` | `pyinstaller` (desktop bundle scripts in `scripts/`) |
+
+### Common CLI options
 
 ```bash
-python3 -m pip install -e '.[desktop]'   # desktop window, where supported
-python3 -m pip install -e '.[hardware]'  # pyserial and python-can
-guzzionboard-desktop                     # or: guzzionboard --desktop
-guzzionboard-desktop --selftest         # installation check
+guzzionboard                     # bind 127.0.0.1:8000, simulator ready
+guzzionboard --port 8080         # choose another local port
+guzzionboard --desktop           # open in a native window (see guzzionboard-desktop --help)
+guzzionboard --no-record         # skip writing session logs to ~/.guzzionboard/sessions
+guzzionboard --host 0.0.0.0      # non-loopback binds automatically require & generate a session --token
+guzzionboard --selftest          # run installation self-test and exit
+guzzionboard --version           # print version (0.4.2)
 ```
 
-SLCAN USB serial adapters can also be selected for classic CAN in hardware-enabled
-desktop builds. Setup and limitations: [EcuBus-Pro research](docs/ECUBUS_PRO_RESEARCH.md).
+See [docs/DESKTOP.md](docs/DESKTOP.md) for desktop app setup, export folder presets, and packaging details.
 
-Intrepid neoVI/ValueCAN is an optional source-run CAN backend; standard desktop
-builds do not bundle its runtime. Linux desktop builds can also use an externally
-configured Intrepid SocketCAN interface. See [Intrepid hardware](docs/INTREPID_HARDWARE.md)
-for setup, licensing and synthetic-test limitations.
+---
 
-Installing hardware dependencies does not enable unsupported protocols or
-validate an adapter. Check the exact profile, wiring, operating conditions and
-capability gates before connecting.
+## What GuzziOnBoard includes
 
-## Working with maps
+| Area | Highlights |
+| --- | --- |
+| **Garage & Coverage Matrix** | Brand → year → model selector (835 entries, 28 makes, 1990–2027), manual ECU-profile override, 100-profile coverage matrix with transport/confidence/capability gates, safety checklist, ECU part-number research, and optional offline BikeStudio reference subset (260 listings across 32 Honda/Yamaha model groups). |
+| **Diagnostics & Live Data** | Identification, live gauge cluster with polling and plotting, fault-code viewer (plus 513 manufacturer-specific reference DTC labels across Indian, Energica, Honda, CFMoto, and Yamaha), guided procedures, service actions, actuator tests, and session recording/replay/export. |
+| **ECU Memory & Tune Research** | TunerPro `.xdf` browser and table editor (130 bundled definitions, 4,461 tables), image comparison/diff, staged edits, log-based proposal review, per-make readiness audit (`guzzionboard.tune_readiness`), and checksum inspection/verification/opt-in repair. Physical flashing remains blocked (`flash_open = 0`). |
+| **Bus Discovery & Log Decoding** | Passive CAN / K-Line / J1850 / RS-485 capture inspection, bus discovery, and 14 registered offline CAN decoders plus `surron_light_bee_rs485` — zero frames transmitted to the bike. |
+| **Workshop Tools Bench (50 tools)** | Standalone utilities organized across 20 brand groups (`General` 26, `Harley-Davidson` 5, `Honda` 2, plus 17 brand/aftermarket groups) with category tabs, search, brand filter, collapsible brand accordions, active-bike quick filter, and persistent Single-Tool Focus mode. |
+| **Built-in Help & Equipment Guide** | Offline searchable help center with spotlight search and deep links straight into tools/panels (see [docs/HELP_MODULE.md](docs/HELP_MODULE.md)), plus a neutral in-app hardware/adapter/lead checklist. |
 
-In **ECU memory → Maps & tables**, select the applicable definition and a
-user-supplied image. Review the displayed fitment, address base, table layout,
-unsupported items and checksum requirements before interpreting values. XDF
-files are third-party definitions, not firmware; their presence does not prove
-they match a particular image. Local XDFs can also be placed in
-`~/.guzzionboard/xdfs/`.
+---
 
-The editor supports staged cells, axes, comparisons, portable projects and
-review-only log-derived proposals. Where an offline build is allowed, the
-workflow requires evidence, a reviewed preview and applicable checksum
-handling. Honda's built-in providers are explicitly selected and locked to
-specific source images and definitions. Research-only XDFs cannot build
-images. None of these steps enables a physical write or validates the tune.
-See [XDF library and Honda limitations](docs/XDF_LIBRARY.md),
-[checksum providers](docs/CHECKSUM_PLUGINS.md), and
-[programming gates](docs/PROGRAMMING.md).
+## Coverage: what is and isn't enabled
 
-Buell DDFI EEPROM tables decode from the definition's declared rows, columns,
-element width and row stride, so a padded map is neither truncated into a scalar
-nor given cells it does not own; an import selector that contradicts the file's
-own header is refused rather than saved. The [REA Buell integration
-handoff](docs/REA_BUELL_INTEGRATION.md) records those fixes, the shared
-Python/browser zero-decimal correction and the optional offline evidence
-reproduction; none of it authorizes programming or resolves unknown ECU
-semantics.
+GuzziOnBoard started with Moto Guzzi and now catalogs **28 makes**. What you can actually run depends on the **exact ECU profile**, its **confidence tier**, and whether a **hardware transport** is enabled — every profile stays gated unless evidence exists.
 
-## Safety and privacy
+- **Tunable offline (14 makes, 436 models routed to an editable family; 55 named by a definition; 4 covered by applicability):** Aprilia, Buell, Ducati, GasGas, Gilera, Honda, Malaguti, Moto Guzzi, Moto Morini, Piaggio, Scomadi, Suzuki *(authored-only definitions)*, Vespa, Yamaha *(authored-only definitions)*.
+- **Startable in tune readiness (16 makes):** the 14 above plus BMW Motorrad and Husqvarna.
+- **Physical flashing open (`flash_open`):** **`0`** across all 88 tune-readiness profiles (100 catalog ECU profiles). Only `5am` is listed as a `source_authorizable_profiles` candidate, and hardware writes remain blocked until validated.
+- **Unrouted makes:** `0` · **Orphan definitions:** `0`.
 
-- Do not operate diagnostic or tuning controls while riding. Use suitable
-  ventilation, stable power, the correct wiring and qualified supervision.
-- Review each capability's evidence and the exact ECU hardware/software; stop
-  on unexpected identity, communication, power or checksum results.
-- Standard physical flashing is blocked; the separately confirmed experimental
-  Buell DDFI EEPROM, Harley Delphi tune-write and rusEFI RAM-write/burn Tools are exceptions, not
-  validated flashing workflows. A simulator success does not validate hardware.
-  Review their specific warnings, backup limitations and recovery gaps before use.
-- Research tools process selected files locally. External links, including
-  identifier searches, are optional and send information to the destination
-  when opened. Avoid putting VINs or other personal data in search queries.
-- Backups, session logs and calibration files may contain sensitive or
-  proprietary data. Keep them out of public repositories unless authorized.
+| Make | Catalog entries | Readiness profiles | Offline tunable | Notes |
+| --- | ---: | ---: | :---: | --- |
+| Aprilia | 21 | 5 | Yes | IAW 15P / 5AM / 7SM / MIU G3 definitions & research |
+| BMW Motorrad | 11 | 2 | No *(startable)* | Offline K25 11-bit CAN capture decoder (`bmw_r1200gs_k25_can`) |
+| Benelli | 8 | 2 | No | Offline Walbro ECUA-1 `.hex` CLI (`walbro-hex`) & research |
+| Buell | 2 | 1 | Yes | DDFI / DDFI-2 / DDFI-3 serial & EEPROM research |
+| CFMoto | 3 | 2 | No | Bosch MSE6/MSE8 & 450MT offline CAN decoder + 42 candidate DTCs |
+| Ducati | 50 | 4 | Yes | Marelli families + offline Panigale Mitsubishi CAN decoder |
+| Energica | 1 | 1 | No | Electric; offline BMS/VCU CAN decoder + 154 DTC labels |
+| GasGas | 5 | 2 | Yes | Shared Continental M3C / Keihin families |
+| Gilera | 5 | 3 | Yes | Shared Piaggio Group Marelli families |
+| Harley-Davidson | 170 | 3 | No | Read-only J1850 path, offline HDLAN CAN decoder, Delphi/Centurion tools |
+| Honda | 214 | 27 | Yes | PGM-FI / Shindengen / 17 Keihin offline CLI modules + 32 DTC labels |
+| Husqvarna | 6 | 3 | No *(startable)* | Keihin KMSK16 KWP2000 & Continental M3C TPI research |
+| Indian | 1 | 1 | No | Offline Springfield/TS111 J1939 CAN decoder + 264 SPN/FMI DTCs |
+| KTM | 13 | 4 | No | KMSK16, M3C TPI, offline 690 & 1390 CAN decoders, `ktm-hex` CLI |
+| Kawasaki | 46 | 8 | No | KDS K-Line research & offline KDS3 CAN decoder |
+| Malaguti | 2 | 1 | Yes | Shared Marelli family |
+| Mash | 1 | 1 | No | Research / catalog entry (Delphi MT05 tooling available offline) |
+| Moto Guzzi | 78 | 10 | Yes | Core Marelli 15M/15RC/5AM/7SM/MIU/11MP catalog (11MP physical blocked) |
+| Moto Morini | 6 | 1 | Yes | Shared Marelli family |
+| Piaggio | 10 | 3 | Yes | Shared Marelli families |
+| Royal Enfield | 3 | 1 | No | Research / catalog entries |
+| Scomadi | 1 | 1 | Yes | Shared Marelli family |
+| Sur-Ron | 1 | 1 | No | Electric; passive Light Bee RS-485 decoder (`surron_light_bee_rs485`) |
+| Suzuki | 20 | 11 | Yes *(authored-only)* | SDS K-Line research + Denso M32R / SH / RH850 offline CLI modules |
+| Triumph | 18 | 5 | No | ISO 9141 K-Line research, offline CAN decoder, `triumph-hex` & `sagem-hex` |
+| Vespa | 6 | 2 | Yes | Shared Piaggio Group Marelli families |
+| Yamaha | 25 | 4 | Yes *(authored-only)* | MT checksum, RH850 Aerox CLI, offline R9 & CP3 CAN decoders + 21 DTCs |
+| Zero Motorcycles | 2 | 2 | No | Electric; offline `zero_can` & `zero_sr_battery_can` decoders |
 
-## Development and tests
+For full per-profile evidence, confidence tiers, and recent audit updates, inspect the live **Coverage Matrix** inside the app or read [docs/CAPABILITY_PARITY.md](docs/CAPABILITY_PARITY.md), [docs/EXTERNAL_MOTORCYCLE_RESEARCH.md](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md), [docs/audits/2026-12-14-tuning-code-research-audit.md](docs/audits/2026-12-14-tuning-code-research-audit.md), and [docs/audits/2026-12-16-missing-bikes-research.md](docs/audits/2026-12-16-missing-bikes-research.md).
+
+---
+
+## Offline ECU editors, checksums & CLI subcommands
+
+Every offline CLI tool works strictly on **user-supplied files** (`inspect`, `verify`, `build`, or `export-xdf`) and never contacts an ECU or external server.
+
+Run `guzzionboard <subcommand> --help` for full usage.
+
+| Subcommand | Scope |
+| --- | --- |
+| `ecu-checksum` | Multi-brand image checksum `list`, `inspect`, `verify`, or opt-in `repair` (**22** families, **1** verify-only `yamaha_rl78`, **3** program-frame checks) |
+| `inspect-ecu-tune` | Read-only PowerTRONIC V4 `.cdat` inspection (no decryption/key recovery or flashing) |
+| `aracer-amx` | Offline aRacer RC X-series `.amx`/`.asx` inspect, verify, diff, and bounded build (no keys bundled) |
+| `fardriver-heb` | Offline FarDriver 696-byte compact `.heb` parameter backup inspect, verify, diff, and bounded build |
+| `votol-ini` | Offline VOTOL EM-series 119-line `.ini` parameter backup inspect, verify, diff, and bounded build |
+| `triumph-hex` | Triumph Keihin TuneECU `.hex` |
+| `ktm-hex` | KTM Keihin TuneECU `.hex` (`hdr[0]=97`) |
+| `sagem-hex` | Sagem MC1000/MC2000 TuneECU `.hex` (`hdr[0]=100`) |
+| `walbro-hex` | Walbro ECUA-1 (Benelli) TuneECU `.hex` |
+| `m3c-tpi` | Continental M3C (250/300 TPI) |
+| `delphi-mt05` | Delphi MT05.2 (256 KiB `.bin`) |
+| `harley-delphi` | Harley-Davidson Delphi CAN/J1850 & Centurion `.ori` (incl. `extract-raw`) |
+| `suzuki-denso`, `suzuki-denso-sh`, `suzuki-denso-rh850` | Suzuki Denso 1 MiB M32R, 256 KiB SH7052/SH7055, and 2 MiB RH850 (`R7F701201`) |
+| `yamaha-denso-rh850` | Yamaha 1 MiB padded Denso RH850 (Aerox 155 `BBP-H594A`) |
+| `honda-shindengen` | Honda Shindengen ACG V850/RH850 (256/384 KiB, `30400-*`) |
+| `honda-keihin-*` *(17 subcommands)* | `k64` (CBR250RR MC51), `mkf` (CBR1000RR SC77), `mge` (VFR1200F SC63), `sc59` (CBR1000RR SC59, 23 IDs), `sc57` (SC57, 9 IDs), `cbr600rr` (PC37/PC40, 8 IDs), `cb650` (7 IDs), `cb500` (9 IDs), `mfn` (CB1000R SC60), `mgm` (CB600F/CBR600F PC41), `mgj` (CBF1000F SC64), `men` (CRF450R PE05), `mkh` (X-ADV 750 RC95), `mjm` (VFR800F RC79), `k61` (BeAT POP eSP), `h8c` (H8/300H, 6 IDs), `m16c` (M16C/R8C, 22 IDs) |
+
+*(Additional offline research helpers such as `buell_ddfi2_tune` and `rusefi_tune` live under `guzzionboard/` and in the workstation's **Tools** bench.)*
+
+---
+
+## Offline passive capture decoders
+
+Registered in `guzzionboard.canlog.OFFLINE_DECODERS` (**14** CAN decoders) — decode captured logs with zero wire writes:
+
+- `bmw_r1200gs_k25_can` · `cfmoto_450mt_can` · `ducati_panigale_mitsubishi` · `energica_bms_can` · `harley_hdlan_community` · `indian_springfield_can` · `kawasaki_kds3_can` · `ktm_1390_can` · `ktm_690_can` · `triumph_can` · `yamaha_cp3_can` · `yamaha_r9_2026` · `zero_can` · `zero_sr_battery_can`
+- Plus passive RS-485 capture decoding in `guzzionboard.surron_light_bee_rs485`, and general K-Line / CAN / J1850 log decoding in `guzzionboard.canlog`.
+
+---
+
+## Transports & hardware
+
+Transport modules live in `guzzionboard/transports/`:
+
+| Transport | Backend | Purpose |
+| --- | --- | --- |
+| `simulator` | Built-in (no deps) | Virtual K-Line/ECU simulator for UI testing and practice |
+| `cansim` | Built-in (no deps) | Virtual classic-CAN simulator |
+| `kline` | `pyserial` (`[hardware]`) | USB KKL / FTDI K-Line interfaces |
+| `can` | `python-can` (`[hardware]`) | SocketCAN, SLCAN, PCAN, and optional Intrepid (`[intrepid]`) |
+| `elm_j1850` | `pyserial` (`[hardware]`) | Serial ELM327 interfaces with SAE J1850 VPW support (separate Harley read-only path) |
+
+Open the in-app **Equipment guide** view (and [docs/INTREPID_HARDWARE.md](docs/INTREPID_HARDWARE.md) for Intrepid ICS adapters) for connector, adapter, bench-power, and pinout verification reminders (note: Amazon search links on the in-app Equipment guide and landing page carry an affiliate tag disclosed inline).
+
+---
+
+## Repository layout
+
+```text
+guzzionboard/
+  __main__.py          # CLI entry point (guzzionboard) and 34 subcommands
+  desktop.py           # Optional pywebview desktop launcher (guzzionboard-desktop)
+  server.py            # Local HTTP/API server (strips demo scripts automatically)
+  catalog/             # vehicles.json (835), dtc_manufacturer.json (513), ecus/*.json (100)
+  transports/          # simulator, cansim, kline, can, elm_j1850
+  xdfs/                # 130 bundled TunerPro .xdf definitions
+  recovered-xdfs/      # 2 recovered .xdf definitions
+  *_tune.py            # 35 offline tune/image inspection, build & export modules
+  canlog.py            # Passive log parser + 14 registered offline CAN decoders
+  tune_readiness.py    # Per-make/per-profile offline tuning readiness report
+web/                   # Zero-build-step frontend (index.html, tour.html, styles.css, app.js, tools, demo snapshot)
+index.html             # Project landing page
+scripts/               # build_demo_data.py, catalog & protocol audits, desktop packaging helpers
+tests/                 # 181 pytest modules, 23 Playwright specs (tests/browser/), demo_browser_check.mjs
+docs/                  # 175 guides, ECU notes, research write-ups, and dated audits (index: docs/README.md)
+LICENSES/              # 48 third-party source license and attribution files
+```
+
+---
+
+## Development & verification
 
 ```bash
-python3 -m pip install -e '.[hardware,dev]'
-python3 -m pytest -q -n auto --dist loadfile
-python3 scripts/build_demo_data.py --check
+# Python tests (parallel)
+pip install -e '.[dev,hardware]'
+pytest -q -n auto --dist loadfile
 
+# Lint & installation self-test
+ruff check .
+python3 -m guzzionboard --selftest
+
+# Catalog, protocol dispatch, and hosted demo-data freshness audits
+python3 scripts/audit_guzzionboard_catalog.py .
+python3 scripts/audit_guzzionboard_protocol_dispatch.py .
+python3 scripts/build_demo_data.py --check   # regenerate after catalog/XDF edits without --check
+
+# Browser checks (Node / Playwright)
 npm ci
-npm run test:browser
-npm run test:browser:desktop
+node tests/demo_browser_check.mjs
+npm run test:browser                         # static/hosted demo specs (playwright.config.mjs)
+npm run test:browser:desktop                 # local Python server specs (playwright.desktop.config.mjs)
 ```
 
-`-n auto --dist loadfile` runs the suite in parallel (about two minutes
-instead of four); plain `pytest -q` also works and runs serially. Lint with
-`ruff check .` (the rules in `ruff.toml` are a correctness gate, not a style
-one).
+Note on the frontend: `web/` uses plain HTML, CSS, and vanilla JavaScript with **no bundler or build step**. Static JSON catalogs (`web/xdf-library.json`, `web/bikestudio-fitment.json`, `web/marelli-evidence.json`, `web/rexxer-reference.json`) are loaded lazily when their tools or matching brands are opened.
 
-Run the two Playwright suites sequentially: they share the test-results
-folder. After changing catalog data, regenerate the hosted snapshot with
-`python3 scripts/build_demo_data.py`. See
-[contributing](CONTRIBUTING.md) for what CI checks and why,
-[architecture](docs/ARCHITECTURE.md), [desktop packaging](packaging/README.md)
-and the [source review](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md).
+---
 
 ## Documentation
 
-The full index is [docs/README.md](docs/README.md). The most-used guides:
+The full index of all **172** documentation files — including every offline ECU editor guide, protocol note, external source review, and dated research snapshot — lives in **[docs/README.md](docs/README.md)**.
 
-| Topic | Guide |
-| --- | --- |
-| Desktop setup and exports | [Desktop application](docs/DESKTOP.md) |
-| ECU coverage, evidence and protocols | [Protocol notes](docs/PROTOCOL_NOTES.md) · [Physical validation](docs/PHYSICAL_VALIDATION.md) · [Hosted read sharing](docs/HOSTED_READ_SHARING.md) · [Cloudflare deployment](docs/CLOUDFLARE_DEPLOYMENT.md) |
-| XDFs, maps and checksum providers | [XDF library](docs/XDF_LIBRARY.md) · [Checksum plugins](docs/CHECKSUM_PLUGINS.md) |
-| ECU number, vehicle research and tuning gaps | [ECU number research](docs/ECU_NUMBER_RESEARCH.md) · [Tuning gaps by family](docs/TUNING_GAPS_BY_FAMILY.md) |
-| What can be tuned per make, and what blocks a flash | [Tuning per motorcycle](docs/TUNING_PER_MOTORCYCLE.md) |
-| Harley diagnostics and Delphi research | [Harley tuning](docs/HARLEY_TUNING.md) |
-| Programming and recovery boundaries | [Programming](docs/PROGRAMMING.md) |
-| Workshop utilities and multi-brand sources | [Workshop tools](docs/WORKSHOP_REFERENCE_TOOLS.md) · [External research](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) · [Source review](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) |
-| Candidate tools, brand and general | [Tool expansion research](docs/TOOL_EXPANSION_RESEARCH.md) |
-| Checksum and decoder evidence, with sources and pins | [Checksum & decoder evidence](docs/CHECKSUM_AND_DECODER_EVIDENCE.md) |
-| Buell DDFI decode, import identity and the REA research archive | [REA Buell integration](docs/REA_BUELL_INTEGRATION.md) |
-| Offline analysis tools (checksums, ROM map, XDF finder, wideband, frames) | [Offline toolkit](docs/OFFLINE_TOOLKIT.md) |
-| Log, database, OBD-II and tune-file formats | [Format tools](docs/FORMAT_TOOLS.md) |
-| Brand frame decoders (Kawasaki, Suzuki, Triumph, BMW, Ducati, Indian) and IAW image layout | [Brand tools](docs/BRAND_TOOLS.md) |
-| KTM / Husqvarna Keihin KMSK16 K-Line decoder, and what its source actually says | [KMSK16 on K-Line](docs/KMSK16_KLINE.md) |
-| Injector sizing, dyno correction, fuel blend and lambda | [Bench calculators](docs/BENCH_CALCULATORS.md) |
-| In-app help, guides and global search | [Help module](docs/HELP_MODULE.md) |
-| Project design and contributions | [Architecture](docs/ARCHITECTURE.md) · [Prior art](docs/PRIOR_ART.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) |
-| The HTTP API, route by route | [API reference](docs/API.md) |
+Key starting points:
 
-## License and acknowledgements
+- [docs/PHYSICAL_WRITE_POLICY.md](docs/PHYSICAL_WRITE_POLICY.md) — Hardware write-gating and safety policy
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Backend, catalog, and frontend architecture
+- [docs/CAPABILITY_PARITY.md](docs/CAPABILITY_PARITY.md) — Per-ECU capability matrix & parity tracking
+- [docs/DESKTOP.md](docs/DESKTOP.md) — Desktop app, export presets, and building installers
+- [docs/HELP_MODULE.md](docs/HELP_MODULE.md) — Built-in searchable help center and deep links
+- [docs/XDF_LIBRARY.md](docs/XDF_LIBRARY.md) — Bundled TunerPro definitions and table metadata
+- [docs/ECU_NUMBER_RESEARCH.md](docs/ECU_NUMBER_RESEARCH.md) — Identifier matching and BikeStudio reference limits
+- [docs/WORKSHOP_REFERENCE_TOOLS.md](docs/WORKSHOP_REFERENCE_TOOLS.md) — Standalone workshop utilities
+- [docs/EXTERNAL_MOTORCYCLE_RESEARCH.md](docs/EXTERNAL_MOTORCYCLE_RESEARCH.md) — Multi-brand upstream sources and attribution
+- [docs/audits/2026-12-16-missing-bikes-research.md](docs/audits/2026-12-16-missing-bikes-research.md) — Cross-brand decoder & DTC expansion audit
+- [CHANGELOG.md](CHANGELOG.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md)
 
-GuzziOnBoard is licensed under [AGPL-3.0-only](LICENSE). Bundled third-party
-code, data and definitions have their own provenance and applicable terms; see
-[`LICENSES/`](LICENSES/), [`vendor/`](vendor/) and
-[`guzzionboard/xdfs/PROVENANCE.json`](guzzionboard/xdfs/PROVENANCE.json).
-Upstream contribution is not required, but applicable source-distribution and
-network-use obligations still apply. This independent project is not affiliated
-with the motorcycle or ECU manufacturers or the authors of GuzziDiag.
+---
 
+## License & third-party notices
 
-**Suzuki SV650 research:** The desktop includes source-scoped read-only K-Line polling for the 2007 SV650AK7 (candidate sensor conversions) and the 2003–2005 SV650 (raw snapshot only). The upstream AK7 author warns that some conversions are inaccurate; neither integration has been physically tested here. Neither provides ECU memory reading or tuning. See `docs/EXTERNAL_MOTORCYCLE_RESEARCH.md` for sources and limits.
-
-### PowerTRONIC calibration inspection
-
-The **Harley aftermarket .cdat · local tune editor** in Tools provides a fully
-local open → inspect → edit → validate → export research-copy loop for aftermarket
-files vendor-labelled X440/X440X. It is not stock Harley Delphi tuning. Burning
-stays in R-Tune V4; no hardware contact is made by this feature.
-
-Read-only offline `.cdat` inspection is also available through
-`python -m guzzionboard inspect-ecu-tune /absolute/path/map.cdat --json`
-and the local workstation API. See [format, patch review and limitations](docs/POWERTRONIC_CDAT.md).
-Synthetic-tested only; no ECU writes, flashing or fitment verification.
-
-PowerTRONIC and R-Tune names describe format provenance and the vendor workflow;
-they are trademarks of their respective owners. No affiliation or endorsement is implied.
+GuzziOnBoard is licensed under the **GNU Affero General Public License v3.0 only** ([LICENSE](LICENSE)). Third-party attribution, dataset provenance, and upstream license texts are collected in **[LICENSES/](LICENSES/)** (48 files).

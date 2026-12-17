@@ -722,7 +722,7 @@ Every GitHub repo previously checked was re-audited via the GitHub API on 2026-1
 | tientuk3/m32r-bootloader-protocol | NONE | main | 3bffab1ac370 (2025-09-24) | ok |
 | uronour/suzuki-Kawasaki-ecu-tool | NONE | master | 4f92cc2adab2 (2026-09-28) | ok |
 | JackHat1/MT07 | RENAMED -> JackHat1/MT07_CAN_Project | MIT | master | (2025-09-10) | renamed; content matches pin |
-| danieltroger/cool-eva | AGPL-3.0 | main | 849ad29fe11a (2026-11-04) | ok |
+| danieltroger/cool-eva | AGPL-3.0 | main | 154a8b66e8a6 (2026-12-12) | refreshed from 849ad29fe11a (+19 passive IDs + 154 DTCs) |
 | RyanHope/HondaECU | GONE (not found; roccofz1/HondaECU GPL-3.0 is the pinned one) | — | — | — | gone; pin remains the audited snapshot |
 | digitwolf/w230 | MIT | main | c4e11d7dc54b (2026-09-23) | ok |
 | RIAEvangelist/zero-motorcycle-canbus | MIT | main | 2d9cac6d87b9 (2022-01-23) | ok |
@@ -874,3 +874,83 @@ SecurityAccess seed-key/DLL, and no `0x2E` write commands. Also registered
 `NetworkDir/moto-ecu-checksum@0849357fbdee`, MIT in README), 3 primary-source
 `CFMoto` rows in `catalog/vehicles.json`, and 3 MSE6.0 lookup rows in
 `web/ecu-lookup.js` (see [CFMOTO.md](CFMOTO.md)).
+
+**2026-12-16 update (missing-bike expansion & offline decoders):**
+Closed the 0-row make/decoder backlog and added four new strictly passive,
+read-only offline decoders (`canlog.OFFLINE_DECODERS` 8 -> 14, `catalog/ecus`
+92 -> 100, `catalog/vehicles.json` 816/24 -> 826/28, `dtc_manufacturer.json`
+95 -> 513; `hardware_tested=false`, `flash_open=0`). Pinned sources:
+`danieltroger/cool-eva@154a8b66e8a6` (AGPL-3.0; `energica_bms_can` + 154 DTCs),
+`Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff` (MIT; `indian_springfield_can`
+canonical dict + PGN 65215 SPN 907 rear slip + 264 DTCs),
+`RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9` (MIT; `zero_can` wired),
+`janimm/RealDash-extras@cedfdf491b53` (Unlicense) + `4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d`
+(MIT) + `zooo00/esp32-CAN@8d6eb6da0b47` (MIT, bus notes; `bmw_r1200gs_k25_can`),
+`sruon/ktm-1390-can@c5cdfefc929d` (MIT; `ktm_1390_can`, MSB-0 bit order &
+`0x129` clutch ID verified against raw dumps),
+`bratukh/yamaha-cp3-can@57a36db5119b` (MIT code / CC BY 4.0 data; `yamaha_cp3_can`,
+18 IDs / 48 signals, DBC not vendored), and
+`patagonaa/surron-light-bee@9f66a79d0a35` (CC0-1.0; `surron_light_bee_rs485`,
+offline 9600 8N1 RS485 parser, OEM PDFs excluded). Rejected
+`Tekgnome-svg/CFMoto-675` (`CC-BY-NC-ND-4.0`). Full receipt:
+[2026-12-16 missing-bikes research](audits/2026-12-16-missing-bikes-research.md).
+
+**2026-12-16 offline tuning expansion (Honda Keihin M16C/H8C & aRacer RC X):**
+- `sirisakboy/file@185ce1830d3e48999bb71e2596a7a4661d9fef65` (no license declared;
+  consulted under the standing policy above; no binaries, XDFs, or upstream code
+  bundled). Verified 8 additional clean (`sum8 == 0`) 64 KiB M16C/R8C stock dumps
+  (3 new SW-IDs `K58M101` `38770-K58M-TC1-TH`/`K58-TC2`, `K73K101` `38770-K73-T61`,
+  `K76L102` `38770-K76-T62`, plus 4 new part numbers on existing SW-IDs
+  `38770-KYZ-T41`, `KZV-A61`, `K26-B02`, `K58-T81`) in `honda_keihin_m16c.py`,
+  and 1 new 56 KiB H8/300H SW-ID `KWWA101` (`38770-KWW-601`, `h8c_32k_in_56k`
+  with resident read-only 3 KiB flash loader `[0xD400, 0xE000)` enabled by
+  `@0x07FD == 0xFF`) in `honda_keihin_h8c.py` and `ecu_image_checksums.py`.
+  All non-zero-sum candidate dumps (`K2EA103`, `X58M101`, `s1MA101`, `K15M101`,
+  stale copies) were refused.
+- `xeno-hf/XenoBrex@f843864702b39ea4dd553e210f6fa0714fb2a98f` (`GPL-3.0`;
+  [LICENSES/XenoBrex-GPL-3.0.txt](../LICENSES/XenoBrex-GPL-3.0.txt)). Clean-room
+  stdlib-only offline aRacer RC X-series tune editor (`aracer-amx`,
+  `POST /api/tools/aracer-amx`, [ARACER_AMX_OFFLINE.md](ARACER_AMX_OFFLINE.md));
+  no encryption keys, `ControlFile` definitions, firmware, or tunes bundled.
+
+**2026-12-16 offline tuning expansion (aftermarket EV FOC controllers: FarDriver `.heb` & VOTOL EM `.ini`):**
+- `Utah-E-Moto-Guide/trailtune@12b88a515ff2b24f32a37a0bf6fe0922cb831869` (`MIT`;
+  [LICENSES/trailtune-MIT.txt](../LICENSES/trailtune-MIT.txt)) and
+  `jackhumbert/fardriver-controllers@7cbc0c95054a9f53e062d32b3621862e5f172a22`
+  (`MIT`; [LICENSES/fardriver-controllers-MIT.txt](../LICENSES/fardriver-controllers-MIT.txt)),
+  cross-checked against `madsaks/fardriver@703ea1c80f60930dd981b138eb4e39ccadc87f6e`
+  (no license declared; evidence ledger cross-check only, no code copied).
+  Clean-room stdlib-only offline FarDriver 696-byte compact `.heb` editor
+  (`fardriver-heb`, `POST /api/tools/fardriver-heb`,
+  [FARDRIVER_HEB_OFFLINE.md](FARDRIVER_HEB_OFFLINE.md)). Verified offline against
+  `trailtune`'s three `HA80` `.heb` captures (`before`→`after` byte-exact on
+  `throttle_accel_step` `64→65`, byte `0x5E` `0x40→0x41`), CRC-16/MODBUS-`0x7F3C`
+  and 8-byte command vectors, and serial/binding redaction; no captures or
+  owner serials bundled. Word `0xB9` (controller-recomputed digest on `Save`)
+  is left untouched and flagged.
+- `Musabbarel/votol-studio@7169fee2d1542068c7bc9a5909a70533eb6cc560` (`GPL-3.0`;
+  [LICENSES/VotolStudio-GPL-3.0.txt](../LICENSES/VotolStudio-GPL-3.0.txt)),
+  cross-checked against `bananu7/votol` (no license declared; telemetry capture
+  cross-check only, no code copied). Clean-room stdlib-only offline VOTOL /
+  SiAECOSYS EM-series 119-line `.ini` editor (`votol-ini`,
+  `POST /api/tools/votol-ini`, [VOTOL_EM_INI_OFFLINE.md](VOTOL_EM_INI_OFFLINE.md))
+  with offline 24-byte `EM_V60` XOR-frame helpers. Verified offline against
+  `config/ornek_em100_72v.ini` (119/119 byte-exact round-trip) and a captured
+  `bananu7/votol` `0xC0 0x14` telemetry frame (XOR `0xFB`); no `.ini` captures
+  bundled.
+- **Rejected / deferred candidates (not implemented):**
+  - `jad3675/IAW-16M-Diag@6ff938e7` (`MIT`): `docs/chip.js` `0xFFAE` checksum
+    (`sum === word(0xFFAE)` over `0x8000..0xFFFF` adjusting `0xFFB0`) is tested
+    only synthetically, unverified against a real IAW 16M `.bin`, and differs
+    from the Ducati 996 one's-complement assembly note (`$7E6F` / `$FFFF-$7E6F`).
+  - `cfbird/juken5@8585b947` (`MIT`): BRT Juken 5 client explicitly untested,
+    with unknown scaling and guessed bulk map encoding.
+  - `kaivyy/ApexECUVault` `38770-KYJ-971.bin` (`57344 B`, SHA-256
+    `84d1e37dde473b919964813fa60a798006514f4df7174a1191e9a70993e9c3e3`): matches
+    existing `KYJA203` / `38770-KYJ-922` and fails `app [0x1000, 0xE000) sum8`
+    (`0xF2`).
+  - `kaivyy/ApexECUVault` `38770-NL3-750.bin` (`262144 B`, `EK5K104`): refused
+    (bypass bit 7 set at `0x21004 = 0x81`, `sum8 = 0xEC`).
+  - `mookiedog/umod4@f3de208f` (`MIT`): Aprilia Gen 1 Denso `RP58` RP2350 EPROM
+    emulator (Murmur3 `0x4CF503CB` over `0x4003..0x7FFF`, 64 KiB BSON slots); no
+    calibration table editor layout.

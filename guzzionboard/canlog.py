@@ -664,13 +664,19 @@ def summarize_payload_bytes(frames: list[CanFrame], limit: int = 100) -> dict:
 #: Adding a decoder means adding one line here and one ``<option>`` to the UI;
 #: the option list and this table must agree (tests/test_canlog.py pins both).
 OFFLINE_DECODERS = {
+    "bmw_r1200gs_k25_can": "bmw_r1200gs_k25_can",
     "cfmoto_450mt_can": "cfmoto_450mt_can",
     "ducati_panigale_mitsubishi": "ducati_panigale_can",
+    "energica_bms_can": "energica_bms_can",
     "harley_hdlan_community": "harley_hdlan_can",
+    "indian_springfield_can": "indian_springfield_can",
     "kawasaki_kds3_can": "kawasaki_kds3_can",
+    "ktm_1390_can": "ktm_1390_can",
     "ktm_690_can": "ktm_690_can",
     "triumph_can": "triumph_can",
+    "yamaha_cp3_can": "yamaha_cp3_can",
     "yamaha_r9_2026": "yamaha_r9_can",
+    "zero_can": "zero_can",
     "zero_sr_battery_can": "zero_sr_battery_can",
 }
 

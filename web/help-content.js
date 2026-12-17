@@ -1597,7 +1597,7 @@
       summary: 'What this program is, the five perspectives, the one rule that keeps you out of trouble, and the shortest safe path from a cold laptop to a logged, understood motorcycle.',
       tags: ['start', 'intro', 'tour', 'overview', 'first run', 'perspectives', 'help'],
       related: ['howto-first-connection', 'howto-backup-basemap', 'safety-gates'],
-      tools: [{ label: 'Open the Garage', view: 'garage' }, { label: 'Open the Help center', view: 'help' }],
+      tools: [{ label: 'Open the Garage', view: 'garage' }, { label: 'Browse Workshop Tools', view: 'tools' }],
       body: `
 <h3>What GuzziOnBoard is</h3>
 <p>A motorcycle diagnostics, calibration-research and workshop workstation. It talks to an ECU through a real adapter, or to a built-in simulator that needs no hardware at all. It reads live data, fault codes and memory; it renders calibration maps with TunerPro XDF definitions; it builds evidence-backed tunes; and it gates every write behind preconditions you can read.</p>

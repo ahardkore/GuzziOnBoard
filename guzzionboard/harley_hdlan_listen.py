@@ -107,7 +107,7 @@ def listen(channel: str, profile: str = "community") -> dict:
               else decode_ducati(latest.values())['events'] if profile == 'ducati_mitsubishi'
               else decode_r9(latest.values())['events'] if profile == 'yamaha_r9_2026'
               else decode_cfmoto_450mt(latest.values())['events'] if profile == 'cfmoto_450mt_can'
-              else decode_indian(latest.values()) if profile == 'indian_springfield_2017'
+              else decode_indian(latest.values())['events'] if profile == 'indian_springfield_2017'
               else decode_sportster(latest.values()))
     return {'channel': channel, 'profile': profile, 'duration_seconds': DURATION, 'frames_received': count,
             'invalid_length_frames': invalid, 'frame_limit_reached': count >= MAX_FRAMES,

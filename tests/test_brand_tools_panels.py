@@ -74,8 +74,8 @@ def test_indian_decoder_reads_the_same_pgns_as_python(brand_js: str):
     # 1000 rpm, 7 % demand, then the 0xFFFF "not available" case.
     present = decode_capture([Frame((6 << 26) | (61444 << 8), bytes([0, 0, 0, 0x40, 0x1F, 0, 0, 0x84]))])
     absent = decode_capture([Frame((6 << 26) | (61444 << 8), bytes([0, 0, 0, 0xFF, 0xFF, 0, 0, 0xFF]))])
-    assert present[0]["values"] == {"rpm_candidate": 1000.0, "engine_demand_percent_candidate": 7}
-    assert absent[0]["values"] == {"rpm_candidate": None, "engine_demand_percent_candidate": None}
+    assert present["events"][0]["values"] == {"rpm_candidate": 1000.0, "engine_demand_percent_candidate": 7}
+    assert absent["events"][0]["values"] == {"rpm_candidate": None, "engine_demand_percent_candidate": None}
     # The browser prints the same numbers from the same bytes; the panel-level
     # assertions live in tests/browser/brand-tools.spec.mjs.
     assert "0xffff" in brand_js

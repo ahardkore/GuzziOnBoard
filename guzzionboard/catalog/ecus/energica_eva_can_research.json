@@ -1,0 +1,35 @@
+{
+  "id": "energica_eva_can_research",
+  "family": "Energica Eva Ribelle CAN (research)",
+  "display_name": "Energica Eva Ribelle CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2021 (single source-observed motorcycle)",
+  "notes": "Offline passive decoder (guzzionboard/energica_bms_can.py, decoder key energica_bms_can) for 11-bit 500 kbit/s broadcast frames on a 2021 Energica Eva Ribelle, refreshed from danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 2026-12-12). Covers LiBAL s-BMS frames (0x200-0x203, 0x205-0x207, 0x300, plus 0x660-0x665 extended-config markers) and VCU/inverter/ABS/PSU/charger frames (0x020, 0x022, 0x025, 0x02C, 0x0A0, 0x101, 0x104, 0x109, 0x10A, 0x10B, 0x125, 0x127, 0x305, 0x306, 0x412, 0x501). Caveats: 0x200 b0/b3 temperatures are as seen by the VCU (custom BMS configs may shift them above 28 C); 0x501 b6-7 P_TEMP is omitted (vendor scaling refuted); 0x10B omits saturated 0/>=65000 readings. 154 component/symptom DTC labels from cool-eva/src/diagnostics/dtc-table.ts are indexed in catalog/dtc_manufacturer.json under ENERGICA:<component>-<symptom>. Read-only OBD-II Modes 03/07/0A target VCU response 0x7EF (metadata only, no TX). No transmit, charge/mode commands, Mode 04 clear, or SecurityAccess; hardware_tested=false.",
+  "session": {
+    "protocol": "energica-eva-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder and DTC label lookup only; no live diagnostic session or transmit path is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/danieltroger/cool-eva/tree/154a8b66e8a6 (AGPL-3.0, 2026-12-12; src/can/*.ts, src/diagnostics/dtc-table.ts)",
+    "docs/audits/2026-12-16-missing-bikes-research.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

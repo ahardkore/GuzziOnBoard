@@ -1164,7 +1164,7 @@ def test_the_make_row_separates_startable_from_editable():
     assert make["tunable_now"] is False
     assert make["definition_families"] == ["Magneti Marelli MBC1"]
     assert make["editable_families"] == []
-    assert [b["stage"] for b in make["blocked_families"]] == ["edit"]
+    assert [b["stage"] for b in make["blocked_families"]] == ["edit", "definition"]
 
 
 @pytest.mark.parametrize("make", ["BMW Motorrad", "Husqvarna"])

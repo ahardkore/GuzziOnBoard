@@ -462,7 +462,8 @@
     const openDetails = spec.openDetails || '';
     return '<button type="button" class="btn small help-jump" data-help-jump="1"'
       + ' data-jump-view="' + esc(view) + '" data-jump-selector="' + esc(selector) + '"'
-      + ' data-jump-open="' + esc(openDetails) + '">' + esc(spec.label || 'Open in program') + ' →</button>';
+      + ' data-jump-open="' + esc(openDetails) + '">' + esc(spec.label || 'Open in program')
+      + ' <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h7.5M6.5 3l3 3-3 3"/></svg></button>';
   }
 
   function jumpButtons(tools) {

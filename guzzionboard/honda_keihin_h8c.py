@@ -1,7 +1,7 @@
 """Clean-room offline editor for Honda Keihin H8C (H8/300H, 56 KiB) ECUs.
 
-Covers 6 verified external 56 KiB (``0xE000``) big-endian **Renesas H8/300H**
-("Keihin H8C") stock readouts across 2 firmware layouts and 5 SW-IDs:
+Covers 7 verified external 56 KiB (``0xE000``) big-endian **Renesas H8/300H**
+("Keihin H8C") stock readouts across 2 firmware layouts and 6 SW-IDs:
 
 * ``h8c_56k`` (5 bins, 4 SW-IDs, active 56 KiB, independent 4 KiB bootloader
   ``[0x0000, 0x1000)`` with ``sum8 == 0``, bypass ``@0x0FFE == 0``, pad
@@ -10,11 +10,15 @@ Covers 6 verified external 56 KiB (``0xE000``) big-endian **Renesas H8/300H**
   ``KPPP206 `` (``38770-KPP-T03``, CBR150R),
   ``KYJA203 `` (``38770-KYJ-922``, CBR250R MC41), and
   ``KYTA101 `` (``38770-KYT-901``, Scoopy i 110).
-* ``h8c_32k_in_56k`` (1 bin, 1 SW-ID, active 32 KiB ``[0x0000, 0x8000)`` +
-  24 KiB erased ``0xFF`` padding ``[0x8000, 0xE000)``, independent 2 KiB
-  bootloader ``[0x0000, 0x0800)`` with ``sum8 == 0``, bypass ``@0x07FE == 0``,
-  pad ``@0x07FF = 0x11``, app checksum ``@0x7FEF`` / SW-ID ``@0x7FF0``):
-  ``KYLG102 `` (``38770-KYL-T01``, Wave 125i AFS125).
+* ``h8c_32k_in_56k`` (2 bins, 2 SW-IDs, active 32 KiB ``[0x0000, 0x8000)``,
+  independent 2 KiB bootloader ``[0x0000, 0x0800)`` with ``sum8 == 0``,
+  bypass ``@0x07FE == 0``, app checksum ``@0x7FEF`` / SW-ID ``@0x7FF0``):
+  ``KYLG102 `` (``38770-KYL-T01``, Wave 125i AFS125, pad ``@0x07FF = 0x11``,
+  ``@0x07FD = 0x00``, upper ``[0x8000, 0xE000)`` erased ``0xFF``) and
+  ``KWWA101 `` (``38770-KWW-601``, Wave 110i S3, pad ``@0x07FF = 0x13``,
+  ``@0x07FD = 0xFF``, ``[0x8000, 0xD400)`` erased ``0xFF``, plus resident
+  read-only 3 KiB flash-loader stub ``[0xD400, 0xE000)`` with independent
+  ``sum8 == 0`` verified by ``jsr @0x01EC`` at boot ``0x016C..0x0180``).
 
 Note: :mod:`guzzionboard.ecu_image_checksums` names these two checksum layouts
 ``m16c-cal-tail-0xdfef`` and ``m16c-cal-tail-0x7fef`` for historical reasons;
@@ -45,6 +49,8 @@ UPSTREAM_SOURCES: tuple[str, ...] = (
     "AlexKovalevich/HondaECU@db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0)",
     "kaivyy/ApexECUVault@9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT)",
     "aeaphichart/HondaECU-1@b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0)",
+    "sirisakboy/file@185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; "
+    "38770-KWW-601 KWWA101 verified externally under standing research policy, none bundled)",
 )
 UPSTREAM_SOURCE = "; ".join(UPSTREAM_SOURCES) + "; no binaries bundled; clean-room H8/300H"
 
@@ -123,6 +129,8 @@ class RevisionSpec:
     maps: tuple[MapSpec, ...]
     code_words: tuple[tuple[int, int], ...]
     csum_note: str
+    aux_boot_flag_offset: int | None = None
+    aux_boot_span: tuple[int, int] | None = None
     axis_by_name: dict[str, AxisSpec] = field(init=False, repr=False)
     map_by_name: dict[str, MapSpec] = field(init=False, repr=False)
 
@@ -291,6 +299,26 @@ REVISIONS: tuple[RevisionSpec, ...] = (
         ),
         _CSUM_32K,
     ),
+    RevisionSpec(
+        "kwwa101", "h8c_32k_in_56k", b"KWWA101 ", 0x0800, 0x07FE, 0x07FF, 0x8000, 0x7FEF,
+        "m16c-cal-tail-0x7fef", None, _axes_32k(), _maps_32k(),
+        (
+            (0x0082, 0x7A070000), (0x015C, 0x79060000), (0x016C, 0x6A0807FD),
+            (0x0174, 0x7906D400), (0x0178, 0x7905E000), (0x0180, 0x5E0001EC),
+            (0x0210, 0x7900C300),
+            (0x2A88, 0x79056504), (0x2BDE, 0x79056538), (0x2C5C, 0x7905655C),
+            (0x2EDE, 0x7906656E), (0x2EF6, 0x79066916),
+            (0x34D0, 0x6B017166), (0x34DE, 0x6B017168),
+            (0x3E5E, 0x79056CBE), (0x3E68, 0x79056E92), (0x481C, 0x7900C300),
+        ),
+        _CSUM_32K
+        + " KWWA101 also carries a resident read-only 3 KiB K-Line flash loader at "
+        "[0xD400,0xE000) (entry 0x00DAD4, pad @0xDFFF=0xDF), enabled by @0x07FD==0xFF "
+        "and independently checked by jsr @0x01EC at boot 0x016C..0x0180; "
+        "[0x8000,0xD400) is erased 0xFF.",
+        aux_boot_flag_offset=0x07FD,
+        aux_boot_span=(0xD400, 0xE000),
+    ),
 )
 
 _REV_BY_SW = {r.sw_id_raw: r for r in REVISIONS}
@@ -331,6 +359,12 @@ PROFILES: tuple[ReferenceProfile, ...] = (
         "125", None, "ApexECUVault@9fb8f2f5 (MIT)",
         "6fd4a88678f38348d7494be04ab3ae122b3ae4df2e6fb65c5fde4a1ec79a384f",
         "49083bb3b77b24bf3315f20210305ef9", 0xB6, (9600, 9800),
+    ),
+    ReferenceProfile(
+        "38770-KWW-601", "38770-KWW-601", "KWWA101", "Honda Wave 110i S3 (AFS110)", "2009-2010",
+        "109", None, "sirisakboy/file@185ce183 (unlicensed; none bundled)",
+        "4fdd8c34ccd9ebef73f38228f56c3dd9886635f4b6963bd908b53906cf090d50",
+        "dc6c0978a22b3e31406b50b94140619e", 0xE3, (9800, 10000),
     ),
 )
 _PROF_BY_SHA = {p.reference_sha256: p for p in PROFILES}
@@ -453,8 +487,17 @@ def verify_image(data: bytes) -> VerificationReport:
     tail = data[rev.checksum_offset + 9 : rev.active_end]
     if tail != TAIL_SUFFIX:
         errors.append(f"tail suffix mismatch at 0x{rev.checksum_offset + 9:04X}")
-    if rev.active_end < FLASH_SIZE and any(b != 0xFF for b in data[rev.active_end:]):
-        errors.append(f"non-0xFF bytes in erased padding [0x{rev.active_end:04X},0x{FLASH_SIZE:04X})")
+    if rev.active_end < FLASH_SIZE:
+        erased_end = rev.aux_boot_span[0] if rev.aux_boot_span is not None else FLASH_SIZE
+        if any(b != 0xFF for b in data[rev.active_end:erased_end]):
+            errors.append(
+                f"non-0xFF bytes in erased padding [0x{rev.active_end:04X},0x{erased_end:04X})"
+            )
+    if rev.aux_boot_flag_offset is not None and data[rev.aux_boot_flag_offset] != 0xFF:
+        errors.append(
+            f"aux loader flag @0x{rev.aux_boot_flag_offset:04X} is "
+            f"0x{data[rev.aux_boot_flag_offset]:02X} (expected 0xFF)"
+        )
     if rev.unused_ff_span is not None:
         lo, hi = rev.unused_ff_span
         if any(b != 0xFF for b in data[lo:hi]):
@@ -479,6 +522,15 @@ def verify_image(data: bytes) -> VerificationReport:
     boot_ok = boot_sum == 0
     if not boot_ok:
         errors.append(f"bootloader [0x0,0x{rev.boot_end:04X}) sum8 is 0x{boot_sum:02X} != 0x00")
+    if rev.aux_boot_span is not None:
+        aux_lo, aux_hi = rev.aux_boot_span
+        aux_sum = sum(data[aux_lo:aux_hi]) & 0xFF
+        if aux_sum != 0:
+            boot_ok = False
+            errors.append(
+                f"aux flash loader [0x{aux_lo:04X},0x{aux_hi:04X}) sum8 is "
+                f"0x{aux_sum:02X} != 0x00 (read-only; refusing repair)"
+            )
     app_sum = sum(data[rev.boot_end : rev.active_end]) & 0xFF
     eic_res = eic.verify_honda_keihin(data)
     eic_layout = eic_res.get("checksum_layout") if isinstance(eic_res, dict) else None

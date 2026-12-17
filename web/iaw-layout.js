@@ -205,12 +205,14 @@ if (typeof document !== 'undefined') {
       });
     }
     select.addEventListener('focus', () => { if (!state.library) fill(); }, { once: true });
-    fill();
+    document.addEventListener('gob-tools-opened', () => { if (!state.library) fill(); }, { once: true });
+    if (!document.getElementById('tools')?.classList.contains('hidden')) fill();
 
     runBtn.onclick = async () => {
       setHtml(`${prefix}Out`, '');
       try {
         const library = await loadLibrary();
+        if (!select.value) await fill();
         const list = iawDefinitions(library, brand);
         const definition = list.find((entry) => entry.id === select.value);
         if (!definition) throw new Error('Choose a definition.');

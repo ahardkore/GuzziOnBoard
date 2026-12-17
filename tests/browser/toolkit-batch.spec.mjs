@@ -155,7 +155,7 @@ test('the checksum workbench finds a stored CRC-32 and repairs a copy only', asy
 
   await expect(page.locator('#cksMeta')).toContainText('4096 byte(s)');
   await expect(page.locator('#cksOut')).toContainText('CRC-32 (zlib / IEEE)');
-  const row = page.locator('#cksOut table.data tbody tr').filter({ hasText: 'CRC-32' }).first();
+  const row = page.locator('#cksOut table.data tbody tr').filter({ hasText: 'CRC-32 (zlib / IEEE)' }).first();
   await expect(row).toContainText('big');
   await row.locator('button[data-cks-row]').click();
   await expect(page.locator('#cksDetail')).toContainText('Download repaired copy');

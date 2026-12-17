@@ -6,6 +6,19 @@
   const garage = $b('bikeStudioGarage'), query = $b('bikeStudioQuery');
   const searchYear = $b('bikeStudioYear'), searchMarket = $b('bikeStudioMarket'), results = $b('bikeStudioResults');
   let groups = [];
+  let loaded = false;
+  let loadPromise = null;
+  const COVERED_MAKES = new Set(['Honda', 'Yamaha']);
+  function ensureLoaded() {
+    if (loaded) return Promise.resolve();
+    if (!loadPromise) {
+      loadPromise = fetch('bikestudio-fitment.json', { cache: 'default' })
+        .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
+        .then(data => { groups = data.groups || []; loaded = true; })
+        .catch(() => { loadPromise = null; loaded = false; garage.textContent = 'BikeStudio reference index could not be loaded.'; });
+    }
+    return loadPromise;
+  }
   const norm = value => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const add = (parent, tag, text) => { const node = document.createElement(tag); node.textContent = text; parent.append(node); return node; };
   const hondaReadParts = new Set(['38770MGZA03', '38770MGZC02', '38770MGZC03', '38770MGZD02',
@@ -47,6 +60,12 @@
   function renderGarage() {
     garage.replaceChildren();
     if (!model.value || !year.value) { add(garage, 'p', 'Select a brand, year and model to see any curated BikeStudio reference candidates.'); return; }
+    if (make.value && !COVERED_MAKES.has(make.value)) { const p = add(garage, 'p', 'No curated BikeStudio model match here. '); link(p, 'https://bikestudio.io/ecu?lang=en', 'Open the full source database'); return; }
+    if (!loaded) {
+      add(garage, 'p', 'Loading curated BikeStudio reference candidates…');
+      ensureLoaded().then(() => { if (loaded) renderGarage(); });
+      return;
+    }
     const relevant = groups.filter(g => g.make === make.value && g.garage_models.includes(model.value));
     if (!relevant.length) { const p = add(garage, 'p', 'No curated BikeStudio model match here. '); link(p, 'https://bikestudio.io/ecu?lang=en', 'Open the full source database'); return; }
     add(garage, 'p', 'BikeStudio part candidates, not ECU identification or proof of protocol support. Source years/cc may contain errors; compare the ECU label and market.');
@@ -72,6 +91,11 @@
   }
   function renderSearch() {
     results.replaceChildren();
+    if (!loaded) {
+      add(results, 'p', 'Loading curated BikeStudio reference index…');
+      ensureLoaded().then(() => { if (loaded) renderSearch(); });
+      return;
+    }
     const needle = norm(query.value);
     const y = searchYear.value ? Number(searchYear.value) : null;
     if (needle.length < 2) { add(results, 'p', 'Enter at least two letters or digits to search the partial index.'); return; }
@@ -170,10 +194,13 @@
     finally { busyOnline(false); }
   };
 
+  const lookupDetails = $b('bikeStudioLookup');
+  if (lookupDetails) lookupDetails.addEventListener('toggle', () => { if (lookupDetails.open) ensureLoaded().then(() => { if (loaded && query.value) renderSearch(); }); });
   for (const el of [make,model,year]) el.addEventListener('change', renderGarage);
   document.addEventListener('gob-catalog-ready', renderGarage);
-  for (const el of [query,searchYear,searchMarket]) el.addEventListener('input', renderSearch);
-  fetch('bikestudio-fitment.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error('reference index unavailable'); return r.json(); })
-    .then(data => { groups = data.groups; renderGarage(); renderSearch(); })
-    .catch(() => { garage.textContent = 'Local reference index unavailable; open the BikeStudio database directly.'; results.textContent = 'Local reference index unavailable.'; });
+  for (const el of [query,searchYear,searchMarket]) {
+    el.addEventListener('focus', () => ensureLoaded(), { once: true });
+    el.addEventListener('input', renderSearch);
+  }
+  renderGarage();
 })();

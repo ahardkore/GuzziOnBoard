@@ -1,0 +1,35 @@
+{
+  "id": "yamaha_cp3_can_research",
+  "family": "Yamaha Tracer 9 / CP3 CAN (research)",
+  "display_name": "Yamaha Tracer 9 / CP3 2021-2024 CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2021-2024 (RN70; 2022 EU base checked)",
+  "notes": "Offline passive decoder (guzzionboard/yamaha_cp3_can.py, decoder key yamaha_cp3_can) covering all 18 11-bit 500 kbit/s broadcast IDs (13 decoded carrying 48 unsigned Motorola @0+ signals plus derived wheel slip; 5 observed-undecoded) from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data — yamaha-cp3-can contributors, LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt; DBC not vendored). Verified upstream on a single 2022 Yamaha Tracer 9 base (RN70, EU Euro 5, ECU SW 12165003); hypothesis signals carry _hypothesis suffixes; GT/GT+ and MT-09/XSR900/Niken GT siblings are unchecked. Passive decode only; hardware_tested=false.",
+  "session": {
+    "protocol": "yamaha-cp3-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline passive broadcast decoder only; no OBD-II/UDS diagnostic session or memory access is implemented under this profile.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/bratukh/yamaha-cp3-can/tree/57a36db5119b (MIT code / CC BY 4.0 data, 2026-11-24; LICENSES/Yamaha-CP3-CAN-MIT-CCBY4.txt)",
+    "docs/audits/2026-12-16-missing-bikes-research.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

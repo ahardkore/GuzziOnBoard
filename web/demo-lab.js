@@ -6821,6 +6821,269 @@
       ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
   }
 
+
+  /* -- 2026-12-16 offline CAN decoders (mirrors of Python modules) ------- */
+  function _hexBytes(d) {
+    return d.map(function (v) { return v.toString(16).padStart(2, '0').toUpperCase(); }).join('');
+  }
+  function _validBytes(d) {
+    return d.every(function (n) { return Number.isInteger(n) && n >= 0 && n <= 255; });
+  }
+  function _s8(v) { return v >= 0x80 ? v - 0x100 : v; }
+  function _u16le(d, o) { return d[o] | (d[o + 1] << 8); }
+  function _i16le(d, o) { var v = _u16le(d, o); return v >= 0x8000 ? v - 0x10000 : v; }
+  function _u16be(d, o) { return (d[o] << 8) | d[o + 1]; }
+  function _i16be(d, o) { var v = _u16be(d, o); return v >= 0x8000 ? v - 0x10000 : v; }
+  function _u32le(d, o) { return ((d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0); }
+  function _u32be(d, o) { return (((d[o] << 24) | (d[o + 1] << 16) | (d[o + 2] << 8) | d[o + 3]) >>> 0); }
+  function _bitfieldLe(d, start, len) {
+    var val = 0;
+    for (var i = 0; i < len; i++) {
+      var b = start + i;
+      val += ((d[b >> 3] >> (b & 7)) & 1) * Math.pow(2, i);
+    }
+    return val;
+  }
+  function _motorolaU(d, start, len) {
+    var val = 0, bi = Math.floor(start / 8), bit = start % 8;
+    for (var i = 0; i < len; i++) {
+      val = (val * 2) + ((d[bi] >> bit) & 1);
+      bit--;
+      if (bit < 0) { bi++; bit = 7; }
+    }
+    return val;
+  }
+
+  /* Energica Eva Ribelle 11-bit CAN (danieltroger/cool-eva@154a8b66e8a6, AGPL-3.0). */
+  function decodeEnergicaBmsCanCapture(frames) {
+    var minLen = {
+      0x020: 8, 0x022: 6, 0x025: 2, 0x02C: 4, 0x0A0: 6, 0x101: 8, 0x104: 8,
+      0x109: 2, 0x10A: 8, 0x10B: 8, 0x125: 4, 0x127: 4,
+      0x200: 8, 0x201: 8, 0x202: 8, 0x203: 8, 0x205: 8, 0x206: 7, 0x207: 8,
+      0x300: 7, 0x305: 7, 0x306: 3, 0x412: 8, 0x501: 6,
+      0x660: 8, 0x661: 8, 0x662: 8, 0x663: 8, 0x664: 8, 0x665: 8
+    };
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(minLen, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data, id = frame.id;
+      if (d.length < minLen[id] || d.length > 8 || !_validBytes(d)) { invalid++; return; }
+      var v;
+      if (id === 0x200) v = {batt_temp_lo_vcu_c: _s8(d[0]), soc_percent: d[1], soh_percent: d[2], batt_temp_hi_vcu_c: _s8(d[3]), pack_v: _u16be(d, 4) / 10, pack_a: _i16be(d, 6) / 10};
+      else if (id === 0x201) {
+        var err = _u32be(d, 1), warn = (d[5] << 16) | (d[6] << 8) | d[7];
+        v = {charge_state_raw: d[0], bms_discharge: (d[0] & 1) ? 1 : 0, bms_idle: (d[0] & 0x10) ? 1 : 0, bms_error_flags_raw: err, bms_warning_flags_raw: warn,
+          err_cell_overvoltage: (err & 1) ? 1 : 0, err_cell_undervoltage: (err & 2) ? 1 : 0, err_leak_detected: (err & 0x10000) ? 1 : 0,
+          err_leak_detect_failed: (err & 0x20000) ? 1 : 0, warn_low_soc: (warn & 0x10000) ? 1 : 0, warn_balancing_required: (warn & 0x20000) ? 1 : 0};
+      } else if (id === 0x202) v = {allowed_discharge_a: _u16be(d, 4) / 10, allowed_regen_a: _u16be(d, 6) / 10};
+      else if (id === 0x203) v = {cell_avg_mv: _u16be(d, 0), cell_lowest_v_idx: d[2], cell_highest_v_idx: d[3], cell_min_mv: _u16be(d, 4), cell_max_mv: _u16be(d, 6), cell_spread_mv: _u16be(d, 6) - _u16be(d, 4)};
+      else if (id === 0x205) v = {bms_remaining_energy_raw: _u16be(d, 0), cell_deviation_mv: _u16be(d, 2), remaining_ah_candidate: _u16be(d, 4) / 10, cells_connected_candidate: _u16be(d, 6)};
+      else if (id === 0x206) v = {pack_resistance_mohm: _u16be(d, 0), lmu_comm_warnings_raw: _u32be(d, 2), bms_io_state_raw: d[6]};
+      else if (id === 0x207) v = {iso_test_1_raw: _u16le(d, 0), iso_test_2_raw: _u16le(d, 2), iso_test_total_raw: _u16le(d, 4), cell_voltage_sum_v: _u16le(d, 6)};
+      else if (id === 0x300) v = {charger_enabled: d[0], bms_post_processor_1_raw: _u16le(d, 1), charger_max_dc_v: _u16le(d, 3) / 10, charger_max_dc_a: _u16le(d, 5) / 10};
+      else if (id >= 0x660 && id <= 0x665) v = {extended_config_frame: true};
+      else if (id === 0x020) v = {inverter_igbt_min_c: _i16le(d, 0) / 10, inverter_igbt_c: _i16le(d, 2) / 10, inverter_igbt_max_c: _i16le(d, 4) / 10, inverter_gate_c: _i16le(d, 6) / 10};
+      else if (id === 0x022) v = {motor_temp_c: _i16le(d, 4) / 10};
+      else if (id === 0x025) v = {inst_consumption_wh: _u16le(d, 0) / 10};
+      else if (id === 0x02C) v = {drive_torque_cmd_nm: _i16le(d, 0) / 10, drive_torque_feedback_nm: _i16le(d, 2) / 10};
+      else if (id === 0x0A0) {
+        var fr = _u16le(d, 0), rr = _u16le(d, 2);
+        v = {wheel_speed_front_kmh: Math.round(fr * 0.05625 * 10000) / 10000, wheel_speed_rear_kmh: Math.round(rr * 0.05625 * 10000) / 10000,
+          abs_warning_lamp: (d[4] & 0x0C) >> 2, abs_front_sensor_fault: (d[4] & 0x10) ? 1 : 0, abs_rear_sensor_fault: (d[4] & 0x20) ? 1 : 0,
+          abs_event: (d[4] & 0x80) ? 1 : 0, front_brake_pressure_bar_candidate: d[5]};
+        if (fr === 0xFFFF || rr === 0xFFFF) v.wheel_speed_sentinel_0xffff = true;
+        if (d.length >= 7) { v.abs_front_pressure_validity = d[6] & 1; v.abs_front_control_active = (d[6] >> 1) & 1; v.abs_rear_control_active = (d[6] >> 2) & 1; }
+      } else if (id === 0x101) v = {vehicle_substate_can: d[0], vehicle_state_can: d[1], drive_vsm: d[2], drive_vsm_b3: d[3] & 3,
+        limp_mode_status: (d[3] & 4) ? 1 : 0, limp_res_valid: (d[3] & 8) ? 1 : 0, vehicle_status_flags_raw: d[3], limp_pack_res_raw: _u16le(d, 4), limp_module_word_raw: _u16le(d, 6)};
+      else if (id === 0x104) v = {odometer_can_km: _u32le(d, 0) / 10, speed_can_kmh: _bitfieldLe(d, 32, 15) / 10, motor_rpm_can: _bitfieldLe(d, 47, 15) * 4, odometer_pulse: _bitfieldLe(d, 62, 1), rolling_backwards: _bitfieldLe(d, 63, 1)};
+      else if (id === 0x109) {
+        v = {throttle_pct: _u16le(d, 0) / 10};
+        if (d.length >= 8) { v.current_max_out_a = _u16le(d, 2) / 10; v.current_max_regen_a = _u16le(d, 4) / 10; v.eabs_event = (d[6] & 0x40) ? 1 : 0; v.tc_event = (d[6] & 0x80) ? 1 : 0; }
+      } else if (id === 0x10A) v = {residual_energy_wh: (_u16le(d, 3) & 0x7FFF) * 2, charge_limit_a: Math.round((d[7] / 7) * 10) / 10};
+      else if (id === 0x10B) {
+        v = {};
+        var ik = _u16le(d, 0), iw = _u16le(d, 2), ak = _u16le(d, 4), aw = _u16le(d, 6);
+        if (ik > 0 && ik < 65000 && iw > 0 && iw < 65000) { v.km_per_kwh_can = ik / 10; v.kwh_per_100km_can = iw / 1000; }
+        if (ak > 0 && ak < 65000 && aw > 0 && aw < 65000) { v.km_per_kwh_100m_can = ak / 10; v.kwh_per_100km_100m_can = aw / 1000; }
+        if (!Object.keys(v).length) v.consumption_saturated = true;
+      } else if (id === 0x125) v = {speed_redundant_a_raw: _u16le(d, 0), speed_redundant_b_raw: _u16le(d, 2)};
+      else if (id === 0x127) v = {throttle_sensor_a_raw: _u16le(d, 0), throttle_sensor_b_raw: _u16le(d, 2)};
+      else if (id === 0x305) v = {mains_a: d[1] / 10, dc_a: _u16le(d, 3) / 10, dc_v: _u16le(d, 5) / 10};
+      else if (id === 0x306) v = {mains_v: d[2]};
+      else if (id === 0x412) v = {range_can_km: _u16le(d, 2)};
+      else v = {psu_12v_mv: _u16le(d, 0), psu_12v_lowpower_mv: _u16le(d, 2), psu_12v_load_ma_candidate: _u16le(d, 4)};
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), values: v});
+    });
+    return {profile: 'energica_eva_bms', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* Indian Springfield 2017 J1939 (Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff, MIT). */
+  function decodeIndianSpringfieldCanCapture(frames) {
+    var allowed = {0xF00400: 1, 0xFEEE00: 1, 0xFEF10B: 1, 0xFEFC00: 1, 0xFEBF0B: 1};
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (!frame.extended) return;
+      var key = (frame.id & 0x03FFFFFF) >>> 0;
+      if (!Object.hasOwn(allowed, key)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data;
+      if (d.length !== 8 || !_validBytes(d)) { invalid++; return; }
+      var pgn = key >>> 8, sa = key & 0xFF, v, raw;
+      if (pgn === 61444) { raw = _u16le(d, 3); v = {rpm_candidate: raw === 0xFFFF ? null : raw / 8, engine_demand_percent_candidate: d[7] === 0xFF ? null : d[7] - 125}; }
+      else if (pgn === 65262) v = {cylinder_head_c_candidate: d[0] === 0xFF ? null : d[0] - 40};
+      else if (pgn === 65276) v = {fuel_percent_candidate: d[1] === 0xFF ? null : d[1] * 0.4};
+      else if (pgn === 65265) { raw = _u16le(d, 1); v = {rear_speed_kmh_candidate: raw === 0xFFFF ? null : raw / 256}; }
+      else { raw = _u16le(d, 0); v = {front_speed_kmh_candidate: raw === 0xFFFF ? null : raw / 256, rear_slip_kmh_candidate: d[4] <= 250 ? (d[4] - 125) / 16 : null}; }
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + frame.id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), pgn: pgn, source_address: sa, values: v});
+    });
+    return {profile: 'indian_springfield_j1939', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* Zero Motorcycles 11-bit CAN (RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9, MIT). */
+  function decodeZeroCanCapture(frames) {
+    var msgs = {
+      0x181: 'CONTROLLER_SPEED_TORQUE', 0x281: 'CONTROLLER_RPM_THROTTLE_MOT_TEMP',
+      0x381: 'CONTROLLER_TEMP_DIGITAL_IN_18', 0x481: 'CONTROLLER_VOLT_MOD_INDUCTANCE_TEMP_EST',
+      0x501: 'CONTROLLER_TARGET_VEL_MAX_IQ_CONT_VOLT', 0x205: 'CONTROLLER_DRIVE_CONTROL',
+      0x1C0: 'DASH_STATUS', 0x2C0: 'DASH_ODO_FROM_DASH', 0x3C0: 'DASH_ODO_TO_DASH',
+      0x440: 'DASH_STATUS2', 0x540: 'DASH_STATUS3',
+      0x188: 'BMS_PACK_STATUS', 0x288: 'BMS_PACK_CONFIG', 0x308: 'BMS_PACK_STATS',
+      0x388: 'BMS_CELL_VOLTAGE', 0x408: 'BMS_PACK_ACTIVE_DATA', 0x488: 'BMS_PACK_TEMP_DATA',
+      0x508: 'BMS_PACK_TIME', 0x506: 'BMS_CONTROL',
+      0x189: 'BMS1_PACK_STATUS', 0x289: 'BMS1_PACK_CONFIG', 0x309: 'BMS1_PACK_STATS',
+      0x389: 'BMS1_CELL_VOLTAGE', 0x409: 'BMS1_PACK_ACTIVE_DATA', 0x489: 'BMS1_PACK_TEMP_DATA',
+      0x509: 'BMS1_PACK_TIME',
+      0x192: 'CALEX_CHARGE_STATUS', 0x292: 'T_CALEX_MAX_CHARGE_VOLTAGE_CURRENT',
+      0x206: 'CALEX_CHARGE_CONTROL', 0x306: 'R_CALEX_MAX_CHARGE_VOLTAGE_CURRENT',
+      0x406: 'CALEX_TAPER_CUTOFF_CURRENT'
+    };
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(msgs, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data, id = frame.id;
+      if (d.length !== 8 || !_validBytes(d)) { invalid++; return; }
+      var v = {message: msgs[id]};
+      if (id === 0x281) v.throttle_raw_candidate = _u16le(d, 4);
+      else if (id === 0x408 || id === 0x409) v.amps_raw_candidate = _u16le(d, 3);
+      else if (id === 0x388 || id === 0x389) v.voltage_raw_candidate = _u32le(d, 3);
+      else if (id === 0x288 || id === 0x289) v.sag_adjust_raw_candidate = _u16le(d, 0);
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), values: v});
+    });
+    return {profile: 'zero_broadcast', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* BMW R 1200 GS K25 11-bit CAN (RealDash-extras@cedfdf491b53 Unlicense + BMW-GS-CAN-Sniffer@6d402668f95d MIT). */
+  function decodeBmwR1200gsK25CanCapture(frames) {
+    var ids = {0x10C: 1, 0x130: 1, 0x294: 1, 0x2A8: 1, 0x2BC: 1, 0x2D0: 1, 0x32F: 1, 0x3FF: 1};
+    var gear = {1: 1, 2: 0, 4: 2, 7: 3, 8: 4, 11: 5, 13: 6};
+    var turn = {0xCF: 'off', 0xD7: 'left', 0xE7: 'right', 0xEF: 'hazards'};
+    var preload = {1: 'rider', 2: 'rider', 3: 'rider', 4: 'rider+luggage', 5: 'rider+luggage', 6: 'rider+luggage', 7: 'rider+passenger', 8: 'rider+passenger', 9: 'rider+passenger', 10: 'none', 12: 'none'};
+    var damping = {1: 'comfort', 2: 'normal', 3: 'sport', 4: 'comfort', 5: 'normal', 6: 'sport', 7: 'comfort', 8: 'normal', 9: 'sport', 10: 'none', 12: 'none'};
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(ids, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data, id = frame.id, v;
+      if (d.length !== 8 || !_validBytes(d)) { invalid++; return; }
+      if (id === 0x10C) {
+        var r = _u16le(d, 2);
+        v = {tps_pct_candidate: Math.round((d[1] / 255) * 1000) / 10, rpm_raw_candidate: r, rpm_rounded_candidate: Math.floor(r / 200) * 50,
+          kill_switch_bit_candidate: !!(d[4] & 1), clutch_lever_in_candidate: !!(d[4] & 8), abs_button_pressed_candidate: !!(d[5] & 2), side_stand_bit_candidate: !!(d[5] & 8)};
+      } else if (id === 0x130) v = {high_beam_on_candidate: !!(d[6] & 1), turn_signal_left_candidate: d[7] === 0xD7 || d[7] === 0xEF,
+        turn_signal_right_candidate: d[7] === 0xE7 || d[7] === 0xEF, turn_signal_state_candidate: turn[d[7]] || ('raw_0x' + d[7].toString(16).toUpperCase().padStart(2, '0'))};
+      else if (id === 0x294) v = {brake_front_candidate: !!(d[6] & 4), brake_rear_candidate: !!(d[6] & 8), abs_warning_candidate: !(d[1] & 0x20), abs_status_bits_candidate: (d[1] >> 6) & 3, abs_hi_nibble_raw: (d[1] >> 4) & 0xF};
+      else if (id === 0x2A8) v = {speed_kmh_candidate: Math.round(_u16le(d, 2) * 6.25) / 100};
+      else if (id === 0x2BC) { var gr = (d[5] >> 4) & 0xF; v = {oil_temp_c_candidate: Math.round((d[2] * 0.75 - 24) * 100) / 100, gear_raw: gr, gear_candidate: Object.hasOwn(gear, gr) ? gear[gr] : null, oil_pressure_low_candidate: !(d[5] & 4), intake_air_temp_c_candidate: Math.round((d[7] * 0.75 - 48) * 100) / 100}; }
+      else if (id === 0x2D0) { var esa = (d[4] >> 4) & 0xF, info = d[5] & 3, grips = (d[7] >> 4) & 3;
+        v = {ambient_temp_c_candidate: Math.round((d[1] * 0.5 - 40) * 10) / 10, fuel_level_pct_candidate: Math.round((d[3] / 255) * 1000) / 10,
+          esa_raw_nibble: esa, esa_preload_candidate: preload[esa] || ('raw_' + esa), esa_damping_candidate: damping[esa] || ('raw_' + esa),
+          info_button_candidate: {0: 'none', 1: 'short', 2: 'long'}[info] || ('raw_' + info), heated_grips_candidate: {0: 'off', 1: 'low', 2: 'high'}[grips] || ('raw_' + grips)};
+      } else if (id === 0x32F) v = {tpms_front_bar_candidate: Math.round(d[6] * 2) / 100, tpms_rear_bar_candidate: Math.round(d[7] * 2) / 100};
+      else { var als = d[1] & 0xF; v = {ambient_light_candidate: {7: 'light', 11: 'dark'}[als] || ('raw_0x' + als.toString(16).toUpperCase()), odometer_km_candidate: d[5] | (d[6] << 8) | (d[7] << 16)}; }
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), values: v});
+    });
+    return {profile: 'bmw_r1200gs_k25_can', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* KTM 1390 Super Duke R EVO 11-bit CAN (sruon/ktm-1390-can@c5cdfefc929d, MIT). */
+  function decodeKtm1390CanCapture(frames) {
+    var ids = {0x120: 1, 0x129: 1, 0x12A: 1, 0x140: 1, 0x290: 1, 0x4EA: 1, 0x550: 1, 0x5D1: 1};
+    var susp = {0x00: 'automatic', 0x22: 'sport', 0x44: 'street', 0x66: 'comfort', 0x99: 'track', 0xAA: 'pro', 0xBB: 'rain'};
+    var pl = {0x00: '0%', 0x08: '10%', 0x48: '90%', 0x50: '100%', 0x58: 'auto_standard', 0x60: 'auto_low', 0x68: 'auto_high', 0x90: '5%', 0xD8: '95%'};
+    var mb = function (b, k) { return !!(b & (1 << (7 - k))); };
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(ids, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data, id = frame.id, v;
+      if (d.length !== 8 || !_validBytes(d)) { invalid++; return; }
+      if (id === 0x120) v = {rpm_candidate: _u16be(d, 0), throttle_raw_candidate: d[2], kill_switch_bit_candidate: mb(d[3], 4)};
+      else if (id === 0x129) v = {gear_raw_candidate: (d[0] >> 4) & 0xF, clutch_disengaged_candidate: mb(d[0], 4)};
+      else if (id === 0x12A) v = {anti_wheelie_raw_candidate: (d[2] >> 4) & 0xF, slip_adjuster_candidate: (d[3] >> 2) & 0xF, slip_byte_raw: d[3]};
+      else if (id === 0x140) v = {turn_left_btn: mb(d[0], 3), turn_reset_btn: mb(d[0], 4), turn_right_btn: mb(d[0], 5), c1_btn: mb(d[0], 6), c2_btn: mb(d[0], 7),
+        cruise_btn: mb(d[1], 0), res_plus_btn: mb(d[1], 3), set_minus_btn: mb(d[1], 4), horn_btn: mb(d[1], 6), high_beam_btn: mb(d[1], 7),
+        dpad_right_btn: mb(d[2], 0), dpad_left_btn: mb(d[2], 1), dpad_up_btn: mb(d[2], 2), dpad_down_btn: mb(d[2], 3), dpad_center_btn: mb(d[2], 4)};
+      else if (id === 0x290) v = {front_brake_pressure_raw_candidate: _u16be(d, 0), front_brake_pressed_candidate: mb(d[3], 4), rear_brake_pressed_candidate: mb(d[3], 5)};
+      else if (id === 0x4EA) v = {orange_dash_lamp_candidate: mb(d[4], 7)};
+      else if (id === 0x550) v = {coming_home_long_candidate: mb(d[0], 4), coming_home_short_candidate: mb(d[0], 5), lighting_not_installed_bits: (d[1] >> 6) & 3,
+        right_turn_on_candidate: mb(d[2], 6), left_turn_on_candidate: mb(d[2], 7), high_beam_on_candidate: mb(d[4], 3), drl_on_candidate: mb(d[4], 7)};
+      else v = {suspension_profile_candidate: susp[d[0]] || ('raw_0x' + d[0].toString(16).toUpperCase().padStart(2, '0')),
+        preload_candidate: pl[d[1]] || ('raw_0x' + d[1].toString(16).toUpperCase().padStart(2, '0')), anti_dive_enabled_candidate: mb(d[3], 6)};
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), values: v});
+    });
+    return {profile: 'ktm_1390_can_broadcast', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
+  /* Yamaha Tracer 9 / CP3 2021-2024 11-bit CAN (bratukh/yamaha-cp3-can@57a36db5119b, MIT/CC BY 4.0). */
+  function decodeYamahaCp3CanCapture(frames) {
+    var lens = {0x205: 8, 0x209: 6, 0x215: 8, 0x226: 7, 0x22A: 2, 0x22B: 2, 0x22E: 2, 0x23A: 3, 0x23E: 4, 0x245: 1, 0x250: 8, 0x254: 8, 0x258: 8, 0x25C: 4, 0x260: 8, 0x268: 6, 0x401: 1, 0x590: 4};
+    var rmMap = {0: 'D-MODE 1', 1: 'D-MODE 2', 2: 'D-MODE 3', 3: 'D-MODE 4'};
+    var tmMap = {0: 'off_unconfirmed', 1: 'TCS 1', 2: 'TCS 2', 3: 'TCS M'};
+    var bcMap = {1: 'BC1', 2: 'BC2'};
+    var alMap = {0: 0, 1: 4, 2: 2, 3: 6, 4: 1, 5: 5, 6: 3, 7: 7};
+    var events = [], recognized = 0, invalid = 0, ignoredTx = 0;
+    frames.forEach(function (frame) {
+      if (frame.extended || !Object.hasOwn(lens, frame.id)) return;
+      if (String(frame.direction || '').toLowerCase().startsWith('t')) { ignoredTx++; return; }
+      var d = frame.data, id = frame.id, v, rm, tm, bc;
+      if (d.length !== lens[id] || !_validBytes(d)) { invalid++; return; }
+      if (id === 0x205) { var f = Math.round(_motorolaU(d, 7, 16) * 0.00990099 * 1000) / 1000, r = Math.round(_motorolaU(d, 23, 16) * 0.00990099 * 1000) / 1000, al = _motorolaU(d, 43, 3);
+        v = {wheel_speed_front_kmh: f, wheel_speed_rear_kmh: r, wheel_slip_kmh: Math.round((r - f) * 1000) / 1000, accel_level_hypothesis: Object.hasOwn(alMap, al) ? alMap[al] : al};
+      } else if (id === 0x209) { rm = _motorolaU(d, 39, 2);
+        v = {engine_rpm: Math.round(_motorolaU(d, 7, 16) * 0.390625 * 100) / 100, gear_actual: _motorolaU(d, 31, 3), tcs_level: _motorolaU(d, 28, 4),
+          start_flag_hypothesis: _motorolaU(d, 24, 1), gear_requested: _motorolaU(d, 34, 3), ride_mode: rmMap[rm] || ('raw_' + rm), shift_window_bits_hypothesis: _motorolaU(d, 43, 2)};
+      } else if (id === 0x215) { rm = _motorolaU(d, 63, 2); tm = _motorolaU(d, 33, 2);
+        v = {throttle_valve_raw_hypothesis: _motorolaU(d, 7, 16), throttle_grip_raw: _motorolaU(d, 23, 16), tcs_mode: tmMap[tm] || ('raw_' + tm),
+          grip_closed: !!_motorolaU(d, 37, 1), assist_level_b_hypothesis: _motorolaU(d, 41, 2), qs_down_enabled: !!_motorolaU(d, 43, 1),
+          qs_up_enabled: !!_motorolaU(d, 45, 1), tcs_level: _motorolaU(d, 50, 2), ride_mode: rmMap[rm] || ('raw_' + rm)};
+      } else if (id === 0x226) { rm = _motorolaU(d, 7, 2); tm = _motorolaU(d, 31, 8); bc = _motorolaU(d, 41, 2);
+        v = {ride_mode: rmMap[rm] || ('raw_' + rm), tcs_level: _motorolaU(d, 3, 2), assist_level_a_hypothesis: _motorolaU(d, 1, 2), qs_down_enabled: !!_motorolaU(d, 8, 1),
+          tcs_mode: tmMap[tm] || ('raw_' + tm), bc_mode: bcMap[bc] || ('raw_' + bc), assist_level_b_hypothesis: _motorolaU(d, 43, 2), qs_up_enabled: !!_motorolaU(d, 45, 1)};
+      } else if (id === 0x22A) v = {brake_switch: !!_motorolaU(d, 11, 1)};
+      else if (id === 0x23A) v = {wake_phase_hypothesis: _motorolaU(d, 7, 8)};
+      else if (id === 0x23E) v = {coolant_temp_c: Math.round((_motorolaU(d, 7, 8) * 0.625 - 30) * 1000) / 1000, ambient_temp_c: Math.round((_motorolaU(d, 15, 8) * 0.625 - 30) * 1000) / 1000, load_counter_hypothesis: _motorolaU(d, 23, 16)};
+      else if (id === 0x250) v = {accel_x_g: Math.round((_motorolaU(d, 7, 16) * 0.001008 - 7.056) * 10000) / 10000, accel_y_g: Math.round((_motorolaU(d, 23, 16) * 0.001008 - 7.056) * 10000) / 10000, accel_z_g: Math.round((_motorolaU(d, 39, 16) * 0.001008 - 7.056) * 10000) / 10000, power_up_flags_hypothesis: _motorolaU(d, 55, 8)};
+      else if (id === 0x254) v = {roll_rate_dps: Math.round((_motorolaU(d, 7, 16) * 0.01 - 300) * 100) / 100, pitch_rate_dps: Math.round((_motorolaU(d, 23, 16) * 0.01 - 300) * 100) / 100, yaw_rate_dps: Math.round((_motorolaU(d, 39, 16) * 0.01 - 300) * 100) / 100};
+      else if (id === 0x258) v = {pitch_rate_level_dps_hypothesis: Math.round((_motorolaU(d, 55, 16) * 0.01 - 300) * 100) / 100};
+      else if (id === 0x260) v = {brake_pressure_front_raw: _motorolaU(d, 7, 16)};
+      else if (id === 0x268) { bc = _motorolaU(d, 36, 2);
+        v = {not_moved_since_start_hypothesis: !!_motorolaU(d, 8, 1), vehicle_speed_kmh: Math.round(_motorolaU(d, 23, 16) * 0.056497 * 1000) / 1000,
+          abs_rear_active: !!_motorolaU(d, 32, 1), abs_front_active: !!_motorolaU(d, 33, 1), brake_switch: !!_motorolaU(d, 34, 1), bc_mode: bcMap[bc] || ('raw_' + bc)};
+      } else if (id === 0x401) v = {after_run_hypothesis: !!_motorolaU(d, 7, 1)};
+      else v = {observed_undecoded: true};
+      recognized++;
+      if (events.length < 200) events.push({timestamp: frame.timestamp, id: '0x' + id.toString(16).toUpperCase(), direction: frame.direction || 'unknown', raw: _hexBytes(d), values: v});
+    });
+    return {profile: 'yamaha_cp3_2021_2024', events: events, recognized_frames: recognized, invalid_length_frames: invalid, ignored_tx_frames: ignoredTx, omitted_events: Math.max(0, recognized - events.length)};
+  }
+
   /* CFMoto 450MT / Ibex 450 11-bit 500 kbit/s broadcast IDs from
    * embeduin/450mt_dbc@09a438979609 (no license declared, open per policy;
    * facts reimplemented and cited, DBC not vendored). Passive decode only. */
@@ -7136,7 +7399,7 @@
         + 'of giving a path (the local workstation reads candump, SavvyCAN '
         + 'CSV and CRTD files).');
     }
-    if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can' && body.decoder !== 'cfmoto_450mt_can') throw bad('unknown offline telemetry decoder');
+    if (body.decoder !== undefined && body.decoder !== '' && body.decoder !== 'ducati_panigale_mitsubishi' && body.decoder !== 'harley_hdlan_community' && body.decoder !== 'yamaha_r9_2026' && body.decoder !== 'kawasaki_kds3_can' && body.decoder !== 'ktm_690_can' && body.decoder !== 'triumph_can' && body.decoder !== 'zero_sr_battery_can' && body.decoder !== 'cfmoto_450mt_can' && body.decoder !== 'energica_bms_can' && body.decoder !== 'indian_springfield_can' && body.decoder !== 'zero_can' && body.decoder !== 'bmw_r1200gs_k25_can' && body.decoder !== 'ktm_1390_can' && body.decoder !== 'yamaha_cp3_can') throw bad('unknown offline telemetry decoder');
     if (body.byte_stats !== undefined && typeof body.byte_stats !== 'boolean') throw bad('byte statistics setting must be true or false');
     if (body.monitor_cadence !== undefined && typeof body.monitor_cadence !== 'boolean') throw bad('cadence monitoring setting must be true or false');
     if (body.byte_stats && (typeof body.filter_ids !== 'string' || !body.filter_ids.trim())) throw bad('byte statistics require an explicit CAN ID filter');
@@ -7168,6 +7431,12 @@
     if (body.decoder === 'triumph_can') result.decoder = decodeTriumphCanCapture(parsed.frames);
     if (body.decoder === 'zero_sr_battery_can') result.decoder = decodeZeroSrBatteryCanCapture(parsed.frames);
     if (body.decoder === 'cfmoto_450mt_can') result.decoder = decodeCfmoto450mtCanCapture(parsed.frames);
+    if (body.decoder === 'energica_bms_can') result.decoder = decodeEnergicaBmsCanCapture(parsed.frames);
+    if (body.decoder === 'indian_springfield_can') result.decoder = decodeIndianSpringfieldCanCapture(parsed.frames);
+    if (body.decoder === 'zero_can') result.decoder = decodeZeroCanCapture(parsed.frames);
+    if (body.decoder === 'bmw_r1200gs_k25_can') result.decoder = decodeBmwR1200gsK25CanCapture(parsed.frames);
+    if (body.decoder === 'ktm_1390_can') result.decoder = decodeKtm1390CanCapture(parsed.frames);
+    if (body.decoder === 'yamaha_cp3_can') result.decoder = decodeYamahaCp3CanCapture(parsed.frames);
     if (body.byte_stats) result.byte_stats = summarizeCanBytes(parsed.frames);
     if (body.monitor_cadence) result.monitor = monitorCadence(parsed.frames);
     result.format = parsed.format;
@@ -7632,11 +7901,11 @@
   });
 
   D.register('POST', '/api/tools/honda-keihin-h8c', function () {
-    throw httpError(501, 'Honda Keihin small-bike H8/300H (56 KiB, 6 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+    throw httpError(501, 'Honda Keihin small-bike H8/300H (56 KiB, 7 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/honda-keihin-m16c', function () {
-    throw httpError(501, 'Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 22 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+    throw httpError(501, 'Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 30 IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/harley-delphi', function () {
@@ -7653,6 +7922,18 @@
 
   D.register('POST', '/api/tools/delphi-mt05', function () {
     throw httpError(501, 'Delphi MT05.2 256 KiB .bin inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/aracer-amx', function () {
+    throw httpError(501, 'aRacer RC X-series .amx/.asx tune inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files or handle encryption keys.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/fardriver-heb', function () {
+    throw httpError(501, 'FarDriver 696-byte .heb parameter backup inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/votol-ini', function () {
+    throw httpError(501, 'VOTOL EM-series 119-line .ini parameter backup inspection, diffing and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/walbro-hex', function () {

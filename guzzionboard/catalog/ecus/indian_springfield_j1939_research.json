@@ -1,0 +1,35 @@
+{
+  "id": "indian_springfield_j1939_research",
+  "family": "Indian Springfield J1939 CAN (research)",
+  "display_name": "Indian Thunder Stroke 111 J1939 CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2017 (single source-observed motorcycle)",
+  "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/indian_springfield_can.py, decoder key indian_springfield_can) for 29-bit extended 250 kbit/s SAE J1939 broadcast frames observed on a 2017 Indian Springfield (Thunder Stroke 111, air-cooled). Updated from Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 2026-12-11, LICENSES/Indian-Thunderstroke-CAN-MIT.txt). Covers five source-scoped PGN/SA pairs: 61444/SA0 (RPM/demand), 65262/SA0 (cylinder-head temp), 65265/SA11 (rear speed), 65276/SA0 (fuel level), and 65215/SA11 (front speed + SPN 907 rear-minus-front slip (b4-125)/16 km/h). Thunder Stroke 111 SPN/FMI fault-code labels from Dtc.kt are indexed in catalog/dtc_manufacturer.json under INDIAN-TS111:SPN<spn>-FMI<fmi>. Passive decode only; no transmit, no DTC clear, no memory access; hardware_tested=false.",
+  "session": {
+    "protocol": "indian-springfield-j1939-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline/receive-only J1939 broadcast decoder and DTC label lookup only; no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/Prinsessen/indian-thunderstroke-canbus/tree/f28cbfba61ff (MIT, 2026-12-11; LICENSES/Indian-Thunderstroke-CAN-MIT.txt)",
+    "docs/audits/2026-12-16-missing-bikes-research.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 250000
+  }
+}

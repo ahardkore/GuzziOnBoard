@@ -217,7 +217,7 @@ and `0xFF -> 0xB0` while `0xFFFF8` stays `0xFF`), `verify_honda_keihin` and
 | `m16c-cal-header-0x7600` | 48 KiB (`0x75F8..` `0xFF`, `0x7601` ID) | `0x7600` | 1 (1) | 2 (2) | `K26-911/931` (`KWWM404 `, inferred from factory pair; see below) |
 | `m16c-cal-header-0x0000` | 64 KiB / 96 KiB (`0x0001` ID) | `0x0000` | 2 (2) | 4 (4) | 64 KiB `K26-B13/C31`, `KYK-D12`; 96 KiB `K0F-A01` (+4 in vault: `K0F-T01`, `K26-G01`, `K94-T02`, bad `K2E-T02` sum 194) |
 | `m16c-cal-tail-0xdfef` | 56 KiB (`0xDFE0` 32 B tail, `FF*4 + AA*2`) | `0xDFEF` | 2 (1) | 6 (5) | `KPP-602/N02/T03`, `KYJ-922`, `KYT-901` (sum 0); `KYJ-971` (sum 242, `ok=False`) |
-| `m16c-cal-tail-0x7fef` | 56 KiB (upper 24 KiB `0xFF`, `0x7FE0` tail) | `0x7FEF` | 0 (0) | 0 (0) | Vault only: Supra X 125 `KYL-T01` (`KYLG102 `, `cs=0xB6`, sum 0; `0x6000 % 256 == 0`) |
+| `m16c-cal-tail-0x7fef` | 56 KiB (upper 24 KiB `0xFF`, or `0x07FD==0xFF` + zero-sum 3 KiB loader `[0xD400,0xE000)`, `0x7FE0` tail) | `0x7FEF` | 0 (0) | 0 (0) | External: Wave 125i `KYL-T01` (`KYLG102 `, `cs=0xB6`, sum 0; `0x6000 % 256 == 0`) & Wave 110i S3 `KWW-601` (`KWWA101 `, `cs=0xE3`, sum 0; loader pad `@0xDFFF=0xDF`, checked by boot `0x016C..0x0180`) |
 | `half-tail-end-6-aaaa` | 256 KiB (upper 128 KiB `0xFF`, `0x1FF70` ID + `0x1FFF0` tail) | `0x1FFFA` | 1 (1) | 2 (1) | `MEN-E21` (`MENL405 `, sum 0), `EKCJ-J000` (`EKCK102 `, sum 4, `ok=False`); upper 128 KiB `0xFF` excludes Bosch MSE8 |
 | *Excluded / refused* | 1 MiB (upper 512 KiB `0xFF`, `0x7FFF9=0x40`) | anomaly | 1 (0) | 1 (0) | `38770-K64-R02` (`b3981d96...`, sum 201; fails active SH-2A app sum and violates `FF*3` padding before `AAAAAAAA`; see below) |
 

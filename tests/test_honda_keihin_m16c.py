@@ -77,8 +77,8 @@ def _make_synthetic(
 
 
 def test_registry_invariants_and_disjoint_spans():
-    assert len(m16c.REVISIONS) == 12
-    assert len(m16c.PROFILES) == 22
+    assert len(m16c.REVISIONS) == 15
+    assert len(m16c.PROFILES) == 30
     for rev in m16c.REVISIONS:
         used: set[int] = set()
         boot_span = set(range(rev.boot_start, rev.boot_end))

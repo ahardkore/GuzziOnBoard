@@ -23,8 +23,8 @@ async function openPanel(page) {
 test('the panel states the readiness it read, and offers only startable makes', async ({ page }) => {
   const card = await openPanel(page);
   const summary = card.locator('#tuneReadinessOut');
-  await expect(summary).toContainText(/can render, edit and certify a tune offline/, { timeout: 20_000 });
-  await expect(summary).toContainText('profiles have an open flash gate');
+  await expect(summary).toContainText(/makes have tables for offline editing/, { timeout: 20_000 });
+  await expect(summary).toContainText('profiles have an open default flash gate');
 
   // "Has a definition" and "can be edited" are different numbers, and the panel
   // has to say both: a definition starts a session, a checksum path is what

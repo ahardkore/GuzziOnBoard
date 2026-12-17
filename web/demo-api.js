@@ -1759,12 +1759,15 @@
     '/api/tools/honda-keihin-mkh': 'Offline Honda Keihin X-ADV 750 RC95 (512 KiB MPC560x, 38770-MKH-D42) inspection, editing and XDF export',
     '/api/tools/honda-keihin-mjm': 'Offline Honda Keihin VFR800F RC79 (512 KiB MPC560x, 38770-MJM-D14) inspection, editing and XDF export',
     '/api/tools/honda-keihin-k61': 'Offline Honda Keihin BeAT POP eSP (256 KiB MPC560x, 30400-K61-601) inspection, editing and XDF export',
-    '/api/tools/honda-keihin-h8c': 'Offline Honda Keihin small-bike H8/300H (56 KiB, 6 KPP/KYJ/KYT/KYL IDs) inspection, editing and XDF export',
-    '/api/tools/honda-keihin-m16c': 'Offline Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 22 IDs across 12 SW-IDs) inspection, editing and XDF export',
+    '/api/tools/honda-keihin-h8c': 'Offline Honda Keihin small-bike H8/300H (56 KiB, 7 KPP/KYJ/KYT/KYL/KWW IDs) inspection, editing and XDF export',
+    '/api/tools/honda-keihin-m16c': 'Offline Honda Keihin small-bike M16C/R8C (48/64/96 KiB, 30 IDs across 15 SW-IDs) inspection, editing and XDF export',
     '/api/tools/harley-delphi': 'Offline Harley-Davidson Delphi CAN/J1850 & Centurion .ori checksum verification, extraction, editing and XDF export',
     '/api/tools/ktm-hex': 'Offline KTM Keihin TuneECU .hex inspection, editing and XDF export',
     '/api/tools/sagem-hex': 'Offline Sagem MC1000/MC2000 TuneECU .hex inspection, editing and XDF export',
     '/api/tools/delphi-mt05': 'Offline Delphi MT05.2 256 KiB .bin inspection, editing and XDF export',
+    '/api/tools/aracer-amx': 'Offline aRacer RC X-series .amx/.asx tune inspection, diffing and editing (no keys bundled)',
+    '/api/tools/fardriver-heb': 'Offline FarDriver 696-byte .heb parameter backup inspection, diffing and bounded editing',
+    '/api/tools/votol-ini': 'Offline VOTOL EM-series 119-line .ini parameter backup inspection, diffing and bounded editing',
     '/api/tools/walbro-hex': 'Offline Walbro ECUA-1 (Benelli) TuneECU .hex inspection, editing and XDF export',
     '/api/tools/rusefi-read': 'rusEFI read',
     '/api/tools/yamaha-mt03-listen': 'Yamaha MT-03 capture',
@@ -1850,6 +1853,10 @@
   /* A simulation note keeps its bold headline visible and folds the long
    * explanation behind a small labelled toggle. The full text stays in the
    * DOM, one labelled click away — only its length is tucked away. */
+  var UI_CHEV_DOWN = ' <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>';
+  var UI_CHEV_UP = ' <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 7.5 3.5-3.5 3.5 3.5"/></svg>';
+  var UI_FLASK = '<svg class="ui-ico ui-ico-inline" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2h4M7 2v4.2L3.6 12a1.3 1.3 0 0 0 1.1 2h6.6a1.3 1.3 0 0 0 1.1-2L9 6.2V2M5.2 10h5.6"/></svg> ';
+
   function foldNote(el) {
     if (!el || typeof el.querySelector !== 'function') return;
     var html = el.innerHTML;
@@ -1859,13 +1866,13 @@
     var tail = html.slice(cut + 4).replace(/^\s+/, '');
     if (!tail) return;
     el.innerHTML = lead + ' <span class="demo-note-tail hidden">' + tail + '</span>'
-      + '<button type="button" class="demo-note-toggle" aria-expanded="false">More &#9662;</button>';
+      + '<button type="button" class="demo-note-toggle" aria-expanded="false">More' + UI_CHEV_DOWN + '</button>';
     var toggle = el.querySelector('.demo-note-toggle');
     var tailEl = el.querySelector('.demo-note-tail');
     toggle.addEventListener('click', function () {
       var open = !tailEl.classList.toggle('hidden');
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.innerHTML = open ? 'Less &#9652;' : 'More &#9662;';
+      toggle.innerHTML = (open ? 'Less' + UI_CHEV_UP : 'More' + UI_CHEV_DOWN);
     });
   }
   UI.foldNote = foldNote;
@@ -1946,10 +1953,10 @@
     var bannerOpen = false;
     try { bannerOpen = localStorage.getItem('guzzionboard.demoBanner') === 'open'; } catch (e) { /* private mode */ }
     bar.innerHTML = '<div class="demo-banner-row">'
-      + '<span class="demo-banner-tag">&#129514; Hosted demo</span>'
+      + '<span class="demo-banner-tag">' + UI_FLASK + 'Hosted demo</span>'
       + '<span class="demo-banner-lead">Virtual motorcycle, ECU, adapter &amp; files — nothing here connects to real hardware.</span>'
       + '<button type="button" class="demo-banner-toggle" aria-expanded="' + bannerOpen + '">'
-      + (bannerOpen ? 'Hide details &#9652;' : 'Details &#9662;') + '</button>'
+      + (bannerOpen ? 'Hide details' + UI_CHEV_UP : 'Details' + UI_CHEV_DOWN) + '</button>'
       + '</div>'
       + '<div class="demo-banner-body' + (bannerOpen ? '' : ' hidden') + '">' + UI.banner + '</div>';
     var bannerToggle = typeof bar.querySelector === 'function' ? bar.querySelector('.demo-banner-toggle') : null;
@@ -1958,7 +1965,7 @@
       bannerToggle.addEventListener('click', function () {
         var open = !bannerBody.classList.toggle('hidden');
         bannerToggle.setAttribute('aria-expanded', String(open));
-        bannerToggle.innerHTML = open ? 'Hide details &#9652;' : 'Details &#9662;';
+        bannerToggle.innerHTML = open ? 'Hide details' + UI_CHEV_UP : 'Details' + UI_CHEV_DOWN;
         try { localStorage.setItem('guzzionboard.demoBanner', open ? 'open' : 'closed'); } catch (e) { /* private mode */ }
       });
     }

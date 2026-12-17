@@ -309,15 +309,29 @@ def _honda_56k_tail_match(img: bytes | bytearray) -> tuple[int, str, str] | None
     """Match the 32-byte M16C/R8C tail on 56 KiB (``0xE000``) Keihin reads.
 
     Full 56 KiB reads (e.g. KPP, KYJ, KYT) end at ``0xE000`` with slot
-    ``0xDFEF``; half-populated reads (e.g. KYL-T01, upper 24 KiB all ``0xFF``)
-    carry the identical 32-byte tail ending at ``0x8000`` with slot ``0x7FEF``
-    (``0x6000 % 256 == 0``, so the erased upper region is neutral mod 256).
+    ``0xDFEF``; half-populated 32 KiB-in-56 KiB H8/300H reads carry the
+    identical 32-byte tail ending at ``0x8000`` with slot ``0x7FEF``:
+
+    * Standard erased upper 24 KiB (e.g. ``KYL-T01`` / ``KYLG102``,
+      ``[0x8000, 0xE000)`` all ``0xFF``; ``0x6000 % 256 == 0``).
+    * Resident 3 KiB K-Line flash loader (e.g. ``KWW-601`` / ``KWWA101``,
+      bootloader flag ``img[0x07FD] == 0xFF``, ``[0x8000, 0xD400)`` all
+      ``0xFF``, and ``[0xD400, 0xE000)`` independently verified zero-sum by
+      ``jsr @0x01EC`` at boot ``0x016C..0x0180`` with trailing pad ``@0xDFFF``).
+      A corrupted loader block is refused rather than repaired.
     """
     if len(img) != 0x0E000:
         return None
     for end, layout in ((0x0E000, 'm16c-cal-tail-0xdfef'), (0x08000, 'm16c-cal-tail-0x7fef')):
-        if end == 0x08000 and img[0x08000:] != b'\xFF' * 0x06000:
-            continue
+        if end == 0x08000:
+            upper_erased = img[0x08000:] == b'\xFF' * 0x06000
+            upper_aux_loader = (
+                img[0x07FD] == 0xFF
+                and img[0x08000:0x0D400] == b'\xFF' * 0x05400
+                and (sum(img[0x0D400:0x0E000]) & 0xFF) == 0
+            )
+            if not (upper_erased or upper_aux_loader):
+                continue
         base = end - 0x20
         kid = _honda_keihin_id_at(img, base + 0x10, nul_pad=True)
         if (

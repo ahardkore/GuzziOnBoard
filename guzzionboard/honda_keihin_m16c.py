@@ -1,19 +1,21 @@
 """Clean-room offline editor for Honda Keihin M16C/R8C (48/64/96 KiB) ECUs.
 
-Covers **22 verified external** little-endian **Renesas M16C/R8C** stock
-readouts across **12 SW-IDs** and **3 flash sizes**:
+Covers **30 verified external** little-endian **Renesas M16C/R8C** stock
+readouts across **15 SW-IDs** and **3 flash sizes**:
 
 * **48 KiB (49,152 B, base ``+0x4000``, hdr/cs ``@0x7600``, 9 bins):**
   ``KWWM30B`` (``38770-KVB-S53``), ``KWWM30D`` (``KZV-T03``, ``KYZ-T03``,
   ``KWW-643``), ``KWWM404`` (``K26-911``, ``K26-931``, ``K16-901``, ``K16-H01``,
   ``KZL-C03``). Independent read-only 8 KiB bootloader ``[0xA000, 0xC000)``
   (CPU ``0x0E000..0x0FFFF``) with ``sum8 == 0`` and boot bypass ``@0xBFD6 == 0``.
-* **64 KiB (65,536 B, base ``+0x8000``, hdr/cs ``@0x0000``, 9 bins):**
-  ``K03S10A`` (``K16-B61``, ``K03-H01``, ``K20-T01``), ``K03S203`` (``K26-B13``,
-  ``K73-T32``), ``K03S301`` (``K26-C31``), ``K1MA101`` (``K1M-T01``),
-  ``K28J103`` (``KYK-D12``), ``K45N101`` (``K45-TA1``). Independent read-only
-  8 KiB bootloader ``[0x6000, 0x8000)`` (CPU ``0x0E000..0x0FFFF``) with
-  ``sum8 == 0`` and boot bypass ``@0x7FD6 == 0``.
+* **64 KiB (65,536 B, base ``+0x8000``, hdr/cs ``@0x0000``, 17 bins):**
+  ``K03S10A`` (``K16-B61``, ``K03-H01``, ``K20-T01``, ``KYZ-T41``, ``KZV-A61``),
+  ``K03S203`` (``K26-B13``, ``K73-T32``, ``K26-B02``), ``K03S301``
+  (``K26-C31``, ``K58-T81``), ``K1MA101`` (``K1M-T01``), ``K28J103``
+  (``KYK-D12``), ``K45N101`` (``K45-TA1``), ``K58M101`` (``K58M-TC1-TH``,
+  ``K58-TC2``), ``K73K101`` (``K73-T61``), ``K76L102`` (``K76-T62``).
+  Independent read-only 8 KiB bootloader ``[0x6000, 0x8000)`` (CPU
+  ``0x0E000..0x0FFFF``) with ``sum8 == 0`` and boot bypass ``@0x7FD6 == 0``.
 * **96 KiB (98,304 B, base ``+0x8000``, hdr/cs ``@0x0000``, 4 bins):**
   ``K0FA103`` (``K0F-A01``, ``K0F-T01``), ``K26P102`` (``K26-G01``),
   ``K94A102`` (``K94-T02``). Same independent read-only 8 KiB bootloader
@@ -26,7 +28,7 @@ before any immediate is edited and exported as separate ``XDFCONSTANT`` entries
 so the intervening ``7e bf`` opcode is never overwritten.
 
 Coexists with the untouched SHA-256-pinned :mod:`guzzionboard.honda_keihin_offline`
-wrapper (which covers 6 of these 22 files via bundled XDFs). Offline only
+wrapper (which covers 6 of these 30 files via bundled XDFs). Offline only
 (``flash_ready = false``, ``hardware_tested = false``). No binaries bundled.
 """
 from __future__ import annotations
@@ -50,6 +52,8 @@ UPSTREAM_SOURCES: tuple[str, ...] = (
     "AlexKovalevich/HondaECU@db0a6cb8e516aac2406a231380c93e258c722b7c (GPL-3.0)",
     "kaivyy/ApexECUVault@9fb8f2f511bbd6db9794d3b4a580bcb22df09b0b (MIT)",
     "aeaphichart/HondaECU-1@b59ae98baf092def23d7c34d5ef5f43bd6aba952 (GPL-3.0)",
+    "sirisakboy/file@185ce1830d3e48999bb71e2596a7a4661d9fef65 (no license declared; "
+    "8 additional 64 KiB bins verified externally under standing research policy, none bundled)",
 )
 UPSTREAM_SOURCE = "; ".join(UPSTREAM_SOURCES) + "; no binaries bundled; clean-room M16C/R8C"
 
@@ -314,6 +318,24 @@ REVISIONS: tuple[RevisionSpec, ...] = (
         0x97A8, 0xB7C2,
     ),
     _build_rev(
+        b"K58M101 ", 65536, 0x10, 29, False, True, 0x640E,
+        {"rpm": 0x9650, "tps": 0x968D, "f1": 0xA648, "f2": 0xA5F1,
+         "i1": 0x9723, "i2": 0x9731, "i3": 0x9E53},
+        0x96E4, 0xAD6B,
+    ),
+    _build_rev(
+        b"K73K101 ", 65536, 0x10, 29, False, True, 0x640E,
+        {"rpm": 0x9650, "tps": 0x968D, "f1": 0xA648, "f2": 0xA5F1,
+         "i1": 0x9723, "i2": 0x9731, "i3": 0x9E53},
+        0x96E4, 0xAD6B,
+    ),
+    _build_rev(
+        b"K76L102 ", 65536, 0x10, 25, False, True, 0x640E,
+        {"rpm": 0x9650, "tps": 0x968D, "f1": 0xA63F, "f2": 0xA5E8,
+         "i1": 0x9723, "i2": 0x9731, "i3": 0x9E53},
+        0x96E4, 0xAD62,
+    ),
+    _build_rev(
         b"K0FA103 ", 98304, 0x11, 29, False, True, 0x63D0,
         {"rpm": 0x9EE6, "tps": 0x9F23, "f1": 0xAFD3, "f2": 0xAF7C,
          "i1": 0x9FB9, "i2": 0x9FC7, "i3": 0xA6E9, "ftf": 0x1142F},
@@ -338,6 +360,7 @@ _REV_BY_KEY = {(r.flash_size, r.sw_id_raw): r for r in REVISIONS}
 _RP = ReferenceProfile
 _APEX = "ApexECUVault@9fb8f2f5 (MIT)"
 _HECU = "HondaECU@db0a6cb8 (GPL-3.0)"
+_SIRI = "sirisakboy/file@185ce183 (unlicensed; none bundled)"
 PROFILES: tuple[ReferenceProfile, ...] = (
     # 48 KiB (9)
     _RP("38770-KVB-S53", "38770-KVB-S53", "KWWM30B", 48, "Honda Click / Vario 110", "2011-2013",
@@ -367,7 +390,7 @@ PROFILES: tuple[ReferenceProfile, ...] = (
     _RP("38770-KZL-C03", "38770-KZL-C03", "KWWM404", 48, "Honda Spacy / BeAT FI", "2012-2014",
         "108", _APEX, "d7d31f6c005225f03ba466290e3b24f3081cba2631c6df17cdea8335cb1f808d",
         "980c96240d2d64e53371285cc772ae46", (9300, 9400)),
-    # 64 KiB (9)
+    # 64 KiB (17)
     _RP("38770-K16-B61", "38770-K16-B61", "K03S10A", 64, "Honda Scoopy i 110", "2015-2016",
         "108", _APEX, "1d3a8113686c857087f203f89c9e7abfa544e70179180205d3cbabf6071cb4b7",
         "54c5c6bd2951704720af9a8eedc84fd4", (9300, 9400)),
@@ -377,6 +400,13 @@ PROFILES: tuple[ReferenceProfile, ...] = (
     _RP("38770-K20-T01", "38770-K20-T01", "K03S10A", 64, "Honda Zoomer-X / BeAT", "2015-2016",
         "108", _APEX, "cb1a9282282d99aebbdc8e05a81c51b666301b550eb90c4073c1b821eb8cd9f6",
         "e7d8baa1fc333dcd47bd6d8cce2a0ea1", (9300, 9400)),
+    _RP("38770-KYZ-T41", "38770-KYZ-T41", "K03S10A", 64, "Honda Wave 125i / Supra X 125",
+        "2014-2017", "125", _SIRI,
+        "c9f05d1f278ebee55b3599b1e1969b4c82d7c4160dcad85f8e12c648296e955d",
+        "8b0f04fbb5d4908cd74432ca2d154d0b", (9100, 9300)),
+    _RP("38770-KZV-A61", "38770-KZV-A61", "K03S10A", 64, "Honda Super Cub 110", "2016-2017",
+        "109", _SIRI, "4050e2fa2e570e27af333ee93a725e265e5739eec3a2d08791648ab0e40dc7f6",
+        "3c32f80055f6e40170e0134ea1daee6a", (9800, 10000)),
     _RP("38770-K26-B13", "38770-K26-B13", "K03S203", 64, "Honda MSX125 / Grom SF", "2016-2018",
         "125", _HECU, "d69d831fb94abd47cbaa0bbc9697b3cbc1e708b3d5a416fe2d55d52017a676dd",
         "3ce4aee4afaddf4d8ca3f194b13fc168", (9050, 9250)),
@@ -384,9 +414,15 @@ PROFILES: tuple[ReferenceProfile, ...] = (
         "2016-2018", "125", _APEX,
         "89e0eeb8888ddea450b54a6ab4932ce35f2807229e03526b65ff1cd890a90aee",
         "d6828dbad35fdbd830fdcc3b63808201", (9100, 9300)),
+    _RP("38770-K26-B02", "38770-K26-B02", "K03S203", 64, "Honda MSX125 / Grom SF", "2017-2018",
+        "125", _SIRI, "9ef359abdfac83d2f2b0bbfe285d745167ffda54c1e4952cf81ab123aaf37b88",
+        "d20caf37c1d581d44cfaec4a34d4cc7c", (9050, 9250)),
     _RP("38770-K26-C31", "38770-K26-C31", "K03S301", 64, "Honda MSX125 / Grom SF", "2018-2020",
         "125", _HECU, "0cdf761a4cf26ef16050f4650cf668b59b5c826fccc8878ea3287e776310530b",
         "4ebb017f7ca9287ae5c54db3a8704106", (9050, 9250)),
+    _RP("38770-K58-T81", "38770-K58-T81", "K03S301", 64, "Honda Wave 110i", "2017-2018",
+        "109", _SIRI, "23ba20913517b2ff39a42eb2f8bcc102529c05c05a3c423a80b69f6c91306669",
+        "567a9374cf4220ec06337c34111d7438", (9600, 9800)),
     _RP("38770-K1M-T01", "38770-K1M-T01", "K1MA101", 64, "Honda Super Cub 110 (TH)", "2021-2022",
         "109", _APEX, "19b1ec280f24da7264c6a64770e18f42e9c3ed111af027266cf4101f15ea5c3f",
         "d7127626ab25d97c258b52ce9d61e379", (9000, 9200)),
@@ -396,6 +432,20 @@ PROFILES: tuple[ReferenceProfile, ...] = (
     _RP("38770-K45-TA1", "38770-K45-TA1", "K45N101", 64, "Honda CBR150R (K45)", "2014-2016",
         "149", _APEX, "5d2868abc95f1474176c17c088ac8caddb6ecdb117179bd3ba9c2e742f88f554",
         "ec461f79908d3b2e30861463109fa3ec", (10700, 10900)),
+    _RP("38770-K58M-TC1-TH", "38770-K58M-TC1-TH", "K58M101", 64, "Honda Wave 110i LED",
+        "2019-2020", "109", _SIRI,
+        "8eaaef4d4d296f9950dc1b8779f2f37747c63f2949084d8ffb083512a3ba417c",
+        "2eb2e660653dfd592fd76330e8a4aa94", (9600, 9800)),
+    _RP("38770-K58-TC2", "38770-K58-TC2", "K58M101", 64, "Honda Wave 110i LED", "2019-2020",
+        "109", _SIRI, "14f2babd7e0f6362301b81b7e8af703144ed95e78d69ab67c6f8dc637dbbd1ee",
+        "dbb409d6f9d0b52ac0cebf6f01a0d267", (9600, 9800)),
+    _RP("38770-K73-T61", "38770-K73-T61", "K73K101", 64, "Honda Wave 125i LED", "2018-2020",
+        "125", _SIRI, "e4dac49467196c7bfd25c87f8e8ff41ca8e3f722220cb97dbf1bc9017b61b911",
+        "c152755c8e06cf92439030ce889ab30f1", (9100, 9300)),
+    _RP("38770-K76-T62", "38770-K76-T62", "K76L102", 64, "Honda Super Cub 110i / Dream",
+        "2018-2019", "109", _SIRI,
+        "e2eb485ae2a790bb72fb123ceda6dfc3a0138eaaf9f744fb93e095b89619d991",
+        "ae399b27e2cfdf13d52da7fabf9a7ba6", (9600, 9800)),
     # 96 KiB (4)
     _RP("38770-K0F-A01", "38770-K0F-A01", "K0FA103", 96, "Honda Monkey 125 (Z125M)", "2018-2021",
         "125", _HECU, "71f3c6eef4229fe0eed69434dacf8082dacf5865b71249f514c6c01d52941def",

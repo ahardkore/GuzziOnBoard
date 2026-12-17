@@ -71,6 +71,28 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
 
+const CAPABILITY_LABELS = {
+  actuators: 'Actuators',
+  discover: 'Bus discovery',
+  dtc_clear: 'Clear DTCs',
+  dtc_read: 'Read DTCs',
+  eeprom_read: 'Read EEPROM',
+  identify: 'Identify ECU',
+  live: 'Live data',
+  memory_read: 'Read memory',
+  memory_write: 'Write memory',
+  self_adaptation_reset: 'Reset adaptations',
+  tps_reset: 'TPS reset',
+};
+
+function capLabel(key) {
+  const k = String(key || '');
+  if (CAPABILITY_LABELS[k]) return CAPABILITY_LABELS[k];
+  return k.replace(/_/g, ' ').replace(/^[a-z]/, (ch) => ch.toUpperCase());
+}
+
+const VEHICLE_INDEPENDENT_VIEWS = new Set(['help', 'equipment', 'tools', 'report']);
+
 const Prefs = {
   get(key, fallback = null) {
     try {
@@ -207,8 +229,13 @@ function show(view) {
   $('#pageSub').textContent = sub;
   if ($('#workspaceKicker')) $('#workspaceKicker').textContent = VIEW_KICKER[view] || 'GUZZIONBOARD';
   const mainEl = $('#workbenchMain');
+  document.body.dataset.view = view;
+  syncNoticesVisibility(view);
   if (mainEl) mainEl.scrollTop = 0;
-  if (view === 'live') renderLivePlot();
+  if (view === 'live') {
+    if (!state.lastSamples?.length) renderLiveEmpty();
+    renderLivePlot();
+  }
   if (view === 'sessions') loadSessions();
   if (view === 'service') loadServiceActions();
   if (view === 'overview') renderOverview();
@@ -246,7 +273,7 @@ function initConnectionGates() {
     const gate = document.createElement('div');
     gate.className = 'connect-gate no-print hidden';
     gate.innerHTML = `
-      <span class="connect-gate-icon" aria-hidden="true">⏻</span>
+      <span class="connect-gate-icon" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 16 16"><path d="M8 2v5.5M5 4.2a5 5 0 1 0 6 0"/></svg></span>
       <span class="connect-gate-text"><strong>No ECU session open.</strong> ${esc(hint)}</span>
       <button type="button" class="btn small primary" data-gate-garage>Open Garage</button>`;
     gate.querySelector('[data-gate-garage]').addEventListener('click', () => show('garage'));
@@ -773,7 +800,7 @@ async function loadCatalog() {
       <td><span class="conf ${confidenceClass(e.confidence)}">${esc(e.confidence)}</span></td>
       <td>${e.capabilities.map((c) => {
         const live = e.effective_capabilities.includes(c);
-        return `<span class="tag ${live ? '' : 'muted-tag'}" title="${live ? 'available' : 'declared but gated by confidence'}">${esc(c)}</span>`;
+        return `<span class="tag ${live ? '' : 'muted-tag'}" data-cap="${esc(c)}" title="${esc(c)} — ${live ? 'available on this ECU' : 'declared but gated by confidence'}">${esc(capLabel(c))}</span>`;
       }).join(' ')}</td>
     </tr>`).join('');
   document.dispatchEvent(new Event('gob-catalog-ready'));
@@ -859,10 +886,10 @@ async function resolveVehicle() {
           <span class="conf ${confidenceClass(e.confidence)}">${esc(e.confidence)}</span></div>
         <span class="tag">${esc(e.transport)}</span>
       </div>
-      <div class="muted small">${esc(m.label)} · ${esc(m.displacement || '?')} cc · TPS ${esc(m.tps || 'n/a')}</div>
+      <div class="muted small">${esc(m.label)} · ${String(m.displacement) === '0' ? 'Electric' : `${esc(m.displacement || '?')} cc`} · TPS ${esc(m.tps || 'n/a')}</div>
       ${m.notes ? `<p class="note">${esc(m.notes)}</p>` : ''}
       ${e.session?.physical_evidence_note ? `<p class="note"><strong>Validation:</strong> ${esc(e.session.physical_evidence_note)}</p>` : ''}
-      <div>${e.effective_capabilities.map((c) => `<span class="tag">${esc(c)}</span>`).join(' ')}</div>
+      <div>${e.effective_capabilities.map((c) => `<span class="tag" data-cap="${esc(c)}" title="${esc(c)}">${esc(capLabel(c))}</span>`).join(' ')}</div>
     </div>`;
   }).join('')
     + (data.ambiguous ? `<div class="resolve-card warn">This model/year maps to more than one
@@ -870,6 +897,7 @@ async function resolveVehicle() {
 
   state.resolved = data.matches[0];
   updateConnectEnabled();
+  if (typeof updateToolsMyBikeBtn === 'function') updateToolsMyBikeBtn();
 }
 
 /* ------------------------------------------------------------ transports */
@@ -941,14 +969,66 @@ function onTransportChange() {
   updateConnectEnabled();
 }
 
+const ECU_OFFLINE_DECODER = {
+  bmw_r1200gs_k25_can_research: 'bmw_r1200gs_k25_can',
+  cfmoto_450mt_can_research: 'cfmoto_450mt_can',
+  energica_eva_can_research: 'energica_bms_can',
+  indian_springfield_j1939_research: 'indian_springfield_can',
+  ktm_1390_can_research: 'ktm_1390_can',
+  ktm_690_can_research: 'ktm_690_can',
+  triumph_can_research: 'triumph_can',
+  yamaha_cp3_can_research: 'yamaha_cp3_can',
+  yamaha_r9_can_research: 'yamaha_r9_2026',
+  zero_can_research: 'zero_can',
+  zero_sr_battery_can_research: 'zero_sr_battery_can',
+};
+
 function updateConnectEnabled() {
   const haveVehicle = Boolean(state.resolved) || Boolean($('#ecuOverride').value);
   const physical = isPhysicalTransport(currentTransport());
   const ok = haveVehicle && (!physical || $('#checklistAccept').checked);
+  const ecuId = state.resolved?.ecu_detail?.id || '';
   const demoWithoutSimulator = isHostedDemo() && state.resolved?.ecu_detail?.session?.simulator_supported === false;
-  const referenceOnly = !$('#ecuOverride').value && state.resolved?.ecu_detail?.id === 'bikestudio_reference_only';
+  const referenceOnly = !$('#ecuOverride').value && ecuId === 'bikestudio_reference_only';
   $('#connectBtn').disabled = !ok || state.connected || demoWithoutSimulator || referenceOnly;
   $('#selectOfflineBtn').disabled = !haveVehicle || state.connected;
+  const hint = $('#connectHint');
+  if (!hint) return;
+  if (state.connected) {
+    hint.textContent = isHostedDemo()
+      ? 'Demo session active — use Reset demo in the sidebar to switch motorcycles.'
+      : 'Session active — use Disconnect in the sidebar to switch motorcycles.';
+    hint.hidden = false;
+  } else if (demoWithoutSimulator) {
+    const dec = ECU_OFFLINE_DECODER[ecuId];
+    if (dec) {
+      hint.innerHTML = 'No virtual simulator for this profile yet. Use <b>Select for offline maps</b>, or '
+        + `<button type="button" class="link-btn" id="connectHintOpenDecoder" data-decoder="${esc(dec)}">open its CAN decoder in <span style="white-space:nowrap">Discovery</span></button>.`;
+      $('#connectHintOpenDecoder')?.addEventListener('click', () => {
+        show('discovery');
+        const sel = $('#canlogDecoder');
+        if (sel) {
+          sel.value = dec;
+          sel.dispatchEvent(new Event('change'));
+          sel.closest('article, .panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        const det = $('#canlogText')?.closest('details');
+        if (det) det.open = true;
+      });
+    } else {
+      hint.textContent = 'No virtual simulator for this profile yet. Use Select for offline maps to view its offline profile notes.';
+    }
+    hint.hidden = false;
+  } else if (referenceOnly) {
+    hint.textContent = 'Reference-only catalog entry — pick a specific ECU override if you know the exact family.';
+    hint.hidden = false;
+  } else if (haveVehicle && physical && !$('#checklistAccept').checked) {
+    hint.textContent = 'Confirm the hardware checklist above before connecting.';
+    hint.hidden = false;
+  } else {
+    hint.textContent = '';
+    hint.hidden = true;
+  }
 }
 
 /* ------------------------------------------------------------- connect */
@@ -1186,7 +1266,9 @@ async function disconnect() {
   }
   if (physical) closeModal();
   state.history.clear();
+  state.lastSamples = [];
   await refreshStatus();
+  renderLiveEmpty();
   await loadProtocol();
   if (physical) {
     await infoDialog(
@@ -1204,9 +1286,23 @@ async function disconnect() {
 
 /* --------------------------------------------------------------- status */
 
+function syncNoticesVisibility(view) {
+  const box = $('#notices');
+  if (!box) return;
+  const active = view || document.body.dataset.view || 'garage';
+  const list = state.lastNotices || [];
+  const hasDanger = list.some((n) => n.level === 'danger');
+  const hide = !list.length || (VEHICLE_INDEPENDENT_VIEWS.has(active) && !hasDanger);
+  box.classList.toggle('hidden', hide);
+}
+
 function renderNotices(notices = []) {
-  $('#notices').innerHTML = notices.map((n) =>
+  state.lastNotices = Array.isArray(notices) ? notices : [];
+  const box = $('#notices');
+  if (!box) return;
+  box.innerHTML = state.lastNotices.map((n) =>
     `<div class="notice ${esc(n.level)}">${esc(n.text)}</div>`).join('');
+  syncNoticesVisibility();
 }
 
 async function refreshStatus() {
@@ -1226,7 +1322,7 @@ async function refreshStatus() {
   const simulated = ['simulator', 'cansim'].includes(state.selection?.transport);
   $('#connSub').textContent = state.connected
     ? (simulated
-      ? `🧪 simulated ${ecu?.family || 'ECU'} — everything works, nothing is real`
+      ? `Simulated ${ecu?.family || 'ECU'} — everything works, nothing is real`
       : `${ecu?.family || ''} via ${state.selection.transport}`)
     : (ecu ? `Offline selection: ${ecu.family} · no session open` : 'Pick a motorcycle in the Garage');
   $('#disconnectBtn').disabled = !state.connected;
@@ -1297,14 +1393,22 @@ function renderOverview() {
     <div class="full"><span>Init detail</span><code>${esc(init.detail || '—')}</code></div>`;
 
   const ecu = d.ecu || {};
-  $('#capabilityGrid').innerHTML = (ecu.capabilities || []).map((c) => {
-    const live = (ecu.effective_capabilities || []).includes(c);
-    return `<div class="cap ${live ? '' : 'off'}">
-      <b>${live ? '✓' : '✕'}</b>
-      <div><strong>${esc(c)}</strong>
-      <small>${live ? 'available on this ECU' : `gated: definition confidence is ${esc(ecu.confidence)}`}</small></div>
-    </div>`;
-  }).join('') || '<p class="muted">Connect to see the capability set.</p>';
+  const allCaps = ecu.capabilities || [];
+  const effCaps = ecu.effective_capabilities || [];
+  const activeCount = allCaps.filter((c) => effCaps.includes(c)).length;
+  const icoOn = '<svg class="ui-ico cap-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.2 2.6 2.7L10 3.3"/></svg>';
+  const icoOff = '<svg class="ui-ico cap-ico" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9"/></svg>';
+  $('#capabilityGrid').innerHTML = allCaps.length
+    ? `<div class="cap-summary muted small"><b>${activeCount} of ${allCaps.length}</b> declared capabilities active on this ECU &middot; confidence: <b>${esc(ecu.confidence)}</b></div>`
+      + allCaps.map((c) => {
+        const live = effCaps.includes(c);
+        return `<div class="cap ${live ? '' : 'off'}" data-cap="${esc(c)}" title="${esc(c)} — ${live ? 'available on this ECU' : `gated: definition confidence is ${ecu.confidence}`}">
+          <b aria-hidden="true">${live ? icoOn : icoOff}</b>
+          <div><strong>${esc(capLabel(c))}</strong>
+          <small class="cap-state ${live ? 'on' : 'off'}">${live ? 'Active' : `Gated &middot; ${esc(ecu.confidence)}`}</small></div>
+        </div>`;
+      }).join('')
+    : '<p class="muted">Connect to see the capability set.</p>';
 }
 
 /* ----------------------------------------------------------- live data */
@@ -1639,10 +1743,29 @@ function updateMapLiveTrace(samples = state.lastSamples || []) {
   }
 }
 
+function renderLiveEmpty() {
+  const grid = $('#liveGrid');
+  if (!grid) return;
+  const connected = Boolean(state.connected);
+  grid.innerHTML = `<div class="live-empty" data-live-empty>
+    <svg class="ui-ico live-empty-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5a8.5 8.5 0 1 1 15 0"/><path d="M12 14 16 9.5"/><circle cx="12" cy="14" r="1.4"/></svg>
+    <div class="live-empty-copy">
+      <strong>No live channels sampled yet</strong>
+      <p class="muted small">${connected
+        ? 'Click <b>Start polling</b> above (or <b>Poll</b> in the ribbon) to stream channels from the connected ECU.'
+        : 'Connect to a motorcycle in Garage, then click <b>Start polling</b> above (or <b>Poll</b> in the ribbon) to stream channels here.'}</p>
+    </div>
+  </div>`;
+}
+
 function renderLive(samples) {
   state.lastSamples = samples;
   updateMapLiveTrace(samples);
   if (typeof updateRibbonTelemetry === 'function') updateRibbonTelemetry(samples);
+  if (!samples || !samples.length) {
+    renderLiveEmpty();
+    return;
+  }
   const byKey = new Map(state.parameters.map((p) => [p.key, p]));
 
   $('#liveGrid').innerHTML = samples.map((s) => {
@@ -2444,7 +2567,7 @@ async function loadProtocol() {
       <div class="gate-card ${status.applied ? 'ok' : ''}">
         <h4>What this install is running</h4>
         <p class="small">${stateText}</p>
-        <p class="small">Automatic updates: <b>${esc(data.automatic?.state || 'unknown')}</b> — ${esc(data.automatic?.detail || '')}</p>
+        <p class="small">Automatic updates: <b>${esc(data.automatic?.state || 'unknown')}</b>${data.automatic?.detail ? ` — ${esc(data.automatic.detail)}` : ''}</p>
         <p class="small">Read-report sharing: <b>${data.sharing?.configured ? 'configured' : 'not configured'}</b>; ${esc(data.sharing?.queued || 0)} queued. ${esc(data.sharing?.note || '')}</p>
         ${promotions.length ? `<p class="small">Promotions in force: ${promotions.map(([ecu, effects]) =>
           `<code>${esc(ecu)}</code> (${effects.map(esc).join(', ')})`).join(' · ')}</p>` : ''}
@@ -2709,9 +2832,9 @@ function renderMemoryCapabilities(data) {
       + `<span>${k}</span><b>${v}</b></div>`)
     .join('');
 
-  $('#memCapsNote').innerHTML = c.simulation_note
-    ? `<p class="tip"><b>Simulated ECU.</b> ${esc(c.simulation_note
-        .replace(/^Simulated ECU:\s*/, ''))}</p>`
+  const simBody = (c.simulation_note || '').replace(/^Simulated ECU:\s*/, '');
+  $('#memCapsNote').innerHTML = simBody
+    ? `<p class="tip"><b>Simulated ECU.</b> ${esc(simBody.charAt(0).toUpperCase() + simBody.slice(1))}</p>`
     : '';
 
   // Demo-only: fixture files that exist to be refused. The hosted demo puts
@@ -6150,8 +6273,24 @@ function renderCanlog(result) {
       ${m.limits.map((limit) => `<p class="muted small">${esc(limit)}</p>`).join('')}
     </details>`;
   })() : '';
-  const decoded = result.decoder ? `<div class="gate-card warn"><h4>${result.decoder.profile === 'harley_hdlan_community' ? 'Harley HDLAN community decoder (best-effort)' : result.decoder.profile === 'yamaha_r9_2026' ? 'Yamaha R9 2026 research decoder' : result.decoder.profile === 'kawasaki_kds3_can' ? 'Kawasaki KDS3 CAN research decoder' : result.decoder.profile === 'ktm_690_can_broadcast' ? 'KTM 690 CAN research decoder' : result.decoder.profile === 'triumph_can_broadcast' ? 'Triumph CAN research decoder' : result.decoder.profile === 'zero_sr_battery_can_broadcast' ? 'Zero SR battery CAN research decoder' : result.decoder.profile === 'cfmoto_450mt_can_broadcast' ? 'CFMoto 450MT / Ibex 450 CAN research decoder' : 'Ducati Mitsubishi research decoder'} · offline only</h4>
-    <p class="small">${result.decoder.profile === 'harley_hdlan_community' ? 'Not vehicle identification. HDLAN RPM and layouts are tentative in the source.' : result.decoder.profile === 'yamaha_r9_2026' ? 'Not vehicle identification. One source motorcycle; no physical test of this integration.' : result.decoder.profile === 'kawasaki_kds3_can' ? 'Not vehicle identification. Single forum observation set; candidate-grade.' : result.decoder.profile === 'ktm_690_can_broadcast' ? 'Not vehicle identification. Single 690 Enduro R observation set; candidate-grade.' : result.decoder.profile === 'triumph_can_broadcast' ? 'Not vehicle identification. Sniffing notes + one forum set; candidate-grade.' : result.decoder.profile === 'zero_sr_battery_can_broadcast' ? 'Not vehicle identification. DBC-derived candidate decode; emulator TX not implemented.' : result.decoder.profile === 'cfmoto_450mt_can_broadcast' ? 'Not vehicle identification. Single 2026MY 450MT DBC observation set (500 kbit/s); checksum bytes are not verified; passive decode only.' : 'Not vehicle identification or a Guzzi profile.'} Verify each signal against the exact vehicle and raw data. ${result.decoder.recognized_frames} matching frame(s); ${result.decoder.invalid_length_frames} invalid-length and ${result.decoder.ignored_tx_frames} transmitted frame(s) ignored; ${result.decoder.omitted_events} additional events omitted. Unknown directions may include transmitted frames.</p>
+  const DECODER_META = {
+    'bmw_r1200gs_k25_can': ['BMW R 1200 GS K25 CAN research decoder', 'Not vehicle identification. RealDash-extras / BMW-GS-CAN-Sniffer candidate decode (500 kbit/s); odometer ID diverges (0x3F8 vs 0x3FF) between sources.'],
+    'cfmoto_450mt_can_broadcast': ['CFMoto 450MT / Ibex 450 CAN research decoder', 'Not vehicle identification. Single 2026MY 450MT DBC observation set (500 kbit/s); checksum bytes are not verified; passive decode only.'],
+    'energica_eva_bms': ['Energica Eva Ribelle CAN research decoder', 'Not vehicle identification. Single 2021 Eva Ribelle observation set (cool-eva, 500 kbit/s); 0x200 temps are VCU-seen; passive decode only.'],
+    'harley_hdlan_community': ['Harley HDLAN community decoder (best-effort)', 'Not vehicle identification. HDLAN RPM and layouts are tentative in the source.'],
+    'indian_springfield_j1939': ['Indian Springfield J1939 CAN research decoder', 'Not vehicle identification. Single 2017 Springfield Thunder Stroke 111 observation set (250 kbit/s, 29-bit J1939); passive decode only.'],
+    'kawasaki_kds3_can': ['Kawasaki KDS3 CAN research decoder', 'Not vehicle identification. Single forum observation set; candidate-grade.'],
+    'ktm_1390_can_broadcast': ['KTM 1390 Super Duke R EVO CAN research decoder', 'Not vehicle identification. Single 2024+ 1390 SDR EVO observation set (MSB-0 bits, 0x129 clutch ID); rolling checksum bytes not verified.'],
+    'ktm_690_can_broadcast': ['KTM 690 CAN research decoder', 'Not vehicle identification. Single 690 Enduro R observation set; candidate-grade.'],
+    'triumph_can_broadcast': ['Triumph CAN research decoder', 'Not vehicle identification. Sniffing notes + one forum set; candidate-grade.'],
+    'yamaha_cp3_2021_2024': ['Yamaha Tracer 9 / CP3 2021–2024 CAN research decoder', 'Not vehicle identification. Single 2022 EU Tracer 9 RN70 observation set (500 kbit/s, CC BY 4.0 data); GT trims and siblings unchecked.'],
+    'yamaha_r9_2026': ['Yamaha R9 2026 research decoder', 'Not vehicle identification. One source motorcycle; no physical test of this integration.'],
+    'zero_broadcast': ['Zero Motorcycles 11-bit CAN research decoder', 'Not vehicle identification. Discovery-library ID table (no raw capture bundled upstream); candidate-grade.'],
+    'zero_sr_battery_can_broadcast': ['Zero SR battery CAN research decoder', 'Not vehicle identification. DBC-derived candidate decode; emulator TX not implemented.'],
+  };
+  const decMeta = result.decoder ? (DECODER_META[result.decoder.profile] || ['Ducati Mitsubishi research decoder', 'Not vehicle identification or a Guzzi profile.']) : null;
+  const decoded = result.decoder ? `<div class="gate-card warn"><h4>${decMeta[0]} · offline only</h4>
+    <p class="small">${decMeta[1]} Verify each signal against the exact vehicle and raw data. ${result.decoder.recognized_frames} matching frame(s); ${result.decoder.invalid_length_frames} invalid-length and ${result.decoder.ignored_tx_frames} transmitted frame(s) ignored; ${result.decoder.omitted_events} additional events omitted. Unknown directions may include transmitted frames.</p>
     <div class="table-wrap"><table><thead><tr><th>Time (s)</th><th>ID / direction</th><th>Raw bytes</th><th>Candidate values</th></tr></thead><tbody>${result.decoder.events.map((event) => `<tr><td>${esc(event.timestamp)}</td><td>${esc(event.id)} / ${esc(event.direction)}</td><td><code>${esc(event.raw)}</code></td><td>${Object.entries(event.values).map(([key, value]) => `${esc(key)}: ${esc(value)}`).join(' · ')}</td></tr>`).join('')}</tbody></table></div></div>` : '';
   const head = `
     <div class="gate-card ${result.diagnostic_traffic_found ? 'ok' : 'warn'}">
@@ -6374,6 +6513,8 @@ $('#compareBtn').onclick = async () => {
 let toolsInit = false;
 
 async function loadTools() {
+  document.dispatchEvent(new Event('gob-tools-opened'));
+  if (typeof updateToolsMyBikeBtn === 'function') updateToolsMyBikeBtn();
   if (toolsInit) return;
   toolsInit = true;
   try {
@@ -6528,6 +6669,7 @@ $('#sigBatchBtn').onclick = async () => {
  * Telemetry Ribbon, XDF Explorer Tree, Status Bar & Section Organizers
  * ===================================================================== */
 let updateIdeChrome = null;
+let updateToolsMyBikeBtn = null;
 let updateRibbonTelemetry = null;
 {
   const FALLBACK_PREFS = () => ({
@@ -6783,6 +6925,7 @@ let updateRibbonTelemetry = null;
       setToolsFilter('all', '', 'all');
       const el = $(item.dataset.menuTool);
       if (el) {
+        revealToolPanel(el.closest?.('article.panel[data-tool-cat]') || el);
         if (el.tagName === 'DETAILS') el.open = true;
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -6981,6 +7124,7 @@ let updateRibbonTelemetry = null;
     if (selector) {
       const target = document.querySelector(selector);
       if (target) {
+        if (view === 'tools') revealToolPanel(target.closest?.('article.panel[data-tool-cat]') || target);
         if (target.tagName === 'DETAILS') target.open = true;
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         target.classList.add('help-focus-ring');
@@ -7286,6 +7430,7 @@ let updateRibbonTelemetry = null;
 
   updateIdeChrome = () => {
     const connected = Boolean(state.connected);
+    document.body.classList.toggle('is-connected', connected);
     const ecu = state.selection?.ecu;
     const capabilities = new Set(ecu?.effective_capabilities || []);
     const canLive = connected && capabilities.has('live');
@@ -7338,10 +7483,65 @@ let updateRibbonTelemetry = null;
   /* ------------------------------------------- Section Organizers */
   let activeToolCat = 'all';
   let activeToolBrand = 'all';
-  let toolsFocusMode = false;
+  let toolsFocusMode = Prefs.get('toolsFocusMode', '0') === '1';
   let focusedToolId = '';
   let toolsJumpExpanded = false;
   const TOOLS_JUMP_COLLAPSED_LIMIT = 12;
+  const collapsedToolBrands = new Set((() => {
+    try {
+      const parsed = JSON.parse(Prefs.get('toolsCollapsedBrands', '[]'));
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch (_) { return []; }
+  })());
+  function saveCollapsedToolBrands() {
+    Prefs.set('toolsCollapsedBrands', JSON.stringify([...collapsedToolBrands]));
+  }
+  const MAKE_TO_TOOL_BRAND = {
+    'Aprilia': 'aprilia',
+    'Bajaj': 'bajaj',
+    'BMW Motorrad': 'bmw',
+    'Buell': 'buell',
+    'CFMoto': 'cfmoto',
+    'Ducati': 'ducati',
+    'Harley-Davidson': 'harley',
+    'Honda': 'honda',
+    'Husqvarna': 'husqvarna',
+    'Indian': 'indian',
+    'Kawasaki': 'kawasaki',
+    'KTM': 'ktm',
+    'Moto Guzzi': 'moto-guzzi',
+    'Suzuki': 'suzuki',
+    'Triumph': 'triumph',
+    'Yamaha': 'yamaha',
+  };
+  function revealToolPanel(panel) {
+    if (!panel) return;
+    if (panel.tagName === 'DETAILS') panel.open = true;
+    const brands = toolBrandOf(panel);
+    let changed = false;
+    brands.forEach((b) => { if (collapsedToolBrands.delete(b)) changed = true; });
+    if (changed) saveCollapsedToolBrands();
+    if (toolsFocusMode && panel.id) focusedToolId = panel.id;
+    if (changed || toolsFocusMode) setToolsFilter(activeToolCat, $('#toolsSearchInput')?.value || '', activeToolBrand);
+  }
+  updateToolsMyBikeBtn = () => {
+    const btn = $('#toolsMyBikeBtn');
+    if (!btn) return;
+    const make = $('#makeSelect')?.value || state.resolved?.model?.make || '';
+    const brandId = MAKE_TO_TOOL_BRAND[make];
+    if (!brandId || !toolBrandById[brandId]) {
+      btn.classList.add('hidden');
+      btn.dataset.myBrand = '';
+      return;
+    }
+    const label = toolBrandById[brandId].label;
+    const active = activeToolBrand === brandId;
+    btn.classList.remove('hidden');
+    btn.classList.toggle('primary', active);
+    btn.dataset.myBrand = brandId;
+    btn.textContent = active ? `Showing: ${label}` : `My bike: ${label}`;
+    btn.title = active ? 'Click to show all brands again' : `Show only ${label} workshop tools`;
+  };
 
   /* The Tools bench is grouped by manufacturer, with the universal helpers in
    * their own "General" group first. Keep this list and the <select> in
@@ -7390,7 +7590,9 @@ let updateRibbonTelemetry = null;
       const heading = document.createElement('div');
       heading.className = 'tools-brand-heading';
       heading.dataset.brandHeading = brand.id;
-      heading.innerHTML = '<span class="tools-brand-name">' + esc(brand.label) + '</span>'
+      heading.innerHTML = '<button type="button" class="tools-brand-toggle" data-brand-collapse="' + esc(brand.id) + '" aria-expanded="true" title="Collapse or expand ' + esc(brand.label) + ' tools">'
+        + '<svg class="ui-ico tools-brand-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>'
+        + '<span class="tools-brand-name">' + esc(brand.label) + '</span></button>'
         + '<span class="tools-brand-note">' + esc(brand.note) + '</span>'
         + '<span class="tools-brand-count" data-brand-count="' + esc(brand.id) + '">'
         + members.length + (members.length === 1 ? ' tool' : ' tools') + '</span>'
@@ -7435,7 +7637,7 @@ let updateRibbonTelemetry = null;
     box.innerHTML = `<div class="tools-jump-chips${collapsed ? ' collapsed' : ''}">${chips}</div>`
       + (collapsible
         ? `<button type="button" class="tools-jump-toggle" id="toolsJumpToggle" aria-expanded="${toolsJumpExpanded}">`
-          + `${toolsJumpExpanded ? 'Show less ▴' : `Show all ${matchingPanels.length} tools ▾`}</button>`
+          + `${toolsJumpExpanded ? 'Show less <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 7.5 3.5-3.5 3.5 3.5"/></svg>' : `Show all ${matchingPanels.length} tools <svg class="ui-ico ui-ico-inline" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>`}</button>`
         : '');
     $('#toolsJumpToggle')?.addEventListener('click', () => {
       toolsJumpExpanded = !toolsJumpExpanded;
@@ -7450,7 +7652,7 @@ let updateRibbonTelemetry = null;
         } else {
           const target = document.getElementById(id);
           if (target) {
-            if (target.tagName === 'DETAILS') target.open = true;
+            revealToolPanel(target);
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }
@@ -7489,19 +7691,29 @@ let updateRibbonTelemetry = null;
     if (toolsFocusMode && matching.length && !matching.some((p) => p.id === focusedToolId)) {
       focusedToolId = matching[0].id;
     }
+    const allowCollapse = !toolsFocusMode && !needle && category === 'all' && activeToolBrand === 'all';
     panels.forEach((panel) => {
       const isMatch = matching.includes(panel);
-      const visible = isMatch && (!toolsFocusMode || panel.id === focusedToolId);
+      const isCollapsed = allowCollapse && toolBrandOf(panel).some((b) => collapsedToolBrands.has(b));
+      const visible = isMatch && !isCollapsed && (!toolsFocusMode || panel.id === focusedToolId);
       panel.classList.toggle('hidden', !visible);
     });
     // A group heading is shown when its brand is on screen and any of its
     // modules survived the category/search filter; the count says how many.
-    $$('#tools > [data-brand-heading]').forEach((heading) => {
+    const allHeadings = $$('#tools > [data-brand-heading]');
+    allHeadings.forEach((heading) => {
       const brandId = heading.dataset.brandHeading;
       const inGroup = matching.filter((panel) => toolBrandOf(panel).includes(brandId));
       const brandOnScreen = activeToolBrand === 'all' || activeToolBrand === brandId;
       const anyVisible = !toolsFocusMode || inGroup.some((panel) => panel.id === focusedToolId);
       heading.classList.toggle('hidden', !brandOnScreen || !inGroup.length || !anyVisible);
+      const isCollapsed = allowCollapse && collapsedToolBrands.has(brandId);
+      heading.classList.toggle('is-collapsed', isCollapsed);
+      const toggleBtn = heading.querySelector('[data-brand-collapse]');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        toggleBtn.disabled = !allowCollapse;
+      }
       const count = heading.querySelector(`[data-brand-count="${brandId}"]`);
       if (count) {
         const total = panels.filter((panel) => toolBrandOf(panel).includes(brandId)).length;
@@ -7510,6 +7722,14 @@ let updateRibbonTelemetry = null;
           : `${inGroup.length} of ${total} tools`;
       }
     });
+    const collapseAllBtn = $('#toolsCollapseAllBtn');
+    if (collapseAllBtn) {
+      const visibleBrands = allHeadings.filter((h) => !h.classList.contains('hidden')).map((h) => h.dataset.brandHeading);
+      const allCollapsed = allowCollapse && visibleBrands.length > 0 && visibleBrands.every((b) => collapsedToolBrands.has(b));
+      collapseAllBtn.classList.toggle('hidden', !allowCollapse);
+      collapseAllBtn.textContent = allCollapsed ? 'Expand all' : 'Collapse all';
+      collapseAllBtn.setAttribute('aria-pressed', allCollapsed ? 'true' : 'false');
+    }
     const shown = matching.length;
     if ($('#toolsCountBadge')) $('#toolsCountBadge').textContent = `${shown} of ${panels.length} tools`;
     const badge = $('#toolsBrandBadge');
@@ -7519,18 +7739,48 @@ let updateRibbonTelemetry = null;
         : `${toolBrandById[activeToolBrand].label} · ${shown} tool${shown === 1 ? '' : 's'}`;
       badge.classList.toggle('filtered', activeToolBrand !== 'all');
     }
+    const focusBanner = $('#toolsFocusBanner');
+    if (focusBanner) {
+      if (toolsFocusMode && shown > 0) {
+        const cur = matching.find((p) => p.id === focusedToolId);
+        const curName = cur?.querySelector('h2, summary')?.textContent?.trim() || 'Tool';
+        focusBanner.classList.remove('hidden');
+        focusBanner.innerHTML = `<span><b>Single-tool focus:</b> ${esc(curName)} (1 of ${shown} matching)</span>`
+          + '<span class="muted small">Pick another chip above or switch back to 2-Column Bench.</span>';
+      } else {
+        focusBanner.classList.add('hidden');
+      }
+    }
+    $('#tools')?.classList.toggle('tools-focus-mode', toolsFocusMode);
+    if ($('#toolsFocusModeBtn')) {
+      $('#toolsFocusModeBtn').textContent = toolsFocusMode ? 'Single-Tool Focus' : '2-Column Bench';
+      $('#toolsFocusModeBtn').classList.toggle('primary', toolsFocusMode);
+    }
+    updateToolsMyBikeBtn?.();
     $('#toolsEmptyNote')?.classList.toggle('hidden', shown > 0);
     renderToolsQuickJump(matching);
   }
 
   $('#toolsFocusModeBtn')?.addEventListener('click', () => {
     toolsFocusMode = !toolsFocusMode;
-    $('#tools')?.classList.toggle('tools-focus-mode', toolsFocusMode);
-    if ($('#toolsFocusModeBtn')) {
-      $('#toolsFocusModeBtn').textContent = toolsFocusMode ? 'Single-Tool Focus' : '2-Column Bench';
-      $('#toolsFocusModeBtn').classList.toggle('primary', toolsFocusMode);
-    }
+    Prefs.set('toolsFocusMode', toolsFocusMode ? '1' : '0');
     setToolsFilter(activeToolCat, $('#toolsSearchInput')?.value || '');
+  });
+
+  $('#toolsCollapseAllBtn')?.addEventListener('click', () => {
+    const headings = $$('#tools > [data-brand-heading]:not(.hidden)');
+    const ids = headings.map((h) => h.dataset.brandHeading);
+    const allCollapsed = ids.length > 0 && ids.every((b) => collapsedToolBrands.has(b));
+    if (allCollapsed) collapsedToolBrands.clear();
+    else ids.forEach((b) => collapsedToolBrands.add(b));
+    saveCollapsedToolBrands();
+    setToolsFilter(activeToolCat, $('#toolsSearchInput')?.value || '');
+  });
+
+  $('#toolsMyBikeBtn')?.addEventListener('click', () => {
+    const id = $('#toolsMyBikeBtn')?.dataset.myBrand;
+    if (!id) return;
+    setToolBrand(activeToolBrand === id ? 'all' : id);
   });
 
   $$('#toolsOrganizer [data-tool-filter]').forEach((btn) => {
@@ -7538,6 +7788,15 @@ let updateRibbonTelemetry = null;
   });
   $('#toolsBrandSelect')?.addEventListener('change', (ev) => setToolBrand(ev.target.value));
   $('#tools')?.addEventListener('click', (ev) => {
+    const collapse = ev.target.closest?.('[data-brand-collapse]');
+    if (collapse && !collapse.disabled) {
+      const id = collapse.dataset.brandCollapse;
+      if (collapsedToolBrands.has(id)) collapsedToolBrands.delete(id);
+      else collapsedToolBrands.add(id);
+      saveCollapsedToolBrands();
+      setToolsFilter(activeToolCat, $('#toolsSearchInput')?.value || '');
+      return;
+    }
     const only = ev.target.closest?.('[data-brand-only]');
     if (!only) return;
     setToolBrand(only.dataset.brandOnly === activeToolBrand ? 'all' : only.dataset.brandOnly);

@@ -25,13 +25,17 @@ def test_vehicle_catalog_size_matches_the_documented_figure():
     """
     from collections import Counter
     catalog = load_catalog()
-    assert len(catalog.vehicles) == 816
+    assert len(catalog.vehicles) == 835
     make = Counter(v.make for v in catalog.vehicles)
-    assert len(make) == 24, sorted(make)
+    assert len(make) == 28, sorted(make)
     assert make["Moto Guzzi"] == 95
     assert make["Harley-Davidson"] == 207
-    assert make["Honda"] == 238
+    assert make["Honda"] == 247
     assert make["CFMoto"] == 3
+    assert make["Energica"] == 1
+    assert make["Indian"] == 1
+    assert make["Sur-Ron"] == 1
+    assert make["Zero Motorcycles"] == 2
 
 
 def test_catalog_loads_every_ecu_family(catalog):
@@ -249,19 +253,20 @@ def test_unknown_vehicle_raises_rather_than_guessing(catalog):
 
 def test_cross_brand_makes_are_present(catalog):
     assert set(catalog.makes()) == {
-        "Aprilia", "Benelli", "BMW Motorrad", "Buell", "CFMoto", "Ducati", "GasGas",
-        "Gilera", "Harley-Davidson", "Honda", "Husqvarna", "Kawasaki", "KTM",
-        "Malaguti", "Mash", "Moto Guzzi", "Moto Morini", "Piaggio",
-        "Royal Enfield", "Scomadi", "Suzuki", "Triumph", "Vespa", "Yamaha",
+        "Aprilia", "Benelli", "BMW Motorrad", "Buell", "CFMoto", "Ducati",
+        "Energica", "GasGas", "Gilera", "Harley-Davidson", "Honda",
+        "Husqvarna", "Indian", "Kawasaki", "KTM", "Malaguti", "Mash",
+        "Moto Guzzi", "Moto Morini", "Piaggio", "Royal Enfield", "Scomadi",
+        "Sur-Ron", "Suzuki", "Triumph", "Vespa", "Yamaha", "Zero Motorcycles",
     }
 
 
 def test_brand_year_model_selection_cascade(catalog):
     """Garage search is brand first, then year, then that year's models."""
     # Second step: a brand only offers years it has catalogued models for.
-    assert catalog.years("Triumph") == list(range(1999, 2018))
+    assert catalog.years("Triumph") == list(range(1999, 2022))
     assert catalog.years("Mash") == [2018]
-    assert catalog.years("KTM") == list(range(2005, 2016)) + list(range(2020, 2024))
+    assert catalog.years("KTM") == list(range(2005, 2016)) + list(range(2020, 2027))
     assert 2012 in catalog.years("Moto Guzzi")
     assert 2012 in catalog.years("honda")  # make matching is case-insensitive
     assert catalog.years("No Such Brand") == []

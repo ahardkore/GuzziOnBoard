@@ -1,0 +1,32 @@
+{
+  "id": "surron_light_bee_rs485_research",
+  "family": "Sur-Ron Light Bee Greenway LP008 RS485 (research)",
+  "display_name": "Sur-Ron Light Bee BMS RS485 (offline capture decode)",
+  "transport": "none",
+  "confidence": "unknown",
+  "years": "2022-2024 (source pack mfg 2022-03-01)",
+  "notes": "Offline passive RS485 serial decoder (guzzionboard/surron_light_bee_rs485.py) for the 6-pin Greenway LP008 BMS bus (9600 baud, 8N1) on Sur-Ron Light Bee / Firefly, cleanly reimplemented from patagonaa/surron-light-bee@9f66a79d0a35 (CC0 1.0 Universal, LICENSES/Surron-Light-Bee-CC0-1.0.txt). Decodes checksum-verified 0x46 read requests, 0x47 BMS (0x0116) responses (temperatures, pack voltage/current, SoC/SoH, capacity, statistics, status, cycles, versions, manufacture date, RTC, ASCII strings, cell voltages, history), and 0x57 ESC (0x0183) unsolicited status frames (params 72/75). Not a CAN bus (follows buell_ddfi2_serial.py convention rather than canlog.OFFLINE_DECODERS). OEM PDFs from upstream docs/ are not bundled. Strictly read-only offline parser; no request builder or serial I/O; hardware_tested=false.",
+  "session": {
+    "protocol": "surron-light-bee-rs485-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline RS485 hex-log parser only; no RS485 transport driver, request encoder, or write path is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/patagonaa/surron-light-bee/tree/9f66a79d0a35 (CC0-1.0, 2025-06-30; LICENSES/Surron-Light-Bee-CC0-1.0.txt)",
+    "docs/audits/2026-12-16-missing-bikes-research.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "yamaha_r9_can_research",
+  "family": "Yamaha YZF-R9 2026 CAN (research)",
+  "display_name": "Yamaha YZF-R9 2026 CAN (candidate broadcast decode)",
+  "transport": "can",
+  "confidence": "unknown",
+  "years": "2026 (single source-observed motorcycle)",
+  "notes": "Offline passive and bounded receive-only SocketCAN decoder (guzzionboard/yamaha_r9_can.py, decoder key yamaha_r9_2026) for 2026 Yamaha YZF-R9 11-bit broadcast frames (0x27C RPM/gear/TCS/PWR, 0x512 coolant/air temperatures) from DeziderMesko/motocan@acdb1464e327 (DBC/captures not vendored). Single source motorcycle; passive decode only; no diagnostic session, XDF, or flashing; hardware_tested=false.",
+  "session": {
+    "protocol": "yamaha-r9-can-research",
+    "physical_supported": false,
+    "physical_blocked_reason": "Offline/receive-only CAN broadcast decoder only; no diagnostic session is implemented.",
+    "simulator_supported": false,
+    "physical_evidence_note": "Offline passive capture decode only; synthetic tests only in this repository; hardware_tested=false."
+  },
+  "identification": {
+    "available": false
+  },
+  "memory": {
+    "read_supported": false,
+    "write_supported": false,
+    "write_blocked_reason": "Passive research decode profile only; no ECU memory access or flashing."
+  },
+  "capabilities": [],
+  "sources": [
+    "https://github.com/DeziderMesko/motocan/tree/acdb1464e327 (2026 R9 Euro 5+ decode; NOASSERTION)",
+    "docs/EXTERNAL_MOTORCYCLE_RESEARCH.md"
+  ],
+  "parameters": [],
+  "actuators": [],
+  "routines": [],
+  "can": {
+    "bitrate": 500000
+  }
+}

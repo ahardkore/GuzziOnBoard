@@ -169,5 +169,5 @@ def test_indian_springfield_j1939_filters_sources_and_unavailable_values(monkeyp
     assert events[65262] == {'cylinder_head_c_candidate': 80}
     assert events[65265] == {'rear_speed_kmh_candidate': 100}
     assert events[65276] == {'fuel_percent_candidate': None}
-    assert events[65215] == {'front_speed_kmh_candidate': None}
+    assert events[65215] == {'front_speed_kmh_candidate': None, 'rear_slip_kmh_candidate': -7.8125}
     assert result['invalid_length_frames'] == 1 and not bus.send_called and bus.shutdown_called

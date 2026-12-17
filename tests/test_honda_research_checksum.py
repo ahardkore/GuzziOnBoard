@@ -413,6 +413,19 @@ def test_56k_96k_and_half_256k_honda_layouts_and_guards():
     dirty_h56 = bytearray(fix_h56); dirty_h56[0x8000] = 0x00
     assert cs.verify_honda_keihin(bytes(dirty_h56)) is None
     assert cs.repair_honda_keihin(bytes(dirty_h56)) == bytes(dirty_h56)
+    # 56 KiB half-populated with resident 3 KiB flash loader [0xD400, 0xE000) (KWWA101 / KWW-601)
+    kww56 = bytearray(half56)
+    kww56[0x07FD] = 0xFF
+    kww56[0x7FF0:0x8000] = b'KWWA101 \x00\x00\xFF\xFF\xFF\xFF\xAA\xAA'
+    kww56[0xD400:0xD404] = b'\xA8\x06\x54\x70'
+    kww56[0xDFFF] = 0
+    kww56[0xDFFF] = (-sum(kww56[0xD400:0xE000])) & 0xFF
+    fix_kww = cs.repair_honda_keihin(bytes(kww56))
+    rkww = cs.verify_honda_keihin(fix_kww)
+    assert rkww and rkww['ok'] and rkww['checksum_layout'] == 'm16c-cal-tail-0x7fef'
+    assert fix_kww[0xD400:] == bytes(kww56[0xD400:])
+    bad_kww = bytearray(fix_kww); bad_kww[0xD400] ^= 0x01
+    assert cs.verify_honda_keihin(bytes(bad_kww)) is None
 
     # 3. 96 KiB M16C header (m16c-cal-header-0x0000, e.g. K0F/K26-G01/K94/K2E)
     img96 = bytearray(b'\xFF' * 0x18000)

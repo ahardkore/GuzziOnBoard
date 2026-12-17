@@ -7924,6 +7924,17 @@
     },
     {
       "make": "Honda",
+      "model": "Wave 110i S3 (AFS110) (38770-KWW-601)",
+      "year_from": 2009,
+      "year_to": 2010,
+      "ecu": "honda_keihin_h8c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas H8/300H 56 KiB readout (SW KWWA101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4fdd8c34ccd9, stock rev 9800/10000 RPM, resident read-only 3 KiB flash loader [0xD400,0xE000)). Offline bounded editing via `honda-keihin-h8c` (docs/HONDA_KEIHIN_H8C.md). Coexists with untouched existing rows. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
       "model": "Click / Vario 110 (38770-KVB-S53)",
       "year_from": 2011,
       "year_to": 2013,
@@ -8165,6 +8176,94 @@
       "notes": "Keihin Renesas M16C/R8C 96 KiB readout (SW K94A102, ApexECUVault@9fb8f2f5 (MIT), SHA-256 47ec619dc1fd, stock rev 10500/10600 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
     },
     {
+      "make": "Honda",
+      "model": "Wave 125i / Supra X 125 (38770-KYZ-T41)",
+      "year_from": 2014,
+      "year_to": 2017,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 c9f05d1f278e, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Super Cub 110 (38770-KZV-A61)",
+      "year_from": 2016,
+      "year_to": 2017,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S10A, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 4050e2fa2e57, stock rev 9800/10000 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "MSX125 / Grom SF (38770-K26-B02)",
+      "year_from": 2017,
+      "year_to": 2018,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S203, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 9ef359abdfac, stock rev 9050/9250 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Wave 110i (38770-K58-T81)",
+      "year_from": 2017,
+      "year_to": 2018,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K03S301, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 23ba20913517, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Wave 110i LED (38770-K58M-TC1-TH)",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 8eaaef4d4d29, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Wave 110i LED (38770-K58-TC2)",
+      "year_from": 2019,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K58M101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 14f2babd7e0f, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Wave 125i LED (38770-K73-T61)",
+      "year_from": 2018,
+      "year_to": 2020,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "125",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K73K101, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e4dac4946719, stock rev 9100/9300 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
+      "make": "Honda",
+      "model": "Super Cub 110i / Dream (38770-K76-T62)",
+      "year_from": 2018,
+      "year_to": 2019,
+      "ecu": "honda_keihin_m16c_offline",
+      "displacement": "109",
+      "tps": "",
+      "confidence": "inferred",
+      "notes": "Keihin Renesas M16C/R8C 64 KiB readout (SW K76L102, sirisakboy/file@185ce183 (unlicensed; none bundled), SHA-256 e2eb485ae2a7, stock rev 9600/9800 RPM). Offline bounded editing via `honda-keihin-m16c` (docs/HONDA_KEIHIN_M16C.md). Coexists with untouched existing rows and honda_keihin_offline.py. No binaries bundled; hardware_tested=false."
+    },
+    {
       "make": "CFMoto",
       "model": "250NK (F01R00DG1Z_X10A04B228)",
       "year_from": 2024,
@@ -8196,6 +8295,116 @@
       "tps": "",
       "confidence": "unknown",
       "notes": "Single source-observed 2026MY motorcycle in embeduin/450mt_dbc@09a438979609 and companion article habr.com/ru/articles/1092146/ (16-pin OBD-II under seat, pin 6 CAN-H / pin 14 CAN-L, 500 kbit/s). Passive broadcast decode only via cfmoto_450mt_can (offline capture or receive-only SocketCAN) plus read-only UDS addressing and CLU/ABS DTC labels (docs/CFMOTO.md). No transmit, seed-key, memory read, XDF, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Energica",
+      "model": "Eva Ribelle",
+      "year_from": 2021,
+      "year_to": 2021,
+      "ecu": "energica_eva_can_research",
+      "displacement": "0",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Single source-observed 2021 Eva Ribelle in danieltroger/cool-eva@154a8b66e8a6 (AGPL-3.0, 500 kbit/s 11-bit CAN). Passive offline broadcast decode via energica_bms_can plus 154 ENERGICA:<comp>-<sym> DTC labels; read-only OBD-II Modes 03/07/0A target VCU 0x7EF (metadata only). No TX, charge/mode commands, Mode 04 clear, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Indian",
+      "model": "Springfield (Thunder Stroke 111)",
+      "year_from": 2017,
+      "year_to": 2017,
+      "ecu": "indian_springfield_j1939_research",
+      "displacement": "1811",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Single source-observed 2017 Springfield (air-cooled Thunder Stroke 111) in Prinsessen/indian-thunderstroke-canbus@f28cbfba61ff (MIT, 250 kbit/s 29-bit J1939). Passive offline and receive-only SocketCAN decode via indian_springfield_can plus INDIAN-TS111:SPN*-FMI* DTC labels. No TX, DTC clear, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Zero Motorcycles",
+      "model": "S / DS / FX (11-bit CAN)",
+      "year_from": 2019,
+      "year_to": 2022,
+      "ecu": "zero_can_research",
+      "displacement": "0",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Mapped from RIAEvangelist/zero-motorcycle-canbus@2d9cac6d87b9 (MIT, 2022-01-23 snapshot; exact model year/trim not pinned upstream, no raw capture bundled). Passive offline 11-bit 500 kbit/s broadcast decode via zero_can (31 IDs). No TX, diagnostics, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Zero Motorcycles",
+      "model": "SR / SR-F (29-bit battery CAN)",
+      "year_from": 2020,
+      "year_to": 2022,
+      "ecu": "zero_sr_battery_can_research",
+      "displacement": "0",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Mapped from rscullin/beambreak SR_Battery.dbc (no license stated, open per policy; DBC not vendored; 250 kbit/s 29-bit extended IDs). Passive offline broadcast decode via zero_sr_battery_can; upstream battery/ESC TX emulator deliberately omitted. Exact model year not pinned upstream; hardware_tested=false."
+    },
+    {
+      "make": "Triumph",
+      "model": "Tiger 1200 (Gen 3)",
+      "year_from": 2017,
+      "year_to": 2021,
+      "ecu": "triumph_can_research",
+      "displacement": "1215",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Source-observed 2017-2021 Tiger 1200 Gen 3 in talss89/motorcycle-canbus-info (MIT, LICENSES/MotorcycleCanbusInfo-MIT.txt; 0x210, 0x500, 0x567, 0x600). Passive offline CAN broadcast decode via triumph_can only; no diagnostic session, TX, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Yamaha",
+      "model": "YZF-R9",
+      "year_from": 2026,
+      "year_to": 2026,
+      "ecu": "yamaha_r9_can_research",
+      "displacement": "890",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Single source-observed 2026 YZF-R9 in DeziderMesko/motocan@acdb1464e327 (NOASSERTION; DBC/captures not vendored). Passive offline and receive-only SocketCAN decode via yamaha_r9_2026 (0x27C, 0x512). No TX, diagnostic session, XDF, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Yamaha",
+      "model": "Tracer 9 (RN70)",
+      "year_from": 2021,
+      "year_to": 2024,
+      "ecu": "yamaha_cp3_can_research",
+      "displacement": "890",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Mapped from bratukh/yamaha-cp3-can@57a36db5119b (MIT code / CC BY 4.0 data, 500 kbit/s 11-bit CAN, 18 IDs / 48 signals; DBC not vendored). Tested upstream on a single 2022 EU Euro 5 base RN70 (ECU SW 12165003); 2021-2024 generation/GT/GT+ unchecked. Passive offline decode via yamaha_cp3_can only; hardware_tested=false."
+    },
+    {
+      "make": "BMW Motorrad",
+      "model": "R 1200 GS (K25)",
+      "year_from": 2004,
+      "year_to": 2012,
+      "ecu": "bmw_r1200gs_k25_can_research",
+      "displacement": "1170",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Mapped from janimm/RealDash-extras@cedfdf491b53 BMW_R1200GS_K25_CAN.xml (Unlicense) and 4G-Gregg/BMW-GS-CAN-Sniffer@6d402668f95d (MIT, 2010 K25). Passive offline 11-bit 500 kbit/s broadcast decode via bmw_r1200gs_k25_can (8 IDs). Source-observed on 2010 K25; 0x3F8 vs 0x3FF odometer diverges between sources; K255 Adventure may differ. Hardware_tested=false."
+    },
+    {
+      "make": "KTM",
+      "model": "1390 Super Duke R EVO",
+      "year_from": 2024,
+      "year_to": 2026,
+      "ecu": "ktm_1390_can_research",
+      "displacement": "1350",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Source-observed 2024+ 1390 Super Duke R EVO in sruon/ktm-1390-can@c5cdfefc929d (MIT; raw dumps not vendored). Passive offline 11-bit broadcast decode via ktm_1390_can (8 IDs, MSB-0 bit numbering and 0x129 clutch ID verified against upstream dumps). No TX, checksum check, or flashing; hardware_tested=false."
+    },
+    {
+      "make": "Sur-Ron",
+      "model": "Light Bee",
+      "year_from": 2022,
+      "year_to": 2024,
+      "ecu": "surron_light_bee_rs485_research",
+      "displacement": "0",
+      "tps": "",
+      "confidence": "unknown",
+      "notes": "Source-observed Light Bee / Firefly Greenway LP008 6-pin RS485 BMS (pack mfg 2022-03-01, sniffed 2024) in patagonaa/surron-light-bee@9f66a79d0a35 (CC0-1.0; OEM PDFs not bundled). Offline passive 9600 8N1 hex-log decoder via guzzionboard/surron_light_bee_rs485.py. No transport driver, TX, or flashing; hardware_tested=false."
     }
   ]
 }

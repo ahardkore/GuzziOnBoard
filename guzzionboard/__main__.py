@@ -1263,6 +1263,129 @@ def build_parser() -> argparse.ArgumentParser:
     mt05_xdf.add_argument("--title", help="optional XDF definition title")
     mt05_xdf.add_argument("--force", action="store_true", help="overwrite an existing .xdf file")
 
+    amx_cmd = commands.add_parser(
+        "aracer-amx",
+        help="offline aRacer RC X-series .amx/.asx inspect, verify, diff, or bounded build (no keys bundled)",
+    )
+    amx_sub = amx_cmd.add_subparsers(dest="amx_action", required=True)
+
+    def _add_amx_common(p):
+        p.add_argument("--control-file", help="optional user-supplied ControlFile_*.xml path")
+        p.add_argument(
+            "--key1-env", default="ARACER_KEY1",
+            help="env var holding optional user-supplied key1 (default: ARACER_KEY1)",
+        )
+        p.add_argument(
+            "--key2-env", default="ARACER_KEY2",
+            help="env var holding optional user-supplied key2 (default: ARACER_KEY2)",
+        )
+        p.add_argument(
+            "--key-file",
+            help="optional local JSON file {\"key1\": \"...\", \"key2\": \"...\"} for encrypted containers",
+        )
+
+    amx_inspect = amx_sub.add_parser("inspect", help="read-only inspection of an aRacer .amx/.asx file")
+    amx_inspect.add_argument("path", help="local .amx/.asx/.amx2/.asx2/.a4x/.azr/.sxs/.amg/.am6 path")
+    amx_inspect.add_argument("--table", help="include full grid for one table (name or absid)")
+    amx_inspect.add_argument("--scale-data", help="optional user-supplied ScaleData.xml path")
+    amx_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+    _add_amx_common(amx_inspect)
+
+    amx_verify = amx_sub.add_parser("verify", help="verify XML structure and optional ControlFile consistency")
+    amx_verify.add_argument("path", help="local .amx/.asx tune path")
+    amx_verify.add_argument("--scale-data", help="optional user-supplied ScaleData.xml path")
+    _add_amx_common(amx_verify)
+
+    amx_diff = amx_sub.add_parser("diff", help="compare two aRacer tune files")
+    amx_diff.add_argument("path_a", help="first local tune path")
+    amx_diff.add_argument("path_b", help="second local tune path")
+    _add_amx_common(amx_diff)
+
+    amx_build = amx_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a span-preserving offline copy",
+    )
+    amx_build.add_argument("path", help="source local tune path")
+    amx_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    amx_build.add_argument("--out", help="destination tune path (omit to preview without writing)")
+    amx_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    amx_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    amx_build.add_argument("--last-save-time", help="optional 'YYYY-MM-DD HH:MM:SS' header update")
+    amx_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+    _add_amx_common(amx_build)
+
+    fd_cmd = commands.add_parser(
+        "fardriver-heb",
+        help="offline FarDriver 696-byte compact .heb inspect, verify, diff, or bounded build",
+    )
+    fd_sub = fd_cmd.add_subparsers(dest="fd_action", required=True)
+
+    fd_inspect = fd_sub.add_parser("inspect", help="read-only inspection of a FarDriver 696-byte .heb file")
+    fd_inspect.add_argument("path", help="local .heb path")
+    fd_inspect.add_argument("--kind", help="optional field kind filter (e.g. setting, identity, calibration)")
+    fd_inspect.add_argument("--editable-only", action="store_true", help="show only allowlisted editable fields")
+    fd_inspect.add_argument("--factory", dest="factory_path", help="optional factory baseline .heb path")
+    fd_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    fd_verify = fd_sub.add_parser("verify", help="verify compact 696-byte layout and firmware tag")
+    fd_verify.add_argument("path", help="local .heb path")
+    fd_verify.add_argument("--factory", dest="factory_path", help="optional factory baseline .heb path")
+
+    fd_diff = fd_sub.add_parser("diff", help="compare two FarDriver 696-byte .heb files")
+    fd_diff.add_argument("path_a", help="first local .heb path")
+    fd_diff.add_argument("path_b", help="second local .heb path")
+
+    fd_build = fd_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write an offline 696-byte .heb copy (0xB9 untouched)",
+    )
+    fd_build.add_argument("path", help="source local .heb path")
+    fd_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    fd_build.add_argument("--out", help="destination .heb path (omit to preview without writing)")
+    fd_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    fd_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    fd_build.add_argument("--factory", dest="factory_path", help="optional factory baseline .heb path")
+    fd_build.add_argument(
+        "--allow-untested-firmware",
+        action="store_true",
+        help="opt in to editing non-HA80 compact .heb firmware tags after plausibility checks",
+    )
+    fd_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
+    vt_cmd = commands.add_parser(
+        "votol-ini",
+        help="offline VOTOL EM-series 119-line .ini inspect, verify, diff, or bounded build",
+    )
+    vt_sub = vt_cmd.add_subparsers(dest="vt_action", required=True)
+
+    vt_inspect = vt_sub.add_parser("inspect", help="read-only inspection of a VOTOL EM .ini file")
+    vt_inspect.add_argument("path", help="local .ini path")
+    vt_inspect.add_argument("--group", help="optional field group filter (e.g. current, gears, throttle)")
+    vt_inspect.add_argument("--editable-only", action="store_true", help="show only allowlisted editable fields")
+    vt_inspect.add_argument("--ports", dest="include_ports", action="store_true", help="include 16 GPIO ports")
+    vt_inspect.add_argument("--factory", dest="factory_path", help="optional factory baseline .ini path")
+    vt_inspect.add_argument("--text", action="store_true", help="emit human-readable summary")
+
+    vt_verify = vt_sub.add_parser("verify", help="verify 119-line signed int8 layout and invariants")
+    vt_verify.add_argument("path", help="local .ini path")
+    vt_verify.add_argument("--factory", dest="factory_path", help="optional factory baseline .ini path")
+
+    vt_diff = vt_sub.add_parser("diff", help="compare two VOTOL EM .ini files")
+    vt_diff.add_argument("path_a", help="first local .ini path")
+    vt_diff.add_argument("path_b", help="second local .ini path")
+
+    vt_build = vt_sub.add_parser(
+        "build",
+        help="apply bounded JSON edits and write a byte-preserving offline .ini copy",
+    )
+    vt_build.add_argument("path", help="source local .ini path")
+    vt_build.add_argument("--edits", required=True, help="JSON file or inline JSON list of edits")
+    vt_build.add_argument("--out", help="destination .ini path (omit to preview without writing)")
+    vt_build.add_argument("--manifest", help="optional destination JSON manifest path")
+    vt_build.add_argument("--expected-source-sha256", help="pin expected SHA-256 of source file")
+    vt_build.add_argument("--factory", dest="factory_path", help="optional factory baseline .ini path")
+    vt_build.add_argument("--force", action="store_true", help="overwrite an existing --out file")
+
     whex = commands.add_parser(
         "walbro-hex",
         help="offline Walbro ECUA-1 (Benelli) TuneECU .hex inspect, verify, build, or XDF export",
@@ -2865,6 +2988,209 @@ def main(argv: list[str] | None = None) -> int:
                 )
         except (ValueError, OSError) as exc:
             print(f"Delphi MT05.2 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "aracer-amx":
+        import json
+        import os
+
+        from . import aracer_amx as amx_mod
+        from . import aracer_amx_tune as amxt
+
+        try:
+            k1 = os.environ.get(args.key1_env) if args.key1_env else None
+            k2 = os.environ.get(args.key2_env) if args.key2_env else None
+            if args.key_file:
+                with open(os.path.abspath(args.key_file), encoding="utf-8") as kfh:
+                    kd = json.load(kfh)
+                if not isinstance(kd, dict):
+                    raise ValueError("key file must be a JSON object with key1 and key2")
+                k1 = kd.get("key1")
+                k2 = kd.get("key2")
+            cf = os.path.abspath(args.control_file) if args.control_file else None
+            if args.amx_action == "inspect":
+                sd = os.path.abspath(args.scale_data) if args.scale_data else None
+                result = amxt.inspect_aracer_amx(
+                    os.path.abspath(args.path),
+                    table=args.table,
+                    control_file=cf,
+                    scale_data=sd,
+                    key1=k1,
+                    key2=k2,
+                )
+                if args.text:
+                    print(amx_mod.format_report(result))
+                    return 0
+            elif args.amx_action == "verify":
+                sd = os.path.abspath(args.scale_data) if args.scale_data else None
+                result = amxt.verify_aracer_amx(
+                    os.path.abspath(args.path),
+                    control_file=cf,
+                    scale_data=sd,
+                    key1=k1,
+                    key2=k2,
+                )
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.amx_action == "diff":
+                result = amxt.diff_aracer_amx(
+                    os.path.abspath(args.path_a),
+                    os.path.abspath(args.path_b),
+                    control_file=cf,
+                    key1=k1,
+                    key2=k2,
+                )
+            else:
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = amxt.preview_aracer_amx_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        control_file=cf,
+                        key1=k1,
+                        key2=k2,
+                        last_save_time=args.last_save_time,
+                    )
+                else:
+                    result = amxt.write_aracer_amx_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        control_file=cf,
+                        key1=k1,
+                        key2=k2,
+                        last_save_time=args.last_save_time,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"aRacer AMX command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "fardriver-heb":
+        import json
+        import os
+
+        from . import fardriver_heb as fd_mod
+        from . import fardriver_heb_tune as fdt
+
+        try:
+            fp = os.path.abspath(args.factory_path) if getattr(args, "factory_path", None) else None
+            if args.fd_action == "inspect":
+                result = fdt.inspect_fardriver_heb(
+                    os.path.abspath(args.path),
+                    kind=args.kind,
+                    editable_only=args.editable_only,
+                    factory_path=fp,
+                )
+                if args.text:
+                    print(fd_mod.format_report(result))
+                    return 0
+            elif args.fd_action == "verify":
+                result = fdt.verify_fardriver_heb(os.path.abspath(args.path), factory_path=fp)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.fd_action == "diff":
+                result = fdt.diff_fardriver_heb(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = fdt.preview_fardriver_heb_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        factory_path=fp,
+                        allow_untested_firmware=args.allow_untested_firmware,
+                    )
+                else:
+                    result = fdt.write_fardriver_heb_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        factory_path=fp,
+                        allow_untested_firmware=args.allow_untested_firmware,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"FarDriver HEB command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "votol-ini":
+        import json
+        import os
+
+        from . import votol_ini as vt_mod
+        from . import votol_ini_tune as vit
+
+        try:
+            fp = os.path.abspath(args.factory_path) if getattr(args, "factory_path", None) else None
+            if args.vt_action == "inspect":
+                result = vit.inspect_votol_ini(
+                    os.path.abspath(args.path),
+                    group=args.group,
+                    editable_only=args.editable_only,
+                    include_ports=args.include_ports,
+                    factory_path=fp,
+                )
+                if args.text:
+                    print(vt_mod.format_report(result))
+                    return 0
+            elif args.vt_action == "verify":
+                result = vit.verify_votol_ini(os.path.abspath(args.path), factory_path=fp)
+                print(json.dumps(result, indent=2, ensure_ascii=True))
+                return 0 if result["verification"]["ok"] else 1
+            elif args.vt_action == "diff":
+                result = vit.diff_votol_ini(
+                    os.path.abspath(args.path_a), os.path.abspath(args.path_b)
+                )
+            else:
+                raw_spec = args.edits
+                if os.path.isfile(raw_spec):
+                    with open(raw_spec, encoding="utf-8") as fh:
+                        edits = json.load(fh)
+                else:
+                    edits = json.loads(raw_spec)
+                abs_path = os.path.abspath(args.path)
+                if args.out is None:
+                    result, _ = vit.preview_votol_ini_build(
+                        abs_path,
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        factory_path=fp,
+                    )
+                else:
+                    result = vit.write_votol_ini_file(
+                        abs_path,
+                        os.path.abspath(args.out),
+                        edits,
+                        expected_source_sha256=args.expected_source_sha256,
+                        factory_path=fp,
+                        force=args.force,
+                        manifest_path=os.path.abspath(args.manifest) if args.manifest else None,
+                    )
+        except (ValueError, OSError) as exc:
+            print(f"VOTOL INI command failed: {exc}", file=sys.stderr)
             return 2
         print(json.dumps(result, indent=2, ensure_ascii=True))
         return 0

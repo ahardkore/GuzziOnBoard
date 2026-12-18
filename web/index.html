@@ -1019,7 +1019,8 @@
         <li><a href="https://github.com/tientuk3/DensoToXDF" target="_blank" rel="noopener">Suzuki / Kawasaki Denso XDF generator</a> — source lists supported ECUs; no license detected, so code and definitions are not bundled.</li>
         <li><a href="https://github.com/aaronlumen/Performance-Harley-Davidson-Tuning" target="_blank" rel="noopener">Harley-Davidson tuning collection</a> — GPL repository, but specific bike, software, provenance and road legality must be established. No tunes imported.</li>
       </ul>
-      <p class="muted small">You can inspect a user-supplied XDF and image using the existing Maps workflow. The current build gate does not authorize unknown ECU families, and research references do not enable writing.</p>
+      <p class="muted small">You can inspect a user-supplied XDF and image using the existing Maps workflow, or browse all 29 OEM, 9 aftermarket/EV, and read-only/XML-converter offline tools in Firmware &rarr; Offline Editors. The current build gate does not authorize unknown ECU families, and research references do not enable writing.</p>
+      <div class="toolbar"><button type="button" class="btn small" data-open-offline-editors>Open Offline Editors (40 tools) &rarr;</button></div>
     </article>
 
     <article class="panel" id="jukenResearch" data-tool-cat="calibration" data-tool-brand="britek">
@@ -1454,6 +1455,53 @@
       flash approval, and a repaired copy still needs the normal backup and confirmation gates.</p>
       <div id="cksOut"></div>
       <div id="cksDetail"></div>
+      <details class="advanced" id="cksEcuSection" open>
+        <summary><b>Built-in ECU structural checksums (local workstation &mdash; 22 repairable + 1 verify-only)</b></summary>
+        <p class="muted small">Calls <code>POST /api/tools/ecu-checksum</code> on a local file path to verify multi-block, record-table, and family-specific checksums (Bosch MG1/MSE6/MSE8, Continental M3C, Dell&rsquo;Orto, Delphi MT05.2, Harley Delphi, Honda Keihin/Shindengen, Italjet/Suzuki, KTM/Sagem/Triumph/Walbro TuneECU HEX, Marelli 15x/7SM, QH250, Suzuki Denso M32R/SH/RH850, Yamaha Denso RH850/MT, plus verify-only <code>yamaha_rl78</code> and report-only Marelli program-frame checks). Never overwrites the original; hosted demo returns 501.</p>
+        <div class="toolbar">
+          <label class="inline">Local image path <input type="text" id="cksEcuPath" size="42" placeholder="/path/to/local/ecu.bin"></label>
+          <label class="inline">Family
+            <select id="cksEcuFamily">
+              <option value="auto">auto (all matching)</option>
+              <option value="bosch_mg1">bosch_mg1 (Bosch MG1)</option>
+              <option value="bosch_mse6">bosch_mse6 (Bosch MSE6.0)</option>
+              <option value="bosch_mse8">bosch_mse8 (Bosch MSE8.0)</option>
+              <option value="continental_m3c">continental_m3c (Continental M3C)</option>
+              <option value="dellorto">dellorto (Dell&rsquo;Orto ECM)</option>
+              <option value="delphi_mt05_2">delphi_mt05_2 (Delphi MT05.2)</option>
+              <option value="harley_delphi">harley_delphi (Harley Delphi)</option>
+              <option value="honda_keihin">honda_keihin (Honda Keihin)</option>
+              <option value="honda_shindengen">honda_shindengen (Honda Shindengen)</option>
+              <option value="italjet_suzuki">italjet_suzuki (Italjet / Suzuki)</option>
+              <option value="ktm_keihin_hex">ktm_keihin_hex (KTM Keihin HEX)</option>
+              <option value="marelli_15x">marelli_15x (Marelli 15M/15RC)</option>
+              <option value="marelli_7sm">marelli_7sm (Marelli 7SM)</option>
+              <option value="qh250">qh250 (QH250)</option>
+              <option value="sagem_tuneecu_hex">sagem_tuneecu_hex (Sagem HEX)</option>
+              <option value="suzuki_denso_m32r">suzuki_denso_m32r (Suzuki Denso M32R)</option>
+              <option value="suzuki_denso_rh850">suzuki_denso_rh850 (Suzuki Denso RH850)</option>
+              <option value="suzuki_denso_sh">suzuki_denso_sh (Suzuki Denso SH)</option>
+              <option value="triumph_keihin_hex">triumph_keihin_hex (Triumph Keihin HEX)</option>
+              <option value="walbro_tuneecu_hex">walbro_tuneecu_hex (Walbro HEX)</option>
+              <option value="yamaha_denso_rh850">yamaha_denso_rh850 (Yamaha Denso RH850)</option>
+              <option value="yamaha_mt">yamaha_mt (Yamaha MT)</option>
+              <option value="yamaha_rl78">yamaha_rl78 (verify-only)</option>
+            </select>
+          </label>
+          <label class="inline">MG1 mode
+            <select id="cksEcuMode">
+              <option value="update">update (default)</option>
+              <option value="keep">keep (compensate)</option>
+            </select>
+          </label>
+          <button type="button" class="btn primary" id="cksEcuInspectBtn">Inspect ECU checksums</button>
+        </div>
+        <div class="toolbar">
+          <label class="inline">Repair confirm phrase <input type="text" id="cksEcuConfirm" size="34" placeholder="APPLY RESEARCH ECU CHECKSUM" autocomplete="off"></label>
+        </div>
+        <div id="cksEcuOut"></div>
+        <div id="cksEcuDetail"></div>
+      </details>
     </article>
 
     <article class="panel" id="romMapPanel" data-tool-cat="calibration" data-tool-brand="general">
@@ -1622,6 +1670,7 @@
         <label class="inline">Stop after <input type="number" id="mlgMax" value="500000" min="100" step="1000" size="8"> records</label>
         <button class="btn primary" id="mlgParse">Read the log</button>
         <button class="btn" id="mlgDownload" disabled>Download CSV</button>
+        <button class="btn" id="mlgSendToMaps" disabled>Send to Maps log analyzer</button>
         <button class="btn" id="mlgClear" disabled>Clear</button>
         <div class="spacer"></div>
         <span class="muted small" id="mlgMeta"></span>
@@ -2303,6 +2352,8 @@
           <button type="button" class="filter-pill" data-fw-filter="write" role="tab" aria-selected="false">3 &middot; Validate &amp; Write</button>
         </div>
         <div class="jump-pills">
+          <button type="button" class="btn small" data-fw-jump="#offlineTuneEditorsPanel">Offline Editors</button>
+          <button type="button" class="btn small" data-fw-jump="#definitionAuthoringPanel">Definition Authoring</button>
           <button type="button" class="btn small" data-fw-jump="#mapsCard">Jump to Maps</button>
           <button type="button" class="btn small" data-fw-jump="#baseMapPanel">Base Map</button>
           <button type="button" class="btn small" data-fw-jump="#writePanel">Write Gate</button>
@@ -2393,6 +2444,165 @@
       <div id="validateOut"></div>
     </article>
 
+    <article class="panel" id="offlineTuneEditorsPanel" data-fw-cat="maps">
+      <h2>Offline ECU &amp; aftermarket file editors</h2>
+      <p class="muted small">Inspect, verify, edit, convert, export TunerPro 1.60 <code>.xdf</code> files, and build reviewed offline copies for user-supplied OEM flash dumps, TuneECU <code>.hex</code> containers, aftermarket / e-moto tune files, read-only Yamaha RL78 slices, RomRaider / EcuFlash XML definitions, ASAM MCD-2 MC (<code>.a2l</code>) files, Intel HEX / Motorola S-Record images, and Denso SuperH/M32R descriptor tables. <b>Nothing here connects to or flashes a motorcycle</b>; source files are never overwritten. In the hosted static demo you can browse the full catalog; file actions require the local desktop/server backend.</p>
+      <div id="oteSummary" class="ote-badges"></div>
+      <div class="toolbar">
+        <label class="inline">Local file path <input type="text" id="otePath" size="48" placeholder="/path/to/local/file"></label>
+        <button type="button" class="btn small preset-fill-btn" data-preset-target="#otePath" title="Insert active Load Location Preset path">Use Load Preset</button>
+        <button type="button" class="btn" id="oteDetectBtn">Auto-detect file</button>
+      </div>
+      <div id="oteDetectMatches"></div>
+      <div class="toolbar">
+        <div class="filter-pills" role="tablist" aria-label="Filter offline editors by category">
+          <button type="button" class="filter-pill active" data-ote-group="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-pill" data-ote-group="oem" role="tab" aria-selected="false">OEM ECU</button>
+          <button type="button" class="filter-pill" data-ote-group="aftermarket" role="tab" aria-selected="false">Aftermarket / EV</button>
+          <button type="button" class="filter-pill" data-ote-group="utility" role="tab" aria-selected="false">Converters / Utilities</button>
+        </div>
+        <label class="inline">Make <select id="oteMakeFilter"><option value="">All makes</option></select></label>
+        <label class="inline">Search <input type="search" id="oteSearch" size="22" placeholder="Honda, Denso, .msq, A2L, HEX&hellip;"></label>
+        <span class="muted small" id="oteMatchCount"></span>
+      </div>
+      <div class="ote-layout">
+        <div class="ote-list" id="oteEditorList" role="region" aria-label="Offline editors list">
+          <p class="muted small">Loading offline editors&hellip;</p>
+        </div>
+        <div class="ote-detail">
+          <div id="oteDetailHeader"></div>
+          <div class="toolbar hidden" id="oteDiffRow">
+            <label class="inline">Compare file path <input type="text" id="oteOtherPath" size="44" placeholder="/path/to/second/file"></label>
+          </div>
+          <div class="toolbar hidden" id="oteImageRow">
+            <label class="inline">ROM binary path <input type="text" id="oteImagePath" size="44" placeholder="/path/to/rom.bin"></label>
+          </div>
+          <div class="toolbar hidden" id="oteAracerRow">
+            <label class="inline">key1 <input type="password" id="oteAracerKey1" size="16" autocomplete="off" placeholder="optional"></label>
+            <label class="inline">key2 <input type="password" id="oteAracerKey2" size="16" autocomplete="off" placeholder="optional"></label>
+            <label class="inline">control <input type="password" id="oteAracerControl" size="14" autocomplete="off" placeholder="optional"></label>
+          </div>
+          <div class="toolbar hidden" id="oteHexRow">
+            <label class="inline">Format
+              <select id="oteHexFmt">
+                <option value="ihex">Intel HEX (.hex)</option>
+                <option value="s19">Motorola S19 (16-bit)</option>
+                <option value="s28">Motorola S28 (24-bit)</option>
+                <option value="s37">Motorola S37 (32-bit)</option>
+              </select>
+            </label>
+            <label class="inline">Base addr <input type="text" id="oteHexBase" size="12" placeholder="auto / 0x0"></label>
+            <label class="inline">Size <input type="text" id="oteHexSize" size="10" placeholder="auto / 0x80000"></label>
+            <label class="inline">Fill <input type="text" id="oteHexFill" size="6" value="0xFF"></label>
+            <label class="inline">Skip fill <input type="text" id="oteHexSkipFill" size="6" placeholder="0xFF"></label>
+          </div>
+          <div class="toolbar hidden" id="oteA2lRow">
+            <label class="inline">Base offset <input type="text" id="oteA2lBase" size="12" value="0x0" placeholder="0x0"></label>
+            <label class="inline">Group <input type="text" id="oteA2lGroup" size="18" placeholder="optional group"></label>
+            <label class="inline">Filter <input type="text" id="oteA2lSearch" size="18" placeholder="substring"></label>
+          </div>
+          <div class="toolbar hidden" id="oteDensoRow">
+            <label class="inline">Table offset <input type="text" id="oteDensoPos" size="12" placeholder="auto (hex/dec)"></label>
+            <label class="inline">Sites gap (B) <input type="number" id="oteDensoGap" min="0" max="256" value="4" style="width:5em"></label>
+            <label class="inline">Profile <input type="text" id="oteDensoProfile" size="20" placeholder="denso_draft_unidentified"></label>
+            <label class="inline">Family <input type="text" id="oteDensoFamily" size="20" placeholder="Denso SuperH/M32R"></label>
+            <label class="inline">Provenance <input type="text" id="oteDensoProv" size="26" placeholder="Source dump description"></label>
+          </div>
+          <div class="toolbar hidden" id="oteWinolsRow">
+            <label class="inline">Base offset <input type="text" id="oteWolsBase" size="12" value="0x0" placeholder="0x0"></label>
+            <label class="inline">Folder <input type="text" id="oteWolsFolder" size="18" placeholder="optional FolderName"></label>
+            <label class="inline">Filter <input type="text" id="oteWolsSearch" size="18" placeholder="substring"></label>
+            <label class="inline">Max items <input type="number" id="oteWolsMax" min="1" max="20000" value="2000" style="width:6em"></label>
+          </div>
+          <div class="toolbar hidden" id="oteXdfToolsRow">
+            <label class="inline">Password <input type="password" id="oteXtPass" size="14" autocomplete="off" placeholder="decrypt (optional)"></label>
+            <label class="inline">Base offset <input type="text" id="oteXtBase" size="10" value="0x0" placeholder="0x0"></label>
+            <label class="inline">Target ROM (relocate) <input type="text" id="oteXtTargetImg" size="30" placeholder="/path/to/target.bin"></label>
+            <label class="inline">Min B <input type="number" id="oteXtMinBytes" min="4" max="4096" value="16" style="width:5em"></label>
+            <label class="inline">Min distinct <input type="number" id="oteXtMinDist" min="1" max="256" value="4" style="width:4.5em"></label>
+            <label class="inline"><input type="checkbox" id="oteXtExportXdf"> Export relocated draft XDF</label>
+            <label class="inline">SUM1.0 start <input type="text" id="oteXtSumStart" size="8" placeholder="0x0"></label>
+            <label class="inline">end <input type="text" id="oteXtSumEnd" size="8" placeholder="0x3FFFF"></label>
+            <label class="inline">store <input type="text" id="oteXtSumStore" size="8" placeholder="0x3FFF8"></label>
+            <label class="inline">bits <select id="oteXtSumBits"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label>
+            <label class="inline"><input type="checkbox" id="oteXtSumLe"> LE</label>
+            <label class="inline">mode <select id="oteXtSumMode"><option value="sum">sum</option><option value="twos">twos</option><option value="ones">ones</option></select></label>
+            <label class="inline">Conflict <select id="oteXtConflict"><option value="skip">skip</option><option value="replace">replace</option><option value="rename">rename</option><option value="error">error</option></select></label>
+            <label class="inline"><input type="checkbox" id="oteXtDryRun" checked> Dry run</label>
+            <label class="inline">Confirm <input type="text" id="oteXtConfirm" size="30" placeholder="REPAIR RESEARCH XDF CHECKSUM" autocomplete="off"></label>
+          </div>
+          <div class="toolbar hidden" id="oteBinPatchRow">
+            <label class="inline">Format <select id="oteBpFmt"><option value="gob-json">gob-json (SHA-256, reversible)</option><option value="ips">IPS (24-bit)</option><option value="ips32">IPS32 (32-bit)</option><option value="bps">BPS (CRC-32, resize-safe)</option><option value="xdf-patch">TunerPro &lt;XDFPATCH&gt; (.xdf, reversible)</option></select></label>
+            <label class="inline">Note <input type="text" id="oteBpNote" size="20" placeholder="optional note"></label>
+            <label class="inline">Patch name/# <input type="text" id="oteBpPatchSel" size="16" placeholder="multi-XDFPATCH"></label>
+            <label class="inline"><input type="checkbox" id="oteBpReverse"> Reverse (gob-json / XDFPATCH)</label>
+            <label class="inline">Confirm <input type="text" id="oteBpConfirm" size="30" placeholder="APPLY RESEARCH BINARY PATCH" autocomplete="off"></label>
+          </div>
+          <div class="toolbar">
+            <label class="inline hidden" id="oteItemWrap"><span id="oteItemLabel">Target</span>
+              <select id="oteItemSelect"><option value="">(all / summary)</option></select>
+              <input type="text" id="oteItemInput" size="22" placeholder="or type exact name">
+            </label>
+            <label class="inline">XDF title <input type="text" id="oteTitle" size="20" placeholder="optional"></label>
+            <label class="inline hidden" id="oteAllMapsWrap"><input type="checkbox" id="oteAllMaps"> Include all discovered maps</label>
+            <label class="inline hidden" id="oteRepairWrap"><input type="checkbox" id="oteRepair"> Allow checksum repair on build</label>
+            <label class="inline hidden" id="oteInstallXdfWrap"><input type="checkbox" id="oteInstallXdf"> Install XDF into user library (<code>~/.guzzionboard/xdfs/</code>)</label>
+          </div>
+          <div class="ote-edit-section hidden" id="oteEditSection">
+            <div class="ote-staged-bar">
+              <label class="small" for="oteEdits"><b>Staged edits (JSON array)</b> &mdash; click cells/scalars in the table preview below or edit JSON directly, then run <b>Preview edits</b>.</label>
+              <div>
+                <span class="badge" id="oteStagedCount">0 staged</span>
+                <button type="button" class="btn small" id="oteClearEditsBtn">Clear staged</button>
+              </div>
+            </div>
+            <textarea id="oteEdits" rows="3" class="ote-textarea" spellcheck="false"></textarea>
+            <div class="toolbar">
+              <label class="inline">Confirm <input type="text" id="oteConfirm" size="42" autocomplete="off"></label>
+            </div>
+            <p class="muted small" id="oteConfirmHint"></p>
+            <div id="otePreviewHashes"></div>
+          </div>
+          <div class="toolbar" id="oteActions"></div>
+          <div id="oteStatus"></div>
+          <div id="oteGridOut"></div>
+          <pre class="log-view ote-log" id="oteOut">Select an editor and run Verify or Inspect.</pre>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel" id="definitionAuthoringPanel" data-fw-cat="maps">
+      <h2>Definition authoring (screen dump &amp; build attributed XDF)</h2>
+      <p class="muted small">Screen any flat ECU dump (up to 16&nbsp;MiB) for non-flat, non-code-entropy regions and fitting candidate table shapes, then write a provenance-gated, unreviewed TunerPro 1.60 <code>.xdf</code> into <code>~/.guzzionboard/authored-xdfs/</code>. <b>Nothing is promoted into the bundled library</b>, and every table requires an explicit <code>source</code> citation (no invented or unattributed tables). Once saved, the definition appears in <b>Maps &amp; tables</b> below.</p>
+      <div class="toolbar">
+        <label class="inline">Local dump path <input type="text" id="daImagePath" size="48" placeholder="/path/to/local/dump.bin"></label>
+        <button type="button" class="btn small preset-fill-btn" data-preset-target="#daImagePath" title="Insert active Load Location Preset path">Use Load Preset</button>
+        <button type="button" class="btn primary" id="daScreenBtn">Screen dump</button>
+        <button type="button" class="btn" id="daListDefsBtn">List installed definitions</button>
+      </div>
+      <div id="daScreenOut"></div>
+      <hr>
+      <h3>Author &amp; save unreviewed XDF</h3>
+      <div class="toolbar">
+        <label class="inline">Title <input type="text" id="daTitle" size="28" placeholder="e.g. ZX-12R 2002 draft"></label>
+        <label class="inline">ECU family <input type="text" id="daFamily" size="22" placeholder="e.g. Denso 68HC916"></label>
+        <label class="inline">Profile ID <input type="text" id="daProfile" size="18" placeholder="optional"></label>
+        <label class="inline">Region size <input type="text" id="daRegionSize" size="12" placeholder="e.g. 0x18000"></label>
+      </div>
+      <div class="toolbar">
+        <label class="inline">Provenance <input type="text" id="daProvenance" size="64" placeholder="Required (&ge;16 chars): dump source &amp; layout reference"></label>
+        <label class="inline">Image SHA-256 <input type="text" id="daImageSha" size="26" placeholder="optional (auto-filled on screen)"></label>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn small" id="daAddTableBtn">+ Add table row</button>
+        <button type="button" class="btn small" id="daClearTablesBtn">Clear rows</button>
+        <button type="button" class="btn primary" id="daBuildBtn">Save authored .xdf</button>
+      </div>
+      <div id="daTablesHost"></div>
+      <div id="daStatus"></div>
+      <pre class="log-view ote-log" id="daOut">Run Screen dump or add table rows with explicit provenance.</pre>
+    </article>
+
     <article class="panel" id="mapsCard" data-fw-cat="maps">
       <h2>Maps &amp; tables</h2>
       <p class="muted small">Render a dump as named fuel and ignition tables with a TunerPro XDF definition &mdash; GuzziDiag and source-derived research definitions ship bundled, including source-derived Buell DDFI EEPROM maps. Drop <code>.xdf</code> files into <code>~/.guzzionboard/xdfs/</code> to correct or extend them. Rendering and comparison are read-only; the advanced builder below always writes a new file and never changes its source.</p>
@@ -2451,6 +2661,9 @@
           <button class="btn small" id="mapBlendBtn" disabled>Bilinear blend</button>
           <button class="btn small" id="mapCopyBtn" disabled>Copy TSV</button>
           <button class="btn small" id="mapPasteBtn" disabled>Paste TSV…</button>
+          <button class="btn small" id="mapExportCsvBtn" disabled>Export CSV</button>
+          <button class="btn small" id="mapImportCsvBtn" disabled>Import CSV…</button>
+          <input type="file" id="mapImportCsvFile" accept="text/csv,.csv,.tsv,text/tab-separated-values" hidden>
           <button class="btn small" id="mapUndoBtn" disabled>Undo</button>
           <button class="btn small" id="mapRedoBtn" disabled>Redo</button>
         </div>
@@ -2486,16 +2699,19 @@
         <div id="mapBuildChanges"><p class="muted small">No staged changes. Render a map and select table values or constants.</p></div>
         <details class="map-log-tools">
           <summary><b>Offline log overlay &amp; bounded fuel-correction review</b></summary>
-          <p class="muted small">Import a CSV containing time, load/RPM, and separately measured and target AFR. When a time column is selected, ECU state is interpolated at the measured-wideband time minus the explicitly configured delay; gaps, unsettled cells, excessive axis rates, and insufficient duration in the longest single visit are rejected. The visit is estimated by linear interpolation; behavior between samples and sensor health remain unknown. Other visits are excluded from its statistics. Analysis never changes the image and caps proposed fuel changes. Confirm the selected table really controls fuel quantity under the logged conditions, and match the log axes and cylinder to the table. These inputs require AFR, not lambda; no lambda conversion is performed.</p>
+          <p class="muted small">Import a CSV containing time, load/RPM, and separately measured and target AFR. When a time column is selected, ECU state is interpolated at the measured-wideband time minus the explicitly configured delay; gaps, unsettled cells, excessive axis rates, and insufficient duration in the longest single visit are rejected. The visit is estimated by linear interpolation; behavior between samples and sensor health remain unknown. Other visits are excluded from its statistics. Analysis never changes the image and caps proposed fuel changes. Confirm the selected table really controls fuel quantity under the logged conditions, and match the log axes and cylinder to the table. Log channels default to AFR; switch <b>Log channel unit</b> to <b>Lambda (&lambda;)</b> to convert 0.4&ndash;2.5 &lambda; via the configured stoichiometric AFR (constant and XDF target tables stay in AFR). <b>Bilinear</b> binning requires row-synchronous mode (no time column).</p>
           <div class="toolbar">
-            <label class="inline">Log CSV <input type="file" id="mapLogFile" accept="text/csv,.csv"></label>
+            <label class="inline">Log CSV / MSL / MLG <input type="file" id="mapLogFile" accept="text/csv,.csv,.tsv,.msl,.MSL,.mlg,.MLG"></label>
             <span class="muted small" id="mapLogSummary">No log loaded.</span>
           </div>
           <div class="form-grid compact">
             <label>Fuel table<select id="mapLogTable"></select></label>
             <label>X-axis column<select id="mapLogX"></select></label>
             <label>Y-axis column<select id="mapLogY"></select></label>
-            <label>Measured AFR column<select id="mapLogMeasured"></select></label>
+            <label>Measured AFR/&lambda; column<select id="mapLogMeasured"></select></label>
+            <label>Log channel unit<select id="mapLogAfrUnit"><option value="afr">AFR (6&ndash;30)</option><option value="lambda">Lambda (&lambda; &times; stoich)</option></select></label>
+            <label>Stoich AFR (for &lambda;)<input type="number" id="mapLogStoich" min="6" max="20" step="0.01" value="14.7"></label>
+            <label>Cell binning<select id="mapLogBinning"><option value="nearest">Nearest cell</option><option value="bilinear">Bilinear (no time col)</option></select></label>
             <label>Target AFR source<select id="mapLogTargetMode"><option value="channel">Log CSV column</option><option value="constant">Constant target AFR</option><option value="table">XDF 2D target AFR table</option></select></label>
             <label id="mapLogTargetColField">Target AFR column<select id="mapLogTarget"></select></label>
             <label id="mapLogTargetConstField" class="hidden">Target AFR constant (9&ndash;22)<input type="number" id="mapLogTargetConst" min="9" max="22" step="0.1" value="13.2"></label>
@@ -3079,6 +3295,8 @@
 <script src="marelli-evidence.js"></script>
 <script src="bench-calculators.js"></script>
 <script src="speedo-math.js"></script>
+<script src="offline-tune-editors.js"></script>
+<script src="definition-authoring.js"></script>
 <script src="help-content.js"></script>
 <script src="help-module.js"></script>
 </body>

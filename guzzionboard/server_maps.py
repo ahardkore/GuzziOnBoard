@@ -440,6 +440,9 @@ class MapsMixin:
                 min_cell_duration_ms=body.get("min_cell_duration_ms", 1000),
                 max_x_rate_per_s=body.get("max_x_rate_per_s"),
                 max_y_rate_per_s=body.get("max_y_rate_per_s"),
+                afr_unit=str(body.get("afr_unit") or "afr"),
+                stoich_afr=body.get("stoich_afr", 14.7),
+                binning_mode=str(body.get("binning_mode") or "nearest"),
             )
         except (XdfError, TuningError, LogAnalysisError, OSError) as exc:
             return 400, {"error": str(exc)}
@@ -1065,6 +1068,7 @@ class MapsMixin:
                 measured_afr_channel=str(body.get("measured_afr_channel") or ""),
                 target_afr_channel=str(body.get("target_afr_channel") or ""),
                 target_afr_constant=body.get("target_afr_constant"),
+                target_afr_table=body.get("target_afr_table") or None,
                 min_samples=body.get("min_samples", 3),
                 max_correction_percent=body.get("max_correction_percent", 10),
                 max_afr_stddev=body.get("max_afr_stddev", 0.5),
@@ -1076,6 +1080,9 @@ class MapsMixin:
                 min_cell_duration_ms=body.get("min_cell_duration_ms", 1000),
                 max_x_rate_per_s=body.get("max_x_rate_per_s"),
                 max_y_rate_per_s=body.get("max_y_rate_per_s"),
+                afr_unit=str(body.get("afr_unit") or "afr"),
+                stoich_afr=body.get("stoich_afr", 14.7),
+                binning_mode=str(body.get("binning_mode") or "nearest"),
             )
         except (tune_workflow.WorkflowError, XdfError, OSError, ValueError) as exc:
             return 400, tune_workflow.error_payload(exc)

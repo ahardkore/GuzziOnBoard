@@ -351,4 +351,112 @@ if (typeof document !== 'undefined') {
       clear.disabled = true;
     };
   }
+
+  /* ---- Local workstation ECU checksum verifier & repair (22+ families) ---- */
+  const escHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const ecuState = { last: null, path: '' };
+  const callEcuApi = async (body) => {
+    const fn = (typeof window !== 'undefined' && typeof window.api === 'function')
+      ? window.api
+      : (typeof api === 'function' ? api : null);
+    if (fn) return fn('/api/tools/ecu-checksum', { method: 'POST', body });
+    const resp = await fetch('/api/tools/ecu-checksum', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+    return data;
+  };
+  const renderEcuMatches = (res) => {
+    const matches = Array.isArray(res.matches) ? res.matches : [];
+    const src = res.source || {};
+    const head = `<p class="small"><b>Source:</b> <code>${escHtml(src.path || ecuState.path)}</code>`
+      + ` &middot; ${escHtml(src.bytes)} B &middot; SHA-256 <code>${escHtml(String(src.sha256 || '').slice(0, 16))}&hellip;</code>`
+      + ` &middot; ${escHtml((res.families || []).length)} repairable + ${escHtml((res.verify_only_families || []).length)} verify-only family/families known.</p>`;
+    if (!matches.length) {
+      return head + '<p class="tip warn">No built-in structural checksum family matched this image. Try an explicit family from the dropdown or use the generic byte sweep above.</p>';
+    }
+    const rows = matches.map((m) => {
+      const status = m.ok === true
+        ? '<span class="badge ok">OK</span>'
+        : (m.ok === false ? '<span class="badge bad">MISMATCH</span>' : '<span class="badge">REPORT-ONLY</span>');
+      const changes = Array.isArray(m.byte_changes) ? m.byte_changes.length : 0;
+      const canRepair = Boolean(m.repaired_ok && m.output_sha256 && changes > 0 && !m.verify_only);
+      const act = canRepair
+        ? `<button type="button" class="btn small danger" data-cks-ecu-repair="${escHtml(m.family)}">Repair (${changes} B)</button>`
+        : (m.verify_only ? '<span class="muted small">verify-only</span>'
+          : (m.ok === true ? '<span class="muted small">no repair needed</span>'
+            : `<span class="muted small">${escHtml(m.repair_error || 'not repairable')}</span>`));
+      return `<tr><td><b>${escHtml(m.label || m.family)}</b><br><code class="small">${escHtml(m.family)}</code></td>`
+        + `<td>${status}</td>`
+        + `<td class="small">${m.tested ? 'corpus-tested' : 'source-described'}${m.caveat ? `<br><span class="muted">${escHtml(m.caveat)}</span>` : ''}</td>`
+        + `<td>${changes}${m.output_sha256 ? `<br><code class="small">${escHtml(String(m.output_sha256).slice(0, 12))}&hellip;</code>` : ''}</td>`
+        + `<td>${act}</td></tr>`;
+    }).join('');
+    return head
+      + '<div class="table-wrap"><table class="data"><thead><tr><th>Family</th><th>Status</th><th>Evidence / caveat</th><th>Repair diff</th><th>Action</th></tr></thead>'
+      + `<tbody>${rows}</tbody></table></div>`
+      + '<p class="muted small">To save a repaired research copy (never touches the original), type <code>APPLY RESEARCH ECU CHECKSUM</code> in the confirmation box and click <b>Repair</b>.</p>';
+  };
+  const ecuInspectBtn = el('cksEcuInspectBtn');
+  if (ecuInspectBtn) {
+    ecuInspectBtn.onclick = async () => {
+      const path = String(el('cksEcuPath')?.value || '').trim();
+      if (!path) {
+        setHtml('cksEcuOut', '<p class="tip warn">Enter an absolute local file path first.</p>');
+        return;
+      }
+      const family = String(el('cksEcuFamily')?.value || 'auto').trim();
+      const repairMode = String(el('cksEcuMode')?.value || 'update').trim();
+      setHtml('cksEcuOut', '<p class="muted small">Inspecting image against built-in ECU checksum verifiers&hellip;</p>');
+      try {
+        const res = await callEcuApi({ path, family, repair_mode: repairMode });
+        ecuState.last = res;
+        ecuState.path = path;
+        setHtml('cksEcuOut', renderEcuMatches(res));
+      } catch (err) {
+        ecuState.last = null;
+        setHtml('cksEcuOut', `<p class="tip bad">${escHtml(err.message || String(err))}</p>`);
+      }
+    };
+  }
+  const ecuOut = el('cksEcuOut');
+  if (ecuOut) {
+    ecuOut.addEventListener('click', async (event) => {
+      const btn = event.target.closest?.('[data-cks-ecu-repair]');
+      if (!btn || !ecuState.last) return;
+      const family = btn.getAttribute('data-cks-ecu-repair');
+      const match = (ecuState.last.matches || []).find((m) => m.family === family);
+      if (!match || !match.output_sha256) return;
+      const confirm = String(el('cksEcuConfirm')?.value || '').trim();
+      if (confirm !== 'APPLY RESEARCH ECU CHECKSUM') {
+        setHtml('cksEcuDetail', '<p class="tip warn">Type the exact confirmation phrase <code>APPLY RESEARCH ECU CHECKSUM</code> before exporting a repaired copy.</p>');
+        return;
+      }
+      const repairMode = String(el('cksEcuMode')?.value || 'update').trim();
+      setHtml('cksEcuDetail', '<p class="muted small">Writing repaired research copy&hellip;</p>');
+      try {
+        const res = await callEcuApi({
+          path: ecuState.path,
+          family,
+          repair_mode: repairMode,
+          repair: true,
+          expected_source_sha256: ecuState.last.source?.sha256 || '',
+          expected_output_sha256: match.output_sha256,
+          confirm,
+        });
+        setHtml('cksEcuDetail', `<div class="gate-card ok"><p class="small"><b>Repaired research copy saved</b> (original untouched, not flash-ready): `
+          + `<code>${escHtml(res.output_path || res.path || '')}</code>`
+          + ` &middot; SHA-256 <code>${escHtml(res.output_sha256 || '')}</code>`
+          + (res.manifest_path ? `<br>Manifest: <code>${escHtml(res.manifest_path)}</code>` : '')
+          + '</p></div>');
+      } catch (err) {
+        setHtml('cksEcuDetail', `<p class="tip bad">Repair refused: ${escHtml(err.message || String(err))}</p>`);
+      }
+    });
+  }
 }

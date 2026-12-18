@@ -592,8 +592,19 @@ mirrored in `ApexECUVault@9fb8f2f5`; none bundled) checks the 27,648-byte
   `(u32le scalar_ptr, u32le dup_ptr)` where `dup_ptr == 0x3026 + 4*(n_3d+n_2d) + 8`
   and a byte-identical second copy of the pointer table. All 12/12 unique files
   satisfy this directory (`36/101` Grande, `43/93` WR155/MT-15/R125, `34/84`
-  `MX_KING_2PV1`, `49/95` `MX_KING_BKV1`/`B5V0`; `1,622/1,622` inline
-  `(nx, x[], ny, y[], z[])` tables and curves parse with exact byte lengths).
+  `MX_KING_2PV1`, `49/95` `MX_KING_BKV1`/`B5V0`; `491/491` 3D maps + `1,143/1,143`
+  2D curves = **`1,634/1,634`** inline `(nx, i16le x[], [ny, i16le y[],] z[])`
+  blocks parse with exact byte lengths (`4×137 + 5×136 + 1×118 + 2×144 = 1,634`;
+  an earlier `1,622` tally omitted the final curve before `scalar_ptr` on each of
+  the 12 files). Every axis (`2,125/2,125`) is monotonic as signed `i16le`
+  (matching `yamaha_denso_rh850`); Z cells resolve unambiguously to `u16le`
+  (`rem == 2×cells`) or `u8` with `0xFF` even padding (`rem == (cells+1)&~1`).
+  Clean-room read-only inspection and TunerPro 1.60 `.xdf` export are provided
+  by `guzzionboard/yamaha_rl78.py`, `guzzionboard/yamaha_rl78_tune.py`,
+  `POST /api/tools/yamaha-rl78`, and `python -m guzzionboard yamaha-rl78`
+  (emitting raw unsigned Z counts with index-based titles only — no invented
+  names, signedness, or scaling, and verified by rendering all 1,634 tables
+  through `maps.XdfFile.from_string().render()`).
 - **Rule:** `u16le(data[0x0000:0x0002]) == sum_u16le(data[0x0002:0x6C00]) & 0xFFFF`.
   Distinct from `yamaha_mt` (BE16), `yamaha_denso_rh850` (1 MiB Aerox), and
   32 KiB Yamaha M16C `2PV0` (`sum_u16le == 0x87A6`, compensation word `@0x3BFE`,

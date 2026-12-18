@@ -338,6 +338,19 @@ class TuneWorkflow:
                 f"no unique rendered table matches {table_ref!r} in this definition"
             )
         table = matches[0]
+        raw_target_tbl = analysis.pop("target_afr_table", None)
+        if raw_target_tbl is not None:
+            if isinstance(raw_target_tbl, str) and raw_target_tbl.strip():
+                t_ref = raw_target_tbl.strip()
+                t_matches = [t for t in rendered["tables"]
+                             if t.get("id") == t_ref or t.get("title") == t_ref]
+                if len(t_matches) != 1:
+                    raise WorkflowError(
+                        f"no unique rendered target AFR table matches {t_ref!r} in this definition"
+                    )
+                analysis["target_afr_table"] = t_matches[0]
+            elif isinstance(raw_target_tbl, dict):
+                analysis["target_afr_table"] = raw_target_tbl
         try:
             report = analyze_fuel_log(table, rows, **analysis)
         except LogAnalysisError as exc:
@@ -396,6 +409,7 @@ class TuneWorkflow:
             "not_representable": len(report["proposals"]) - len(candidates),
             "accepted": 0,
             "warnings": list(report.get("warnings", [])),
+            **({k: report[k] for k in ("afr_unit", "stoich_afr", "binning_mode") if k in report}),
             "review_only": True,
             "writes_file": False,
             "note": (

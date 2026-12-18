@@ -2208,6 +2208,7 @@
         });
       if (cells.length || axisChanges.length) {
         tables.push({
+          id: itemIdOf(table, 'table'),
           title: table.title, category: table.category, units: table.units,
           changed_cells: cells.length,
           cells: cells.slice(0, 512),
@@ -4004,6 +4005,17 @@
     if (!timeChannel && (delayMs || xRateLimit !== null || yRateLimit !== null)) {
       throw bad('time_channel is required for delay compensation and rate filtering');
     }
+    var afrUnit = String(body.afr_unit || 'afr').trim().toLowerCase();
+    if (afrUnit !== 'afr' && afrUnit !== 'lambda') throw bad("afr_unit must be 'afr' or 'lambda'");
+    var stoichAfr = body.stoich_afr === undefined ? 14.7 : logNumber(body.stoich_afr);
+    if (typeof body.stoich_afr === 'boolean' || !Number.isFinite(stoichAfr) || stoichAfr < 6 || stoichAfr > 20) {
+      throw bad('stoich_afr must be between 6.0 and 20.0');
+    }
+    var binningMode = String(body.binning_mode || 'nearest').trim().toLowerCase();
+    if (binningMode !== 'nearest' && binningMode !== 'bilinear') throw bad("binning_mode must be 'nearest' or 'bilinear'");
+    if (binningMode === 'bilinear' && timeChannel) {
+      throw bad("binning_mode='bilinear' requires row-synchronous mode (no time_channel); use 'nearest' for single-visit dwell alignment");
+    }
     if (!Number.isInteger(minSamples) || minSamples < 1 || minSamples > 1000) {
       throw bad('min_samples must be an integer from 1 to 1000');
     }
@@ -4165,7 +4177,7 @@
         var badIndex = lowerBound(invalidStateTimes, times[left]);
         return badIndex < invalidStateTimes.length && invalidStateTimes[badIndex] <= times[right];
       }
-      var observationCounts = new Map(), rejectedTimes = [];
+      var observationCounts = new Map(), rejectedTimes = [], acceptedRowCount = 0;
       if (timeChannel) parsed.forEach(function (sample) {
         observationCounts.set(sample.time, (observationCounts.get(sample.time) || 0) + 1);
       });
@@ -4185,7 +4197,46 @@
           target = targetLookup(x, y);
           if (!Number.isFinite(target)) { reject('outside_axes'); return; }
         }
+        if (afrUnit === 'lambda') {
+          if (measured < 0.4 || measured > 2.5) { reject('afr_out_of_range'); return; }
+          measured *= stoichAfr;
+          if (hasTargetCh) {
+            if (target < 0.4 || target > 2.5) { reject('afr_out_of_range'); return; }
+            target *= stoichAfr;
+          }
+        }
         if (measured < 6 || measured > 30 || target < 6 || target > 30) { reject('afr_out_of_range'); return; }
+        if (binningMode === 'bilinear') {
+          function interp1(axis, val) {
+            var pairs = axis.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return a[0] - b[0]; });
+            if (val < pairs[0][0] || val > pairs[pairs.length - 1][0]) return null;
+            if (val === pairs[0][0]) return [pairs[0][1], pairs[0][1], 0];
+            for (var k = 1; k < pairs.length; k += 1) {
+              if (val <= pairs[k][0]) {
+                var span = pairs[k][0] - pairs[k - 1][0];
+                return [pairs[k - 1][1], pairs[k][1], span ? (val - pairs[k - 1][0]) / span : 0];
+              }
+            }
+            return [pairs[pairs.length - 1][1], pairs[pairs.length - 1][1], 0];
+          }
+          var ix = interp1(xs, x), iy = interp1(ys, y);
+          if (!ix || !iy) { reject('outside_axes'); return; }
+          var corners = Object.create(null);
+          [[iy[0], 1 - iy[2]], [iy[1], iy[2]]].forEach(function (ry) {
+            [[ix[0], 1 - ix[2]], [ix[1], ix[2]]].forEach(function (cx) {
+              var w = cx[1] * ry[1];
+              if (w > 0) {
+                var ck = ry[0] + ':' + cx[0];
+                corners[ck] = (corners[ck] || 0) + w;
+              }
+            });
+          });
+          acceptedRowCount += 1;
+          Object.keys(corners).forEach(function (ck) {
+            (buckets[ck] = buckets[ck] || []).push([measured, target, operatingTime, corners[ck]]);
+          });
+          return;
+        }
         var col = nearest(xs, x), row = nearest(ys, y);
         if (col === null || row === null) { reject('outside_axes'); return; }
         if (timeChannel && ((xRateLimit !== null && Math.abs(state[3]) > xRateLimit)
@@ -4193,8 +4244,9 @@
             || !settledWindow(operatingTime - settleS, operatingTime + settleS, row, col))) {
           reject('transient'); return;
         }
+        acceptedRowCount += 1;
         var key = row + ':' + col;
-        (buckets[key] = buckets[key] || []).push([measured, target, operatingTime]);
+        (buckets[key] = buckets[key] || []).push([measured, target, operatingTime, 1]);
       });
       rejectedTimes.sort(function (a, b) { return a - b; });
       var cells = [], proposals = [];
@@ -4231,9 +4283,19 @@
           });
           return sum + correction;
         }
-        var measured = accurateSum(samples.map(function (value) { return value[0]; })) / samples.length;
-        var target = accurateSum(samples.map(function (value) { return value[1]; })) / samples.length;
+        var weightSum = accurateSum(samples.map(function (value) { return value[3]; }));
+        var measured = binningMode === 'bilinear'
+          ? accurateSum(samples.map(function (value) { return value[0] * value[3]; })) / weightSum
+          : accurateSum(samples.map(function (value) { return value[0]; })) / samples.length;
+        var target = binningMode === 'bilinear'
+          ? accurateSum(samples.map(function (value) { return value[1] * value[3]; })) / weightSum
+          : accurateSum(samples.map(function (value) { return value[1]; })) / samples.length;
         function stddev(sampleIndex, mean) {
+          if (binningMode === 'bilinear') {
+            return Math.sqrt(Math.max(0, accurateSum(samples.map(function (value) {
+              return value[3] * Math.pow(value[sampleIndex] - mean, 2);
+            })) / weightSum));
+          }
           return Math.sqrt(accurateSum(samples.map(function (value) {
             return Math.pow(value[sampleIndex] - mean, 2);
           })) / samples.length);
@@ -4241,7 +4303,7 @@
         var measuredStddev = stddev(0, measured), targetStddev = stddev(1, target);
         var unbounded = (measured / target - 1) * 100;
         var correction = Math.max(-limit, Math.min(limit, unbounded));
-        var enough = samples.length >= minSamples;
+        var enough = binningMode === 'bilinear' ? (weightSum + 1e-12 >= minSamples) : (samples.length >= minSamples);
         // Match the workstation's conservative guard band at a numeric boundary.
         var stabilityMargin = 1e-9;
         var stable = measuredStddev < deviationLimit - stabilityMargin && targetStddev < deviationLimit - stabilityMargin;
@@ -4273,6 +4335,7 @@
           clamped: correction !== unbounded, eligible: eligible,
           eligibility: eligible ? 'eligible' : reasons.join('; '),
         };
+        if (binningMode === 'bilinear') cell.effective_samples = roundLog(weightSum, 4);
         cells.push(cell);
         if (cell.eligible) proposals.push(Object.assign({}, cell, {
           kind: 'table', id: table.id, title: table.title, units: table.units,
@@ -4280,7 +4343,7 @@
           proposed_value: Number(table.values[row][col]) * (1 + correction / 100),
         }));
       });
-      return [200, {
+      var resp = {
         table: { id: table.id, title: table.title, units: table.units,
           x_units: table.x_units, y_units: table.y_units },
         target_afr_mode: hasTargetConst ? 'constant' : (hasTargetTbl ? 'table' : 'channel'),
@@ -4288,8 +4351,8 @@
         target_afr_table: hasTargetTbl ? { id: targetTblObj.id || '', title: targetTblObj.title || '' } : null,
         analysis_contract: 'single-visit-v1',
         rows_received: rows.length,
-        rows_used: Object.keys(buckets).reduce(function (sum, key) { return sum + buckets[key].length; }, 0),
-        rows_used_in_selected_visits: cells.reduce(function (sum, cell) { return sum + cell.samples; }, 0),
+        rows_used: binningMode === 'bilinear' ? acceptedRowCount : Object.keys(buckets).reduce(function (sum, key) { return sum + buckets[key].length; }, 0),
+        rows_used_in_selected_visits: binningMode === 'bilinear' ? acceptedRowCount : cells.reduce(function (sum, cell) { return sum + cell.samples; }, 0),
         skipped: skipped, min_samples: minSamples, max_correction_percent: limit,
         max_afr_stddev: deviationLimit,
         time_alignment: {
@@ -4316,7 +4379,17 @@
           'Closed-loop correction, bad sensors, exhaust leaks, and incorrect delay settings can invalidate AFR corrections.',
           'A proposal still requires configuration-specific evidence, exact preview review, and liability acknowledgement before a separate build.',
         ],
-      }];
+      };
+      if (afrUnit === 'lambda') {
+        resp.afr_unit = 'lambda';
+        resp.stoich_afr = stoichAfr;
+        resp.warnings.push('Log channel values were read as lambda (0.4-2.5) and multiplied by stoich_afr=' + stoichAfr + ' into AFR; constant and XDF target tables remain in AFR.');
+      }
+      if (binningMode === 'bilinear') {
+        resp.binning_mode = 'bilinear';
+        resp.warnings.push('Bilinear cell weighting distributes each row across up to 4 enclosing table corners (weights sum to 1.0); min_samples is compared against effective_samples (sum of weights).');
+      }
+      return [200, resp];
     });
   });
 
@@ -7965,7 +8038,7 @@
   });
 
   D.register('POST', '/api/tools/honda-keihin-cbr600rr', function () {
-    throw httpError(501, 'Honda Keihin CBR600RR PC37/PC40 (256 KiB M32R, 8 MEE/MFJ/MJC IDs) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+    throw httpError(501, 'Honda Keihin CBR600RR PC37/PC40/PC40E (256 KiB M32R, 9 MEE/MFJ/MJC IDs across 5 layouts incl. n1a) inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
   });
 
   D.register('POST', '/api/tools/honda-keihin-cb650', function () {
@@ -8066,6 +8139,53 @@
 
   D.register('POST', '/api/tools/walbro-hex', function () {
     throw httpError(501, 'Walbro ECUA-1 (Benelli) TuneECU .hex inspection and offline editing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/yamaha-rl78', function () {
+    throw httpError(501, 'Yamaha RL78/F13 R5F10PLH 27,648-byte read-only slice inspection and XDF export need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/romraider-xml', function () {
+    throw httpError(501, 'RomRaider / EcuFlash XML inspection, ROM identification, and XDF conversion need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/hex-image', function () {
+    throw httpError(501, 'Intel HEX / Motorola S-Record conversion and diffing need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/asam-a2l', function () {
+    throw httpError(501, 'ASAM MCD-2 MC (.a2l) inspection and XDF conversion need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/denso-draft', function () {
+    throw httpError(501, 'Denso SuperH/M32R descriptor scanning and draft XDF export need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/winols-csv', function () {
+    throw httpError(501, 'WinOLS map-list CSV <-> XDF conversion needs a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/xdf-tools', function () {
+    throw httpError(501, 'Local XDF audit, decrypt, diff, relocation, and SUM1.0 verification need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/bin-patch', function () {
+    throw httpError(501, 'Binary patch creation, inspection, and application need a local workstation; the hosted demo does not read or upload local files.', 'demo_local_only');
+  });
+
+  D.register('POST', '/api/tools/offline-editors', function (body) {
+    var action = body && body.action;
+    if (action === 'list') {
+      return [200, data().offline_editors || {
+        schema: 'guzzionboard.offline-editors/v1',
+        counts: { total: 0, oem: 0, aftermarket: 0, utility: 0, oem_editable_map_ids: 0 },
+        editors: [],
+      }];
+    }
+    if (action === 'detect') {
+      throw httpError(501, 'Offline editor auto-detection reads a local file path and requires the local workstation backend; the hosted demo does not read or upload local files.', 'demo_local_only');
+    }
+    throw httpError(400, 'action must be one of: list, detect');
   });
 
   D.register('POST', '/api/tools/tunerpro', function () {

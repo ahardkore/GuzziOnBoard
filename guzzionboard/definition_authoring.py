@@ -192,6 +192,17 @@ def screen_image(source: bytes | bytearray | str | Path, *,
 _REQUIRED_TABLE_FIELDS = ("title", "address", "rows", "cols", "element_bytes", "source")
 
 
+def _check_equation(raw: Any, label: str) -> str:
+    eq = str(raw or "X").strip() or "X"
+    if len(eq) > 120:
+        raise DefinitionError(f"{label}: equation exceeds 120 characters")
+    try:
+        maps._prepare_scalar_math(eq)
+    except Exception as exc:
+        raise DefinitionError(f"{label}: unsupported equation {eq!r}: {exc}") from exc
+    return eq
+
+
 def _check_tables(tables: Any) -> list[dict]:
     if not isinstance(tables, list) or not tables:
         raise DefinitionError("a definition needs at least one table")
@@ -202,7 +213,7 @@ def _check_tables(tables: Any) -> list[dict]:
     for index, table in enumerate(tables, start=1):
         if not isinstance(table, dict):
             raise DefinitionError(f"table {index} is not an object")
-        missing = [f for f in _REQUIRED_TABLE_FIELDS if not table.get(f)]
+        missing = [f for f in _REQUIRED_TABLE_FIELDS if table.get(f) is None or table.get(f) == ""]
         if missing:
             raise DefinitionError(
                 f"table {index} is missing {', '.join(missing)}; an unattributed "
@@ -248,6 +259,9 @@ def _check_tables(tables: Any) -> list[dict]:
                 "address": axis_address,
                 "element_bytes": axis_width,
                 "little_endian": bool(axis.get("little_endian", True)),
+                "signed": bool(axis.get("signed", False)),
+                "equation": _check_equation(axis.get("equation"), f"{title} {ident}_axis"),
+                "units": str(axis.get("units") or "").strip(),
             }
         clean.append({
             "title": title,
@@ -257,9 +271,10 @@ def _check_tables(tables: Any) -> list[dict]:
             "cols": cols,
             "element_bytes": width,
             "units": str(table.get("units") or "").strip(),
-            "equation": str(table.get("equation") or "X").strip() or "X",
+            "equation": _check_equation(table.get("equation"), title),
             "signed": bool(table.get("signed")),
             "little_endian": bool(table.get("little_endian", True)),
+            "column_major": bool(table.get("column_major", False)),
             "source": source_ref,
             "verified": str(table.get("verified") or "").strip(),
         })
@@ -276,7 +291,7 @@ def _render_axis_data(axis: dict | None) -> str:
     if not axis:
         return ('      <EMBEDDEDDATA mmedtypeflags="0x02" mmedaddress="0x0" '
                 'mmedelementsizebits="8" />')
-    flags = 0x2 if axis.get("little_endian", True) else 0x0
+    flags = (0x2 if axis.get("little_endian", True) else 0x0) | (0x1 if axis.get("signed") else 0x0)
     return (f'      <EMBEDDEDDATA mmedtypeflags="0x{flags:X}" '
             f'mmedaddress="0x{int(axis["address"]):X}" '
             f'mmedelementsizebits="{int(axis["element_bytes"]) * 8}" />')
@@ -304,20 +319,24 @@ def _render_xdf(*, title: str, description: str, author: str, tables: list[dict]
         flags = 0x2 | (0x1 if table["signed"] else 0)
         if not table["little_endian"]:
             flags &= ~0x2
+        if table.get("column_major"):
+            flags |= 0x4
+        x_ax = table.get("axes", {}).get("x") or {}
+        y_ax = table.get("axes", {}).get("y") or {}
         lines += [
             f'  <XDFTABLE uniqueid="0x{index:X}">',
             f"    <title>{escape(table['title'])}</title>",
             '    <XDFAXIS id="x">',
             _render_axis_data(table.get("axes", {}).get("x")),
-            "      <units></units>",
+            f"      <units>{escape(str(x_ax.get('units') or ''))}</units>",
             f"      <indexcount>{table['cols']}</indexcount>",
-            '      <MATH equation="X" />',
+            f'      <MATH equation={quoteattr(str(x_ax.get("equation") or "X"))} />',
             "    </XDFAXIS>",
             '    <XDFAXIS id="y">',
             _render_axis_data(table.get("axes", {}).get("y")),
-            "      <units></units>",
+            f"      <units>{escape(str(y_ax.get('units') or ''))}</units>",
             f"      <indexcount>{table['rows']}</indexcount>",
-            '      <MATH equation="X" />',
+            f'      <MATH equation={quoteattr(str(y_ax.get("equation") or "X"))} />',
             "    </XDFAXIS>",
             '    <XDFAXIS id="z">',
             f'      <EMBEDDEDDATA mmedtypeflags="0x{flags:X}" '

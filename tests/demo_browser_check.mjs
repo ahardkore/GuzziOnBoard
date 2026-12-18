@@ -776,6 +776,20 @@ if (process.env.GUZZI_LOG_PARITY === '1') {
       t: i / 100, x: xa, y: yy, afr: 15, target: 14.7,
     })) });
   }
+  cases.push({
+    name: 'lambda-row-sync', time_channel: '', afr_unit: 'lambda', stoich_afr: 14.5,
+    target_afr_constant: 14.5, min_samples: 3,
+    rows: Array.from({ length: 5 }, () => ({ x: xa, y: yy, afr: 1.05 })),
+  });
+  cases.push({
+    name: 'bilinear-row-sync', time_channel: '', binning_mode: 'bilinear',
+    target_afr_constant: 14.7, min_samples: 1,
+    rows: Array.from({ length: 6 }, () => ({
+      x: (parityTable.x.map(Number)[0] + parityTable.x.map(Number)[1]) / 2,
+      y: (parityTable.y.map(Number)[0] + parityTable.y.map(Number)[1]) / 2,
+      afr: 15.1,
+    })),
+  });
   const bodyFor = (c) => {
     const { name, ...rest } = c;
     return { path: imagePath, xdf: fitted.filename, table: parityTable.id,
@@ -932,6 +946,9 @@ check('two images can be diffed through a definition',
   JSON.stringify(diffed.payload).slice(0, 140));
 check('the diff says whether the two images agree',
   typeof diffed.payload.identical === 'boolean');
+check('diffed tables carry non-empty item ids matching Python diff',
+  diffed.payload.tables.filter((t) => !t.error).every((t) => typeof t.id === 'string' && t.id.length > 0),
+  JSON.stringify(diffed.payload.tables.slice(0, 2)).slice(0, 140));
 
 /* Sessions: two canned ones plus whatever this session recorded. */
 const sessions = await api('/api/sessions');

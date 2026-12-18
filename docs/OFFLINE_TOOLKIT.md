@@ -159,3 +159,109 @@ census with sample bytes.
 The pure functions are exposed for those tests as `window.gobFrameLab`,
 `window.gobWidebandLab`, `window.gobRomMap`, `window.gobChecksumWorkbench` and
 `window.gobXdfFinder`.
+
+## Unified Offline ECU & Aftermarket Editors (`#offlineTuneEditorsPanel`)
+
+In **Firmware → Maps & Tables**, the **Offline ECU & aftermarket file editors**
+panel (`web/offline-tune-editors.js`, backed by `guzzionboard/offline_editors.py`
+and `POST /api/tools/offline-editors`) exposes all 46 offline backend workflows
+from one searchable interface with click-to-stage cell and scalar editing:
+
+- **29 OEM container / flash editors** (`container_editors` in
+  `tune_readiness.py`, 890 mapped IDs across 11 makes, 29/29 with TunerPro 1.60
+  `.xdf` export).
+- **9 aftermarket / e-moto editors** (`aftermarket_editors`: `aracer-amx`,
+  `bazzaz-zfm`, `canopen-dcf`, `emublack-xml`, `fardriver-heb`, `maxxecu-save`,
+  `tunerstudio-msq`, `vesc-xml`, `votol-ini`).
+- **8 utilities & converters:**
+  - **`yamaha-rl78`** (`guzzionboard/yamaha_rl78.py`, strictly read-only
+    `verify`, `inspect`, `export-xdf` for 27,648-byte Yamaha RL78/F13 `R5F10PLH`
+    slices; remains `VERIFY_ONLY` with no edit/repair because `0x6BFE` is
+    unresolved).
+  - **`romraider-xml`** (`guzzionboard/romraider_xml.py`, clean-room RomRaider &
+    EcuFlash `<roms>`/`<rom>` XML `inspect`, `identify`, and `export-xdf`
+    converter with `<rom base="...">` inheritance, directory-confined sibling
+    EcuFlash `<include>` files, `address`/`elements`/`<checksummodule>` aliases,
+    `memmodel`-aware 32-bit float endianness, `<!DOCTYPE`/`<!ENTITY>` rejection,
+    and transparent `skipped_tables`).
+  - **`asam-a2l`** (`guzzionboard/asam_a2l.py`, clean-room ASAM MCD-2 MC `.a2l`
+    ↔ TunerPro 1.60 `.xdf` `inspect`, `export-xdf`, and `from-xdf` with
+    `base_offset`, `GROUP`/`FUNCTION` categories, fixed-decimal equations,
+    optional `RECORD_LAYOUT` trailing tokens, single-line quote recovery,
+    round-trip self-check, and transparent `skipped_items`).
+  - **`hex-image`** (`guzzionboard/hex_image.py`, ASCII Intel HEX & Motorola
+    S-Record `inspect`, `to-bin`, `from-bin`, `diff`, `slice`, and `merge`;
+    distinct from obfuscated binary TuneECU `.hex` containers).
+  - **`denso-draft`** (`guzzionboard/denso_draft_tune.py`, wrapping
+    `denso_lookup`, `denso_draft`, & `changed_sites` for Denso SuperH/M32R
+    `scan`, `compare`, classified `sites`, and unreviewed `export-xdf`).
+  - **`winols-csv`** (`guzzionboard/winols_csv.py`, clean-room WinOLS semicolon
+    map-list CSV ↔ TunerPro 1.60 `.xdf` `inspect`, `to-xdf`, and `from-xdf`
+    with transparent `skipped_items`).
+  - **`xdf-tools`** (`guzzionboard/xdf_tools.py`, local `.xdf` `audit`,
+    `decrypt-inspect`, `decrypt`, structural `diff`, calibrated `diff-images`,
+    byte-exact `relocate`, `export-values` CSV, and TunerPro
+    `SUM1.0`/`TWOSCOMP1.0`/`ONESCOMP1.0` `verify-sum10`, `verify-checksums`,
+    and confirmation-gated disjoint `repair-checksums`).
+  - **`bin-patch`** (`guzzionboard/bin_patch.py`, SHA-256-pinned reversible
+    `gob-json`, `ips`, `ips32`, CRC-32-verified `bps`, and reversible TunerPro 1.60 `xdf-patch`
+    (`<XDFPATCH>`) binary delta `create`, `inspect`, `preview-apply`, and
+    confirmation-gated `apply`; no ECU checksum repair).
+
+Converters/utilities that emit XDFs (`yamaha-rl78`, `romraider-xml`,
+`asam-a2l`, `denso-draft`, `winols-csv`, `xdf-tools`) accept opt-in
+`install_to_user_xdfs` (CLI `--install-to-user-xdfs`) to save directly into
+`~/.guzzionboard/xdfs/` so **Maps & tables** can load them immediately (default
+remains `data_root()/research/<tool>/`). Directly beneath it, **Definition
+authoring** (`#definitionAuthoringPanel`, `web/definition-authoring.js`) wires
+`POST /api/tune/definitions/screen`, `POST /api/tune/definitions/build`, and
+`GET /api/tune/definitions` for screening arbitrary flat dumps and writing
+provenance-gated, unreviewed `.xdf` files to `~/.guzzionboard/authored-xdfs/`.
+
+In **Tools → Checksum workbench** (`#checksumWorkbench`), a local-workstation
+section now directly calls `POST /api/tools/ecu-checksum` for all 22 built-in
+repairable families, `yamaha_rl78` (verify-only), and report-only Marelli
+program-frame checks (with explicit `APPLY RESEARCH ECU CHECKSUM` confirmation
+for writing a repaired research copy). In **Maps & tables**, the offline log
+analyzer now accepts opt-in **Lambda (λ)** log channels (`afr_unit="lambda"`,
+`stoich_afr`, default `14.7`), opt-in **Bilinear** cell weighting
+(`binning_mode="bilinear"`, row-synchronous only, no `time_channel`), and
+direct **TunerStudio/MegaLogViewer `.mlg`** imports (both via `#mapLogFile`
+and the **Send to Maps log analyzer** button inside `#mlgLogPanel`; MLVLG's
+wrapping 16-bit `stamp` counter is never auto-selected as seconds), as well as
+**multi-delimiter text logs** (comma, tab/TSV, semicolon with European decimal
+commas, `#` comments, `.msl` single-field quoted preambles, and an optional
+pure-units row such as `.msl` and GuzziOnBoard session-CSV exports).
+
+Additional utility capabilities on the existing 46-tool catalog:
+- `denso-draft` (`scan-inline`): scans an image window via
+  `denso_lookup.scan_inline_entries` for interleaved little-endian Renesas RH850
+  descriptors (with optional provenance-gated `authored-not-reviewed` draft
+  `.xdf` export via `export_xdf=true` / `--export-xdf`).
+- `asam-a2l` (`export-xdf --image` / `image_path`, <= 16 MiB, symlink-safe):
+  resolves dynamic runtime `NO_AXIS_PTS_X`/`Y` counts on `CURVE`, `MAP`, and
+  `COM_AXIS` against a paired `.bin` image, honoring `MOD_COMMON`
+  `S_REC_LAYOUT DAMOS` (`2/2` default alignment) and explicit
+  `ALIGNMENT_WORD`/`ALIGNMENT_LONG`, rejecting out-of-range counts.
+- `romraider-xml` (`from-xdf`): exports a local TunerPro `.xdf` (plain or
+  encrypted) back to RomRaider XML (linear 1D/2D/3D tables, constants,
+  `swapxy`, embedded ROM and static axes; self-checked by `parse_romraider_xml`).
+- `xdf-tools`: `diff-images` (calibrated before/after comparison of two
+  equal-size local `.bin` images through a plain or encrypted `.xdf`, plus exact
+  raw byte diff count), `verify-checksums` (verifies declared stock
+  `<XDFCHECKSUM>/<REGION>` blocks via `tunerpro.verify_sum10` when
+  `little_endian` is explicitly specified — never guessing byte order or
+  running third-party plugins), and `export-values` (formula-safe via `csvsafe`
+  calibrated single-table or combined multi-table + constants CSV).
+- `winols-csv`: accepts single European decimal commas (e.g. `0,75`) inside
+  semicolon-delimited WinOLS CSV fields.
+
+In the hosted static demo the panel serves the full 46-tool catalog from
+`web/demo-data.json` and returns `501 demo_local_only` for file-reading
+actions (`detect`, `verify`, `inspect`, `preview`, `build`, `export-xdf`,
+`identify`, `scan`, `compare`, `sites`, `to-bin`, `from-bin`, `to-xdf`,
+`from-xdf`, `audit`, `decrypt-inspect`, `decrypt`, `relocate`, `verify-sum10`,
+`create`, `preview-apply`, `apply`). Local CLI equivalents are
+`python -m guzzionboard offline-editors`, `yamaha-rl78`, `romraider-xml`,
+`asam-a2l`, `hex-image`, `denso-draft`, `winols-csv`, `xdf-tools`, and
+`bin-patch`.

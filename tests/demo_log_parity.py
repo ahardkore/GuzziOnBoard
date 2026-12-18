@@ -14,7 +14,7 @@ for body in inputs["bodies"]:
         "target_afr_constant", "target_afr_table", "min_samples", "max_correction_percent",
         "max_afr_stddev", "time_channel", "timestamp_unit", "wideband_delay_ms",
         "settle_time_ms", "max_time_gap_ms", "min_cell_duration_ms", "max_x_rate_per_s",
-        "max_y_rate_per_s",
+        "max_y_rate_per_s", "afr_unit", "stoich_afr", "binning_mode",
     )
     options = {name: body[name] for name in names if name in body}
     results.append(analyze_fuel_log(inputs["table"], body["rows"], **options))

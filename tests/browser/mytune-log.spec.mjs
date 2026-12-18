@@ -23,5 +23,5 @@ test('Power Vision AFR columns require explicit cylinder selection; lambda is no
   await expect(page.locator('#mapLogSummary')).toContainText('synthetic-lambda.csv');
   await expect(page.locator('#mapLogMeasured')).toHaveValue('');
   await expect(page.locator('#mapLogTarget')).toHaveValue('');
-  await expect(page.locator('.map-log-tools')).toContainText('no lambda conversion is performed');
+  await expect(page.locator('.map-log-tools')).toContainText('Log channels default to AFR; switch Log channel unit to Lambda');
 });

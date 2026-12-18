@@ -89,6 +89,9 @@ def analyze_fuel_log(
     min_cell_duration_ms: float = 1000.0,
     max_x_rate_per_s: float | None = None,
     max_y_rate_per_s: float | None = None,
+    afr_unit: str = "afr",
+    stoich_afr: float = 14.7,
+    binning_mode: str = "nearest",
 ) -> dict:
     """Bin an offline log and return bounded fuel correction proposals.
 
@@ -201,12 +204,29 @@ def analyze_fuel_log(
         raise LogAnalysisError(
             "time_channel is required for delay compensation or rate filtering"
         )
+    afr_unit_norm = str(afr_unit or "afr").strip().lower()
+    if afr_unit_norm not in ("afr", "lambda"):
+        raise LogAnalysisError("afr_unit must be 'afr' or 'lambda'")
+    if isinstance(stoich_afr, bool):
+        raise LogAnalysisError("stoich_afr must be numeric")
+    stoich_val = _number(stoich_afr, "stoich_afr")
+    if not 6.0 <= stoich_val <= 20.0:
+        raise LogAnalysisError("stoich_afr must be between 6.0 and 20.0")
+    binning_norm = str(binning_mode or "nearest").strip().lower()
+    if binning_norm not in ("nearest", "bilinear"):
+        raise LogAnalysisError("binning_mode must be 'nearest' or 'bilinear'")
+    if binning_norm == "bilinear" and time_channel:
+        raise LogAnalysisError(
+            "binning_mode='bilinear' requires row-synchronous mode (no time_channel); "
+            "use 'nearest' for single-visit dwell alignment"
+        )
 
     x_values = _numeric_axis(table, "x")
     y_values = _numeric_axis(table, "y")
     buckets: dict[
-        tuple[int, int], list[tuple[float, float, float, float, float | None]]
+        tuple[int, int], list[tuple[float, float, float, float, float | None, float]]
     ] = defaultdict(list)
+    accepted_row_count = 0
     skipped = {
         "invalid": 0,
         "invalid_timestamp": 0,
@@ -454,10 +474,42 @@ def analyze_fuel_log(
                 skipped["outside_axes"] += 1
                 continue
             target = looked_up
+        if afr_unit_norm == "lambda":
+            if not 0.4 <= measured <= 2.5:
+                if aligned_time is not None:
+                    rejected_times.append(aligned_time)
+                skipped["afr_out_of_range"] += 1
+                continue
+            measured = measured * stoich_val
+            if target_mode == "channel":
+                if not 0.4 <= target <= 2.5:
+                    if aligned_time is not None:
+                        rejected_times.append(aligned_time)
+                    skipped["afr_out_of_range"] += 1
+                    continue
+                target = target * stoich_val
         if not (6 <= measured <= 30 and 6 <= target <= 30):
             if aligned_time is not None:
                 rejected_times.append(aligned_time)
             skipped["afr_out_of_range"] += 1
+            continue
+        if binning_norm == "bilinear":
+            ix = _interp_1d(x_values, x_sample)
+            iy = _interp_1d(y_values, y_sample)
+            if ix is None or iy is None:
+                skipped["outside_axes"] += 1
+                continue
+            c0, c1, tx = ix
+            r0, r1, ty = iy
+            corners: dict[tuple[int, int], float] = {}
+            for rr, wy in ((r0, 1.0 - ty), (r1, ty)):
+                for cc, wx in ((c0, 1.0 - tx), (c1, tx)):
+                    w = wx * wy
+                    if w > 0.0:
+                        corners[(rr, cc)] = corners.get((rr, cc), 0.0) + w
+            accepted_row_count += 1
+            for (rr, cc), w in corners.items():
+                buckets[(rr, cc)].append((measured, target, x_sample, y_sample, aligned_time, w))
             continue
         col = _nearest(x_values, x_sample)
         row = _nearest(y_values, y_sample)
@@ -479,8 +531,9 @@ def analyze_fuel_log(
                 rejected_times.append(aligned_time)
             skipped["transient"] += 1
             continue
+        accepted_row_count += 1
         buckets[(row, col)].append(
-            (measured, target, x_sample, y_sample, aligned_time)
+            (measured, target, x_sample, y_sample, aligned_time, 1.0)
         )
 
     rejected_times.sort()
@@ -488,9 +541,9 @@ def analyze_fuel_log(
     proposals = []
     for (row, col), all_samples in sorted(buckets.items()):
         samples = all_samples
-        segments: list[list[tuple[float, float, float, float, float | None]]] = [samples]
+        segments: list[list[tuple[float, float, float, float, float | None, float]]] = [samples]
         if time_channel:
-            def _sample_time(item: tuple[float, float, float, float, float | None]) -> float:
+            def _sample_time(item: tuple[float, float, float, float, float | None, float]) -> float:
                 assert item[4] is not None
                 return item[4]
 
@@ -514,13 +567,26 @@ def analyze_fuel_log(
             ))
         measured_values = [sample[0] for sample in samples]
         target_values = [sample[1] for sample in samples]
-        measured = statistics.fmean(measured_values)
-        target = statistics.fmean(target_values)
-        measured_stddev = statistics.pstdev(measured_values)
-        target_stddev = statistics.pstdev(target_values)
+        weights = [sample[5] for sample in samples]
+        weight_sum = sum(weights)
+        if binning_norm == "bilinear":
+            measured = sum(v * w for v, w in zip(measured_values, weights)) / weight_sum
+            target = sum(v * w for v, w in zip(target_values, weights)) / weight_sum
+            measured_stddev = math.sqrt(
+                max(0.0, sum(w * (v - measured) ** 2 for v, w in zip(measured_values, weights)) / weight_sum)
+            )
+            target_stddev = math.sqrt(
+                max(0.0, sum(w * (v - target) ** 2 for v, w in zip(target_values, weights)) / weight_sum)
+            )
+            enough = weight_sum + 1e-12 >= min_samples
+        else:
+            measured = statistics.fmean(measured_values)
+            target = statistics.fmean(target_values)
+            measured_stddev = statistics.pstdev(measured_values)
+            target_stddev = statistics.pstdev(target_values)
+            enough = len(samples) >= min_samples
         unbounded = (measured / target - 1.0) * 100.0
         correction = max(-limit, min(limit, unbounded))
-        enough = len(samples) >= min_samples
         # A narrow conservative guard band prevents last-bit platform
         # differences from authorizing a proposal right at the threshold.
         stability_margin = 1e-9
@@ -571,6 +637,8 @@ def analyze_fuel_log(
             "eligible": eligible,
             "eligibility": "eligible" if eligible else "; ".join(reasons),
         }
+        if binning_norm == "bilinear":
+            cell["effective_samples"] = round(weight_sum, 4)
         cells.append(cell)
         if eligible:
             before = _number(table["values"][row][col], "table value")
@@ -585,7 +653,7 @@ def analyze_fuel_log(
                 "proposed_value": before * (1.0 + correction / 100.0),
             })
 
-    return {
+    result: dict[str, Any] = {
         "table": {
             "id": table["id"],
             "title": table["title"],
@@ -595,8 +663,8 @@ def analyze_fuel_log(
         },
         "analysis_contract": "single-visit-v1",
         "rows_received": len(rows),
-        "rows_used": sum(len(samples) for samples in buckets.values()),
-        "rows_used_in_selected_visits": sum(cell["samples"] for cell in cells),
+        "rows_used": accepted_row_count if binning_norm == "bilinear" else sum(len(samples) for samples in buckets.values()),
+        "rows_used_in_selected_visits": accepted_row_count if binning_norm == "bilinear" else sum(cell["samples"] for cell in cells),
         "skipped": skipped,
         "target_afr_mode": target_mode,
         "target_afr_constant": const_target_value,
@@ -649,3 +717,17 @@ def analyze_fuel_log(
             "A proposal still requires configuration-specific evidence, exact preview review, and liability acknowledgement before a separate build.",
         ],
     }
+    if afr_unit_norm == "lambda":
+        result["afr_unit"] = "lambda"
+        result["stoich_afr"] = stoich_val
+        result["warnings"].append(
+            f"Log channel values were read as lambda (0.4-2.5) and multiplied by stoich_afr={stoich_val} into AFR; "
+            "constant and XDF target tables remain in AFR."
+        )
+    if binning_norm == "bilinear":
+        result["binning_mode"] = "bilinear"
+        result["warnings"].append(
+            "Bilinear cell weighting distributes each row across up to 4 enclosing table corners (weights sum to 1.0); "
+            "min_samples is compared against effective_samples (sum of weights)."
+        )
+    return result

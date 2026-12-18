@@ -215,8 +215,47 @@ function mlgCsv(log, options = {}) {
   return rows.join('\n');
 }
 
+/** Build { headers, rows } directly in the object-row shape used by the Maps
+ *  offline log analyzer. Never invents wall-clock seconds for MLVLG's wrapping
+ *  16-bit `stamp` counter (its unit is not declared by the file format). */
+function mlgToTable(log, options = {}) {
+  const maxRows = (Number.isInteger(options.maxRows) && options.maxRows > 0)
+    ? options.maxRows : 200000;
+  const fields = log.fields.filter((field) => field.kind !== 'bits');
+  const seen = Object.create(null);
+  const unique = (base) => {
+    const key = String(base || 'col').trim() || 'col';
+    const n = seen[key] || 0;
+    seen[key] = n + 1;
+    return n === 0 ? key : `${key} (${n + 1})`;
+  };
+  const baseHeaders = [unique('record'), unique('counter'), unique('stamp')];
+  const fieldHeaders = fields.map((field) => unique(field.units ? `${field.name} [${field.units}]` : field.name));
+  const headers = [...baseHeaders, ...fieldHeaders];
+  const totalRecords = log.records.length;
+  const count = Math.min(totalRecords, maxRows);
+  const rows = new Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const rec = log.records[i];
+    const row = {
+      [headers[0]]: String(rec.record),
+      [headers[1]]: String(rec.counter),
+      [headers[2]]: String(rec.stamp),
+    };
+    for (let j = 0; j < fields.length; j += 1) {
+      const f = fields[j];
+      const v = rec[f.name];
+      row[fieldHeaders[j]] = Number.isFinite(v)
+        ? (f.digits !== undefined && f.digits !== null ? v.toFixed(Math.min(8, Math.max(0, f.digits))) : String(v))
+        : '';
+    }
+    rows[i] = row;
+  }
+  return { headers, rows, totalRecords, truncated: totalRecords > maxRows };
+}
+
 if (typeof window !== 'undefined') {
-  window.gobMlg = { parseMlg, mlgCsv, types: MLG_TYPES, error: MlgFormatError };
+  window.gobMlg = { parseMlg, mlgCsv, mlgToTable, types: MLG_TYPES, error: MlgFormatError };
 }
 
 /* ---- panel wiring ------------------------------------------------------- */
@@ -228,7 +267,7 @@ if (typeof document !== 'undefined') {
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
   ).replace(/\uFFFD/g, ''));
-  const state = { log: null, name: '' };
+  const state = { log: null, name: '', sha256: null };
 
   const parseBtn = el('mlgParse');
   if (parseBtn) {
@@ -241,8 +280,12 @@ if (typeof document !== 'undefined') {
         if (file.size > 128 * 1024 * 1024) throw new Error('Logs above 128 MiB are not parsed in the browser.');
         const buffer = new Uint8Array(await file.arrayBuffer());
         const log = parseMlg(buffer, { maxRecords: Number(el('mlgMax').value) || 500000 });
+        const digest = globalThis.crypto?.subtle
+          ? await crypto.subtle.digest('SHA-256', buffer) : null;
         state.log = log;
         state.name = file.name;
+        state.sha256 = digest ? [...new Uint8Array(digest)]
+          .map((b) => b.toString(16).padStart(2, '0')).join('') : null;
         const channelRows = log.fields.map((field) => `<tr><td><b>${escapeHtml(field.name)}</b></td>`
           + `<td>${escapeHtml(field.units || '')}</td>`
           + `<td>${field.kind === 'bits' ? `bits × ${field.bits}` : field.kind}</td>`
@@ -282,6 +325,7 @@ if (typeof document !== 'undefined') {
           + ` · ${log.fields.length} channel(s)`);
         el('mlgClear').disabled = false;
         el('mlgDownload').disabled = false;
+        if (el('mlgSendToMaps')) el('mlgSendToMaps').disabled = false;
       } catch (error) {
         setText('mlgMeta', `Not parsed: ${error.message}`);
       }
@@ -302,16 +346,30 @@ if (typeof document !== 'undefined') {
     };
   }
 
+  const sendBtn = el('mlgSendToMaps');
+  if (sendBtn) {
+    sendBtn.onclick = () => {
+      if (!state.log) return;
+      if (typeof window.guzziLoadMlgOverlay !== 'function') {
+        setText('mlgMeta', 'Maps log analyzer is unavailable in this view.');
+        return;
+      }
+      window.guzziLoadMlgOverlay({ log: state.log, name: state.name, sha256: state.sha256 });
+    };
+  }
+
   const clear = el('mlgClear');
   if (clear) {
     clear.onclick = () => {
       state.log = null;
       state.name = '';
+      state.sha256 = null;
       el('mlgFile').value = '';
       setHtml('mlgOut', '');
       setText('mlgMeta', '');
       clear.disabled = true;
       el('mlgDownload').disabled = true;
+      if (el('mlgSendToMaps')) el('mlgSendToMaps').disabled = true;
     };
   }
 }

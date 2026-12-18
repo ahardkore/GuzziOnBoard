@@ -79,6 +79,9 @@ profile is evidenced: `Ninja 500`, `Z500` (`denso_rh850_can`); `H2`, `H2R`,
 | `uronour/suzuki-Kawasaki-ecu-tool@4f92cc2adab2` | None | **Cite-only** | All rights reserved; confirms 2004 ZX-10R KDS K-Line (`0x11`, 10400, `10 80`, `21 04/06/09/0B/0C`) and that `0x23` ReadMemoryByAddress fails outside boot/flash mode. |
 | `digitwolf/w230@c4e11d7d` (`guzzionboard/kawasaki_w230.py`) | MIT | **Candidate only** | Standalone 2-register candidate table (`0x09` RPM `*0.25`, `0x0C` speed `*1.0`); kept unpromoted until validated on hardware. |
 | `drowland341/pwc-scan-desktop` | MIT | **Deferred** | Kawasaki PWC (Jet Ski) KDS scanner; not a motorcycle fitment source. |
+| RomRaider forum `topic960.html` & `t=960&start=15` (2006–2007, `RidgeRacer`) | None stated | **External lead (uninspected)** | Live `.zip` attachments (`zzr-t006.zip` `id=1130`, `zzr_defs_001/002/004_with_maps/007.zip` `id=1154, 2786, 2958, 3327`) describing 2000–2003 ZX-12R 16-bit Denso `D151851-4410` / Motorola `68HC916` (96 KiB, cal at `0x10000`, `ZZR-T006` at `0x17F10`; `21175-1065EU/-1069US/-1079US/-1089US`). Binary `.zip`s not downloaded or inspected; no checksum/map verified here. Used to split `denso_68hc916_zx12r` from `denso_superh_2000s` (2004–2005 `21175-0038` SH7052) in `ecu_families/kawasaki.json`. Users holding a local RomRaider XML may convert it offline with `python -m guzzionboard romraider-xml`. |
+| RomRaider forum `viewtopic.php?f=8&t=9153` (2012, `T.Paul`) | None stated | **External lead (uninspected)** | Live uninspected `21175-0221.bin.zip` (`id=18841`, ~1 MiB zipped — unusually uncompressible; no definition or license) for 2009–2012 ZX-6R US. Related thread `t=14821` has no attachment; `t=10969` `zx6_001.xml` is dead. |
+| `bikeland.info` (do not visit; plain text only, not linked) | — | **Avoid (hijacked domain)** | Redirects to scam/ad pages; use `bikeland.org` or `kawasakiworld.com` instead when cross-checking ZX-12R part numbers. |
 
 ## 4. Remaining blockers
 

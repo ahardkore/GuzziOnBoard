@@ -1669,7 +1669,7 @@ def readiness_report() -> dict[str, Any]:
                 "editable_map_ids": 24,
                 "checksum_only_ids": ["DJ65SE10", "DJ64SE00"],
                 "scope_summary": "24 ECU IDs (20 binary-checked, 4 source-only), 258-282 map slots + 12-13 scalars",
-                "bundled_binary": "docs/STOCK ECU OPEN.bin",
+                "bundled_binary": None,
                 "xdf_export": True,
                 "cli": "python -m guzzionboard suzuki-denso",
                 "api": "POST /api/tools/suzuki-denso",
@@ -1680,13 +1680,13 @@ def readiness_report() -> dict[str, Any]:
                     "Offline only; derived clean-room from mkorkalo/BusaECUeditor@0a6088e1 "
                     "(GPL-3.0-or-later) plus M32R ld24 disassembly for GSX-R600/750 STP "
                     "tables, DJ65SE00 +0x14 shifts, and sibling RPM limiters (incl. L1+ "
-                    "DJE4SE*/DJF4SE* omitted upstream). Only DJ18SE11 (Hayabusa Gen 2 US) "
-                    "has bundled real binaries in this repo (docs/STOCK ECU OPEN.bin and "
-                    "Boost map ON Legacy.bin); 19 sibling B-King / GSX-R600/750/1000 IDs "
-                    "were checked against 21 upstream samples (not redistributed here), "
-                    "and 4 DJ18SE* IDs are source-only. Every Denso descriptor pointer, "
-                    "cell width, monotonic axis, and scalar hysteresis ordering is verified "
-                    "at runtime. No binary code patches or emission opcodes/toggles."
+                    "DJE4SE*/DJF4SE* omitted upstream). No OEM binary is bundled in this "
+                    "repository (DJ18SE11 Hayabusa Gen 2 US and 19 sibling B-King / "
+                    "GSX-R600/750/1000 IDs were verified offline against external research "
+                    "samples not redistributed here; 4 DJ18SE* IDs are source-only). "
+                    "Every Denso descriptor pointer, cell width, monotonic axis, and "
+                    "scalar hysteresis ordering is verified at runtime. No binary code "
+                    "patches or emission opcodes/toggles."
                 ),
             },
             {
@@ -1849,6 +1849,7 @@ def readiness_report() -> dict[str, Any]:
                     "54 entries); fuel, ignition, per-gear ign limits, SOI, 20 TBW maps, rev & "
                     "speed limiters; K64FR04 (R02) and bypass/emissions flags refused"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-k64",
                 "api": "POST /api/tools/honda-keihin-k64",
                 "doc": "docs/HONDA_KEIHIN_K64.md",
@@ -1883,6 +1884,7 @@ def readiness_report() -> dict[str, Any]:
                     "ceilings, 92 active TBW torque-demand maps (5P x 3EB x 6G + N + FB), "
                     "7 torque ceilings, and 6 rev limiters"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mkf",
                 "api": "POST /api/tools/honda-keihin-mkf",
                 "doc": "docs/HONDA_KEIHIN_MKF.md",
@@ -1916,6 +1918,7 @@ def readiness_report() -> dict[str, Any]:
                     "13 ign, 1 ign fallback, 7 per-gear ign ceilings, 8 TBW target maps, "
                     "8 per-gear ETV RPM ceiling pair tables, 4 rev limiters, 2 speed limiters)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mge",
                 "api": "POST /api/tools/honda-keihin-mge",
                 "doc": "docs/HONDA_KEIHIN_MGE.md",
@@ -1949,6 +1952,7 @@ def readiness_report() -> dict[str, Any]:
                     "mgp_r1 (4 IDs, 41 entries MS0+MS1 fuel/staging/rev + shared u16be ign), "
                     "mgp_r2 (3 IDs, 30 entries single map set, u16be MAP axis + u16be ign)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-sc59",
                 "api": "POST /api/tools/honda-keihin-sc59",
                 "doc": "docs/HONDA_KEIHIN_SC59.md",
@@ -1985,6 +1989,7 @@ def readiness_report() -> dict[str, Any]:
                     "and mel_0607 (4 IDs, 62 entries MS0+MS1, 1 TPS fuel bank, 3 ign gear "
                     "banks with per-ID/per-map-set thresholds, shared 1D fallback)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-sc57",
                 "api": "POST /api/tools/honda-keihin-sc57",
                 "doc": "docs/HONDA_KEIHIN_SC57.md",
@@ -2031,6 +2036,7 @@ def readiness_report() -> dict[str, Any]:
                     "(1 ID 38770-N1A-D11 HRC, 37 entries / 33 tables + 4 consts, "
                     "shared ign thr (4,2,255), no ign_neutral/top-speed)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-cbr600rr",
                 "api": "POST /api/tools/honda-keihin-cbr600rr",
                 "doc": "docs/HONDA_KEIHIN_CBR600RR.md",
@@ -2069,6 +2075,7 @@ def readiness_report() -> dict[str, Any]:
                     "(1 ID MJE-TB1, 512 KiB; ign thr (3,3); 11900/12000 + 500 RPM), and "
                     "mkn_512 (1 ID MKN-T11, 512 KiB; rpm_35 to 13000; 12900/13000 + 500 RPM)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-cb650",
                 "api": "POST /api/tools/honda-keihin-cb650",
                 "doc": "docs/HONDA_KEIHIN_CB650.md",
@@ -2109,6 +2116,7 @@ def readiness_report() -> dict[str, Any]:
                     "MJW-AQ1/DR1, MJWA301, tps_25 2..822); 8000/8500 neutral, 8900/9100 main "
                     "+ 500 RPM ign cut offset"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-cb500",
                 "api": "POST /api/tools/honda-keihin-cb500",
                 "doc": "docs/HONDA_KEIHIN_CB500.md",
@@ -2148,6 +2156,7 @@ def readiness_report() -> dict[str, Any]:
                     "ign_fallback 35x1 u8, rev_limit_neutral 9400/9700, rev_limit_main "
                     "10600/10700, rev_limit_ign_offset +1000 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mfn",
                 "api": "POST /api/tools/honda-keihin-mfn",
                 "doc": "docs/HONDA_KEIHIN_MFN.md",
@@ -2187,6 +2196,7 @@ def readiness_report() -> dict[str, Any]:
                     "rev_limit_ign_offset +500, speed_limit_enable 3648, top_speed_rpm_cut "
                     "12400, top_speed_rpm_vss_fault 12400 (0xFFFF disables)"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mgm",
                 "api": "POST /api/tools/honda-keihin-mgm",
                 "doc": "docs/HONDA_KEIHIN_MGM.md",
@@ -2224,6 +2234,7 @@ def readiness_report() -> dict[str, Any]:
                     "rev_limit_neutral 8600/8800, rev_limit_main 10400/10500, "
                     "rev_limit_ign_offset +1000 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mgj",
                 "api": "POST /api/tools/honda-keihin-mgj",
                 "doc": "docs/HONDA_KEIHIN_MGJ.md",
@@ -2259,6 +2270,7 @@ def readiness_report() -> dict[str, Any]:
                     "29x18 u8 (2-input debounced state 0x8041EE, clamped 0..255), ign_fallback "
                     "29x1 u8, rev_limit_main 11250/11450 RPM, rev_limit_ign_offset +500 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-men",
                 "api": "POST /api/tools/honda-keihin-men",
                 "doc": "docs/HONDA_KEIHIN_MEN.md",
@@ -2296,6 +2308,7 @@ def readiness_report() -> dict[str, Any]:
                     "ign_ceiling_gear1..6 35x1, rev_limit_main 7300/7500 RPM, "
                     "rev_limit_ign_offset +2000 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mkh",
                 "api": "POST /api/tools/honda-keihin-mkh",
                 "doc": "docs/HONDA_KEIHIN_MKH.md",
@@ -2330,6 +2343,7 @@ def readiness_report() -> dict[str, Any]:
                     "6 ign_ceiling_gear1..6, rev_limit_main 12100/12300 RPM, "
                     "rev_limit_ign_offset +800 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-mjm",
                 "api": "POST /api/tools/honda-keihin-mjm",
                 "doc": "docs/HONDA_KEIHIN_MJM.md",
@@ -2359,6 +2373,7 @@ def readiness_report() -> dict[str, Any]:
                     "axes): fuel_fallback, fuel_main, fuel_alt, ign_fallback, ign_main, "
                     "rev_limit_main 9400/9500 RPM, rev_limit_ign_offset +1500 RPM"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-k61",
                 "api": "POST /api/tools/honda-keihin-k61",
                 "doc": "docs/HONDA_KEIHIN_K61.md",
@@ -2388,6 +2403,7 @@ def readiness_report() -> dict[str, Any]:
                     "fuel, ign_main (and ign_alt on non-CVT layouts; omitted on "
                     "KYTA101), rev_limit_main"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-h8c",
                 "api": "POST /api/tools/honda-keihin-h8c",
                 "doc": "docs/HONDA_KEIHIN_H8C.md",
@@ -2416,6 +2432,7 @@ def readiness_report() -> dict[str, Any]:
                     "K03S10A/203/301/K1MA101/K28J103/K45N101/K58M101/K73K101/K76L102, "
                     "4x96K K0FA103/K26P102/K94A102): fuel_tps, ign, inline rev-limit pairs"
                 ),
+                "xdf_export": True,
                 "cli": "python -m guzzionboard honda-keihin-m16c",
                 "api": "POST /api/tools/honda-keihin-m16c",
                 "doc": "docs/HONDA_KEIHIN_M16C.md",
@@ -2603,6 +2620,138 @@ def readiness_report() -> dict[str, Any]:
                     "Map 1 fan-off hysteresis read. No O2-sensor disable switches (eAddr[35..36]), "
                     "seed/key, or K-Line flashing."
                 ),
+            },
+        ],
+        # Aftermarket ECU and e-moto controller offline editors operate on
+        # standalone user-supplied calibration files outside OEM vehicle rows
+        # and are reported beside container_editors, never folded into
+        # tunable_offline.
+        "aftermarket_editors": [
+            {
+                "id": "aracer-amx",
+                "kind": "aftermarket",
+                "label": "aRacer RC X-Series (.amx / .asx)",
+                "format": "aRacer RC X-series XML or user-key-encrypted .amx/.asx",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard aracer-amx",
+                "api": "POST /api/tools/aracer-amx",
+                "doc": "docs/ARACER_AMX_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; encrypted .amx/.asx files require operator-supplied key1/key2 (no keys are bundled or stored).",
+            },
+            {
+                "id": "bazzaz-zfm",
+                "kind": "aftermarket",
+                "label": "Bazzaz Z-Fi fuel map (.zfm1)",
+                "format": "516-byte Bazzaz Z-Fi / Z-Fi TC / Z-Fi QS binary fuel trim grid (36x12)",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard bazzaz-zfm",
+                "api": "POST /api/tools/bazzaz-zfm",
+                "doc": "docs/BAZZAZ_ZFM_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; no in-file checksum (preserves 15-byte header, 36 zero row separators, and 6-byte trailer verbatim).",
+            },
+            {
+                "id": "canopen-dcf",
+                "kind": "aftermarket",
+                "label": "CANopen CiA 306 (.dcf — Sevcon Gen4 / Zero / Curtis)",
+                "format": "CANopen CiA 306 Device Configuration File (.dcf)",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard canopen-dcf",
+                "api": "POST /api/tools/canopen-dcf",
+                "doc": "docs/CANOPEN_DCF_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; span-preserving edits on writable VAR objects. Controller 0x5620 CONFIG_CHECKSUM stays read-only.",
+            },
+            {
+                "id": "emublack-xml",
+                "kind": "aftermarket",
+                "label": "ECUMaster EMU / EMU Black XML (.emub / .xml.emub3 / .emubt)",
+                "format": "Plaintext ECUMaster v2 .emub, v3 .xml.emub3, and .emubt table exports",
+                "checksum_family": None,
+                "checksum_status": "unverified-external-v3",
+                "cli": "python -m guzzionboard emublack-xml",
+                "api": "POST /api/tools/emublack-xml",
+                "doc": "docs/EMUBLACK_XML_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; refuses encrypted binary .emub3 ZIP archives. On v3 XML, variablesChecksum/tablesChecksum remain read-only.",
+            },
+            {
+                "id": "fardriver-heb",
+                "kind": "aftermarket",
+                "label": "FarDriver compact parameter backup (.heb)",
+                "format": "696-byte Nanjing FarDriver .heb backup (245 typed fields)",
+                "checksum_family": None,
+                "checksum_status": "preserved-word-0xb9",
+                "cli": "python -m guzzionboard fardriver-heb",
+                "api": "POST /api/tools/fardriver-heb",
+                "doc": "docs/FARDRIVER_HEB_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; HA80 firmware default gate (opt-in allow_untested_firmware). Word 0xB9 digest preserved untouched.",
+            },
+            {
+                "id": "maxxecu-save",
+                "kind": "aftermarket",
+                "label": "MaxxECU MTune (.MaxxECU-save)",
+                "format": "Plaintext MaxxECU MTune XML calibration file",
+                "checksum_family": None,
+                "checksum_status": "none-observed",
+                "cli": "python -m guzzionboard maxxecu-save",
+                "api": "POST /api/tools/maxxecu-save",
+                "doc": "docs/MAXXECU_SAVE_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; refuses encrypted .maxxecu-encrypted-save files and .MaxxECU-Zip-log archives. 4D tables stay read-only.",
+            },
+            {
+                "id": "tunerstudio-msq",
+                "kind": "aftermarket",
+                "label": "TunerStudio XML (.msq — MicroSquirt / MegaSquirt / Speeduino / rusEFI)",
+                "format": "TunerStudio <msq> XML tune file (optional matching .ini)",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard tunerstudio-msq",
+                "api": "POST /api/tools/tunerstudio-msq",
+                "doc": "docs/TUNERSTUDIO_MSQ_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; span-preserving edits keep pins, trigger geometry, luaScript, checksums, and emissions toggles read-only.",
+            },
+            {
+                "id": "vesc-xml",
+                "kind": "aftermarket",
+                "label": "VESC Tool XML (MCConfiguration / APPConfiguration)",
+                "format": "VESC Tool motor/app XML configuration export",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard vesc-xml",
+                "api": "POST /api/tools/vesc-xml",
+                "doc": "docs/VESC_XML_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; enforces vescinterface.cpp safety invariants and keeps motor-ID/commutation/kill-switch params read-only.",
+            },
+            {
+                "id": "votol-ini",
+                "kind": "aftermarket",
+                "label": "VOTOL EM-series parameter backup (.ini)",
+                "format": "119-line signed int8 VOTOL / SiAECOSYS EM-series .ini backup",
+                "checksum_family": None,
+                "checksum_status": "none-in-file",
+                "cli": "python -m guzzionboard votol-ini",
+                "api": "POST /api/tools/votol-ini",
+                "doc": "docs/VOTOL_EM_INI_OFFLINE.md",
+                "flash_supported": False,
+                "hardware_tested": False,
+                "caveat": "Offline only; 55 of 77 fields editable, 16 GPIO ports kept read-only, optional factory_path baseline clamp.",
             },
         ],
         "note": (

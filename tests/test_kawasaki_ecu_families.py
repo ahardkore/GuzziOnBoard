@@ -156,7 +156,8 @@ def test_readiness_carries_the_census_beside_the_profile_list():
     row = tune_readiness.make_readiness("Kawasaki")
     coverage = row["ecu_families"]
     assert coverage is not None and coverage["recorded"] is True
-    assert coverage["family_count"] == 6
+    assert coverage["family_count"] == 7
+    assert any(f["id"] == "denso_68hc916_zx12r" for f in coverage["families"])
     assert coverage["with_readable_dump"] == 1, (
         "one family has a public dump layout; the rest must not be counted")
     supported = [f for f in coverage["families"] if f["definitions_can_be_authored"]]
@@ -182,7 +183,7 @@ def test_the_report_stays_json_serialisable_with_the_census_attached():
     payload = tune_readiness.readiness_report()
     json.dumps(payload)
     kawasaki = next(m for m in payload["makes"] if m["make"] == "Kawasaki")
-    assert kawasaki["ecu_families"]["family_count"] == 6
+    assert kawasaki["ecu_families"]["family_count"] == 7
 
 
 def test_a_calibration_lead_is_not_a_second_placement(census, kawasaki_models):

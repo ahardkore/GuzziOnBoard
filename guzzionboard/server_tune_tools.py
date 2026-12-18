@@ -1092,3 +1092,566 @@ class OfflineTuneToolsMixin:
             return 200, wtt.export_walbro_xdf(_arg(body, "path"), title=title)
         except (ValueError, OSError) as exc:
             return 400, {"error": str(exc)}
+
+    def post_tools_yamaha_rl78(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Strictly read-only Yamaha RL78/F13 R5F10PLH slice inspector & XDF export."""
+        from . import yamaha_rl78_tune as yrt
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "verify": {"action", "path"},
+            "inspect": {"action", "path", "map"},
+            "export-xdf": {"action", "path", "title", "install_to_user_xdfs"},
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: verify, inspect, export-xdf (read-only)"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "verify":
+                return 200, yrt.verify_yamaha_rl78_file(_arg(body, "path"))
+            if action == "inspect":
+                return 200, yrt.inspect_yamaha_rl78_file(_arg(body, "path"), table_name=body.get("map"))
+            return 200, yrt.export_yamaha_rl78_xdf(
+                _arg(body, "path"),
+                title=body.get("title"),
+                install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_romraider_xml(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Read-only RomRaider / EcuFlash XML inspector, ROM matcher, and XDF converter."""
+        from . import romraider_xml as rr
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "inspect": {"action", "path", "xmlid", "search", "limit"},
+            "identify": {"action", "path", "image_path"},
+            "export-xdf": {"action", "path", "xmlid", "title", "install_to_user_xdfs"},
+            "from-xdf": {
+                "action", "path", "xmlid", "make", "model", "memmodel",
+                "filesize", "internalidaddress", "internalidstring",
+            },
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: inspect, identify, export-xdf, from-xdf"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                limit = body.get("limit", 200)
+                return 200, rr.inspect_romraider_file(
+                    _arg(body, "path"),
+                    xmlid=body.get("xmlid"),
+                    search=body.get("search"),
+                    limit=limit,
+                )
+            if action == "identify":
+                return 200, rr.identify_romraider_image(_arg(body, "path"), _arg(body, "image_path"))
+            if action == "from-xdf":
+                return 200, rr.export_xdf_to_romraider_xml(
+                    _arg(body, "path"),
+                    xmlid=body.get("xmlid"),
+                    make=body.get("make"),
+                    model=body.get("model"),
+                    memmodel=body.get("memmodel"),
+                    filesize=body.get("filesize"),
+                    internalidaddress=body.get("internalidaddress"),
+                    internalidstring=body.get("internalidstring"),
+                )
+            return 200, rr.export_romraider_xdf(
+                _arg(body, "path"),
+                xmlid=body.get("xmlid"),
+                title=body.get("title"),
+                install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_hex_image(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Intel HEX / Motorola S-Record <-> flat binary inspect, convert, and diff."""
+        from . import hex_image as hi
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "inspect": {"action", "path"},
+            "to-bin": {"action", "path", "base_address", "size", "fill_byte"},
+            "from-bin": {"action", "path", "format", "base_address", "bytes_per_line", "skip_fill"},
+            "diff": {"action", "path", "other_path", "base_address", "fill_byte", "limit"},
+            "slice": {"action", "path", "start", "end", "length", "base_address", "fill_byte"},
+            "merge": {
+                "action", "inputs", "path", "other_path", "other_base_address",
+                "base_address", "fill_byte", "format", "output_format",
+                "allow_overlap", "bytes_per_line", "skip_fill",
+            },
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: inspect, to-bin, from-bin, diff, slice, merge"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, hi.inspect_hex_file(_arg(body, "path"))
+            if action == "to-bin":
+                return 200, hi.convert_hex_to_bin(
+                    _arg(body, "path"),
+                    base_address=body.get("base_address"),
+                    size=body.get("size"),
+                    fill_byte=body.get("fill_byte", 0xFF),
+                )
+            if action == "from-bin":
+                return 200, hi.convert_bin_to_hex(
+                    _arg(body, "path"),
+                    fmt=body.get("format", "ihex"),
+                    base_address=body.get("base_address", 0),
+                    bytes_per_line=body.get("bytes_per_line", 16),
+                    skip_fill=body.get("skip_fill"),
+                )
+            if action == "slice":
+                raw_start = body.get("start")
+                start_val: int | str = 0 if raw_start is None else raw_start
+                return 200, hi.slice_hex_image(
+                    _arg(body, "path"),
+                    start=start_val,
+                    end=body.get("end"),
+                    length=body.get("length"),
+                    base_address=body.get("base_address"),
+                    fill_byte=body.get("fill_byte", 0xFF),
+                )
+            if action == "merge":
+                inputs = body.get("inputs")
+                if inputs is None:
+                    p1 = _arg(body, "path")
+                    p2 = _arg(body, "other_path")
+                    inputs = [
+                        {"path": p1, "base_address": body.get("base_address")},
+                        {"path": p2, "base_address": body.get("other_base_address")},
+                    ]
+                return 200, hi.merge_hex_images(
+                    inputs,
+                    fill_byte=body.get("fill_byte", 0xFF),
+                    output_format=str(body.get("output_format") or body.get("format") or "bin"),
+                    base_address=body.get("base_address") if body.get("inputs") is not None else None,
+                    allow_overlap=bool(body.get("allow_overlap", False)),
+                    bytes_per_line=body.get("bytes_per_line", 16),
+                    skip_fill=body.get("skip_fill"),
+                )
+            return 200, hi.diff_hex_images(
+                _arg(body, "path"),
+                _arg(body, "other_path"),
+                base_address=body.get("base_address"),
+                fill_byte=body.get("fill_byte", 0xFF),
+                limit=body.get("limit", 200),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_asam_a2l(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """ASAM MCD-2 MC (ASAP2 .a2l) inspector and TunerPro 1.60 XDF exporter."""
+        from . import asam_a2l as a2l
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "inspect": {"action", "path", "search", "group", "limit"},
+            "export-xdf": {
+                "action", "path", "image_path", "base_offset", "search", "group",
+                "title", "limit", "install_to_user_xdfs",
+            },
+            "from-xdf": {"action", "path", "project", "module", "base_offset"},
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: inspect, export-xdf, from-xdf"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, a2l.inspect_a2l_file(
+                    _arg(body, "path"),
+                    search=body.get("search"),
+                    group=body.get("group"),
+                    limit=body.get("limit", 200),
+                )
+            if action == "from-xdf":
+                return 200, a2l.export_xdf_to_a2l(
+                    _arg(body, "path"),
+                    project=body.get("project"),
+                    module=body.get("module"),
+                    base_offset=body.get("base_offset", 0),
+                )
+            return 200, a2l.export_a2l_xdf(
+                _arg(body, "path"),
+                base_offset=body.get("base_offset", 0),
+                search=body.get("search"),
+                group=body.get("group"),
+                title=body.get("title"),
+                limit=body.get("limit", 2000),
+                image_path=body.get("image_path") or None,
+                install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_denso_draft(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Denso SuperH/M32R descriptor-table scanner, pair diff, and draft XDF exporter."""
+        from . import denso_draft_tune as ddt
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "scan": {"action", "path", "position", "limit"},
+            "scan-inline": {
+                "action", "path", "start", "end", "byteorder", "min_axis", "max_axis",
+                "require_ordered", "require_aligned_pointers", "limit",
+                "export_xdf", "profile", "family", "provenance", "title",
+                "max_tables", "install_to_user_xdfs",
+            },
+            "compare": {"action", "path", "other_path", "position"},
+            "sites": {"action", "path", "other_path", "position", "gap"},
+            "export-xdf": {
+                "action", "path", "profile", "family", "provenance", "title",
+                "position", "max_tables", "install_to_user_xdfs",
+            },
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: scan, scan-inline, compare, sites, export-xdf"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "scan":
+                return 200, ddt.scan_denso_file(
+                    _arg(body, "path"),
+                    position=body.get("position"),
+                    limit=body.get("limit", 500),
+                )
+            if action == "scan-inline":
+                return 200, ddt.scan_denso_inline(
+                    _arg(body, "path"),
+                    start=body.get("start", 0),
+                    end=body.get("end"),
+                    byteorder=str(body.get("byteorder") or "little"),
+                    min_axis=body.get("min_axis", 2),
+                    max_axis=body.get("max_axis", 64),
+                    require_ordered=body.get("require_ordered", True),
+                    require_aligned_pointers=body.get("require_aligned_pointers", True),
+                    limit=body.get("limit", 500),
+                    export_xdf=body.get("export_xdf", False),
+                    profile=body.get("profile", "denso_rh850_inline_unidentified"),
+                    family=body.get("family", "Denso RH850 inline (draft)"),
+                    provenance=body.get(
+                        "provenance",
+                        "Local user-supplied dump inline descriptor scan (unreviewed, unnamed)",
+                    ),
+                    title=body.get("title"),
+                    max_tables=body.get("max_tables", 512),
+                    install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+                )
+            if action == "compare":
+                return 200, ddt.compare_denso_files(
+                    _arg(body, "path"),
+                    _arg(body, "other_path"),
+                    position=body.get("position"),
+                )
+            if action == "sites":
+                return 200, ddt.describe_denso_sites(
+                    _arg(body, "path"),
+                    _arg(body, "other_path"),
+                    position=body.get("position"),
+                    gap=body.get("gap", 4),
+                )
+            return 200, ddt.export_denso_draft_xdf(
+                _arg(body, "path"),
+                profile=body.get("profile", "denso_draft_unidentified"),
+                family=body.get("family", "Denso SuperH/M32R (draft)"),
+                provenance=body.get(
+                    "provenance",
+                    "Local user-supplied dump descriptor scan (unreviewed, unnamed)",
+                ),
+                title=body.get("title"),
+                position=body.get("position"),
+                max_tables=body.get("max_tables", 512),
+                install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_winols_csv(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """WinOLS map-list CSV ↔ TunerPro 1.60 XDF inspection and conversion."""
+        from . import winols_csv as wc
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "inspect": {"action", "path", "search", "folder"},
+            "to-xdf": {
+                "action", "path", "base_offset", "search", "folder", "title",
+                "max_items", "install_to_user_xdfs", "tag",
+            },
+            "from-xdf": {"action", "path", "tag"},
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: inspect, to-xdf, from-xdf"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "inspect":
+                return 200, wc.inspect_winols_csv(
+                    _arg(body, "path"),
+                    search=body.get("search"),
+                    folder=body.get("folder"),
+                )
+            if action == "to-xdf":
+                if not isinstance(body.get("install_to_user_xdfs", False), bool):
+                    return 400, {"error": "install_to_user_xdfs must be a boolean"}
+                return 200, wc.export_winols_csv_to_xdf(
+                    _arg(body, "path"),
+                    base_offset=body.get("base_offset", 0),
+                    search=body.get("search"),
+                    folder=body.get("folder"),
+                    title=body.get("title"),
+                    max_items=body.get("max_items", 2000),
+                    install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+                    tag=str(body.get("tag") or "winols-csv"),
+                )
+            return 200, wc.export_xdf_to_winols_csv(
+                _arg(body, "path"),
+                tag=str(body.get("tag") or "xdf-export"),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_xdf_tools(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Local XDF audit, decrypt, diff, byte-exact relocator, and SUM1.0 verify."""
+        from . import xdf_tools as xt
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "audit": {"action", "path", "image_path", "address_base"},
+            "decrypt-inspect": {"action", "path"},
+            "decrypt": {"action", "path", "password", "install_to_user_xdfs", "tag"},
+            "diff": {"action", "path", "other_path", "limit"},
+            "merge": {"action", "path", "other_path", "on_conflict", "title", "install_to_user_xdfs", "tag"},
+            "relocate": {
+                "action", "path", "source_image_path", "target_image_path",
+                "source_base", "target_base", "min_bytes", "min_distinct_bytes",
+                "max_hits", "export_xdf", "install_to_user_xdfs", "tag",
+            },
+            "verify-sum10": {
+                "action", "image_path", "path", "data_start", "data_end",
+                "store_address", "data_size_bits", "store_size_bits",
+                "little_endian", "mode",
+            },
+            "export-values": {
+                "action", "path", "image_path", "address_base",
+                "table", "include_constants", "tag",
+            },
+            "diff-images": {
+                "action", "path", "source_image_path", "target_image_path", "address_base",
+            },
+            "verify-checksums": {
+                "action", "path", "image_path", "little_endian", "data_size_bits", "address_base",
+            },
+            "repair-checksums": {
+                "action", "path", "image_path", "little_endian", "data_size_bits",
+                "address_base", "dry_run", "expected_image_sha256", "confirm", "tag",
+            },
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: audit, decrypt-inspect, decrypt, diff, merge, relocate, verify-sum10, export-values, diff-images, verify-checksums, repair-checksums"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "audit":
+                return 200, xt.audit_xdf_file(
+                    _arg(body, "path"),
+                    image_path=body.get("image_path") or None,
+                    address_base=body.get("address_base", 0),
+                )
+            if action == "decrypt-inspect":
+                return 200, xt.inspect_xdf_encryption(_arg(body, "path"))
+            if action == "decrypt":
+                if not isinstance(body.get("install_to_user_xdfs", False), bool):
+                    return 400, {"error": "install_to_user_xdfs must be a boolean"}
+                return 200, xt.decrypt_xdf_file(
+                    _arg(body, "path"),
+                    password=body.get("password"),
+                    install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+                    tag=str(body.get("tag") or "decrypted"),
+                )
+            if action == "merge":
+                if not isinstance(body.get("install_to_user_xdfs", False), bool):
+                    return 400, {"error": "install_to_user_xdfs must be a boolean"}
+                return 200, xt.merge_xdf_files(
+                    _arg(body, "path"),
+                    _arg(body, "other_path"),
+                    on_conflict=str(body.get("on_conflict") or "skip"),
+                    title=(str(body["title"]) if body.get("title") is not None else None),
+                    install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+                    tag=str(body.get("tag") or "merged"),
+                )
+            if action == "diff":
+                return 200, xt.diff_xdf_files(
+                    _arg(body, "path"),
+                    _arg(body, "other_path"),
+                    limit=int(body.get("limit", 500)),
+                )
+            if action == "relocate":
+                for bkey in ("export_xdf", "install_to_user_xdfs"):
+                    if not isinstance(body.get(bkey, False), bool):
+                        return 400, {"error": f"{bkey} must be a boolean"}
+                return 200, xt.relocate_xdf_tables(
+                    _arg(body, "path"),
+                    _arg(body, "source_image_path"),
+                    _arg(body, "target_image_path"),
+                    source_base=body.get("source_base", 0),
+                    target_base=body.get("target_base", 0),
+                    min_bytes=int(body.get("min_bytes", 16)),
+                    min_distinct_bytes=int(body.get("min_distinct_bytes", 4)),
+                    max_hits=int(body.get("max_hits", 10)),
+                    export_xdf=body.get("export_xdf", False),
+                    install_to_user_xdfs=body.get("install_to_user_xdfs", False),
+                    tag=str(body.get("tag") or "relocated"),
+                )
+            if action == "export-values":
+                return 200, xt.export_xdf_values_csv(
+                    _arg(body, "path"),
+                    _arg(body, "image_path"),
+                    address_base=body.get("address_base", 0),
+                    table=body.get("table") or None,
+                    include_constants=bool(body.get("include_constants", True)),
+                    tag=str(body.get("tag") or "values"),
+                )
+            if action == "diff-images":
+                return 200, xt.diff_xdf_images(
+                    _arg(body, "path"),
+                    _arg(body, "source_image_path"),
+                    _arg(body, "target_image_path"),
+                    address_base=body.get("address_base"),
+                )
+            if action == "verify-checksums":
+                return 200, xt.verify_xdf_checksums(
+                    _arg(body, "path"),
+                    _arg(body, "image_path"),
+                    little_endian=body.get("little_endian"),
+                    data_size_bits=body.get("data_size_bits"),
+                    address_base=body.get("address_base", 0),
+                )
+            if action == "repair-checksums":
+                return 200, xt.repair_xdf_checksums(
+                    _arg(body, "path"),
+                    _arg(body, "image_path"),
+                    little_endian=body.get("little_endian"),
+                    data_size_bits=body.get("data_size_bits"),
+                    address_base=body.get("address_base", 0),
+                    dry_run=body.get("dry_run", False),
+                    expected_image_sha256=body.get("expected_image_sha256"),
+                    confirm=body.get("confirm"),
+                    tag=str(body.get("tag") or "repaired"),
+                )
+            img = body.get("image_path") or body.get("path")
+            if not img:
+                return 400, {"error": "image_path is required for verify-sum10"}
+            return 200, xt.verify_xdf_sum10(
+                str(img),
+                data_start=_arg(body, "data_start"),
+                data_end=_arg(body, "data_end"),
+                store_address=_arg(body, "store_address"),
+                data_size_bits=int(body.get("data_size_bits", 16)),
+                store_size_bits=int(body.get("store_size_bits", 16)),
+                little_endian=bool(body.get("little_endian", False)),
+                mode=str(body.get("mode") or "sum"),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_bin_patch(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """Create, inspect, preview-apply, and apply gob-json/IPS/IPS32 binary patches."""
+        from . import bin_patch as bp
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "create": {"action", "path", "other_path", "format", "note", "tag"},
+            "inspect": {"action", "patch_path", "path", "patch_index", "patch_name"},
+            "preview-apply": {"action", "path", "patch_path", "other_path", "reverse", "patch_index", "patch_name"},
+            "apply": {
+                "action", "path", "patch_path", "other_path", "reverse",
+                "patch_index", "patch_name",
+                "expected_source_sha256", "expected_output_sha256", "confirm", "tag",
+            },
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: create, inspect, preview-apply, apply"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "create":
+                return 200, bp.create_bin_patch(
+                    _arg(body, "path"),
+                    _arg(body, "other_path"),
+                    fmt=str(body.get("format") or "gob-json"),
+                    note=str(body.get("note") or ""),
+                    tag=str(body.get("tag") or "patch"),
+                )
+            if action == "inspect":
+                pp = body.get("patch_path") or body.get("path")
+                if not pp:
+                    return 400, {"error": "patch_path is required for inspect"}
+                return 200, bp.inspect_bin_patch(
+                    str(pp),
+                    patch_index=body.get("patch_index"),
+                    patch_name=body.get("patch_name"),
+                )
+            if not isinstance(body.get("reverse", False), bool):
+                return 400, {"error": "reverse must be a boolean"}
+            pp = body.get("patch_path") or body.get("other_path")
+            if not pp:
+                return 400, {"error": "patch_path is required"}
+            if action == "preview-apply":
+                return 200, bp.preview_apply_bin_patch(
+                    _arg(body, "path"),
+                    str(pp),
+                    reverse=body.get("reverse", False),
+                    patch_index=body.get("patch_index"),
+                    patch_name=body.get("patch_name"),
+                )
+            return 200, bp.apply_bin_patch(
+                _arg(body, "path"),
+                str(pp),
+                expected_source_sha256=body.get("expected_source_sha256"),
+                expected_output_sha256=body.get("expected_output_sha256"),
+                confirm=body.get("confirm"),
+                reverse=body.get("reverse", False),
+                patch_index=body.get("patch_index"),
+                patch_name=body.get("patch_name"),
+                tag=str(body.get("tag") or "patched"),
+            )
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+
+    def post_tools_offline_editors(self, body: dict[str, Any]) -> tuple[int, Any]:
+        """List unified offline tune editors or auto-detect a local file's editor."""
+        from . import offline_editors as oe
+
+        action = body.get("action")
+        allowed_by_action: dict[str, set[str]] = {
+            "list": {"action"},
+            "detect": {"action", "path"},
+        }
+        if not isinstance(action, str) or action not in allowed_by_action:
+            return 400, {"error": "action must be one of: list, detect"}
+        extra = set(body.keys()) - allowed_by_action[action]
+        if extra:
+            return 400, {"error": f"unexpected field(s) for action {action!r}: {sorted(extra)}"}
+        try:
+            if action == "list":
+                return 200, oe.editor_catalog()
+            return 200, oe.detect_offline_editor(_arg(body, "path"))
+        except (ValueError, OSError) as exc:
+            return 400, {"error": str(exc)}
+

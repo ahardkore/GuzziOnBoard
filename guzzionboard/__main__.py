@@ -1631,6 +1631,330 @@ def build_parser() -> argparse.ArgumentParser:
     whex_xdf.add_argument("--title", help="optional XDF definition title")
     whex_xdf.add_argument("--force", action="store_true", help="overwrite existing .bin/.xdf files")
 
+    yrl = commands.add_parser(
+        "yamaha-rl78",
+        help="read-only Yamaha RL78/F13 R5F10PLH 27,648 B slice verify, inspect, or XDF export",
+    )
+    yrl_sub = yrl.add_subparsers(dest="yrl_action", required=True)
+    yrl_ver = yrl_sub.add_parser("verify", help="verify header checksum and duplicated pointer directory")
+    yrl_ver.add_argument("path", help="source local 27,648-byte .bin path")
+    yrl_ins = yrl_sub.add_parser("inspect", help="list all inline tables or dump one table's axes and raw cells")
+    yrl_ins.add_argument("path", help="source local 27,648-byte .bin path")
+    yrl_ins.add_argument("--map", dest="map_name", help="optional table name (e.g. map3d_000, curve2d_000)")
+    yrl_xdf = yrl_sub.add_parser("export-xdf", help="export a read-only-inspection TunerPro 1.60 .xdf")
+    yrl_xdf.add_argument("path", help="source local 27,648-byte .bin path")
+    yrl_xdf.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    yrl_xdf.add_argument("--title", help="optional XDF definition title")
+    yrl_xdf.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/ so Maps & tables lists it")
+    yrl_xdf.add_argument("--force", action="store_true", help="overwrite existing .xdf file")
+
+    rrp = commands.add_parser(
+        "romraider-xml",
+        help="clean-room RomRaider ECU XML inspect, ROM identify, or TunerPro 1.60 XDF export",
+    )
+    rrp_sub = rrp.add_subparsers(dest="rr_action", required=True)
+    rrp_ins = rrp_sub.add_parser("inspect", help="list ROM entries or resolve one xmlid with inheritance")
+    rrp_ins.add_argument("path", help="source local RomRaider .xml path")
+    rrp_ins.add_argument("--xmlid", help="optional ROM xmlid to resolve")
+    rrp_ins.add_argument("--search", help="optional substring filter when listing ROMs")
+    rrp_ins.add_argument("--limit", type=int, default=200, help="maximum rows to return (default 200)")
+    rrp_id = rrp_sub.add_parser("identify", help="match a local ROM binary against internalidaddress entries")
+    rrp_id.add_argument("path", help="source local RomRaider .xml path")
+    rrp_id.add_argument("image_path", help="local ROM .bin path to identify")
+    rrp_xdf = rrp_sub.add_parser("export-xdf", help="convert one ROM from a RomRaider XML into TunerPro 1.60 .xdf")
+    rrp_xdf.add_argument("path", help="source local RomRaider .xml path")
+    rrp_xdf.add_argument("--xmlid", help="ROM xmlid (optional when the XML defines only one ROM)")
+    rrp_xdf.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    rrp_xdf.add_argument("--title", help="optional XDF definition title")
+    rrp_xdf.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/ so Maps & tables lists it")
+    rrp_xdf.add_argument("--force", action="store_true", help="overwrite existing .xdf file")
+    rrp_fx = rrp_sub.add_parser("from-xdf", help="convert a local TunerPro .xdf (plain or encrypted) to RomRaider XML")
+    rrp_fx.add_argument("path", help="source local .xdf path")
+    rrp_fx.add_argument("--xmlid", help="optional ROM xmlid")
+    rrp_fx.add_argument("--make", help="optional make metadata")
+    rrp_fx.add_argument("--model", help="optional model metadata")
+    rrp_fx.add_argument("--memmodel", help="optional RomRaider memmodel (e.g. SH7058; omit to keep per-table endian)")
+    rrp_fx.add_argument("--filesize", help="optional filesize label (e.g. 512KB)")
+    rrp_fx.add_argument("--internalidaddress", help="optional internalidaddress (hex)")
+    rrp_fx.add_argument("--internalidstring", help="optional internalidstring")
+    rrp_fx.add_argument("--out", help="destination .xml path (defaults to research folder)")
+    rrp_fx.add_argument("--force", action="store_true", help="overwrite existing .xml file")
+
+    hip = commands.add_parser(
+        "hex-image",
+        help="Intel HEX / Motorola S-Record <-> flat binary inspect, convert, or diff",
+    )
+    hip_sub = hip.add_subparsers(dest="hi_action", required=True)
+    hip_ins = hip_sub.add_parser("inspect", help="verify record checksums and list address segments")
+    hip_ins.add_argument("path", help="local Intel HEX or Motorola S-Record path")
+    hip_tb = hip_sub.add_parser("to-bin", help="flatten Intel HEX / S-Record into a contiguous .bin")
+    hip_tb.add_argument("path", help="local Intel HEX or Motorola S-Record path")
+    hip_tb.add_argument("--out", help="destination .bin path (defaults to research folder)")
+    hip_tb.add_argument("--base", help="base address (hex or decimal; default: lowest record)")
+    hip_tb.add_argument("--size", help="output window size in bytes (hex or decimal; default: span)")
+    hip_tb.add_argument("--fill", type=lambda s: int(s, 0), default=0xFF, help="gap fill byte (default 0xFF)")
+    hip_tb.add_argument("--force", action="store_true", help="overwrite existing .bin")
+    hip_fb = hip_sub.add_parser("from-bin", help="encode a flat .bin to Intel HEX or Motorola S-Record")
+    hip_fb.add_argument("path", help="local flat .bin path")
+    hip_fb.add_argument("--format", default="ihex", choices=("ihex", "s19", "s28", "s37"), help="output format")
+    hip_fb.add_argument("--out", help="destination output path (defaults to research folder)")
+    hip_fb.add_argument("--base", default="0", help="base address (hex or decimal; default 0)")
+    hip_fb.add_argument("--bytes-per-line", type=int, default=16, help="payload bytes per record (1..64)")
+    hip_fb.add_argument("--skip-fill", type=lambda s: int(s, 0), help="omit records consisting solely of this byte")
+    hip_fb.add_argument("--force", action="store_true", help="overwrite existing file")
+    hip_df = hip_sub.add_parser("diff", help="compare two Intel HEX / S-Record / .bin files by address")
+    hip_df.add_argument("path", help="first file path")
+    hip_df.add_argument("other_path", help="second file path")
+    hip_df.add_argument("--base", help="optional base address override")
+    hip_df.add_argument("--fill", type=lambda s: int(s, 0), default=0xFF, help="gap fill byte (default 0xFF)")
+    hip_df.add_argument("--limit", type=int, default=200, help="max differing bytes listed")
+    hip_sl = hip_sub.add_parser("slice", help="extract a [start, end) or [start, start+length) window to flat .bin")
+    hip_sl.add_argument("path", help="source .bin / HEX / S-Record path")
+    hip_sl.add_argument("--start", required=True, help="start address (hex/dec)")
+    hip_sl.add_argument("--end", help="exclusive end address (hex/dec)")
+    hip_sl.add_argument("--length", help="slice length in bytes (hex/dec)")
+    hip_sl.add_argument("--base", help="optional base address override")
+    hip_sl.add_argument("--fill", type=lambda s: int(s, 0), default=0xFF, help="gap fill byte (default 0xFF)")
+    hip_sl.add_argument("--out", help="destination .bin path (defaults to research folder)")
+    hip_sl.add_argument("--force", action="store_true", help="overwrite existing file")
+    hip_mg = hip_sub.add_parser("merge", help="merge 2..16 .bin / HEX / S-Record files (path[@base])")
+    hip_mg.add_argument("inputs", nargs="+", help="2..16 input files, optionally suffixed with @0xBASE")
+    hip_mg.add_argument("--format", default="bin", choices=["bin", "ihex", "s19", "s28", "s37"])
+    hip_mg.add_argument("--base", help="optional output base address (<= lowest input address)")
+    hip_mg.add_argument("--fill", type=lambda s: int(s, 0), default=0xFF, help="gap fill byte (default 0xFF)")
+    hip_mg.add_argument("--allow-overlap", action="store_true", help="allow later inputs to overwrite differing bytes")
+    hip_mg.add_argument("--bytes-per-line", type=int, default=16, help="payload bytes per record (1..64)")
+    hip_mg.add_argument("--skip-fill", type=lambda s: int(s, 0), help="omit all-fill records when writing HEX/SREC")
+    hip_mg.add_argument("--out", help="destination file path (defaults to research folder)")
+    hip_mg.add_argument("--force", action="store_true", help="overwrite existing file")
+
+    a2p = commands.add_parser(
+        "asam-a2l",
+        help="clean-room ASAM MCD-2 MC (ASAP2 .a2l) inspect or TunerPro 1.60 XDF export",
+    )
+    a2p_sub = a2p.add_subparsers(dest="a2l_action", required=True)
+    a2p_ins = a2p_sub.add_parser("inspect", help="summarise segments, groups, and CHARACTERISTIC entries")
+    a2p_ins.add_argument("path", help="local .a2l path")
+    a2p_ins.add_argument("--search", help="optional substring filter")
+    a2p_ins.add_argument("--group", help="optional GROUP/FUNCTION filter")
+    a2p_ins.add_argument("--limit", type=int, default=200, help="max rows returned")
+    a2p_xdf = a2p_sub.add_parser("export-xdf", help="convert A2L VALUE/VAL_BLK/CURVE/MAP items to .xdf")
+    a2p_xdf.add_argument("path", help="local .a2l path")
+    a2p_xdf.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    a2p_xdf.add_argument("--base-offset", default="0", help="ECU base address subtracted from item addresses (hex/dec)")
+    a2p_xdf.add_argument("--image", help="optional paired flat .bin image to resolve dynamic NO_AXIS_PTS_X/Y counts")
+    a2p_xdf.add_argument("--search", help="optional substring filter")
+    a2p_xdf.add_argument("--group", help="optional GROUP/FUNCTION filter")
+    a2p_xdf.add_argument("--title", help="optional XDF definition title")
+    a2p_xdf.add_argument("--limit", type=int, default=2000, help="max items exported")
+    a2p_xdf.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/")
+    a2p_xdf.add_argument("--force", action="store_true", help="overwrite existing .xdf")
+    a2p_fx = a2p_sub.add_parser("from-xdf", help="export a TunerPro .xdf to ASAM MCD-2 MC 1.51 .a2l")
+    a2p_fx.add_argument("path", help="local .xdf path (plain or encrypted)")
+    a2p_fx.add_argument("--out", help="destination .a2l path (defaults to research folder)")
+    a2p_fx.add_argument("--project", help="optional A2L PROJECT identifier")
+    a2p_fx.add_argument("--module", help="optional A2L MODULE identifier")
+    a2p_fx.add_argument("--base-offset", default="0", help="ECU base address added to XDF addresses (hex/dec)")
+    a2p_fx.add_argument("--force", action="store_true", help="overwrite existing .a2l")
+
+    ddp = commands.add_parser(
+        "denso-draft",
+        help="Denso SuperH/M32R descriptor-table scan, stock/edited compare, or draft XDF export",
+    )
+    ddp_sub = ddp.add_subparsers(dest="dd_action", required=True)
+    ddp_sc = ddp_sub.add_parser("scan", help="locate the descriptor table and list discovered table shapes")
+    ddp_sc.add_argument("path", help="local flat Denso .bin path")
+    ddp_sc.add_argument("--position", help="optional explicit descriptor table offset (hex/dec)")
+    ddp_sc.add_argument("--limit", type=int, default=500, help="max entries listed")
+    ddp_cp = ddp_sub.add_parser("compare", help="diff two equal-size Denso dumps against descriptor spans")
+    ddp_cp.add_argument("path", help="stock .bin path")
+    ddp_cp.add_argument("other_path", help="edited .bin path")
+    ddp_cp.add_argument("--position", help="optional explicit descriptor table offset (hex/dec)")
+    ddp_st = ddp_sub.add_parser("sites", help="group changed bytes between two Denso dumps into classified sites")
+    ddp_st.add_argument("path", help="stock .bin path")
+    ddp_st.add_argument("other_path", help="edited .bin path")
+    ddp_st.add_argument("--position", help="optional explicit descriptor table offset (hex/dec)")
+    ddp_st.add_argument("--gap", type=int, default=4, help="merge changed runs separated by <= gap bytes (0..256)")
+    ddp_xdf = ddp_sub.add_parser("export-xdf", help="emit an unreviewed shape-and-address draft .xdf")
+    ddp_xdf.add_argument("path", help="local flat Denso .bin path")
+    ddp_xdf.add_argument("--profile", default="denso_draft_unidentified", help="profile label")
+    ddp_xdf.add_argument("--family", default="Denso SuperH/M32R (draft)", help="ECU family label")
+    ddp_xdf.add_argument("--provenance", default="Local user-supplied dump descriptor scan (unreviewed, unnamed)", help="provenance string")
+    ddp_xdf.add_argument("--title", help="optional XDF title")
+    ddp_xdf.add_argument("--position", help="optional explicit descriptor table offset (hex/dec)")
+    ddp_xdf.add_argument("--max-tables", type=int, default=512, help="max tables to emit (1..512)")
+    ddp_xdf.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    ddp_xdf.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/")
+    ddp_xdf.add_argument("--force", action="store_true", help="overwrite existing .xdf")
+    ddp_in = ddp_sub.add_parser("scan-inline", help="scan an image window for interleaved inline descriptors (e.g. Denso RH850)")
+    ddp_in.add_argument("path", help="local flat Denso .bin path")
+    ddp_in.add_argument("--start", default="0", help="inclusive scan start offset (hex/dec, default 0)")
+    ddp_in.add_argument("--end", help="exclusive scan end offset (hex/dec, default file size)")
+    ddp_in.add_argument("--byteorder", default="little", choices=["little", "big"], help="descriptor byte order (default little)")
+    ddp_in.add_argument("--min-axis", type=int, default=2, help="minimum axis length (default 2)")
+    ddp_in.add_argument("--max-axis", type=int, default=64, help="maximum axis length (default 64)")
+    ddp_in.add_argument("--allow-unordered", action="store_true", help="include candidates with non-monotonic axes")
+    ddp_in.add_argument("--allow-unaligned", action="store_true", help="allow unaligned 16-bit pointers")
+    ddp_in.add_argument("--limit", type=int, default=500, help="max entries listed")
+    ddp_in.add_argument("--export-xdf", action="store_true", help="emit an unreviewed draft .xdf from inline candidates")
+    ddp_in.add_argument("--profile", default="denso_rh850_inline_unidentified")
+    ddp_in.add_argument("--family", default="Denso RH850 inline (draft)")
+    ddp_in.add_argument("--provenance", default="Local user-supplied dump inline descriptor scan (unreviewed, unnamed)")
+    ddp_in.add_argument("--title", help="optional draft XDF title")
+    ddp_in.add_argument("--max-tables", type=int, default=512)
+    ddp_in.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    ddp_in.add_argument("--install-to-user-xdfs", action="store_true")
+    ddp_in.add_argument("--force", action="store_true")
+
+    wcp = commands.add_parser(
+        "winols-csv",
+        help="WinOLS semicolon map-list CSV <-> TunerPro 1.60 XDF inspection and conversion",
+    )
+    wcp_sub = wcp.add_subparsers(dest="wc_action", required=True)
+    wcp_in = wcp_sub.add_parser("inspect", help="inspect a local WinOLS map-list CSV")
+    wcp_in.add_argument("path", help="local .csv path")
+    wcp_in.add_argument("--search", help="optional substring filter")
+    wcp_in.add_argument("--folder", help="optional exact FolderName filter")
+    wcp_xdf = wcp_sub.add_parser("to-xdf", help="convert a WinOLS map-list CSV to draft TunerPro 1.60 .xdf")
+    wcp_xdf.add_argument("path", help="local .csv path")
+    wcp_xdf.add_argument("--base-offset", default="0", help="ECU base address subtracted from addresses (hex/dec)")
+    wcp_xdf.add_argument("--search", help="optional substring filter")
+    wcp_xdf.add_argument("--folder", help="optional FolderName filter")
+    wcp_xdf.add_argument("--title", help="optional XDF title")
+    wcp_xdf.add_argument("--max-items", type=int, default=2000, help="max items exported")
+    wcp_xdf.add_argument("--out", help="destination .xdf path")
+    wcp_xdf.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/")
+    wcp_xdf.add_argument("--force", action="store_true", help="overwrite existing .xdf")
+    wcp_csv = wcp_sub.add_parser("from-xdf", help="export a local TunerPro .xdf to WinOLS map-list CSV")
+    wcp_csv.add_argument("path", help="local .xdf path")
+    wcp_csv.add_argument("--out", help="destination .csv path")
+    wcp_csv.add_argument("--force", action="store_true", help="overwrite existing .csv")
+
+    xtp = commands.add_parser(
+        "xdf-tools",
+        help="local XDF audit, decrypt, structural diff, byte-exact relocator, and SUM1.0 verify",
+    )
+    xtp_sub = xtp.add_subparsers(dest="xt_action", required=True)
+    xtp_au = xtp_sub.add_parser("audit", help="audit a local .xdf (optionally against a binary image)")
+    xtp_au.add_argument("path", help="local .xdf path")
+    xtp_au.add_argument("--image", help="optional .bin image path")
+    xtp_au.add_argument("--address-base", default="0", help="base offset when checking against image (hex/dec)")
+    xtp_di = xtp_sub.add_parser("decrypt-inspect", help="check whether a local .xdf is plain XML or encrypted")
+    xtp_di.add_argument("path", help="local .xdf path")
+    xtp_de = xtp_sub.add_parser("decrypt", help="decrypt an encrypted .xdf into a new file")
+    xtp_de.add_argument("path", help="local encrypted .xdf path")
+    xtp_de.add_argument("--password", help="optional custom password (defaults to built-in public seed)")
+    xtp_de.add_argument("--out", help="destination .xdf path")
+    xtp_de.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/")
+    xtp_de.add_argument("--force", action="store_true", help="overwrite existing .xdf")
+    xtp_df = xtp_sub.add_parser("diff", help="structurally diff two local .xdf files")
+    xtp_df.add_argument("path", help="left .xdf path")
+    xtp_df.add_argument("other_path", help="right .xdf path")
+    xtp_df.add_argument("--limit", type=int, default=500, help="max items listed per category")
+    xtp_rl = xtp_sub.add_parser("relocate", help="relocate unique byte-exact XDF tables to another ROM image")
+    xtp_rl.add_argument("path", help="source .xdf path")
+    xtp_rl.add_argument("source_image", help="source .bin image matching the XDF")
+    xtp_rl.add_argument("target_image", help="target .bin image to search")
+    xtp_rl.add_argument("--source-base", default="0", help="source base offset (hex/dec)")
+    xtp_rl.add_argument("--target-base", default="0", help="target base offset (hex/dec)")
+    xtp_rl.add_argument("--min-bytes", type=int, default=16, help="minimum table payload bytes (4..4096)")
+    xtp_rl.add_argument("--min-distinct-bytes", type=int, default=4, help="minimum distinct byte values (1..256)")
+    xtp_rl.add_argument("--export-xdf", action="store_true", help="emit review-only draft .xdf of unique hits")
+    xtp_rl.add_argument("--out", help="destination .xdf path")
+    xtp_rl.add_argument("--install-to-user-xdfs", action="store_true", help="write into ~/.guzzionboard/xdfs/")
+    xtp_rl.add_argument("--force", action="store_true", help="overwrite existing .xdf")
+    xtp_sm = xtp_sub.add_parser("verify-sum10", help="verify TunerPro SUM1.0 / TWOSCOMP1.0 / ONESCOMP1.0 range")
+    xtp_sm.add_argument("image", help="local .bin image path")
+    xtp_sm.add_argument("--data-start", required=True, help="inclusive start offset (hex/dec)")
+    xtp_sm.add_argument("--data-end", required=True, help="inclusive end offset (hex/dec)")
+    xtp_sm.add_argument("--store-address", required=True, help="stored checksum offset (hex/dec)")
+    xtp_sm.add_argument("--data-size-bits", type=int, default=16)
+    xtp_sm.add_argument("--store-size-bits", type=int, default=16)
+    xtp_sm.add_argument("--little-endian", action="store_true")
+    xtp_sm.add_argument("--mode", default="sum", choices=["sum", "twos", "ones"])
+    xtp_ev = xtp_sub.add_parser("export-values", help="render calibrated table and constant values for .xdf + .bin to CSV")
+    xtp_ev.add_argument("path", help="local .xdf path (plain or encrypted)")
+    xtp_ev.add_argument("image", help="local .bin image path")
+    xtp_ev.add_argument("--address-base", default="0", help="optional image base offset (hex/dec)")
+    xtp_ev.add_argument("--table", help="optional single table title or id to export as a plain 2D grid")
+    xtp_ev.add_argument("--no-constants", action="store_true", help="omit the constants section in multi-table CSV")
+    xtp_ev.add_argument("--tag", default="values", help="filename tag for default research output")
+    xtp_ev.add_argument("--out", help="destination .csv path (defaults to research folder)")
+    xtp_ev.add_argument("--force", action="store_true", help="overwrite existing .csv file")
+    xtp_di = xtp_sub.add_parser("diff-images", help="compare two equal-size .bin images through a local .xdf")
+    xtp_di.add_argument("path", help="local .xdf path (plain or encrypted)")
+    xtp_di.add_argument("source_image", help="stock/before .bin path")
+    xtp_di.add_argument("target_image", help="edited/after .bin path")
+    xtp_di.add_argument("--address-base", help="optional image base offset override (hex/dec)")
+    xtp_vc = xtp_sub.add_parser("verify-checksums", help="verify declared <XDFCHECKSUM>/<REGION> entries against a .bin")
+    xtp_vc.add_argument("path", help="local .xdf path (plain or encrypted)")
+    xtp_vc.add_argument("image", help="local .bin image path")
+    xtp_vc.add_argument("--endian", choices=["little", "big"], help="explicit byte order (never guessed from XDF)")
+    xtp_vc.add_argument("--data-size-bits", type=int, choices=[8, 16, 32], help="override element width when omitted by <REGION>")
+    xtp_vc.add_argument("--address-base", default="0", help="optional image base offset (hex/dec)")
+    xtp_mg = xtp_sub.add_parser("merge", help="merge an overlay .xdf into a base .xdf without overwriting either input")
+    xtp_mg.add_argument("path", help="base local .xdf path (plain or encrypted)")
+    xtp_mg.add_argument("other_path", help="overlay local .xdf path (plain or encrypted)")
+    xtp_mg.add_argument("--on-conflict", default="skip", choices=["skip", "replace", "rename", "error"])
+    xtp_mg.add_argument("--title", help="optional merged <deftitle>")
+    xtp_mg.add_argument("--install", action="store_true", help="install merged XDF into user library")
+    xtp_mg.add_argument("--out", help="destination .xdf path (defaults to research folder)")
+    xtp_mg.add_argument("--force", action="store_true", help="overwrite existing output")
+    xtp_rc = xtp_sub.add_parser("repair-checksums", help="recalculate disjoint stock SUM1.0/TWOSCOMP1.0/ONESCOMP1.0 <XDFCHECKSUM> regions")
+    xtp_rc.add_argument("path", help="local .xdf path (plain or encrypted)")
+    xtp_rc.add_argument("image", help="local .bin image path")
+    xtp_rc.add_argument("--endian", required=True, choices=["little", "big"], help="explicit byte order (never guessed)")
+    xtp_rc.add_argument("--data-size-bits", type=int, choices=[8, 16, 32], help="override element width when omitted by <REGION>")
+    xtp_rc.add_argument("--address-base", default="0", help="optional image base offset (hex/dec)")
+    xtp_rc.add_argument("--dry-run", action="store_true", help="compute without writing an output file")
+    xtp_rc.add_argument("--expected-image-sha256", help="required when writing (matches source image SHA-256)")
+    xtp_rc.add_argument("--confirm", help="must be 'REPAIR RESEARCH XDF CHECKSUM' when writing")
+    xtp_rc.add_argument("--out", help="destination .bin path (defaults to research folder)")
+    xtp_rc.add_argument("--force", action="store_true", help="overwrite existing output")
+
+    bpp = commands.add_parser(
+        "bin-patch",
+        help="create, inspect, preview-apply, or apply gob-json/IPS/IPS32 binary patches",
+    )
+    bpp_sub = bpp.add_subparsers(dest="bp_action", required=True)
+    bpp_cr = bpp_sub.add_parser("create", help="create a binary patch between source and target images")
+    bpp_cr.add_argument("path", help="source .bin path")
+    bpp_cr.add_argument("other_path", help="target .bin path")
+    bpp_cr.add_argument("--format", default="gob-json", choices=["gob-json", "ips", "ips32", "bps", "xdf-patch"])
+    bpp_cr.add_argument("--note", default="", help="optional note (gob-json)")
+    bpp_cr.add_argument("--out", help="destination patch path")
+    bpp_cr.add_argument("--force", action="store_true", help="overwrite existing patch")
+    bpp_in = bpp_sub.add_parser("inspect", help="inspect a local patch file")
+    bpp_in.add_argument("patch_path", help="local patch path")
+    bpp_in.add_argument("--patch-index", type=int, help="0-based <XDFPATCH> index when XDF has multiple patches")
+    bpp_in.add_argument("--patch-name", help="exact <XDFPATCH> title when XDF has multiple patches")
+    bpp_pv = bpp_sub.add_parser("preview-apply", help="dry-run applying a patch in memory")
+    bpp_pv.add_argument("path", help="source .bin path")
+    bpp_pv.add_argument("patch_path", help="local patch path")
+    bpp_pv.add_argument("--reverse", action="store_true", help="reverse a gob-json or xdf-patch")
+    bpp_pv.add_argument("--patch-index", type=int, help="0-based <XDFPATCH> index when XDF has multiple patches")
+    bpp_pv.add_argument("--patch-name", help="exact <XDFPATCH> title when XDF has multiple patches")
+    bpp_ap = bpp_sub.add_parser("apply", help="apply a patch and write a new research copy")
+    bpp_ap.add_argument("path", help="source .bin path")
+    bpp_ap.add_argument("patch_path", help="local patch path")
+    bpp_ap.add_argument("--expected-source-sha256", required=True)
+    bpp_ap.add_argument("--expected-output-sha256", required=True)
+    bpp_ap.add_argument("--confirm", required=True, help="must be 'APPLY RESEARCH BINARY PATCH'")
+    bpp_ap.add_argument("--reverse", action="store_true", help="reverse a gob-json or xdf-patch")
+    bpp_ap.add_argument("--patch-index", type=int, help="0-based <XDFPATCH> index when XDF has multiple patches")
+    bpp_ap.add_argument("--patch-name", help="exact <XDFPATCH> title when XDF has multiple patches")
+    bpp_ap.add_argument("--out", help="destination .bin path (defaults to research folder)")
+    bpp_ap.add_argument("--force", action="store_true", help="overwrite existing output")
+
+    oep = commands.add_parser(
+        "offline-editors",
+        help="list all offline tune-file editors or auto-detect which editor matches a local file",
+    )
+    oep_sub = oep.add_subparsers(dest="oe_action", required=True)
+    oep_sub.add_parser("list", help="print the unified OEM, aftermarket, and utility offline editor catalog")
+    oep_det = oep_sub.add_parser("detect", help="read-only auto-detect matching offline editor(s) for a local file")
+    oep_det.add_argument("path", help="local tune/firmware/XML file path")
+
     ec = commands.add_parser(
         "ecu-checksum",
         help="offline multi-brand ECU image checksum list, inspect, verify, or opt-in repair",
@@ -3772,6 +4096,448 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "ecu-checksum":
         return _run_ecu_checksum(args)
+    if args.command == "yamaha-rl78":
+        import json
+        import os
+
+        from . import yamaha_rl78_tune as yrt
+
+        try:
+            abs_path = os.path.abspath(args.path)
+            if args.yrl_action == "verify":
+                res = yrt.verify_yamaha_rl78_file(abs_path)
+            elif args.yrl_action == "inspect":
+                res = yrt.inspect_yamaha_rl78_file(abs_path, table_name=args.map_name)
+            else:
+                res = yrt.export_yamaha_rl78_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    title=args.title,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Yamaha RL78 command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0 if (args.yrl_action != "verify" or res.get("ok")) else 1
+    if args.command == "romraider-xml":
+        import json
+        import os
+
+        from . import romraider_xml as rr
+
+        try:
+            abs_path = os.path.abspath(args.path)
+            if args.rr_action == "inspect":
+                res = rr.inspect_romraider_file(
+                    abs_path, xmlid=args.xmlid, search=args.search, limit=args.limit
+                )
+            elif args.rr_action == "identify":
+                res = rr.identify_romraider_image(abs_path, os.path.abspath(args.image_path))
+            elif args.rr_action == "from-xdf":
+                res = rr.export_xdf_to_romraider_xml(
+                    abs_path,
+                    xmlid=args.xmlid,
+                    make=args.make,
+                    model=args.model,
+                    memmodel=args.memmodel,
+                    filesize=args.filesize,
+                    internalidaddress=args.internalidaddress,
+                    internalidstring=args.internalidstring,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            else:
+                res = rr.export_romraider_xdf(
+                    abs_path,
+                    xmlid=args.xmlid,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    title=args.title,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"RomRaider XML command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "hex-image":
+        import json
+        import os
+
+        from . import hex_image as hi
+
+        try:
+            if args.hi_action == "merge":
+                items = []
+                for spec in args.inputs:
+                    if "@" in spec and not os.path.exists(spec):
+                        fp, bstr = spec.rsplit("@", 1)
+                        items.append({"path": os.path.abspath(fp), "base_address": bstr})
+                    else:
+                        items.append({"path": os.path.abspath(spec)})
+                res = hi.merge_hex_images(
+                    items,
+                    fill_byte=args.fill,
+                    output_format=args.format,
+                    base_address=args.base,
+                    allow_overlap=bool(args.allow_overlap),
+                    bytes_per_line=args.bytes_per_line,
+                    skip_fill=args.skip_fill,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            elif args.hi_action == "slice":
+                res = hi.slice_hex_image(
+                    os.path.abspath(args.path),
+                    start=args.start,
+                    end=args.end,
+                    length=args.length,
+                    base_address=args.base,
+                    fill_byte=args.fill,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            else:
+                abs_path = os.path.abspath(args.path)
+            if args.hi_action in ("merge", "slice"):
+                pass
+            elif args.hi_action == "inspect":
+                res = hi.inspect_hex_file(abs_path)
+            elif args.hi_action == "to-bin":
+                res = hi.convert_hex_to_bin(
+                    abs_path,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    base_address=args.base,
+                    size=args.size,
+                    fill_byte=args.fill,
+                    force=args.force,
+                )
+            elif args.hi_action == "from-bin":
+                res = hi.convert_bin_to_hex(
+                    abs_path,
+                    fmt=args.format,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    base_address=args.base,
+                    bytes_per_line=args.bytes_per_line,
+                    skip_fill=args.skip_fill,
+                    force=args.force,
+                )
+            else:
+                res = hi.diff_hex_images(
+                    abs_path,
+                    os.path.abspath(args.other_path),
+                    base_address=args.base,
+                    fill_byte=args.fill,
+                    limit=args.limit,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Hex image command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "asam-a2l":
+        import json
+        import os
+
+        from . import asam_a2l as a2l
+
+        try:
+            abs_path = os.path.abspath(args.path)
+            if args.a2l_action == "inspect":
+                res = a2l.inspect_a2l_file(
+                    abs_path, search=args.search, group=args.group, limit=args.limit
+                )
+            elif args.a2l_action == "from-xdf":
+                res = a2l.export_xdf_to_a2l(
+                    abs_path,
+                    project=args.project,
+                    module=args.module,
+                    base_offset=args.base_offset,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            else:
+                res = a2l.export_a2l_xdf(
+                    abs_path,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    base_offset=args.base_offset,
+                    search=args.search,
+                    group=args.group,
+                    title=args.title,
+                    limit=args.limit,
+                    image_path=os.path.abspath(args.image) if args.image else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"ASAM A2L command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "denso-draft":
+        import json
+        import os
+
+        from . import denso_draft_tune as ddt
+
+        try:
+            abs_path = os.path.abspath(args.path)
+            if args.dd_action == "scan":
+                res = ddt.scan_denso_file(abs_path, position=args.position, limit=args.limit)
+            elif args.dd_action == "scan-inline":
+                res = ddt.scan_denso_inline(
+                    abs_path,
+                    start=args.start,
+                    end=args.end,
+                    byteorder=args.byteorder,
+                    min_axis=args.min_axis,
+                    max_axis=args.max_axis,
+                    require_ordered=not bool(args.allow_unordered),
+                    require_aligned_pointers=not bool(args.allow_unaligned),
+                    limit=args.limit,
+                    export_xdf=bool(args.export_xdf),
+                    profile=args.profile,
+                    family=args.family,
+                    provenance=args.provenance,
+                    title=args.title,
+                    max_tables=args.max_tables,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+            elif args.dd_action == "compare":
+                res = ddt.compare_denso_files(
+                    abs_path, os.path.abspath(args.other_path), position=args.position
+                )
+            elif args.dd_action == "sites":
+                res = ddt.describe_denso_sites(
+                    abs_path, os.path.abspath(args.other_path), position=args.position, gap=args.gap
+                )
+            else:
+                res = ddt.export_denso_draft_xdf(
+                    abs_path,
+                    profile=args.profile,
+                    family=args.family,
+                    provenance=args.provenance,
+                    title=args.title,
+                    position=args.position,
+                    max_tables=args.max_tables,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Denso draft command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "winols-csv":
+        import json
+        import os
+
+        from . import winols_csv as wc
+
+        try:
+            abs_path = os.path.abspath(args.path)
+            if args.wc_action == "inspect":
+                res = wc.inspect_winols_csv(abs_path, search=args.search, folder=args.folder)
+            elif args.wc_action == "to-xdf":
+                res = wc.export_winols_csv_to_xdf(
+                    abs_path,
+                    base_offset=args.base_offset,
+                    search=args.search,
+                    folder=args.folder,
+                    title=args.title,
+                    max_items=args.max_items,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+            else:
+                res = wc.export_xdf_to_winols_csv(
+                    abs_path,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"WinOLS CSV command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "xdf-tools":
+        import json
+        import os
+
+        from . import xdf_tools as xt
+
+        try:
+            if args.xt_action == "audit":
+                res = xt.audit_xdf_file(
+                    os.path.abspath(args.path),
+                    image_path=os.path.abspath(args.image) if args.image else None,
+                    address_base=args.address_base,
+                )
+            elif args.xt_action == "decrypt-inspect":
+                res = xt.inspect_xdf_encryption(os.path.abspath(args.path))
+            elif args.xt_action == "decrypt":
+                res = xt.decrypt_xdf_file(
+                    os.path.abspath(args.path),
+                    password=args.password,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+            elif args.xt_action == "diff":
+                res = xt.diff_xdf_files(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.other_path),
+                    limit=args.limit,
+                )
+            elif args.xt_action == "relocate":
+                res = xt.relocate_xdf_tables(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.source_image),
+                    os.path.abspath(args.target_image),
+                    source_base=args.source_base,
+                    target_base=args.target_base,
+                    min_bytes=args.min_bytes,
+                    min_distinct_bytes=args.min_distinct_bytes,
+                    export_xdf=bool(args.export_xdf),
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    install_to_user_xdfs=bool(args.install_to_user_xdfs),
+                    force=args.force,
+                )
+            elif args.xt_action == "diff-images":
+                res = xt.diff_xdf_images(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.source_image),
+                    os.path.abspath(args.target_image),
+                    address_base=args.address_base,
+                )
+            elif args.xt_action == "verify-checksums":
+                res = xt.verify_xdf_checksums(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.image),
+                    little_endian=(None if args.endian is None else args.endian == "little"),
+                    data_size_bits=args.data_size_bits,
+                    address_base=args.address_base,
+                )
+            elif args.xt_action == "merge":
+                res = xt.merge_xdf_files(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.other_path),
+                    on_conflict=args.on_conflict,
+                    title=args.title,
+                    install_to_user_xdfs=bool(args.install),
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            elif args.xt_action == "repair-checksums":
+                res = xt.repair_xdf_checksums(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.image),
+                    little_endian=(args.endian == "little"),
+                    data_size_bits=args.data_size_bits,
+                    address_base=args.address_base,
+                    dry_run=bool(args.dry_run),
+                    expected_image_sha256=args.expected_image_sha256,
+                    confirm=args.confirm,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            elif args.xt_action == "export-values":
+                res = xt.export_xdf_values_csv(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.image),
+                    address_base=args.address_base,
+                    table=args.table,
+                    include_constants=not bool(args.no_constants),
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                    tag=args.tag,
+                )
+            else:
+                res = xt.verify_xdf_sum10(
+                    os.path.abspath(args.image),
+                    data_start=args.data_start,
+                    data_end=args.data_end,
+                    store_address=args.store_address,
+                    data_size_bits=args.data_size_bits,
+                    store_size_bits=args.store_size_bits,
+                    little_endian=bool(args.little_endian),
+                    mode=args.mode,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"XDF tools command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "bin-patch":
+        import json
+        import os
+
+        from . import bin_patch as bp
+
+        try:
+            if args.bp_action == "create":
+                res = bp.create_bin_patch(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.other_path),
+                    fmt=args.format,
+                    note=args.note,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+            elif args.bp_action == "inspect":
+                res = bp.inspect_bin_patch(
+                    os.path.abspath(args.patch_path),
+                    patch_index=args.patch_index,
+                    patch_name=args.patch_name,
+                )
+            elif args.bp_action == "preview-apply":
+                res = bp.preview_apply_bin_patch(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.patch_path),
+                    reverse=bool(args.reverse),
+                    patch_index=args.patch_index,
+                    patch_name=args.patch_name,
+                )
+            else:
+                res = bp.apply_bin_patch(
+                    os.path.abspath(args.path),
+                    os.path.abspath(args.patch_path),
+                    expected_source_sha256=args.expected_source_sha256,
+                    expected_output_sha256=args.expected_output_sha256,
+                    confirm=args.confirm,
+                    reverse=bool(args.reverse),
+                    patch_index=args.patch_index,
+                    patch_name=args.patch_name,
+                    output_path=os.path.abspath(args.out) if args.out else None,
+                    force=args.force,
+                )
+        except (ValueError, OSError) as exc:
+            print(f"Binary patch command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
+    if args.command == "offline-editors":
+        import json
+        import os
+
+        from . import offline_editors as oe
+
+        try:
+            if args.oe_action == "list":
+                res = oe.editor_catalog()
+            else:
+                res = oe.detect_offline_editor(os.path.abspath(args.path))
+        except (ValueError, OSError) as exc:
+            print(f"Offline editors command failed: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2, ensure_ascii=True))
+        return 0
     if args.desktop or args.selftest:
         # Both live in the desktop module, which owns the window, the export
         # folder and the installation checks. Imported here so the browser

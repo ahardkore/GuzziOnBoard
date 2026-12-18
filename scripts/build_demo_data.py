@@ -35,6 +35,7 @@ from guzzionboard import tools as tools_mod
 from guzzionboard.catalog import CATALOG_DIR, ECU_DIR, load_catalog
 from guzzionboard.derived import CHANNELS as DERIVED_CHANNELS
 from guzzionboard.maps import BUNDLED_XDF_DIR, library_payload, load_bundled_xdfs
+from guzzionboard.offline_editors import editor_catalog
 from guzzionboard.tune_readiness import readiness_report
 from guzzionboard.transports.simulator import FAULTS as SIM_FAULTS
 from guzzionboard.transports.simulator import SimulatedEcu
@@ -199,6 +200,7 @@ def build() -> dict:
         # from the catalog and the definition library, so the hosted view cannot
         # claim an edit path the desktop build does not have.
         "tune_readiness": _demo_readiness(),
+        "offline_editors": editor_catalog(),
     }
 
 

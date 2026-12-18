@@ -3786,3 +3786,123 @@ details > p,
 .organizer-head-actions p {
   max-width: none;
 }
+
+/* Unified Offline Tune Editors workbench (#offlineTuneEditorsPanel) */
+.ote-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.7rem;
+}
+.ote-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 310px) minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 860px) {
+  .ote-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.ote-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-height: 36rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  border-right: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+}
+.ote-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.ote-item:hover,
+.ote-item.active {
+  border-color: var(--accent, currentColor);
+  background: rgba(128, 128, 128, 0.12);
+}
+.ote-item-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ote-item-meta {
+  font-size: 0.75rem;
+  opacity: 0.78;
+}
+.ote-detail {
+  min-width: 0;
+}
+.ote-edit-section {
+  margin: 0.6rem 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 0.35rem;
+}
+.ote-textarea {
+  width: 100%;
+  margin-top: 0.35rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+.ote-table-wrap {
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0.4rem 0 0.7rem;
+}
+.ote-log {
+  max-height: 24rem;
+  overflow: auto;
+}
+.ote-match-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0;
+}
+.ote-staged-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ote-cell-editable {
+  cursor: pointer;
+}
+.ote-cell-editable:hover,
+.ote-cell-editable:focus-visible {
+  background: rgba(56, 139, 253, 0.16);
+}
+.ote-cell-staged {
+  background: rgba(210, 153, 34, 0.24);
+  font-weight: 600;
+}
+.ote-cell-input {
+  width: 5.2rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  padding: 0.1rem 0.25rem;
+}
+.da-table-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  padding: 0.45rem 0.55rem;
+  margin: 0.35rem 0;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 0.3rem;
+}

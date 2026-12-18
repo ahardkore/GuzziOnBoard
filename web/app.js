@@ -4476,6 +4476,136 @@ async function copyMapSelection() {
   }
 }
 
+function exportSelectedMapCsv() {
+  const cells = selectedMapCells();
+  if (!cells.length) return;
+  const ids = new Set(cells.map((cell) => `${cell.kind}:${cell.id}`));
+  if (ids.size !== 1 || cells[0].kind !== 'table') {
+    toast('Select a cell inside one table to export that table as CSV.', 'warn');
+    return;
+  }
+  const table = (maps.render?.tables || []).find((t) => t.id === cells[0].id);
+  if (!table || !Array.isArray(table.values)) {
+    toast('Rendered table data is unavailable.', 'bad');
+    return;
+  }
+  const corner = `${table.y_units || 'Y'} \\ ${table.x_units || 'X'}${table.units ? ` (${table.units})` : ''}`;
+  const xVals = Array.isArray(table.x) ? table.x : [];
+  const yVals = Array.isArray(table.y) ? table.y : [];
+  const lines = [[corner, ...xVals].map(csvEscapeCell).join(',')];
+  for (let r = 0; r < table.values.length; r += 1) {
+    const row = table.values[r] || [];
+    const yLbl = r < yVals.length ? yVals[r] : String(r);
+    const out = [yLbl];
+    for (let c = 0; c < row.length; c += 1) {
+      const staged = maps.changes.get(mapChangeKey('table', table.id, r, c));
+      out.push(staged ? staged.value : row[c]);
+    }
+    lines.push(out.map(csvEscapeCell).join(','));
+  }
+  const slug = String(table.title || table.id || 'table').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 64) || 'table';
+  download(`${slug}.csv`, lines.join('\r\n') + '\r\n', 'text/csv');
+  toast(`Exported ${table.title || 'table'} (${table.rows}×${table.cols}) as CSV.`, 'ok');
+}
+
+function parseImportedTableCsv(text, expectedRows, expectedCols) {
+  const cleaned = String(text || '').replace(/^\uFEFF/, '');
+  const firstLine = cleaned.split(/\r?\n/).find((l) => l.trim()) || '';
+  const delim = firstLine.includes('\t') ? '\t'
+    : (firstLine.split(';').length > firstLine.split(',').length ? ';' : ',');
+  const euroComma = delim === ';';
+  const records = [];
+  let row = []; let field = ''; let quoted = false;
+  for (let i = 0; i < cleaned.length; i += 1) {
+    const ch = cleaned[i];
+    if (quoted) {
+      if (ch === '"' && cleaned[i + 1] === '"') { field += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === delim) { row.push(field.trim()); field = ''; }
+    else if (ch === '\n') { row.push(field.trim()); records.push(row); row = []; field = ''; }
+    else if (ch !== '\r') field += ch;
+  }
+  row.push(field.trim());
+  if (row.some((v) => v !== '')) records.push(row);
+  if (quoted) throw new Error('CSV has an unterminated quoted field.');
+  const nonEmpty = records.filter((r) => r.some((v) => v !== ''));
+  if (nonEmpty.length !== expectedRows + 1) {
+    throw new Error(`Expected ${expectedRows + 1} rows (1 header + ${expectedRows} data rows), found ${nonEmpty.length}.`);
+  }
+  const matrix = [];
+  for (let r = 0; r < expectedRows; r += 1) {
+    const rec = nonEmpty[r + 1];
+    if (rec.length !== expectedCols + 1) {
+      throw new Error(`Row ${r + 1}: expected ${expectedCols + 1} columns (Y label + ${expectedCols} values), found ${rec.length}.`);
+    }
+    const vals = [];
+    for (let c = 0; c < expectedCols; c += 1) {
+      let tok = rec[c + 1].trim();
+      if (tok.startsWith("'")) tok = tok.slice(1).trim();
+      if (euroComma && /^[+-]?\d+,\d+$/.test(tok)) tok = tok.replace(',', '.');
+      const num = Number(tok);
+      if (tok === '' || !Number.isFinite(num)) {
+        throw new Error(`Row ${r + 1}, col ${c + 1}: ${JSON.stringify(rec[c + 1])} is not a finite number.`);
+      }
+      vals.push(num);
+    }
+    matrix.push(vals);
+  }
+  return matrix;
+}
+
+async function importSelectedMapCsv(text) {
+  const cells = selectedMapCells();
+  if (!cells.length) return;
+  const ids = new Set(cells.map((cell) => `${cell.kind}:${cell.id}`));
+  if (ids.size !== 1 || cells[0].kind !== 'table') {
+    toast('Select a cell inside one table before importing CSV.', 'warn');
+    return;
+  }
+  const table = (maps.render?.tables || []).find((t) => t.id === cells[0].id);
+  if (!table || !Array.isArray(table.values)) {
+    toast('Rendered table data is unavailable.', 'bad');
+    return;
+  }
+  let matrix;
+  try {
+    matrix = parseImportedTableCsv(text, table.values.length, (table.values[0] || []).length);
+  } catch (err) {
+    toast(`CSV import failed: ${err.message}`, 'bad');
+    return;
+  }
+  let changed = 0;
+  for (let r = 0; r < matrix.length; r += 1) {
+    for (let c = 0; c < matrix[r].length; c += 1) {
+      if (matrix[r][c] !== Number(table.values[r][c])) changed += 1;
+    }
+  }
+  const ok = await confirmDialog(
+    'Import table CSV',
+    `<p class="guide-intro">Import ${matrix.length} × ${matrix[0].length} values into <b>${esc(table.title || table.id)}</b>? `
+      + `${changed} cell(s) differ from the rendered source. Header/axis labels are not modified.</p>`
+      + '<div class="guide-callout danger">Every cell remains subject to XDF range, quantization, and preview/build review gates.</div>',
+    'Stage imported values', { tone: 'danger' },
+  );
+  if (!ok) return;
+  mutateMapChanges(() => {
+    for (let r = 0; r < matrix.length; r += 1) {
+      for (let c = 0; c < matrix[r].length; c += 1) {
+        const key = mapChangeKey('table', table.id, r, c);
+        setMapValue({
+          key, kind: 'table', id: table.id, axis: '', index: null, row: r, col: c,
+          before: table.values[r][c], raw: table.raw_values[r][c],
+          title: table.title, units: table.units || '',
+          x: String(table.x[c] ?? c), y: String(table.y[r] ?? r),
+        }, matrix[r][c]);
+      }
+    }
+  });
+  toast(`Staged ${changed} changed cell(s) into ${table.title || 'table'}.`, 'ok');
+}
+
 async function pasteMapSelection() {
   const cells = selectedMapCells();
   const ids = new Set(cells.map((cell) => `${cell.kind}:${cell.id}`));
@@ -4744,6 +4874,8 @@ function renderMapBuildState() {
   $('#mapSmoothBtn').disabled = !oneTable;
   $('#mapBlendBtn').disabled = !oneTable;
   $('#mapPasteBtn').disabled = !oneTable;
+  if ($('#mapExportCsvBtn')) $('#mapExportCsvBtn').disabled = !oneTable;
+  if ($('#mapImportCsvBtn')) $('#mapImportCsvBtn').disabled = !oneTable;
   $('#mapUndoBtn').disabled = !maps.undo.length;
   $('#mapRedoBtn').disabled = !maps.redo.length;
   $('#mapClearChangesBtn').disabled = !changes.length;
@@ -4866,17 +4998,61 @@ function wireMapEditors() {
   syncMapEditorButtons();
 }
 
+function _detectLogDelimiter(line) {
+  const candidates = [',', '\t', ';'];
+  let best = ',';
+  let bestCount = 0;
+  for (const delim of candidates) {
+    let count = 0;
+    let quoted = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (quoted && line[i + 1] === '"') i += 1;
+        else quoted = !quoted;
+      } else if (!quoted && ch === delim) count += 1;
+    }
+    if (count > bestCount) { bestCount = count; best = delim; }
+  }
+  return bestCount >= 2 ? best : ',';
+}
+
+function _looksLikeLogNumber(value, euroComma) {
+  const s = String(value || '').trim();
+  if (!s) return false;
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)) return true;
+  if (euroComma && /^[+-]?\d+,\d+$/.test(s)) return true;
+  return false;
+}
+
 function parseMapLogCsv(text) {
+  const cleaned = String(text || '').replace(/^\uFEFF/, '');
+  const rawLines = cleaned.split(/\r?\n/);
+  let startLine = 0;
+  // Skip leading blank lines, '#' comments, and single-field quoted .msl capture preambles
+  // (e.g. TunerStudio / MegaLogViewer "TS 3.2.05: ..." or "Capture Date: ...").
+  while (startLine < rawLines.length) {
+    const trimmed = rawLines[startLine].trim();
+    if (!trimmed || trimmed.startsWith('#')) { startLine += 1; continue; }
+    if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.replace(/"(?:""|[^"])*"/g, '') === '') {
+      startLine += 1;
+      continue;
+    }
+    break;
+  }
+  const bodyText = rawLines.slice(startLine).join('\n');
+  const delim = _detectLogDelimiter(rawLines[startLine] || '');
+  const euroComma = delim === ';';
   const records = [];
   let row = []; let field = ''; let quoted = false;
-  for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
+  for (let index = 0; index < bodyText.length; index += 1) {
+    const char = bodyText[index];
     if (quoted) {
-      if (char === '"' && text[index + 1] === '"') { field += '"'; index += 1; }
+      if (char === '"' && bodyText[index + 1] === '"') { field += '"'; index += 1; }
       else if (char === '"') quoted = false;
       else field += char;
     } else if (char === '"') quoted = true;
-    else if (char === ',') { row.push(field.trim()); field = ''; }
+    else if (char === delim) { row.push(field.trim()); field = ''; }
     else if (char === '\n') { row.push(field.trim()); records.push(row); row = []; field = ''; }
     else if (char !== '\r') field += char;
   }
@@ -4885,14 +5061,33 @@ function parseMapLogCsv(text) {
   if (quoted) throw new Error('CSV has an unterminated quoted field.');
   const headers = records.shift()?.map((value) => value.trim()) || [];
   if (headers.length < 3 || new Set(headers).size !== headers.length || headers.some((value) => !value)) {
-    throw new Error('CSV needs at least three unique, non-empty column headings.');
+    throw new Error('Log needs at least three unique, non-empty column headings (comma, tab, or semicolon delimited).');
   }
-  const rows = records.filter((values) => values.some((value) => value !== '')).map((values) =>
-    Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])));
+  const dataRecords = records.filter((values) => values.some((value) => value !== ''));
+  let skippedUnitsRow = false;
+  // Skip a single pure-units row (common in TunerStudio .msl and exported session CSVs)
+  // only when it contains zero numbers and the immediately following row contains numbers.
+  if (
+    dataRecords.length >= 2
+    && !dataRecords[0].some((v) => _looksLikeLogNumber(v, euroComma))
+    && dataRecords[1].some((v) => _looksLikeLogNumber(v, euroComma))
+  ) {
+    dataRecords.shift();
+    skippedUnitsRow = true;
+  }
+  const rows = dataRecords.map((values) =>
+    Object.fromEntries(headers.map((header, index) => {
+      let val = values[index] ?? '';
+      if (euroComma && /^[+-]?\d+,\d+$/.test(val)) val = val.replace(',', '.');
+      return [header, val];
+    })));
   if (!rows.length) throw new Error('CSV has headings but no data rows.');
   if (rows.length > 200000) throw new Error('Log analysis is limited to 200000 rows.');
-  return { headers, rows };
+  return { headers, rows, delimiter: delim, skippedUnitsRow };
 }
+window.parseMapLogCsv = parseMapLogCsv;
+window.csvEscapeCell = csvEscapeCell;
+window.parseImportedTableCsv = parseImportedTableCsv;
 
 function renderMapLogControls() {
   const tableSelect = $('#mapLogTable');
@@ -5188,6 +5383,15 @@ $('#mapSmoothBtn').onclick = smoothMapSelection;
 $('#mapBlendBtn').onclick = blendMapSelection;
 $('#mapCopyBtn').onclick = copyMapSelection;
 $('#mapPasteBtn').onclick = pasteMapSelection;
+if ($('#mapExportCsvBtn')) $('#mapExportCsvBtn').onclick = exportSelectedMapCsv;
+if ($('#mapImportCsvBtn') && $('#mapImportCsvFile')) {
+  $('#mapImportCsvBtn').onclick = () => { $('#mapImportCsvFile').value = ''; $('#mapImportCsvFile').click(); };
+  $('#mapImportCsvFile').onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    await importSelectedMapCsv(await file.text());
+  };
+}
 $('#mapUndoBtn').onclick = () => {
   if (!maps.undo.length) return;
   maps.redo.push(mapChangesSnapshot());
@@ -5767,7 +5971,7 @@ function invalidateLogAnalysis(message = true) {
   if ($('#mapLogAnalyzeBtn')) $('#mapLogAnalyzeBtn').disabled = !maps.render || !maps.logRows.length || maps.changes.size > 0;
 }
 
-[...MAP_LOG_SETTINGS, 'mapLogTargetMode', 'mapLogTargetConst', 'mapLogTargetTable',
+[...MAP_LOG_SETTINGS, 'mapLogTargetMode', 'mapLogTargetConst', 'mapLogTargetTable', 'mapLogAfrUnit', 'mapLogStoich', 'mapLogBinning',
   'xdfSelect', 'mapsImagePath', 'mapsAddressBase', 'imagePath'].forEach((id) => {
   const element = $(`#${id}`);
   element?.addEventListener('input', () => invalidateLogAnalysis());
@@ -5800,6 +6004,9 @@ function mapLogSettings() {
   if ($('#mapLogTargetMode')) base.mapLogTargetMode = $('#mapLogTargetMode').value;
   if ($('#mapLogTargetConst')) base.mapLogTargetConst = $('#mapLogTargetConst').value;
   if ($('#mapLogTargetTable')) base.mapLogTargetTable = $('#mapLogTargetTable').value;
+  if ($('#mapLogAfrUnit')) base.mapLogAfrUnit = $('#mapLogAfrUnit').value;
+  if ($('#mapLogStoich')) base.mapLogStoich = $('#mapLogStoich').value;
+  if ($('#mapLogBinning')) base.mapLogBinning = $('#mapLogBinning').value;
   return base;
 }
 function restoreProjectLogSettings() {
@@ -5832,6 +6039,9 @@ function restoreProjectLogSettings() {
       && [...$('#mapLogTargetTable').options].some((o) => o.value === settings.mapLogTargetTable)) {
     $('#mapLogTargetTable').value = settings.mapLogTargetTable;
   }
+  if (typeof settings.mapLogAfrUnit === 'string' && $('#mapLogAfrUnit')) $('#mapLogAfrUnit').value = settings.mapLogAfrUnit;
+  if (typeof settings.mapLogStoich === 'string' && $('#mapLogStoich')) $('#mapLogStoich').value = settings.mapLogStoich;
+  if (typeof settings.mapLogBinning === 'string' && $('#mapLogBinning')) $('#mapLogBinning').value = settings.mapLogBinning;
   maps.pendingLogProject = null;
   $('#mapLogSummary').textContent = `${maps.logMeta.name} · ${maps.logRows.length} row(s) · project settings restored (SHA-256 matched)`;
 }
@@ -5866,6 +6076,43 @@ window.guzziLoadJetDriveOverlay = ({ headers, rows, sampleCount = 0 } = {}) => {
   toast('JetDrive capture pivoted into Map AFR Overlay. Confirm axes and target AFR before analyzing.', 'ok');
 };
 
+window.guzziLoadMlgOverlay = ({ log, name = 'log.mlg', sha256 = null } = {}) => {
+  if (!log || !window.gobMlg?.mlgToTable) {
+    toast('MLG parser is not available.', 'bad');
+    return;
+  }
+  const table = window.gobMlg.mlgToTable(log, { maxRows: 200000 });
+  if (!table.rows.length || table.headers.length < 3) {
+    toast('MLG log contains no numeric data records to analyze.', 'bad');
+    return;
+  }
+  mapLogFileVersion += 1;
+  invalidateLogAnalysis(false);
+  maps.logHeaders = table.headers;
+  maps.logRows = table.rows;
+  maps.logMeta = sha256 ? { name, sha256 } : null;
+  maps.logAnalysis = null;
+  $('.nav[data-view="firmware"]')?.click();
+  const logDetails = $('details.map-log-tools');
+  if (logDetails) logDetails.open = true;
+  const truncNote = table.truncated ? ` (first 200,000 of ${table.totalRecords.toLocaleString()})` : '';
+  $('#mapLogSummary').textContent = `${name} (MLG v${log.version}) · ${table.rows.length.toLocaleString()} row(s)${truncNote} · ${table.headers.length} columns · stamp is a wrapping 16-bit counter (leave Time blank unless you have a real Time channel)`;
+  $('#mapLogOut').innerHTML = '';
+  renderMapLogControls();
+  if ($('#mapLogTime')) {
+    // Do not auto-select `stamp` — MLVLG does not declare its time unit.
+    if ($('#mapLogTime').value === 'stamp') $('#mapLogTime').value = '';
+    $('#mapLogTime').dispatchEvent(new Event('change'));
+  }
+  logDetails?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('MLG log loaded into Map AFR Overlay. Map axes, measured AFR/lambda, and target before analyzing.', 'ok');
+};
+
+function _isMlgPayload(name, u8) {
+  if (u8 && u8.length >= 5 && u8[0] === 0x4D && u8[1] === 0x4C && u8[2] === 0x56 && u8[3] === 0x4C && u8[4] === 0x47) return true;
+  return /\.mlg$/i.test(String(name || ''));
+}
+
 $('#mapLogFile').onchange = async () => {
   const file = $('#mapLogFile').files?.[0];
   if (!file) return;
@@ -5876,7 +6123,28 @@ $('#mapLogFile').onchange = async () => {
   renderMapLogControls();
   try {
     const bytes = await file.arrayBuffer();
-    const parsed = parseMapLogCsv(new TextDecoder('utf-8').decode(bytes));
+    const u8 = new Uint8Array(bytes);
+    let parsed;
+    let isMlg = false;
+    let mlgNote = '';
+    if (_isMlgPayload(file.name, u8)) {
+      if (!window.gobMlg?.parseMlg || !window.gobMlg?.mlgToTable) {
+        throw new Error('MLG decoder is unavailable in this view.');
+      }
+      const mlg = window.gobMlg.parseMlg(u8, { maxRecords: 200001 });
+      const tbl = window.gobMlg.mlgToTable(mlg, { maxRows: 200000 });
+      if (!tbl.rows.length) throw new Error('MLG log contains no data records.');
+      parsed = { headers: tbl.headers, rows: tbl.rows };
+      isMlg = true;
+      mlgNote = ` (MLG v${mlg.version}${tbl.truncated ? ', capped at 200,000 rows' : ''} · stamp unit is undeclared)`;
+    } else {
+      parsed = parseMapLogCsv(new TextDecoder('utf-8').decode(bytes));
+      const notes = [];
+      if (parsed.delimiter === '\t') notes.push('tab-delimited');
+      else if (parsed.delimiter === ';') notes.push('semicolon-delimited');
+      if (parsed.skippedUnitsRow) notes.push('skipped units row');
+      if (notes.length) mlgNote = ` (${notes.join(', ')})`;
+    }
     const digest = globalThis.crypto?.subtle
       ? await crypto.subtle.digest('SHA-256', bytes) : null;
     if (fileVersion !== mapLogFileVersion) return;
@@ -5885,11 +6153,15 @@ $('#mapLogFile').onchange = async () => {
     maps.logHeaders = parsed.headers;
     maps.logRows = parsed.rows;
     maps.logAnalysis = null;
-    $('#mapLogSummary').textContent = `${file.name} · ${parsed.rows.length} row(s) · ${parsed.headers.length} columns`;
+    $('#mapLogSummary').textContent = `${file.name}${mlgNote} · ${parsed.rows.length} row(s) · ${parsed.headers.length} columns`;
     $('#mapLogOut').innerHTML = '';
     renderMapLogControls();
     restoreProjectLogSettings();
-    toast('Offline log loaded. Map each required column before analysis.', 'ok');
+    if (isMlg && $('#mapLogTime')?.value === 'stamp') {
+      $('#mapLogTime').value = '';
+      $('#mapLogTime').dispatchEvent(new Event('change'));
+    }
+    toast(isMlg ? 'MLG log loaded directly. Map each required column before analysis.' : 'Offline log loaded. Map each required column before analysis.', 'ok');
   } catch (err) {
     if (fileVersion !== mapLogFileVersion) return;
     maps.logRows = []; maps.logHeaders = []; maps.logAnalysis = null; maps.logMeta = null;
@@ -5962,6 +6234,8 @@ $('#mapLogAnalyzeBtn').onclick = async () => {
         min_cell_duration_ms: Number($('#mapLogDuration').value),
         max_x_rate_per_s: $('#mapLogXRate').value === '' ? null : Number($('#mapLogXRate').value),
         max_y_rate_per_s: $('#mapLogYRate').value === '' ? null : Number($('#mapLogYRate').value),
+        ...($('#mapLogAfrUnit')?.value === 'lambda' ? { afr_unit: 'lambda', stoich_afr: Number($('#mapLogStoich')?.value || 14.7) } : {}),
+        ...($('#mapLogBinning')?.value === 'bilinear' ? { binning_mode: 'bilinear' } : {}),
       },
     });
     if (version !== mapLogVersion || rendered !== maps.render || maps.changes.size ||
@@ -5981,7 +6255,7 @@ $('#mapLogAnalyzeBtn').onclick = async () => {
       <p class="small"><b>Skipped:</b> ${Object.entries(report.skipped || {}).map(([reason, count]) => `${esc(reason)} ${count}`).join(' · ') || 'none'}</p>
       <p class="small"><code>${esc(report.formula)}</code></p></div>
       <div class="preview-scroll"><table class="data"><thead><tr><th>Cell</th><th>${report.time_alignment?.enabled ? 'Selected visit samples / span' : 'Samples (no dwell evaluated)'}</th><th>Measured / target AFR</th><th>Fuel proposal</th><th>Status</th></tr></thead><tbody>
-        ${report.cells.map((cell) => `<tr><td>${esc(cell.y)} × ${esc(cell.x)}</td><td>${cell.samples}${cell.time_span_s === null || cell.time_span_s === undefined ? '' : ` · ${esc(cell.time_span_s)} s`}${cell.visit_count > 1 ? ` · ${esc(cell.visit_count)} visits, ${esc(cell.excluded_other_visit_samples)} other samples excluded` : ''}</td>
+        ${report.cells.map((cell) => `<tr><td>${esc(cell.y)} × ${esc(cell.x)}</td><td>${cell.samples}${cell.effective_samples === undefined ? '' : ` (eff ${esc(cell.effective_samples)})`}${cell.time_span_s === null || cell.time_span_s === undefined ? '' : ` · ${esc(cell.time_span_s)} s`}${cell.visit_count > 1 ? ` · ${esc(cell.visit_count)} visits, ${esc(cell.excluded_other_visit_samples)} other samples excluded` : ''}</td>
           <td>${esc(cell.measured_afr)} ± ${esc(cell.measured_afr_stddev)} / ${esc(cell.target_afr)} ± ${esc(cell.target_afr_stddev)}</td>
           <td>${cell.correction_percent > 0 ? '+' : ''}${esc(cell.correction_percent)}%</td>
           <td>${cell.eligible ? (cell.clamped ? 'eligible · capped' : 'eligible') : esc(cell.eligibility)}</td></tr>`).join('')}
@@ -6121,14 +6395,55 @@ $('#mapsDiffBtn').onclick = async () => {
     }
     const diffFlags = d.flags || [];
     const diffPatches = d.patches || [];
+    const fmtDelta = (bv, av) => {
+      const nb = Number(bv); const na = Number(av);
+      if (!Number.isFinite(nb) || !Number.isFinite(na)) return { d: '—', pct: '—' };
+      const diff = na - nb;
+      const sign = diff > 0 ? '+' : '';
+      const pct = nb !== 0 ? `${diff > 0 ? '+' : ''}${((diff / Math.abs(nb)) * 100).toFixed(2)}%` : '—';
+      return { d: `${sign}${fmtValue(diff)}`, pct };
+    };
+    const buildDiffCsv = () => {
+      const out = [['Section', 'Item', 'Row/Y', 'Column/X', 'Before', 'After', 'Delta', 'Delta %', 'Units'].map(csvEscapeCell).join(',')];
+      (d.tables || []).forEach((t) => {
+        (t.cells || []).forEach((c) => {
+          const dd = fmtDelta(c.before, c.after);
+          out.push(['table', t.title || '', c.y, c.x, c.before, c.after, dd.d, dd.pct, t.units || ''].map(csvEscapeCell).join(','));
+        });
+        (t.axis_changes || []).forEach((ac) => {
+          const dd = fmtDelta(ac.before, ac.after);
+          out.push([`axis_${ac.axis}`, t.title || '', ac.index, '', ac.before, ac.after, dd.d, dd.pct, ac.units || ''].map(csvEscapeCell).join(','));
+        });
+      });
+      (d.constants || []).forEach((c) => {
+        const dd = fmtDelta(c.before, c.after);
+        out.push(['constant', c.title || '', '', '', c.before, c.after, dd.d, dd.pct, c.units || ''].map(csvEscapeCell).join(','));
+      });
+      diffFlags.forEach((f) => out.push(['flag', f.title || '', f.mask || '', '', f.before, f.after, '', '', ''].map(csvEscapeCell).join(',')));
+      diffPatches.forEach((pp) => out.push(['patch', pp.title || '', '', '', pp.before, pp.after, '', '', ''].map(csvEscapeCell).join(',')));
+      return out.join('\r\n') + '\r\n';
+    };
+    const canStageFromDiff = Boolean(
+      maps.render && maps.render.source?.sha256 && d.image?.sha256
+      && maps.render.source.sha256 === d.image.sha256
+      && (!maps.render.xdf?.sha256 || !d.xdf?.sha256 || maps.render.xdf.sha256 === d.xdf.sha256)
+    );
     maps.lastDoc = {
       title: `${(d.xdf || {}).title || 'Maps'} — diff`,
       html: mapsDoc(`${(d.xdf || {}).title || 'Maps'} — differences`,
         d.tables.map((t) => `<h2>${esc(t.title)} — ${t.changed_cells} cell(s) changed</h2>`
-        + `<table><thead><tr><th>Row</th><th>Column</th><th>Before</th><th>After</th></tr></thead><tbody>`
-        + (t.cells || []).map((c) => `<tr><td>${esc(c.y)}</td><td>${esc(c.x)}</td>`
-          + `<td>${esc(fmtValue(c.before))}</td><td>${esc(fmtValue(c.after))}</td></tr>`).join('')
-        + '</tbody></table>').join('')
+        + `<table><thead><tr><th>Row</th><th>Column</th><th>Before</th><th>After</th><th>Delta</th><th>Delta %</th></tr></thead><tbody>`
+        + (t.cells || []).map((c) => {
+          const dd = fmtDelta(c.before, c.after);
+          return `<tr><td>${esc(c.y)}</td><td>${esc(c.x)}</td>`
+            + `<td>${esc(fmtValue(c.before))}</td><td>${esc(fmtValue(c.after))}</td>`
+            + `<td>${esc(dd.d)}</td><td>${esc(dd.pct)}</td></tr>`;
+        }).join('')
+        + '</tbody></table>'
+        + ((t.axis_changes || []).length
+          ? `<h3>Axis changes</h3><table><thead><tr><th>Axis</th><th>Index</th><th>Before</th><th>After</th></tr></thead><tbody>`
+            + t.axis_changes.map((ac) => `<tr><td>${esc(ac.axis)}</td><td>${esc(ac.index)}</td><td>${esc(ac.before)}</td><td>${esc(ac.after)}</td></tr>`).join('')
+            + '</tbody></table>' : '')).join('')
         + (d.constants.length ? `<h2>Constants</h2><table><thead><tr><th>Constant</th><th>Before</th><th>After</th></tr></thead><tbody>`
           + d.constants.map((c) => `<tr><td>${esc(c.title)}</td><td>${esc(fmtValue(c.before))}</td><td>${esc(fmtValue(c.after))}</td></tr>`).join('')
           + '</tbody></table>' : '')
@@ -6142,18 +6457,29 @@ $('#mapsDiffBtn').onclick = async () => {
     const extraDiffSummary = `${diffFlags.length ? `, ${diffFlags.length} flag(s)` : ''}${diffPatches.length ? `, ${diffPatches.length} patch(es)` : ''}`;
     $('#mapsOut').innerHTML = mapsResultToolbar() + `
       <div class="gate-card warn"><h4>Images differ</h4>
-        <p class="small">${d.tables.length} table(s) and ${d.constants.length} constant(s)${extraDiffSummary} changed.</p></div>`
-      + d.tables.map((t) => `
+        <p class="small">${d.tables.length} table(s) and ${d.constants.length} constant(s)${extraDiffSummary} changed. `
+        + `<button type="button" class="btn small" data-act="export-diff-csv">Export diff CSV</button>`
+        + (canStageFromDiff ? '' : ' <span class="muted">(Render image A with this XDF first to stage diffs.)</span>')
+        + `</p></div>`
+      + d.tables.map((t, tIdx) => `
         <details open><summary>${esc(t.title)}
-          <span class="muted small"> — ${t.changed_cells} cell(s) changed</span></summary>
-        <div class="table-wrap"><table class="data">
-          <thead><tr><th>Row</th><th>Column</th><th>Before</th><th>After</th></tr></thead>
-          <tbody>${(t.cells || []).map((c) => `
-            <tr><td>${esc(c.y)}</td><td>${esc(c.x)}</td>
-                <td><b class="bad">${esc(fmtValue(c.before))}</b></td>
-                <td><b class="ok">${esc(fmtValue(c.after))}</b></td></tr>`).join('')}
-          </tbody></table></div>
-        ${t.cells_truncated ? '<p class="muted small">Only the first 512 changed cells are listed.</p>' : ''}
+          <span class="muted small"> — ${t.changed_cells} cell(s) changed${(t.axis_changes || []).length ? `, ${t.axis_changes.length} axis change(s)` : ''}</span>
+          ${canStageFromDiff && !t.error && (t.cells || []).length && !t.cells_truncated
+            ? ` <button type="button" class="btn small" data-stage-diff-table="${tIdx}">Stage table diffs</button>` : ''}</summary>
+        ${(t.cells || []).length ? `<div class="table-wrap"><table class="data">
+          <thead><tr><th>Row</th><th>Column</th><th>Before</th><th>After</th><th>Delta</th><th>Delta %</th></tr></thead>
+          <tbody>${(t.cells || []).map((c) => {
+            const dd = fmtDelta(c.before, c.after);
+            return `<tr><td>${esc(c.y)}</td><td>${esc(c.x)}</td>`
+              + `<td><b class="bad">${esc(fmtValue(c.before))}</b></td>`
+              + `<td><b class="ok">${esc(fmtValue(c.after))}</b></td>`
+              + `<td>${esc(dd.d)}</td><td>${esc(dd.pct)}</td></tr>`;
+          }).join('')}
+          </tbody></table></div>` : ''}
+        ${(t.axis_changes || []).length ? `<p class="muted small">Axis changes: `
+          + t.axis_changes.map((ac) => `${esc(String(ac.axis).toUpperCase())}[${esc(ac.index)}] ${esc(ac.before)} → ${esc(ac.after)}`).join(', ')
+          + `</p>` : ''}
+        ${t.cells_truncated ? '<p class="muted small">Only the first 512 changed cells are listed; direct staging is disabled to avoid partial copies.</p>' : ''}
         ${t.error ? `<p class="muted small">${esc(t.error)}</p>` : ''}
         </details>`).join('')
       + (d.constants.length ? `
@@ -6184,6 +6510,44 @@ $('#mapsDiffBtn').onclick = async () => {
                 <td><b class="ok">${esc(p.after)}</b></td></tr>`).join('')}
           </tbody></table></div></details>` : '');
     wireMapsToolbar();
+    const diffCsvBtn = $('#mapsOut [data-act="export-diff-csv"]');
+    if (diffCsvBtn) {
+      diffCsvBtn.onclick = () => {
+        const slug = String((d.xdf || {}).title || 'maps').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'maps';
+        download(`${slug}-diff.csv`, buildDiffCsv(), 'text/csv');
+      };
+    }
+    $$('#mapsOut [data-stage-diff-table]').forEach((btn) => {
+      btn.onclick = async (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const t = d.tables[Number(btn.dataset.stageDiffTable)];
+        if (!t || t.cells_truncated) return;
+        const rTable = (maps.render?.tables || []).find((rt) => (t.id && rt.id === t.id) || rt.title === t.title);
+        if (!rTable) return toast(`Rendered table ${t.title} not found.`, 'bad');
+        const ok = await confirmDialog(
+          'Stage table differences',
+          `<p class="guide-intro">Stage ${t.cells.length} changed cell(s) from the comparison image into <b>${esc(t.title)}</b>?</p>`
+            + '<div class="guide-callout danger">Edits are staged only (nothing written). Axis changes are not staged automatically.</div>',
+          'Stage diffs', { tone: 'danger' },
+        );
+        if (!ok) return;
+        mutateMapChanges(() => {
+          t.cells.forEach((c) => {
+            const val = Number(c.after);
+            if (!Number.isFinite(val)) return;
+            const key = mapChangeKey('table', rTable.id, c.row, c.col);
+            setMapValue({
+              key, kind: 'table', id: rTable.id, axis: '', index: null, row: c.row, col: c.col,
+              before: rTable.values[c.row][c.col], raw: rTable.raw_values[c.row][c.col],
+              title: rTable.title, units: rTable.units || '',
+              x: String(rTable.x[c.col] ?? c.col), y: String(rTable.y[c.row] ?? c.row),
+            }, val);
+          });
+        });
+        toast(`Staged ${t.cells.length} diff cell(s) into ${t.title}.`, 'ok');
+      };
+    });
   } catch (err) {
     $('#mapsOut').innerHTML = `<div class="gate-card bad"><h4>Could not diff</h4><p class="small">${esc(err.message)}</p></div>`;
   }

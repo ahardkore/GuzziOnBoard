@@ -91,7 +91,34 @@ const tuneFlow = (() => {
       // family census, say how many families the make actually spans and how
       // many of them can even get a definition - the rest are not "coming
       // later", they have no public layout to author from.
-      + coverageSummary(flow.readiness);
+      + coverageSummary(flow.readiness)
+      + containerEditorsSummary(flow.readiness);
+    host.querySelectorAll('[data-jump-offline-editor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof window.openOfflineEditor === 'function') {
+          window.openOfflineEditor(btn.getAttribute('data-jump-offline-editor'));
+        }
+      });
+    });
+  }
+
+  function containerEditorsSummary(report) {
+    const oem = Array.isArray(report && report.container_editors) ? report.container_editors : [];
+    const am = Array.isArray(report && report.aftermarket_editors) ? report.aftermarket_editors : [];
+    if (!oem.length && !am.length) return '';
+    const xdfCount = oem.filter((e) => e.xdf_export).length;
+    const totalIds = oem.reduce((acc, e) => acc + (Number(e.editable_map_ids) || 0), 0);
+    const chips = [
+      ...oem.slice(0, 6).map((e) => `<button type="button" class="btn small" data-jump-offline-editor="${esc(e.id)}">${esc(e.id)}</button>`),
+      ...am.slice(0, 3).map((e) => `<button type="button" class="btn small" data-jump-offline-editor="${esc(e.id)}">${esc(e.id)}</button>`),
+      '<button type="button" class="btn small" data-jump-offline-editor="">Browse all in Offline Editors &rarr;</button>',
+    ].join(' ');
+    return `<p class="small">Standalone offline editors (separate from the bundled XDF count above): `
+      + `${esc(String(oem.length))} OEM container/flash editors (${esc(String(totalIds))} mapped IDs, `
+      + `${esc(String(xdfCount))}/${esc(String(oem.length))} with TunerPro XDF export) and `
+      + `${esc(String(am.length))} aftermarket/e-moto editors, plus read-only Yamaha RL78 `
+      + 'inspection and RomRaider XML &rarr; XDF conversion.</p>'
+      + `<div class="toolbar">${chips}</div>`;
   }
 
   function coverageSummary(report) {
@@ -256,7 +283,7 @@ const tuneFlow = (() => {
       + `<input type="text" id="tuneTable" size="18" placeholder="0x6768 or a title" `
       + `value="${esc(flow.chosen.table)}"></label>`
       + '<label class="inline">Log file <input type="file" id="tuneLogFile" '
-      + 'accept=".csv,.json,text/csv,application/json"></label>'
+      + 'accept=".csv,.tsv,.msl,.MSL,.mlg,.MLG,.json,text/csv,application/json"></label>'
       + '<button type="button" class="btn" id="tuneSuggestBtn">Analyse log</button></div>'
       + '<div class="toolbar"><label class="inline">X column <input type="text" id="tuneLogX" '
       + 'size="8" value="rpm"></label>'
@@ -264,7 +291,15 @@ const tuneFlow = (() => {
       + '<label class="inline">Wideband column <input type="text" id="tuneLogAfr" size="10" '
       + 'value="wideband"></label>'
       + '<label class="inline">Target AFR column <input type="text" id="tuneLogTarget" size="10" '
-      + 'value="target"></label></div>'
+      + 'value="target"></label>'
+      + '<label class="inline">Unit <select id="tuneLogUnit"><option value="afr">AFR</option>'
+      + '<option value="lambda">Lambda</option></select></label>'
+      + '<label class="inline">Stoich <input type="number" id="tuneLogStoich" '
+      + 'min="6" max="25" step="0.01" value="14.7" style="width:5em"></label>'
+      + '<label class="inline">Binning <select id="tuneLogBinning"><option value="nearest">Nearest</option>'
+      + '<option value="bilinear">Bilinear</option></select></label>'
+      + '<label class="inline">Target const/table <input type="text" id="tuneLogTargetAlt" '
+      + 'size="12" placeholder="13.2 or table name"></label></div>'
       + '<p class="muted small">Channel names must match the log\'s own columns; the analysis refuses '
       + 'a table whose axes repeat a breakpoint, because a cell could not be named uniquely.</p>'
       + '<div id="tuneSuggestions"></div>'
@@ -286,6 +321,26 @@ const tuneFlow = (() => {
               measured_afr_channel: ((out('tuneLogAfr') || {}).value || '').trim(),
               target_afr_channel: ((out('tuneLogTarget') || {}).value || '').trim(),
               min_samples: 10,
+              ...(() => {
+                const extra = {};
+                const unit = (out('tuneLogUnit') || {}).value || 'afr';
+                if (unit === 'lambda') {
+                  extra.afr_unit = 'lambda';
+                  extra.stoich_afr = Number((out('tuneLogStoich') || {}).value || 14.7);
+                }
+                const bin = (out('tuneLogBinning') || {}).value || 'nearest';
+                if (bin === 'bilinear') extra.binning_mode = 'bilinear';
+                const alt = ((out('tuneLogTargetAlt') || {}).value || '').trim();
+                if (!((out('tuneLogTarget') || {}).value || '').trim() && alt) {
+                  const num = Number(alt);
+                  if (Number.isFinite(num) && /^[+-]?\d+(\.\d+)?$/.test(alt)) {
+                    extra.target_afr_constant = num;
+                  } else {
+                    extra.target_afr_table = alt;
+                  }
+                }
+                return extra;
+              })(),
             },
           });
           flow.suggestions = result;
@@ -306,12 +361,26 @@ const tuneFlow = (() => {
     if (!input || !input.files || !input.files.length) {
       throw new Error('choose the log file with the file picker first - the browser cannot read a path on its own');
     }
-    const text = await input.files[0].text();
-    const trimmed = text.trim();
+    const file = input.files[0];
+    if (/\.mlg$/i.test(file.name || '')) {
+      if (!window.gobMlg || !window.gobMlg.parseMlg || !window.gobMlg.mlgToTable) {
+        throw new Error('MLG decoder is unavailable in this view');
+      }
+      const u8 = new Uint8Array(await file.arrayBuffer());
+      const mlg = window.gobMlg.parseMlg(u8, { maxRecords: 200001 });
+      const tbl = window.gobMlg.mlgToTable(mlg, { maxRows: 200000 });
+      if (!tbl.rows.length) throw new Error('MLG log contains no data records');
+      return tbl.rows;
+    }
+    const text = await file.text();
+    const trimmed = text.replace(/^\uFEFF/, '').trim();
     if (trimmed.startsWith('[')) {
       const rows = JSON.parse(trimmed);
       if (!Array.isArray(rows)) throw new Error('the JSON log must be a list of row objects');
       return rows;
+    }
+    if (typeof window.parseMapLogCsv === 'function') {
+      return window.parseMapLogCsv(text).rows;
     }
     const lines = trimmed.split(/\r?\n/).filter((line) => line.trim());
     if (lines.length < 2) throw new Error('the CSV log needs a header and at least one row');

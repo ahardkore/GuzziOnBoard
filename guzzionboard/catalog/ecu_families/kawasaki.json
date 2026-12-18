@@ -4,10 +4,37 @@
   "note": "Kawasaki's ECU part numbers all start 21175- regardless of who built the hardware, so a part number does not identify an ECU family. The families below are separated by the silicon and calibration generation that decide whether a dump can be read, edited and certified - which is what tuning coverage actually depends on. Every row states its evidence. A model that no gathered source places is listed as unresolved rather than assigned to the likeliest family, and a model that two sources place differently is listed as disputed rather than being resolved by preference.",
   "families": [
     {
+      "id": "denso_68hc916_zx12r",
+      "name": "Denso 16-bit 68HC916 (2000-2003 ZX-12R)",
+      "hardware": "Denso D151851-4410 (Motorola 68HC916, 16-bit, 96 KiB)",
+      "years": "2000-2003 (2004-2005 moved to SH7052)",
+      "part_prefixes": [
+        "21175-"
+      ],
+      "confidence": "source-reported",
+      "dump_layout": null,
+      "checksum": "not established",
+      "models": [
+        "ZX-12R Ninja"
+      ],
+      "evidence": [
+        "RomRaider forum topic960 (RidgeRacer, 2006-2007; uninspected binary .zip attachments zzr-t006.zip id=1130 and zzr_defs_001/002/004_with_maps/007.zip, no stated license) reports 2000-2003 ZX-12R uses a 16-bit Denso D151851-4410 / 68HC916 ECU with a 96 KiB dump, calibration data starting at 0x10000, and calibration IDs such as ZZR-T006 at 0x17F10 (covering 21175-1065 EU, 21175-1069 US, 21175-1079 US, and 21175-1089 US).",
+        "kawasakiworld.com and bikeland.org ECU part-number comparisons distinguish the 2000-2003 16-bit ZX-12R ECUs from the 2004-2005 21175-0038 32-bit Denso SH7052 ECU.",
+        "Catalog note: guzzionboard/catalog/vehicles.json currently holds one combined ZX-12R Ninja (2000-2006) row; 2004-2005 (21175-0038) belongs in the 32-bit denso_superh_2000s era once split by model year.",
+        "No ZX-12R binary, definition, or checksum algorithm is bundled or verified in this repository; users holding a community RomRaider XML may convert it locally with python -m guzzionboard romraider-xml."
+      ],
+      "limits": [
+        "No 2000-2003 ZX-12R binary or definition is bundled; external RomRaider topic960 .zip attachments have no stated license and have not been downloaded or inspected.",
+        "No dump layout or descriptor scanner is implemented for this 16-bit 68HC916 ECU (the Denso SuperH/M32R denso-lookup scanner does not apply).",
+        "No in-image checksum algorithm, read/write transport, or recovery path is established.",
+        "vehicles.json currently holds one combined ZX-12R Ninja (2000-2006) row; 2004-2005 (21175-0038) moved to 32-bit Denso SH7052 (denso_superh_2000s)."
+      ]
+    },
+    {
       "id": "denso_superh_2000s",
       "name": "Denso SuperH / M32R calibration era",
       "hardware": "Denso",
-      "years": "approx. 2000-2015 (source-listed)",
+      "years": "approx. 2002-2015 (source-listed; incl. 2004-2005 ZX-12R 21175-0038 SH7052)",
       "part_prefixes": [
         "21175-"
       ],
@@ -15,7 +42,6 @@
       "dump_layout": "denso-lookup",
       "checksum": "not established",
       "models": [
-        "ZX-12R Ninja",
         "Z1000",
         "Z750",
         "Z750R",
@@ -39,7 +65,7 @@
         "Z1000SX"
       ],
       "evidence": [
-        "Kawasaki ZX-12R 21175-10xx ECUs are Denso and readable/flashable over the K-Line OBD pin 31 (kawasakiworld.com ZX-12R reflash thread, 2017).",
+        "Kawasaki 2004-2005 ZX-12R (21175-0038) moved to a 32-bit Denso SH7052 ECU; the earlier 2000-2003 21175-10xx ZX-12R ECUs are 16-bit 68HC916 / D151851-4410 and are split into denso_68hc916_zx12r (vehicles.json still carries one combined ZX-12R Ninja 2000-2006 row).",
         "The public Denso map-lookup format (Denso SuperH/M32R, 2000-2010) is corroborated by tientuk3/DensoToXDF, which states it covers Suzuki and Kawasaki ECUs of that era.",
         "Vendors sell TunerPro definitions for this group by part number: ER-6N/ER-6F/Versys 650/Vulcan 900 Denso 256 KB; Z750/Z1000/Ninja 600/636 Denso; Z1000SX Denso 512 KB and Denso 2 MB 21175-1564 HKP320; Versys 1000 Denso 1 MB 21175-1218 (oldskulltuning listings, 2025-06 and 2026-07).",
         "guzzionboard/denso_lookup.py reads a real 256 KiB Denso calibration's own descriptor table; tests/test_denso_lookup.py pins it against a public dump that is neither Kawasaki-addressed nor written by this project.",

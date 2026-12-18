@@ -935,6 +935,23 @@ class Embedded:
         if self.column_major and self.cols > 1 and (self.major_stride_bits > 0 or self.minor_stride_bits):
             raise XdfError("column-major embedded data with explicit strides is not supported")
 
+    def is_contiguous(self) -> bool:
+        """True when elements are tightly packed with no gap or negative/unaligned stride."""
+        try:
+            self.validate_layout()
+        except XdfError:
+            return False
+        if self.column_major and self.cols > 1:
+            return self.major_stride_bits == 0 and self.minor_stride_bits == 0
+        eff_major, eff_minor = self._effective_strides_bits()
+        if self.rows == 1 and self.cols == 1:
+            return True
+        if self.rows == 1:
+            return eff_minor == self.size_bits
+        if self.cols == 1:
+            return eff_major == self.size_bits
+        return eff_minor == self.size_bits and eff_major == self.cols * self.size_bits
+
     @property
     def count(self) -> int:
         return self.rows * self.cols
@@ -2992,6 +3009,7 @@ class XdfFile:
                         })
             if cells or axis_changes:
                 tables.append({
+                    "id": table.item_id,
                     "title": table.title,
                     "category": table.category,
                     "units": table.units,

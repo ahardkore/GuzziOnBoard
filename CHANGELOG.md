@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.5.0]
+
 ### Added
 
 - **Local physical-write authorization policy.** Permits physical-write code and

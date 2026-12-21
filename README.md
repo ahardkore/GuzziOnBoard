@@ -2,7 +2,7 @@
 
 An open-source, multi-brand motorcycle diagnostics, calibration-research, and workshop workstation. It runs locally on Python with a zero-dependency standard-library backend and web UI, optionally opens in a native desktop window, or runs as an in-browser simulator demo.
 
-- **Version:** `0.4.2` · **Python:** `>= 3.11` (zero mandatory runtime dependencies) · **License:** [AGPL-3.0-only](LICENSE)
+- **Version:** `0.5.0` · **Python:** `>= 3.11` (zero mandatory runtime dependencies) · **License:** [AGPL-3.0-only](LICENSE)
 - **Catalog:** **842** vehicle entries across **28** makes (**734** unique make/model names, **1990–2027**), **100** ECU profiles, **798** manufacturer-specific reference DTC labels
 - **Calibration & tools:** **130** bundled TunerPro `.xdf` definitions (**4,461** tables) + **2** recovered definitions, **50** standalone workshop tools across **20** brand groups, **40** CLI subcommands, **15** offline CAN capture decoders (plus passive RS-485 and K-Line/J1850 log decoding)
 - **Safety:** `flash_open = 0` — physical ECU flashing remains **blocked** across every profile. Python wheels, PyInstaller desktop release bundles, and the static site exclude OEM firmware dumps and standalone executables (four legacy research `.bin` fixture images remain in the source repository strictly for automated checksum verification and are excluded from builds and `.assetsignore`)
@@ -56,7 +56,7 @@ guzzionboard --desktop           # open in a native window (see guzzionboard-des
 guzzionboard --no-record         # skip writing session logs to ~/.guzzionboard/sessions
 guzzionboard --host 0.0.0.0      # non-loopback binds automatically require & generate a session --token
 guzzionboard --selftest          # run installation self-test and exit
-guzzionboard --version           # print version (0.4.2)
+guzzionboard --version           # print version (0.5.0)
 ```
 
 See [docs/DESKTOP.md](docs/DESKTOP.md) for desktop app setup, export folder presets, and packaging details.
